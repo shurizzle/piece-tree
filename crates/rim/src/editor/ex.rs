@@ -1319,6 +1319,10 @@ impl Editor {
                 Ok(())
             }
             _ if abbr(n, "redr", "redraw") => {
+                // `:redraw!` clears the screen, the command line with it.
+                if bang {
+                    self.cmdline_left = None;
+                }
                 self.redraw_cmd();
                 Ok(())
             }
@@ -1918,8 +1922,8 @@ impl Editor {
     /// What `:set` shows: a list (`showoptions`, whose text starts with the line break before its title) takes rows as `:ls` does.
     fn show_set(&mut self, shown: Vec<String>) {
         let text = shown.join("\n");
-        // A script that sets an option says nothing; the typed line is cleared from the message row.
-        if text.is_empty() && !self.scripts.typed {
+        // An option that is set says nothing: a typed line stays on the message row.
+        if text.is_empty() {
             return;
         }
         if text.starts_with('\n') {
@@ -2406,9 +2410,13 @@ impl Editor {
         }
         let keys = parse::text_keys(keys);
         // `save_current_state`: "no msg scrolling in Normal mode", the messages of the keys overwrite each other.
-        let scroll = std::mem::replace(&mut self.msgs.scroll, false);
+        let (scroll, seq) = (std::mem::replace(&mut self.msgs.scroll, false), self.msgs.seq);
         let result = self.normal_cmd_keys(r, &keys);
+        // `restore_current_state`: `msg_didout |= save_msg_didout`, what the keys wrote counts for the next message (rim's `didout`
+        // follows `msg_scroll`, which the keys run without; the one from before the keys stays as the keys left it, as the corpus
+        // `undo2` wants).
         self.msgs.scroll = scroll;
+        self.msgs.didout |= self.msgs.seq != seq && !self.msgs.text().is_empty();
         result
     }
 

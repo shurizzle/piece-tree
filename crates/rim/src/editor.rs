@@ -386,12 +386,6 @@ struct Confirm {
     virt: bool,
 }
 
-/// A yes/no question (`ask_yesno`) that waits for a key: `y` runs `yes`, any other answer drops the command.
-struct Ask {
-    /// The command line to run on `y`, with what the question was about (a backwards range) already settled.
-    yes: String,
-}
-
 impl Confirm {
     /// Next match (and its replacement) in range; `next` past the text means none. The last flag: the match took the line
     /// break after the last line, which is not in the text, so the range stops at the end of the text and nothing follows.
@@ -748,6 +742,11 @@ pub struct Editor {
     /// `keep_msg`: the sequence number of the message kept for the next redraw (`msgs.seq` at the time), and whether it is a
     /// "more lines" one (`keep_msg_more`). Another message makes it stale.
     keep_msg: Option<(u64, bool)>,
+    /// The key taken came from a `<silent>` mapping (`cmd_silent`): the command line it types is not drawn.
+    pub(super) cmd_silent: bool,
+    /// `msgs.seq`, `msgs.cleared` and the text of the command line typed last: it is left on the message row while no message comes and
+    /// nothing clears the row.
+    pub(super) cmdline_left: Option<(u64, u64, String)>,
     /// Depth of `:normal` commands being run.
     ex_normal: usize,
     /// `RedrawingDisabled = 0` of `:redraw` while it checks the cursor and the top line.
@@ -788,8 +787,6 @@ pub struct Editor {
     sub_prev: String,
     /// `:s///c` in progress (mode `Confirm`).
     confirm: Option<Confirm>,
-    /// A question the editor waits to be answered (`Mode::Confirm` without a `:s///c` session).
-    ask: Option<Ask>,
     /// incsearch: the pattern being typed after `/`, when it compiles.
     inc_search: Option<Search>,
     /// `incsearch_state_T` of the search line.
@@ -1213,6 +1210,8 @@ impl Editor {
             key_typed: false,
             maptick: 0,
             keep_msg: None,
+            cmd_silent: false,
+            cmdline_left: None,
             ex_normal: 0,
             redraw_forced: false,
             headless: false,
@@ -1233,7 +1232,6 @@ impl Editor {
             sub_flags: substitute::SubFlags::default(),
             sub_prev: String::new(),
             confirm: None,
-            ask: None,
             inc_search: None,
             inc_is: cmdline::IncState::default(),
             cmdpreview_hl: Vec::new(),
@@ -2278,12 +2276,24 @@ impl Editor {
         if self.line_marks.is_empty() && self.pager_key(key) {
             return true;
         }
-        // Keys of `:normal` do not answer a hit-enter prompt: it runs inside the command, without going back to `wait_return`.
-        if self.msgs.hit_enter && self.line_marks.is_empty() && self.ex_normal == 0 && !self.headless {
+        // Keys of `:normal` do not answer a hit-enter prompt: it runs inside the command, without going back to `wait_return`. Nor do the
+        // keys of `input()`: its line is typed below the messages (`getcmdline_prompt`).
+        // `msg_check` ran when the message was written: a key typed ahead finds the prompt the next frame would draw.
+        if !self.msgs.hit_enter && self.mode == Mode::Normal && !self.msgs.hint && self.msg_runs_into() {
+            (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter && !self.dialog);
+        }
+        if self.msgs.hit_enter && self.line_marks.is_empty() && self.ex_normal == 0 && !self.headless && self.input_line.is_none() {
             // The prompt is there from the moment the message is given, drawn or not (`wait_return` reads the key from the typeahead).
             let (drawn, prompt) = (self.msgs.prompt, self.msgs.prompt || self.buf.opts.msg_hit_enter);
-            self.msgs.clear();
-            self.msgs.scrolled = false;
+            // `wait_return`: a command line started there is typed below the messages, which stay (`skip_redraw`); a search line only
+            // without 'incsearch', whose first redraw takes them away.
+            let line = if self.buf.opts.incsearch { &[':'][..] } else { &[':', '/', '?'][..] };
+            if self.mode == Mode::Normal && line.iter().any(|&c| key == KeyCode::Char(c).into()) {
+                (self.msgs.hit_enter, self.msgs.pager, self.msgs.didout, self.msgs.under) = (false, None, true, true);
+            } else {
+                self.msgs.clear();
+                self.msgs.scrolled = false;
+            }
             // `wait_return`: the next error names its file and line again.
             self.scripts.reset_last_sourcing();
             if prompt && !drawn && matches!(self.mode, Mode::Normal) && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
@@ -2292,6 +2302,12 @@ impl Editor {
             } else if prompt && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
                 return true;
             }
+        }
+        // The ruler and the shown command are drawn again beside a message written after the redraw.
+        self.msgs.eos = None;
+        // `add_to_showcmd`/`clear_showcmd` write the shown command over what the message row holds.
+        if self.mode == Mode::Normal && self.buf.opts.showcmd && self.buf.opts.showcmdloc == "last" && self.scripts.msg_silent == 0 && self.ex_normal == 0 {
+            self.msgs.sc_over = Some(self.msgs.seq);
         }
         // `nv_mousescroll`: a wheel key is a command of its own.
         if let KeyCode::Function(n @ parse::WHEEL_KEY..=251) = key.code {
@@ -2336,8 +2352,17 @@ impl Editor {
             self.win.want_set = true;
         }
         // The message row now shows the mode or the command line.
-        if !was_expr && before != mem::discriminant(&self.mode) && matches!(self.mode, Mode::Insert | Mode::Visual(_) | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+        if !was_expr && before != mem::discriminant(&self.mode) && matches!(self.mode, Mode::Insert | Mode::Visual(_) | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) && !self.msgs.under {
             self.msgs.clear();
+        }
+        // The command line typed below the messages ended: the redraw takes them away, unless it wrote something (another prompt).
+        if self.msgs.under && !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+            self.msgs.under = false;
+            if !self.msgs.hit_enter && self.msgs.wait != Some(self.msgs.seq) {
+                self.msgs.clear();
+                self.msgs.scrolled = false;
+                self.cmdline_left = None;
+            }
         }
         // `winheight` and `winwidth`: whatever entered the window (`Ctrl+W`, `:b`, `:q`, a command line).
         if self.win.id != win_before {
@@ -3248,6 +3273,9 @@ impl Editor {
             '\x07' => self.info(self.file_info()),
             // The default mapping of Neovim, `:nohlsearch|diffupdate|normal! <C-L>`: `nv_clear` draws the whole screen again.
             '\x0c' => {
+                // (`screenclear`: the message and the command line typed last go too.)
+                self.cmdline_left = None;
+                self.msgs.clear();
                 self.hl = false;
                 self.noh_done = true;
                 self.redraw_cmd();
@@ -6368,6 +6396,13 @@ impl Editor {
                 if s.error && !self.scripts.global_busy {
                     self.error(format!("E486: Pattern not found: {pat}"));
                 }
+                return false;
+            }
+            // `prompt_for_input` in the loop of `do_sub`: the command waits for each answer (keys not mapped, those of `:normal` first,
+            // Esc when there are none: `vgetc` with `ex_normal_busy`), and what follows it on the line runs after the session.
+            while self.confirm.is_some() {
+                let key = self.get_key(None, false).unwrap_or_else(|| KeyEvent::from(KeyCode::Escape));
+                self.confirm_key(key);
             }
             return false;
         }
@@ -6740,9 +6775,15 @@ impl Editor {
         let (l, col) = self.pos_of(m.start);
         let Some(c) = &mut self.confirm else { return false };
         // (An expression shows as typed, `\=` and all.)
-        let ask = format!("replace with {} (y/n/a/q/l)?", c.rep.replace(substitute::SUB_EXPR, "\\="));
+        let ask = format!("replace with {}? (y)es/(n)o/(a)ll/(q)uit/(l)ast/scroll up(^E)/down(^Y)", c.rep.replace(substitute::SUB_EXPR, "\\="));
         c.cur = m;
-        self.info(ask);
+        // `prompt_for_input(p, HLF_R, ..)`: the prompt of a command line, not a message (`redir_off`): what `:redir` gets is the line
+        // break of the command line it starts on.
+        self.capture_msg("", false);
+        if self.scripts.msg_silent == 0 {
+            let keep = self.buf.opts.msg_history;
+            self.msgs.show_question(ask, keep);
+        }
         (self.win.line, self.win.col) = (l, col);
         self.win.want_set = true;
         if self.win.opts.cursorbind {
@@ -6755,14 +6796,16 @@ impl Editor {
     fn confirm_finish(&mut self) {
         let Some(c) = self.confirm.take() else { return };
         self.mode = Mode::Normal;
+        self.msgs.end_questions();
         if let Some(l) = c.last_line {
             self.set_jump();
             self.win.line = l;
             self.set_col(self.first_non_blank(l));
         }
         self.clamp_normal();
-        // Without a report the prompt is cleared (`msg("")`).
-        if !self.sub_report(c.n, c.lines, false) {
+        // Without a report the prompt is cleared (`msg("")`, which `:redir` gets as a line break), with 'cmdheight' above 0.
+        if !self.sub_report(c.n, c.lines, false) && self.buf.opts.cmdheight > 0 {
+            self.capture_msg("", false);
             self.msgs.clear();
         }
         self.rec_cmd = None;
@@ -6771,11 +6814,15 @@ impl Editor {
     /// `y` replaces, `n` skips, `a` replaces this and all the rest, `l` replaces this and stops,
     /// `q`/Esc stop.
     fn confirm_key(&mut self, key: KeyEvent) {
-        if self.ask.is_some() {
-            return self.ask_key(key);
-        }
-        let k = if key.code == KeyCode::Escape { 'q' } else { normal_char(key).unwrap_or(' ') };
+        let ctrl_c = key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
+        let k = if key.code == KeyCode::Escape || ctrl_c { 'q' } else { normal_char(key).unwrap_or(' ') };
         if !matches!(k, 'y' | 'n' | 'a' | 'l' | 'q') {
+            // `Ctrl+E` and `Ctrl+Y` scroll the window (`scrollup_clamp`, `scrolldown_clamp`), then the question again.
+            match k {
+                '\x05' => self.scrollup_clamp(),
+                '\x19' => self.scrolldown_clamp(),
+                _ => {}
+            }
             self.confirm_prompt();
             return;
         }
@@ -6848,40 +6895,6 @@ impl Editor {
         }
         if !self.confirm_prompt() {
             self.confirm_finish();
-        }
-    }
-
-    /// `ask_yesno`: shows `question` with `(y/n)?` and waits. `yes` is the command line to run when the answer is `y`.
-    pub(super) fn ask_yesno(&mut self, question: &str, yes: String) {
-        self.info(format!("{question} (y/n)?"));
-        self.ask = Some(Ask { yes });
-        self.mode = Mode::Confirm;
-    }
-
-    /// `y` answers yes; `n`, Esc and `Ctrl+C` answer no; any other key leaves the question open.
-    fn ask_key(&mut self, key: KeyEvent) {
-        let answer = match key.code {
-            KeyCode::Escape => 'n',
-            KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => 'n',
-            _ => normal_char(key).unwrap_or(' '),
-        };
-        if !matches!(answer, 'y' | 'n') {
-            return;
-        }
-        let Some(ask) = self.ask.take() else { return };
-        self.mode = Mode::Normal;
-        self.msgs.clear();
-        if answer == 'y' {
-            // The command goes on as the typed line would have: the rest of the line is part of it.
-            self.scripts.typed = true;
-            if !self.command(&ask.yes) {
-                self.quit = true;
-            }
-            self.scripts.typed = false;
-        }
-        if self.mode != Mode::Confirm {
-            self.rec_cmd = None;
-            self.end_command();
         }
     }
 

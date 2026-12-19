@@ -292,7 +292,7 @@ impl Editor {
         retval
     }
 
-    fn set_vv(&mut self, name: &str, value: &str) {
+    pub(super) fn set_vv(&mut self, name: &str, value: &str) {
         self.vim_vars.borrow_mut().insert(name.into(), Value::Str(value.into()));
     }
 

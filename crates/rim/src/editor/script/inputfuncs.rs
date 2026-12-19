@@ -218,21 +218,42 @@ pub(in crate::editor) fn do_dialog(e: &mut Editor, msg: &str, buttons: &str, def
 pub(in crate::editor) fn ask_yesno(e: &mut Editor, q: &str) -> char {
     let saved = std::mem::replace(&mut e.dialog, true);
     let prompt = format!("{q} (y/n)?");
-    e.capture_msg(&prompt, false);
-    e.show_echo(prompt);
+    // `prompt_for_input(prompt, HLF_R, ..)`: the prompt of a command line (`redir_off`: `:redir` does not get it), its key read as
+    // `vgetc` reads it (not mapped, those of `:normal` first, Esc when there are none).
     let r = loop {
-        let Some(ev) = dialog_key(e) else { break 'n' };
+        // Each time on a row of its own below the one before (`gotocmdline` after `msg_didout`).
+        e.next_msg_in(&prompt, "Question");
+        e.show_echo(prompt.clone());
+        e.msgs.no_wait = Some(e.msgs.seq);
+        let ev = e.get_key(None, false).unwrap_or_else(|| crate::keys::KeyCode::Escape.into());
         use crate::keys::KeyCode;
         let ctrl = ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL);
-        match ev.code {
-            KeyCode::Char(c @ ('y' | 'n')) if !ctrl => break c,
-            KeyCode::Escape => break 'n',
-            KeyCode::Char('c') if ctrl => break 'n',
-            _ => {}
+        let typed = match ev.code {
+            KeyCode::Escape => break '\x1b',
+            KeyCode::Char('c') if ctrl => break '\x1b',
+            KeyCode::Char(c) if !ctrl => c,
+            _ => continue,
+        };
+        // The key stays on the row after the prompt (the line of the one-key command line).
+        if e.scripts.msg_silent == 0 {
+            e.msgs.put_after(&typed.to_string());
+        }
+        if matches!(typed, 'y' | 'n') {
+            break typed;
         }
     };
-    e.capture_msg(&r.to_string(), true);
-    e.msgs.clear();
+    // Esc and `Ctrl+C` are `n`, written after the prompt (`msg_putchar(r)`), which a redirection gets too.
+    let r = if r == '\x1b' {
+        // (`redir_write` pads to `msg_col`, the end of the prompt.)
+        e.msgs.start_col = crate::editor::messages::cells(&prompt);
+        e.capture_msg("n", true);
+        if e.scripts.msg_silent == 0 {
+            e.msgs.put_after("n");
+        }
+        'n'
+    } else {
+        r
+    };
     e.dialog = saved;
     r
 }
@@ -261,7 +282,10 @@ fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
     }
     // Neovim without a screen answers the default and leaves the buttons out: `:redir` collects the message only.
     e.capture_msg(&format!("{msg}\n"), false);
-    e.show_echo(format!("{msg}\n{shown}: "));
+    // `display_confirm_msg` and the buttons of `prompt_for_input(confirm_buttons, HLF_M, ..)`: all in `MoreMsg`.
+    let all = format!("{msg}\n{shown}: ");
+    e.next_msg_in(&all, "MoreMsg");
+    e.show_echo(all);
     let mut hit = None;
     while hit.is_none() {
         let Some(ev) = dialog_key(e) else { return default };

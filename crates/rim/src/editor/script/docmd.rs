@@ -636,7 +636,8 @@ impl Editor {
         // commands below each other (`msg_scroll`), and waits for a key at the end if they do not fit.
         if self.scripts.depth == 1 {
             self.msgs.scroll = true;
-            self.msgs.didout = false;
+            // (Below the messages of a hit-enter prompt the first one starts a row of its own.)
+            self.msgs.didout = self.msgs.under;
         }
         let saved_sourcing = std::mem::replace(&mut self.scripts.sourcing, sourcing);
         let saved_verbose = std::mem::replace(&mut self.scripts.verbose, verbose);
@@ -1073,19 +1074,15 @@ impl Editor {
             }
             let mut range = range;
             if !skip && argt & RANGE != 0 {
-                if range.line1 > range.line2 {
-                    if verbose {
-                        errormsg = Some("E493: Backwards range given".into());
-                        break 'doend;
-                    }
-                    // Neovim asks, except under `:silent` (it swaps) and `:global` (it does not swap: the range fails below).
-                    if self.scripts.msg_silent == 0 && !self.scripts.global_busy {
-                        // The question waits for a key, which only a typed line of the outermost level, outside a block, can do:
-                        // the command goes on from the answer as `yes`, the range settled.
-                        // shortcut: in a block (`:if`, `:for`), `:execute`, `:normal` or a function, the swap is made without asking
-                        if self.scripts.typed && self.scripts.depth == 1 && cstack.idx < 0 {
-                            let yes = format!("{}{},{}{}", &cmdline[..cmdline.len() - s.len()], range.line2, range.line1, &s[range_len..]);
-                            self.ask_yesno("Backwards range given, OK to swap", yes);
+                // A backwards range is asked about (`ask_yesno`: the command waits for the answer; anything but `y` ends the line here, what
+                // follows it included), swapped under `:silent`, left as it is under `:global` (the range fails below).
+                if !self.scripts.global_busy && range.line1 > range.line2 {
+                    if self.scripts.msg_silent == 0 {
+                        if verbose {
+                            errormsg = Some("E493: Backwards range given".into());
+                            break 'doend;
+                        }
+                        if super::inputfuncs::ask_yesno(self, "Backwards range given, OK to swap") != 'y' {
                             break 'doend;
                         }
                     }

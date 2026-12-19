@@ -12,16 +12,52 @@ pub(super) fn ed(s: &str) -> Editor {
 /// Feeds keys; `\x1b` is Esc, `\n` Enter, `\x7f` Backspace, `\t` Tab (Ctrl+I), another control
 /// char its Ctrl+letter (`\x04` Ctrl+D), `\x1e` Ctrl+^.
 /// Returns false if the editor asked to quit.
+/// A command that waits for a key (`:s///c`) reads the rest of `keys`, as it would read the terminal; then the reader of the test, if any.
 pub(super) fn feed(e: &mut Editor, keys: &str) -> bool {
-    keys.chars().all(|c| {
-        e.key(match c {
-            '\x1b' => KeyCode::Escape.into(),
-            '\n' => KeyCode::Enter.into(),
-            '\x7f' => KeyCode::Backspace.into(),
-            '\x01'..='\x1a' | '\x1e' => char_key(c),
-            c => KeyCode::Char(c).into(),
-        })
-    })
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let queue: Rc<RefCell<VecDeque<KeyEvent>>> = Rc::new(RefCell::new(
+        keys.chars()
+            .map(|c| match c {
+                '\x1b' => KeyCode::Escape.into(),
+                '\n' => KeyCode::Enter.into(),
+                '\x7f' => KeyCode::Backspace.into(),
+                '\x01'..='\x1a' | '\x1e' => char_key(c),
+                c => KeyCode::Char(c).into(),
+            })
+            .collect(),
+    ));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p) = (queue.clone(), prev.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        got.or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    let mut ok = true;
+    loop {
+        let Some(k) = queue.borrow_mut().pop_front() else { break };
+        if !e.key(k) {
+            ok = false;
+            break;
+        }
+    }
+    e.key_reader = prev.borrow_mut().take();
+    ok
+}
+
+/// `f` of the editor when it waits for a key after `keys` (a command that asks, as `:s///c`); then Esc answers.
+fn at_wait<T: 'static>(e: &mut Editor, keys: &str, f: impl FnOnce(&mut Editor) -> T + 'static) -> T {
+    use std::{cell::RefCell, rc::Rc};
+    let got: Rc<RefCell<Option<T>>> = Rc::default();
+    let (g, mut f) = (got.clone(), Some(f));
+    let prev = e.key_reader.replace(Box::new(move |e, _, peek| {
+        if !peek && let Some(f) = f.take() {
+            *g.borrow_mut() = Some(f(e));
+        }
+        Some(KeyCode::Escape.into())
+    }));
+    feed(e, keys);
+    e.key_reader = prev;
+    got.borrow_mut().take().expect("the editor waited for a key")
 }
 
 fn text(e: &Editor) -> String {
@@ -348,9 +384,9 @@ fn search_wraps_and_repeats() {
     feed(&mut e, "n");
     assert_eq!(pos(&e), (2, 0));
     feed(&mut e, "n");
-    assert_eq!((pos(&e), e.msg()), ((0, 0), "search hit BOTTOM, continuing at TOP"));
+    assert_eq!((pos(&e), e.msg()), ((0, 0), "/foo                                       W [1/3]"));
     feed(&mut e, "N");
-    assert_eq!((pos(&e), e.msg()), ((2, 0), "search hit TOP, continuing at BOTTOM"));
+    assert_eq!((pos(&e), e.msg()), ((2, 0), "?foo                                       W [3/3]"));
     // Empty pattern reuses the last one.
     feed(&mut e, "gg/\n");
     assert_eq!(pos(&e), (1, 4));
@@ -676,7 +712,8 @@ fn frame_shows_relative_numbers_status_and_cursor() {
     // `laststatus=2`: the status row of the window carries the file and the position, the ruler leaves the message row.
     let (rows, _, _) = snapshot("a\nbc\nd", "jl:set ls=2\n", 58, 5);
     assert!(rows[3].starts_with("/nonexistent/rim-test") && rows[3].ends_with("2,2            All"), "{:?}", rows[3]);
-    assert_eq!(rows[4], "");
+    // The line typed stays on the message row (Neovim).
+    assert_eq!(rows[4], ":set ls=2");
     assert!(snapshot("a", "V", 20, 2).0[1].starts_with("-- VISUAL LINE --"));
     assert!(snapshot("a", "2d", 80, 2).0[1].contains("2d "));
 }
@@ -762,7 +799,7 @@ fn grapheme_clusters_are_one_column() {
     let (rows, cursor, _) = snapshot("\u{301}x", "l", 20, 2);
     assert_eq!((rows[0].as_str(), cursor), ("1  \u{301}x", (3, 0)));
     // Search highlights and Visual cover whole clusters.
-    assert_eq!(snapshot(&line, "/\u{301}\n", 20, 2).0[0], format!("1 a{{{acute}}}{family}{flag}b"));
+    assert_eq!(snapshot(&line, "/\u{301}\n", 80, 2).0[0], format!("1 a{{{acute}}}{family}{flag}b"));
     assert_eq!(snapshot(&line, "lvl", 20, 2).0[0], format!("1 a[{acute}]{family}{flag}b"));
 }
 
@@ -786,7 +823,7 @@ fn options_list_case_hlsearch_and_scrolloff() {
     assert_eq!(pos(&run("Foo x foo", ":set ic scs\n*")), (0, 6));
     assert_eq!(pos(&run("foo x Foo", ":set noic\n*")), (0, 0));
     // nohlsearch: no highlight after a search; noincsearch: no preview while typing.
-    assert_eq!(snapshot("ab ab", ":set nohls nonu nornu\n/b\n", 20, 2).0[0], "ab ab");
+    assert_eq!(snapshot("ab ab", ":set nohls nonu nornu\n/b\n", 80, 2).0[0], "ab ab");
     let (rows, ..) = snapshot("ab\nxb", ":set nois nonu nornu\n/x", 20, 3);
     assert_eq!(rows[1], "xb");
     let e = run("ab\nxb", ":set nois\n/x");
@@ -1411,9 +1448,9 @@ fn star_and_hash_search_whole_words() {
     feed(&mut e, "*");
     assert_eq!(pos(&e), (1, 0));
     feed(&mut e, "*");
-    assert_eq!((pos(&e), e.msg()), ((0, 0), "search hit BOTTOM, continuing at TOP"));
+    assert_eq!((pos(&e), e.msg()), ((0, 0), "/\\<foo\\>                                   W [1/3]"));
     feed(&mut e, "#");
-    assert_eq!((pos(&e), e.msg()), ((1, 0), "search hit TOP, continuing at BOTTOM"));
+    assert_eq!((pos(&e), e.msg()), ((1, 0), "?\\<foo\\>                                   W [3/3]"));
     feed(&mut e, "n"); // follows the last direction (backward)
     assert_eq!(pos(&e), (0, 9));
     assert_eq!(pos(&run(s, "ll2*")), (1, 0));
@@ -1421,7 +1458,7 @@ fn star_and_hash_search_whole_words() {
     assert_eq!(pos(&run("  foo x foo", "*")), (0, 8));
     // No identifier: the non-blank text, as it is (checked against Neovim: `/\.\.`); blanks only: E348.
     let e = run("  ..", "*");
-    assert_eq!((pos(&e), e.msg()), ((0, 2), "search hit BOTTOM, continuing at TOP"));
+    assert_eq!((pos(&e), e.msg()), ((0, 2), "/\\.\\.                                      W [1/1]"));
     assert_eq!(run("   ", "*").msg(), "E348: No string under cursor");
     assert_eq!(text(&run("a b a", "d*")), "a");
 }
@@ -1465,8 +1502,8 @@ fn hlsearch_and_incsearch() {
     let e = run(s, "w/b\x7f\x7f");
     assert_eq!((pos(&e), &e.mode), ((0, 4), &Mode::Normal));
     // The selection draws over matches; whole-word matches for `*`.
-    assert_eq!(screen(&run("ab ab", "/b\nv").frame(20, 2))[0], "1 a{!b} a{b}");
-    assert_eq!(screen(&run("ab abc ab", "*").frame(20, 2))[0], "1 {ab} abc {!ab}");
+    assert_eq!(screen(&run("ab ab", "/b\nv").frame(80, 2))[0], "1 a{!b} a{b}");
+    assert_eq!(screen(&run("ab abc ab", "*").frame(80, 2))[0], "1 {ab} abc {!ab}");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -1482,7 +1519,7 @@ fn backward_search_and_offsets() {
     assert_eq!(pos(&e), (1, 3));
     // Wrapping backward.
     let e = run(s, "?cd\n");
-    assert_eq!((pos(&e), e.msg()), ((1, 3), "search hit TOP, continuing at BOTTOM"));
+    assert_eq!((pos(&e), e.msg()), ((1, 3), "?cd                                        W [2/2]"));
     // Offsets: end, start, lines; `//` reuses the pattern with a new offset.
     assert_eq!(pos(&run(s, "/cd/e\n")), (0, 4));
     assert_eq!(pos(&run(s, "/cd/s+1\n")), (0, 4));
@@ -1497,7 +1534,8 @@ fn backward_search_and_offsets() {
     assert_eq!(pos(&e), (1, 4));
     // What follows the offset is ignored (`do_search`).
     let e = run(s, "/cd/x\n");
-    assert_eq!((pos(&e), e.msg()), (pos(&run(s, "/cd\n")), ""));
+    let plain = run(s, "/cd\n");
+    assert_eq!((pos(&e), e.msg()), (pos(&plain), plain.msg()));
     // An escaped delimiter belongs to the pattern.
     assert_eq!(pos(&run("a/b\nc", "/a\\/b\n")), (0, 0));
     assert_eq!(pos(&run("a/b\nc/b", "j/\\/b\n")), (1, 1));
@@ -1507,15 +1545,16 @@ fn backward_search_and_offsets() {
 #[test]
 fn multi_line_matches_are_highlighted() {
     let mut e = run("ab\ncd", "/b\\nc\n");
-    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 a{!b}", "1 {!c}d"]);
+    assert_eq!(screen(&e.frame(80, 3))[..2], ["1 a{!b}", "1 {!c}d"]);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn confirm_evaluates_an_expression_only_for_the_matches_replaced() {
     // `\=` is shown as typed; the expression runs when the answer is `y`, on the line of the match, not for `n`.
-    let e = run("a b a\na", ":let g:n = 0\n:%s/a/\\=line('.') . submatch(0) . execute('let g:n += 1')/gc\n");
-    assert_eq!(e.msg(), "replace with \\=line('.') . submatch(0) . execute('let g:n += 1') (y/n/a/q/l)?");
+    let mut e = ed("a b a\na");
+    let msg = at_wait(&mut e, ":let g:n = 0\n:%s/a/\\=line('.') . submatch(0) . execute('let g:n += 1')/gc\n", |e| e.msg().to_string());
+    assert_eq!(msg, "replace with \\=line('.') . submatch(0) . execute('let g:n += 1')? (y)es/(n)o/(a)ll/(q)uit/(l)ast/scroll up(^E)/down(^Y)");
     // (No 'inccommand': its preview evaluates the expression too, as Neovim's does.)
     let mut e = run("a b a\na", ":set icm=\n:let g:l = []\n:%s/a/\\=line('.') . submatch(0) . execute('call add(g:l, line(\".\"))')/gc\nyny");
     assert_eq!(text(&e), "1a b a\n2a");
@@ -1547,19 +1586,19 @@ fn substitute_confirm_count_and_repeat() {
     feed(&mut e, "G");
     assert_eq!(pos(&e).0, 2);
     // Confirm: y n a q l, one undo step, per-line without `g`.
-    let mut e = run(s, ":%s/a/x/c\n");
-    assert_eq!((pos(&e), e.msg()), ((0, 0), "replace with x (y/n/a/q/l)?"));
-    feed(&mut e, "y");
-    assert_eq!(pos(&e), (2, 0));
-    feed(&mut e, "n");
+    let mut e = ed(s);
+    let asked = at_wait(&mut e, ":%s/a/x/c\n", |e| (pos(e), e.msg().to_string()));
+    assert_eq!(asked, ((0, 0), "replace with x? (y)es/(n)o/(a)ll/(q)uit/(l)ast/scroll up(^E)/down(^Y)".to_string()));
+    let mut e = ed(s);
+    assert_eq!(at_wait(&mut e, ":%s/a/x/c\ny", |e| pos(e)), (2, 0));
+    let mut e = run(s, ":%s/a/x/c\nyn");
     assert_eq!((text(&e).as_str(), &e.mode), ("xa aa\nb\naa", &Mode::Normal));
     assert_eq!(e.msg(), "");
     feed(&mut e, "u");
     assert_eq!(text(&e), s);
-    let mut e = run(s, ":%s/a/x/gc\nyn");
-    feed(&mut e, "z"); // other keys are ignored
-    assert_eq!(e.mode, Mode::Confirm);
-    feed(&mut e, "a");
+    // Other keys are ignored.
+    assert!(at_wait(&mut ed(s), ":%s/a/x/gc\nynz", |e| e.mode == Mode::Confirm));
+    let mut e = run(s, ":%s/a/x/gc\nynza");
     assert_eq!((text(&e).as_str(), e.msg()), ("xa xx\nb\nxx", "5 substitutions on 2 lines"));
     feed(&mut e, "u");
     assert_eq!(text(&e), s);
@@ -1567,10 +1606,9 @@ fn substitute_confirm_count_and_repeat() {
     assert_eq!(text(&run(s, ":%s/a/x/gc\ny\x1b")), "xa aa\nb\naa");
     assert_eq!(text(&run(s, ":%s/a/x/gc\nq")), s);
     // The match being asked about is drawn as `IncSearch` (`highlight_match`), the others as matches.
-    let mut e = run("ab ab\ncd", ":%s/b\\ncd|b/X/gc\n");
-    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 a{!b} a{b}", "1 {cd}"]);
-    feed(&mut e, "y");
-    assert_eq!(screen(&e.frame(20, 3))[..2], ["1 aX a{!b }", "1 {!cd}"]);
+    let sc = |e: &mut Editor| screen(&e.frame(100, 3))[..2].iter().map(|l| l.trim_end().to_string()).collect::<Vec<_>>();
+    assert_eq!(at_wait(&mut ed("ab ab\ncd"), ":%s/b\\ncd|b/X/gc\n", sc), ["1 a{!b} a{b}", "1 {cd}"]);
+    assert_eq!(at_wait(&mut ed("ab ab\ncd"), ":%s/b\\ncd|b/X/gc\ny", sc), ["1 aX a{!b }", "1 {!cd}"]);
     assert_eq!(run(s, ":s/q/x/c\n").msg(), "E486: Pattern not found: q");
     // Empty matches advance; replacements that grow the text keep the range.
     assert_eq!(text(&run("ab", ":s/x*/-/gc\nyyy")), "-a-b-");
@@ -1983,7 +2021,8 @@ fn set_options() {
     feed(&mut e, ":set ts?\n");
     assert_eq!(e.msg(), "  tabstop=4");
     feed(&mut e, ":set foo\n");
-    assert_eq!(e.msg(), "E518: Unknown option: foo");
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!(e.msg(), "  tabstop=4\nE518: Unknown option: foo");
     // A bare `:set` lists the options that are not at their default, in columns of 20.
     assert_eq!(run("a", ":set all&\n:set\n").msg(), "--- Options ---");
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{}", "  ignorecase", "  shiftwidth=5", "  tabstop=3"));
@@ -2104,9 +2143,9 @@ fn regex_search() {
     feed(&mut e, "n");
     assert_eq!(pos(&e), (0, 5));
     feed(&mut e, "gg0N");
-    assert_eq!((pos(&e), e.msg()), ((1, 3), "search hit TOP, continuing at BOTTOM"));
+    assert_eq!((pos(&e), e.msg()), ((1, 3), "?\\d+                                       W [3/3]"));
     feed(&mut e, "G$n");
-    assert_eq!((pos(&e), e.msg()), ((0, 1), "search hit BOTTOM, continuing at TOP"));
+    assert_eq!((pos(&e), e.msg()), ((0, 1), "/\\d+                                       W [1/3]"));
     assert_eq!(pos(&run(s, "/(?i)C\n")), (1, 0));
     assert_eq!(pos(&run(s, "/^a\n")), (0, 0));
     assert_eq!(pos(&run(s, "w/^a\n")), (0, 0));
@@ -2125,11 +2164,11 @@ fn regex_search() {
     feed(&mut e, "(");
     assert_eq!((pos(&e), screen(&e.frame(20, 3))[1].as_str()), ((0, 0), "1 c333 a"));
     // Highlights: regex matches, empty ones ignored.
-    assert_eq!(screen(&run(s, concat!(r"/\d+", "\n")).frame(20, 3))[0], "1 a{!1} b{22}");
-    assert_eq!(screen(&run(s, "/x*\n").frame(20, 3))[0], "1 a1 b22");
-    // `*` builds `\bword\b`; punctuation around the word does not matter.
+    assert_eq!(screen(&run(s, concat!(r"/\d+", "\n")).frame(80, 3))[0], "1 a{!1} b{22}");
+    assert_eq!(screen(&run(s, "/x*\n").frame(80, 3))[0], "1 a1 b22");
+    // `*` searches `\<word\>` (the pattern as Neovim writes it); punctuation around the word does not matter.
     let e = run("(foo) foo_x foo.", "l*");
-    assert_eq!((pos(&e), e.last_search.as_ref().unwrap().pat.as_str()), ((0, 12), r"\bfoo\b"));
+    assert_eq!((pos(&e), e.last_search.as_ref().unwrap().pat.as_str()), ((0, 12), r"\<foo\>"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2432,8 +2471,10 @@ fn typing_in_a_wrapped_line_updates_the_screen() {
 #[test]
 fn highlight_cache_follows_text_pattern_and_view() {
     let mut e = run("ab ab ab\nxb", "/b\n");
-    assert_eq!(screen(&e.frame(20, 4))[..2], ["1 a{!b} a{b} a{b}", "1 x{b}"]);
-    // Same text and view: served from the cache; an edit, a new pattern and a smaller view are not.
+    assert_eq!(screen(&e.frame(80, 4))[..2], ["1 a{!b} a{b} a{b}", "1 x{b}"]);
+    // Same text and view: served from the cache; an edit, a new pattern and a smaller view are not. (The count of the search is wider
+    // than the smaller view: it goes first.)
+    e.msgs.clear();
     assert_eq!(screen(&e.frame(20, 4))[..2], ["1 a{!b} a{b} a{b}", "1 x{b}"]);
     feed(&mut e, "0x");
     assert_eq!(screen(&e.frame(20, 4))[..2], ["1 {!b} a{b} a{b}", "1 x{b}"]);
@@ -2443,6 +2484,7 @@ fn highlight_cache_follows_text_pattern_and_view() {
     assert_eq!(screen(&e.frame(20, 2))[0], "2 {!x}b");
     // Many matches on one line, with wide chars before them: columns stay exact.
     let mut e = run(&"日a".repeat(1000), "/a\n");
+    e.msgs.clear();
     assert_eq!(screen(&e.frame(12, 2))[0], "1 日{!a}日{a}日{a}>");
 }
 
@@ -2729,11 +2771,15 @@ fn ex_read_write_saveas() {
     feed(&mut e, &format!(":2,3w {}\n", out.display()));
     assert_eq!(fs::read_to_string(&out).unwrap(), "b\nc\n");
     feed(&mut e, &format!(":1w {}\n", out.display()));
-    assert_eq!(e.msg(), "E13: File exists (add ! to override)");
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    let written = format!("\"{0}\"\n\"{0}\" [New] 2L, 4B written", out.display());
+    assert_eq!(e.msg(), format!("{written}\nE13: File exists (add ! to override)"));
     feed(&mut e, &format!(":1w! {}\n", out.display()));
     assert_eq!(fs::read_to_string(&out).unwrap(), "a\n");
     feed(&mut e, &format!(":w >> {}\n", out.display()));
     assert_eq!(fs::read_to_string(&out).unwrap(), "a\na\nb\nc\n");
+    // (Enter answers the prompt of the messages of the writes.)
+    feed(&mut e, "\n");
     feed(&mut e, ":2w\n");
     assert_eq!(e.msg(), "E140: Use ! to write partial buffer");
     feed(&mut e, ":2w!\n");
@@ -2799,7 +2845,8 @@ fn stats_compact_and_idle() {
     assert!(e.msg().starts_with(&format!("{pieces} pieces, ")), "{}", e.msg());
     assert!(e.msg().ends_with("4 bytes, 4 chars, 1 lines, 5 versions"), "{}", e.msg());
     feed(&mut e, ":compact\n");
-    assert_eq!((e.msg().to_string(), text(&e)), (format!("{pieces} pieces -> 1"), "bdfh".into()));
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!((e.msg().rsplit('\n').next().unwrap_or("").to_string(), text(&e)), (format!("{pieces} pieces -> 1"), "bdfh".into()));
     // History is kept.
     feed(&mut e, "u");
     assert_eq!(text(&e), "bdfgh");
@@ -2887,7 +2934,8 @@ fn buffers_switch_list_and_delete() {
     }
     // The last window refuses to quit while a hidden buffer is modified.
     feed(&mut e, ":q\n");
-    assert_eq!(e.msg(), format!("E37: No write since last change\nE162: No write since last change for buffer \"{}\"", b.display()));
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!(e.msg(), format!("E89: No write since last change for buffer 2 (add ! to override)\nE37: No write since last change\nE162: No write since last change for buffer \"{}\"", b.display()));
     assert!(feed(&mut e, ":qa\n"));
     feed(&mut e, ":b 2\n:bd!\n");
     // The buffer is deleted, not wiped: it stays as an unlisted one and is the alternate file.
@@ -3287,7 +3335,8 @@ fn highlight_command_reports_and_validates() {
     feed(&mut e, ":highlight Foo ctermfg=x\n");
     assert_eq!(e.msg(), "E421: Color name or number not recognized: ctermfg=x");
     feed(&mut e, ":hi NoSuchGroup\n");
-    assert_eq!(e.msg(), "E411: Highlight group not found: NoSuchGroup");
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!(e.msg(), "E421: Color name or number not recognized: ctermfg=x\nE411: Highlight group not found: NoSuchGroup");
     feed(&mut e, ":hi link Foo @keyword\n:hi Foo\n");
     assert_eq!(e.msg(), "Foo            xxx links to @keyword");
     feed(&mut e, ":hi clear\n:hi @keyword\n");
@@ -3341,7 +3390,8 @@ fn messages_have_a_kind_and_survive_motions() {
     assert_eq!(e.msg(), "E486: Pattern not found: zzz");
     feed(&mut e, ":");
     assert_eq!(e.msg(), "");
-    let e = run("a\nb", "G/a\n");
+    // (With `S` in 'shortmess' the wrap is a warning, without it the count says it.)
+    let e = run("a\nb", ":set shm+=S\nG/a\n");
     assert_eq!(e.msgs.level(), Level::Warning);
     assert_eq!(run("a", ":=\n").msgs.level(), Level::Info);
 }
@@ -3361,9 +3411,11 @@ fn multi_row_messages_wait_for_a_key() {
     feed(&mut e, ":messages\nj");
     assert_eq!((e.msg(), e.win.line), ("", 1));
     feed(&mut e, ":messages\n:");
-    assert_eq!((e.msg(), &e.mode), ("", &Mode::Command(String::new())));
+    // `:` at the prompt: the messages stay above the command line (`wait_return`).
+    assert_eq!((e.msg(), &e.mode), ("E492: Not an editor command: foo\nE492: Not an editor command: bar", &Mode::Command(String::new())));
+    // An empty history shows nothing (`ex_messages`).
     feed(&mut e, "\x1b:messages clear\n:messages\n");
-    assert_eq!(e.msg(), "No messages");
+    assert_eq!(e.msg(), "");
     assert!(e.command("messages x") && e.msg() == "E474: Invalid argument");
 }
 
@@ -3376,7 +3428,8 @@ fn messagesopt_sets_history_and_prompt() {
     assert_eq!(e.msg(), "  messagesopt=hit-enter,wait:50,history:2");
     for bad in ["history:3", "wait:x", "hit-enter,history:10001", "foo"] {
         feed(&mut e, &format!(":set mopt={bad}\n"));
-        assert_eq!(e.msg(), format!("E474: Invalid argument: mopt={bad}"));
+        // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+        assert_eq!(e.msg().rsplit('\n').next(), Some(format!("E474: Invalid argument: mopt={bad}").as_str()));
     }
     feed(&mut e, ":foo1\n:foo2\n:foo3\n");
     assert_eq!(e.msgs.list().0.lines().count(), 2);
@@ -3399,10 +3452,13 @@ fn messagesopt_sets_history_and_prompt() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn laststatus_showmode_and_showcmd() {
-    let mut e = run("a\nb\nc", ":sp\n");
+    let mut e = ed("a\nb\nc");
+    e.frame(30, 8);
+    feed(&mut e, ":sp\n");
     let rows = screen(&e.frame(30, 8));
     // Recorded with Neovim (`lines=8 ls=1`, `:sp`): the new window has 3 rows, the old one 2.
-    assert!(rows[3].starts_with("</rim-test") && rows[7].is_empty(), "{rows:?}");
+    // The window got a status row: the line typed is cleared from the column the shown command had before (`msg_clr_eos_force`).
+    assert!(rows[3].starts_with("</rim-test") && rows[7] == ":s", "{rows:?}");
     feed(&mut e, ":set ls=0\n");
     // 'laststatus' 0: only the window at the bottom has no status row (`last_status_rec`).
     let rows = screen(&e.frame(30, 8));
@@ -3741,7 +3797,8 @@ fn buffers_without_a_file() {
     // `:w file` names the buffer and writes it, unless the file exists.
     fs::write(&b, "old").unwrap();
     feed(&mut e, &format!(":w {}\n", b.display()));
-    assert_eq!((e.msg(), e.buf.path.is_none()), ("E13: File exists (add ! to override)", true));
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!((e.msg(), e.buf.path.is_none()), ("E37: No write since last change\nE162: No write since last change for buffer \"[No Name]\"\nE13: File exists (add ! to override)", true));
     feed(&mut e, &format!(":w {}\n", a.display()));
     e.wait_saves();
     assert_eq!((e.buf.path.as_deref(), fs::read_to_string(&a).unwrap().as_str(), e.is_dirty()), (Some(a.as_path()), "x\n", false));
@@ -4148,7 +4205,7 @@ fn command_line_window_for_searches() {
     // `q?` searches backward.
     // (The `x` given up with Esc is in the history as well: `getcmdline_int` puts the line there before it looks at `gotesc`.)
     feed(&mut e, "q?kk\n");
-    assert_eq!((e.win.line, e.msg()), (2, ""));
+    assert_eq!((e.win.line, e.msg()), (2, "?three                                       [1/1]"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -4373,7 +4430,8 @@ fn ctrl_v_codes_and_ctrl_k_digraphs_in_insert_and_on_the_command_line() {
     assert!(e.msg().lines().count() > 200 && e.msg().contains("Eu €  8364"));
     for (cmd, msg) in [(":dig abc 1\n", "E39: Number expected"), (":dig ab\n", "E39: Number expected"), (":dig a\n", "E1214: Digraph must be just two characters: a"), (":dig a\x16\x1b 1\n", "E104: Escape not allowed in digraph")] {
         feed(&mut e, cmd);
-        assert_eq!(e.msg(), msg);
+        // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+        assert_eq!(e.msg().rsplit('\n').next(), Some(msg));
     }
 }
 
@@ -5055,7 +5113,8 @@ fn mouse_clicks_drags_wheel_and_windows() {
     feed(&mut e, ":set mouse=a\n:set mouse?\n");
     assert_eq!((e.msg(), e.mouse_enabled()), ("  mouse=a", true));
     feed(&mut e, ":set mouse=z\n");
-    assert_eq!(e.msg(), "E539: Illegal character <z>: mouse=z");
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!(e.msg(), "  mouse=a\nE539: Illegal character <z>: mouse=z");
     // The wheel scrolls `mousescroll` lines, and the cursor stays on screen.
     let mut e = ed(&lines(30));
     e.frame(30, 8);
@@ -6012,19 +6071,19 @@ fn line_anchors_in_substitute() {
 fn backwards_range_asks_before_swapping() {
     let s = "a\nb\nc\nd";
     // `y` swaps and runs the command, the rest of the line with it (checked against Neovim 0.12.6).
-    let mut e = run(s, ":3,2d | let g:rest = 1\n");
-    assert_eq!((&e.mode, e.msg()), (&Mode::Confirm, "Backwards range given, OK to swap (y/n)?"));
-    assert_eq!(text(&e), s);
-    feed(&mut e, "y");
-    assert_eq!((text(&e).as_str(), &e.mode, e.msg()), ("a\nd", &Mode::Normal, ""));
+    // The command waits for the answer (`ask_yesno`).
+    let asked = at_wait(&mut ed(s), ":3,2d | let g:rest = 1\n", |e| (e.msg().to_string(), text(e)));
+    assert_eq!(asked, ("Backwards range given, OK to swap (y/n)?".to_string(), s.to_string()));
+    let mut e = run(s, ":3,2d | let g:rest = 1\ny");
+    assert_eq!((text(&e).as_str(), &e.mode, e.msg()), ("a\nd", &Mode::Normal, "Backwards range given, OK to swap (y/n)?y"));
     assert_eq!(e.eval_text("g:rest").unwrap(), "1");
     feed(&mut e, "u");
     assert_eq!(text(&e), s);
     // `n`, Esc and Ctrl+C refuse; the rest of the line is dropped too; other keys ask again.
     for no in ["n", "\x1b", "\x03"] {
-        let mut e = run(s, ":3,2d | let g:rest = 1\nz");
-        assert_eq!(e.mode, Mode::Confirm);
-        feed(&mut e, no);
+        let q = "Backwards range given, OK to swap (y/n)?";
+        assert_eq!(at_wait(&mut ed(s), ":3,2d | let g:rest = 1\nz", |e| e.msg().to_string()), format!("{q}z\n{q}"));
+        let mut e = run(s, &format!(":3,2d | let g:rest = 1\nz{no}"));
         assert_eq!((text(&e).as_str(), &e.mode), (s, &Mode::Normal));
         assert!(e.eval_text("exists('g:rest')").unwrap() == "0");
     }
@@ -7277,6 +7336,8 @@ fn the_status_line_follows_statusline_and_its_groups() {
     script(&mut e, &["let &stl = '%{1}'", "let &stl = '%{1+}'"]);
     let _ = e.frame(30, 4);
     assert!(e.global_opts.statusline.is_empty());
+    // (The error runs into the shown command and waits for a key.)
+    e.msgs.clear();
     assert_eq!(sign_row(&e.frame(30, 4), 2).trim_end(), "");
 }
 
@@ -7361,8 +7422,9 @@ fn the_xxx_of_a_highlight_listing_has_the_colors_of_its_group() {
     let mut e = ed("a");
     script(&mut e, &["set tgc", "hi Foo guifg=#ff0000"]);
     feed(&mut e, ":hi Foo\n");
+    // (It runs into the shown command: the row above the hit-enter prompt, as in Neovim.)
     let f = e.frame(60, 3);
-    let row = f.rows.last().unwrap();
+    let row = &f.rows[f.rows.len() - 2];
     let xxx = row.iter().find(|s| s.text == "xxx").expect("xxx span");
     assert!(matches!(xxx.style, Style::Syntax(st) if st.fg.is_some()), "{row:?}");
     // Another message is not a listing.
@@ -7901,8 +7963,11 @@ fn rows_drawn_again_from_the_last_frame_are_the_rows_made_from_scratch() {
     render::REUSED.with(|c| c.set(0));
     for setup in setups {
         let (mut a, mut b) = (ed(&text), ed(&text));
-        feed(&mut a, setup);
-        feed(&mut b, setup);
+        // (No count after a search: under load its 40 ms run out in one editor and not in the other.)
+        for e in [&mut a, &mut b] {
+            e.command("set shm+=S");
+            feed(e, setup);
+        }
         for round in 0..3 {
             for k in keys {
                 feed(&mut a, k);
@@ -8077,8 +8142,11 @@ fn settling_after_each_key_leaves_the_view_that_a_frame_after_each_key_leaves() 
     for setup in setups {
         for every in [3usize, usize::MAX] {
             let (mut a, mut b) = (ed(&text), ed(&text));
-            feed(&mut a, setup);
-            feed(&mut b, setup);
+            // (No count after a search: under load its 40 ms run out in one editor and not in the other.)
+            for e in [&mut a, &mut b] {
+                e.command("set shm+=S");
+                feed(e, setup);
+            }
             let (mut sa, mut sb) = (Shown::default(), Shown::default());
             let (mut ta, mut tb) = (Term::new(70, 24), Term::new(70, 24));
             let mut since = 0;
@@ -9030,13 +9098,18 @@ fn bang_runs_a_command_and_stop_asks_the_host_to_suspend() {
     feed(&mut e, ":!echo hi; echo err >&2\n");
     assert_eq!(e.msg(), ":!echo hi; echo err >&2\nhi\nerr");
     feed(&mut e, ":echo v:shell_error\n");
-    assert_eq!(e.msg(), "0");
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!(e.msg(), ":!echo hi; echo err >&2\nhi\nerr\n0");
+    // (Enter answers the prompt: the next line starts on a cleared row.)
+    feed(&mut e, "\n");
     feed(&mut e, ":!sh -c 'exit 3'\n");
     assert_eq!(e.msg(), ":!sh -c 'exit 3'\n\nshell returned 3");
     feed(&mut e, ":echo v:shell_error\n");
-    assert_eq!(e.msg(), "3");
+    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
+    assert_eq!(e.msg(), ":!sh -c 'exit 3'\n\nshell returned 3\n3");
     // `:silent` hides neither the output nor the status of the shell (`os_call_shell`, checked against `nvim --headless` with `:redir`),
-    // `:silent!` hides the status: a redirection sees it.
+    // `:silent!` hides the status: a redirection sees it. (Headless: the typed lines give the redirection no line break.)
+    e.headless = true;
     feed(&mut e, ":redir => g:o\n:silent !sh -c 'exit 3'\n:redir END\n:echo g:o\n");
     // (`do_shell` puts `\r` before the line break: the redirection has it.)
     assert_eq!(e.msg(), "\n:!sh -c 'exit 3'\r\n\nshell returned 3");
@@ -10002,7 +10075,7 @@ fn window_matches_are_drawn_by_priority_around_the_search() {
     let _ = env;
     // (A match has its group in both color planes: Neovim tells the cells apart by both.)
     let (hi, lo) = (e.both_planes(|env| e.hl_groups.style("MyHi", env).unwrap()), e.both_planes(|env| e.hl_groups.style("MyLo", env).unwrap()));
-    let f = e.frame(30, 4);
+    let f = e.frame(80, 4);
     let spans = |row: usize| f.rows[row].iter().filter(|s| s.style != Style::Plain && !s.text.trim().is_empty()).map(|s| (s.text.clone(), s.style)).collect::<Vec<_>>();
     // The search is over the match of priority 0, under the one of priority 20.
     let first = spans(0);
@@ -10012,7 +10085,7 @@ fn window_matches_are_drawn_by_priority_around_the_search() {
     assert!(spans(1).contains(&("a".to_string(), hi)), "{:?}", spans(1));
     // `:match` and `clearmatches()` take them away.
     e.command("call clearmatches() | match MyLo /baz/");
-    let f = e.frame(30, 4);
+    let f = e.frame(80, 4);
     assert!(f.rows[1].iter().any(|s| s.text == "baz" && s.style == lo));
 }
 
@@ -11044,14 +11117,418 @@ fn echohl_colors_echo_echon_echomsg_and_the_history() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn echohl_colors_the_prompt_of_input() {
-    // Neovim (`tools/nvim_ui.py`) draws the prompt of `input()` in the group of `:echohl` (`redrawcmdprompt`), the text typed plain.
+    // As Neovim 0.12.7 draws it (`tools/nvim_ui.py`, 40 columns): the lines before the last line break and the prompt of `input()` in
+    // the group of `:echohl` (`redrawcmdprompt`), the text typed plain. The frames are drawn while `input()` waits for its keys.
     let mut e = ed("");
-    let hl = e.hl_groups.name2id_pub("Title");
-    e.input_line = Some(super::cmdline::InputLine { prompt: "cd> ".into(), secret: false, complete: None, no_mapping: false, hl, result: None });
-    e.mode = Mode::Command("x".into());
-    e.line_pos = 1;
-    let f = e.frame(40, 6);
     let title = Style::Syntax(e.hl_groups.style("Title", e.buf.opts.env()).unwrap());
-    let last: Vec<_> = f.rows.last().unwrap().iter().filter(|s| !s.text.is_empty()).map(|s| (s.text.trim_end(), s.style)).collect();
-    assert_eq!(last, [("cd>", title), ("x", Style::Plain)]);
+    type Rows = Vec<Vec<(String, Style)>>;
+    let seen: std::rc::Rc<std::cell::RefCell<Rows>> = Default::default();
+    let s = seen.clone();
+    e.set_key_reader(Box::new(move |e, _, _| {
+        let f = e.frame(40, 6);
+        let rows = f.rows[f.rows.len() - 2..].iter().flatten().filter(|s| !s.text.trim().is_empty()).map(|s| (s.text.trim_end().to_string(), s.style)).collect();
+        s.borrow_mut().push(rows);
+        Some(if s.borrow().len() == 1 { KeyCode::Char('x') } else { KeyCode::Enter }.into())
+    }));
+    feed(&mut e, ":echohl Title | let g:r = input(\"ab\\ncd> \") | echohl None\n");
+    assert_eq!(e.eval_text("g:r").unwrap(), "x");
+    let row = |t: &str, s: Style| (t.to_string(), s);
+    assert_eq!(seen.borrow()[1], [row("ab", title), row("cd>", title), row("x", Style::Plain)]);
+    // What the command line showed before stays above too (7 rows: `x`, `a`, `b`, `p> y`).
+    let mut k = 0;
+    e.set_key_reader(Box::new(move |e, _, _| {
+        k += 1;
+        let f = e.frame(40, 7);
+        let rows: Vec<String> = f.rows[f.rows.len() - 4..].iter().map(|r| r.iter().map(|s| s.text.as_str()).collect::<String>().trim_end().to_string()).collect();
+        e.command(&format!("let g:rows = {:?}", rows.join("|")));
+        Some(if k == 1 { KeyCode::Char('y') } else { KeyCode::Enter }.into())
+    }));
+    feed(&mut e, ":echo \"x\" | let g:r = input(\"a\\nb\\np> \")\n");
+    assert_eq!(e.eval_text("g:rows").unwrap(), "x|a|b|p> y");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn prompts_for_a_key_are_in_their_groups() {
+    // As Neovim 0.12.7 draws them (`tools/nvim_ui.py`): the question of `:s///c` and of `ask_yesno` in `Question` (`HLF_R`), the message
+    // and the buttons of `confirm()` in `MoreMsg` (`HLF_M`).
+    let mut e = ed("a\nb");
+    let env = e.buf.opts.env();
+    let (q, more) = (Style::Syntax(e.hl_groups.style("Question", env).unwrap()), Style::Syntax(e.hl_groups.style("MoreMsg", env).unwrap()));
+    let last = |e: &mut Editor, n: usize| {
+        let f = e.frame(80, 6);
+        f.rows[f.rows.len() - n..].iter().map(|r| r.iter().filter(|s| !s.text.trim().is_empty()).map(|s| (s.text.trim_end().to_string(), s.style)).collect::<Vec<_>>()).collect::<Vec<_>>()
+    };
+    let asked = at_wait(&mut e, ":%s/a/x/gc\n", move |e| last(e, 1));
+    assert_eq!(asked, [[("replace with x? (y)es/(n)o/(a)ll/(q)uit/(l)ast/scroll up(^E)/down(^Y)".to_string(), q)]]);
+    let asked = at_wait(&mut e, ":2,1d\n", move |e| last(e, 1));
+    assert_eq!(asked[0][0], ("Backwards range given, OK to swap (y/n)?".to_string(), q));
+    e.set_key_reader(Box::new(|e, _, _| {
+        let f = e.frame(40, 6);
+        let rows: Vec<_> = f.rows[f.rows.len() - 2..].iter().flatten().filter(|s| !s.text.trim().is_empty()).map(|s| (s.text.trim_end().to_string(), s.style)).collect();
+        e.command(&format!("let g:rows = {:?}", format!("{rows:?}")));
+        Some(KeyCode::Enter.into())
+    }));
+    feed(&mut e, ":call confirm(\"Save?\", \"&Yes\\n&No\")\n");
+    assert_eq!(e.eval_text("g:rows").unwrap(), format!("{:?}", [("Save?".to_string(), more), ("[Y]es, (N)o:".to_string(), more)]));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn ctrl_e_and_ctrl_y_scroll_while_s_asks() {
+    // Neovim 0.12.7 (8 rows): `:4,$s/a/x/gc`, `^E ^E ^Y ^E y`: the window starts at line 3, line 4 replaced, line 5 asked about.
+    let mut e = ed(&["a"; 20].join("\n"));
+    e.set_size(90, 8);
+    let got = at_wait(&mut e, ":4,$s/a/x/gc\n\x05\x05\x19\x05y", |e| (e.eval_text("line('w0')").unwrap(), e.eval_text("getline(4)").unwrap(), pos(e).0));
+    assert_eq!(got, ("3".to_string(), "x".to_string(), 4));
+    let mut e = run(&["a"; 20].join("\n"), ":4,$s/a/x/gc\n\x03");
+    assert!(e.mode == Mode::Normal && e.eval_text("getline(4)").unwrap() == "a");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn s_confirm_waits_and_draws_its_question_as_neovim() {
+    // Recorded from Neovim 0.12.7 (`tools/nvim_ui.py`, 30 x 8): the question wraps over the rows it needs, below a `msgsep` row, in place
+    // of the one before it; the window does not scroll for it.
+    let a20 = ["a"; 20].join("\n");
+    let q = ["", "replace with x? (y)es/(n)o/(a)", "ll/(q)uit/(l)ast/scroll up(^E)", "/down(^Y)"];
+    for (keys, top) in [("", ["{a}", "{a}", "{a}", "{!a}"]), ("\x05", ["{a}", "{a}", "{!a}", "{a}"]), ("y", ["{a}", "{a}", "{a}", "x"])] {
+        let mut e = ed(&a20);
+        e.command("set nonu nornu");
+        e.set_size(30, 8);
+        let rows = at_wait(&mut e, &format!(":4,$s/a/x/gc\n{keys}"), |e| screen(&e.frame(30, 8)));
+        assert_eq!(rows, [&top[..], &q[..]].concat(), "{keys:?}");
+    }
+    // The command waits: what follows it on the line runs after the answers. The question is no message: `:redir` gets the line break
+    // each one starts on, the history nothing; `msg("")` ends a session without a report.
+    for (keys, redir, hist) in [("q", "\n\n", ""), ("nq", "\n\n\n", ""), ("a", "\n\n3 substitutions on 3 lines", "3 substitutions on 3 lines"), ("yyy", "\n\n\n\n3 substitutions on 3 lines", "3 substitutions on 3 lines"), ("l", "\n\n", "")] {
+        let mut e = ed(&a20);
+        feed(&mut e, &format!(":redir => g:r | 4,6s/a/x/gc | redir END\n{keys}"));
+        assert_eq!((e.eval_text("g:r").unwrap(), e.msgs.list().0), (redir.to_string(), hist.to_string()), "{keys}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_message_that_scrolls_up_has_the_msgsep_row_above_it() {
+    // Recorded from Neovim 0.12.7 (`tools/nvim_ui.py`, 30 x 8): the row above is the `msgsep` item of 'fillchars' in `MsgSeparator`,
+    // and "Press ENTER" wraps as the message does.
+    let mut e = ed(&["a"; 20].join("\n"));
+    e.command("set nonu nornu");
+    e.set_size(30, 8);
+    feed(&mut e, ":echo \"1\\n2\\n3\"\n");
+    assert_eq!(screen(&e.frame(30, 8)), ["a", "a", "", "1", "2", "3", "Press ENTER or type command to", " continue"]);
+    feed(&mut e, "\n:set fcs=msgsep:- | hi MsgSeparator ctermbg=1 | echo \"1\\n2\"\n");
+    let f = e.frame(30, 8);
+    let sep = &f.rows[3][0];
+    assert_eq!((sep.text.as_str(), sep.style), ("-".repeat(30).as_str(), Style::Syntax(e.hl_groups.style("MsgSeparator", e.buf.opts.env()).unwrap())));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn typed_lines_and_their_questions_in_a_redirection_as_neovim() {
+    // Recorded from Neovim 0.12.7 with a screen (`tools/nvim_ui.py`, `full_screen`): each typed command line gives a redirection the line
+    // break it starts with, the column back at 0 (headless Neovim, as the corpora are recorded, does neither). The question of a backwards
+    // range is no message: `:redir` gets an Esc as `n` after it (`msg_putchar`), the history nothing.
+    let prompt_n = format!("{}n\n", " ".repeat(40));
+    for (keys, want) in [
+        (":redir => g:r\n:echo 1\n:echo 2\n:redir END\n", "\n\n1\n\n2\n"),
+        (":redir => g:r\n:let x = 1\n:let y = 1\n:redir END\n", "\n\n\n"),
+        (":redir => g:r\njj:redir END\n", "\n"),
+        (":redir => g:r\n:echon \"x\"\n:redir END\n", "\nx\n"),
+        (":redir => g:r | echon \"x\"\n:redir END\n", "x\n"),
+        (":redir => g:r\n:silent echo 1\n:redir END\n", "\n\n1\n"),
+        (":redir => g:r | 3,1d\ny:redir END\n", "\n3 fewer lines\n"),
+        (":redir => g:r | 3,1d\nn:redir END\n", "\n"),
+        (":redir => g:r | 3,1d\n\x1b:redir END\n", prompt_n.as_str()),
+    ] {
+        let mut e = ed(&["a"; 20].join("\n"));
+        feed(&mut e, keys);
+        assert_eq!(e.eval_text("g:r").unwrap(), want, "{keys:?}");
+    }
+    for (k, hist, lines) in [("y", "\n3 fewer lines", "17"), ("n", "", "20"), ("\x1b", "", "20")] {
+        let mut e = ed(&["a"; 20].join("\n"));
+        feed(&mut e, &format!(":3,1d\n{k}"));
+        assert_eq!((e.eval_text("execute('messages')").unwrap(), e.eval_text("line('$')").unwrap()), (hist.to_string(), lines.to_string()), "{k:?}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn the_answer_of_a_question_stays_under_the_ruler_and_the_shown_command() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the question stays with its key until a redraw, each other key on a row
+    // of its own; the ruler of the message row is written over it, the shown command too once a key of Normal mode came.
+    let a20 = ["a"; 20].join("\n");
+    let q = "Backwards range given, OK to swap (y/n)?";
+    let mut e = ed(&a20);
+    let rows = at_wait(&mut e, ":3,1d\nxz", |e| screen(&e.frame(50, 6))[3..].to_vec());
+    assert_eq!(rows, [format!("{q}x"), format!("{q}z"), q.to_string()]);
+    let mut e = ed(&a20);
+    feed(&mut e, ":3,1d\nxn");
+    assert_eq!(screen(&e.frame(50, 6))[3..], [format!("{q}x"), format!("{q}n"), "Press ENTER or type command to continue".to_string()]);
+    for (ls, k, want) in [
+        ("2", "n", "Backwards range given, OK to swap (y/n)?n"),
+        ("2", "\x1b", "Backwards range given, OK to swap (y/n)?n"),
+        ("2", "nj", "Backwards range given, OK to swap (y/n)"),
+        ("2", "nd", "Backwards range given, OK to swap (y/n)d"),
+        ("0", "n", "Backwards range given, OK to swa1,1           Top"),
+        ("0", "\x1b", "Backwards range given, OK to swa1,1           Top"),
+        ("0", "n\x1b", "Backwards range given,          1,1           Top"),
+        ("0", "nj", "Backwards range given,          2,1           Top"),
+        ("0", "nd", "Backwards range given,d         1,1           Top"),
+    ] {
+        let mut e = ed(&a20);
+        e.command(&format!("set nonu nornu ls={ls} ru sc"));
+        feed(&mut e, &format!(":3,1d\n{k}"));
+        assert_eq!(screen(&e.frame(50, 6)).last().unwrap(), want, "ls={ls} {k:?}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_message_that_runs_into_the_shown_command_waits_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `msg_check` gives a hit-enter prompt to a message of one row that
+    // reaches `sc_col` (39 with a status line, 22 with the ruler on the row), also when the next key was typed ahead; a shorter one stays
+    // and has the shown command and the ruler beside it. An empty `:echo` after a message starts a row of its own.
+    let a20 = ["a"; 20].join("\n");
+    let x = |n| "x".repeat(n);
+    let press = "Press ENTER or type command to continue".to_string();
+    for (ls, keys, want) in [
+        ("2", ":echo repeat('x',35)\n", (None, x(35))),
+        ("2", ":echo repeat('x',35)\nd", (None, format!("{}    d", x(35)))),
+        ("2", ":echo repeat('x',38)\n", (None, x(38))),
+        ("2", ":echo repeat('x',45)\n", (Some(x(45)), press.clone())),
+        ("2", ":echo repeat('x',40) | echo ''\n", (Some(String::new()), press.clone())),
+        ("0", ":echo repeat('x',35)\n", (Some(x(35)), press.clone())),
+        ("0", ":echoerr repeat('x',35)\n", (Some(x(35)), press.clone())),
+        ("0", ":echo repeat('x',35)\nj", (Some("a".into()), format!("{}2,1           Top", " ".repeat(32)))),
+        ("0", ":echo repeat('x',35)\nd", (Some("a".into()), format!("{}d         1,1           Top", " ".repeat(22)))),
+        ("0", ":echo 'short'\nj", (Some("a".into()), format!("short{}2,1           Top", " ".repeat(27)))),
+    ] {
+        let mut e = ed(&a20);
+        e.command(&format!("set nonu nornu ls={ls} ru sc"));
+        e.set_size(50, 6);
+        feed(&mut e, keys);
+        let rows = screen(&e.frame(50, 6));
+        let got: Vec<&str> = rows[4..].iter().map(|r| r.trim_end()).collect();
+        assert_eq!(got[1], want.1, "ls={ls} {keys:?}");
+        if let Some(above) = &want.0 {
+            assert_eq!(got[0], above, "ls={ls} {keys:?}");
+        }
+    }
+}
+
+/// Feeds `pre` to a 50x6 editor (`nonu nornu ru sc`), then each key, and gives the rows `rows` from the bottom after each.
+fn rows_after_keys(text: &str, pre: &str, keys: &[&str], rows: usize) -> Vec<Vec<String>> {
+    let mut e = ed(text);
+    e.command("set nonu nornu ru sc");
+    e.frame(50, 6);
+    feed(&mut e, pre);
+    e.frame(50, 6);
+    keys.iter()
+        .map(|k| {
+            feed(&mut e, k);
+            let r = screen(&e.frame(50, 6));
+            r[6 - rows..].iter().map(|x| x.trim_end().to_string()).collect()
+        })
+        .collect()
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_search_writes_its_pattern_and_count_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `do_search` writes the pattern and the offset padded to the shown command,
+    // `cmdline_search_stat` the count (`W` when it wrapped, not with `s` in 'shortmess'), cut in the middle when wider (`*`); with `S` only
+    // the pattern, the wrap as a warning. The count is `keep_msg`: shown again after the redraw, the ruler beside it only from the next key.
+    let a20 = ["a"; 20].join("\n");
+    let cases: &[(&str, &[(&str, &str)])] = &[
+        (":set ls=0\n", &[("/a\n", "/a            [2/20]"), ("n", "/a            [3/20]"), ("N", "?a            [2/20]"), ("3n", "/a            [5/20]"), ("G", "/a            [5/20]            20,1          Bot"), ("n", "/a          W [1/20]"), ("?a\n", "?a         W [20/20]"), ("gg", "?a         W [20/20]            1,1           Top"), ("N", "/a            [2/20]"), ("/a/e\n", "/a/e           [3/20]"), ("*", "/\\<a\\>   ...   [4/20]"), ("#", "?\\<a\\>   ...   [3/20]"), (":set shm+=S\n", ":set shm+=S                     3,1           Top"), ("n", "?\\<a\\>                          2,1           Top"), ("G", "?\\<a\\>                          20,1          Bot"), ("n", "?\\<a\\>                          19,1          Bot"), (":set shm+=s\n", ":set shm+=s                     19,1          Bot"), ("n", "?\\<a\\>                          18,1          Bot")]),
+        (":set ls=2\n", &[("/a\n", "/a                             [2/20]"), ("n", "/a                             [3/20]"), ("G", "/a                             [3/20]"), ("n", "/a                           W [1/20]"), ("/b\n", "E486: Pattern not found: b")]),
+        (":set ls=0 shm+=s\n", &[("/a\n", "/a            [2/20]"), ("G", "/a            [2/20]            20,1          Bot"), ("n", "/a            [1/20]")]),
+    ];
+    for (pre, steps) in cases {
+        let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
+        let got = rows_after_keys(&a20, pre, &keys, 1);
+        for ((key, want), row) in steps.iter().zip(got) {
+            assert_eq!(row[0], *want, "{pre:?} {key:?}");
+        }
+    }
+    // A `<silent>` mapping (`cmd_silent`): its command line is not drawn, its search writes only the count.
+    let mut e = ed(&a20);
+    e.command("set nonu nornu ru sc ls=0");
+    e.command("nnoremap <silent> gx :let x=1<CR>");
+    e.command("nnoremap <silent> gn n");
+    e.command("nnoremap gm :let y=2<CR>");
+    e.frame(50, 6);
+    for (key, want) in [
+        ("gx", "                                1,1           Top"),
+        ("/a\n", "/a            [2/20]"),
+        ("gn", "              [3/20]"),
+        ("gm", ":let y=2                        3,1           Top"),
+        (":set shm+=S\n", ":set shm+=S                     3,1           Top"),
+        ("gn", ":set shm+=S                     4,1           Top"),
+    ] {
+        feed(&mut e, key);
+        assert_eq!(screen(&e.frame(50, 6))[5].trim_end(), want, "{key:?}");
+    }
+    // `:redir` gets the pattern, the count and the count again (`normal_redraw`), as every `keep_msg`.
+    for (keys, want) in [
+        ("/a\nn", "\n/a                  \n\n/a            [2/20]\n/a            [2/20]\n/a                  \n\n/a            [3/20]\n/a            [3/20]\n"),
+        (":1,3d\n", "\n\n3 fewer lines\n3 fewer lines\n"),
+        ("yy5p", "\n5 more lines\n5 more lines\n"),
+    ] {
+        let mut e = ed(&a20);
+        e.command("set ls=0");
+        e.frame(50, 6);
+        feed(&mut e, ":redir => g:r\n");
+        e.frame(50, 6);
+        for k in keys.split_inclusive(['\n', 'n', 'p']) {
+            feed(&mut e, k);
+            e.frame(50, 6);
+        }
+        feed(&mut e, ":redir END\n");
+        assert_eq!(e.eval_text("g:r").unwrap(), want, "{keys:?}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_typed_command_line_stays_on_the_row_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6: nothing clears the line typed but a message, the mode, `Ctrl+L`, `:redraw!` or another
+    // command line; the shown command and the ruler are written over it.
+    let a20 = ["a"; 20].join("\n");
+    let cases: &[(&str, &[(&str, &str)])] = &[
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("j", ":let x=1                        2,1           Top"), ("l", ":let x=1                        2,1           Top"), ("dd", ":let x=1                        2,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("i", "-- INSERT --                    1,1           Top"), ("\u{1b}", "                                1,1           Top"), ("j", "                                2,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("\u{c}", "                                1,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), (":redraw\n", ":redraw                         1,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("v", "-- VISUAL --          1         1,1           Top"), ("\u{1b}", "                                1,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("\u{5}", ":let x=1                        2,1            6%"), ("G", ":let x=1                        20,1          Bot"), ("gg", ":let x=1                        1,1           Top")]),
+        (":set ls=2\n", &[(":let xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", ":let xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1"), ("j", ":let xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")]),
+        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxxxx=1\n", ":let xxxxxxxxxxxxxxxxx=1        1,1           Top"), ("j", ":let xxxxxxxxxxxxxxxxx          2,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), (":\u{1b}", "                                1,1           Top"), (":let y\u{7f}\u{7f}\u{7f}\u{7f}\u{7f}\u{7f}", "                                1,1           Top")]),
+        (":set ls=0 sc\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("2", ":let x=1              2         1,1           Top"), ("d", ":let x=1              2d        1,1           Top")]),
+    ];
+    for (pre, steps) in cases {
+        let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
+        let got = rows_after_keys(&a20, pre, &keys, 1);
+        for ((key, want), row) in steps.iter().zip(got) {
+            assert_eq!(row[0], *want, "{pre:?} {key:?}");
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn cmdheight_rows_hold_messages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6: a message (or the line typed) starts on the first row of 'cmdheight' and wraps over its rows,
+    // the mode, the shown command and the ruler are on its last one; a hit-enter prompt only past the rows, or when the last row runs
+    // into the shown command.
+    let cases: &[(&str, Steps)] = &[
+        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',40)\"\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :ec\"\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=2\n", &[(":exe \"norm! :echo repeat('w',40)\"\n", &["a", "[No Name] [+]                   1,1            Top", ""])]),
+        (":set ls=0\n", &[("/xxxxxxxxxxxxxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',35)\n", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "                                1,1           Top"]), ("j", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "                                2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',60)\n", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxx                      1,1           Top"]), ("j", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxx                      2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',75)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"]), ("j", &["a", "", "                                2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',99)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',101)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "x", "Press ENTER or type command to continue"])]),
+        (":set ls=0 ch=2\n", &[("/a\n", &["a", "/a", "              [2/20]"]), ("G", &["a", "/a", "              [2/20]            20,1          Bot"]), ("n", &["a", "/a", "            W [1/20]"]), (":let x=1\n", &["a", ":let x=1", "                                1,1           Top"]), ("j", &["a", ":let x=1", "                                2,1           Top"])]),
+        (":set ls=0 ch=3\n", &[(":echo repeat('x',35)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "", "                                1,1           Top"]), (":echo repeat('x',140)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"])]),
+        (":set ls=0 ch=2\n", &[(":echo \"a\\nb\"\n", &["a", "a", "b                               1,1           Top"]), (":echo \"a\\nb\\nc\"\n", &["b", "c", "Press ENTER or type command to continue"])]),
+    ];
+    rows_as_recorded(cases);
+}
+
+type Steps<'a> = &'a [(&'a str, &'a [&'a str])];
+
+/// Each case of `cases` (keys before, then keys and the last three rows Neovim showed after them at 50x6) over twenty lines `a`.
+fn rows_as_recorded(cases: &[(&str, Steps)]) {
+    let a20 = ["a"; 20].join("\n");
+    for (pre, steps) in cases {
+        let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
+        let got = rows_after_keys(&a20, pre, &keys, 3);
+        for ((key, want), rows) in steps.iter().zip(got) {
+            // (The status line names the buffer: Neovim's has none. The colors of the matches are not compared.)
+            let rows: Vec<String> = rows
+                .iter()
+                .map(|r| match r.strip_prefix("/nonexistent/rim-test") {
+                    Some(rest) => format!("[No Name] [+]        {rest}"),
+                    None => r.replace(['{', '}', '!'], ""),
+                })
+                .collect();
+            assert_eq!(rows, *want, "{pre:?} {key:?}");
+        }
+    }
+}
+
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_typed_line_wider_than_the_command_line_scrolls_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6. A line that needs more rows than 'cmdheight' scrolled the screen (`msgsep` row above it):
+    // the redraw clears it, a message after it waits, a search shows the rows of the line but the last one under the prompt. A line
+    // typed at a hit-enter prompt (`:`, or `/` without 'incsearch') goes below the messages, which stay; what it writes goes below them.
+    let cases: &[(&str, Steps)] = &[
+        (":set ls=0\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"]), ("k", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[(":let g:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy=1\n", &["a", "a", ":let g:yyyyyyyyyyyyyyyyyyyyyyyyy1,1           Top"]), ("j", &["a", "a", ":let g:yyyyyyyyyyyyyyy          2,1           Top"])]),
+        (":set ls=0\n", &[(":let g:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz=1\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"]), ("\u{c}", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=2\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", "[No Name] [+]                   1,1            Top", ""]), ("j", &["a", "[No Name] [+]                   2,1            Top", ""])]),
+        (":set ls=0 ch=2\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", ":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxx=1             1,1           Top"]), ("j", &["a", ":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxx=1             2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":let g:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz=1\n", &["a", "", "                                1,1           Top"]), ("j", &["a", "", "                                2,1           Top"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"]), ("n", &["a", "a", "/x*x*x*x*...   [4/20]"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["a", "a", "/x*x*x*x*...   [2/20]"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"])]),
+        (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["a", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x...x*x*x*x*x*x*x", "*x*a           [2/20]"]), ("n", &["a", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x...x*x*x*x*x*x*x", "*x*a           [3/20]"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*/e\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["a", "a", "/x*x*x*x*...   [2/20]"])]),
+        (":set ls=0\n", &[(":echo 1|/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
+        (":set ls=0\n", &[(":echo 1|let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("j", &["a", "", "                                3,1           Top"])]),
+        (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"])]),
+        (":set ls=2\n", &[("/a\n", &["a", "[No Name] [+]                   2,1            Top", "/a                             [2/20]"]), ("/b\n", &["a", "[No Name] [+]                   2,1            Top", "E486: Pattern not found: b"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["a", "[No Name] [+]                   4,1            Top", "/x*x*x*x*x*x*x*x*...a           [4/20]"]), ("n", &["a", "[No Name] [+]                   5,1             6%", "/x*x*x*x*x*x*x*x*...a           [5/20]"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("let x=1", &["a", "b", ":let x=1"]), ("\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":let x=1\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":echo 2\n", &["b", "2", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["a", "a", "/a"]), ("\n", &["a", "a", "/a            [2/20]"]), ("n", &["a", "a", "/a            [3/20]"])]),
+        (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"]), ("\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"])]),
+        (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), (":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &["E486: Pattern not found: b", ":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"]), ("\"\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo \"a\\nb\\nc\"\n", &["b", "c", "Press ENTER or type command to continue"]), (":let x=1\n", &["a", "", "                                1,1           Top"]), ("j", &["a", "", "                                2,1           Top"])]),
+        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["", "E486: Pattern not found: b", "/a"]), ("\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
+        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["E486: Pattern not found: b", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"]), ("\n", &["E486: Pattern not found: b", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
+        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/c\n", &["E486: Pattern not found: b", "E486: Pattern not found: c", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &["", ":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"]), ("\"\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"])]),
+        (":set ls=0 ch=2\n", &[(":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &[":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("\u{1b}", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+    ];
+    rows_as_recorded(cases);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn messages_of_a_command_line_and_its_keys_wait_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6: an empty `:echo` starts a row the next message goes on, `:redraw` asks for no prompt
+    // (`need_wait_return = false`), the messages of a command line typed by `:normal` are below each other with the ones after it
+    // (`msg_didout |= save_msg_didout`).
+    let cases: &[(&str, Steps)] = &[
+        (":set ls=0\n", &[(":echo repeat('w',30)|echo ''\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|echo 'x'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|redraw\n", &["a", "a", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww  1,1           Top"]), ("j", &["a", "a", "wwwwwwwwwwwwwwwwwwwwww          2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|redraw|echo 'x'\n", &["a", "a", "x                               1,1           Top"]), ("j", &["a", "a", "x                               2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',10)|echon repeat('v',20)\n", &["", "wwwwwwwwwwvvvvvvvvvvvvvvvvvvvv", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"|echo ''\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|echo \"\"|echo 'y'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "y", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":call feedkeys('j')|echo repeat('w',30)\n", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"\n", &["", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"|echo 'z'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"|echo 'z'\n", &["q", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo 'q'|exe \"norm! :echo 'r'\\r\"|echo 'z'\n", &["r", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"\n", &["a", "a", "q                               1,1           Top"]), ("j", &["a", "a", "q                               2,1           Top"])]),
+    ];
+    rows_as_recorded(cases);
 }

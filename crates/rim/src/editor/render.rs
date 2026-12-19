@@ -172,6 +172,10 @@ const FILL_FOLDCLOSED: char = '+';
 const FILL_FOLDSEP: char = '\u{2502}';
 /// The `eob:` item: the rows past the last line of a window (`win_draw_end`).
 const FILL_EOB: char = '~';
+/// The `msgsep:` item: the row above a message that scrolled up (`ui_comp_msg_set_pos`).
+const FILL_MSGSEP: char = ' ';
+/// The cells of the shown command (`SHOWCMD_COLS`).
+const SHOWCMD_COLS: usize = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Style {
@@ -2432,7 +2436,7 @@ impl Editor {
     /// of `frame` and `draw`; the rows are made by the next frame, which the windows do not need to have had in between.
     pub fn settle(&mut self, w: usize, h: usize) {
         // `update_screen` shows `keep_msg` and forgets it, drawn or not: the message stays the last one, the next frame shows it.
-        self.keep_msg = None;
+        self.show_keep_msg();
         // A key typed on the command line leaves the windows as they are (`getcmdline` makes no `update_topline` or `validate_cursor`):
         // laying the window out again when nothing it reads changed gives what the last time gave. Counting its rows at each key of a
         // typed search was half the time of the search (`feel_check`).
@@ -2528,7 +2532,7 @@ impl Editor {
         self.frame_seq += 1;
         let seq = self.frame_seq;
         // `update_screen` shows `keep_msg` and forgets it.
-        self.keep_msg = None;
+        self.show_keep_msg();
         // `ins_redraw`: `pum_check_clear`.
         self.pum_check_clear();
         // `start_search_hl`: 'hlsearch' has `'redrawtime'` for all the windows of this redraw.
@@ -2922,10 +2926,26 @@ impl Editor {
                     }
                 })
                 .collect();
-            (cmd_rows, (x, (area.h + 1 - n + row).saturating_sub(usize::from(self.buf.opts.cmdheight == 0))), line_idx)
+            // `input()` goes on below what this command line has shown (`msg_row`): the messages and the lines of its prompt before
+            // the last line break stay above it.
+            // (So does a command line typed at a hit-enter prompt: `msgs.under`.)
+            let cmd_rows = match (self.input_line.is_some() || self.msgs.under).then(|| self.msgs.text()).filter(|t| !t.is_empty() && (self.msgs.didout || t.ends_with('\n'))) {
+                Some(t) => {
+                    let t = t.strip_suffix('\n').unwrap_or(t);
+                    let mut head: Vec<Vec<Span>> = self.msg_lines(t, w).iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)).collect();
+                    head.extend(cmd_rows);
+                    head
+                }
+                None => cmd_rows,
+            };
+            // (The line starts on the first row of 'cmdheight', or higher when it has more rows.)
+            let ch = self.buf.opts.cmdheight;
+            (cmd_rows, (x, (area.h + ch).saturating_sub(n.max(ch)) + row), line_idx)
         } else if self.buf.opts.cmdheight == 0 && self.msgs.text().is_empty() {
             // 'cmdheight' 0: no mode, ruler or pending keys, the row is the windows' until a message needs it.
             (Vec::new(), cursor, in_mode)
+        } else if self.buf.opts.cmdheight > 1 {
+            (self.message_rows(w, cur_status, self.buf.opts.cmdheight), cursor, in_mode)
         } else {
             (vec![self.message_row(w, cur_status)], cursor, in_mode)
         };
@@ -2934,10 +2954,21 @@ impl Editor {
         if self.buf.opts.arabicshape && !self.buf.opts.termbidi {
             cmd_rows.iter_mut().for_each(arabic_shape_row);
         }
-        // With 'cmdheight' 0 the command line and the messages are drawn over the last rows of the windows.
-        rows.truncate(rows.len().saturating_sub(cmd_rows.len().saturating_sub(usize::from(self.buf.opts.cmdheight > 0))));
+        // What does not fit 'cmdheight' is drawn over the last rows of the windows (with 'cmdheight' 0 all of it); the rest of the rows of
+        // 'cmdheight' is blank.
+        let ch = self.buf.opts.cmdheight;
+        let cmd_len = cmd_rows.len();
+        rows.truncate(rows.len().saturating_sub(cmd_len.saturating_sub(ch)));
+        // A command line taller than 'cmdheight' scrolled the screen up: the `msgsep` row is above it (`ui_comp_msg_set_pos`).
+        if ch > 0 && cmd_len > ch && !rows.is_empty() && matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+            rows.pop();
+            let style = self.hl_groups.style("MsgSeparator", self.buf.opts.env()).map_or(Style::Plain, Style::Syntax);
+            let c = self.fillchar("msgsep", FILL_MSGSEP);
+            rows.push(vec![Span { style, text: c.to_string().repeat(w / graphemes::count_cells(&c.to_string()).max(1)) }]);
+        }
         let cmd_start = rows.len();
         rows.extend(cmd_rows);
+        rows.extend((cmd_len..ch).map(|_| Vec::new()));
         let wild = self.wild_draw(w, cmd_start);
         quiet &= wild.is_empty();
         for (y, x, spans) in wild {
@@ -2964,25 +2995,19 @@ impl Editor {
         let (mut cursor, mut bar) = (cursor, bar);
         // A message of several rows (or one wider than the screen) covers the bottom of the screen
         // and waits for a key, like vim's hit-enter prompt.
-        let lines: Vec<(String, Style, MsgRuns)> = if self.msgs.text().is_empty() {
-            Vec::new()
-        } else {
-            self.msgs.text().split('\n').enumerate().flat_map(|(i, part)| {
-                let style = msg_style(self.msgs.line_level(i));
-                let runs: MsgRuns = self.msgs.marks.iter().filter(|m| m.0 == i).map(|m| (m.1.clone(), m.2)).collect();
-                if runs.is_empty() {
-                    wrap(&msg_cells(part), w).into_iter().map(|l| (l, style, Vec::new())).collect::<Vec<_>>()
-                } else {
-                    let (cells, runs) = msg_cells_marked(part, &runs);
-                    wrap_marked(&cells, w, &runs).into_iter().map(|(l, r)| (l, style, r)).collect()
-                }
-            }).collect()
-        };
-        if lines.len() > 1 && !self.msgs.hint && !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm) {
-            (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter && !self.dialog);
+        let lines = self.msg_lines(self.msgs.text(), w);
+        // The question of `:s///c` (`prompt_for_input`) scrolls up as a message does, and waits for its key without a hit-enter prompt.
+        let asking = matches!(self.mode, Mode::Confirm) && !self.dialog;
+        // `msg_check`: a message whose last row is the last of the screen and runs into the shown command waits for a key too, so that
+        // the ruler and the shown command are not written over it.
+        let ch_rows = self.buf.opts.cmdheight.max(1);
+        if (lines.len() > ch_rows || self.msg_runs_into()) && !self.msgs.hint && (asking || !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm)) {
+            if !asking {
+                (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter && !self.dialog);
+            }
             quiet = false;
             let total = rows.len();
-            if self.buf.opts.more && lines.len() + 1 > total {
+            if !asking && self.buf.opts.more && lines.len() + 1 > total {
                 // Taller than the screen: a pager shows a page at a time (keys in `Editor::pager_key`).
                 let page = total - 1;
                 let top = self.msgs.pager.unwrap_or(0).min(lines.len() - page);
@@ -2990,25 +3015,40 @@ impl Editor {
                 rows.clear();
                 rows.extend(lines[top..top + page].iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)));
                 let prompt = if top + page >= lines.len() { "Press ENTER or type command to continue" } else { "-- More --" };
+                // shortcut: the prompt of the pager is cut to one row (a page is the screen less one row), where Neovim wraps "Press ENTER" on
+                // a screen narrower than it; upgrade when someone pages on such a screen.
                 rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
                 (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), super::cursor::N);
             } else {
                 self.msgs.pager = None;
                 // shortcut: with `nomore` output taller than the screen shows its last rows, when someone needs them cut differently
-                rows.pop();
-                let prompt = usize::from(self.msgs.prompt);
-                let keep = (rows.len() + 1 - prompt).min(lines.len());
-                rows.truncate((rows.len() + 1).saturating_sub(keep + prompt));
+                rows.truncate(rows.len().saturating_sub(ch_rows));
+                // "Press ENTER" is text of the message grid: it wraps as the rest does.
+                const PRESS: &str = "Press ENTER or type command to continue";
+                let press = if !asking && self.msgs.prompt && !self.dialog { wrap(PRESS, w) } else { Vec::new() };
+                let room = (rows.len() + ch_rows).saturating_sub(press.len());
+                let keep = room.min(lines.len());
+                // `ui_comp_msg_set_pos`: the row above a message that scrolled up is the `msgsep` item of 'fillchars' in `MsgSeparator`.
+                let sep = usize::from(keep < room);
+                rows.truncate(room - keep - sep);
+                if sep == 1 {
+                    let style = self.hl_groups.style("MsgSeparator", self.buf.opts.env()).map_or(Style::Plain, Style::Syntax);
+                    let c = self.fillchar("msgsep", FILL_MSGSEP);
+                    rows.push(vec![Span { style, text: c.to_string().repeat(w / graphemes::count_cells(&c.to_string()).max(1)) }]);
+                }
                 rows.extend(lines[lines.len() - keep..].iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)));
-                if self.dialog {
+                if asking {
+                    // The cursor waits after the question.
+                    (cursor, bar) = ((lines.last().map_or(0, |l| str_width(&l.0)).min(w - 1), rows.len() - 1), in_mode);
+                } else if self.dialog {
                     // The rows stay until the answer.
                 } else if !self.msgs.prompt {
                     let wait = self.buf.opts.msg_wait.unwrap_or(0);
                     self.msgs.deadline.get_or_insert_with(|| Instant::now() + Duration::from_millis(wait as u64));
                 } else {
-                    let prompt = "Press ENTER or type command to continue";
-                    rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
-                    (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), super::cursor::N);
+                    let last = press.last().map_or(0, |l| str_width(l)).min(w - 1);
+                    rows.extend(press.into_iter().map(|text| vec![Span { style: Style::MoreMsg, text }]));
+                    (cursor, bar) = ((last, rows.len() - 1), super::cursor::N);
                 }
             }
         }
@@ -3017,10 +3057,6 @@ impl Editor {
         if !quiet {
             self.win.row_hashes = None;
             self.windows.iter_mut().for_each(|w| w.row_hashes = None);
-        }
-        // The rest of a command line taller than a row: 'cmdheight'.
-        for _ in 1..self.buf.opts.cmdheight {
-            rows.push(Vec::new());
         }
         // `next_search_hl`: a search of 'hlsearch' that ran past `'redrawtime'` stops it (`set_no_hlsearch(true)`, as `:nohlsearch`).
         if self.hl_timed_out.take() {
@@ -3298,11 +3334,63 @@ impl Editor {
         out
     }
 
+    /// `normal_redraw`: `keep_msg` is written again after the redraw (`msg()` out of the history: a redirection gets it again) and
+    /// forgotten; its `msg_clr_eos` clears the ruler and the shown command beside it until the next key.
+    fn show_keep_msg(&mut self) {
+        if let Some((seq, _)) = self.keep_msg.take()
+            && matches!(self.mode, Mode::Normal | Mode::Visual(_))
+            && seq == self.msgs.seq
+            && !self.msgs.text().is_empty()
+        {
+            let text = self.msgs.text().to_string();
+            self.capture_msg(&text, false);
+            self.msgs.eos = Some(seq);
+        }
+    }
+
+    /// `msg_check`: the message has one row, the last of the screen, and runs into the shown command.
+    // shortcut: checked on the message shown, not on each one written (Neovim keeps `need_wait_return` once a message ran into it, also
+    // when a later one of the same command cleared the row), upgrade when a script needs that prompt.
+    pub(super) fn msg_runs_into(&self) -> bool {
+        let (sc_col, w) = (self.sc_col(), self.cols);
+        let ch = self.buf.opts.cmdheight;
+        if self.msgs.wait == Some(self.msgs.seq) && !self.msgs.text().is_empty() {
+            return true;
+        }
+        let lines = self.msg_lines(self.msgs.text(), w);
+        ch > 0 && lines.len() == ch && self.msgs.no_wait != Some(self.msgs.seq) && lines.last().is_some_and(|(l, ..)| str_width(l) >= sc_col)
+    }
+
     /// The message row when no command line is being typed: the message, or the mode and the
     /// recording register, with the pending keys and the cursor position on the right.
     fn message_row(&mut self, w: usize, has_status: bool) -> Vec<Span> {
+        self.message_row_of(w, has_status, None)
+    }
+
+    /// The rows of the command line area ('cmdheight' over 1) when no command line is being typed: the message (or the command line
+    /// typed last) from its first row down, the mode, the shown command and the ruler on its last row (`msg_pos_mode`, `comp_col`), over
+    /// the message when it reaches that row.
+    fn message_rows(&mut self, w: usize, has_status: bool, ch: usize) -> Vec<Vec<Span>> {
+        let text = self.msgs.text().to_string();
+        let lines: Vec<(String, Style, MsgRuns)> = if !text.is_empty() {
+            self.msg_lines(&text, w)
+        } else if let Some((_, _, t)) = self.cmdline_left.as_ref().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared) {
+            wrap(&msg_cells(t), w).into_iter().map(|l| (l, Style::Plain, Vec::new())).collect()
+        } else {
+            Vec::new()
+        };
+        let mut out: Vec<Vec<Span>> = lines.iter().take(ch - 1).map(|(l, style, r)| self.msg_line_spans(l, *style, r)).collect();
+        out.resize(ch - 1, Vec::new());
+        let last = lines.get(ch - 1).cloned();
+        out.push(self.message_row_of(w, has_status, Some(last)));
+        out
+    }
+
+    /// `message_row` with the last row of the message given (`Some`: none when the message ends above it) instead of the message.
+    fn message_row_of(&mut self, w: usize, has_status: bool, part: Option<Option<(String, Style, MsgRuns)>>) -> Vec<Span> {
+        let has_msg = part.as_ref().map_or(!self.msgs.text().is_empty(), Option::is_some);
         let o = &self.buf.opts;
-        let (style, left, sub) = if self.msgs.text().is_empty() {
+        let (style, left, sub) = if !has_msg {
             // With the language mappings in use the name of the keymap follows the mode (`get_keymap_str`).
             let lang = if self.win.opts.arabic { Some(" Arabic".to_string()) } else { self.keymap_label().map(|l| format!(" ({l})")) };
             let lang = if matches!(self.mode, Mode::Insert) { lang.unwrap_or_default() } else { String::new() };
@@ -3348,11 +3436,28 @@ impl Editor {
             } else {
                 (Style::ModeMsg, format!("{}{rec}", if o.showmode { mode.as_str() } else { "" }), None)
             }
+        } else if let Some(Some((l, st, _))) = &part {
+            (*st, l.clone(), None)
         } else {
             (msg_style(self.msgs.level()), msg_cells(self.msgs.text()), None)
         };
+        // The command line typed last is still there while no message and no mode was written over it.
+        let mut from_cmd = false;
+        let (style, left) = if has_msg {
+            (style, left)
+        } else if !left.is_empty() || sub.is_some() {
+            self.cmdline_left = None;
+            (style, left)
+        } else if let Some((_, _, text)) = self.cmdline_left.as_ref().filter(|(seq, cl, _)| part.is_none() && *seq == self.msgs.seq && *cl == self.msgs.cleared) {
+            from_cmd = true;
+            (Style::Plain, msg_cells(text))
+        } else {
+            (style, left)
+        };
         // The runs of a message of one row in their own group (none for the mode), moved as `msg_cells` moved the text.
-        let runs: MsgRuns = if self.msgs.text().is_empty() || self.msgs.text().contains('\n') || self.msgs.marks.is_empty() {
+        let runs: MsgRuns = if let Some(p) = &part {
+            p.as_ref().map_or_else(Vec::new, |l| l.2.clone())
+        } else if self.msgs.text().is_empty() || self.msgs.text().contains('\n') || self.msgs.marks.is_empty() {
             Vec::new()
         } else {
             let line: MsgRuns = self.msgs.marks.iter().filter(|m| m.0 == 0).map(|m| (m.1.clone(), m.2)).collect();
@@ -3362,25 +3467,51 @@ impl Editor {
         // The pending keys and the ruler go where `comp_col` puts them, when the message leaves room.
         let (sc_col, _) = self.comp_col(w, has_status);
         let keys = if o.showcmd && o.showcmdloc == "last" { self.showcmd_text() } else { String::new() };
+        // (Not while `:s///c` waits for its key: nothing is redrawn under its question.)
+        let is_msg = (has_msg || from_cmd) && self.mode != Mode::Confirm;
         let mut right: Vec<(usize, Vec<Span>)> = Vec::new();
-        if !keys.is_empty() {
+        if is_msg && self.msgs.sc_over == Some(self.msgs.seq) && str_width(&left) > sc_col {
+            // A key of Normal mode found the message on the screen: the shown command was written over ten of its cells
+            // (`display_showcmd`).
+            let shown: String = take_cols(&[Span { style: Style::Plain, text: keys }], 0, SHOWCMD_COLS).into_iter().map(|s| s.text).collect();
+            let pad = " ".repeat(SHOWCMD_COLS - str_width(&shown));
+            right.push((sc_col, vec![Span { style: Style::Plain, text: shown + &pad }]));
+        } else if !keys.is_empty() {
             right.push((sc_col, vec![Span { style: Style::Plain, text: keys }]));
         }
         if !has_status && let Some(r) = self.ruler_cells(w) {
             right.push(r);
         }
+        if is_msg && self.msgs.eos == Some(self.msgs.seq) {
+            right.clear();
+        }
         let mut spans = Vec::new();
         let lw = str_width(&left) + sub.as_ref().map_or(0, |(t, _)| str_width(t));
         let mut at = lw;
         let mut tail = Vec::new();
-        for (col, sp) in right {
-            if col < at + usize::from(at > 0) {
+        for (col, sp) in &right {
+            if *col < at + usize::from(at > 0) {
                 tail.clear();
+                if is_msg {
+                    // A message that stays (a question and its answer) has them written over it, as the grid of Neovim does.
+                    let text = fit(&left, w);
+                    let have = str_width(text.trim_end_matches(' '));
+                    let mut row = self.msg_line_spans(text.trim_end_matches(' '), style, &runs);
+                    row.push(Span { style: Style::Plain, text: " ".repeat(w - have) });
+                    for (col, sp) in right {
+                        let end = col + sp.iter().map(|s| str_width(&s.text)).sum::<usize>();
+                        let mut next = take_cols(&row, 0, col);
+                        next.extend(sp);
+                        next.extend(take_cols(&row, end.min(w), w));
+                        row = next;
+                    }
+                    return take_cols(&row, 0, w);
+                }
                 break;
             }
             tail.push(Span { style: Style::Plain, text: " ".repeat(col - at) });
             at = col + sp.iter().map(|s| str_width(&s.text)).sum::<usize>();
-            tail.extend(sp);
+            tail.extend(sp.iter().cloned());
         }
         if let Some((text, st)) = sub {
             // The name of the completion mode and what follows it, in their own groups.
@@ -3411,6 +3542,26 @@ impl Editor {
 
     /// A line of a message as spans: in the listing of `:highlight` the `xxx` after the name of a group is drawn with the group; the
     /// `runs` of the line (its bytes) in their own group, without the one of the message (`msg_puts_hl`).
+    /// The rows of the message `text` (the current one, or its start), each with its level's style and its runs, cut at `w` cells.
+    fn msg_lines(&self, text: &str, w: usize) -> Vec<(String, Style, MsgRuns)> {
+        if text.is_empty() {
+            return Vec::new();
+        }
+        text.split('\n')
+            .enumerate()
+            .flat_map(|(i, part)| {
+                let style = msg_style(self.msgs.line_level(i));
+                let runs: MsgRuns = self.msgs.marks.iter().filter(|m| m.0 == i).map(|m| (m.1.clone(), m.2)).collect();
+                if runs.is_empty() {
+                    wrap(&msg_cells(part), w).into_iter().map(|l| (l, style, Vec::new())).collect::<Vec<_>>()
+                } else {
+                    let (cells, runs) = msg_cells_marked(part, &runs);
+                    wrap_marked(&cells, w, &runs).into_iter().map(|(l, r)| (l, style, r)).collect()
+                }
+            })
+            .collect()
+    }
+
     fn msg_line_spans(&self, line: &str, style: Style, runs: &[(std::ops::Range<usize>, MsgHl)]) -> Vec<Span> {
         if !runs.is_empty() {
             let env = self.buf.opts.env();
@@ -4755,7 +4906,7 @@ fn wrap_cursor(s: &str, w: usize) -> (usize, usize) {
 
 /// A line of a message as the screen shows it (`msg_puts_display`): a tab goes to the next multiple of 8
 /// columns, a carriage return back to column 0, where the next text overwrites.
-fn msg_cells(line: &str) -> String {
+pub(super) fn msg_cells(line: &str) -> String {
     msg_cells_marked(line, &[]).0
 }
 

@@ -104,6 +104,9 @@ impl MsgBuf {
     }
 }
 
+/// The current message, the level of its lines, its runs, and whether something was shown in this command line.
+type Shown = (Option<(Level, String)>, Vec<Level>, Vec<Mark>, bool);
+
 #[derive(Default)]
 pub(super) struct Messages {
     cur: Option<(Level, String)>,
@@ -114,10 +117,27 @@ pub(super) struct Messages {
     history: VecDeque<(Level, String, usize)>,
     /// The group (`:echohl`) of the next message `show_as` remembers (`msg_hist_add(.., hl_id)`).
     pub hist_hl: usize,
+    /// What was shown before the first question of `:s///c` (`show_question`): each question takes the place of the one before.
+    question: Option<Shown>,
     /// The last message of more than one row, for `g<` (`last_msgchunk`), with its runs.
     pub last_rows: Option<(Level, String, Vec<Mark>)>,
     /// Messages shown so far: a command tells whether it reported something by comparing it.
     pub seq: u64,
+    /// The message with this `seq` had the shown command written over it (`display_showcmd` at `sc_col`, ten cells): a key of Normal mode
+    /// came while it was on the screen.
+    pub sc_over: Option<u64>,
+    /// The message with this `seq` was written under `no_wait_return` (the question of `ask_yesno` and its key): `msg_check` asks for no
+    /// hit-enter prompt when it runs into the shown command.
+    pub no_wait: Option<u64>,
+    /// The message with this `seq` was written again after the redraw (`keep_msg`): nothing is drawn beside it until a key comes.
+    pub eos: Option<u64>,
+    /// The message with this `seq` came after a typed command line that scrolled the screen (`msg_scrolled`): it waits for a key.
+    pub wait: Option<u64>,
+    /// A command line is typed below the messages of a hit-enter prompt (`wait_return` with `:`: `cmdline_row = msg_row`,
+    /// `skip_redraw`): they stay above it, and what it writes goes below them.
+    pub under: bool,
+    /// An empty `:echo` started a row and wrote nothing on it (`msg_didout` off): the next message goes on that row.
+    pub open_row: bool,
     /// The message with this `seq` is a `:highlight` listing: its `xxx` is drawn with the group.
     pub hi_seq: u64,
     /// The message is the startup hint: not kept in the history, gone at the first key.
@@ -184,6 +204,19 @@ pub(super) fn utf_printable(c: u32) -> bool {
 }
 
 /// `vim_strsize`: the cells of `s`, a grapheme cluster at a time.
+/// The start of `s` that fits `n` cells (as [`cells`] counts them).
+pub(super) fn cut_cells(s: &str, n: usize) -> &str {
+    let (mut w, mut end) = (0, 0);
+    for g in super::graphemes::iter(s) {
+        w += cells(g);
+        if w > n {
+            break;
+        }
+        end += g.len();
+    }
+    &s[..end]
+}
+
 pub(super) fn cells(s: &str) -> usize {
     graphemes::iter(s).map(|g| graphemes::width(g, 1)).sum()
 }
@@ -285,18 +318,23 @@ impl Messages {
         // `msg_start` with `msg_scroll`: a message after another one starts on the next row, and keeps its
         // own colour.
         let own = level;
-        let joined = self.scroll && self.didout && !text.is_empty();
+        // (An empty `:echo` started a row and wrote nothing on it, `msg_didout` is off: the next message goes on that row.)
+        let open = self.scroll && !self.didout && !text.is_empty() && std::mem::take(&mut self.open_row);
+        let joined = (self.scroll && self.didout && !text.is_empty()) || open;
         let n = text.split('\n').count();
         let new = std::mem::take(&mut self.pending);
+        if open {
+            self.levels.pop();
+        }
         if joined {
-            let before = self.text().split('\n').count();
+            let before = self.text().split('\n').count() - usize::from(open);
             self.marks.extend(new.into_iter().map(|(l, r, g)| (l + before, r, g)));
         } else {
             self.marks = new;
         }
         let text = if joined {
             self.levels.extend(std::iter::repeat_n(own, n));
-            format!("{}\n{text}", self.text())
+            format!("{}{}{text}", self.text(), if open { "" } else { "\n" })
         } else {
             self.levels = vec![own; n];
             text
@@ -319,6 +357,27 @@ impl Messages {
             }
         }
         self.cur = Some((level, text));
+    }
+
+    /// A question that waits for a key (`prompt_for_input` of `do_sub`): below what the command line showed, in place of the question before
+    /// it (`gotocmdline`), in `Question`, not remembered.
+    pub fn show_question(&mut self, text: String, keep: usize) {
+        match &self.question {
+            Some((cur, levels, marks, didout)) => (self.cur, self.levels, self.marks, self.didout) = (cur.clone(), levels.clone(), marks.clone(), *didout),
+            None => self.question = Some((self.cur.clone(), self.levels.clone(), self.marks.clone(), self.didout)),
+        }
+        let mut m = MsgBuf::default();
+        m.puts_hl(&text, "Question");
+        self.pending = m.marks;
+        self.show_with(Level::Info, text, keep, false);
+    }
+
+    /// The questions are over: what was shown before them comes back.
+    pub fn end_questions(&mut self) {
+        if let Some((cur, levels, marks, didout)) = self.question.take() {
+            (self.cur, self.levels, self.marks, self.didout) = (cur, levels, marks, didout);
+            self.hit_enter = self.text().contains('\n');
+        }
     }
 
     /// The startup hint: shown, not remembered.
@@ -419,7 +478,9 @@ impl Messages {
 
     /// `:echon`: continues the message of this command line; the first one just shows.
     pub fn append(&mut self, level: Level, text: &str, keep: usize) {
-        if self.scroll && self.didout {
+        if self.scroll && (self.didout || (self.open_row && !text.is_empty())) {
+            self.open_row = false;
+            self.didout = true;
             // The runs of `text` go on from where the message is.
             let before = self.text().split('\n').count() - 1;
             let col = self.text().len() - self.text().rfind('\n').map_or(0, |i| i + 1);
@@ -436,15 +497,47 @@ impl Messages {
         }
     }
 
+    /// `s` (no line break) written on the row of the message, after it: the key typed at a prompt.
+    pub fn put_after(&mut self, s: &str) {
+        let Some((level, text)) = self.cur.take() else { return };
+        self.cur = Some((level, text + s));
+        self.seq += 1;
+        self.no_wait = Some(self.seq);
+    }
+
     pub fn clear(&mut self) {
         self.didout = false;
+        self.open_row = false;
         self.cleared += 1;
+        self.hint = false;
         self.levels.clear();
         self.marks.clear();
         self.cur = None;
         self.hit_enter = false;
         self.deadline = None;
         self.pager = None;
+    }
+
+    /// What the message row holds, for [`Messages::restore`].
+    pub fn snapshot(&self) -> (Option<(Level, String)>, Vec<Level>, Vec<Mark>) {
+        (self.cur.clone(), self.levels.clone(), self.marks.clone())
+    }
+
+    /// Puts back a [`Messages::snapshot`] as a new message, with the rows `more` below it.
+    pub fn restore(&mut self, (cur, levels, marks): (Option<(Level, String)>, Vec<Level>, Vec<Mark>), more: &str) {
+        (self.cur, self.levels, self.marks) = (cur, levels, marks);
+        if !more.is_empty() {
+            match &mut self.cur {
+                Some((_, t)) if !t.is_empty() => {
+                    t.push('\n');
+                    t.push_str(more);
+                }
+                _ => self.cur = Some((Level::Info, more.to_string())),
+            }
+            self.levels.extend(std::iter::repeat_n(Level::Info, more.split('\n').count()));
+        }
+        self.seq += 1;
+        self.hit_enter = self.text().contains('\n');
     }
 
     pub fn text(&self) -> &str {
@@ -584,6 +677,13 @@ impl Editor {
         self.info_rows_marked(MsgBuf { text: rows, marks: Vec::new() });
     }
 
+    /// The next message shown is `text` all in `group` (`msg_puts_hl`), unless it is not shown (`:silent`).
+    pub(super) fn next_msg_in(&mut self, text: &str, group: &'static str) {
+        let mut m = MsgBuf::default();
+        m.puts_hl(text, group);
+        self.msgs.pending = if self.scripts.msg_silent == 0 { m.marks } else { Vec::new() };
+    }
+
     /// `info_rows` of a message with runs in their own group.
     pub(super) fn info_rows_marked(&mut self, msg: MsgBuf) {
         let keep = self.buf.opts.msg_history;
@@ -630,11 +730,7 @@ impl Editor {
         // `comp_col`: `last_stl_height(false) > 0`.
         let ls = self.buf.opts.laststatus;
         let status = ls > 1 || (ls == 1 && leaves.len() > 1);
-        let mut sc = if status { 0 } else { 18 };
-        if self.buf.opts.showcmd {
-            sc += if status { 11 } else { 10 };
-        }
-        self.cols.saturating_sub(sc)
+        self.comp_col(self.cols, status).0
     }
 
     /// `msg_strtrunc`: a message that does not fit the row is cut in the middle (`...`) when `'shortmess'` has `T`, so that
@@ -713,7 +809,9 @@ impl Editor {
         let ls = self.buf.opts.laststatus;
         let last_has_status = ls == 2 || (ls == 1 && !self.windows.is_empty());
         let (sc_col, _) = self.comp_col(self.cols, last_has_status);
-        if !self.msgs.scrolled && graphemes::iter(text).map(|g| graphemes::width(g, 1)).sum::<usize>() < sc_col {
+        // (`msg_attr_keep` measures the message as `msg_strtrunc` cut it.)
+        let text = self.msg_strtrunc(text.to_string());
+        if !self.msgs.scrolled && cells(&text) < sc_col {
             self.keep_msg = Some((self.msgs.seq, more));
         }
     }
@@ -774,9 +872,13 @@ impl Editor {
             return;
         }
         let keep = self.buf.opts.msg_history;
-        let text = text.into();
+        // `give_warning`: `msg()` cuts it to the row, under `no_wait_return` it asks for no hit-enter prompt.
+        let text: String = text.into();
+        self.set_vv("warningmsg", &text);
+        let text = self.msg_strtrunc(text);
         self.capture_msg(&text, false);
         self.msgs.show(Level::Warning, text, keep);
+        self.msgs.no_wait = Some(self.msgs.seq);
     }
 
     pub(super) fn error(&mut self, text: impl Into<String>) {
@@ -931,11 +1033,15 @@ impl Editor {
         match arg {
             "" => {
                 let (list, levels, marks) = self.msgs.list();
+                // `ex_messages` writes nothing for an empty history.
+                if list.is_empty() {
+                    return Ok(());
+                }
                 self.capture_msg(&list, false);
                 // Shown, not recorded again; each entry in its own colors.
                 self.msgs.levels = levels;
                 self.msgs.marks = marks;
-                self.msgs.cur = Some((Level::Info, if list.is_empty() { "No messages".into() } else { list.clone() }));
+                self.msgs.cur = Some((Level::Info, list.clone()));
                 self.msgs.hit_enter = list.contains('\n');
                 Ok(())
             }

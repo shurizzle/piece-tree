@@ -139,6 +139,8 @@ fn empty_pattern(p: &str) -> bool {
 impl Editor {
     /// Starts typing a command or search line: the cursor is at the end of `mode`'s text. `CmdlineEnter` follows.
     pub(super) fn enter_line(&mut self, mode: Mode) {
+        // The new command line is drawn over the one left there.
+        self.cmdline_left = None;
         // `init_incsearch_state`.
         let cur = (self.win.line, self.win.col);
         self.inc_is = IncState { save_cursor: cur, search_start: cur, match_start: cur, match_end: None, did: false, first: 0, last: usize::MAX, count: 1, cur: None };
@@ -753,10 +755,29 @@ impl Editor {
             return;
         }
         self.push_history(0, cmd);
-        self.msgs.start_col = 1 + super::graphemes::iter(cmd).map(|g| super::graphemes::width(g, 1)).sum::<usize>();
+        // What was typed stays on the row (nothing clears it) unless a `<silent>` mapping typed it (`cmd_silent`: never drawn).
+        // A line that scrolled the screen is cleared by the redraw; a message after it waits for a key (`need_wait_return`).
+        let text = format!(":{cmd}");
+        let scrolled = self.typed_scrolled(&text);
+        self.cmdline_left = (!self.cmd_silent && !scrolled).then_some((self.msgs.seq, self.msgs.cleared, text));
+        // (Drawn after the `:` that opened it: no shown command is over it.)
+        self.msgs.sc_over = None;
+        // `msg_start` of `do_cmdline`: on a screen (`full_screen`) a redirection gets the line break each typed command line starts with
+        // (what it holds is not redirected: `redir_off`) and the column is back at 0; without one (headless, as the corpora are recorded)
+        // the column is left after the text of the line.
+        if self.headless {
+            self.msgs.start_col = 1 + super::graphemes::iter(cmd).map(|g| super::graphemes::width(g, 1)).sum::<usize>();
+        } else {
+            self.capture_msg("", false);
+            self.msgs.start_col = 0;
+        }
         self.scripts.typed = true;
+        let seq = self.msgs.seq;
         if !self.command(cmd) {
             self.quit = true;
+        }
+        if scrolled && self.msgs.seq != seq && !self.msgs.text().is_empty() {
+            self.msgs.wait = Some(self.msgs.seq);
         }
         // Remembered for the `:` register after it ran, so that `:@:` works.
         if let Some(line) = self.new_last_cmdline.take() {
@@ -771,8 +792,24 @@ impl Editor {
         }
     }
 
+    /// The typed line `t` needs more rows than 'cmdheight' (the cursor after it counts): it scrolled the screen up (`msg_scrolled`).
+    fn typed_scrolled(&self, t: &str) -> bool {
+        !self.cmd_silent && super::messages::cells(t) >= self.cols * self.buf.opts.cmdheight.max(1)
+    }
+
     /// Runs the search `typed` (pattern and offset) from `search_origin`, in the direction of `search_back`.
     pub(super) fn run_search(&mut self, typed: &str) {
+        // Below the messages of a hit-enter prompt an error goes under them (`msg_scroll`).
+        let scroll = self.msgs.scroll;
+        self.msgs.scroll |= self.msgs.under;
+        self.run_search_line(typed);
+        self.msgs.scroll = scroll;
+    }
+
+    fn run_search_line(&mut self, typed: &str) {
+        let line = super::render::msg_cells(&format!("{}{typed}", if self.search_back { '?' } else { '/' }));
+        let scrolled = self.typed_scrolled(&line);
+        let under = self.msgs.under.then(|| self.msgs.snapshot());
         let search_op = self.search_op.take();
         self.push_history(1, typed);
         // `nv_search`: the search sets the `''` mark only when the cursor did not move.
@@ -839,6 +876,16 @@ impl Editor {
             self.scripts.global_busy |= !mark;
             self.move_to('n', to);
             self.scripts.global_busy = busy;
+        }
+        // The line scrolled the screen: what the search writes goes under the hit-enter prompt, which shows the rows of the line but the
+        // last one (recorded from Neovim: `a_typed_line_wider_than_the_command_line_scrolls_as_neovim`).
+        // So do the messages above a line typed at a hit-enter prompt.
+        if (scrolled || under.is_some()) && target.is_some() {
+            let rows = if scrolled { super::messages::cells(&line) / self.cols } else { 0 };
+            let shown = super::messages::cut_cells(&line, rows * self.cols).to_string();
+            self.keep_msg = None;
+            self.msgs.restore(under.unwrap_or_default(), &shown);
+            self.msgs.wait = Some(self.msgs.seq);
         }
         // (`c/pat` left Insert mode on the column the change starts at, the end of the line too.)
         if self.mode != Mode::Insert {

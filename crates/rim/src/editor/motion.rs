@@ -67,6 +67,11 @@ pub(super) struct CharSearch {
 /// Motions that set the `''` mark when they move the cursor (vim "jumps").
 pub(super) const JUMPS: &str = "Gg%nN*#HML`'(){}\u{E16F}";
 
+/// `SEARCH_STAT_BUF_LEN`: the room of the count of a search.
+const SEARCH_STAT_BUF_LEN: usize = 16;
+/// `SEARCH_STAT_DEF_TIMEOUT` (ms).
+const SEARCH_STAT_DEF_TIMEOUT: i64 = 40;
+
 impl Editor {
     /// Clusters from `p` forward, as their first chars; each line but the last ends with `\n`. Lazy: a
     /// line is read in place and only as far as the caller consumes it, and the start is found
@@ -644,6 +649,8 @@ impl Editor {
                 self.history.init(self.buf.opts.history);
                 self.history.add(super::cmdhist::HIST_SEARCH, &hist, '\0', Some(self.maptick));
                 let mut s = search::Search::word(&word, ident, self.buf.opts.ignorecase);
+                // (The pattern as Neovim makes it: what `n` writes and `searchcount()` counts.)
+                s.pat = hist;
                 s.back = key == '#';
                 self.set_last_search(Some(s));
                 self.set_vim_var_nr("searchforward", i64::from(key == '*'));
@@ -819,6 +826,9 @@ impl Editor {
         let mut cur = self.offset_of(start);
         let mut found = None;
         let mut any_wrapped = false;
+        let dirc = if forward { '/' } else { '?' };
+        let cursor = (self.win.line, self.win.col);
+        let echo = self.search_echo(dirc, &s);
         for i in 0..n {
             let text = self.buf.doc.text();
             let r = if i == 0 && edge && forward == (k > 0) {
@@ -841,7 +851,10 @@ impl Editor {
             }
             if wrapped {
                 any_wrapped = true;
-                self.warn(if forward { "search hit BOTTOM, continuing at TOP" } else { "search hit TOP, continuing at BOTTOM" });
+                // (Without `S` the count says it, a `W` before it.)
+                if !self.buf.opts.shortmess('s') && self.buf.opts.shortmess('S') {
+                    self.warn(if forward { "search hit BOTTOM, continuing at TOP" } else { "search hit TOP, continuing at BOTTOM" });
+                }
             }
             // (`searchit` goes on from the end of a match with `SEARCH_END`: its last char.)
             cur = if (end_fwd || end_back) && !m.is_empty() { self.buf.doc.text().floor_char_boundary(m.end - 1) } else { m.start };
@@ -853,7 +866,109 @@ impl Editor {
             self.apply_autocmds(super::script::auevents::EVENT_SEARCHWRAPPED, None, None, false, None);
         }
         let (p, k) = self.offset_target(&m, s.offset);
+        if let Some(buf) = echo {
+            // `cmdline_search_stat`: counted again for a count, an offset, or a closed fold the search does not open.
+            let fold = !self.global_opts.foldopen.split(',').any(|f| f == "search") && self.has_folding(cursor.0 as i64 + 1).is_some();
+            let recompute = n != 1 || p != self.pos_of(m.start) || fold;
+            let top_bot = any_wrapped && !self.buf.opts.shortmess('s');
+            self.search_stat_msg(dirc, buf, p, cursor, top_bot, recompute, &s.pat);
+        }
         Some((p, k, any_wrapped))
+    }
+
+    /// The bytes of the shown search, as `do_search` sizes `msgbuf`: up to the shown command (all the rows a message scrolled), at least
+    /// room for the count.
+    fn search_msg_room(&self) -> usize {
+        let ch = self.buf.opts.cmdheight.max(1);
+        if self.msgs.scrolled { ch * self.cols - 1 } else { (ch - 1) * self.cols + self.sc_col() - 1 }
+    }
+
+    /// `do_search` with `SEARCH_ECHO`: before searching, the direction, the pattern and the offset are written (`msgbuf`, padded with
+    /// blanks to where the count goes, cut in the middle when longer than the room). The padded text when the count follows (no `S` in
+    /// 'shortmess').
+    fn search_echo(&mut self, dirc: char, s: &search::Search) -> Option<String> {
+        let stat = !self.buf.opts.shortmess('S');
+        if self.scripts.msg_silent > 0 || (self.cmd_silent && !stat) {
+            return None;
+        }
+        let off = match s.offset {
+            search::Offset::None | search::Offset::Start(0) => String::new(),
+            search::Offset::Start(k) => format!("{dirc}s{k:+}"),
+            search::Offset::End(0) => format!("{dirc}e"),
+            search::Offset::End(k) => format!("{dirc}e{k:+}"),
+            search::Offset::Lines(k) => format!("{dirc}{k:+}"),
+        };
+        let size = if stat { self.search_msg_room().max(s.pat.len() + off.len() + SEARCH_STAT_BUF_LEN + 3) } else { s.pat.len() + off.len() + 3 };
+        // A composing char first is drawn on a blank (`utf_iscomposing_first`: of no width).
+        let lead = if s.pat.chars().next().is_some_and(|c| c != '\0' && unicode_width::UnicodeWidthChar::width(c) == Some(0)) { " " } else { "" };
+        // (Typed by a `<silent>` mapping only the count is written.)
+        let mut buf = if self.cmd_silent { String::new() } else { format!("{dirc}{lead}{}{off}", s.pat) };
+        let pad = (size - 1).saturating_sub(buf.len());
+        buf.push_str(&" ".repeat(pad));
+        // `msg_strtrunc(msgbuf, true)`.
+        let room = self.search_msg_room();
+        if room > 0 && super::messages::cells(&buf) > room {
+            buf = super::messages::trunc_string(&buf, room);
+        }
+        if self.win.opts.rightleft && self.win.opts.rightleftcmd.starts_with('s') {
+            // Shown on the left, reversed: the 'ruler' and 'showcmd' would blank it out on the right.
+            let rev: String = super::graphemes::iter(&buf).rev().collect();
+            let text = rev.trim_start_matches(' ');
+            buf = format!("{text}{}", " ".repeat(rev.len() - text.len()));
+        }
+        if !self.cmd_silent {
+            let keep = self.buf.opts.msg_history;
+            self.capture_msg(&buf, false);
+            // (Below the messages of a hit-enter prompt what comes next is written over it: `gotocmdline` goes back to its row.)
+            if !self.msgs.under {
+                self.msgs.show_with(super::messages::Level::Info, buf.clone(), keep, false);
+            }
+            // (`gotocmdline` starts a message: a redirection gets its line break.)
+            self.capture_msg("", false);
+        }
+        stat.then_some(buf)
+    }
+
+    /// `cmdline_search_stat`: `[cur/cnt]` (a `W` before it when the search wrapped) at the end of `buf`, written as a warning that stays
+    /// after the redraw (`give_warning`, out of the history).
+    #[allow(clippy::too_many_arguments)]
+    fn search_stat_msg(&mut self, dirc: char, mut buf: String, p: Pos, cursor: Pos, wrapped: bool, recompute: bool, pat: &str) {
+        let pos_t = |e: &Self, (l, c): Pos| (l + 1, super::graphemes::byte_of(&e.buf.doc.text().line(l), c));
+        let (p, cursor) = (pos_t(self, p), pos_t(self, cursor));
+        let max = self.buf.opts.maxsearchcount as i64;
+        let Some(st) = self.update_search_stat(dirc as u8, p, cursor, pat, recompute, max, SEARCH_STAT_DEF_TIMEOUT) else { return };
+        if st.cur <= 0 {
+            return;
+        }
+        let rl = self.win.opts.rightleft && self.win.opts.rightleftcmd.starts_with('s');
+        let (cur, cnt) = (st.cur, st.cnt);
+        let mut t = if st.incomplete == 1 {
+            "[?/??]".to_string()
+        } else if cnt > max && cur > max {
+            format!("[>{max}/>{max}]")
+        } else if cnt > max {
+            if rl { format!("[>{max}/{cur}]") } else { format!("[{cur}/>{max}]") }
+        } else if rl {
+            format!("[{cnt}/{cur}]")
+        } else {
+            format!("[{cur}/{cnt}]")
+        };
+        if wrapped && t.len() + 2 < SEARCH_STAT_BUF_LEN {
+            t.insert_str(0, "W ");
+        }
+        let len = t.len().min(buf.len());
+        let at = buf.floor_char_boundary(buf.len() - len);
+        buf.truncate(at);
+        buf.push_str(&t[..len]);
+        // `give_warning(msgbuf, false, false)`: not in the group of warnings, kept for the redraw.
+        self.set_vv("warningmsg", &buf);
+        let keep = self.buf.opts.msg_history;
+        self.capture_msg(&buf, false);
+        self.msgs.show_with(super::messages::Level::Info, buf.clone(), keep, false);
+        self.msgs.no_wait = Some(self.msgs.seq);
+        if !self.msgs.scrolled {
+            self.keep_msg = Some((self.msgs.seq, false));
+        }
     }
 
     /// Where the search offset `offset` puts the cursor for match `m` (`do_search` after `searchit`), and the kind of motion.

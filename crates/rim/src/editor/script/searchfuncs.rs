@@ -895,25 +895,58 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
             _ => return Value::dict(out),
         },
     };
-    let Ok(p) = Pat::new(e, &pat, true) else {
+    let Some(st) = e.update_search_stat(0, pos, pos, &pat, recompute, maxcount, timeout) else {
         e.error(format!("E383: Invalid search string: {pat}"));
         return Value::dict(out);
     };
-    let tick = e.buf.changedtick;
-    let cpo_c = e.buf.opts.cpoptions.contains('c');
-    let buf = e.buf.id;
-    let text = e.buf.doc.text().clone();
-    let st = &mut e.search_stat;
-    if recompute || st.lastpos.0 == 0 {
+    let mut out = out;
+    for (k, v) in [("current", st.cur), ("total", st.cnt), ("exact_match", i64::from(st.exact_match)), ("incomplete", st.incomplete), ("maxcount", st.last_maxcount)] {
+        out.insert(k.into(), int(v));
+    }
+    Value::dict(out)
+}
+
+/// What `update_search_stat` gives (`searchstat_T`).
+#[derive(Clone, Copy)]
+pub(in crate::editor) struct Stat {
+    pub cur: i64,
+    pub cnt: i64,
+    pub exact_match: bool,
+    pub incomplete: i64,
+    pub last_maxcount: i64,
+}
+
+impl Editor {
+    /// `update_search_stat`: where `p` is among the matches of `pat`, `dirc` (`b'/'`, `b'?'`, 0 for `searchcount()`) the direction of the
+    /// search that went there from `cursor`; a search on from the last place goes one up or down without counting again. None when the
+    /// pattern does not compile.
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::editor) fn update_search_stat(&mut self, dirc: u8, p: Pos, cursor: Pos, pat: &str, recompute: bool, maxcount: i64, timeout: i64) -> Option<Stat> {
+        let re = Pat::new(self, pat, true).ok()?;
+        let tick = self.buf.changedtick;
+        let cpo_c = self.buf.opts.cpoptions.contains('c');
+        let buf = self.buf.id;
+        let text = self.buf.doc.text().clone();
+        let st = &mut self.search_stat;
+        let stat = |st: &SearchStat| Stat { cur: st.cur, cnt: st.cnt, exact_match: st.exact_match, incomplete: st.incomplete, last_maxcount: st.last_maxcount };
+        if dirc == 0 && !recompute && st.lastpos.0 != 0 {
+            return Some(stat(st));
+        }
         st.last_maxcount = maxcount;
-        let same = st.chgtick == tick && st.lastpat.as_deref() == Some(pat.as_str()) && st.lastpos == pos && st.lbuf == buf;
-        if !same || st.cur < 0 || (maxcount > 0 && st.cur > maxcount) || recompute {
+        let wraparound = (dirc == b'?' && st.lastpos < p) || (dirc == b'/' && p < st.lastpos);
+        let same = st.chgtick == tick && st.lastpat.as_deref() == Some(pat) && st.lastpos == cursor && st.lbuf == buf;
+        if !same || wraparound || st.cur < 0 || (maxcount > 0 && st.cur > maxcount) || recompute {
             (st.cur, st.cnt, st.exact_match, st.incomplete, st.lastpos, st.lbuf) = (0, 0, false, 0, (0, 0), buf);
         }
-        if st.lastpos == pos && st.cur < st.cnt {
-            // `cur += 0`.
+        // Searching backwards and having jumped to the first match, `cur` stays over 1.
+        if st.lastpos == cursor && !wraparound && (if dirc == 0 || dirc == b'/' { st.cur < st.cnt } else { st.cur > 1 }) {
+            st.cur += match dirc {
+                0 => 0,
+                b'/' => 1,
+                _ => -1,
+            };
         } else {
-            let mut s = Search { text: &text, pat: &p, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: cpo_c, end_pos: (0, 0) };
+            let mut s = Search { text: &text, pat: &re, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: cpo_c, end_pos: (0, 0) };
             let limit = deadline(timeout);
             let mut done_search = false;
             let mut lastpos = st.lastpos;
@@ -926,9 +959,9 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
                 st.cnt += 1;
                 // `endpos` of `searchit`: the end of the match just found.
                 let endpos = match_end(&s, lastpos);
-                if lastpos <= pos {
+                if lastpos <= p {
                     st.cur = st.cnt;
-                    if pos < endpos {
+                    if p < endpos {
                         st.exact_match = true;
                     }
                 }
@@ -938,16 +971,11 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
                 }
             }
             if done_search {
-                (st.lastpat, st.chgtick, st.lbuf, st.lastpos) = (Some(pat.clone()), tick, buf, pos);
+                (st.lastpat, st.chgtick, st.lbuf, st.lastpos) = (Some(pat.to_string()), tick, buf, p);
             }
         }
+        Some(stat(st))
     }
-    let st = &e.search_stat;
-    let mut out = out;
-    for (k, v) in [("current", st.cur), ("total", st.cnt), ("exact_match", i64::from(st.exact_match)), ("incomplete", st.incomplete), ("maxcount", st.last_maxcount)] {
-        out.insert(k.into(), int(v));
-    }
-    Value::dict(out)
 }
 
 /// The end of the match that starts at `pos` (`end_pos` of `searchit`), as a line and a byte column.

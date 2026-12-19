@@ -1004,7 +1004,15 @@ impl Editor {
             if atstart && newline {
                 // `msg_start`: below what this command line showed before.
                 e.capture_msg(&text, false);
-                e.show_echo(text);
+                if text.is_empty() && e.msgs.scroll && e.msgs.didout && e.scripts.msg_silent == 0 {
+                    // An empty item still starts a row of its own below what this command line showed.
+                    let keep = e.buf.opts.msg_history;
+                    e.msgs.append(Level::Info, "\n", keep);
+                    // (Nothing is written on the new row: `msg_didout` stays off.)
+                    (e.msgs.didout, e.msgs.open_row) = (false, true);
+                } else {
+                    e.show_echo(text);
+                }
             } else {
                 let text = if atstart || !newline { text } else { format!(" {text}") };
                 e.capture_msg(&text, true);

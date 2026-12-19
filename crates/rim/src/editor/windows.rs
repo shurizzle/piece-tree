@@ -1204,6 +1204,14 @@ impl Editor {
     pub(super) fn redraw_cmd(&mut self) {
         // The screen is drawn again: nothing is written on the message row (`msg_didout`).
         self.msgs.wrote = false;
+        self.msgs.didout = false;
+        // `update_screen` with `msg_scrolled`: the rows a message scrolled up are drawn over and the command line is cleared.
+        if self.msgs.text().contains('\n') {
+            self.msgs.clear();
+            self.msgs.scrolled = false;
+        }
+        // `ex_redraw`: `need_wait_return = false`, the message left on the row asks for no prompt.
+        self.msgs.no_wait = Some(self.msgs.seq);
         self.redraw_status(true);
         self.invalidate_screen();
         let Some((_, _, w, h)) = self.win_box(self.win.id) else { return };
@@ -1221,7 +1229,10 @@ impl Editor {
             if self.shown.size != size {
                 self.shown.reset(size);
             }
+            // (`update_screen` leaves `keep_msg` to `normal_redraw`, after the command.)
+            let keep = self.keep_msg.take();
             let f = self.frame(self.cols, self.term_rows);
+            self.keep_msg = keep;
             let _ = super::render::draw(&f, &mut self.shown, &mut std::io::sink());
         }
     }
@@ -1765,6 +1776,9 @@ impl Editor {
         let (mut new_size0, mut no_fit, mut did_set_fraction) = (1, false, false);
         // A single window gets a status row when it is split with 'laststatus' 1.
         let need_status = i64::from(self.window_ids().len() == 1 && self.buf.opts.laststatus == 1);
+        if need_status == 1 {
+            self.clr_eos_for_status();
+        }
         if self.screen_drawn {
             let rects = self.win_rects();
             let st = 1usize;
@@ -1887,6 +1901,14 @@ impl Editor {
     /// full height. `moving` is a window that has been taken out of the layout (`win_splitmove`) and is put back; `dir` the direction
     /// its removal gave room in (`'v'` or `'h'`), which makes the sizes equal. `size` is what the new window gets, 0 for half
     /// (`win_split(size, flags)`: the command-line window asks for 'cmdwinheight' rows).
+    /// `win_split_ins` with `need_status`: the line typed last loses what is past the column the shown command had before the window
+    /// got its status row (`msg_clr_eos_force` from the old `sc_col`).
+    fn clr_eos_for_status(&mut self) {
+        let sc = self.sc_col();
+        let Some((_, _, t)) = self.cmdline_left.as_mut() else { return };
+        t.truncate(super::messages::cut_cells(t, sc).len());
+    }
+
     pub(super) fn split_toplevel(&mut self, vertical: bool, flags: u8, moving: Option<usize>, dir: Option<char>, size: usize) -> bool {
         let top = flags & WSP_TOP != 0;
         let ids = self.window_ids();
@@ -1908,6 +1930,9 @@ impl Editor {
             if !room.0 || (!vertical && need_status == 1 && ro.h as isize <= wmh) {
                 self.error("E36: Not enough room");
                 return false;
+            }
+            if need_status == 1 {
+                self.clr_eos_for_status();
             }
             let (available, min) = (room.1, room.2);
             let (fix_h, fix_w) = (self.fixed_size(old).0.is_some(), self.fixed_size(old).1.is_some());

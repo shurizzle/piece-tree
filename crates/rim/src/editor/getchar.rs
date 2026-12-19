@@ -126,6 +126,8 @@ pub(super) struct TKey {
     pub mapped: bool,
     /// Inside a paste a register or a redo puts again: no mapping and no abbreviation takes it (`paste_repeat` has `no_mapping`).
     pub paste: bool,
+    /// Put there by a `<silent>` mapping (`tb_silent`): a command line it types is not drawn (`cmd_silent`).
+    pub silent: bool,
 }
 
 /// The key a terminal gave, as a mapping sees it (`<C-A>` is the char 1, `<S-Left>` is `K_S_LEFT`).
@@ -249,7 +251,7 @@ fn keys_text(keys: &[MKey]) -> String {
 
 /// The keys of a string: the ones `text_keys` knows, and the chars as they are.
 fn text_mkeys(s: &str) -> Vec<TKey> {
-    parse::text_keys(s).into_iter().map(|ev| TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: false, mapped: true, paste: false }).collect()
+    parse::text_keys(s).into_iter().map(|ev| TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: false, mapped: true, paste: false, silent: false }).collect()
 }
 
 /// A command in Normal or Visual mode that waits for one more char (`f`, `r`, `"`, `g`, `z`, `di`...): the char is not mapped
@@ -328,7 +330,7 @@ impl Editor {
             return self.key_exec(key);
         }
         let typed = !self.replaying && self.macro_depth == 0 && !self.mapped_exec;
-        self.tb.push_back(TKey { ev: Some(key), key: mkey_of(key), remap: self.input_remap, typed, mapped: false, paste: false });
+        self.tb.push_back(TKey { ev: Some(key), key: mkey_of(key), remap: self.input_remap, typed, mapped: false, paste: false, silent: false });
         self.drain(false, false)
     }
 
@@ -558,7 +560,7 @@ impl Editor {
             self.scripts.textlock -= 1;
             self.scripts.expr_map_lock -= 1;
             match res {
-                Ok(s) => text_mkeys(&s),
+                Ok(s) => text_mkeys(&s).into_iter().map(|t| TKey { silent: mp.silent, ..t }).collect(),
                 Err(e) => {
                     if !e.is_empty() {
                         self.error(e);
@@ -567,9 +569,9 @@ impl Editor {
                 }
             }
         } else {
-            mp.rhs.iter().map(|&k| TKey { ev: event_of(k), key: k, remap: mp.noremap, typed: false, mapped: true, paste: false }).collect()
+            mp.rhs.iter().map(|&k| TKey { ev: event_of(k), key: k, remap: mp.noremap, typed: false, mapped: true, paste: false, silent: mp.silent }).collect()
         };
-        let bs = TKey { ev: Some(KeyCode::Backspace.into()), key: MKey { code: K_BS, mods: 0 }, remap: Remap::None, typed: false, mapped: true, paste: false };
+        let bs = TKey { ev: Some(KeyCode::Backspace.into()), key: MKey { code: K_BS, mods: 0 }, remap: Remap::None, typed: false, mapped: true, paste: false, silent: false };
         let mut put: Vec<TKey> = vec![bs; word.len()];
         put.extend(rhs.into_iter().map(|k| TKey { remap: if mp.noremap == Remap::None { Remap::None } else { k.remap }, ..k }));
         let trigger_kept = !ctrl_rsb;
@@ -616,7 +618,7 @@ impl Editor {
             self.scripts.textlock -= 1;
             self.scripts.expr_map_lock -= 1;
             match res {
-                Ok(s) => text_mkeys(&s),
+                Ok(s) => text_mkeys(&s).into_iter().map(|t| TKey { silent: mp.silent, ..t }).collect(),
                 Err(e) => {
                     if !e.is_empty() {
                         self.error(e);
@@ -625,7 +627,7 @@ impl Editor {
                 }
             }
         } else {
-            mp.rhs.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false }).collect()
+            mp.rhs.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false, silent: mp.silent }).collect()
         };
         // A right side that starts with the left one (`:map a ax`) does not map that start again.
         let same = !mp.expr && mp.rhs.len() >= len && mp.rhs[..len] == mp.lhs[..];
@@ -636,13 +638,13 @@ impl Editor {
 
     /// `ins_char_typebuf`: a char goes in front of the typeahead, as typed when the key that made it was.
     pub(super) fn ins_char_typebuf(&mut self, ev: KeyEvent) {
-        self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: self.key_typed, mapped: false, paste: false });
+        self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: self.key_typed, mapped: false, paste: false, silent: false });
     }
 
     /// `ins_typebuf` with `nottyped`: keys a menu item gives go in front of the typeahead, run when the command that is running is done.
     pub(super) fn ins_typebuf(&mut self, keys: &[MKey], remap: Remap) {
         for (i, &k) in keys.iter().enumerate() {
-            self.tb.insert(i, TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false });
+            self.tb.insert(i, TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false, silent: false });
         }
         self.tb_pushed = true;
     }
@@ -652,7 +654,7 @@ impl Editor {
     pub(super) fn typeahead_from_terminal(&mut self) {
         while let Some(Some(ev)) = self.poll_input(false) {
             self.poll_input(true);
-            self.tb.push_back(TKey { ev: Some(ev), key: mkey_of(ev), remap: self.input_remap, typed: true, mapped: false, paste: false });
+            self.tb.push_back(TKey { ev: Some(ev), key: mkey_of(ev), remap: self.input_remap, typed: true, mapped: false, paste: false, silent: false });
             self.tb_pushed = true;
         }
     }
@@ -685,7 +687,7 @@ impl Editor {
             self.mode = Mode::Normal;
         }
         let saved = self.tb_save(remap);
-        self.tb.extend(keys.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false }));
+        self.tb.extend(keys.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false, silent: false }));
         self.drain(true, true);
         self.tb_flush();
         if self.mode != Mode::Normal && !matches!(self.mode, Mode::Visual(_)) {
@@ -744,7 +746,7 @@ impl Editor {
                 if matches!(self.mode, Mode::Insert | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
                     let name = if t.key.code == K_PLUG { "<Plug>" } else { "<SNR>" };
                     for c in name.chars() {
-                        let typed = TKey { ev: Some(KeyCode::Char(c).into()), key: MKey::ch(c), remap: Remap::None, typed: false, mapped: true, paste: false };
+                        let typed = TKey { ev: Some(KeyCode::Char(c).into()), key: MKey::ch(c), remap: Remap::None, typed: false, mapped: true, paste: false, silent: false };
                         if !self.run_tkey(typed) {
                             return false;
                         }
@@ -763,6 +765,8 @@ impl Editor {
         }
         let now = t.mapped || self.mapped_exec;
         let outer = mem::replace(&mut self.mapped_exec, now);
+        // `vgetorpeek`: `cmd_silent = (typebuf.tb_silent > 0)` for the key taken.
+        self.cmd_silent = t.silent;
         let at = (self.win.line, self.win.col);
         let go = self.key_exec(ev);
         self.mapped_exec = outer;
@@ -797,7 +801,7 @@ impl Editor {
             in_paste |= ev == KeyCode::Function(parse::PASTE_START_KEY).into();
             let paste = in_paste;
             in_paste &= ev != KeyCode::Function(parse::PASTE_END_KEY).into();
-            TKey { ev: Some(ev), key: mkey_of(ev), remap: if paste { Remap::None } else { remap }, typed, mapped: !typed, paste }
+            TKey { ev: Some(ev), key: mkey_of(ev), remap: if paste { Remap::None } else { remap }, typed, mapped: !typed, paste, silent: false }
         }));
         self.drain(flush, flush)
     }
@@ -1373,8 +1377,7 @@ mod tests {
     fn the_default_mappings_are_there_and_say_nothing() {
         let mut e = ed("abc\n");
         // Made at the start, with no message of their own.
-        e.command("messages");
-        assert_eq!(e.msg(), "No messages");
+        assert_eq!(e.msgs.list().0, "");
         for (lhs, mode, rhs) in [("Y", "n", "y$"), ("&", "n", ":&&<CR>"), ("<C-W>", "i", "<C-G>u<C-W>"), ("<C-U>", "i", "<C-G>u<C-U>"), ("@", "x", "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'")] {
             e.command(&format!("let g:r = maparg('{lhs}', '{mode}')"));
             e.command("echo g:r");
