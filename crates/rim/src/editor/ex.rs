@@ -1282,6 +1282,7 @@ impl Editor {
                 self.set_no_hlsearch(true);
                 Ok(())
             }
+            _ if abbr(n, "his", "history") => self.history_cmd(a),
             _ if abbr(n, "mes", "messages") => self.messages_cmd(a),
             _ if abbr(n, "di", "display") || abbr(n, "reg", "registers") => {
                 self.ex_display(a);
@@ -1944,7 +1945,7 @@ impl Editor {
             return;
         }
         if text.starts_with('\n') {
-            self.info_rows(text);
+            self.info_rows_options(text);
         } else {
             self.info(text);
         }

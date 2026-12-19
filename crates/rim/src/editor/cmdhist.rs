@@ -184,6 +184,20 @@ impl History {
     pub fn has_entries(&self, t: usize) -> bool {
         self.hislen != 0 && !self.lists[t].is_empty()
     }
+    /// The size of the tables (`hislen`), 0 until 'history' has been applied.
+    pub fn capacity(&self) -> usize {
+        self.hislen
+    }
+
+    /// The name of history `t` (`history_names`).
+    pub fn name(t: usize) -> &'static str {
+        HISTORY_NAMES[t]
+    }
+
+    /// `HIST_COUNT`.
+    pub const fn count() -> usize {
+        HIST_COUNT
+    }
 }
 
 #[cfg(test)]

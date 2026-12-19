@@ -604,7 +604,7 @@ impl Editor {
             if self.scripts.msg_silent != 0 {
                 self.info_rows_split(format!("\n{rows}"), rows);
             } else {
-                self.info_rows(rows);
+                self.info_rows_paged(rows[1..].to_string(), false, super::messages::AfterQ::Stop);
             }
         } else if found || self.message_filtered(msg) {
             // `msg_start` of `do_map` alone: every mapping, or the message, was left out by `:filter`.

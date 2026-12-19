@@ -408,7 +408,7 @@ impl Editor {
         }
         if !lines.is_empty() {
             self.msgs.listing = true;
-            self.info_puts(lines.join("\n"));
+            self.info_rows_paged(lines.join("\n"), false, super::messages::AfterQ::RowText);
             self.msgs.listing = false;
         }
     }
@@ -514,7 +514,7 @@ impl Editor {
         let mut lines = Vec::new();
         self.hashtable_lines(self.scope_of(name).0, if name == "g:" { "" } else { name }, &mut lines);
         self.msgs.listing = true;
-        self.info_puts(lines.join("\n"));
+        self.info_rows_paged(lines.join("\n"), false, super::messages::AfterQ::RowText);
         self.msgs.listing = false;
     }
 
@@ -1007,16 +1007,30 @@ impl Editor {
             m.marks.retain(|r| r.2 != super::messages::MsgHl::Id(0));
             e.msgs.pending = if e.scripts.msg_silent == 0 { m.marks } else { Vec::new() };
             if atstart && newline {
-                // `msg_start`: below what this command line showed before.
-                e.capture_msg(&text, false);
-                if text.is_empty() && e.msgs.scroll && e.msgs.didout && e.scripts.msg_silent == 0 {
-                    // An empty item still starts a row of its own below what this command line showed.
+                // `msg_multiline` writes a line at a time through `msg_puts_display`, so the pager runs inside the message and a
+                // redirection gets only the lines shown before `q`.
+                if !text.is_empty()
+                    && text.contains('\n')
+                    && e.scripts.msg_silent == 0
+                    && !(e.msgs.scroll && e.msgs.didout)
+                    && !e.msgs.open_row
+                    && e.msgs.head.is_none()
+                {
                     let keep = e.buf.opts.msg_history;
-                    e.msgs.append(Level::Info, "\n", keep);
-                    // (Nothing is written on the new row: `msg_didout` stays off.)
-                    (e.msgs.didout, e.msgs.open_row) = (false, true);
+                    e.msgs.show_with(Level::Info, text, keep, false);
+                    e.more_pause_paged(0, super::messages::AfterQ::Stop);
                 } else {
-                    e.show_echo(text);
+                    // `msg_start`: below what this command line showed before.
+                    e.capture_msg(&text, false);
+                    if text.is_empty() && e.msgs.scroll && e.msgs.didout && e.scripts.msg_silent == 0 {
+                        // An empty item still starts a row of its own below what this command line showed.
+                        let keep = e.buf.opts.msg_history;
+                        e.msgs.append(Level::Info, "\n", keep);
+                        // (Nothing is written on the new row: `msg_didout` stays off.)
+                        (e.msgs.didout, e.msgs.open_row) = (false, true);
+                    } else {
+                        e.show_echo(text);
+                    }
                 }
             } else {
                 let text = if atstart || !newline { text } else { format!(" {text}") };

@@ -4681,7 +4681,7 @@ fn wildmode_full_menu_and_keys() {
     tab(&mut e);
     feed(&mut e, "\n");
     assert_eq!(e.mode, Mode::Normal);
-    assert!(e.msg().starts_with("--- Options ---"), "{}", e.msg());
+    assert!(e.msg().starts_with(":set\n--- Options ---"), "{}", e.msg());
     // A single match is the completion: no menu, and the next Tab starts again.
     feed(&mut e, ":sor");
     tab(&mut e);
@@ -12940,4 +12940,285 @@ fn a_slow_message_pauses_a_command_as_neovim() {
             }
         }
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn tmp_probe_redir() {
+    let mut e = ed("a1\na2\na3\na4\na5");
+    e.command("set ls=0 nonu nornu ru sc");
+    e.command("redir => x");
+    e.command("echo join(map(range(1,20),'\"a\".v:val'),\"\\n\")");
+    e.command("redir END");
+    println!("echo redir: {:?}", e.eval_text("x").unwrap());
+    let mut e = ed("a1");
+    e.command("set ls=0 nonu nornu ru sc");
+    e.command("redir => y");
+    e.command("set all");
+    e.command("redir END");
+    let y = e.eval_text("y").unwrap();
+    println!("set redir head: {:?} tail: {:?} len {}", &y[..y.len().min(120)], &y[y.len().saturating_sub(80)..], y.len());
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn long_single_message_pages_inside_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:echo` of a string of 20 newline-separated lines pauses inside
+    // the message (`msg_multiline` writes a chunk and a newline at a time, `msg_puts_display` calls `do_more_prompt` when the screen
+    // fills): Enter and `j` move a page on by one line, `q` and Ctrl+C stop it and `:redir` gets only the lines written before the
+    // key (`msg_puts_len` writes the redirection before the display pauses). `:set all` keeps its typed command line as the first row
+    // (`msg_start`), then the title and three option rows, and `q` leaves the redirection at the newline before the fourth row
+    // (`showoptions` checks `got_int` after `msg_putchar('\n')`). The options themselves are rim's (see `limitations.md`).
+    // Screens:
+    let a20 = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let echo = ":echo join(range(1,20),\"\\n\")\n";
+    let got = more_rows(&a20, echo, &["\n", "q"]);
+    assert_eq!(got.len(), 3);
+    assert_eq!(got[0].0, ["1", "2", "3", "4", "5", "-- More --"]);
+    assert_eq!(got[1].0, ["2", "3", "4", "5", "6", "-- More --"]);
+    assert_eq!(got[2].0, ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(got[2].1, 1);
+    let got = more_rows(&a20, echo, &["\x03"]);
+    assert_eq!(got.len(), 2);
+    assert_eq!(got[0].0, ["1", "2", "3", "4", "5", "-- More --"]);
+    assert_eq!(got[1].0, ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(got[1].1, 1);
+    // `:set all`: the typed line, the title, three rows, the prompt; the next page five rows (`showoptions` lays out two columns).
+    let mut p = ed("a1");
+    p.command("set ls=0 nonu nornu ru sc");
+    p.frame(50, 6);
+    p.command("set all");
+    let full = p.msg().to_string();
+    let rows: Vec<&str> = full.split('\n').collect();
+    assert_eq!(rows[0], "--- Options ---");
+    let got = more_rows("a1", ":set all\n", &["q"]);
+    assert_eq!(got.len(), 2);
+    assert_eq!(got[0].0, [":set all", rows[0], rows[1], rows[2], rows[3], "-- More --"]);
+    assert_eq!(got[1].0, ["a1", "~", "~", "~", "~", "                                1,1           All"]);
+    let got = more_rows("a1", ":set all\n", &[" ", "q"]);
+    assert_eq!(got.len(), 3);
+    assert_eq!(got[0].0, [":set all", rows[0], rows[1], rows[2], rows[3], "-- More --"]);
+    assert_eq!(got[1].0, [rows[4], rows[5], rows[6], rows[7], rows[8], "-- More --"]);
+    assert_eq!(got[2].0, ["a1", "~", "~", "~", "~", "                                1,1           All"]);
+    // Redirections: `e.command("redir => x")` then the command typed (no newline of a typed `:redir END`).
+    let redir = |cmd: &str, keys: &str| -> String {
+        use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+        let key_of = |c: char| -> KeyEvent {
+            match c {
+                '\n' => KeyCode::Enter.into(),
+                '\x01'..='\x1a' => char_key(c),
+                c => KeyCode::Char(c).into(),
+            }
+        };
+        let mut e = ed("a1\na2\na3\na4\na5");
+        e.command("set ls=0 nonu nornu ru sc");
+        e.frame(50, 6);
+        let queue: Rc<RefCell<VecDeque<KeyEvent>>> = Rc::new(RefCell::new(keys.chars().map(key_of).collect()));
+        let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+        let (q, p) = (queue.clone(), prev.clone());
+        e.key_reader = Some(Box::new(move |e, wait, peek| {
+            let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+            got.or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+        }));
+        e.command("redir => x");
+        for c in format!("{cmd}\n").chars() {
+            e.key(key_of(c));
+        }
+        e.command("redir END");
+        e.key_reader = prev.borrow_mut().take();
+        e.eval_text("x").unwrap()
+    };
+    let echo_cmd = ":echo join(map(range(1,20),'\"a\".v:val'),\"\\n\")";
+    assert_eq!(redir(echo_cmd, "q"), "\n\na1\na2\na3\na4\na5\n");
+    assert_eq!(redir(echo_cmd, " q"), format!("\n\n{}\n", (1..=10).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n")));
+    assert_eq!(redir(echo_cmd, "\nq"), format!("\n\n{}\n", (1..=6).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n")));
+    assert_eq!(redir(echo_cmd, "\x03"), "\n\na1\na2\na3\na4\na5\n");
+    assert_eq!(redir(":set all", "q"), format!("\n\n{}\n{}\n{}\n{}\n", rows[0], rows[1], rows[2], rows[3]));
+    assert_eq!(redir(":set all", " q"), format!("\n\n{}\n", rows[..9].join("\n")));
+}
+
+/// Runs `setup` commands, starts `redir => g:zz`, types `cmd` and `keys` at 50x6 (keys are ordinary chars, `\n` is Enter, a
+/// control char its Ctrl+letter), and returns each frame taken while a key is read and after the command, with the redirection.
+fn paged_case(setup: &[&str], cmd: &str, keys: &str) -> (Vec<Vec<String>>, String) {
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    fn key_of(c: char) -> KeyEvent {
+        match c {
+            '\n' => KeyCode::Enter.into(),
+            '\x01'..='\x1a' => char_key(c),
+            c => KeyCode::Char(c).into(),
+        }
+    }
+    let text = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    e.command("set ls=0 nonu nornu ru sc more");
+    for s in setup {
+        e.command(s);
+    }
+    e.command("redir => g:zz");
+    e.frame(50, 6);
+    let queue: Rc<RefCell<VecDeque<KeyEvent>>> = Rc::new(RefCell::new(keys.chars().map(key_of).collect()));
+    let shots: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, sh, p) = (queue.clone(), shots.clone(), prev.clone());
+    let snap = |e: &mut Editor| screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect::<Vec<String>>();
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(snap(e));
+        }
+        got.or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in format!("{cmd}\n").chars() {
+        e.key(key_of(c));
+    }
+    shots.borrow_mut().push(snap(&mut e));
+    while let Some(k) = queue.borrow_mut().pop_front() {
+        e.key(k);
+        shots.borrow_mut().push(snap(&mut e));
+    }
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    let out = e.eval_text("g:zz").unwrap_or_default();
+    let got = shots.take();
+    (got, out)
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn wrapped_lines_page_inside_a_message_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:echo join(map(range(1,20),'repeat("a".v:val, 60)'),"\n")`
+    // writes 120-cell lines that wrap to three rows each. The prompt pauses in the middle of a line (three rows of a1 and two of a2),
+    // the whole line's chunk is already in the redirection and its newline goes there when the display stops, and Enter scrolls one
+    // display row.
+    let cmd = ":echo join(map(range(1,20),'repeat(\"a\".v:val, 60)'),\"\\n\")";
+    let l = |n: usize| format!("a{n}").repeat(60);
+    let r25 = |n: usize| format!("a{n}").repeat(25);
+    let r10 = |n: usize| format!("a{n}").repeat(10);
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&[], cmd, "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], [r25(1), r25(1), r10(1), r25(2), r25(2), "-- More --".to_string()]);
+    assert_eq!(shots[1], win);
+    assert_eq!(redir, format!("\n\n{}\n{}\n", l(1), l(2)));
+    let (shots, redir) = paged_case(&[], cmd, " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[0], [r25(1), r25(1), r10(1), r25(2), r25(2), "-- More --".to_string()]);
+    assert_eq!(shots[1], [r10(2), r25(3), r25(3), r10(3), r25(4), "-- More --".to_string()]);
+    assert_eq!(shots[2], win);
+    assert_eq!(redir, format!("\n\n{}\n", (1..=4).map(l).collect::<Vec<_>>().join("\n")));
+    let (shots, redir) = paged_case(&[], cmd, "\nq");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[1], [r25(1), r10(1), r25(2), r25(2), r10(2), "-- More --".to_string()]);
+    assert_eq!(shots[2], win);
+    assert_eq!(redir, format!("\n\n{}\n{}\n", l(1), l(2)));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn map_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:map` has no typed command line row, shows the mappings
+    // from the hash table, and `showmap` checks `got_int` after the newline before a row: `q` leaves the redirection at that
+    // newline; Space shows the last rows with the hit-enter prompt and the redirection has every row without a trailing newline.
+    let mut setup = vec!["mapclear".to_string()];
+    setup.extend((1..=8).map(|i| format!("nnoremap <F{i}> :echo 'map{i}'<CR>")));
+    let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
+    let row = |i: usize| format!("n  <F{i}>        * :echo 'map{i}'<CR>");
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&setup, ":map", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], (4..=8).rev().map(row).chain(std::iter::once("-- More --".to_string())).collect::<Vec<_>>());
+    assert_eq!(shots[1], win);
+    assert_eq!(redir, format!("\n\n{}\n", (4..=8).rev().map(row).collect::<Vec<_>>().join("\n")));
+    let (shots, redir) = paged_case(&setup, ":map", " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[1], (1..=5).rev().map(row).chain(std::iter::once("Press ENTER or type command to continue".to_string())).collect::<Vec<_>>());
+    assert_eq!(shots[2], win);
+    assert_eq!(redir, format!("\n\n{}", (1..=8).rev().map(row).collect::<Vec<_>>().join("\n")));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn highlight_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the typed `:highlight` stays as the first row (`msg_start`), then the
+    // first four groups, and `q` leaves the redirection at the newline after the fourth group (`syn_list_header` checks `got_int`).
+    let setup = ["highlight MyGroup1 ctermfg=1", "highlight MyGroup2 ctermfg=2", "highlight MyGroup3 ctermfg=3"];
+    let (shots, redir) = paged_case(&setup, ":highlight", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(
+        shots[0],
+        [
+            ":highlight",
+            "SpecialKey     xxx links to Special",
+            "EndOfBuffer    xxx links to NonText",
+            "TermCursor     xxx cterm=reverse gui=reverse",
+            "NonText        xxx guifg=NvimDarkGrey4",
+            "-- More --"
+        ]
+    );
+    assert_eq!(shots[1], ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(
+        redir,
+        "\n\nSpecialKey     xxx links to Special\nEndOfBuffer    xxx links to NonText\nTermCursor     xxx cterm=reverse gui=reverse\nNonText        xxx guifg=NvimDarkGrey4\n"
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn messages_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:messages` shows the history entries without the typed
+    // command line; `ex_messages` does not check `got_int`, but `msg_multiline` does once per entry, so after `q` the redirection
+    // gets the line break `msg_start` writes for every entry left; Space shows the rest and the hit-enter prompt.
+    let setup: Vec<String> = (1..=8).map(|i| format!("echomsg 'message {i}'")).collect();
+    let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&setup, ":messages", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], ["message 1", "message 2", "message 3", "message 4", "message 5", "-- More --"]);
+    assert_eq!(shots[1], win);
+    assert_eq!(redir, "\n\nmessage 1\nmessage 2\nmessage 3\nmessage 4\nmessage 5\n\n\n");
+    let (shots, redir) = paged_case(&setup, ":messages", " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[1], ["message 4", "message 5", "message 6", "message 7", "message 8", "Press ENTER or type command to continue"]);
+    assert_eq!(shots[2], win);
+    assert_eq!(redir, "\n\nmessage 1\nmessage 2\nmessage 3\nmessage 4\nmessage 5\nmessage 6\nmessage 7\nmessage 8");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn history_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:history` keeps the typed command line as the first row,
+    // then the title and the entries. `ex_history` checks `got_int` at the loop top only, so `q` at the page still writes the next
+    // entry's text to the redirection (without its newline); the `:history` command itself is the newest entry (`>`).
+    let setup: Vec<String> = (1..=8).map(|i| format!("call histadd(':', 'cmd{i}')")).collect();
+    let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let row = |i: usize, new: bool| format!("{}{:6}  {}", if new { '>' } else { ' ' }, i, if i <= 8 { format!("cmd{i}") } else { "history".to_string() });
+    let (shots, redir) = paged_case(&setup, ":history", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], [":history".to_string(), "      #  cmd history".to_string(), row(1, false), row(2, false), row(3, false), "-- More --".to_string()]);
+    assert_eq!(shots[1], win);
+    assert_eq!(redir, format!("\n\n      #  cmd history\n{}\n{}\n{}\n{}", row(1, false), row(2, false), row(3, false), row(4, false)));
+    let (shots, redir) = paged_case(&setup, ":history", " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[1], [row(4, false), row(5, false), row(6, false), row(7, false), row(8, false), "-- More --".to_string()]);
+    assert_eq!(shots[2], win);
+    let all = (1..=8).map(|i| row(i, false)).chain(std::iter::once(row(9, true))).collect::<Vec<_>>();
+    assert_eq!(redir, format!("\n\n      #  cmd history\n{}", all.join("\n")));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn let_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty, clean): `:let` lists the global variables; `list_one_var_a`
+    // checks `got_int` at the loop top only, so `q` at the page writes the next variable's row to the redirection without a newline
+    // (`g:zz` is the redirection variable). Neovim walks a hash table in its own order; these names are in alphabetical order in both.
+    let setup = ["let g:a = 1", "let g:b = 2", "let g:c = 3", "let g:d = 4", "let g:e = 5"];
+    let row = |c: &str, v: &str| format!("{c:<22}{v}");
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&setup, ":let", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], [row("a", "#1"), row("b", "#2"), row("c", "#3"), row("d", "#4"), row("e", "#5"), "-- More --".to_string()]);
+    assert_eq!(shots[1], win);
+    let prefix = ["a", "b", "c", "d", "e"].iter().enumerate().map(|(i, c)| row(c, &format!("#{}", i + 1))).collect::<Vec<_>>().join("\n");
+    assert_eq!(redir, format!("\n\n{prefix}\n{}", row("zz", " ")));
 }

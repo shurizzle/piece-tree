@@ -949,7 +949,7 @@ impl Editor {
         let sets = self.hl_groups.take_verbose_out();
         if !shown.is_empty() {
             if self.buf.opts.verbosefile.is_empty() {
-                self.info_rows(shown);
+                self.info_rows_paged(shown[1..].to_string(), true, super::messages::AfterQ::Stop);
                 self.msgs.hi_seq = self.msgs.seq;
             } else {
                 let mut on_screen = shown.clone();

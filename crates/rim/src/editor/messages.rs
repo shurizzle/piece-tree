@@ -643,6 +643,17 @@ impl Messages {
     }
 }
 
+/// What the loop of a listing writes to a redirection after `q` (or Ctrl+C) at `-- More --` set `got_int`: Neovim's loops that do
+/// not check it after `msg_putchar('\n')` (`list_one_var_a`, `ex_history`) write the next row's text, `ex_messages` goes on with
+/// `msg_start` of each entry left (one line break each), and those that check it stop (`showoptions`, `showmap`, `syn_list_header`,
+/// `msg_multiline`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum AfterQ {
+    Stop,
+    RowText,
+    Newlines,
+}
+
 impl Editor {
     /// `Messages::capture` for what is written now, knowing whether `:silent` is on.
     pub(super) fn capture_msg(&mut self, text: &str, append: bool) {
@@ -999,6 +1010,48 @@ impl Editor {
             self.msgs.show(Level::Info, rows, keep);
             self.more_pause();
         }
+    }
+
+    /// Rows of a listing that start after a newline (`msg_start` or the first `msg_putchar('\n')`): `body` is the text after that
+    /// newline, shown and captured as `msg_puts_display` writes it; `absorb` keeps the typed command line as the first row
+    /// (`msg_start`), `after_q` is what the command's loop writes to a redirection once `q` set `got_int` (see [`AfterQ`]).
+    pub(super) fn info_rows_paged(&mut self, body: String, absorb: bool, after_q: AfterQ) {
+        if body.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        if self.msgs.scroll && self.msgs.didout || self.scripts.msg_silent != 0 || self.headless {
+            self.capture_msg(&body, false);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.show(Level::Info, body, keep);
+                self.more_pause();
+            }
+            return;
+        }
+        let cmd = if absorb && self.screen_drawn && self.buf.opts.cmdheight > 0 {
+            self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared).map(|(_, _, t)| t)
+        } else {
+            None
+        };
+        let offset = usize::from(cmd.is_some());
+        let pending = std::mem::take(&mut self.msgs.pending);
+        if let Some(t) = cmd {
+            self.msgs.show_with(Level::Info, t, keep, false);
+        }
+        self.msgs.pending = pending;
+        self.msgs.show(Level::Info, body, keep);
+        self.more_pause_paged(offset, after_q);
+    }
+
+    /// `:set all` (`showoptions`): the rows start after a newline, and the typed command line stays as the first row (`msg_start`);
+    /// the text is captured and shown as `msg_puts_display` writes it, so `q` at `-- More --` leaves the rest out of a redirection
+    /// (`got_int` after the newline before a row).
+    pub(super) fn info_rows_options(&mut self, text: String) {
+        if text.len() <= 1 {
+            return;
+        }
+        let rows = text[1..].to_string();
+        self.info_rows_paged(rows, true, AfterQ::Stop);
     }
 
     /// A list whose every row starts with `if (msg_col > 0) msg_putchar('\n')` and no `msg_start` (`qf_list_entry`): at the start of a
@@ -1438,10 +1491,287 @@ impl Editor {
         }
     }
 
+    /// `do_more_prompt` while a long message is written (`msg_puts_display`): the text is in `msgs` whole (the frame draws the
+    /// pages), and the redirection gets the words as the prompt lets the output go on: the first page at once, then the next
+    /// lines for each forward key; `q`, Esc and Ctrl+C leave the rest out (`got_int`, `quit_more`), except for what the command's
+    /// own loop writes afterwards (`after_q`). `offset` is the number of leading rows of the message that are not its words (the
+    /// typed command line of `:set all` and `:highlight`, `:history`).
+    pub(super) fn more_pause_paged(&mut self, offset: usize, after_q: AfterQ) {
+        let text = self.msgs.text().to_string();
+        let logical: Vec<String> = text.split('\n').map(str::to_string).collect();
+        let total = logical.len();
+        let off = offset.min(total);
+        if self.msgs.more_busy || self.got_int || self.msgs.more_off || self.msgs.more_end || !self.msgs.scroll || !self.buf.opts.more || self.headless || self.scripts.msg_silent != 0 || self.key_reader.is_none() {
+            let content = logical[off..].join("\n");
+            self.capture_msg(&content, false);
+            return;
+        }
+        let disp = self.msg_lines(&text, self.cols);
+        let total_disp = disp.len();
+        let term = self.term_rows.max(1);
+        let page = term.saturating_sub(1).max(1);
+        let mut top = self.msgs.more_at.unwrap_or(0);
+        if total_disp < top + term {
+            let content = logical[off..].join("\n");
+            self.capture_msg(&content, false);
+            return;
+        }
+        // The display row each logical line starts on: `msg_puts_display` wraps a line at Columns and a pause in the middle of a
+        // line has already written the whole `msg_puts` of that line to the redirection.
+        let mut line_of_row: Vec<usize> = Vec::with_capacity(total_disp);
+        for (i, line) in logical.iter().enumerate() {
+            let n = self.msg_lines(line, self.cols).len().max(1);
+            line_of_row.extend(std::iter::repeat_n(i, n));
+        }
+        let last_written = |top: usize| -> usize {
+            let r = (top + page).min(total_disp).saturating_sub(1);
+            line_of_row.get(r).map_or(total, |&i| i + 1).max(off)
+        };
+        self.msgs.more_busy = true;
+        let mut captured = last_written(top);
+        let mut first = logical[off..captured].join("\n");
+        if captured < total {
+            first.push('\n');
+        }
+        self.capture_msg(&first, false);
+        loop {
+            (self.msgs.pager, self.msgs.page, self.msgs.total, self.msgs.prompt) = (Some(top), page, total_disp, true);
+            // The window under the message does not move while the prompt waits (Neovim redraws it only once the command ends): the
+            // frame drawn by the key reader must not take the cursor line into view.
+            let saved = (self.win.top, self.win.top_sub, self.win.view.clone(), self.win.want_set, self.win.want_col, self.win.col);
+            let key = self.get_key(None, false);
+            (self.win.top, self.win.top_sub, self.win.view, self.win.want_set, self.win.want_col, self.win.col) = saved;
+            let Some(key) = key else {
+                if captured < total {
+                    let rest = logical[captured..].join("\n");
+                    self.capture_msg(&rest, true);
+                }
+                self.msgs.more_off = true;
+                break;
+            };
+            let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+            let half = (self.term_rows / 2).max(1);
+            let back = match (key.code, ctrl) {
+                (KeyCode::Char('b'), _) | (KeyCode::PageUp, _) => Some(page),
+                (KeyCode::Char('u'), _) => Some(half),
+                (KeyCode::Char('k') | KeyCode::Up | KeyCode::Backspace, false) => Some(1),
+                (KeyCode::Char('g'), false) => Some(usize::MAX),
+                _ => None,
+            };
+            if let Some(n) = back {
+                top = if n == usize::MAX { 0 } else { top.saturating_sub(n) };
+                self.msgs.pager = Some(top);
+                continue;
+            }
+            let on = match (key.code, ctrl) {
+                (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false) | (KeyCode::Char('f'), true) => Some(page),
+                (KeyCode::Char('d'), _) => Some(half),
+                (KeyCode::Char('j') | KeyCode::Enter | KeyCode::Down, false) => Some(1),
+                _ => None,
+            };
+            if let Some(n) = on {
+                top += n;
+                let want = last_written(top);
+                if want > captured {
+                    let mut add = logical[captured..want].join("\n");
+                    if want < total {
+                        add.push('\n');
+                    }
+                    self.capture_msg(&add, true);
+                    captured = want;
+                }
+                (self.msgs.pager, self.msgs.more_at) = (Some(top), Some(top));
+                if total_disp < top + term {
+                    break;
+                }
+                continue;
+            }
+            if key.code == KeyCode::Char('G') && !ctrl {
+                if captured < total {
+                    let rest = logical[captured..].join("\n");
+                    self.capture_msg(&rest, true);
+                }
+                // `lines_left = 999999`: the rest of the message shows without another prompt.
+                self.msgs.more_end = true;
+                break;
+            }
+            if key.code == KeyCode::Char(':') && !ctrl {
+                let mut shown: Vec<MsgRow> = Vec::new();
+                let (mut src, mut row_at) = (0usize, 0usize);
+                for (line, _, runs) in self.msg_lines(&text, self.cols) {
+                    let level = self.msgs.levels.get(src).copied().unwrap_or(Level::Info);
+                    shown.push((line, level, runs));
+                    row_at += 1;
+                    if row_at >= self.msg_lines(&logical[src], self.cols).len().max(1) {
+                        src += 1;
+                        row_at = 0;
+                    }
+                }
+                let end = (top + page).min(shown.len());
+                let rows: Vec<MsgRow> = if top < end { shown.drain(top..end).collect() } else { Vec::new() };
+                self.msgs.more_at = Some(rows.len());
+                self.msgs.keep_page(rows);
+                self.got_int = true;
+                self.msgs.more_colon = true;
+                self.msgs.under = true;
+                self.msgs.didout = true;
+                self.msgs.hit_enter = false;
+                self.msgs.pager = None;
+                self.msgs.need_wait = false;
+                self.typeahead_noflush(KeyEvent::from(KeyCode::Char(':')));
+                break;
+            }
+            let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
+            if stop {
+                self.got_int = true;
+                match after_q {
+                    AfterQ::Stop => {}
+                    AfterQ::RowText => {
+                        if captured < total {
+                            let line = &logical[captured];
+                            self.capture_msg(line, true);
+                        }
+                    }
+                    AfterQ::Newlines => {
+                        if captured + 1 < total {
+                            let n = total - captured - 1;
+                            self.capture_msg(&"\n".repeat(n), true);
+                        }
+                    }
+                }
+                self.msgs.clear();
+                break;
+            }
+        }
+        self.msgs.more_busy = false;
+    }
+
     /// The current message, empty when there is none.
     #[cfg(test)]
     pub(super) fn msg(&self) -> &str {
         self.msgs.text()
+    }
+
+    /// `ex_history`: `:history [name] [first,last]` lists history entries, one row each under a title
+    /// (`      #  cmd history`), the newest with `>` and long lines cut to `Columns - 10` cells (`msg_outtrans`).
+    pub(super) fn history_cmd(&mut self, arg: &str) -> Result<(), String> {
+        use super::cmdhist::History;
+        self.history.init(self.buf.opts.history);
+        if self.history.capacity() == 0 {
+            self.info("'history' option is zero");
+            return Ok(());
+        }
+        let b = arg.as_bytes();
+        let starts_range = matches!(b.first(), Some(b'-' | b'0'..=b'9' | b','));
+        let (t1, t2, mut p) = if starts_range {
+            (super::cmdhist::HIST_CMD, super::cmdhist::HIST_CMD, 0usize)
+        } else {
+            let mut e = 0;
+            while e < b.len() && (b[e].is_ascii_alphabetic() || b":=@>?/".contains(&b[e])) {
+                e += 1;
+            }
+            let name = &arg[..e];
+            let t = if name.is_empty() {
+                // `get_cmdline_firstc()` is `:` during an Ex command.
+                Some(super::cmdhist::HIST_CMD)
+            } else if name.len() == 1 && ":=@>?/".contains(name) {
+                super::cmdhist::get_histtype(name, None)
+            } else {
+                (0..History::count()).find(|&i| History::name(i).len() >= name.len() && History::name(i)[..name.len()].eq_ignore_ascii_case(name))
+            };
+            if let Some(t) = t {
+                (t, t, e)
+            } else if name.len() <= 3 && "all"[..name.len()].eq_ignore_ascii_case(name) {
+                (0, History::count() - 1, e)
+            } else {
+                return Err(format!("E488: Trailing characters: {arg}"));
+            }
+        };
+        let skipws = |p: &mut usize| {
+            while *p < b.len() && (b[*p] == b' ' || b[*p] == b'\t') {
+                *p += 1;
+            }
+        };
+        let number = |p: &mut usize| -> Option<i64> {
+            let start = *p;
+            if b.get(*p) == Some(&b'-') {
+                *p += 1;
+            }
+            let digits = *p;
+            while b.get(*p).is_some_and(u8::is_ascii_digit) {
+                *p += 1;
+            }
+            if *p == digits {
+                *p = start;
+                return None;
+            }
+            let s = &arg[start..*p];
+            let n = s.parse::<i64>().ok()?;
+            i32::try_from(n).ok().map(i64::from)
+        };
+        skipws(&mut p);
+        let mut idx1 = 1i64;
+        let mut idx2 = -1i64;
+        let mut first = false;
+        if let Some(n) = number(&mut p) {
+            idx1 = n;
+            first = true;
+        }
+        skipws(&mut p);
+        if b.get(p) == Some(&b',') {
+            p += 1;
+            skipws(&mut p);
+            if let Some(n) = number(&mut p) {
+                idx2 = n;
+            } else if !first {
+                return Err(format!("E488: Trailing characters: {arg}"));
+            }
+        } else if first {
+            idx2 = idx1;
+        }
+        skipws(&mut p);
+        if p < b.len() {
+            return Err(format!("E488: Trailing characters: {}", &arg[p..]));
+        }
+        let mut lines: Vec<String> = Vec::new();
+        let mut title_rows: Vec<usize> = Vec::new();
+        let mut t = t1;
+        while t <= t2 && !self.got_int {
+            title_rows.push(lines.len());
+            lines.push(format!("      #  {} history", History::name(t)));
+            let list = self.history.list(t);
+            let bound = |n: i64| -> i64 {
+                if n < 0 {
+                    let back = usize::try_from(-n).unwrap_or(usize::MAX);
+                    if back > self.history.capacity() {
+                        0
+                    } else if back <= list.len() {
+                        list[list.len() - back].num
+                    } else {
+                        0
+                    }
+                } else {
+                    n
+                }
+            };
+            let (j, k) = (bound(idx1), bound(idx2));
+            if !list.is_empty() && j <= k {
+                let cols = self.cols.saturating_sub(10);
+                for (i, h) in list.iter().enumerate() {
+                    if h.num < j || h.num > k || self.message_filtered(&h.text) {
+                        continue;
+                    }
+                    let text = if cells(&h.text) > cols { trunc_string(&h.text, cols) } else { h.text.clone() };
+                    let line = format!("{}{:6}  {}", if i + 1 == list.len() { '>' } else { ' ' }, h.num, text);
+                    lines.push(trans(&line, false));
+                }
+            }
+            t += 1;
+        }
+        let body = lines.join("\n");
+        self.msgs.pending = title_rows.into_iter().map(|i| (i, 0..lines[i].len(), MsgHl::Name("Title"))).collect();
+        self.info_rows_paged(body, true, AfterQ::RowText);
+        Ok(())
     }
 
     /// `:messages [clear]`.
@@ -1453,12 +1783,21 @@ impl Editor {
                 if list.is_empty() {
                     return Ok(());
                 }
-                self.capture_msg(&list, false);
-                // Shown, not recorded again; each entry in its own colors.
+                // Shown, not recorded again; each entry in its own colors. `ex_messages` writes an entry per `msg_multihl`
+                // (`msg_start` and `msg_multiline` with `got_int` checked): `q` leaves the line breaks of the rest in a redirection.
+                if self.msgs.scroll && self.msgs.didout || self.scripts.msg_silent != 0 || self.headless {
+                    self.capture_msg(&list, false);
+                    self.msgs.levels = levels;
+                    self.msgs.marks = marks;
+                    self.msgs.cur = Some((Level::Info, list.clone()));
+                    self.msgs.hit_enter = list.contains('\n');
+                    return Ok(());
+                }
                 self.msgs.levels = levels;
                 self.msgs.marks = marks;
                 self.msgs.cur = Some((Level::Info, list.clone()));
                 self.msgs.hit_enter = list.contains('\n');
+                self.more_pause_paged(0, AfterQ::Newlines);
                 Ok(())
             }
             "clear" => {

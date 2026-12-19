@@ -415,6 +415,8 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("do", "doautocmd", EXTRA | TRLBAR),
     c("doautoa", "doautoall", EXTRA | TRLBAR),
 
+    c("hist", "history", EXTRA | TRLBAR),
+
     c("mes", "messages", EXTRA | TRLBAR | RANGE),
 
     c("undol", "undolist", TRLBAR),
