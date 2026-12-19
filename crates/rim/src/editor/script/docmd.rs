@@ -638,6 +638,8 @@ impl Editor {
             self.msgs.scroll = true;
             // (Below the messages of a hit-enter prompt the first one starts a row of its own.)
             self.msgs.didout = self.msgs.under;
+            // A new command line: no interruption and no prompt given up from before.
+            (self.got_int, self.msgs.more_off, self.msgs.more_end, self.msgs.more_at) = (false, false, false, None);
         }
         let saved_sourcing = std::mem::replace(&mut self.scripts.sourcing, sourcing);
         let saved_verbose = std::mem::replace(&mut self.scripts.verbose, verbose);
@@ -760,6 +762,7 @@ impl Editor {
             }
             // `DOCMD_REPEAT`: a sourced file goes on until its lines are all read.
             if self.scripts.quitting
+                || self.got_int
                 || ((self.scripts.did_emsg && self.scripts.force_abort) || self.scripts.did_throw) && cstack.trylevel == 0
                 || !(next_cmdline.is_some() || cstack.idx >= 0 || repeat)
             {
@@ -821,6 +824,14 @@ impl Editor {
         if self.scripts.depth == 0 {
             self.msgs.scroll = false;
             self.msgs.didout = false;
+            // Interrupted at `-- More --`: the message the command wrote is cleared (`wait_return` with `quit_more` redraws the window).
+            if std::mem::take(&mut self.got_int) {
+                self.msgs.clear();
+                self.msgs.scrolled = false;
+            } else if let Some(t) = self.msgs.more_at.take() {
+                // The prompt let the command go on and no message came after: the pager shows the page it went on from.
+                self.msgs.pager = Some(t);
+            }
         }
         !self.scripts.quitting
     }

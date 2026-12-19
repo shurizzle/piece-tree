@@ -11896,3 +11896,232 @@ fn long_typed_lines_and_insert_messages_as_neovim() {
         }
     }
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn message_header_pager_prompt_and_print_rows_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the error header of an option's warning is drawn at once, in
+    // WarningMsg for the source and LineNr for its line, before the error.
+    let a20 = ["a"; 20].join("\n");
+    for (fun, want) in [
+        ("set winhl=a:b:c", ["", "Error in function F:", "line    1:", "E5248: Invalid character in group name", "E474: Invalid argument: winhl=a:b:c", "Press ENTER or type command to continue"]),
+        ("set winhl=a:b:c\n  echo 'z'", ["Error in function F:", "line    1:", "E5248: Invalid character in group name", "E474: Invalid argument: winhl=a:b:c", "z", "Press ENTER or type command to continue"]),
+        ("let x = undef", ["a", "", "Error in function F:", "line    1:", "E121: Undefined variable: undef", "Press ENTER or type command to continue"]),
+    ] {
+        let mut e = ed(&a20);
+        e.command("set ls=0 nonu nornu ru sc");
+        e.command(&format!("execute \"function! F()\\n  {fun}\\nendfunction\""));
+        e.set_size(50, 6);
+        e.frame(50, 6);
+        feed(&mut e, ":call F()\n");
+        let rows = screen(&e.frame(50, 6));
+        assert_eq!(rows, want, "{fun:?}");
+    }
+    // At 30 columns the hit-enter prompt of the last page of the pager wraps as the message does, and the last page keeps only
+    // the rows that fit above it.
+    let msg = ":echo \"L1\\nL2\\nL3\\nL4\\nL5\\nL6\\nL7\\nL8\\nL9\"\n";
+    let press = ["Press ENTER or type command to", " continue"];
+    let cases = [
+        (msg, vec!["L1", "L2", "L3", "L4", "L5", "-- More --"]),
+        (" ", vec!["L6", "L7", "L8", "L9", press[0], press[1]]),
+        (" ", vec!["a", "a", "a", "a", "a", "               1,1        Top"]),
+    ];
+    let mut e = ed(&a20);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.set_size(30, 6);
+    e.frame(30, 6);
+    for (i, (k, want)) in cases.into_iter().enumerate() {
+        feed(&mut e, k);
+        let rows = screen(&e.frame(30, 6));
+        assert_eq!(rows, want, "step {i}");
+    }
+    // `:p` prints every line of the range, the last page with the prompt; `:g` keeps the typed command above its output and pages it.
+    let lines = (1..=20).map(|i| format!("line {i}")).collect::<Vec<_>>().join("\n");
+    let cases: &[(&str, Steps)] = &[
+        (":set ls=0\n", &[(":2,4p\n", &["line 1", "", "line 2", "line 3", "line 4", "Press ENTER or type command to continue"]), ("j", &["line 1", "line 2", "line 3", "line 4", "line 5", "                                5,1           Top"])]),
+        (":set ls=0\n", &[(":2,4num\n", &["line 1", "", "  2 line 2", "  3 line 3", "  4 line 4", "Press ENTER or type command to continue"])]),
+        (":set ls=0\n", &[(":g/line 1/p\n", &[":g/line 1/p", "line 1", "line 10", "line 11", "line 12", "-- More --"]), ("\n", &["line 1", "line 10", "line 11", "line 12", "line 13", "-- More --"]), (" ", &["line 14", "line 15", "line 16", "line 17", "line 18", "-- More --"]), (" ", &["line 15", "line 16", "line 17", "line 18", "line 19", "Press ENTER or type command to continue"]), (" ", &["line 16", "line 17", "line 18", "line 19", "line 20", "                                19,1          Bot"])]),
+    ];
+    for (pre, steps) in cases {
+        let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
+        let mut e = ed(&lines);
+        e.command("set nonu nornu ru sc");
+        e.frame(50, 6);
+        feed(&mut e, pre);
+        e.frame(50, 6);
+        for ((key, want), _) in steps.iter().zip(keys) {
+            feed(&mut e, key);
+            let got: Vec<String> = screen(&e.frame(50, 6)).iter().map(|r: &String| r.replace(['{', '}', '!'], "")).collect();
+            assert_eq!(got, *want, "{pre:?} {key:?}");
+        }
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_typeahead_search_at_hit_enter_keeps_the_message_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): keys typed ahead of the redraw of a hit-enter prompt leave its
+    // message on the screen; the search runs, and the next key redraws.
+    let a20 = ["a"; 20].join("\n");
+    let press = "Press ENTER or type command to continue";
+    let mut e = ed(&a20);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.set_size(50, 6);
+    e.frame(50, 6);
+    feed(&mut e, ":echo \"a\\nb\"\n");
+    let norm = |r: Vec<String>| -> Vec<String> { r.iter().map(|x| x.replace(['{', '}', '!'], "")).collect() };
+    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "", "a", "b", press]);
+    feed(&mut e, "/a\n");
+    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "", "a", "b", press]);
+    feed(&mut e, "j");
+    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "a", "a", "a", "                                3,1           Top"]);
+    feed(&mut e, "n");
+    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "a", "a", "a", "/a            [4/20]"]);
+    // A failing search keeps the old message above the new error.
+    let mut e = ed(&a20);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.set_size(50, 6);
+    e.frame(50, 6);
+    feed(&mut e, ":echo \"a\\nb\"\n");
+    e.frame(50, 6);
+    feed(&mut e, "/zz\n");
+    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "", "a", "b", "E486: Pattern not found: zz", press]);
+}
+
+/// `more_rows`: `cmd` typed at 50x6, and each key the `-- More --` prompt asks for taken from `keys` while the screen is drawn (the rows
+/// and cursor line before each key are recorded); then the screen after the command and after each key left (`:echo` ends with the
+/// hit-enter prompt). A key the command did not read was fed after it, as `feed` does.
+type MoreShot = (Vec<String>, usize);
+type MoreCase<'a> = (&'a str, &'a str, &'a [&'a str], &'a [(&'a [&'a str], Option<usize>)]);
+
+fn more_rows(text: &str, cmd: &str, keys: &[&str]) -> Vec<MoreShot> {
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    fn key_of(c: char) -> KeyEvent {
+        match c {
+            '\x1b' => KeyCode::Escape.into(),
+            '\n' => KeyCode::Enter.into(),
+            '\x7f' => KeyCode::Backspace.into(),
+            '\x01'..='\x1a' | '\x1e' => char_key(c),
+            c => KeyCode::Char(c).into(),
+        }
+    }
+    fn snap(e: &mut Editor) -> (Vec<String>, usize) {
+        let rows = screen(&e.frame(50, 6));
+        (rows.iter().map(|r| r.replace(['{', '}', '!'], "")).collect(), e.win.line + 1)
+    }
+    let mut e = ed(text);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.frame(50, 6);
+    let queue: Rc<RefCell<VecDeque<KeyEvent>>> = Rc::new(RefCell::new(keys.iter().flat_map(|s| s.chars()).map(key_of).collect()));
+    let shots: Rc<RefCell<Vec<MoreShot>>> = Rc::default();
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, sh, p) = (queue.clone(), shots.clone(), prev.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(snap(e));
+        }
+        got.or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in cmd.chars() {
+        e.key(key_of(c));
+    }
+    shots.borrow_mut().push(snap(&mut e));
+    while let Some(k) = queue.borrow_mut().pop_front() {
+        e.key(k);
+        shots.borrow_mut().push(snap(&mut e));
+    }
+    e.key_reader = prev.borrow_mut().take();
+    shots.take()
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn a_slow_message_pauses_a_command_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the `-- More --` prompt runs inside the output (`do_more_prompt`), so
+    // `q`, Esc and Ctrl+C set `got_int` and stop `:g` and `:p` at the line they were printing (`ex_print` still puts the cursor on the
+    // range end); Space and `j` scroll on and the command continues. The screen after q is the window and the ruler: the message is
+    // gone. `:g/a/s//b/|p` stops substituting too (no report is shown; `(Interrupted) N substitutions...` is in `:messages`).
+    let a20 = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let l20 = (1..=20).map(|i| format!("line {i}")).collect::<Vec<_>>().join("\n");
+    let a7 = (1..=7).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let echo9 = ":echo \"L1\\nL2\\nL3\\nL4\\nL5\\nL6\\nL7\\nL8\\nL9\"\n";
+    let cases: &[MoreCase] = &[
+        (a20.as_str(), ":g/a/p\n", &["q"], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"], Some(5)),
+        ]),
+        (a20.as_str(), ":g/a/p\n", &[" ", "q"], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a5", "a6", "a7", "a8", "a9", "-- More --"], None),
+            (&["a8", "a9", "a10", "a11", "a12", "                                10,1          46%"], Some(10)),
+        ]),
+        (a20.as_str(), ":g/a/p\n", &[" ", " ", "q"], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a5", "a6", "a7", "a8", "a9", "-- More --"], None),
+            (&["a10", "a11", "a12", "a13", "a14", "-- More --"], None),
+            (&["a13", "a14", "a15", "a16", "a17", "                                15,1          80%"], Some(15)),
+        ]),
+        (a20.as_str(), ":g/a/p\n", &["j", "q"], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "-- More --"], None),
+            (&["a2", "a3", "a4", "a5", "a6", "                                6,1            6%"], Some(6)),
+        ]),
+        (a20.as_str(), ":g/a/p\n", &["b", "q"], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"], Some(5)),
+        ]),
+        (a20.as_str(), ":%p\n", &["q"], &[
+            (&["a1", "a2", "a3", "a4", "a5", "-- More --"], None),
+            (&["a16", "a17", "a18", "a19", "a20", "                                20,1          Bot"], Some(20)),
+        ]),
+        (a20.as_str(), ":%p\n", &[" ", "q"], &[
+            (&["a1", "a2", "a3", "a4", "a5", "-- More --"], None),
+            (&["a6", "a7", "a8", "a9", "a10", "-- More --"], None),
+            (&["a16", "a17", "a18", "a19", "a20", "                                20,1          Bot"], Some(20)),
+        ]),
+        (a20.as_str(), ":g/a/s//b/|p\n", &["q"], &[
+            (&[":g/a/s//b/|p", "b1", "b2", "b3", "b4", "-- More --"], None),
+            (&["b1", "b2", "b3", "b4", "b5", "                                5,1           Top"], Some(5)),
+        ]),
+        (a20.as_str(), ":g/a/s//b/|p\n", &[" ", "q"], &[
+            (&[":g/a/s//b/|p", "b1", "b2", "b3", "b4", "-- More --"], None),
+            (&["b5", "b6", "b7", "b8", "b9", "-- More --"], None),
+            (&["b8", "b9", "b10", "a11", "a12", "                                10,1          46%"], Some(10)),
+        ]),
+        (a20.as_str(), echo9, &["q"], &[
+            (&["L1", "L2", "L3", "L4", "L5", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+        ]),
+        (a20.as_str(), echo9, &[" ", "q"], &[
+            (&["L1", "L2", "L3", "L4", "L5", "-- More --"], None),
+            (&["L5", "L6", "L7", "L8", "L9", "Press ENTER or type command to continue"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+        ]),
+        (a7.as_str(), ":g/a/p\n", &["q"], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"], Some(5)),
+        ]),
+        (a7.as_str(), ":g/a/p\n", &[" "], &[
+            (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
+            (&["a3", "a4", "a5", "a6", "a7", "Press ENTER or type command to continue"], None),
+        ]),
+        (l20.as_str(), ":g/line 1/p\n", &[" ", "q"], &[
+            (&[":g/line 1/p", "line 1", "line 10", "line 11", "line 12", "-- More --"], None),
+            (&["line 13", "line 14", "line 15", "line 16", "line 17", "-- More --"], None),
+            (&["line 16", "line 17", "line 18", "line 19", "line 20", "                                18,1          Bot"], Some(18)),
+        ]),
+    ];
+    for (ci, (text, cmd, keys, want)) in cases.iter().enumerate() {
+        let got = more_rows(text, cmd, keys);
+        assert_eq!(got.len(), want.len(), "case {ci} {cmd:?} {keys:?}");
+        for (si, ((rows, line), (wrows, wline))) in got.iter().zip(want.iter()).enumerate() {
+            let want_rows: Vec<String> = wrows.iter().map(|s| s.to_string()).collect();
+            assert_eq!(rows, &want_rows, "case {ci} step {si} {cmd:?}");
+            if let Some(l) = wline {
+                assert_eq!(line, l, "case {ci} step {si} {cmd:?} line");
+            }
+        }
+    }
+}

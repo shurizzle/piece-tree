@@ -114,7 +114,7 @@ pub(super) struct MapBlock {
     pub noremap: Remap,
     pub nowait: bool,
     pub expr: bool,
-    /// `<silent>`: kept for `maparg()`; rim does not echo the command a mapping runs.
+    /// `<silent>`: the command line a mapping types is not drawn (`TKey::silent`, `cmd_silent`).
     pub silent: bool,
     /// The right side as it was typed (`m_orig_str`), what `maparg()` gives as `rhs`.
     pub orig_rhs: String,
@@ -456,7 +456,6 @@ impl Editor {
 
     fn do_map_inner(&mut self, kind: MapKind, arg: &str, mode: u16, bang: bool, abbr: bool) -> Result<(), String> {
         let mode = if bang { MODE_MAP_BANG } else { mode };
-        // shortcut: `<silent>` is read and dropped: rim does not echo the command line a mapping runs, so there is nothing to silence; keep it with `maparg()`.
         let (mut buffer, mut nowait, mut silent, mut special, mut script, mut expr, mut unique) = (false, false, false, false, false, false, false);
         let do_backslash = !self.buf.opts.cpoptions.contains('B');
         // The arguments `<buffer>`... come in front, in any order.

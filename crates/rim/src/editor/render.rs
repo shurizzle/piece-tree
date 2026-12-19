@@ -2519,6 +2519,11 @@ impl Editor {
 
     /// `frame` once the previews are made.
     pub(super) fn frame_now(&mut self, w: usize, h: usize) -> Frame {
+        // 'incsearch': the first redraw of a search line typed at a hit-enter prompt takes the messages above it away (`skip_redraw`).
+        if self.msgs.under && self.buf.opts.incsearch && matches!(self.mode, Mode::Search(_)) {
+            self.msgs.clear();
+            self.msgs.under = false;
+        }
         // `update_screen`: once the intro may not be shown it never comes back.
         if self.still_may_intro && !self.may_show_intro() {
             self.still_may_intro = false;
@@ -3010,15 +3015,23 @@ impl Editor {
             if !asking && self.buf.opts.more && lines.len() + 1 > total {
                 // Taller than the screen: a pager shows a page at a time (keys in `Editor::pager_key`).
                 let page = total - 1;
-                let top = self.msgs.pager.unwrap_or(0).min(lines.len() - page);
+                const PRESS: &str = "Press ENTER or type command to continue";
+                let press = if self.msgs.more_end || self.msgs.pager.unwrap_or(0) + page >= lines.len() { wrap(PRESS, w) } else { Vec::new() };
+                let last = self.msgs.more_end || self.msgs.pager.unwrap_or(0) + page >= lines.len();
+                let content = if last { total.saturating_sub(press.len()).max(1) } else { page };
+                let top = if last { lines.len().saturating_sub(content) } else { self.msgs.pager.unwrap_or(0) };
                 (self.msgs.pager, self.msgs.page, self.msgs.total, self.msgs.prompt) = (Some(top), page, lines.len(), true);
                 rows.clear();
-                rows.extend(lines[top..top + page].iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)));
-                let prompt = if top + page >= lines.len() { "Press ENTER or type command to continue" } else { "-- More --" };
-                // shortcut: the prompt of the pager is cut to one row (a page is the screen less one row), where Neovim wraps "Press ENTER" on
-                // a screen narrower than it; upgrade when someone pages on such a screen.
-                rows.push(vec![Span { style: Style::MoreMsg, text: fit(prompt, w) }]);
-                (cursor, bar) = ((str_width(prompt).min(w - 1), rows.len() - 1), super::cursor::N);
+                rows.extend(lines[top..(top + content).min(lines.len())].iter().map(|(l, style, r)| self.msg_line_spans(l, *style, r)));
+                if last {
+                    // The hit-enter prompt wraps as the message does (`msg_putchar` of `wait_return`).
+                    rows.extend(press.into_iter().map(|text| vec![Span { style: Style::MoreMsg, text }]));
+                    let last_w = rows.last().and_then(|r| r.first()).map_or(0, |s| str_width(&s.text));
+                    (cursor, bar) = ((last_w.min(w - 1), rows.len() - 1), super::cursor::N);
+                } else {
+                    rows.push(vec![Span { style: Style::MoreMsg, text: fit("-- More --", w) }]);
+                    (cursor, bar) = ((str_width("-- More --").min(w - 1), rows.len() - 1), super::cursor::N);
+                }
             } else {
                 self.msgs.pager = None;
                 // shortcut: with `nomore` output taller than the screen shows its last rows, when someone needs them cut differently

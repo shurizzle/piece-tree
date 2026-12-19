@@ -160,6 +160,14 @@ pub(super) struct Messages {
     pub pager: Option<usize>,
     pub page: usize,
     pub total: usize,
+    /// `G` was pressed at `-- More --`: the rest of the message shows its last page (`do_more_prompt` with `toscroll` 999999).
+    pub more_end: bool,
+    /// The first line the prompt asked to show after a key that let the command go on (`-- More --` again at the next page).
+    pub more_at: Option<usize>,
+    /// No key came from the terminal at a `-- More --` prompt (no terminal to ask): the rest of the command does not pause.
+    pub more_off: bool,
+    /// A pause is under way (a message written while it redraws does not pause again).
+    pub more_busy: bool,
     /// Without `hit-enter`, when a message of several rows goes away by itself (`wait:N`).
     pub deadline: Option<Instant>,
     /// `normal_redraw_mode_message`: the mode message waits behind the message just shown (a `Ctrl+O` command in Insert mode), and
@@ -364,6 +372,9 @@ impl Messages {
         self.deadline = None;
         self.mode_delay = None;
         self.pager = None;
+        if !self.scroll {
+            (self.more_end, self.more_at) = (false, None);
+        }
         self.hit_enter = text.contains('\n');
         if self.hit_enter {
             self.last_rows = Some((own, text.clone(), self.marks.clone()));
@@ -547,6 +558,8 @@ impl Messages {
         self.deadline = None;
         self.mode_delay = None;
         self.pager = None;
+        self.more_end = false;
+        self.more_at = None;
     }
 
     /// What the message row holds, for [`Messages::restore`].
@@ -632,6 +645,7 @@ impl Editor {
             return;
         }
         self.msgs.show_with(Level::Info, text, keep, false);
+        self.more_pause();
     }
 
     /// A value in a verbose message: cut in the middle when it is longer than `MSG_BUF_CLEN` cells.
@@ -639,13 +653,24 @@ impl Editor {
         if cells(&s) > 80 { trunc_string(&s, 80) } else { s }
     }
 
-    /// `msg_source`: where an error comes from, written now (not as part of the error, which `:try` may throw).
+    /// The runs of the `line N:` rows of an error header (`get_emsg_lnum` writes them with `HLF_N`, `LineNr`).
+    fn source_marks(lines: &[String]) -> Vec<Mark> {
+        lines.iter().enumerate().filter(|(_, l)| l.starts_with("line ")).map(|(i, l)| (i, 0..l.len(), MsgHl::Name("LineNr"))).collect()
+    }
+
+    /// `msg_source`: where an error comes from, drawn now (not part of the error, which `:try` may throw).
     pub(super) fn msg_source(&mut self) {
         // (Also under `:silent!`: the header goes to a redirection and is remembered, an error of the same line after it has none.)
         let lines = self.scripts.error_header();
         if !lines.is_empty() {
-            // shortcut: written to a redirection and the history, not on the screen, upgrade when a test sees the screen of it.
-            self.capture_msg(&lines.join("\n"), false);
+            let text = lines.join("\n");
+            self.capture_msg(&text, false);
+            if self.scripts.msg_silent == 0 {
+                let keep = self.buf.opts.msg_history;
+                self.msgs.pending = Self::source_marks(&lines);
+                self.msgs.show(Level::Warning, text, keep);
+                self.more_pause();
+            }
         }
     }
 
@@ -674,6 +699,7 @@ impl Editor {
         self.capture_msg(&format!("\"{name}\" "), false);
         let keep = self.buf.opts.msg_history;
         self.msgs.show(Level::Info, screen, keep);
+        self.more_pause();
     }
 
     /// `info` without `msg_strtrunc`: a message the user asked for whole (`g Ctrl+G` empties `'shortmess'` for it).
@@ -689,6 +715,7 @@ impl Editor {
         // `:silent`: nothing is shown (a redirection still gets it, Neovim's does not: a difference).
         if self.scripts.msg_silent == 0 {
             self.msgs.show(Level::Info, text, keep);
+            self.more_pause();
         }
     }
 
@@ -728,6 +755,7 @@ impl Editor {
             // (The first line break goes: the lines of the runs move up one.)
             self.msgs.pending = msg.marks.into_iter().filter(|m| m.0 > 0).map(|(l, r, g)| (l - 1, r, g)).collect();
             self.msgs.show(Level::Info, rows, keep);
+            self.more_pause();
         }
     }
 
@@ -742,6 +770,7 @@ impl Editor {
         self.capture_msg(if col > 0 { &rows } else { &rows[1..] }, true);
         if self.scripts.msg_silent == 0 {
             self.msgs.show(Level::Info, rows[1..].to_string(), keep);
+            self.more_pause();
         }
     }
 
@@ -751,6 +780,7 @@ impl Editor {
         self.capture_msg(&captured[1..], false);
         if self.scripts.msg_silent == 0 && shown.len() > 1 {
             self.msgs.show(Level::Info, shown[1..].to_string(), keep);
+            self.more_pause();
         }
     }
 
@@ -862,6 +892,7 @@ impl Editor {
         if pn > self.buf.opts.report {
             let plural = if pn == 1 { "" } else { "s" };
             let text = if n > 0 { format!("{pn} more line{plural}") } else if pn == 1 { "1 line less".to_string() } else { format!("{pn} fewer lines") };
+            let text = if self.got_int { format!("{text} (Interrupted)") } else { text };
             self.info(text.clone());
             self.set_keep_msg(&text, true);
         }
@@ -891,7 +922,7 @@ impl Editor {
                 (false, true) => "substitution",
                 (false, false) => "substitutions",
             };
-            let text = format!("{n} {what} on {l} line{}", if l == 1 { "" } else { "s" });
+            let text = format!("{}{n} {what} on {l} line{}", if self.got_int { "(Interrupted) " } else { "" }, if l == 1 { "" } else { "s" });
             self.info(text.clone());
             // `set_keep_msg`: it is shown again after the redraw.
             self.set_keep_msg(&text, false);
@@ -913,6 +944,7 @@ impl Editor {
         self.capture_msg(&text, false);
         self.msgs.show(Level::Warning, text, keep);
         self.msgs.no_wait = Some(self.msgs.seq);
+        self.more_pause();
     }
 
     pub(super) fn error(&mut self, text: impl Into<String>) {
@@ -963,6 +995,7 @@ impl Editor {
             return;
         }
         let mut lines = self.scripts.error_header();
+        let marks = Self::source_marks(&lines);
         lines.push(text);
         let text = lines.join("\n");
         self.scripts.did_emsg = true;
@@ -971,7 +1004,9 @@ impl Editor {
         // An error switches the messages back on.
         self.scripts.msg_silent = 0;
         self.capture_msg(&text, false);
+        self.msgs.pending = marks;
         self.msgs.show(Level::Error, text, keep);
+        self.more_pause();
         // `emsg` flushes the typeahead.
         self.flush_typeahead = true;
     }
@@ -1024,18 +1059,19 @@ impl Editor {
     /// prompt; before it other keys are ignored, except `:`. True when the key was used up.
     pub(super) fn pager_key(&mut self, key: KeyEvent) -> bool {
         let Some(top) = self.msgs.pager else { return false };
-        let (page, last) = (self.msgs.page, self.msgs.total.saturating_sub(self.msgs.page));
+        let page = self.msgs.page;
+        let end = self.msgs.total.saturating_sub(1);
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
-        let at_end = top >= last;
+        let at_end = top + page >= self.msgs.total;
         let to = match (key.code, ctrl) {
-            (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false) | (KeyCode::Char('f'), true) if !at_end => Some((top + page).min(last)),
-            (KeyCode::Char('d'), _) if !at_end => Some((top + page / 2).min(last)),
+            (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false) | (KeyCode::Char('f'), true) if !at_end => Some((top + page).min(end)),
+            (KeyCode::Char('d'), _) if !at_end => Some((top + page / 2).min(end)),
             (KeyCode::Char('j') | KeyCode::Enter | KeyCode::Down, false) if !at_end => Some(top + 1),
             (KeyCode::Char('b'), _) | (KeyCode::PageUp, _) => Some(top.saturating_sub(page)),
             (KeyCode::Char('u'), _) => Some(top.saturating_sub(page / 2)),
             (KeyCode::Char('k') | KeyCode::Up, false) => Some(top.saturating_sub(1)),
             (KeyCode::Char('g'), false) => Some(0),
-            (KeyCode::Char('G'), false) => Some(last),
+            (KeyCode::Char('G'), false) => Some(end),
             _ => None,
         };
         if let Some(t) = to {
@@ -1055,6 +1091,77 @@ impl Editor {
             return false;
         }
         true
+    }
+
+    /// `do_more_prompt` while a command runs (`msg_puts_display` calls it when the message fills the screen): the screen is drawn
+    /// (the key reader does it before it waits) and a key scrolls the message or stops the command. `q`, Esc and Ctrl+C set
+    /// `got_int`: `:p` and `:g` stop at the line they were printing; Space and the other forward keys let the command go on.
+    pub(super) fn more_pause(&mut self) {
+        if self.msgs.more_busy || self.got_int || self.msgs.more_off || self.msgs.more_end || !self.msgs.scroll || !self.buf.opts.more || self.headless || self.scripts.msg_silent != 0 || self.key_reader.is_none() {
+            return;
+        }
+        self.msgs.more_busy = true;
+        self.more_pause_keys();
+        self.msgs.more_busy = false;
+    }
+
+    fn more_pause_keys(&mut self) {
+        let mut top = self.msgs.more_at.unwrap_or(0);
+        loop {
+            let lines = self.msg_lines(self.msgs.text(), self.cols);
+            if lines.len() < top + self.term_rows.max(1) {
+                return;
+            }
+            let page = self.term_rows.saturating_sub(1).max(1);
+            (self.msgs.pager, self.msgs.page, self.msgs.total, self.msgs.prompt) = (Some(top), page, lines.len(), true);
+            // The window under the message does not move while the prompt waits (Neovim redraws it only once the command ends): the
+            // frame drawn by the key reader must not take the cursor line into view.
+            let saved = (self.win.top, self.win.top_sub, self.win.view.clone(), self.win.want_set, self.win.want_col, self.win.col);
+            let key = self.get_key(None, false);
+            (self.win.top, self.win.top_sub, self.win.view, self.win.want_set, self.win.want_col, self.win.col) = saved;
+            let Some(key) = key else {
+                // No terminal to ask: the whole message shows at the end of the command, as where 'more' pauses nothing.
+                self.msgs.more_off = true;
+                return;
+            };
+            let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+            let half = (self.term_rows / 2).max(1);
+            let back = match (key.code, ctrl) {
+                (KeyCode::Char('b'), _) | (KeyCode::PageUp, _) => Some(page),
+                (KeyCode::Char('u'), _) => Some(half),
+                (KeyCode::Char('k') | KeyCode::Up | KeyCode::Backspace, false) => Some(1),
+                (KeyCode::Char('g'), false) => Some(usize::MAX),
+                _ => None,
+            };
+            if let Some(n) = back {
+                top = if n == usize::MAX { 0 } else { top.saturating_sub(n) };
+                self.msgs.pager = Some(top);
+                continue;
+            }
+            let on = match (key.code, ctrl) {
+                (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false) | (KeyCode::Char('f'), true) => Some(page),
+                (KeyCode::Char('d'), _) => Some(half),
+                (KeyCode::Char('j') | KeyCode::Enter | KeyCode::Down, false) => Some(1),
+                _ => None,
+            };
+            if let Some(n) = on {
+                top += n;
+                (self.msgs.pager, self.msgs.more_at) = (Some(top), Some(top));
+                return;
+            }
+            if key.code == KeyCode::Char('G') && !ctrl {
+                // `lines_left = 999999`: the rest of the message shows without another prompt.
+                self.msgs.more_end = true;
+                return;
+            }
+            let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
+            if stop {
+                self.got_int = true;
+                self.msgs.clear();
+                return;
+            }
+            // Any other key only warns (`msg_moremsg(true)`): the prompt waits again.
+        }
     }
 
     /// The current message, empty when there is none.

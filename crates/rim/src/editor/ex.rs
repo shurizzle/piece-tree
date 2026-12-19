@@ -2185,6 +2185,10 @@ impl Editor {
             return Ok(());
         }
         for l in a..=b {
+            // `ex_print`: `got_int` (a `:g` command interrupted at `-- More --`) stops the range here.
+            if self.got_int {
+                break;
+            }
             // `print_line`: a line `:filter` does not match is left out.
             if self.message_filtered(&self.buf.doc.text().line(l)) {
                 continue;
@@ -2454,7 +2458,7 @@ impl Editor {
         while let Some(s) = self.line_marks.last_mut().expect("pushed above").pop(self.buf.doc.text()) {
             (self.win.line, self.win.col) = self.pos_of(s);
             f(self);
-            if self.quit {
+            if self.quit || self.got_int {
                 break;
             }
         }
@@ -2545,6 +2549,16 @@ impl Editor {
     /// `global_exe`: runs `cmd` on the marked lines, as `:g` does.
     pub(super) fn global_exe(&mut self, lines: impl Iterator<Item = usize>, cmd: &str) {
         self.set_jump();
+        // `global_exe`: "When the command writes a message, don't overwrite the command" (`msg_didout = true`): the typed line stays
+        // above the messages of the commands.
+        if self.screen_drawn && !self.headless {
+            let keep = self.buf.opts.msg_history;
+            if let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared) {
+                self.msgs.show_with(super::messages::Level::Info, text, keep, false);
+            } else if !self.msgs.text().is_empty() {
+                self.msgs.didout = true;
+            }
+        }
         // `global_exe`: the reports of what the commands do wait for the end.
         (self.scripts.sub_nsubs, self.scripts.sub_nlines) = (0, 0);
         self.scripts.global_busy = true;

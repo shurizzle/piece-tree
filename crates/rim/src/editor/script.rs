@@ -973,6 +973,7 @@ impl Editor {
                     self.msgs.hist_hl = hl;
                     self.msgs.show_as(Level::Info, text, Some(raw), keep);
                     self.msgs.hist_hl = 0;
+                    self.more_pause();
                 }
             }
             Echo::Err => {
@@ -1019,6 +1020,7 @@ impl Editor {
                 if e.scripts.msg_silent == 0 {
                     let keep = e.buf.opts.msg_history;
                     e.msgs.append(Level::Info, &text, keep);
+                    e.more_pause();
                 }
             }
             atstart = false;

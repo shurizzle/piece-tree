@@ -762,6 +762,9 @@ pub struct Editor {
     u_newcount: i64,
     /// A typed `Ctrl+C` ended Insert mode (`got_int`): nothing is copied to the other lines of a block.
     interrupted: bool,
+    /// `got_int`: `q`, Esc or Ctrl+C at a `-- More --` prompt stopped the command (`do_more_prompt`): `:p` and `:g` stop at the line
+    /// they were printing.
+    pub(super) got_int: bool,
     /// Insert mode was left with `CTRL-C`: `InsertLeave` does not fire.
     left_by_ctrl_c: bool,
     /// The whole lines (first row, count) the next edit takes away: the bytes alone cannot say it (`\nX` from the end of the row above
@@ -1223,6 +1226,7 @@ impl Editor {
             u_oldcount: 0,
             u_newcount: 0,
             interrupted: false,
+            got_int: false,
             left_by_ctrl_c: false,
             line_del: None,
             line_del_now: None,
@@ -2304,9 +2308,9 @@ impl Editor {
                     return true;
                 }
             }
-            // `wait_return`: a command line started there is typed below the messages, which stay (`skip_redraw`); a search line only
-            // without 'incsearch', whose first redraw takes them away.
-            let line = if self.buf.opts.incsearch { &[':'][..] } else { &[':', '/', '?'][..] };
+            // `wait_return`: a command line started there is typed below the messages, which stay (`skip_redraw`); a search line with
+            // 'incsearch' is typed there too, and the first redraw takes the messages away (`frame`).
+            let line = &[':', '/', '?'][..];
             if self.mode == Mode::Normal && line.iter().any(|&c| key == KeyCode::Char(c).into()) {
                 (self.msgs.hit_enter, self.msgs.pager, self.msgs.didout, self.msgs.under) = (false, None, true, true);
             } else {
