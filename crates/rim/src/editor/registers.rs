@@ -404,8 +404,10 @@ impl super::Editor {
         let redir = self.msgs.reg_redir.as_ref().map(|(r, _)| *r);
         let prev = self.regs.previous().unwrap_or('0');
         // `msg_puts_title`: the title in `Title`; `^J` and the chars drawn as `^X` in `SpecialKey` (`HLF_8`).
-        let mut out = super::messages::MsgBuf::default();
-        out.puts_hl("\nType Name Content", "Title");
+        let mut rows: Vec<super::messages::MsgBuf> = Vec::new();
+        let mut title = super::messages::MsgBuf::default();
+        title.puts_hl("Type Name Content", "Title");
+        rows.push(title);
         for (name, key, held) in self.regs.display_list() {
             if !asked(name) {
                 continue;
@@ -423,50 +425,54 @@ impl super::Editor {
                 RegKind::Char => 'c',
                 RegKind::Block(_) => 'b',
             };
-            out.puts(&format!("\n  {ty}  \"{name}   "));
+            let mut row = super::messages::MsgBuf::default();
+            row.puts(&format!("  {ty}  \"{name}   "));
             let mut n = cols as i64 - 11;
             for (j, line) in lines.iter().enumerate() {
                 if n <= 1 {
                     break;
                 }
                 if j > 0 {
-                    out.puts_hl("^J", "SpecialKey");
+                    row.puts_hl("^J", "SpecialKey");
                     n -= 2;
                 }
-                if !put_cells(&mut out, line, &mut n) {
+                if !put_cells(&mut row, line, &mut n) {
                     continue;
                 }
             }
             if n > 1 && kind == RegKind::Line {
-                out.puts_hl("^J", "SpecialKey");
+                row.puts_hl("^J", "SpecialKey");
             }
+            rows.push(row);
         }
         // `dis_msg`: the text of the other registers, cut at the width less 6.
-        let dis = |out: &mut super::messages::MsgBuf, head: &str, text: &str| {
-            out.puts(head);
-            put_cells(out, text, &mut (cols as i64 - 6));
+        let dis = |rows: &mut Vec<super::messages::MsgBuf>, head: &str, text: &str| {
+            let mut row = super::messages::MsgBuf::default();
+            row.puts(head);
+            put_cells(&mut row, text, &mut (cols as i64 - 6));
+            rows.push(row);
         };
         if let Some(t) = self.last_insert.clone().filter(|t| asked('.') && !self.message_filtered(t)) {
             // (`skip_esc`: the Esc that ends it is not shown.)
-            dis(&mut out, "\n  c  \".   ", t.strip_suffix('\x1b').unwrap_or(&t));
+            dis(&mut rows, "  c  \".   ", t.strip_suffix('\x1b').unwrap_or(&t));
         }
         if let Some(t) = self.last_cmdline().map(str::to_string).filter(|t| asked(':') && !self.message_filtered(t)) {
-            dis(&mut out, "\n  c  \":   ", &t);
+            dis(&mut rows, "  c  \":   ", &t);
         }
         if let Some(t) = self.buf.path_name().filter(|t| asked('%') && !self.message_filtered(t)) {
-            dis(&mut out, "\n  c  \"%   ", &t);
+            dis(&mut rows, "  c  \"%   ", &t);
         }
         // (The alternate file is listed for `%` too: `ex_display` looks for `%` there.)
         if let Some(t) = self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path_name()).filter(|t| asked('%') && !self.message_filtered(t)) {
-            dis(&mut out, "\n  c  \"#   ", &t);
+            dis(&mut rows, "  c  \"#   ", &t);
         }
         if let Some(t) = self.last_search.as_ref().map(|s| s.pat.clone()).filter(|t| asked('/') && !self.message_filtered(t)) {
-            dis(&mut out, "\n  c  \"/   ", &t);
+            dis(&mut rows, "  c  \"/   ", &t);
         }
         if let Some(t) = self.regs.expr_line.clone().filter(|t| asked('=') && !self.message_filtered(t)) {
-            dis(&mut out, "\n  c  \"=   ", &t);
+            dis(&mut rows, "  c  \"=   ", &t);
         }
-        self.info_rows_marked(out);
+        self.info_rows_each_marked(rows);
     }
 }
 

@@ -638,8 +638,12 @@ impl Editor {
             self.msgs.scroll = true;
             // (Below the messages of a hit-enter prompt the first one starts a row of its own.)
             self.msgs.didout = self.msgs.under;
-            // A new command line: no interruption and no prompt given up from before.
-            (self.got_int, self.msgs.more_off, self.msgs.more_end, self.msgs.more_at) = (false, false, false, None);
+            // A new command line: no interruption and no prompt given up from before (a command line typed at `-- More --`
+            // keeps its `lines_left` grace: `more_at` stays).
+            (self.got_int, self.msgs.more_off, self.msgs.more_end, self.msgs.more_colon) = (false, false, false, false);
+            if !self.msgs.under {
+                self.msgs.more_at = None;
+            }
         }
         let saved_sourcing = std::mem::replace(&mut self.scripts.sourcing, sourcing);
         let saved_verbose = std::mem::replace(&mut self.scripts.verbose, verbose);
@@ -824,9 +828,14 @@ impl Editor {
         if self.scripts.depth == 0 {
             self.msgs.scroll = false;
             self.msgs.didout = false;
-            // Interrupted at `-- More --`: the message the command wrote is cleared (`wait_return` with `quit_more` redraws the window).
+            // Interrupted at `-- More --`: the message the command wrote is cleared (`wait_return` with `quit_more` redraws the window);
+            // with `:` it stays above the command line that starts at the bottom (`skip_redraw`, `need_wait_return = false`).
             if std::mem::take(&mut self.got_int) {
-                self.msgs.clear();
+                if self.msgs.more_colon {
+                    self.msgs.didout = true;
+                } else {
+                    self.msgs.clear();
+                }
                 self.msgs.scrolled = false;
             } else if let Some(t) = self.msgs.more_at.take() {
                 // The prompt let the command go on and no message came after: the pager shows the page it went on from.

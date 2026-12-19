@@ -23,6 +23,8 @@ pub enum Level {
 /// A run of a message in a highlight group of its own (`msg_puts_hl`): the line of the message (split at `\n`), the bytes of
 /// that line, the group.
 pub(super) type Mark = (usize, std::ops::Range<usize>, MsgHl);
+/// A row of a message kept by the pager: its text, level and runs.
+pub(super) type MsgRow = (String, Level, Vec<(std::ops::Range<usize>, MsgHl)>);
 
 /// The group of a run: a built-in one by name, or a number (`:echohl`, `syn_name2id`: 0 draws the message's own colors).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -168,6 +170,8 @@ pub(super) struct Messages {
     pub more_off: bool,
     /// A pause is under way (a message written while it redraws does not pause again).
     pub more_busy: bool,
+    /// `:` at `-- More --` stopped the command and starts a command line at the bottom: the message stays above it (`skip_redraw`).
+    pub more_colon: bool,
     /// Without `hit-enter`, when a message of several rows goes away by itself (`wait:N`).
     pub deadline: Option<Instant>,
     /// `normal_redraw_mode_message`: the mode message waits behind the message just shown (a `Ctrl+O` command in Insert mode), and
@@ -615,6 +619,16 @@ impl Messages {
     pub fn clear_history(&mut self) {
         self.history.clear();
     }
+
+    /// Keeps the message rows `rows` (text, level and runs of each): what the pager showed when `:` stopped the command
+    /// (`skip_redraw`); the rows not written yet are discarded (`do_more_prompt` returns on `quit_more`). A wrapped line gives its
+    /// visible rows as lines of their own, so they draw the same at the same width, in the colors they had.
+    pub(super) fn keep_page(&mut self, rows: Vec<MsgRow>) {
+        let Some((level, _)) = self.cur.clone() else { return };
+        self.levels = rows.iter().map(|r| r.1).collect();
+        self.marks = rows.iter().enumerate().flat_map(|(i, r)| r.2.iter().map(move |(range, hl)| (i, range.clone(), *hl))).collect();
+        self.cur = Some((level, rows.into_iter().map(|r| r.0).collect::<Vec<_>>().join("\n")));
+    }
 }
 
 impl Editor {
@@ -741,6 +755,182 @@ impl Editor {
         let mut m = MsgBuf::default();
         m.puts_hl(text, group);
         self.msgs.pending = if self.scripts.msg_silent == 0 { m.marks } else { Vec::new() };
+    }
+
+    /// A listing written row by row (`buflist_list`): each row goes through `msg_puts` (`capture_msg` and `msgs.show`) and the
+    /// pager, and a row that was interrupted at `-- More --` (`got_int`) ends the loop before the next one. A typed command line
+    /// whose listing starts on a new row scrolls up as the first row of the message (`msg_start` leaves it there, as `global_exe`
+    /// keeps it); the redirection does not get it.
+    pub(super) fn info_rows_each(&mut self, rows: Vec<String>) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        if self.scripts.msg_silent == 0
+            && self.screen_drawn
+            && !self.headless
+            && self.buf.opts.cmdheight > 0
+            && let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared)
+        {
+            self.msgs.show_with(Level::Info, text, keep, false);
+        }
+        for (i, row) in rows.into_iter().enumerate() {
+            if self.got_int {
+                break;
+            }
+            if i == 0 {
+                self.capture_msg(&row, false);
+            } else {
+                self.capture_msg(&format!("\n{row}"), true);
+            }
+            if self.scripts.msg_silent == 0 {
+                self.msgs.show(Level::Info, row, keep);
+                self.more_pause();
+            }
+        }
+    }
+
+    /// `info_rows_each` for rows with runs of their own (`ex_display`): each `MsgBuf` is one row, its runs on line 0, and the
+    /// row that filled the screen goes to the redirection whole and is hidden behind `-- More --` (`msg_putchar('\n')` and the
+    /// pieces of the row are written before `os_breakcheck` stops the loop).
+    pub(super) fn info_rows_each_marked(&mut self, rows: Vec<MsgBuf>) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        if self.scripts.msg_silent == 0
+            && self.screen_drawn
+            && !self.headless
+            && self.buf.opts.cmdheight > 0
+            && let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared)
+        {
+            self.msgs.show_with(Level::Info, text, keep, false);
+        }
+        for (i, row) in rows.into_iter().enumerate() {
+            if self.got_int {
+                break;
+            }
+            if i == 0 {
+                self.capture_msg(&row.text, false);
+            } else {
+                self.capture_msg(&format!("\n{}", row.text), true);
+            }
+            if self.scripts.msg_silent == 0 {
+                self.msgs.pending = row.marks;
+                self.msgs.show(Level::Info, row.text, keep);
+                self.more_pause();
+            }
+        }
+    }
+
+    /// `info_rows_each` for a loop that checks `got_int` right after `msg_putchar('\n')` (`uc_list`, `au_show_for_event`):
+    /// the row is written only when the newline did not stop at `-- More --` (`q` leaves the newline alone in the redirection).
+    pub(super) fn info_rows_each_after_nl(&mut self, rows: Vec<String>) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        if self.scripts.msg_silent == 0
+            && self.screen_drawn
+            && !self.headless
+            && self.buf.opts.cmdheight > 0
+            && let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared)
+        {
+            self.msgs.show_with(Level::Info, text, keep, false);
+        }
+        for (i, row) in rows.into_iter().enumerate() {
+            if self.got_int {
+                break;
+            }
+            if i == 0 {
+                self.capture_msg(&row, false);
+                if self.scripts.msg_silent == 0 {
+                    self.msgs.show(Level::Info, row, keep);
+                    self.more_pause();
+                }
+                continue;
+            }
+            self.capture_msg("\n", true);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.append(Level::Info, "\n", keep);
+                self.more_pause();
+            }
+            if self.got_int {
+                break;
+            }
+            self.capture_msg(&row, true);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.append(Level::Info, &row, keep);
+            }
+        }
+    }
+
+    /// `info_rows_each_after_nl` for rows with runs of their own (`au_show_for_event`: the groups, the events and the
+    /// callbacks in `Title` and `SpecialKey`).
+    pub(super) fn info_rows_each_marked_after_nl(&mut self, rows: Vec<MsgBuf>) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        if self.scripts.msg_silent == 0
+            && self.screen_drawn
+            && !self.headless
+            && self.buf.opts.cmdheight > 0
+            && let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared)
+        {
+            self.msgs.show_with(Level::Info, text, keep, false);
+        }
+        for (i, row) in rows.into_iter().enumerate() {
+            if self.got_int {
+                break;
+            }
+            if i == 0 {
+                self.capture_msg(&row.text, false);
+                if self.scripts.msg_silent == 0 {
+                    self.msgs.pending = row.marks;
+                    self.msgs.show(Level::Info, row.text, keep);
+                    self.more_pause();
+                }
+                continue;
+            }
+            self.capture_msg("\n", true);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.append(Level::Info, "\n", keep);
+                self.more_pause();
+            }
+            if self.got_int {
+                break;
+            }
+            self.capture_msg(&row.text, true);
+            if self.scripts.msg_silent == 0 {
+                self.msgs.pending = row.marks;
+                self.msgs.append(Level::Info, &row.text, keep);
+            }
+        }
+    }
+
+    /// `info_rows_each` for a listing whose first row follows `msg_start()` (`list_functions`): the typed command line is
+    /// scrolled away, not kept as a row, and the row that filled the screen stays whole in the redirection (`msg_start`
+    /// writes the newline before `list_func_head` checks nothing; the loop tests `got_int` at the top of the next function).
+    pub(super) fn info_rows_each_no_absorb(&mut self, rows: Vec<String>) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        for (i, row) in rows.into_iter().enumerate() {
+            if self.got_int {
+                break;
+            }
+            if i == 0 {
+                self.capture_msg(&row, false);
+            } else {
+                self.capture_msg(&format!("\n{row}"), true);
+            }
+            if self.scripts.msg_silent == 0 {
+                self.msgs.show(Level::Info, row, keep);
+                self.more_pause();
+            }
+        }
     }
 
     /// `info_rows` of a message with runs in their own group.
@@ -1152,6 +1342,38 @@ impl Editor {
             if key.code == KeyCode::Char('G') && !ctrl {
                 // `lines_left = 999999`: the rest of the message shows without another prompt.
                 self.msgs.more_end = true;
+                return;
+            }
+            if key.code == KeyCode::Char(':') && !ctrl {
+                // `do_more_prompt`: like `q`, but the `:` waits in the typeahead and the command line starts on the last row
+                // under the message, which stays (`skip_redraw`, `cmdline_row = Rows - 1`, `need_wait_return = false`). The
+                // message lines beyond the page shown are discarded (`msg_puts_display` returns on `quit_more`).
+                let text = self.msgs.text().to_string();
+                let counts: Vec<usize> = text.split('\n').map(|part| self.msg_lines(part, self.cols).len().max(1)).collect();
+                let mut shown: Vec<MsgRow> = Vec::new();
+                let (mut src, mut row_at) = (0usize, 0usize);
+                for (line, _, runs) in self.msg_lines(&text, self.cols) {
+                    let level = self.msgs.levels.get(src).copied().unwrap_or(Level::Info);
+                    shown.push((line, level, runs));
+                    row_at += 1;
+                    if row_at >= counts.get(src).copied().unwrap_or(1) {
+                        src += 1;
+                        row_at = 0;
+                    }
+                }
+                let end = (top + page).min(shown.len());
+                let rows: Vec<MsgRow> = if top < end { shown.drain(top..end).collect() } else { Vec::new() };
+                // `lines_left = Rows - 1`: the next command may write that many lines before another prompt.
+                self.msgs.more_at = Some(rows.len());
+                self.msgs.keep_page(rows);
+                self.got_int = true;
+                self.msgs.more_colon = true;
+                self.msgs.under = true;
+                self.msgs.didout = true;
+                self.msgs.hit_enter = false;
+                self.msgs.pager = None;
+                self.msgs.need_wait = false;
+                self.typeahead_noflush(KeyEvent::from(KeyCode::Char(':')));
                 return;
             }
             let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');

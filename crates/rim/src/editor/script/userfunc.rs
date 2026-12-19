@@ -897,7 +897,7 @@ impl Editor {
     fn list_functions(&mut self, pat: Option<&str>) {
         let mut names: Vec<RcStr> = self.scripts.funcs.keys().cloned().collect();
         names.sort();
-        let mut lines = String::new();
+        let mut rows: Vec<String> = Vec::new();
         for n in names {
             let listed = match pat {
                 None => !func_name_refcount(&n) && !self.message_filtered(&n),
@@ -916,16 +916,15 @@ impl Editor {
                 }
             };
             if listed {
-                if !lines.is_empty() {
-                    lines.push('\n');
-                }
-                Self::func_head_into(&mut lines, &self.scripts.funcs[&*n], false, false);
+                let mut row = String::new();
+                Self::func_head_into(&mut row, &self.scripts.funcs[&*n], false, false);
                 let set = self.func_last_set(&self.scripts.funcs[&*n]);
-                lines.push_str(&set);
+                row.push_str(&set);
+                rows.push(row);
             }
         }
-        if !lines.is_empty() {
-            self.info_puts(lines);
+        if !rows.is_empty() {
+            self.info_rows_each_no_absorb(rows);
         }
     }
 

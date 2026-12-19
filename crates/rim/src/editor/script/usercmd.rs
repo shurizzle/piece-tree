@@ -558,13 +558,12 @@ impl Editor {
         let verbose = self.buf.opts.verbose > 0;
         let names = if verbose { self.script_names() } else { Default::default() };
         let columns = self.cols;
-        let mut rows = String::new();
+        let mut rows: Vec<String> = Vec::new();
         for (local, gap) in [(true, self.ucmd_table()), (false, &self.ucmds)] {
             for uc in gap.iter().filter(|u| u.name.starts_with(name) && !self.message_filtered(&u.name)) {
                 if rows.is_empty() {
-                    rows.push_str("\n    Name              Args Address Complete    Definition");
+                    rows.push("    Name              Args Address Complete    Definition".into());
                 }
-                rows.push('\n');
                 let a = uc.argt;
                 let mut flags = String::new();
                 for (on, c) in [(a & BANG != 0, '!'), (a & REGSTR != 0, '"'), (local, 'b'), (a & TRLBAR != 0, '|')] {
@@ -572,13 +571,13 @@ impl Editor {
                         flags.push(c);
                     }
                 }
-                rows.push_str(&format!("{flags:4}{}", uc.name));
+                let mut row = format!("{flags:4}{}", uc.name);
                 let mut len = uc.name.len() + 4;
                 if len < 21 {
-                    rows.push_str(&" ".repeat(21 - len));
+                    row.push_str(&" ".repeat(21 - len));
                     len = 21;
                 }
-                rows.push(' ');
+                row.push(' ');
                 len += 1;
                 let over = len as i64 - 22;
                 let mut buf = String::new();
@@ -616,18 +615,19 @@ impl Editor {
                     buf.push_str(c);
                 }
                 pad(&mut buf, 25);
-                rows.push_str(&buf);
-                rows.push_str(&outtrans_special(&uc.rep, if name.is_empty() { columns as i64 - 47 } else { 0 }));
+                row.push_str(&buf);
+                row.push_str(&outtrans_special(&uc.rep, if name.is_empty() { columns as i64 - 47 } else { 0 }));
                 if verbose && uc.sid != 0 {
                     let file = names.get(&uc.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", uc.sid));
-                    rows.push_str(&format!("\n\tLast set from {file}{}", if uc.lnum > 0 { format!(" line {}", uc.lnum) } else { String::new() }));
+                    row.push_str(&format!("\n\tLast set from {file}{}", if uc.lnum > 0 { format!(" line {}", uc.lnum) } else { String::new() }));
                 }
+                rows.push(row);
             }
         }
         if rows.is_empty() {
             self.info("No user-defined commands found");
         } else {
-            self.info_rows(rows);
+            self.info_rows_each_after_nl(rows);
         }
     }
 

@@ -641,6 +641,13 @@ impl Editor {
         self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: self.key_typed, mapped: false, paste: false, silent: false });
     }
 
+    /// `typeahead_noflush`: a key kept for the next command though the command was interrupted (`:` at `-- More --`): no mapping
+    /// takes it, and it runs as soon as the command is done.
+    pub(super) fn typeahead_noflush(&mut self, ev: KeyEvent) {
+        self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::None, typed: true, mapped: false, paste: false, silent: false });
+        self.tb_pushed = true;
+    }
+
     /// `ins_typebuf` with `nottyped`: keys a menu item gives go in front of the typeahead, run when the command that is running is done.
     pub(super) fn ins_typebuf(&mut self, keys: &[MKey], remap: Remap) {
         for (i, &k) in keys.iter().enumerate() {

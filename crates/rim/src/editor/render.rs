@@ -3012,7 +3012,7 @@ impl Editor {
             }
             quiet = false;
             let total = rows.len();
-            if !asking && self.buf.opts.more && lines.len() + 1 > total {
+            if !asking && self.buf.opts.more && lines.len() + 1 > total + self.msgs.more_at.unwrap_or(0) {
                 // Taller than the screen: a pager shows a page at a time (keys in `Editor::pager_key`).
                 let page = total - 1;
                 const PRESS: &str = "Press ENTER or type command to continue";

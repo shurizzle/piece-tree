@@ -1228,7 +1228,7 @@ impl Editor {
             _ if abbr(n, "e", "edit") && !a.is_empty() => self.edit_file(a, bang, true),
             _ if abbr(n, "ls", "ls") || abbr(n, "buffers", "buffers") || abbr(n, "files", "files") => {
                 let rows = self.list_buffers(bang, a);
-                self.info_rows(rows);
+                self.info_rows_each(rows);
                 Ok(())
             }
             _ if abbr(n, "e", "edit") && a.is_empty() && self.buf.opts.buftype.starts_with('p') => Err("cannot :edit a prompt buffer".into()),

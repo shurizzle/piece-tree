@@ -646,8 +646,9 @@ impl Editor {
         let all = events.is_empty() || events.starts_with(['*', '|']);
         if !forceit && cmd_s.is_empty() {
             // `msg_puts_title`.
-            let mut rows = crate::editor::messages::MsgBuf::default();
-            rows.puts_hl("\n--- Autocommands ---", "Title");
+            let mut title = crate::editor::messages::MsgBuf::default();
+            title.puts_hl("--- Autocommands ---", "Title");
+            let mut rows = vec![title];
             if all {
                 for event in 0..NUM_EVENTS {
                     self.au_show_for_event(&mut rows, group, event, &pat_s);
@@ -656,7 +657,7 @@ impl Editor {
                 let (event, _) = event_name2nr(events);
                 self.au_show_for_event(&mut rows, group, event, &pat_s);
             }
-            self.info_rows_marked(rows);
+            self.info_rows_each_marked_after_nl(rows);
         } else if all {
             if !cmd_s.is_empty() {
                 self.error("E1155: Cannot define autocommands for ALL events");
@@ -707,7 +708,8 @@ impl Editor {
 
     /// `au_show_for_event`: the autocommands of `event` (of `group`, with the patterns `pat`) added to `rows`.
     /// The names of the group and the event are in `Title` (a deleted group in `ErrorMsg`), a callback in `SpecialKey`.
-    fn au_show_for_event(&self, rows: &mut crate::editor::messages::MsgBuf, group: i32, event: usize, pat: &str) {
+    fn au_show_for_event(&self, rows: &mut Vec<crate::editor::messages::MsgBuf>, group: i32, event: usize, pat: &str) {
+        use crate::editor::messages::MsgBuf;
         if self.au.events[event].is_empty() {
             return;
         }
@@ -741,29 +743,33 @@ impl Editor {
                 }
                 if ap.group != last_group {
                     last_group = ap.group;
-                    rows.puts("\n");
+                    rows.push(MsgBuf::default());
+                    let row = rows.last_mut().unwrap();
                     if ap.group != AUGROUP_DEFAULT {
                         match self.au.augroup_name(ap.group).filter(|_| ap.group != AUGROUP_DELETED) {
-                            Some(n) => rows.puts_hl(n, "Title"),
-                            None => rows.puts_hl("--Deleted--", "ErrorMsg"),
+                            Some(n) => row.puts_hl(n, "Title"),
+                            None => row.puts_hl("--Deleted--", "ErrorMsg"),
                         }
-                        rows.puts("  ");
+                        row.puts("  ");
                     }
-                    rows.puts_hl(event_nr2name(event), "Title");
+                    row.puts_hl(event_nr2name(event), "Title");
                 }
-                let mut col = rows.at_end().1;
+                let mut col = rows.last().map_or(0, |r| r.at_end().1);
                 if !last_ap.is_some_and(|l| Rc::ptr_eq(l, ap)) {
                     last_ap = Some(ap);
-                    rows.puts("\n    ");
-                    rows.outtrans(&ap.pat);
+                    rows.push(MsgBuf::default());
+                    let row = rows.last_mut().unwrap();
+                    row.puts("    ");
+                    row.outtrans(&ap.pat);
                     col = 4 + crate::editor::messages::cells(&transstr(&ap.pat));
                 }
                 // `msg_advance(14)`, after a new line when the pattern reached that column.
                 if col >= 14 {
-                    rows.puts("\n");
+                    rows.push(MsgBuf::default());
                     col = 0;
                 }
-                rows.puts(&" ".repeat(14 - col));
+                let row = rows.last_mut().unwrap();
+                row.puts(&" ".repeat(14 - col));
                 let handler = ac.handler_str();
                 match &ac.desc {
                     // `snprintf` into 100 bytes.
@@ -773,16 +779,18 @@ impl Editor {
                             m.truncate(m.floor_char_boundary(99));
                         }
                         if ac.callback.is_some() {
-                            rows.puts_hl(&handler, "SpecialKey");
+                            row.puts_hl(&handler, "SpecialKey");
                         }
-                        rows.outtrans(&m);
+                        row.outtrans(&m);
                     }
-                    None if ac.callback.is_some() => rows.puts_hl(&handler, "SpecialKey"),
-                    None => rows.outtrans(&handler),
+                    None if ac.callback.is_some() => row.puts_hl(&handler, "SpecialKey"),
+                    None => row.outtrans(&handler),
                 }
                 if verbose && ac.sid != 0 {
                     let file = names.get(&ac.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", ac.sid));
-                    rows.puts(&format!("\n\tLast set from {file}{}", if ac.lnum > 0 { format!(" line {}", ac.lnum) } else { String::new() }));
+                    rows.push(MsgBuf::default());
+                    let row = rows.last_mut().unwrap();
+                    row.puts(&format!("\tLast set from {file}{}", if ac.lnum > 0 { format!(" line {}", ac.lnum) } else { String::new() }));
                 }
             }
         }

@@ -1360,10 +1360,10 @@ impl Editor {
     // (No terminal buffers in rim: `R` and `F` list none.)
     // shortcut: `x` lists none and no buffer shows it: `BF_READERR` is set when autocommands abort the read of a file (`aborting()` in
     // `open_buffer`), which rim does not track; when a read can be aborted.
-    pub(super) fn list_buffers(&self, bang: bool, arg: &str) -> String {
+    pub(super) fn list_buffers(&self, bang: bool, arg: &str) -> Vec<String> {
         let home = std::env::var("HOME").unwrap_or_default();
         let has = |c: char| arg.contains(c);
-        let mut out = String::new();
+        let mut out = Vec::new();
         let mut all = self.all_buffers();
         // `t`: the buffer used last first (`buf_time_compare` for `qsort`, whose order for equal times is the one of the libc).
         if has('t') {
@@ -1405,8 +1405,7 @@ impl Editor {
             } else {
                 row.push_str(&format!("line {lnum}"));
             }
-            out.push('\n');
-            out.push_str(&row);
+            out.push(row);
         }
         out
     }

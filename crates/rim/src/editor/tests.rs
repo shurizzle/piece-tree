@@ -12037,6 +12037,390 @@ fn more_rows(text: &str, cmd: &str, keys: &[&str]) -> Vec<MoreShot> {
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
+fn colon_at_more_starts_a_command_line_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:` at `-- More --` acts like `q` (`got_int`) but keeps the `:` in
+    // the typeahead (`typeahead_noflush`), `cmdline_row = Rows - 1` and `skip_redraw`: the message stays above a command line on the
+    // bottom row, and the command it runs writes below it (`:g/a/p`, `:`, `echo 'x'<CR>`, `q`).
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    fn key_of(c: char) -> KeyEvent {
+        match c {
+            '\n' => KeyCode::Enter.into(),
+            c => KeyCode::Char(c).into(),
+        }
+    }
+    let text = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.frame(50, 6);
+    let keys: Vec<char> = ":echo 'x'\nq".chars().collect();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new(keys.into()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p) = (queue.clone(), prev.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":g/a/p\n".chars() {
+        e.key(key_of(c));
+    }
+    let rows = |e: &mut Editor| screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect::<Vec<_>>();
+    // The `:` at `-- More --` left the message and started a command line on the last row.
+    assert_eq!(rows(&mut e), [":g/a/p", "a1", "a2", "a3", "a4", ":"]);
+    for c in "echo 'x'\n".chars() {
+        e.key(key_of(c));
+    }
+    // The command line ran under the message; the message scrolled up one row and echoes `x`.
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "x", "Press ENTER or type command to continue"]);
+    e.key(key_of('q'));
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"]);
+    assert_eq!(e.win.line + 1, 5);
+    e.key_reader = prev.borrow_mut().take();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn colon_at_more_command_line_does_not_page_again_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (real pty): after `:` at `-- More --`, `lines_left = Rows - 1` lets the command line it
+    // starts write that many rows before another prompt; `:echo 'x'` joins the kept page without a second `-- More --`, and Enter
+    // dismisses the hit-enter prompt to the window (line 5).
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let text = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.frame(50, 6);
+    let keys: Vec<char> = ":echo 'x'\n\n".chars().collect();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new(keys.into()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p) = (queue.clone(), prev.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":g/a/p\n".chars() {
+        e.key(key_of(c));
+    }
+    let rows = |e: &mut Editor| screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect::<Vec<_>>();
+    assert_eq!(rows(&mut e), [":g/a/p", "a1", "a2", "a3", "a4", ":"]);
+    for c in "echo 'x'\n".chars() {
+        e.key(key_of(c));
+    }
+    // No extra `-- More --`: the command's row is the one the prompt already showed.
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "x", "Press ENTER or type command to continue"]);
+    e.key(key_of('\n'));
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"]);
+    assert_eq!(e.win.line + 1, 5);
+    e.key_reader = prev.borrow_mut().take();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn list_buffers_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:ls` typed with five hidden buffers keeps its command line as the first
+    // row of the message, pauses at `-- More --` before drawing the fifth row (`msg_puts_display`), and `q` ends `buflist_list`:
+    // the redirection has the five rows written before the stop.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-ls-more-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    for i in 1..=5 {
+        std::fs::write(dir.join(format!("f{i}.txt")), format!("a{i}\n")).unwrap();
+    }
+    std::env::set_current_dir(&dir).unwrap();
+    let mut e = Editor::new(Document::new("a1"), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set hidden ls=0 nonu nornu ru sc");
+    for i in 2..=5 {
+        e.command(&format!("edit f{i}.txt"));
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":ls\n".chars() {
+        e.key(key_of(c));
+    }
+    let b = |i: usize| {
+        let flag = if i == 4 { " #h" } else if i == 5 { " %a" } else { "  h" };
+        let head = format!("{:>3}{flag}   \"f{i}.txt\"", i);
+        format!("{head}{}line 1", " ".repeat(40 - head.len()))
+    };
+    assert_eq!(snaps.borrow()[0], [":ls", &b(1), &b(2), &b(3), &b(4), "-- More --"]);
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    let want = format!("\n\n{}", (1..=5).map(b).collect::<Vec<_>>().join("\n"));
+    assert_eq!(e.eval_text("x").unwrap(), want);
+    assert_eq!(e.msg(), "");
+    drop(e);
+    std::env::set_current_dir(&old).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn registers_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:registers` pauses at `-- More --` before drawing the fourth
+    // register (`ex_display` writes the row's pieces before `os_breakcheck` sees `q` at the newline); the redirection has it.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let mut e = Editor::new(Document::new("x"), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set ls=0 nonu nornu ru sc");
+    for (r, v) in [('a', "A1"), ('b', "B1"), ('c', "C1"), ('d', "D1"), ('e', "E1"), ('f', "F1")] {
+        e.command(&format!("call setreg('{r}','{v}')"));
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":registers\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(snaps.borrow()[0], [":registers", "Type Name Content", "  c  \"a   A1", "  c  \"b   B1", "  c  \"c   C1", "-- More --"]);
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(e.eval_text("x").unwrap(), "\n\nType Name Content\n  c  \"a   A1\n  c  \"b   B1\n  c  \"c   C1\n  c  \"d   D1");
+    assert_eq!(e.msg(), "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn command_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:command` wraps its 57-cell title over two rows, pauses at
+    // `-- More --` right after `msg_putchar('\n')` before Cmd3 (`uc_list` checks `got_int` there): the redirection has that
+    // newline alone.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let mut e = Editor::new(Document::new("x"), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set ls=0 nonu nornu ru sc");
+    for i in 1..=9 {
+        e.command(&format!("command! Cmd{i} echo {i}"));
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":command\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [
+            ":command",
+            "    Name              Args Address Complete    Def",
+            "inition",
+            "    Cmd1              0                        ec",
+            "    Cmd2              0                        ec",
+            "-- More --",
+        ]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\n    Name              Args Address Complete    Definition\n    Cmd1              0                        ec\n    Cmd2              0                        ec\n"
+    );
+    assert_eq!(e.msg(), "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn autocmd_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:au User` lists the events filtered out of the default group and
+    // pauses at `-- More --` right after the newline before P3 (`au_show_for_event` checks `got_int` there): the redirection
+    // has that newline alone.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let mut e = Editor::new(Document::new("x"), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set ls=0 nonu nornu ru sc");
+    for i in 1..=8 {
+        e.command(&format!("autocmd User P{i} echo {i}"));
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":au User\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [":au User", "--- Autocommands ---", "User", "    P1        echo 1", "    P2        echo 2", "-- More --"]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\n--- Autocommands ---\nUser\n    P1        echo 1\n    P2        echo 2\n"
+    );
+    assert_eq!(e.msg(), "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn function_listing_emits_rows_and_stops_on_got_int_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:function /^Z/` starts each head with `msg_start()` (the typed
+    // command line scrolls away, not kept as a row), pauses at `-- More --` before the sixth head (`list_functions` tests
+    // `got_int` at the top of its loop), and the redirection has the sixth head whole (`list_func_head` writes it before the
+    // loop sees `got_int`). Names picked so Neovim's hash-table order equals rim's sorted order.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let mut e = Editor::new(Document::new("x"), PathBuf::from("f1.txt"));
+    e.hl_groups = super::highlight::Highlights::test_palette(false);
+    e.command("set ls=0 nonu nornu ru sc");
+    for n in ["Zaoje", "Zaojr", "Zaolh", "Zaolu", "Zaops", "Zapij"] {
+        e.command(&format!("function! {n}()\nendfunction"));
+    }
+    e.command("redir => x");
+    e.frame(50, 6);
+    let snaps: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new("q".chars().collect()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p, sh) = (queue.clone(), prev.clone(), snaps.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        if !peek && got.is_some() {
+            sh.borrow_mut().push(screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect());
+        }
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":function /^Z/\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(
+        snaps.borrow()[0],
+        [
+            "function Zaoje()",
+            "function Zaojr()",
+            "function Zaolh()",
+            "function Zaolu()",
+            "function Zaops()",
+            "-- More --",
+        ]
+    );
+    e.key_reader = prev.borrow_mut().take();
+    e.command("redir END");
+    assert_eq!(
+        e.eval_text("x").unwrap(),
+        "\n\nfunction Zaoje()\nfunction Zaojr()\nfunction Zaolh()\nfunction Zaolu()\nfunction Zaops()\nfunction Zapij()"
+    );
+    assert_eq!(e.msg(), "");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn colon_at_more_keeps_the_wrapped_page_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): a wrapped message pauses mid-line (`:echo repeat('a',300)` fills
+    // six rows); `:` keeps only the five rows of the page shown, and the next command line scrolls them up.
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let text = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.frame(50, 6);
+    let keys: Vec<char> = ":echo 'x'\nq".chars().collect();
+    let queue: Rc<RefCell<VecDeque<char>>> = Rc::new(RefCell::new(keys.into()));
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (q, p) = (queue.clone(), prev.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        let got = if peek { q.borrow().front().copied() } else { q.borrow_mut().pop_front() };
+        got.map(key_of).or_else(|| p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek)))
+    }));
+    for c in ":echo repeat('a',300)\n".chars() {
+        e.key(key_of(c));
+    }
+    let rows = |e: &mut Editor| screen(&e.frame(50, 6)).into_iter().map(|r| r.replace(['{', '}', '!'], "")).collect::<Vec<_>>();
+    let a50 = "a".repeat(50);
+    // `:` kept the five wrapped rows shown and sits on the last row.
+    assert_eq!(rows(&mut e), vec![a50.clone(), a50.clone(), a50.clone(), a50.clone(), a50.clone(), ":".into()]);
+    for c in "echo 'x'\n".chars() {
+        e.key(key_of(c));
+    }
+    assert_eq!(rows(&mut e), vec![a50.clone(), a50.clone(), a50.clone(), a50.clone(), "x".into(), "Press ENTER or type command to continue".into()]);
+    e.key(key_of('q'));
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    e.key_reader = prev.borrow_mut().take();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn colon_at_more_keeps_the_message_colors_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:echohl ErrorMsg | echo join(range(1,20),"\n")` colors rows 1-5
+    // and `:` at `-- More --` leaves those cells as they are (`skip_redraw`), the command line on the last row in its own colors.
+    use std::{cell::RefCell, rc::Rc};
+    type Sig = Vec<Vec<(String, String)>>;
+    let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
+    let text = (1..=20).map(|i| format!("a{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    e.command("set ls=0 nonu nornu ru sc");
+    e.frame(50, 6);
+    let sigs: Rc<RefCell<Vec<Sig>>> = Rc::default();
+    let prev: Rc<RefCell<Option<super::getchar::KeyReader>>> = Rc::new(RefCell::new(e.key_reader.take()));
+    let (sig, p) = (sigs.clone(), prev.clone());
+    e.key_reader = Some(Box::new(move |e, wait, peek| {
+        if !peek {
+            let f = e.frame(50, 6);
+            sig.borrow_mut().push(f.rows.iter().map(|r| r.iter().map(|s| (s.text.clone(), format!("{:?}", s.style))).collect()).collect());
+            return Some(key_of(':'));
+        }
+        p.borrow_mut().as_mut().and_then(|r| r(e, wait, peek))
+    }));
+    for c in ":echohl ErrorMsg | echo join(range(1,20),\"\\n\") | echohl None\n".chars() {
+        e.key(key_of(c));
+    }
+    let prompt = sigs.borrow()[0].clone();
+    let f = e.frame(50, 6);
+    let after: Sig = f.rows.iter().map(|r| r.iter().map(|s| (s.text.clone(), format!("{:?}", s.style))).collect()).collect();
+    assert_eq!(after[..5], prompt[..5]);
+    // ErrorMsg colors the digits, not the rest of the row.
+    assert!(after[0].iter().any(|(t, s)| t == "1" && s.contains("Syntax")));
+    assert_eq!(after[5].iter().filter(|(t, s)| t == ":" && s.contains("Plain")).count(), 1);
+    e.key_reader = prev.borrow_mut().take();
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
 fn a_slow_message_pauses_a_command_as_neovim() {
     // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the `-- More --` prompt runs inside the output (`do_more_prompt`), so
     // `q`, Esc and Ctrl+C set `got_int` and stop `:g` and `:p` at the line they were printing (`ex_print` still puts the cursor on the
@@ -12111,6 +12495,27 @@ fn a_slow_message_pauses_a_command_as_neovim() {
             (&[":g/line 1/p", "line 1", "line 10", "line 11", "line 12", "-- More --"], None),
             (&["line 13", "line 14", "line 15", "line 16", "line 17", "-- More --"], None),
             (&["line 16", "line 17", "line 18", "line 19", "line 20", "                                18,1          Bot"], Some(18)),
+        ]),
+        // One message taller than the screen (`msg_puts_display` pauses inside it): the pages scroll and `q` ends it at once.
+        (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &["q"], &[
+            (&["1", "2", "3", "4", "5", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+        ]),
+        (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &[" ", "q"], &[
+            (&["1", "2", "3", "4", "5", "-- More --"], None),
+            (&["6", "7", "8", "9", "10", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+        ]),
+        (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &[" ", " ", "q"], &[
+            (&["1", "2", "3", "4", "5", "-- More --"], None),
+            (&["6", "7", "8", "9", "10", "-- More --"], None),
+            (&["11", "12", "13", "14", "15", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+        ]),
+        (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &["j", "q"], &[
+            (&["1", "2", "3", "4", "5", "-- More --"], None),
+            (&["2", "3", "4", "5", "6", "-- More --"], None),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
         ]),
     ];
     for (ci, (text, cmd, keys, want)) in cases.iter().enumerate() {

@@ -2391,11 +2391,15 @@ impl Editor {
         }
         // The command line typed below the messages ended: the redraw takes them away, unless it wrote something (another prompt).
         if self.msgs.under && !matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
-            self.msgs.under = false;
-            if !self.msgs.hit_enter && self.msgs.wait != Some(self.msgs.seq) {
-                self.msgs.clear();
-                self.msgs.scrolled = false;
-                self.cmdline_left = None;
+            if std::mem::take(&mut self.msgs.more_colon) {
+                // `:` at `-- More --` waits in the typeahead: its command line is typed below the message (just ended).
+            } else {
+                self.msgs.under = false;
+                if !self.msgs.hit_enter && self.msgs.wait != Some(self.msgs.seq) {
+                    self.msgs.clear();
+                    self.msgs.scrolled = false;
+                    self.cmdline_left = None;
+                }
             }
         }
         // `winheight` and `winwidth`: whatever entered the window (`Ctrl+W`, `:b`, `:q`, a command line).
