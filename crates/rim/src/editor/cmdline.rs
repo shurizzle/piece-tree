@@ -416,6 +416,7 @@ impl Editor {
         if parent.is_none() {
             self.may_trigger_modechanged();
         }
+        let insert_from = matches!(self.expr_from, Some(ExprFrom::Insert { .. }));
         let value = self.eval_text(src);
         if let Some(pos) = parent {
             let mode = mem::replace(&mut self.mode, Mode::Normal);
@@ -425,6 +426,10 @@ impl Editor {
             Ok(t) => self.expr_restore(Some(t)),
             Err(e) => {
                 self.expr_restore(None);
+                // The `=` line the Insert mode typed stays above the error message, as `msg_scroll` leaves it (`=foo`).
+                if insert_from {
+                    self.msgs.head = Some(format!("={src}"));
+                }
                 self.error(e);
             }
         }
@@ -822,10 +827,11 @@ impl Editor {
         let under = self.msgs.under.then(|| self.msgs.snapshot());
         let ch0 = self.buf.opts.cmdheight == 0;
         if ch0 && !self.cmd_silent {
-            // 'cmdheight' 0: a message goes below the line (of more rows: a blank row and its last row), as `msg_start` scrolls them.
+            // 'cmdheight' 0: a message goes below the line (of more rows: the row `msg_scroll_up` cleared and the rest of the line), as
+            // `msg_start` scrolls them.
             let rows = super::messages::cells(&line) / self.cols;
-            let last = &line[super::messages::cut_cells(&line, rows * self.cols).len()..];
-            self.msgs.head = Some(if rows == 0 { line.clone() } else { format!("\n{last}") });
+            let rest = &line[super::messages::cut_cells(&line, self.cols).len()..];
+            self.msgs.head = Some(if rows == 0 { line.clone() } else { format!("\n{rest}") });
         }
         let search_op = self.search_op.take();
         self.push_history(1, typed);

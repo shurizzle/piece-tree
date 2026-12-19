@@ -162,6 +162,9 @@ pub(super) struct Messages {
     pub total: usize,
     /// Without `hit-enter`, when a message of several rows goes away by itself (`wait:N`).
     pub deadline: Option<Instant>,
+    /// `normal_redraw_mode_message`: the mode message waits behind the message just shown (a `Ctrl+O` command in Insert mode), and
+    /// the row shows no ruler; when the time is over the mode is drawn.
+    pub mode_delay: Option<Instant>,
     /// Times the message was cleared.
     pub cleared: u64,
     /// A command line from the user is running (`msg_scroll` set by the outermost `do_cmdline`): messages
@@ -359,6 +362,7 @@ impl Messages {
         self.seq += 1;
         self.hint = false;
         self.deadline = None;
+        self.mode_delay = None;
         self.pager = None;
         self.hit_enter = text.contains('\n');
         if self.hit_enter {
@@ -372,6 +376,16 @@ impl Messages {
             }
         }
         self.cur = Some((level, text));
+    }
+
+    /// `normal_redraw_mode_message`: the message just shown stays on the row, without the mode, ruler or shown command, until a key
+    /// comes or the delay is over (1003 ms more when it scrolled or is an error, then 3003 ms).
+    pub(super) fn delay_mode(&mut self) {
+        if self.cur.is_none() {
+            return;
+        }
+        let ms = if self.level() == Level::Error { 1003 + 3003 } else { 3003 };
+        self.mode_delay = Some(Instant::now() + std::time::Duration::from_millis(ms));
     }
 
     /// A question that waits for a key (`prompt_for_input` of `do_sub`): below what the command line showed, in place of the question before
@@ -531,6 +545,7 @@ impl Messages {
         self.cur = None;
         self.hit_enter = false;
         self.deadline = None;
+        self.mode_delay = None;
         self.pager = None;
     }
 
@@ -990,12 +1005,13 @@ impl Editor {
 
     /// Time left before the message on screen goes away by itself.
     pub fn message_wait(&self) -> Option<Duration> {
-        self.msgs.deadline.map(|d| d.saturating_duration_since(Instant::now()))
+        let left = |d: Instant| d.saturating_duration_since(Instant::now());
+        self.msgs.deadline.map(left).into_iter().chain(self.msgs.mode_delay.map(left)).min()
     }
 
-    /// Drops the message once its `wait:N` is over; true when it did.
+    /// Drops the message once its `wait:N` is over or the mode message waits no more; true when it did.
     pub fn expire_message(&mut self) -> bool {
-        let over = self.msgs.deadline.is_some_and(|d| Instant::now() >= d);
+        let over = self.msgs.deadline.is_some_and(|d| Instant::now() >= d) || self.msgs.mode_delay.is_some_and(|d| Instant::now() >= d);
         if over {
             self.msgs.clear();
         }

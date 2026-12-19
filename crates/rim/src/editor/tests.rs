@@ -1880,9 +1880,12 @@ fn macros() {
     assert_eq!(run("a", "q1").msg(), "Invalid register name");
     assert_eq!(run("a", "@z").msg(), "");
     assert_eq!(run("a", "@@").msg(), "E748: No previously used register");
-    // A quit inside a macro quits (recorded while dirty, so it was refused then).
+    // A quit inside a macro quits. Recorded while dirty, `:q` was refused with the hit-enter prompt at once: the `q` is consumed by
+    // `wait_return` (not recorded), `u` undoes the `x` and recording goes on (`reg_recording()` is still `a`); the quit runs after.
     let mut e = ed("a");
     assert!(feed(&mut e, "xqa:q\nqu"));
+    assert_eq!((e.recording, text(&e).as_str()), (Some('a'), "a"));
+    feed(&mut e, "q");
     assert!(!feed(&mut e, "@a"));
     // Changes inside a macro still feed `.`.
     assert_eq!(text(&run("abc", "qaxq@a.")), "");
@@ -3487,7 +3490,9 @@ fn macros_and_ex_normal_treat_hit_enter_like_typing() {
     let mut e = run("a\nb\nc", ":foo\n:bar\nqa:messages\n\nq");
     assert_eq!(e.win.line, 0);
     feed(&mut e, "@a");
-    assert_eq!((e.win.line, e.msg()), (0, ""));
+    // `wait_return` reads the Enter at the prompt with recording off: `a` has the `:messages` line alone, and replaying it
+    // ends on the message (the prompt waits for a key).
+    assert_eq!((e.win.line, e.msg()), (0, "E492: Not an editor command: foo\nE492: Not an editor command: bar"));
     // `:normal` has no screen: its keys are never eaten.
     let e = run("a\nb\nc", ":foo\n:bar\n:messages\n\n:normal j\n");
     assert_eq!(e.win.line, 1);
@@ -4537,7 +4542,7 @@ fn expression_register_from_the_command_line_insert_mode_and_normal_mode() {
     assert_eq!(text(&e), "77x1\n27");
     let mut e = ed("");
     feed(&mut e, "i\x12=1+\n");
-    assert_eq!((e.mode == Mode::Insert, e.msg(), text(&e).as_str()), (true, "E15: Invalid expression: \"1+\"", ""));
+    assert_eq!((e.mode == Mode::Insert, e.msg(), text(&e).as_str()), (true, "=1+\nE15: Invalid expression: \"1+\"", ""));
     feed(&mut e, "\x12=1\x1bx\x1b");
     assert_eq!(text(&e), "x");
     // Normal: `"=` sets the register of the next command.
@@ -11657,5 +11662,237 @@ fn messages_with_cmdheight_0_rightleft_and_input_as_neovim() {
         }
         feed(&mut e, ":redir END\n");
         assert_eq!(e.eval_text("g:r").unwrap(), want, "{pre:?} {keys:?}");
+    }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn long_typed_lines_and_insert_messages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`). With 'cmdheight' 0 a typed line of 3+ rows leaves the row `msg_scroll_up`
+    // cleared and the rest of the line above a message; a search that does not match pages the message (`-- More --`). In Insert mode a
+    // message of a `Ctrl+O` command (or a `<C-r>=` expression error) stays on the row without the mode, ruler or shown command, until a
+    // key (or the 3 s wait) replaces it with the mode; the `=` line stays above the error; Esc at a hit-enter prompt goes back to the
+    // typeahead and still leaves Insert mode.
+    let press = "Press ENTER or type command to continue".to_string();
+    let ins = "-- INSERT --                    1,1           Top".to_string();
+    let ins2 = "-- INSERT --                    1,2           Top".to_string();
+    let ruler = "                                1,1           Top".to_string();
+    let ruler2 = "                                2,1           Top".to_string();
+    let z120 = "z".repeat(120);
+    let z200 = "z".repeat(200);
+    let p60 = format!("{}a", "x*".repeat(60));
+    let p60b = format!("{}b", "x*".repeat(60));
+    let chunk = |s: &str, i: usize| -> String { s.chars().skip(i * 50).take(50).collect() };
+    let e486b = format!("E486: Pattern not found: {p60b}");
+    let e121 = "E121: Undefined variable: foo".to_string();
+    let e121x = format!("E121: Undefined variable: {}", "x".repeat(60));
+    let longexpr = format!("\x12={}\n", "x".repeat(60));
+    let longc = format!(":{}", "z".repeat(60));
+    type Expected = Vec<String>;
+    type Case<'a> = (&'a str, Vec<(String, Expected)>);
+    let cases: Vec<Case> = vec![
+        (":set ls=0 ch=0\n", vec![
+            (format!(":let g:{z120}=1\n"), vec!["a".into(), "a".into(), "a".into()]),
+            (":echo 'm'\n".into(), vec![":echo 'm'".into(), "m".into(), press.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (format!(":let g:{z120}=1|echo 'm'\n"), vec!["".into(), "m".into(), press.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (format!(":let g:{z120}=foo\n"), vec!["".into(), e121.clone(), press.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (format!(":let g:{z200}=1\n"), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (format!("/{p60}\n"), vec!["a".into(), "a".into(), "a".into()]),
+            ("n".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (format!("/{p60b}\n"), vec![chunk(&e486b, 0), chunk(&e486b, 1), "-- More --".into()]),
+            ("j".into(), vec![chunk(&e486b, 1), chunk(&e486b, 2), press.clone()]),
+            ("j".into(), vec![chunk(&e486b, 1), chunk(&e486b, 2), press.clone()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (format!("/{p60}\n"), vec!["a".into(), "a".into(), "a".into()]),
+            (":echo 'm'\n".into(), vec![":echo 'm'".into(), "m".into(), press.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (":echo \"a\\nb\"\n".into(), vec!["a".into(), "b".into(), press.clone()]),
+            (format!(":let g:{z120}=1\n"), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (":echo \"a\\nb\"\n".into(), vec!["a".into(), "b".into(), press.clone()]),
+            (format!("/{p60}"), vec!["".into(), chunk(&format!("/{p60}"), 1), chunk(&format!("/{p60}"), 2)]),
+            ("\n".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            (":echo repeat('x',120)\n".into(), vec![chunk(&"x".repeat(120), 0), chunk(&"x".repeat(120), 2), press.clone()]),
+            ("j".into(), vec![chunk(&"x".repeat(120), 0), chunk(&"x".repeat(120), 2), press.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            (format!(":let g:{z200}=1\n"), vec!["a".into(), "a".into(), ruler.clone()]),
+            (":echo 'm'\n".into(), vec!["a".into(), "a".into(), format!("m{}", &ruler[1..])]),
+            ("j".into(), vec!["a".into(), "a".into(), format!("m{}", &ruler2[1..])]),
+        ]),
+        (":set ls=0\n", vec![
+            (format!("/{p60}\n"), vec![format!("/{p60}").chars().take(50).collect(), format!("/{p60}").chars().skip(50).take(50).collect(), press.clone()]),
+            ("n".into(), vec!["a".into(), "a".into(), "/x*x*x*x*...   [3/20]".into()]),
+        ]),
+        (":set ls=0\n", vec![
+            (format!("/{p60b}\n"), vec![chunk(&e486b, 1), chunk(&e486b, 2), press.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            (":echo \"a\\nb\"\n".into(), vec!["a".into(), "b".into(), press.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:echo 'x'\n".into(), vec!["a".into(), "a".into(), "x".into()]),
+            ("z".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:echo 'x'\n".into(), vec!["a".into(), "a".into(), "x".into()]),
+            ("\u{f}:echo 'y'\n".into(), vec!["a".into(), "a".into(), "y".into()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:echo \"a\\nb\"\n".into(), vec!["a".into(), "b".into(), press.clone()]),
+            ("z".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:echo repeat('x',45)\n".into(), vec!["".into(), "x".repeat(45), press.clone()]),
+            ("z".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("x".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+            ("\u{f}u".into(), vec!["a".into(), "a".into(), "1 change;...econd ago".into()]),
+            ("z".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{12}=foo\n".into(), vec!["=foo".into(), e121.clone(), press.clone()]),
+            ("z".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{12}=foo\n".into(), vec!["=foo".into(), e121.clone(), press.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            (longexpr.clone(), vec![chunk(&e121x, 0), chunk(&e121x, 1), press.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:echoerr 'e'\n".into(), vec!["a".into(), "a".into(), "e".into()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:zzz\n".into(), vec!["".into(), "E492: Not an editor command: zzz".into(), press.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:let x=1\n".into(), vec!["a".into(), "a".into(), ins.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{12}=1+1\n".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("\u{f}:echo 1\n".into(), vec!["a".into(), "a".into(), "1".into()]),
+        ]),
+        (":set ls=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            (format!("\x0f:{}1\n", longc), vec![chunk(&format!("E492: Not an editor command: {}1", longc), 0), chunk(&format!("E492: Not an editor command: {}1", longc), 1), press.clone()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{f}:echo 'x'\n".into(), vec![":echo 'x'".into(), "x".into(), press.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{f}:echoerr 'e'\n".into(), vec![":echoerr 'e'".into(), "e".into(), press.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{12}=foo\n".into(), vec!["=foo".into(), e121.clone(), press.clone()]),
+            ("z".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("x".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{f}u".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{f}:echo 'x'\n".into(), vec![":echo 'x'".into(), "x".into(), press.clone()]),
+            ("a".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), "a".into()]),
+            ("j".into(), vec!["a".into(), "a".into(), "a".into()]),
+        ]),
+        (":set ls=0 ch=0\n", vec![
+            ("i".into(), vec!["a".into(), "a".into(), "a".into()]),
+            (longexpr.clone(), vec![chunk(&format!("E121: Undefined variable: {}", "x".repeat(60)), 0), chunk(&format!("E121: Undefined variable: {}", "x".repeat(60)), 1), press.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            (":echo 'x'\n".into(), vec!["a".into(), "a".into(), format!("x{}", &ruler[1..])]),
+            ("i".into(), vec!["a".into(), "a".into(), ins.clone()]),
+            ("z".into(), vec!["a".into(), "a".into(), ins2.clone()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+            ("j".into(), vec!["a".into(), "a".into(), ruler2.clone()]),
+        ]),
+        (":set ls=0\n", vec![
+            (":echo 'x'\n".into(), vec!["a".into(), "a".into(), format!("x{}", &ruler[1..])]),
+            ("v".into(), vec!["a".into(), "a".into(), "-- VISUAL --          1         1,1           Top".into()]),
+            ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
+        ]),
+    ];
+    let a20 = ["a"; 20].join("\n");
+    let norm = |r: String| -> String {
+        let r = match r.strip_prefix("/nonexistent/rim-test") {
+            Some(rest) => format!("[No Name] [+]        {rest}"),
+            None => r.replace(['{', '}', '!'], ""),
+        };
+        r.replace("econd ago", "ago").replace("conds ago", "ago")
+    };
+    for (ci, (pre, steps)) in cases.iter().enumerate() {
+        let keys: Vec<&str> = steps.iter().map(|s| s.0.as_str()).collect();
+        let got = rows_after_keys(&a20, pre, &keys, 3);
+        for (si, ((key, want), rows)) in steps.iter().zip(got).enumerate() {
+            let rows: Vec<String> = rows.into_iter().map(norm).collect();
+            let want: Vec<String> = want.iter().cloned().map(norm).collect();
+            assert_eq!(rows, want, "case {ci} step {si} {pre:?} {key:?}");
+        }
     }
 }

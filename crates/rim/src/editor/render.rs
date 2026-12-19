@@ -3481,7 +3481,7 @@ impl Editor {
         if !has_status && let Some(r) = self.ruler_cells(w) {
             right.push(r);
         }
-        if is_msg && self.msgs.eos == Some(self.msgs.seq) {
+        if is_msg && (self.msgs.eos == Some(self.msgs.seq) || self.msgs.mode_delay.is_some()) {
             right.clear();
         }
         let mut spans = Vec::new();

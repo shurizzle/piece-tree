@@ -932,6 +932,9 @@ pub struct Editor {
     insert_pending: Option<char>,
     /// `Ctrl+O` in Insert mode: one Normal command runs, then Insert resumes; the cursor before it.
     insert_one: Option<Pos>,
+    /// `ins_at_eol` of `ins_ctrl_o`: the cursor was past the end of its line when Insert mode was left;
+    /// Insert mode comes back past its end when the command ended on that line.
+    ins_at_eol: bool,
     /// The key being handled is `<Left>` or `<Right>`, which 'whichwrap' lists apart from `h` and `l`.
     arrow_key: bool,
     /// `old_col` of `normal_cmd`: `w_curswant` when the command began, which `do_pending_operator` goes back to after a linewise delete.
@@ -1311,6 +1314,7 @@ impl Editor {
             change_off: None,
             insert_pending: None,
             insert_one: None,
+            ins_at_eol: false,
             arrow_key: false,
             old_col: 0,
             no_adj_op_end: false,
@@ -2282,12 +2286,16 @@ impl Editor {
         if !self.msgs.hit_enter && self.mode == Mode::Normal && !self.msgs.hint && self.msg_runs_into() {
             (self.msgs.hit_enter, self.msgs.prompt) = (true, self.buf.opts.msg_hit_enter && !self.dialog);
         }
+        // `wait_return`: Enter, Space, `q` and `Ctrl+C` dismiss the prompt; any other key goes back to the typeahead (in Insert mode
+        // Esc still ends it, a count and an operator wait for their rest).
+        let consumed = matches!(key.code, KeyCode::Enter | KeyCode::Char('q'))
+            || matches!(key.code, KeyCode::Char(' ' | 'c')) && (key.code == KeyCode::Char('c')) == key.modifiers.contains(KeyModifiers::CONTROL);
         if self.msgs.hit_enter && self.line_marks.is_empty() && self.ex_normal == 0 && !self.headless && self.input_line.is_none() {
             // The prompt is there from the moment the message is given, drawn or not (`wait_return` reads the key from the typeahead).
             let (drawn, prompt) = (self.msgs.prompt, self.msgs.prompt || self.buf.opts.msg_hit_enter);
             // `wait_return` with 'more': the keys that scroll back are ignored while the messages fit the screen, the ones that scroll on
             // once they fill it (`msg_scrolled > Rows - 2`), so that one `j` too many does not take them away.
-            if drawn && self.buf.opts.more && self.mode == Mode::Normal && self.msgs.pager.is_none() {
+            if drawn && self.buf.opts.more && self.mode == Mode::Normal {
                 let scrolled = (self.msg_lines(self.msgs.text(), self.cols).len() + 1).saturating_sub(self.buf.opts.cmdheight);
                 let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
                 let back = matches!((key.code, ctrl), (KeyCode::Char('b'), _) | (KeyCode::Char('k' | 'u' | 'g'), false) | (KeyCode::Up | KeyCode::PageUp, _));
@@ -2308,12 +2316,17 @@ impl Editor {
             self.msgs.need_wait = false;
             // `wait_return`: the next error names its file and line again.
             self.scripts.reset_last_sourcing();
-            if prompt && !drawn && matches!(self.mode, Mode::Normal) && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
+            if prompt && !drawn && matches!(self.mode, Mode::Normal) && consumed {
                 // The key goes on as a no-op, as the Enter of a macro always did.
                 self.swallow_key = true;
-            } else if prompt && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
+            } else if prompt && consumed {
                 return true;
             }
+        }
+        // `normal_redraw_mode_message`: the mode message waited behind a message of a `Ctrl+O` command; a key ends the wait and the
+        // redraw shows the mode.
+        if self.msgs.mode_delay.is_some() && !self.msgs.hit_enter && self.msgs.pager.is_none() {
+            self.msgs.clear();
         }
         // The ruler and the shown command are drawn again beside a message written after the redraw.
         self.msgs.eos = None;
@@ -2346,6 +2359,7 @@ impl Editor {
         }
         self.may_sync_undo();
         let win_before = self.win.id;
+        let one_was = self.insert_one.is_some();
         let before = mem::discriminant(&self.mode);
         let was_expr = matches!(self.mode, Mode::Expr(_));
         let in_visual = matches!(self.mode, Mode::Visual(_));
@@ -2365,8 +2379,10 @@ impl Editor {
         if in_visual && !toggle_off && !matches!(self.mode, Mode::Visual(_)) {
             self.win.want_set = true;
         }
-        // The message row now shows the mode or the command line.
-        if !was_expr && before != mem::discriminant(&self.mode) && matches!(self.mode, Mode::Insert | Mode::Visual(_) | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) && !self.msgs.under {
+        // The message row now shows the mode or the command line. Back in Insert after a `Ctrl+O` command the message stays, under
+        // `normal_redraw_mode_message`.
+        let restarted = one_was && self.insert_one.is_none() && matches!(self.mode, Mode::Insert);
+        if !was_expr && !restarted && before != mem::discriminant(&self.mode) && matches!(self.mode, Mode::Insert | Mode::Visual(_) | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) && !self.msgs.under {
             self.msgs.clear();
         }
         // The command line typed below the messages ended: the redraw takes them away, unless it wrote something (another prompt).
@@ -2397,7 +2413,9 @@ impl Editor {
         if self.paste_key(key) {
             return !self.quit;
         }
-        if let Some(r) = self.recording {
+        // The key of a hit-enter prompt that was never drawn (`wait_return` reads it with recording off): it is not recorded,
+        // and it does not end the recording.
+        if let Some(r) = self.recording.filter(|_| !self.swallow_key) {
             // `q` ends the recording wherever it comes from (a `:normal`, a macro, a mapping: `nv_record` is a command); what is recorded is what was typed.
             if !self.replaying && self.mode == Mode::Normal && self.pending.is_empty() && key == KeyCode::Char('q').into() {
                 let keys = mem::take(&mut self.macro_keys);
@@ -2522,6 +2540,11 @@ impl Editor {
             self.insert_enter_au();
             self.mode = Mode::Insert;
             self.may_trigger_modechanged();
+            // `edit()` after `restart_edit`: `showmode` waits behind a message, which the row shows without the ruler
+            // (`normal_need_redraw_mode_message`); with 'cmdheight' 0 there is no mode to show.
+            if self.buf.opts.cmdheight > 0 {
+                self.msgs.delay_mode();
+            }
             // `edit()` runs again (`arrow_used`): the next change saves its line and starts what `.` repeats (`stop_arrow`), nothing
             // typed leaves the insertion before `Ctrl+O` as the change.
             self.arrow_used = true;
@@ -2530,7 +2553,7 @@ impl Editor {
             (self.ins_start_orig, self.update_orig) = (None, true);
             self.update_curswant();
             let (line, last) = (self.win.line, self.line_chars(self.win.line).saturating_sub(1));
-            let at_eol = before.1 >= self.line_chars(before.0);
+            let at_eol = mem::take(&mut self.ins_at_eol);
             if ((at_eol && line == before.0) || self.win.want_col > self.cursor_vcols().2) && self.win.col == last && self.line_chars(line) > 0 {
                 self.win.col += 1;
             }
@@ -5324,6 +5347,7 @@ impl Editor {
                 // `ins_esc` with `restart_edit`: Insert mode is left, with its events.
                 self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVEPRE);
                 self.insert_one = Some((self.win.line, self.win.col));
+                self.ins_at_eol = self.win.col >= self.line_chars(self.win.line);
                 // `ins_esc`: the insertion so far is the change `.` repeats, ended by an Esc (`AppendToRedobuff(ESC_STR)`), and the last
                 // inserted text; after a cursor key `start_arrow` did that already.
                 if self.insert_keys.last() == Some(&key) {
@@ -5557,6 +5581,7 @@ impl Editor {
                 Some('\x0f') => {
                     self.insert_repeat = (1, false);
                     self.insert_one = Some((self.win.line, self.win.col));
+                    self.ins_at_eol = false;
                     self.mode = Mode::Normal;
                     return;
                 }
