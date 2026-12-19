@@ -2285,6 +2285,17 @@ impl Editor {
         if self.msgs.hit_enter && self.line_marks.is_empty() && self.ex_normal == 0 && !self.headless && self.input_line.is_none() {
             // The prompt is there from the moment the message is given, drawn or not (`wait_return` reads the key from the typeahead).
             let (drawn, prompt) = (self.msgs.prompt, self.msgs.prompt || self.buf.opts.msg_hit_enter);
+            // `wait_return` with 'more': the keys that scroll back are ignored while the messages fit the screen, the ones that scroll on
+            // once they fill it (`msg_scrolled > Rows - 2`), so that one `j` too many does not take them away.
+            if drawn && self.buf.opts.more && self.mode == Mode::Normal && self.msgs.pager.is_none() {
+                let scrolled = (self.msg_lines(self.msgs.text(), self.cols).len() + 1).saturating_sub(self.buf.opts.cmdheight);
+                let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+                let back = matches!((key.code, ctrl), (KeyCode::Char('b'), _) | (KeyCode::Char('k' | 'u' | 'g'), false) | (KeyCode::Up | KeyCode::PageUp, _));
+                let on = matches!((key.code, ctrl), (KeyCode::Char('j' | 'd'), false) | (KeyCode::Char('f'), _) | (KeyCode::Down | KeyCode::PageDown, _));
+                if back || (on && scrolled + 2 > self.term_rows) {
+                    return true;
+                }
+            }
             // `wait_return`: a command line started there is typed below the messages, which stay (`skip_redraw`); a search line only
             // without 'incsearch', whose first redraw takes them away.
             let line = if self.buf.opts.incsearch { &[':'][..] } else { &[':', '/', '?'][..] };
@@ -2294,6 +2305,7 @@ impl Editor {
                 self.msgs.clear();
                 self.msgs.scrolled = false;
             }
+            self.msgs.need_wait = false;
             // `wait_return`: the next error names its file and line again.
             self.scripts.reset_last_sourcing();
             if prompt && !drawn && matches!(self.mode, Mode::Normal) && [KeyCode::Enter, KeyCode::Char(' '), KeyCode::Escape].iter().any(|&c| key == c.into()) {
@@ -2340,6 +2352,8 @@ impl Editor {
         // `nv_visual` stopping Visual mode (`end_visual_mode`) leaves the column wanted alone.
         // (A count before the key does not make it another command: `1v` toggles too.)
         let toggle_off = in_visual && self.pending.bytes().all(|b| b.is_ascii_digit()) && matches!(normal_char(key), Some('v' | 'V' | '\x16'));
+        // 'cmdheight' 0: a message of this key goes below a blank row (`msg_start` scrolls once, then starts a line).
+        self.msgs.head = (self.buf.opts.cmdheight == 0).then(String::new);
         let more = self.key_inner(key);
         // `normal_redraw`: the buffer was used when a Normal mode command ended.
         // Neovim reads the clock at every pass of its Normal mode loop (once per key too), which this is; 23 ns against about 1 us

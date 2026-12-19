@@ -138,6 +138,13 @@ pub(super) struct Messages {
     pub under: bool,
     /// An empty `:echo` started a row and wrote nothing on it (`msg_didout` off): the next message goes on that row.
     pub open_row: bool,
+    /// `need_wait_return` of `msg_check`: a message of this command line ran into the shown command, then the row was given to a command
+    /// line of `:normal`; the message after it waits for a key all the same.
+    pub need_wait: bool,
+    /// The rows of the search line being run when it scrolled the screen (`msg_scrolled`, `msg_row` on its first row), else 0.
+    pub typed_rows: usize,
+    /// 'cmdheight' 0: the rows the next message goes below (the line typed, or a blank row for a key), as `msg_scroll_up` left them.
+    pub head: Option<String>,
     /// The message with this `seq` is a `:highlight` listing: its `xxx` is drawn with the group.
     pub hi_seq: u64,
     /// The message is the startup hint: not kept in the history, gone at the first key.
@@ -175,8 +182,8 @@ pub(super) struct Messages {
     pub listing: bool,
     /// Something was shown since the command line started (`msg_didout`): the next message starts a new row.
     pub didout: bool,
-    /// 'cmdheight' is 0 (set by `capture_msg`): `msg_start` of the first message writes its newline to the terminal, not to what
-    /// `:redir` collects (`msg_use_printf()`).
+    /// 'cmdheight' is 0 without a screen (set by `capture_msg`): `msg_start` of the first message writes its newline to the terminal,
+    /// not to what `:redir` collects (`msg_use_printf()`).
     pub ch0: bool,
     /// Something was written to the redirection since the start (`msg_didout` of the C code, as far as `msg_start` looks at it).
     pub wrote: bool,
@@ -321,8 +328,16 @@ impl Messages {
         // (An empty `:echo` started a row and wrote nothing on it, `msg_didout` is off: the next message goes on that row.)
         let open = self.scroll && !self.didout && !text.is_empty() && std::mem::take(&mut self.open_row);
         let joined = (self.scroll && self.didout && !text.is_empty()) || open;
+        // 'cmdheight' 0: `msg_start` scrolls the screen up (`msg_scroll_up`), the rows of what was typed (or a blank one) stay above.
+        let (text, new, hk) = match self.head.take().filter(|_| !text.is_empty()) {
+            Some(h) => {
+                let k = h.split('\n').count();
+                (format!("{h}\n{text}"), std::mem::take(&mut self.pending).into_iter().map(|(l, r, g)| (l + k, r, g)).collect(), k)
+            }
+            None => (text, std::mem::take(&mut self.pending), 0),
+        };
         let n = text.split('\n').count();
-        let new = std::mem::take(&mut self.pending);
+        let levels = std::iter::repeat_n(Level::Info, hk).chain(std::iter::repeat_n(own, n - hk));
         if open {
             self.levels.pop();
         }
@@ -333,10 +348,10 @@ impl Messages {
             self.marks = new;
         }
         let text = if joined {
-            self.levels.extend(std::iter::repeat_n(own, n));
+            self.levels.extend(levels);
             format!("{}{}{text}", self.text(), if open { "" } else { "\n" })
         } else {
-            self.levels = vec![own; n];
+            self.levels = levels.collect();
             text
         };
         let level = self.levels[0];
@@ -492,9 +507,10 @@ impl Messages {
             self.seq += 1;
             self.levels.extend(std::iter::repeat_n(level, text.matches('\n').count()));
             self.cur = Some((self.levels[0], joined));
-        } else {
+        } else if self.head.is_none() {
             self.show_with(level, text.to_string(), keep, false);
         }
+        // (With 'cmdheight' 0 no `msg_start` scrolled a row in: the text goes to the row under the screen.)
     }
 
     /// `s` (no line break) written on the row of the message, after it: the key typed at a prompt.
@@ -577,7 +593,8 @@ impl Editor {
     /// `Messages::capture` for what is written now, knowing whether `:silent` is on.
     pub(super) fn capture_msg(&mut self, text: &str, append: bool) {
         self.msgs.silent = self.scripts.msg_silent != 0;
-        self.msgs.ch0 = self.buf.opts.cmdheight == 0;
+        // (On a screen `msg_use_printf()` is false: the newline goes to the redirection too.)
+        self.msgs.ch0 = self.buf.opts.cmdheight == 0 && self.headless;
         self.msgs.capture(text, append);
     }
 
@@ -818,7 +835,8 @@ impl Editor {
 
     /// `msgmore`: "N more lines" or "N fewer lines" when a change is over `'report'` lines. A `:global` waits for its end.
     pub(super) fn msgmore(&mut self, n: i64) {
-        if self.scripts.global_busy {
+        // (`messaging()`: not with 'cmdheight' 0.)
+        if self.scripts.global_busy || self.buf.opts.cmdheight == 0 {
             return;
         }
         let pn = n.unsigned_abs() as usize;
@@ -850,7 +868,8 @@ impl Editor {
         let (n, l) = (self.scripts.sub_nsubs, self.scripts.sub_nlines);
         let report = self.buf.opts.report;
         let key_typed = self.key_typed;
-        if (n > report && (key_typed || l > 1 || report < 1)) || count_only {
+        // (`messaging()`: not with 'cmdheight' 0.)
+        if ((n > report && (key_typed || l > 1 || report < 1)) || count_only) && self.buf.opts.cmdheight > 0 {
             let what = match (count_only, n == 1) {
                 (true, true) => "match",
                 (true, false) => "matches",

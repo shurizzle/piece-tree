@@ -1083,7 +1083,8 @@ impl Editor {
     /// `u_undo_end`: "N fewer lines; before #3  2 seconds ago".
     fn u_undo_end(&mut self, mut did_undo: bool, absolute: bool, quiet: bool) {
         self.fdo_open("undo");
-        if quiet || self.scripts.global_busy {
+        // (`messaging()`: not with 'cmdheight' 0.)
+        if quiet || self.scripts.global_busy || self.buf.opts.cmdheight == 0 {
             return;
         }
         let mut new = self.u_newcount;

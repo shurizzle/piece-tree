@@ -97,6 +97,7 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
         e.key_typed = false;
         e.line_key(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char(c)));
     }
+    let (got_typed, mut some_key_typed) = (std::mem::take(&mut e.got_typed), false);
     while e.input_line.as_ref().is_some_and(|i| i.result.is_none()) {
         // The keys go through the mappings of the command line, as in `getcmdline`.
         if !e.input_step() {
@@ -104,6 +105,13 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
             e.line_leave("\x1b", true);
             break;
         }
+        some_key_typed |= e.got_typed;
+    }
+    e.got_typed |= got_typed && !some_key_typed;
+    // "When the command line was typed, no need for a wait-return prompt": the redraw takes the messages above it away.
+    if some_key_typed {
+        e.msgs.clear();
+        e.msgs.scrolled = false;
     }
     let result = e.input_line.take().and_then(|i| i.result).flatten();
     (e.mode, e.line_pos, e.new_cmdpos, e.exec_normal, e.key_typed) = (saved.0, saved.1, saved.2, saved.3, saved.4);

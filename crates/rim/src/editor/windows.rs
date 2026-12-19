@@ -1212,6 +1212,7 @@ impl Editor {
         }
         // `ex_redraw`: `need_wait_return = false`, the message left on the row asks for no prompt.
         self.msgs.no_wait = Some(self.msgs.seq);
+        self.msgs.need_wait = false;
         self.redraw_status(true);
         self.invalidate_screen();
         let Some((_, _, w, h)) = self.win_box(self.win.id) else { return };

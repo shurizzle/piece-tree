@@ -727,6 +727,10 @@ impl Editor {
     pub(super) fn run_command(&mut self, cmd: &str) {
         // A typed command line waited for its key, or redrew: nothing is left to scroll.
         self.msgs.scrolled = false;
+        // (`need_wait_return` of a command line that runs `:normal` is still to be answered.)
+        if self.ex_normal == 0 {
+            self.msgs.need_wait = false;
+        }
         self.keep_msg = None;
         // The lines of a here document typed at the prompt (`getexline`): not commands, not kept in the history.
         if self.scripts.pending_here.is_some() {
@@ -759,6 +763,10 @@ impl Editor {
         // A line that scrolled the screen is cleared by the redraw; a message after it waits for a key (`need_wait_return`).
         let text = format!(":{cmd}");
         let scrolled = self.typed_scrolled(&text);
+        // 'cmdheight' 0: the line stays above a message; one of more rows is cleared from its first row (`msg_clr_eos`).
+        if self.buf.opts.cmdheight == 0 && !self.cmd_silent {
+            self.msgs.head = Some(if scrolled { String::new() } else { text.clone() });
+        }
         self.cmdline_left = (!self.cmd_silent && !scrolled).then_some((self.msgs.seq, self.msgs.cleared, text));
         // (Drawn after the `:` that opened it: no shown command is over it.)
         self.msgs.sc_over = None;
@@ -804,12 +812,21 @@ impl Editor {
         self.msgs.scroll |= self.msgs.under;
         self.run_search_line(typed);
         self.msgs.scroll = scroll;
+        self.msgs.typed_rows = 0;
     }
 
     fn run_search_line(&mut self, typed: &str) {
         let line = super::render::msg_cells(&format!("{}{typed}", if self.search_back { '?' } else { '/' }));
         let scrolled = self.typed_scrolled(&line);
+        self.msgs.typed_rows = if scrolled { super::messages::cells(&line) / self.cols + 1 } else { 0 };
         let under = self.msgs.under.then(|| self.msgs.snapshot());
+        let ch0 = self.buf.opts.cmdheight == 0;
+        if ch0 && !self.cmd_silent {
+            // 'cmdheight' 0: a message goes below the line (of more rows: a blank row and its last row), as `msg_start` scrolls them.
+            let rows = super::messages::cells(&line) / self.cols;
+            let last = &line[super::messages::cut_cells(&line, rows * self.cols).len()..];
+            self.msgs.head = Some(if rows == 0 { line.clone() } else { format!("\n{last}") });
+        }
         let search_op = self.search_op.take();
         self.push_history(1, typed);
         // `nv_search`: the search sets the `''` mark only when the cursor did not move.
@@ -880,8 +897,11 @@ impl Editor {
         // The line scrolled the screen: what the search writes goes under the hit-enter prompt, which shows the rows of the line but the
         // last one (recorded from Neovim: `a_typed_line_wider_than_the_command_line_scrolls_as_neovim`).
         // So do the messages above a line typed at a hit-enter prompt.
-        if (scrolled || under.is_some()) && target.is_some() {
+        // (With 'cmdheight' 0 the search writes nothing: `messaging()` is false.)
+        if (scrolled || under.is_some()) && target.is_some() && !ch0 {
             let rows = if scrolled { super::messages::cells(&line) / self.cols } else { 0 };
+            // ('rightleftcmd': the echo of `do_search` is the line reversed.)
+            let line = if self.win.opts.rightleft && self.win.opts.rightleftcmd.starts_with('s') { super::graphemes::iter(&line).rev().collect() } else { line };
             let shown = super::messages::cut_cells(&line, rows * self.cols).to_string();
             self.keep_msg = None;
             self.msgs.restore(under.unwrap_or_default(), &shown);

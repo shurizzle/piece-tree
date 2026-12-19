@@ -880,7 +880,10 @@ impl Editor {
     /// room for the count.
     fn search_msg_room(&self) -> usize {
         let ch = self.buf.opts.cmdheight.max(1);
-        if self.msgs.scrolled { ch * self.cols - 1 } else { (ch - 1) * self.cols + self.sc_col() - 1 }
+        // (A search line that scrolled the screen: all the columns of its rows, `(Rows - msg_row) * Columns - 1`.)
+        if self.msgs.typed_rows > 0 {
+            self.msgs.typed_rows * self.cols - 1
+        } else if self.msgs.scrolled { ch * self.cols - 1 } else { (ch - 1) * self.cols + self.sc_col() - 1 }
     }
 
     /// `do_search` with `SEARCH_ECHO`: before searching, the direction, the pattern and the offset are written (`msgbuf`, padded with
@@ -888,7 +891,8 @@ impl Editor {
     /// 'shortmess').
     fn search_echo(&mut self, dirc: char, s: &search::Search) -> Option<String> {
         let stat = !self.buf.opts.shortmess('S');
-        if self.scripts.msg_silent > 0 || (self.cmd_silent && !stat) {
+        // (`messaging()`: nothing with 'cmdheight' 0.)
+        if self.scripts.msg_silent > 0 || (self.cmd_silent && !stat) || self.buf.opts.cmdheight == 0 {
             return None;
         }
         let off = match s.offset {

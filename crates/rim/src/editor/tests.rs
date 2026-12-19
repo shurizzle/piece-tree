@@ -2847,8 +2847,8 @@ fn stats_compact_and_idle() {
     feed(&mut e, ":compact\n");
     // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
     assert_eq!((e.msg().rsplit('\n').next().unwrap_or("").to_string(), text(&e)), (format!("{pieces} pieces -> 1"), "bdfh".into()));
-    // History is kept.
-    feed(&mut e, "u");
+    // History is kept. (`u` at the hit-enter prompt does nothing: Enter first.)
+    feed(&mut e, "\nu");
     assert_eq!(text(&e), "bdfgh");
     // A clean buffer stays clean.
     let mut e = run("ab", "x");
@@ -11447,10 +11447,18 @@ type Steps<'a> = &'a [(&'a str, &'a [&'a str])];
 
 /// Each case of `cases` (keys before, then keys and the last three rows Neovim showed after them at 50x6) over twenty lines `a`.
 fn rows_as_recorded(cases: &[(&str, Steps)]) {
+    rows_as_recorded_by(cases, rows_after_keys);
+}
+
+/// What `rows_after_keys` takes and returns: text, keys before, keys, rows.
+type RowsFn = fn(&str, &str, &[&str], usize) -> Vec<Vec<String>>;
+
+/// `rows_as_recorded`, the rows taken by `rows`.
+fn rows_as_recorded_by(cases: &[(&str, Steps)], rows: RowsFn) {
     let a20 = ["a"; 20].join("\n");
     for (pre, steps) in cases {
         let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
-        let got = rows_after_keys(&a20, pre, &keys, 3);
+        let got = rows(&a20, pre, &keys, 3);
         for ((key, want), rows) in steps.iter().zip(got) {
             // (The status line names the buffer: Neovim's has none. The colors of the matches are not compared.)
             let rows: Vec<String> = rows
@@ -11531,4 +11539,123 @@ fn messages_of_a_command_line_and_its_keys_wait_as_neovim() {
         (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"\n", &["a", "a", "q                               1,1           Top"]), ("j", &["a", "a", "q                               2,1           Top"])]),
     ];
     rows_as_recorded(cases);
+}
+
+/// `rows_after_keys` for keys a command reads while it runs (`input()`, `Ctrl+R =`): the rows after each step, drawn while the editor
+/// waits for the key after it.
+fn rows_while_reading(text: &str, pre: &str, steps: &[&str], rows: usize) -> Vec<Vec<String>> {
+    use std::{cell::RefCell, collections::VecDeque, rc::Rc};
+    let mut e = ed(text);
+    e.command("set nonu nornu ru sc");
+    e.frame(50, 6);
+    feed(&mut e, pre);
+    e.frame(50, 6);
+    // `None`: the screen is taken there.
+    let queue: Rc<RefCell<VecDeque<Option<KeyEvent>>>> = Rc::new(RefCell::new(VecDeque::new()));
+    for s in steps {
+        queue.borrow_mut().extend(s.chars().map(|c| Some(match c {
+            '\x1b' => KeyCode::Escape.into(),
+            '\n' => KeyCode::Enter.into(),
+            '\x7f' => KeyCode::Backspace.into(),
+            '\x01'..='\x1a' => char_key(c),
+            c => KeyCode::Char(c).into(),
+        })));
+        queue.borrow_mut().push_back(None);
+    }
+    let shots: Rc<RefCell<Vec<Vec<String>>>> = Rc::default();
+    let snap = move |e: &mut Editor| -> Vec<String> {
+        let r = screen(&e.frame(50, 6));
+        r[6 - rows..].iter().map(|x| x.trim_end().to_string()).collect()
+    };
+    let (q, sh) = (queue.clone(), shots.clone());
+    e.key_reader = Some(Box::new(move |e, _, peek| loop {
+        let front = q.borrow().front().copied();
+        match front {
+            Some(Some(k)) => {
+                if !peek {
+                    q.borrow_mut().pop_front();
+                }
+                return Some(k);
+            }
+            Some(None) if !peek => {
+                q.borrow_mut().pop_front();
+                let r = snap(e);
+                sh.borrow_mut().push(r);
+            }
+            _ => return None,
+        }
+    }));
+    loop {
+        let item = queue.borrow_mut().pop_front();
+        match item {
+            Some(Some(k)) => {
+                e.key(k);
+            }
+            Some(None) => {
+                let r = screen(&e.frame(50, 6));
+                shots.borrow_mut().push(r[6 - rows..].iter().map(|x| x.trim_end().to_string()).collect());
+            }
+            None => break,
+        }
+    }
+    e.key_reader = None;
+    shots.take()
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn messages_with_cmdheight_0_rightleft_and_input_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`). With 'cmdheight' 0 `msg_start` scrolls the screen up: a message waits
+    // for a key below the line typed (a blank row for a key, the last row of a line of more rows), and `messaging()` is false (no echo of
+    // a search, no "fewer lines"); a line of more rows has its first row blank. At a hit-enter prompt `k`, `u` do nothing, `j` only once
+    // the messages fill the screen. 'rightleftcmd' writes each row of the line from the right. A line typed in `input()` asks for no
+    // prompt. A message that ran into the shown command keeps the prompt for the rest of the command line (`need_wait_return`).
+    let cases: &[(&str, Steps)] = &[
+        (":set ls=0 ch=0\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", "a", "a"]), ("j", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("let x=1", &["a", "b", ":let x=1"]), ("\n", &["a", "a", "a"]), ("j", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":echo 2\n", &[":echo 2", "2", "Press ENTER or type command to continue"]), ("j", &[":echo 2", "2", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), ("k", &["a", "b", "Press ENTER or type command to continue"]), ("j", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[("/b\n", &["/b", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["a", "a", "/a"]), ("\n", &["a", "a", "a"]), ("n", &["a", "a", "a"]), ("3dd", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "", "*x*x*x*a"]), ("\n", &["a", "a", "a"]), ("n", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ab\n", &["E486: Pattern not found: x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ab", "Press ENTER or type command to continue"]), ("j", &["E486: Pattern not found: x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ab", "Press ENTER or type command to continue"])]),
+        (":set ls=0 ch=0\n", &[(":echo 1|let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[(":echo 'q'\n", &[":echo 'q'", "q", "Press ENTER or type command to continue"]), (":echo repeat('z',60)\n", &["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", "zzzzzzzzzz", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[(":let x=1\n", &["a", "a", "a"]), (":echo\n", &["a", "a", "a"]), (":echon 'abc'\n", &["a", "a", "a"])]),
+        (":set ls=0 ch=0\n", &[(":echoerr 'e'\n", &[":echoerr 'e'", "e", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "a"])]),
+        (":set ls=0 ch=0 nois\n", &[("/b\n", &["/b", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["/b", "E486: Pattern not found: b", "/a"]), ("\n", &["a", "a", "a"]), ("j", &["a", "a", "a"])]),
+        (":set ls=2 ch=0\n", &[("/a\n", &["a", "a", "[No Name] [+]                   2,1            Top"]), ("/b\n", &["/b", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("j", &["a", "a", "[No Name] [+]                   3,1            Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), ("k", &["a", "b", "Press ENTER or type command to continue"]), ("u", &["a", "b", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0 rl\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "a*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("n", &["                                                 a", "                                                 a", "...*x*x*x*x/   [20/3]"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x/", "                                          a*x*x*x*"]), ("\n", &["", "a*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("n", &["                                                 a", "                                                 a", "...*x*x*x*x/   [20/5]"])]),
+        (":set ls=0 rl rlc=\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["                                                 a", "                                                 a", "/x*x*x*x*...   [3/20]"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"|let g:v=input('> ')\n", &["a", "b", ">"]), ("xyz", &["a", "b", "> xyz"]), ("\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":let g:v=input('> ')\n", &["a", "b", ">"]), ("\u{12}=", &["a", "b", "="]), ("repeat('q',60)", &["a", "b", "=repeat('q',60)"]), ("\n", &["b", "> qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", "qqqqqqqqqqqq"]), ("\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("\u{12}=", &["a", "b", "="]), ("1+1", &["a", "b", "=1+1"]), ("\n", &["a", "b", ":2"]), ("\n", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',45)|exe \"norm! :echo 'x'\\r\"\n", &["", "x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+    ];
+    rows_as_recorded_by(cases, rows_while_reading);
+    // `:redir` of a search line that scrolled the screen gets the pattern padded to all the columns of its rows (`msg_scrolled`); with
+    // 'cmdheight' 0 on a screen the first message starts with its line break (`msg_use_printf()` is false).
+    let x30 = "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a";
+    let x28 = "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a";
+    let (p30, p28) = (format!("{x30}{}", " ".repeat(98 - x30.len())), format!("{x28}{}", " ".repeat(98 - x28.len())));
+    let (c30, c28) = (format!("{x30}{}[2/20]", " ".repeat(92 - x30.len())), format!("{x28}{}[2/20]", " ".repeat(92 - x28.len())));
+    let short = |n: u8| format!("/x*x*x*x*...         \n\n/x*x*x*x*...   [{n}/20]\n/x*x*x*x*...   [{n}/20]\n");
+    let a20 = ["a"; 20].join("\n");
+    for (pre, keys, want) in [
+        ("set ls=0", vec![format!("{x30}\n"), "n".into(), "n".into()], format!("\n{p30}\n\n{c30}\n{}{}", short(3), short(4))),
+        ("set ls=0", vec!["/b\n".into(), format!("{x28}\n"), "n".into()], format!("\n/b                  \n\nE486: Pattern not found: b\n{p28}\n\n{c28}\n{}", short(3))),
+        ("set ls=0 ch=0", vec!["/a\n".into(), "/b\n".into(), "\n".into(), "3dd".into()], "\nE486: Pattern not found: b\n".into()),
+    ] {
+        let mut e = ed(&a20);
+        e.command(pre);
+        e.frame(50, 6);
+        feed(&mut e, ":redir => g:r\n");
+        e.frame(50, 6);
+        for k in &keys {
+            feed(&mut e, k);
+            e.frame(50, 6);
+        }
+        feed(&mut e, ":redir END\n");
+        assert_eq!(e.eval_text("g:r").unwrap(), want, "{pre:?} {keys:?}");
+    }
 }

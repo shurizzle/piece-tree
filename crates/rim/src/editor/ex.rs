@@ -2410,6 +2410,9 @@ impl Editor {
         }
         let keys = parse::text_keys(keys);
         // `save_current_state`: "no msg scrolling in Normal mode", the messages of the keys overwrite each other.
+        // `msg_check` ran when the message on the row was written: once it ran into the shown command a prompt waits, whatever the keys
+        // write over it (`need_wait_return`).
+        self.msgs.need_wait |= !self.msgs.text().is_empty() && self.msg_runs_into();
         let (scroll, seq) = (std::mem::replace(&mut self.msgs.scroll, false), self.msgs.seq);
         let result = self.normal_cmd_keys(r, &keys);
         // `restore_current_state`: `msg_didout |= save_msg_didout`, what the keys wrote counts for the next message (rim's `didout`

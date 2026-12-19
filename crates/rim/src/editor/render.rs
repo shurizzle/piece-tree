@@ -2897,20 +2897,15 @@ impl Editor {
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
             let (row, x) = wrap_cursor(&input[..upto], w);
-            // 'rightleftcmd': a line that fits one row is drawn reversed from the right edge, the cursor with it.
+            // 'rightleftcmd': each row is written from the right edge to the left (`msg_puts_display` with `cmdmsg_rl`), the cursor with it.
             let rl = self.rl_search_line();
-            // (A line that does not fit one row is not drawn at all: the row stays blank, as it does in Neovim.)
-            let (x, input) = if rl && str_width(&input) >= w {
-                (0, String::new())
-            } else if rl {
-                let cells = str_width(&input[..upto]);
-                let text: String = graphemes::iter(&input).rev().collect();
-                (w - 1 - cells, format!("{}{text}", " ".repeat(w - str_width(&input))))
-            } else {
-                (x, input)
-            };
+            // (Without a screen a line that does not fit one row leaves the row blank: `screenstring()` of headless Neovim.)
+            let (x, input) = if rl && self.headless && str_width(&input) >= w { (0, String::new()) } else if rl { (w - 1 - x, input) } else { (x, input) };
             let mut lines = wrap(&input, w);
             lines.resize(lines.len().max(row + 1), String::new());
+            if rl {
+                lines = lines.into_iter().map(|l| format!("{}{}", " ".repeat(w.saturating_sub(str_width(&l))), graphemes::iter(&l).rev().collect::<String>())).collect();
+            }
             let n = lines.len();
             let mut left = prompt_hl.filter(|_| !rl).map_or(0, |p| p.0);
             let ps = prompt_hl.map_or(Style::Plain, |(_, id)| Style::Syntax(self.hl_groups.style_of_id(id, self.buf.opts.env())));
@@ -2926,6 +2921,11 @@ impl Editor {
                     }
                 })
                 .collect();
+            // 'cmdheight' 0: a line of more rows has its first row blank (recorded from Neovim 0.12.7: the row `msg_scroll_up` scrolled in).
+            let mut cmd_rows = cmd_rows;
+            if self.buf.opts.cmdheight == 0 && n > 1 {
+                cmd_rows[0].clear();
+            }
             // `input()` goes on below what this command line has shown (`msg_row`): the messages and the lines of its prompt before
             // the last line break stay above it.
             // (So does a command line typed at a hit-enter prompt: `msgs.under`.)
@@ -2960,7 +2960,7 @@ impl Editor {
         let cmd_len = cmd_rows.len();
         rows.truncate(rows.len().saturating_sub(cmd_len.saturating_sub(ch)));
         // A command line taller than 'cmdheight' scrolled the screen up: the `msgsep` row is above it (`ui_comp_msg_set_pos`).
-        if ch > 0 && cmd_len > ch && !rows.is_empty() && matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+        if cmd_len > ch.max(1) && !rows.is_empty() && matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
             rows.pop();
             let style = self.hl_groups.style("MsgSeparator", self.buf.opts.env()).map_or(Style::Plain, Style::Syntax);
             let c = self.fillchar("msgsep", FILL_MSGSEP);
@@ -3348,13 +3348,12 @@ impl Editor {
         }
     }
 
-    /// `msg_check`: the message has one row, the last of the screen, and runs into the shown command.
-    // shortcut: checked on the message shown, not on each one written (Neovim keeps `need_wait_return` once a message ran into it, also
-    // when a later one of the same command cleared the row), upgrade when a script needs that prompt.
+    /// `msg_check`: the message has one row, the last of the screen, and runs into the shown command; or one before it in this command
+    /// line did, and a command line of `:normal` took the row (`need_wait_return` stays set).
     pub(super) fn msg_runs_into(&self) -> bool {
         let (sc_col, w) = (self.sc_col(), self.cols);
         let ch = self.buf.opts.cmdheight;
-        if self.msgs.wait == Some(self.msgs.seq) && !self.msgs.text().is_empty() {
+        if (self.msgs.wait == Some(self.msgs.seq) || self.msgs.need_wait) && !self.msgs.text().is_empty() {
             return true;
         }
         let lines = self.msg_lines(self.msgs.text(), w);
@@ -3543,7 +3542,7 @@ impl Editor {
     /// A line of a message as spans: in the listing of `:highlight` the `xxx` after the name of a group is drawn with the group; the
     /// `runs` of the line (its bytes) in their own group, without the one of the message (`msg_puts_hl`).
     /// The rows of the message `text` (the current one, or its start), each with its level's style and its runs, cut at `w` cells.
-    fn msg_lines(&self, text: &str, w: usize) -> Vec<(String, Style, MsgRuns)> {
+    pub(super) fn msg_lines(&self, text: &str, w: usize) -> Vec<(String, Style, MsgRuns)> {
         if text.is_empty() {
             return Vec::new();
         }
