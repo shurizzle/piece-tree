@@ -1698,7 +1698,7 @@ impl Editor {
     }
 
     fn indent_of(&self, line: usize) -> String {
-        self.buf.doc.text().line(line).chars().take_while(|c| c.is_whitespace()).collect()
+        self.buf.doc.text().line(line).chars().take_while(|c| matches!(c, ' ' | '\t')).collect()
     }
 
     /// Byte offset of `(line, col)`; a column past the line end means the end.

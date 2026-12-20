@@ -46,6 +46,9 @@ impl Editor {
         if self.buf.opts.textwidth == 0 && wm != 0 {
             let w = if self.win.width == usize::MAX { 80 } else { self.win.width } as i64;
             let mut t = w - wm - self.fdc_count() as i64 - self.win.scwidth as i64;
+            if self.cmdwin.as_ref().is_some_and(|c| c.buf == self.buf.id) {
+                t -= 1;
+            }
             if self.win.opts.number || self.win.opts.relativenumber {
                 t -= 8;
             }
@@ -97,6 +100,7 @@ impl Editor {
     /// formatting only). `second_indent` is -1 when it is not given (numbered list).
     pub(super) fn internal_format(&mut self, textwidth: usize, mut second_indent: i64, flags: u8, format_only: bool, c: char) {
         let fo_ins_blank = self.has_format_option('b');
+        let fo_multibyte = self.has_format_option('m');
         let fo_rigor_tw = self.has_format_option(']');
         let fo_white_par = self.has_format_option('w');
         let mut first_line = true;
@@ -195,9 +199,71 @@ impl Editor {
                     if self.win.col <= wantcol {
                         break;
                     }
-                } else if ch != '\0' && fo_rigor_tw {
-                    // (the multibyte breaks of 'm' are not ported: see limitations.md)
-                    let _ = &line;
+                } else if (cc as u32 >= 0x100 || !utf_allow_break_before(cc as u32)) && fo_multibyte {
+                    // Break after or before a multi-byte character.
+                    if self.win.col != startcol {
+                        if self.win.col < leader_cols {
+                            break;
+                        }
+                        let col = self.win.col;
+                        self.win.col += 1;
+                        let ncc = char_at(&line, self.win.col).unwrap_or('\0');
+                        let allow_break = utf_allow_break(cc as u32, ncc as u32);
+                        if self.win.col != skip_pos && allow_break {
+                            foundcol = self.win.col;
+                            end_foundcol = foundcol;
+                            if self.win.col <= wantcol {
+                                break;
+                            }
+                        }
+                        self.win.col = col;
+                    }
+                    if self.win.col == 0 {
+                        break;
+                    }
+                    let ncc = cc;
+                    let col = self.win.col;
+                    self.win.col -= 1;
+                    let cc = char_at(&line, self.win.col).unwrap_or('\0');
+                    if is_white(cc) {
+                        continue;
+                    }
+                    if self.win.col < leader_cols {
+                        break;
+                    }
+                    self.win.col = col;
+                    skip_pos = self.win.col;
+                    let allow_break = utf_allow_break(cc as u32, ncc as u32);
+                    if allow_break {
+                        foundcol = self.win.col;
+                        end_foundcol = foundcol;
+                    }
+                    if self.win.col <= wantcol {
+                        let ncc_allow_break = utf_allow_break_before(ncc as u32);
+                        if allow_break {
+                            break;
+                        }
+                        if !ncc_allow_break && !fo_rigor_tw {
+                            // Enable at most 1 punct hang outside of textwidth.
+                            if self.win.col == startcol {
+                                end_foundcol = 0;
+                                foundcol = 0;
+                                break;
+                            }
+                            let col = self.win.col;
+                            self.win.col += 1;
+                            let cc = ncc;
+                            let ncc = char_at(&line, self.win.col).unwrap_or('\0');
+                            let ncc = if ncc != '\0' { ncc } else { c };
+                            let allow_break = utf_allow_break(cc as u32, ncc as u32);
+                            if allow_break {
+                                end_foundcol = if ncc == '\0' { 0 } else { self.win.col };
+                                foundcol = end_foundcol;
+                                break;
+                            }
+                            self.win.col = col;
+                        }
+                    }
                 }
                 if self.win.col == 0 {
                     break;
@@ -259,20 +325,15 @@ impl Editor {
             let com_list = flags & FMT_COM_LIST != 0;
             let second_open = if com_list { second_indent } else { old_indent };
             let (new_line, _, did_comment) = if vreplace {
-                self.vreplace_open_line(&saved_text, do_comments, second_open, com_list)
+                self.vreplace_open_line(do_comments, second_open, com_list)
             } else {
                 self.format_open_line(do_comments, fo_white_par, com_list, second_open, foundcol)
             };
-            let _ = did_comment;
+            if did_comment {
+                no_leader = false;
+            }
             if !vreplace {
                 self.replace_offset = 0;
-            }
-            // In Virtual Replace mode `saved_text` goes onto the new line after the prefix.
-            if vreplace && second_indent >= 0 && first_line && !com_list {
-                // (numbered list in Virtual Replace: the indent is set before the saved text)
-            }
-            if vreplace {
-                // (already typed by `vreplace_open_line`)
             }
             if !com_list {
                 old_indent = 0;
@@ -282,11 +343,13 @@ impl Editor {
             if first_line {
                 if !com_list {
                     if second_indent < 0 && self.has_format_option('n') {
-                        second_indent = self.get_number_indent(self.win.line.wrapping_sub(1));
+                        second_indent = self.get_number_indent_ctx(self.win.line.wrapping_sub(1), true);
                     }
                     if second_indent >= 0 {
                         let si = second_indent as usize;
-                        if leader_bytes > 0 && si > leader_bytes {
+                        if vreplace {
+                            self.change_indent(super::insshift::Indent::Set(si), false);
+                        } else if leader_bytes > 0 && si > leader_bytes {
                             let padding = si - leader_bytes;
                             let off = self.offset();
                             self.edit_insert(off, &" ".repeat(padding));
@@ -300,7 +363,12 @@ impl Editor {
                 first_line = false;
             }
 
-            if !vreplace {
+            if vreplace {
+                // In Virtual Replace mode the saved text is typed over the new line after the indent is set.
+                for c in saved_text.chars() {
+                    self.replace_char(c);
+                }
+            } else {
                 self.win.col = (self.win.col + startcol).min(self.line_chars(self.win.line));
             }
             self.auto_indent = None;
@@ -318,7 +386,7 @@ impl Editor {
 
     /// `open_line(FORWARD, ...)` in Virtual Replace mode for a wrap: the rest of the line goes on the replace stack, the
     /// new line's indent replaces the next line (or an appended empty one), and the wrapped text is typed over it.
-    fn vreplace_open_line(&mut self, saved_text: &str, do_comments: bool, second_line_indent: i64, com_list: bool) -> (String, usize, bool) {
+    fn vreplace_open_line(&mut self, do_comments: bool, second_line_indent: i64, com_list: bool) -> (String, usize, bool) {
         let line_no = self.win.line;
         let line = self.buf.doc.text().line(line_no).into_owned();
         let split = graphemes::byte_of(&line, self.win.col);
@@ -353,11 +421,8 @@ impl Editor {
             self.marks_split = false;
             (self.win.line, self.win.col) = (line_no + 1, 0);
         }
-        // Type the prefix over the next line (or the new empty one), then the text that wrapped.
+        // Type the prefix over the next line (or the new empty one).
         for c in prefix.chars() {
-            self.replace_char(c);
-        }
-        for c in saved_text.chars() {
             self.replace_char(c);
         }
         self.u_clearline();
@@ -819,11 +884,16 @@ impl Editor {
 
     /// `get_number_indent`: the screen column after a number/list header of `line` (`'formatlistpat'`), or -1.
     pub(super) fn get_number_indent(&self, line: usize) -> i64 {
+        let insert_like = matches!(self.mode, super::Mode::Insert) || self.has_format_option('q');
+        self.get_number_indent_ctx(line, insert_like)
+    }
+
+    fn get_number_indent_ctx(&self, line: usize, insert_like: bool) -> i64 {
         if line >= self.line_count() {
             return -1;
         }
         let l = self.buf.doc.text().line(line);
-        let lead = if matches!(self.mode, super::Mode::Insert) || self.formatting || self.has_format_option('q') {
+        let lead = if insert_like || self.has_format_option('q') {
             self.get_leader_len(&l, false, true).len
         } else {
             0
@@ -1246,4 +1316,32 @@ impl Editor {
         }
         self.formatting = old_formatting;
     }
+}
+
+/// `utf_allow_break_before`: punctuation that cannot start a line.
+fn utf_allow_break_before(cc: u32) -> bool {
+    const PUNCT: &[u32] = &[
+        '!' as u32, '%' as u32, ')' as u32, ',' as u32, ':' as u32, ';' as u32, '>' as u32, '?' as u32, ']' as u32,
+        '}' as u32, 0x2019, 0x201d, 0x2020, 0x2021, 0x2026, 0x2030, 0x2031, 0x203c, 0x2047, 0x2048, 0x2049, 0x2103, 0x2109,
+        0x3001, 0x3002, 0x3009, 0x300b, 0x300d, 0x300f, 0x3011, 0x3015, 0x3017, 0x3019, 0x301b, 0xff01, 0xff09, 0xff0c,
+        0xff0e, 0xff1a, 0xff1b, 0xff1f, 0xff3d, 0xff5d,
+    ];
+    !PUNCT.contains(&cc)
+}
+
+/// `utf_allow_break_after`: punctuation that cannot end a line.
+fn utf_allow_break_after(cc: u32) -> bool {
+    const PUNCT: &[u32] = &[
+        '(' as u32, '<' as u32, '[' as u32, '`' as u32, '{' as u32, 0x2018, 0x201c, 0x3008, 0x300a, 0x300c, 0x300e,
+        0x3010, 0x3014, 0x3016, 0x3018, 0x301a, 0xff08, 0xff3b, 0xff5b,
+    ];
+    !PUNCT.contains(&cc)
+}
+
+/// `utf_allow_break`: whether a line may break between `cc` and `ncc`.
+fn utf_allow_break(cc: u32, ncc: u32) -> bool {
+    if cc == ncc && (cc == 0x2014 || cc == 0x2026) {
+        return false;
+    }
+    utf_allow_break_after(cc) && utf_allow_break_before(ncc)
 }

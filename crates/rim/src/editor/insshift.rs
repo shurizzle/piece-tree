@@ -5,7 +5,7 @@ use super::{Editor, graphemes, replace::Replace};
 
 /// What `change_indent` does to the indent.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Indent {
+pub(super) enum Indent {
     Inc,
     Dec,
     Set(usize),
@@ -81,7 +81,7 @@ impl Editor {
     /// `change_indent`: the indent changes, the cursor stays on the same char (or the same cell left of the text when it was in the
     /// indent, spaces added to reach it); `Insstart` follows, and the replace stack of Replace mode (Virtual Replace mode types the
     /// new line over the old one).
-    fn change_indent(&mut self, kind: Indent, _round: bool) {
+    pub(super) fn change_indent(&mut self, kind: Indent, _round: bool) {
         let virt = self.replacing == Some(Replace::Virtual);
         let l = self.win.line;
         let orig_line = self.buf.doc.text().line(l).into_owned();
