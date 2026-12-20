@@ -710,15 +710,16 @@ impl Editor {
     }
 
     /// `set_indent` on `line` to `width` cells: the leading blanks become `opts.indent(width)`.
-    fn set_indent_at_line(&mut self, line: usize, width: usize) {
+    pub(super) fn set_indent_at_line(&mut self, line: usize, width: usize) -> bool {
         let old = self.indent_of(line);
         let new = self.buf.opts.indent(width);
         if old == new {
-            return;
+            return false;
         }
         let start = self.buf.doc.text().line_to_offset(line);
         self.edit_replace(start..start + old.len(), &new);
         self.adjust_saved_cursor_indent(line, old.len(), new.len());
+        true
     }
 
     /// `paragraph_start`: whether a paragraph starts in `line` (0-based): after a blank or non-paragraph line, a missing
@@ -1125,7 +1126,7 @@ impl Editor {
         idx2 == l2 && idx1 == l1
     }
 
-    fn get_indent_lnum(&self, line: usize) -> usize {
+    pub(super) fn get_indent_lnum(&self, line: usize) -> usize {
         self.buf.opts.indent_width(&self.indent_of(line))
     }
 
@@ -1237,7 +1238,7 @@ impl Editor {
                 if is_end_par || force_format {
                     if need_set_indent {
                         let indent = self.get_indent_lnum(lnum as usize);
-                        self.set_indent_at_line(lnum as usize, indent);
+                        let _ = self.set_indent_at_line(lnum as usize, indent);
                     }
                     // Put the cursor on the last non-space and format (`State = MODE_INSERT`).
                     let line = self.buf.doc.text().line(lnum as usize).into_owned();

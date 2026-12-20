@@ -16,8 +16,8 @@ pub enum Background {
 pub(super) struct OptCb(pub Option<super::script::Value>);
 
 /// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
-pub(super) const GLOBAL_LOCAL: [&str; 14] = [
-    "diffanchors", "path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding",
+pub(super) const GLOBAL_LOCAL: [&str; 15] = [
+    "diffanchors", "path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "equalprg",
 ];
 
 impl Options {
@@ -43,6 +43,7 @@ impl Options {
             "grepprg" => (&mut self.grepprg, &mut self.local_grepprg),
             "makeprg" => (&mut self.makeprg, &mut self.local_makeprg),
             "makeencoding" => (&mut self.makeencoding, &mut self.local_makeencoding),
+            "equalprg" => (&mut self.equalprg, &mut self.local_equalprg),
             _ => return None,
         })
     }
@@ -64,6 +65,7 @@ impl Options {
             "grepprg" => &self.local_grepprg,
             "makeprg" => &self.local_makeprg,
             "makeencoding" => &self.local_makeencoding,
+            "equalprg" => &self.local_equalprg,
             _ => return None,
         })
     }
@@ -244,6 +246,21 @@ pub(super) struct Options {
     pub formatexpr_insecure: bool,
     /// `'formatprg'` (buffer/global): the external filter of `gq`.
     pub formatprg: String,
+    /// `'equalprg'` (global-local as 'path'): the external filter of `=`.
+    pub equalprg: String,
+    pub local_equalprg: String,
+    /// `'indentexpr'` (buffer): the expression `=` and `cindent`-less indenting use; `v:lnum` is the line.
+    pub indentexpr: String,
+    /// `kOptFlagInsecure` of 'indentexpr'.
+    pub indentexpr_insecure: bool,
+    /// `'indentkeys'` (buffer): the keys that reindent a line in Insert mode.
+    pub indentkeys: String,
+    /// `'cindent'`, `'cinkeys'`, `'cinoptions'`, `'cinwords'`, `'cinscopedecls'` (buffer): the C indenting options.
+    pub cindent: bool,
+    pub cinkeys: String,
+    pub cinoptions: String,
+    pub cinwords: String,
+    pub cinscopedecls: String,
     /// `'smarttab'` (global): Tab and Backspace in an indent work by `shiftwidth`.
     pub smarttab: bool,
     /// 'startofline' (global): `G`, `gg`, `dd` and the like go to the first non-blank, not the column the cursor wanted.
@@ -613,6 +630,16 @@ impl Default for Options {
             formatexpr: String::new(),
             formatexpr_insecure: false,
             formatprg: String::new(),
+            equalprg: String::new(),
+            local_equalprg: String::new(),
+            indentexpr: String::new(),
+            indentexpr_insecure: false,
+            indentkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
+            cindent: false,
+            cinkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
+            cinoptions: String::new(),
+            cinwords: "if,else,while,do,for,switch".into(),
+            cinscopedecls: "public,protected,private".into(),
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
             runtimepath: String::new(),
             verbosefile: String::new(),
@@ -939,6 +966,14 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("includeexpr", Some("inex"), false),
     ("formatexpr", Some("fex"), false),
     ("formatprg", Some("fp"), false),
+    ("equalprg", Some("ep"), false),
+    ("indentexpr", Some("inde"), false),
+    ("indentkeys", Some("indk"), false),
+    ("cindent", Some("cin"), true),
+    ("cinkeys", Some("cink"), false),
+    ("cinoptions", Some("cino"), false),
+    ("cinwords", Some("cinw"), false),
+    ("cinscopedecls", Some("cinsd"), false),
     ("modifiable", Some("ma"), true),
     ("readonly", Some("ro"), true),
     ("bufhidden", Some("bh"), false),
@@ -1618,6 +1653,7 @@ impl Options {
             "breakindent" => Some(&mut self.breakindent),
             "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
+            "cindent" => Some(&mut self.cindent),
             "infercase" => Some(&mut self.infercase),
             "smarttab" => Some(&mut self.smarttab),
             "startofline" => Some(&mut self.startofline),
@@ -1845,6 +1881,14 @@ impl Options {
             "includeexpr" => format!("includeexpr={}", self.includeexpr),
             "formatexpr" => format!("formatexpr={}", self.formatexpr),
             "formatprg" => format!("formatprg={}", self.formatprg),
+            "equalprg" => format!("equalprg={}", self.equalprg),
+            "indentexpr" => format!("indentexpr={}", self.indentexpr),
+            "indentkeys" => format!("indentkeys={}", self.indentkeys),
+            "cindent" => on(self.cindent, name),
+            "cinkeys" => format!("cinkeys={}", self.cinkeys),
+            "cinoptions" => format!("cinoptions={}", self.cinoptions),
+            "cinwords" => format!("cinwords={}", self.cinwords),
+            "cinscopedecls" => format!("cinscopedecls={}", self.cinscopedecls),
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
@@ -2128,6 +2172,13 @@ impl Options {
             "includeexpr" => self.includeexpr = value.to_string(),
             "formatexpr" => self.formatexpr = value.to_string(),
             "formatprg" => self.formatprg = value.to_string(),
+            "equalprg" => self.equalprg = value.to_string(),
+            "indentexpr" => self.indentexpr = value.to_string(),
+            "indentkeys" => self.indentkeys = value.to_string(),
+            "cinkeys" => self.cinkeys = value.to_string(),
+            "cinoptions" => self.cinoptions = value.to_string(),
+            "cinwords" => self.cinwords = value.to_string(),
+            "cinscopedecls" => self.cinscopedecls = value.to_string(),
             // `check_illegal_path_names` (`kOptFlagNDname`): no wildcards and no chars a file name seldom has.
             "dictionary" | "thesaurus" if value.contains(['*', '?', '[', '|', ';', '&', '<', '>', '\r', '\n']) => return Err(invalid()),
             "dictionary" => self.dictionary = value.to_string(),
@@ -2765,13 +2816,13 @@ impl Options {
                 }
                 // `set_option`: a value set from a modeline or in the sandbox is marked insecure.
                 let word = &args[startarg..];
-                if res.is_ok() && matches!(set_word_option(word), Some("includeexpr" | "formatexpr")) {
+                if res.is_ok() && matches!(set_word_option(word), Some("includeexpr" | "formatexpr" | "indentexpr")) {
                     let n = word.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(word.len());
                     if word[n..].starts_with(['=', ':', '+', '-', '^', '&', '<']) {
-                        if set_word_option(word) == Some("includeexpr") {
-                            self.includeexpr_insecure = ctx.modeline || ctx.sandbox;
-                        } else {
-                            self.formatexpr_insecure = ctx.modeline || ctx.sandbox;
+                        match set_word_option(word) {
+                            Some("includeexpr") => self.includeexpr_insecure = ctx.modeline || ctx.sandbox,
+                            Some("formatexpr") => self.formatexpr_insecure = ctx.modeline || ctx.sandbox,
+                            _ => self.indentexpr_insecure = ctx.modeline || ctx.sandbox,
                         }
                     }
                 }
@@ -2855,7 +2906,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }
@@ -3145,7 +3196,7 @@ fn meta(name: &str) -> Meta {
         "errorformat" | "grepformat" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "grepprg" | "makeprg" | "makeef" | "errorfile" => Meta { expand: true, ..m },
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
-        "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "complete" | "completeopt" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "virtualedit" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "diffanchors" => Meta { comma: true, onecomma: true, ..m },

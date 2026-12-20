@@ -19,6 +19,7 @@ mod selection;
 mod paste;
 mod comments;
 mod textformat;
+mod indent;
 mod bufarg;
 mod arglist;
 mod bufdel;
@@ -3246,7 +3247,9 @@ impl Editor {
             // non-blank); the region starts at the smaller of that and where the cursor was, which is where `uh_cursor` is.
             let at = if matches!(key, 'd' | '<' | '>') { self.sol_col(self.win.line) } else { self.first_non_blank(self.win.line).min(self.line_chars(self.win.line).saturating_sub(1)) };
             let col = if last > self.win.line || key == 'y' { self.win.col } else { self.win.col.min(at) };
-            let (from, to) = self.include_folds((self.win.line, col), (last, self.win.col), Kind::Linewise);
+            // `nv_lineop`: for `=` the cursor moves to the first non-blank of the last line (`beginline(BL_WHITE | BL_FIX)`).
+            let end_col = if key == '=' { self.first_non_blank(last).min(self.line_chars(last).saturating_sub(1)) } else { self.win.col };
+            let (from, to) = self.include_folds((self.win.line, col), (last, end_col), Kind::Linewise);
             return self.operate_pending(key, from, to, Kind::Linewise);
         }
         if matches!(key, G_NEXT | G_PREV) {
@@ -4352,6 +4355,10 @@ impl Editor {
         }
         if matches!(op, OP_FORMAT | OP_FORMAT2) {
             self.op_format_operator(a, b, op == OP_FORMAT2, kind);
+            return;
+        }
+        if op == '=' {
+            self.op_indent_operator(a, b, kind);
             return;
         }
         if op == '!' {
@@ -5616,7 +5623,7 @@ impl Editor {
             'd' if kind == VKind::Block && self.anchor == cur && cur.1 >= self.line_chars(cur.0) => {
                 self.u_save_cursor();
             }
-            _ if kind == VKind::Block && matches!(c, OP_FORMAT | OP_FORMAT2) => {
+            _ if kind == VKind::Block && matches!(c, OP_FORMAT | OP_FORMAT2 | '=') => {
                 let (a, b) = sorted(self.anchor, cur);
                 let from = if kind == VKind::Block { (a.0, 0) } else { a };
                 let to = (b.0, self.line_chars(b.0));
@@ -5650,7 +5657,11 @@ impl Editor {
                 // The start of a linewise area is `VIsual` at column 0 (`oap->start`); the case operators leave the cursor there.
                 let case_op = matches!(c, '~' | 'u' | 'U' | '?');
                 let (base_a, base_b, sa0, sb0) = if case_op { (a_op, b_op, a_op_add, b_op_add) } else { (a, b, aa, ab) };
-                let (from, to, k) = self.visual_range(kind, base_a, base_b, virtual_op, include_lb);
+                let (from, mut to, k) = self.visual_range(kind, base_a, base_b, virtual_op, include_lb);
+                // For `=`, `oap->end` of a linewise area is the cursor, not column 0 (`get_op_vcol` only changes Ctrl-V).
+                if c == '=' && k == Kind::Linewise {
+                    to.1 = base_b.1;
+                }
                 // `(!oap->is_VIsual || *p_sel == 'o')`: only with 'selection' old does the exclusive rule apply to a Visual area.
                 let (from, to, k) = if k == Kind::Exclusive && self.buf.opts.selection == options::Selection::Old { self.exclusive_rule(from, to, k) } else { (from, to, k) };
                 let op = match c {

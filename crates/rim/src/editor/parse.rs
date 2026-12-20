@@ -16,7 +16,7 @@ pub(super) const COMMANDS: &str = "iaIAoOxXsDCYJpPRuU\x12:/?vV\x16~r.\x01\x18mqz
 /// Keys followed by a char argument.
 pub(super) const ARG_KEYS: &str = "fFtTr`'mqz@\x17][";
 /// Keys acting on the selection in Visual mode; any other key is parsed as a motion.
-pub(super) const VISUAL_KEYS: &str = "dxcsyJ<>~uUoOIAvV\x16:!pPSRCXDY";
+pub(super) const VISUAL_KEYS: &str = "dxcsyJ<>~uUoOIAvV\x16:!=pPSRCXDY";
 /// `g<c>` motions and commands, as keys `g_key(c)`.
 pub(super) const G_MOTIONS: &str = "onNjkeE0^mM$_\x7f";
 /// `<End>` typed after `g` (`g<End>` is `g$` that goes back over blanks); any other `<End>` is `$`.
@@ -147,7 +147,7 @@ pub(super) fn op_pending(s: &str) -> bool {
     if reg.is_none() && register(&mut it, &mut reg).is_err() {
         return false;
     }
-    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!'), _) | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w')) | (Some('z'), Some('f')))
+    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!' | '='), _) | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w')) | (Some('z'), Some('f')))
 }
 
 pub(super) fn parse(s: &str) -> Parse {
@@ -164,7 +164,7 @@ pub(super) fn parse(s: &str) -> Parse {
     }
     let Some(c) = it.next().map(nv_alias) else { return Parse::Incomplete };
     let op = match c {
-        'd' | 'c' | 'y' | '<' | '>' | '!' => Some(c),
+        'd' | 'c' | 'y' | '<' | '>' | '!' | '=' => Some(c),
         'g' => match it.peek() {
             None => return Parse::Incomplete,
             Some('u') => Some(OP_LOWER),
