@@ -605,7 +605,8 @@ impl Editor {
     fn block_cells(&self) -> Option<(Range<usize>, Range<usize>)> {
         let Mode::Visual(VKind::Block) = self.mode else { return None };
         let op = self.block_oparg(super::block::BOp::Yank);
-        let end = if op.is_max { usize::MAX } else { op.end_vcol.max(0) as usize + 1 };
+        // `$`: `get_op_vcol` has already measured the end of the longest line (with the NUL cell after it).
+        let end = op.end_vcol.max(0) as usize + 1;
         Some((op.start.0..op.end.0 + 1, op.start_vcol.max(0) as usize..end))
     }
 
@@ -1755,6 +1756,7 @@ impl Editor {
                 .filter(|c| c.0.fg.is_some() || c.1.fg.is_some());
             // The line attribute of the cell in the virtual column `x`.
             let line_at = move |x: usize| cul_line_style.filter(|_| dcul_x(x)).or(line_style).or(high_cul.filter(|_| dcul_x(x))).map(|line| LineAttr { line, search: searches.0, cur_search: searches.1 });
+            let char_ve_line = (matches!(self.mode, Mode::Visual(VKind::Char)) && self.win.coladd > 0).then_some(self.win.line);
             let style_at0 = |i: usize, x0: usize, x1: usize| {
                 // `MATCH_END`: asks whether a window match ends at the cluster `i` (answer `NonTextEdge`, which no text has), for the blanks
                 // 'linebreak' adds after it (`on_last_col`).
@@ -1767,8 +1769,10 @@ impl Editor {
                 }
                 // The cell the cursor is drawn on is not highlighted (`noinvcur`): of a char that is drawn as several cells (`^A`, a Tab), that one.
                 // (A query with no cell, `usize::MAX`, is the cell past the end of the line: the cursor hides it where it is.)
-                let not_hole = if x0 == usize::MAX { hole != Some(i) } else { !hole_cell.is_some_and(|c| c >= x0 && c < x1.max(x0 + 1)) };
-                if (sel.contains(&i) && not_hole) || (not_hole && cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
+                let not_hole = if x0 == usize::MAX { hole_cell != Some(i) } else { !hole_cell.is_some_and(|c| c >= x0 && c < x1.max(x0 + 1)) };
+                // A charwise area whose cursor is in virtual space inside a Tab stops at the cell the cursor is on.
+                let char_end = char_ve_line != Some(n) || x0 == usize::MAX || x0 <= hole_cell.unwrap_or(usize::MAX);
+                if (sel.contains(&i) && not_hole && char_end) || (not_hole && char_end && cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
                     // The colors of a window match under the area are in its cells too (`hl_combine_attr(search_attr, area_attr)`).
                     area_over(confirm, syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s), line_at(x0))
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
@@ -2151,6 +2155,47 @@ impl Editor {
                         };
                         let vrow = super::virttext::VtRow { end_byte: if last { usize::MAX } else { r.row_byte(kk + 1) }, start_byte, last, w, gutter: gut_cells, cell_of: &cell_of, tabs, ui: blend_ui.as_ref().map(|(a, b, g)| (a, b, *g)), cul: self.win.opts.cul_text() && dcul_x(if wrap { ww.row_start(kk) } else { self.win.left }) && !matches!(self.mode, Mode::Visual(_)) };
                 super::virttext::draw_virt_row(&mut spans, &mut vt_items, &mut vt_eol, &vrow);
+                    }
+                    // A Visual block past the end of the line: its blank cells are drawn as spaces in the group of the area.
+                    if let Some(c) = &cells {
+                        let row_v = if wrap { ww.row_start(k.min(r.len().saturating_sub(1))) } else { self.win.left };
+                        let row_w = if wrap { ww.row_width(k) } else { text_w };
+                        let used: usize = spans[gut..].iter().map(|sp| str_width(&sp.text)).sum();
+                        // Neovim only draws the blanks past the end when the block reaches the end of the line's text.
+                        let line_end_v = self.linetabsize(n);
+                        // Without 'virtualedit' (in block Visual `virtual_active` is on for ve=block/all) Neovim keeps the blanks past the
+                        // line end out of the area.
+                        if last && self.virtual_active() && c.start <= line_end_v {
+                            let lo = c.start.max(row_v + used);
+                            let hi = c.end.min(row_v + row_w);
+                            if lo < hi {
+                                let mut text = String::new();
+                                for v in lo..hi {
+                                    if hole_cell == Some(v) {
+                                        if !text.is_empty() {
+                                            let st = area_over(false, None, None, line_at(lo));
+                                            spans.push(Span { style: st, text: mem::take(&mut text) });
+                                        }
+                                        spans.push(Span { style: Style::Plain, text: " ".into() });
+                                    } else {
+                                        if text.is_empty() {
+                                            // (The color of the line at the first cell of this run.)
+                                            text.push(' ');
+                                            let _ = v;
+                                        } else {
+                                            text.push(' ');
+                                        }
+                                    }
+                                }
+                                if !text.is_empty() {
+                                    // The style of each run may differ with 'cursorline': one span per cell would be simpler but heavy;
+                                    // the run here is one screen row of blanks of one line.
+                                    let first = c.start.max(row_v + used);
+                                    let st = area_over(false, None, None, line_at(first));
+                                    spans.push(Span { style: st, text });
+                                }
+                            }
+                        }
                     }
                     // `linehl` of a sign, `QuickFixLine` or a `CursorLine` that replaces them: the whole line gets the group, to the end of the window.
                     let row_line_style = cul_line_style.filter(|_| dcul_x(if wrap { ww.row_start(k.min(r.len().saturating_sub(1))) } else { self.win.left })).or(line_style);

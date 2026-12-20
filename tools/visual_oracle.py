@@ -88,6 +88,38 @@ def cases():
         if rnd.random() < 0.5:
             keys = rnd.choice(["l", "3l", "j", "$", ""]) + keys
         out.append({"o": opts, "l": lines, "k": keys})
+    # 'virtualedit': the cells of an area past the end of a line (`win_line` with `coladd`/`getvvcol`).
+    hv = ["hi Visual ctermfg=2 ctermbg=4"]
+    lc = ["set list", "set lcs=space:·,tab:>-"]
+    shapes = [
+        (["abc", "abcdef", "ab"], "\x164l2j5l"),
+        (["abc", "abcdef", "ab"], "\x164l2j2l"),
+        (["abc", "abcdef", "ab"], "\x162l2j5l"),
+        (["abc", "abcdef", "ab"], "\x164l2j$"),
+        (["abc", "abcdef", "ab"], "$\x16jh"),
+        (["", "abcdef", "ab"], "\x162j5l"),
+        (["", "abcdef", "ab"], "\x162j$"),
+        (["", "abcdef", ""], "\x162j5l"),
+        (["a\tb", "abcdef", "ab"], "\x162l2j5l"),
+        (["a日b", "abcdef", "ab"], "\x162l2j5l"),
+        (["a日b", "abcdef", "ab"], "\x162l2j$"),
+        (["abc", "abcdef", "ab"], "v4l"),
+        (["abc", "abcdef", "ab"], "vj4l"),
+        (["abc", "abcdef", "ab"], "v4lj"),
+        (["abc", "abcdef", "ab"], "v$"),
+        (["abc", "abcdef", "ab"], "Vj"),
+        (["", "abcdef", "ab"], "vj5l"),
+        (["a\tb", "abcdef", "ab"], "v2l"),
+    ]
+    for ve in ("all", "block"):
+        for lines, keys in shapes:
+            for style in (0, 1, 2):
+                opts = hv + ["set ve=" + ve]
+                if style != 1:
+                    opts += lc + ["set ts=4"]
+                if style == 2:
+                    opts += ["set nowrap", "set cul"]
+                out.append({"o": opts, "l": lines, "k": keys})
     return out
 
 
