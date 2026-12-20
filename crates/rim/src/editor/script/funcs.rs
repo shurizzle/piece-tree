@@ -4315,8 +4315,10 @@ fn set_position(e: &mut Editor, a: &[Value], charpos: bool) -> Value {
         let line = (lnum as usize).saturating_sub(1).min(last);
         // shortcut: a byte column inside a multibyte character becomes its head cluster (Neovim's setpos keeps the tail byte
         // until mb_adjust), upgrade if positions carry byte columns
-        let off = e.mark_offset(crate::editor::buffers::Mark { line, col: col as usize, coladd: 0 });
-        (e.win.line, e.win.col) = e.pos_of(off);
+        let text = e.buf.doc.text().line(line);
+        let byte = col as usize;
+        e.win.line = line;
+        e.win.col = graphemes::col_of(&text, byte.min(text.len())) + byte.saturating_sub(text.len());
         e.win.coladd = n[3].max(0) as usize;
         e.check_cursor_col();
         if curswant >= 0 {

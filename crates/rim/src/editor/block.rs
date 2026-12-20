@@ -5,7 +5,7 @@
 //! cluster index, converted at the edges with `line_byte`/`line_col`.
 
 use super::{
-    Editor, Pos,
+    Editor, Pos, options,
     graphemes::{self, Tabs},
     parse::{OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER},
     registers::RegKind,
@@ -70,6 +70,8 @@ pub(super) struct BlockInsert {
     start_insert: (usize, usize),
     /// `c`: the text is copied as `op_change` does, with `pre_indent` and the byte where it starts.
     change: Option<(usize, usize)>,
+    /// `virtual_op` while the operator ran (Neovim keeps it until do_pending_operator returns).
+    virtual_op: bool,
 }
 
 /// What `finish_block_insert` leaves for `leave_insert`: the cursor when the block was filled, and the `']` offset.
@@ -276,8 +278,12 @@ impl Editor {
 
     /// `block_prep` for the line `l`, whose inline virtual text takes cells too (`win_charsize`).
     fn prep(&self, l: usize, line: &str, op: &BlockOp, is_del: bool) -> BlockDef {
+        self.prep_ve(l, line, op, is_del, self.virtual_active())
+    }
+
+    fn prep_ve(&self, l: usize, line: &str, op: &BlockOp, is_del: bool, virtual_op: bool) -> BlockDef {
         let inl = self.inline_of(l);
-        block_prep(line, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.block_wrap(), op, is_del, self.virtual_active())
+        block_prep(line, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.block_wrap(), op, is_del, virtual_op)
     }
 
     /// Replaces the text of line `l` (not its line break).
@@ -424,6 +430,7 @@ impl Editor {
     /// `op_replace` of a block: `r<c>` in Visual block mode.
     pub(super) fn block_replace(&mut self, c: char) {
         let mut op = self.block_oparg(BOp::Replace);
+        let ve = self.virtual_active();
         (self.win.line, self.win.col) = op.start;
         // `op_replace`.
         self.u_save_lines(op.start.0, op.end.0);
@@ -439,12 +446,16 @@ impl Editor {
         while l <= op.end.0 {
             let s = self.buf.doc.text().line(l).into_owned();
             let mut bd = self.prep(l, &s, &op, true);
-            if bd.textlen == 0 {
+            if bd.textlen == 0 && (!ve || bd.is_max) {
                 l += 1;
                 continue;
             }
+            if ve && bd.is_short && bd.textcol >= s.len() {
+                let vpos = self.getvpos(l, op.start_vcol.max(0) as usize);
+                bd.startspaces += vpos.1 as isize;
+            }
             let mut numc = op.end_vcol - op.start_vcol + 1;
-            if bd.is_short {
+            if bd.is_short && (!ve || bd.is_max) {
                 numc -= (op.end_vcol - bd.end_vcol) + 1;
             }
             // A double-wide char can be replaced only up to half the times.
@@ -471,7 +482,8 @@ impl Editor {
             self.put_line(l, &new);
             l += 1;
         }
-        self.set_op_marks_bytes((op.start.0, start_b), (op.end.0, end_b));
+        self.buf.marks.insert('[', super::buffers::Mark { line: op.start.0, col: start_b, coladd: op.start_add });
+        self.buf.marks.insert(']', super::buffers::Mark { line: op.end.0, col: end_b, coladd: op.end_add });
         let s = self.byte_off(op.start.0, start_b);
         self.set_dot(s);
         self.cursor_at_byte(op.start.0, start_b);
@@ -523,6 +535,18 @@ impl Editor {
         let l = op.start.0;
         self.win.line = l;
         self.set_col(op.start.1);
+        self.win.coladd = op.start_add;
+        // With 'virtualedit' the extra spaces are added before `block_prep` (`coladvance_force` of the whole line).
+        if self.win.coladd > 0 {
+            if !self.u_save_cursor() {
+                return;
+            }
+            let wcol = if kind == BOp::Append { op.end_vcol.max(0) as usize + 1 } else { self.cursor_vcols().2 };
+            self.coladvance_force(wcol);
+            if kind == BOp::Append && self.win.col > 0 {
+                self.win.col -= 1;
+            }
+        }
         let s = self.buf.doc.text().line(l).into_owned();
         let mut bd = self.prep(l, &s, &op, true);
         let ind_pre_col = white(&s);
@@ -530,22 +554,32 @@ impl Editor {
         let mut pre_textlen = (s.len() - bd.textcol) as isize;
         if kind == BOp::Append {
             pre_textlen -= bd.textlen as isize;
-            // The cursor goes to the char right of the block.
-            let b = (bd.textcol + bd.textlen).min(s.len());
-            self.win.want_set = true;
-            self.win.col = self.line_col(l, b);
-            if bd.is_short && !bd.is_max {
-                // The first line was too short: make it longer and adjust `bd`.
-                self.u_save_cursor();
-                let pad = " ".repeat(bd.endspaces.max(0) as usize);
-                let off = self.line_end_offset(l);
-                self.edit_insert(off, &pad);
-                bd.textlen += pad.len();
-                self.win.col = self.line_chars(l);
+            if self.win.coladd == 0 {
+                // The cursor goes to the char right of the block.
+                let b = (bd.textcol + bd.textlen).min(s.len());
+                self.win.want_set = true;
+                self.win.col = self.line_col(l, b);
+                if bd.is_short && !bd.is_max {
+                    // The first line was too short: make it longer and adjust `bd`.
+                    self.u_save_cursor();
+                    let pad = " ".repeat(bd.endspaces.max(0) as usize);
+                    let off = self.line_end_offset(l);
+                    self.edit_insert(off, &pad);
+                    bd.textlen += pad.len();
+                    self.win.col = self.line_chars(l);
+                }
+            } else {
+                // Just like an `i` on the next character.
+                (self.win.line, self.win.col, self.win.coladd) = (op.end.0, op.end.1, op.end_add);
+                self.check_cursor_col();
+                if self.line_chars(self.win.line) > 0 && op.start_vcol != op.end_vcol {
+                    self.win.col += 1;
+                }
             }
         }
+        let ve = self.virtual_active();
         let start_insert = (l, self.line_byte(l, self.win.col));
-        self.block_insert = Some(BlockInsert { op, bd, pre_textlen, ind_pre_col, ind_pre_vcol, start_insert, change: None });
+        self.block_insert = Some(BlockInsert { op, bd, pre_textlen, ind_pre_col, ind_pre_vcol, start_insert, change: None, virtual_op: ve });
         let col = self.win.col;
         self.insert_at(col);
         self.format_after_insert = true;
@@ -561,10 +595,18 @@ impl Editor {
         };
         let op = self.block_delete(true);
         let l = op.start.0;
+        let ve = self.virtual_active();
         // `op_change`: the cursor goes one char right when the delete left it before where the block started.
-        if start_b > self.line_byte(l, self.win.col) && self.line_chars(l) > 0 {
+        if start_b > self.line_byte(l, self.win.col) && self.line_chars(l) > 0 && !ve {
             self.win.col += 1;
         }
+        // Add spaces before getting the current line length.
+        if ve && (self.win.coladd > 0 || self.gchar_cursor().is_none()) {
+            let v = self.cursor_vcols().2;
+            self.u_save_cursor();
+            self.coladvance_force(v);
+        }
+        self.win.coladd = 0;
         let s = self.buf.doc.text().line(l).into_owned();
         let (pre_textlen, pre_indent) = (s.len() as isize, white(&s));
         let textcol = self.line_byte(l, self.win.col);
@@ -576,6 +618,7 @@ impl Editor {
             ind_pre_vcol: 0,
             start_insert: (l, textcol),
             change: Some((pre_indent, textcol)),
+            virtual_op: ve,
         });
         let col = self.win.col;
         self.insert_at(col);
@@ -596,6 +639,7 @@ impl Editor {
     }
 
     fn finish_change(&mut self, bi: BlockInsert, (pre_indent, mut textcol): (usize, usize)) -> BlockDone {
+        let ve = bi.virtual_op;
         let op = bi.op;
         let mut pre_textlen = bi.pre_textlen;
         if op.start.0 == op.end.0 {
@@ -614,9 +658,16 @@ impl Editor {
         {
             let snap = self.buf.doc.text().clone();
             for (l, s) in super::lines_between(&snap, op.start.0 + 1, op.end.0) {
-                let bd = self.prep(l, &s, &op, true);
-                if !bd.is_short {
-                    self.put_line(l, &format!("{}{ins}{}", &s[..bd.textcol], &s[bd.textcol..]));
+                let bd = self.prep_ve(l, &s, &op, true, ve);
+                if !bd.is_short || ve {
+                    let coladd = if bd.is_short {
+                        let vpos = self.getvpos(l, op.start_vcol.max(0) as usize);
+                        vpos.1
+                    } else {
+                        0
+                    };
+                    let pad = " ".repeat(coladd);
+                    self.put_line(l, &format!("{}{pad}{ins}{}", &s[..bd.textcol], &s[bd.textcol..]));
                 }
             }
             // `changed_lines(start + 1, 0, ..)`: `'.` is the start of the second line.
@@ -627,7 +678,7 @@ impl Editor {
     }
 
     fn finish_insert(&mut self, bi: BlockInsert) -> BlockDone {
-        let BlockInsert { mut op, mut bd, mut pre_textlen, ind_pre_col, ind_pre_vcol, start_insert, .. } = bi;
+        let BlockInsert { mut op, mut bd, mut pre_textlen, ind_pre_col, ind_pre_vcol, start_insert, virtual_op: ve, .. } = bi;
         let l = op.start.0;
         // Insert mode ended on another line (a typed line break): nothing is copied.
         if self.win.line != l {
@@ -656,11 +707,11 @@ impl Editor {
         if l == orig_line && !bd.is_max && !did_indent {
             let ci = graphemes::col_of(&line, orig_b);
             let t = graphemes::cell_range(&line, ci, tabs, self.block_wrap()).0 as isize;
-            if op.op == BOp::Insert && start_b != orig_b {
+            if op.op == BOp::Insert && start_b + op.start_add != orig_b {
                 start_b = orig_b;
                 pre_textlen -= t - op.start_vcol;
                 op.start_vcol = t;
-            } else if op.op == BOp::Append && start_b >= orig_b {
+            } else if op.op == BOp::Append && start_b + op.start_add >= orig_b {
                 start_b = orig_b;
                 pre_textlen += bd.textlen as isize;
                 pre_textlen -= t - op.start_vcol;
@@ -675,7 +726,7 @@ impl Editor {
             op.start_vcol += dv;
             op.end_vcol += dv;
         }
-        let mut bd2 = self.prep(l, &line, &op, true);
+        let mut bd2 = self.prep_ve(l, &line, &op, true, ve);
         if moved {
             op.start_vcol -= dv;
             op.end_vcol -= dv;
@@ -714,7 +765,7 @@ impl Editor {
         {
             // `op_insert`: the lines after the first.
             self.u_save(op.start.0 + 1, op.end.0 + 2);
-            done.op_end = self.block_insert_lines(&op, text, op.op == BOp::Insert, &mut bd);
+            done.op_end = self.block_insert_lines(&op, text, op.op == BOp::Insert, &mut bd, ve);
             if op.start.0 < op.end.0 {
                 let off = self.mark_off(op.start.0 + 1, 0);
                 self.set_dot(off);
@@ -726,13 +777,13 @@ impl Editor {
 
     /// `block_insert`: `s` goes into every line after the first, before (`b_insert`) or after the block. Returns the
     /// offset of `']`, the end of the text in the last line.
-    fn block_insert_lines(&mut self, op: &BlockOp, s: &str, b_insert: bool, bd: &mut BlockDef) -> Option<usize> {
+    fn block_insert_lines(&mut self, op: &BlockOp, s: &str, b_insert: bool, bd: &mut BlockDef, ve: bool) -> Option<usize> {
         // These two live across the lines, as in C: a `$` append on a short line reuses the last one.
         let (mut spaces, mut count) = (0isize, 0isize);
         let mut op_end = None;
         let snap = self.buf.doc.text().clone();
         for (l, old) in super::lines_between(&snap, op.start.0 + 1, op.end.0) {
-            *bd = self.prep(l, &old, op, true);
+            *bd = self.prep_ve(l, &old, op, true, ve);
             if bd.is_short && b_insert {
                 continue;
             }
@@ -904,16 +955,45 @@ impl Editor {
         let w = self.block_wrap();
         let (cl, cc) = (self.win.line, self.win.col);
         let first = self.buf.doc.text().line(cl).into_owned();
-        let at_nul = cc >= graphemes::count(&first);
-        let (a, e) = graphemes::cell_range(&first, cc, tabs, w);
-        let mut cursor_b = self.line_byte(cl, cc);
-        let col = if after && !at_nul {
-            // The next char: put after its last cell.
-            cursor_b += cluster_at(&first, cursor_b, 0, tabs).0;
-            e as isize
-        } else {
-            a as isize
-        };
+        let c_cur = (cc < graphemes::count(&first)).then(|| self.char_at((cl, cc)));
+        let ve_all = self.ve_flags() == options::VE_ALL;
+        let (a, e, _) = self.vcols_at((cl, cc));
+        let mut endcol2 = e.saturating_sub(1) as isize;
+        let mut col = a as isize;
+        let mut ccol = cc;
+        if after && c_cur.is_some() {
+            if ve_all {
+                // col already the start
+            } else {
+                col = endcol2;
+            }
+            let _ = &first;
+            ccol += 1;
+            col += 1;
+        }
+        col += self.win.coladd as isize;
+        let byte_c = self.line_byte(cl, cc);
+        if ve_all && (self.win.coladd > 0 || endcol2 == byte_c as isize) {
+            if after && c_cur.is_none() {
+                col += 1;
+            }
+            if !after && c_cur.is_some() && self.win.coladd > 0 {
+                ccol += 1;
+            }
+            if c_cur == Some('\t') {
+                if !after && ccol > 0 {
+                    ccol -= 1;
+                }
+                if after && col - 1 == endcol2 {
+                    ccol += 1;
+                }
+            }
+        }
+        self.win.coladd = 0;
+        let _ = &mut endcol2;
+        let mut cursor_b = self.line_byte(cl, ccol);
+        let col = col.max(0);
+        let _ = w;
         let (mut nr_lines, mut textcol, mut totlen) = (0i64, 0isize, 0isize);
         let pieces: Vec<&str> = text.split('\n').collect();
         for (i, piece) in pieces.iter().enumerate() {

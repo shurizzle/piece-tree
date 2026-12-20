@@ -5769,7 +5769,9 @@ impl Editor {
             e.edit_replace(r, &s);
         };
         if kind == VKind::Block {
+            let saved = self.op_virtual.replace(virtual_op);
             self.block_replace(ch);
+            self.op_virtual = saved;
         } else {
             (self.win.line, self.win.col) = a;
             // `op_replace`: a selection that ends at the end of a line takes its line break, so the next line is saved too.

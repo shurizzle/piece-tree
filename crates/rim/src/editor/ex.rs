@@ -2374,20 +2374,21 @@ impl Editor {
     }
 
     fn run_keys(&mut self, keys: &[KeyEvent]) {
-        self.run_keys_as(keys, false);
+        self.run_keys_as(keys, false, true);
     }
 
+    /// `feedkeys(.., 'x')` without 't': `exec_normal(false)`, which has no `update_topline_cursor` at its end.
     pub(super) fn run_keys_untyped(&mut self, keys: &[KeyEvent]) {
-        self.run_keys_as(keys, false);
+        self.run_keys_as(keys, false, false);
     }
 
     /// `run_keys` for `feedkeys(.., 'xt')`: the keys are typed (not replayed by a macro: `macro_depth` stays 0, so `Ctrl+C`
     /// interrupts and `q` records them).
     pub(super) fn run_typed_keys(&mut self, keys: &[KeyEvent]) {
-        self.run_keys_as(keys, true);
+        self.run_keys_as(keys, true, false);
     }
 
-    fn run_keys_as(&mut self, keys: &[KeyEvent], typed: bool) {
+    fn run_keys_as(&mut self, keys: &[KeyEvent], typed: bool, end_topline: bool) {
         // Counted as a macro: the keys are not recorded by `q`.
         if !typed {
             self.macro_depth += 1;
@@ -2437,7 +2438,7 @@ impl Editor {
         self.exec_normal -= 1;
         // `ex_normal` ends with `update_topline_cursor`: the window shows the cursor and the column wanted is the cursor's again
         // (keys of `feedkeys()` are no `:normal`).
-        if !typed {
+        if end_topline {
             self.update_topline_cursor();
         }
     }
