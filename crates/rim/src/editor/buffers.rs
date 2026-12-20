@@ -24,6 +24,7 @@ pub(super) const INDEXES: usize = 4;
 pub(super) struct Mark {
     pub line: usize,
     pub col: usize,
+    pub coladd: usize,
 }
 
 /// One file being edited: its text and history, its marks and options.
@@ -182,9 +183,9 @@ impl Buffer {
     pub fn new(id: usize, doc: Document, path: Option<PathBuf>, mut opts: Options) -> Self {
         opts.filetype = path.as_deref().map_or("", |p| filetype::detect_text(p, doc.text())).into();
         let modelines_pending = path.is_some();
-        let mut read_marks = if path.is_some() && !doc.text().is_empty() { HashMap::from([('[', Mark { line: 0, col: 0 }), (']', Mark { line: doc.text().line_count() - 1, col: 0 })]) } else { HashMap::new() };
+        let mut read_marks = if path.is_some() && !doc.text().is_empty() { HashMap::from([('[', Mark { line: 0, col: 0, coladd: 0 }), (']', Mark { line: doc.text().line_count() - 1, col: 0, coladd: 0 })]) } else { HashMap::new() };
         // `buflist_new` calls `clrallmarks`, which puts `'"` on the first line.
-        read_marks.insert('"', Mark { line: 0, col: 0 });
+        read_marks.insert('"', Mark { line: 0, col: 0, coladd: 0 });
         let doc_empty = doc.text().is_empty();
         Self {
             id,
@@ -301,8 +302,8 @@ impl Buffer {
         self.unloaded = false;
         // `readfile`: `'[` is the first line read and `']` the last.
         let last = self.doc.text().line_count().saturating_sub(1);
-        self.marks.insert('[', Mark { line: 0, col: 0 });
-        self.marks.insert(']', Mark { line: last, col: 0 });
+        self.marks.insert('[', Mark { line: 0, col: 0, coladd: 0 });
+        self.marks.insert(']', Mark { line: last, col: 0, coladd: 0 });
     }
 
     /// `readfile`: a buffer just read has no `TextChanged` or `TextChangedI` to give.
@@ -1050,7 +1051,7 @@ impl Editor {
             self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
             // `do_ecmd`: `curwin->w_pcmark` goes back to line 1, column 0 on another file.
             if self.buf.id == id {
-                self.buf.marks.insert('\'', Mark { line: 0, col: 0 });
+                self.buf.marks.insert('\'', Mark { line: 0, col: 0, coladd: 0 });
             }
             // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
             if self.buf.id != id && self.aborting() {
@@ -1090,7 +1091,7 @@ impl Editor {
             if self.buffer(id).is_some() {
                 self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
                 if self.buf.id == id {
-                    self.buf.marks.insert('\'', Mark { line: 0, col: 0 });
+                    self.buf.marks.insert('\'', Mark { line: 0, col: 0, coladd: 0 });
                 }
             }
             if self.buf.id != id && self.aborting() {

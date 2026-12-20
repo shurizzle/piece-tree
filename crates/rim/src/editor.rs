@@ -457,6 +457,9 @@ pub struct Editor {
     op_start_add: usize,
     op_end_add: usize,
     op_adds: (usize, usize),
+    /// The virtual offsets of the corners `force_block` sets.
+    force_sa: usize,
+    force_ea: usize,
     /// The `insert()` of a line break does not break a Tab or add spaces (`open_line`).
     ins_no_break: bool,
     /// `topframe->fr_height`: the height the top frame has (0: the area). It is not always the area nor the rows the frames use: the
@@ -596,6 +599,8 @@ pub struct Editor {
     mode: Mode,
     /// Visual-mode selection end opposite the cursor.
     anchor: Pos,
+    /// `VIsual.coladd`: the virtual offset of the Visual anchor.
+    anchor_add: usize,
     /// `VIsual_select`: the Visual area is a Select mode one (typed text replaces it).
     select: bool,
     /// `restart_VIsual_select`: `CTRL-O` in Select mode runs one command in Visual mode (2), then Select mode comes back (1 at the end of the next one).
@@ -716,6 +721,11 @@ pub struct Editor {
     marks_join: bool,
     /// A forced block yank whose motion was not inclusive: `']` is one char back.
     block_excl: bool,
+    /// `virtual_op`: whether `virtual_active()` was on when the operator started (`Some` while one runs).
+    op_virtual: Option<bool>,
+    /// A block operator left the cursor where Normal mode would not allow it (`check_cursor_col` with `virtual_op`); the
+    /// end of the key must not clamp it.
+    keep_cursor_col: bool,
     /// The next Normal mode key answers a hit-enter prompt that was never drawn: it is eaten.
     swallow_key: bool,
     /// Lines `ml_get` was asked for beyond the buffer by a fold (`E315`), given once the update is over.
@@ -1098,6 +1108,8 @@ impl Editor {
             op_start_add: 0,
             op_end_add: 0,
             op_adds: (0, 0),
+            force_sa: 0,
+            force_ea: 0,
             ins_no_break: false,
             top_h: 0,
             dh: std::collections::BTreeMap::new(),
@@ -1167,6 +1179,7 @@ impl Editor {
             msgs: messages::Messages::default(),
             mode: Mode::Normal,
             anchor: (0, 0),
+            anchor_add: 0,
             select: false,
             restart_select: 0,
             pending: String::new(),
@@ -1231,6 +1244,8 @@ impl Editor {
             fold_adjust_defer: None,
             marks_join: false,
             block_excl: false,
+            op_virtual: None,
+            keep_cursor_col: false,
             swallow_key: false,
             fold_bad_lnum: Default::default(),
             in_foldtextresult: false,
@@ -1858,6 +1873,9 @@ impl Editor {
 
     /// `virtual_active`: the current mode may put the cursor where there is no character.
     pub(super) fn virtual_active(&self) -> bool {
+        if let Some(v) = self.op_virtual {
+            return v;
+        }
         let f = self.ve_flags();
         f == options::VE_ALL
             || (f & options::VE_BLOCK_MASK != 0 && matches!(self.mode, Mode::Visual(VKind::Block)))
@@ -2028,6 +2046,12 @@ impl Editor {
     /// `coladvance`: the cluster column of `line` at virtual column `wcol`.
     pub(super) fn coladvance(&self, line: usize, wcol: usize) -> usize {
         self.getvpos(line, wcol).0
+    }
+
+    /// `coladvance` with the virtual offset it leaves (`col` and `coladd`).
+    pub(super) fn coladvance_pos(&self, line: usize, wcol: usize) -> (usize, usize) {
+        let (c, a, _) = self.getvpos(line, wcol);
+        (c, a)
     }
 
     /// The column of `line` the cursor wants (`coladvance(curwin->w_curswant)`).
@@ -2266,29 +2290,60 @@ impl Editor {
         self.edit(|d| d.splice(range, s));
     }
 
+    /// Sets the Visual anchor at a position with no virtual offset.
+    pub(super) fn set_anchor(&mut self, p: Pos) {
+        self.anchor = p;
+        self.anchor_add = 0;
+    }
+
+    /// A mark at a position with a virtual offset (its byte column, as `Mark` keeps it).
+    fn mark_at_pos(&self, p: Pos, add: usize) -> buffers::Mark {
+        let mut mk = self.mark_at(self.offset_of(p));
+        mk.coladd = add;
+        mk
+    }
+
     /// `end_visual_mode`: leaves Visual mode where it is, keeping the area for `gv`, `'<` and `'>`.
     pub(super) fn end_visual_mode(&mut self) {
         let Mode::Visual(kind) = self.mode else { return };
         self.sel_adj = false;
-        let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
-        let (sa, sb) = (self.offset_of(a), self.offset_of(b));
+        let cur = (self.win.line, self.win.col);
+        let (a, aa, b, ab) = if (self.anchor.0, self.anchor.1, self.anchor_add) <= (cur.0, cur.1, self.win.coladd) {
+            (self.anchor, self.anchor_add, cur, self.win.coladd)
+        } else {
+            (cur, self.win.coladd, self.anchor, self.anchor_add)
+        };
         // A redone Visual operator (`.`) does not touch `b_visual` (`redo_VIsual_busy`).
         if !self.replaying {
-            self.put_off('<', sa);
-            self.put_off('>', sb);
-            self.buf.last_visual = Some((kind, self.mark_at(self.offset_of(self.anchor)), self.mark_at(self.offset())));
+            let (lo, hi) = (self.mark_at_pos(a, aa), self.mark_at_pos(b, ab));
+            self.buf.marks.insert('<', lo);
+            self.buf.marks.insert('>', hi);
+            self.buf.last_visual = Some((kind, self.mark_at_pos(self.anchor, self.anchor_add), self.mark_at_pos(cur, self.win.coladd)));
             self.buf.visual_eval = None;
             self.vis_want = self.cursor_want();
         }
         self.vis_saved = None;
         self.mode = Mode::Normal;
+        // `end_visual_mode`: no virtual offset is left where the mode no longer allows one.
+        if !self.virtual_active() {
+            self.win.coladd = 0;
+        }
     }
 
     /// `check_visual_pos`: the start of the Visual area stays in the text (`changed_common` calls it).
     pub(super) fn check_visual_pos(&mut self) {
         if matches!(self.mode, Mode::Visual(_)) {
             let last = self.line_count() - 1;
-            self.anchor = if self.anchor.0 > last { (last, 0) } else { (self.anchor.0, self.anchor.1.min(self.line_chars(self.anchor.0))) };
+            if self.anchor.0 > last {
+                self.anchor = (last, 0);
+                self.anchor_add = 0;
+            } else {
+                let len = self.line_chars(self.anchor.0);
+                if self.anchor.1 > len {
+                    self.anchor.1 = len;
+                    self.anchor_add = 0;
+                }
+            }
         }
     }
 
@@ -2827,7 +2882,8 @@ impl Editor {
                 self.select = self.key_typed && self.buf.opts.selectmode.split(',').any(|m| m == "key");
                 // (The marks and the area `gv` has are kept as they are while Visual mode goes on: taken before the key moves the cursor.)
                 self.vis_saved = Some((self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied(), self.buf.last_visual));
-                self.anchor = (self.win.line, self.win.col);
+                self.set_anchor((self.win.line, self.win.col));
+                self.anchor_add = self.win.coladd;
                 self.mode = Mode::Visual(VKind::Char);
                 self.fold_adjust_visual();
             }
@@ -2926,7 +2982,7 @@ impl Editor {
                 }
             }
         }
-        if matches!(self.mode, Mode::Normal | Mode::Visual(_)) {
+        if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && !std::mem::take(&mut self.keep_cursor_col) {
             self.clamp_normal();
         }
     }
@@ -3222,12 +3278,14 @@ impl Editor {
                     // `do_pending_operator` with `motion_force`: the type of the motion changes (the `o_v` rule still applies, a delete
                     // that takes whole lines does not).
                     let kind = Self::forced_kind(cmd.force, kind);
+                    let start_add = self.win.coladd;
+                    let end_add = self.pending_coladd.take().unwrap_or(0);
                     if cmd.force == Some('\x16') {
+                        self.force_sa = start_add;
+                        self.force_ea = end_add;
                         return self.force_block(op, (self.win.line, self.win.col), to, n, kind != Kind::Inclusive, key == '$');
                     }
                     let is_fmt = matches!(op, OP_FORMAT | OP_FORMAT2);
-                    let start_add = self.win.coladd;
-                    let end_add = self.pending_coladd.take().unwrap_or(0);
                     let (from, to) = self.include_folds((self.win.line, self.win.col), to, kind);
                     let (from, to, kind) = if is_fmt { (from, to, Kind::Linewise) } else { self.exclusive_rule(from, to, kind) };
                     let kind = if cmd.force.is_some() || is_fmt { kind } else { self.delete_rule(op, from, to, kind) };
@@ -3384,19 +3442,22 @@ impl Editor {
             // While Visual mode goes on the last area is the one it began with (`b_visual` is set when it ends).
             G_VISUAL => match (if matches!(self.mode, Mode::Visual(_)) { self.vis_saved.and_then(|v| v.2) } else { self.buf.last_visual }).filter(|(_, a, c)| a.line < self.line_count() && c.line != changemarks::GONE) {
                 Some((kind, a, c)) => {
-                    let (a, c) = (self.mark_offset(a), self.mark_offset(c));
+                    let (a_off, c_off, a_add, c_add) = (self.mark_offset(a), self.mark_offset(c), a.coladd, c.coladd);
                     // In Visual mode the area now and the last one change places.
                     if let Mode::Visual(now) = self.mode {
-                        let (old_anchor, old_cursor) = (self.mark_at(self.offset_of(self.anchor)), self.mark_at(self.offset()));
+                        let old_anchor = self.mark_at_pos(self.anchor, self.anchor_add);
+                        let old_cursor = self.mark_at_pos((self.win.line, self.win.col), self.win.coladd);
                         let new_last = Some((now, old_anchor, old_cursor));
                         self.buf.last_visual = new_last;
-                        let (lo, hi) = if (old_anchor.line, old_anchor.col) <= (old_cursor.line, old_cursor.col) { (old_anchor, old_cursor) } else { (old_cursor, old_anchor) };
+                        let (lo, hi) = if (old_anchor.line, old_anchor.col, old_anchor.coladd) <= (old_cursor.line, old_cursor.col, old_cursor.coladd) { (old_anchor, old_cursor) } else { (old_cursor, old_anchor) };
                         self.buf.marks.insert('<', lo);
                         self.buf.marks.insert('>', hi);
                         self.vis_saved = Some((Some(lo), Some(hi), new_last));
                     }
-                    self.anchor = self.pos_of(a);
-                    (self.win.line, self.win.col) = self.pos_of(c);
+                    self.set_anchor(self.pos_of(a_off));
+                    self.anchor_add = a_add;
+                    (self.win.line, self.win.col) = self.pos_of(c_off);
+                    self.win.coladd = c_add;
                     // `nv_gv`: `w_curswant = vi_curswant`.
                     (self.win.want_col, self.win.want_set) = (self.vis_want, false);
                     self.mode = Mode::Visual(kind);
@@ -3446,7 +3507,8 @@ impl Editor {
             'v' | 'V' | '\x16' => {
                 // `may_start_select('c')`: typed `v`, `V` and `CTRL-V` start Select mode when 'selectmode' has `cmd`.
                 self.select = start_select || (self.key_typed && self.buf.opts.selectmode.split(',').any(|m| m == "cmd"));
-                self.anchor = (self.win.line, self.win.col);
+                self.set_anchor((self.win.line, self.win.col));
+                self.anchor_add = self.win.coladd;
                 self.mode = Mode::Visual(match key {
                     'v' => VKind::Char,
                     'V' => VKind::Line,
@@ -4369,6 +4431,9 @@ impl Editor {
                 let len = self.line_chars(a.0);
                 let limit = if self.virtual_active() || self.ve_flags() & options::VE_ONEMORE != 0 { len } else { len.saturating_sub(1) };
                 self.win.col = a.1.min(limit);
+                if self.op_visual {
+                    self.win.coladd = 0;
+                }
             }
             ('d', Kind::Linewise) => {
                 // The last line has no `\n` after it: take the one before.
@@ -4469,6 +4534,8 @@ impl Editor {
                     }
                     // `del_bytes(.., use_delcombine)`: a plain `d` of at most one cluster in a line.
                     let range = if op == 'd' && a.0 == b.0 && !matches!(self.mode, Mode::Visual(_)) { self.delcombine(range.clone()).unwrap_or(range) } else { range };
+                    // `del_bytes` of the end line counts only when it deletes something (`col < oldlen`, `n != 0`).
+                    let end_del_tick = u64::from(a.0 != b.0 && !self.buf.doc.text().line(b.0).is_empty() && (kind == Kind::Inclusive || b.1 > 0));
                     if !range.is_empty() || !virtual_op {
                         self.edit_delete(range.clone());
                         if let Some(before) = before {
@@ -4482,11 +4549,18 @@ impl Editor {
                     // Over line breaks: `truncate_line`, `del_lines` of the lines between (when there are any), `del_bytes` and
                     // `do_join` (two); within a line one `del_bytes`.
                     if a.0 != b.0 {
-                        self.buf.changedtick = tick0 + 3 + u64::from(b.0 - a.0 > 1) + 1;
+                        self.buf.changedtick = tick0 + 3 + u64::from(b.0 - a.0 > 1) + end_del_tick;
+                        // `do_join`: the cursor is left on the joined line with no virtual offset.
+                        self.win.coladd = 0;
+                        self.win.want_set = true;
                     }
                 }
                 self.win.line = a.0;
                 self.set_col(a.1);
+                if op == 'y' {
+                    // `op_yank`: the cursor stays on the start of the area, virtual offset and all.
+                    self.win.coladd = sa;
+                }
                 if op == 'c' {
                     self.enter_insert();
                 }
@@ -4530,8 +4604,8 @@ impl Editor {
             }
         } else if op == 'd' || op == 'c' {
             if kind == Kind::Linewise && op == 'd' {
-                self.buf.marks.insert('[', buffers::Mark { line: a.0, col: a_byte });
-                self.buf.marks.insert(']', buffers::Mark { line: a.0, col: a_byte });
+                self.buf.marks.insert('[', buffers::Mark { line: a.0, col: a_byte, coladd: 0 });
+                self.buf.marks.insert(']', buffers::Mark { line: a.0, col: a_byte, coladd: 0 });
             } else {
                 self.put_mark('[', a.0, a.1);
                 self.put_mark(']', a.0, a.1);
@@ -4841,8 +4915,10 @@ impl Editor {
             }
             return;
         }
-        self.anchor = from;
+        self.set_anchor(from);
+        self.anchor_add = self.force_sa;
         (self.win.line, self.win.col) = to;
+        self.win.coladd = self.force_ea;
         if dollar {
             (self.win.want_col, self.win.want_set) = (usize::MAX, false);
         }
@@ -5024,12 +5100,17 @@ impl Editor {
     fn visual_key(&mut self, key: KeyEvent, kind: VKind) {
         let key = if self.win.opts.rightleft && self.key_typed && self.rl_command_position() { Self::rl_invert(key) } else { key };
         // `<`/`>`: the selection's start and end, kept after leaving Visual (vim); `gv` restores it.
-        let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
-        let (sa, sb) = (self.offset_of(a), self.offset_of(b));
+        let cur = (self.win.line, self.win.col);
+        let (a, aa, b, ab) = if (self.anchor.0, self.anchor.1, self.anchor_add) <= (cur.0, cur.1, self.win.coladd) {
+            (self.anchor, self.anchor_add, cur, self.win.coladd)
+        } else {
+            (cur, self.win.coladd, self.anchor, self.anchor_add)
+        };
         if !self.replaying {
-            self.put_off('<', sa);
-            self.put_off('>', sb);
-            self.buf.last_visual = Some((kind, self.mark_at(self.offset_of(self.anchor)), self.mark_at(self.offset())));
+            let (lo, hi) = (self.mark_at_pos(a, aa), self.mark_at_pos(b, ab));
+            self.buf.marks.insert('<', lo);
+            self.buf.marks.insert('>', hi);
+            self.buf.last_visual = Some((kind, self.mark_at_pos(self.anchor, self.anchor_add), self.mark_at_pos(cur, self.win.coladd)));
             self.buf.visual_eval = None;
             // (A count digit is not a command: the column wanted is not looked at for it.)
             if !matches!(key.code, KeyCode::Char(d) if d.is_ascii_digit()) {
@@ -5047,6 +5128,9 @@ impl Editor {
             self.pending.clear();
             self.mode = Mode::Normal;
             // `nv_esc`: `end_visual_mode()`, `check_cursor_col()` and `w_set_curswant = true`.
+            if !self.virtual_active() {
+                self.win.coladd = 0;
+            }
             self.check_cursor_col();
             self.win.want_set = true;
             return self.finish();
@@ -5219,16 +5303,28 @@ impl Editor {
 
     /// The Visual selection as a motion: `(from, to, kind)`. A charwise selection ending on an
     /// empty line takes its line break, like vim.
-    fn visual_range(&self, kind: VKind, a: Pos, b: Pos) -> (Pos, Pos, Kind) {
+    fn visual_range(&self, kind: VKind, a: Pos, b: Pos, virtual_op: bool, include_lb: bool) -> (Pos, Pos, Kind) {
         if kind == VKind::Line {
             // A cursor before the anchor is where the region starts, column and all (`oap->start`): `Vky` leaves it there, `Vjy` goes to
             // the start of the line.
             let col = if self.replaying || (self.win.line, self.win.col) == a && self.anchor != a { a.1 } else { 0 };
             ((a.0, col), (b.0, 0), Kind::Linewise)
+        } else if kind == VKind::Char {
+            let end_nul = b.1 >= self.line_chars(b.0);
+            if end_nul && (include_lb || !virtual_op) {
+                // The line break is in the area, unless the end is on the NUL of the last line (`*p_sel == 'o'` does not extend).
+                if b.0 + 1 < self.line_count() && self.buf.opts.selection != options::Selection::Old {
+                    (a, (b.0 + 1, 0), Kind::Exclusive)
+                } else {
+                    (a, b, Kind::Exclusive)
+                }
+            } else {
+                // Inclusive, also on the NUL when virtual editing keeps the cursor past the line.
+                (a, b, Kind::Inclusive)
+            }
         } else if b.1 >= self.line_chars(b.0) && b.0 + 1 < self.line_count() && self.buf.opts.selection != options::Selection::Old {
             (a, (b.0 + 1, 0), Kind::Exclusive)
         } else if b.1 >= self.line_chars(b.0) {
-            // On the NUL of the last line the area is not inclusive (`do_pending_operator`): it ends before it.
             (a, b, Kind::Exclusive)
         } else {
             (a, b, Kind::Inclusive)
@@ -5244,6 +5340,9 @@ impl Editor {
 
     fn visual_op_inner(&mut self, c: char, kind: VKind, n: usize) {
         let orig_kind = kind;
+        // `do_pending_operator`: `virtual_op = virtual_active(curwin)`, taken before `VIsual_active` goes off.
+        let virtual_op = self.virtual_active();
+        let saved_virtual_op = self.op_virtual.replace(virtual_op);
         // `S`, `R` and `C` change, `X` and `D` delete, `Y` yanks whole lines (`v_visop` makes the area linewise; a block keeps its columns for `Y`).
         let (c, kind) = match (c, kind) {
             ('S' | 'R', _) | ('C', VKind::Char | VKind::Line) => ('c', VKind::Line),
@@ -5283,20 +5382,35 @@ impl Editor {
         }
         // 'selection' exclusive: a charwise area ends one char before the cursor or the anchor (`unadjust_for_sel`).
         // (The area that Select mode made charwise is not: `if (VIsual_select && ..) {..} else if (VIsual_mode == 'v')`.)
+        let mut include_lb = false;
         if kind == VKind::Char && pre_kind == VKind::Char && !matches!(c, 'v' | 'V' | '\x16' | 'o' | 'O' | 'p' | 'P' | 'I' | 'A') {
-            self.unadjust_for_sel();
+            include_lb = self.unadjust_for_sel();
         }
         // `do_pending_operator`: "w_virtcol may have been updated" when the cursor goes back to the start of the area (`oap->start`:
         // `VIsual`, column 0 for a linewise one), after `unadjust_for_sel`. (`nv_visual`, which changes the mode only, is not an operator.)
-        let op_start = if kind == VKind::Line { (self.anchor.0, 0) } else { self.anchor };
-        if op_start < (self.win.line, self.win.col) && !matches!(c, 'v' | 'V' | '\x16') {
+        let cur = (self.win.line, self.win.col);
+        let cur_add = self.win.coladd;
+        let anchor_add = self.anchor_add;
+        let op_start_lt = if kind == VKind::Line {
+            (self.anchor.0, 0usize, 0usize) < (cur.0, cur.1, cur_add)
+        } else {
+            (self.anchor.0, self.anchor.1, anchor_add) < (cur.0, cur.1, cur_add)
+        };
+        if op_start_lt && !matches!(c, 'v' | 'V' | '\x16') {
             self.win.view.valid &= !topline::VALID_VIRTCOL;
         }
-        let cur = (self.win.line, self.win.col);
         // `oap->start = VIsual` with column 0 for a linewise selection.
-        let (a, b) = sorted(self.anchor, cur);
-        let vis = if kind == VKind::Line { (self.anchor.0, 0) } else { self.anchor };
-        let (a_op, b_op) = sorted(vis, cur);
+        let (a, aa, b, ab) = if (self.anchor.0, self.anchor.1, anchor_add) <= (cur.0, cur.1, cur_add) {
+            (self.anchor, anchor_add, cur, cur_add)
+        } else {
+            (cur, cur_add, self.anchor, anchor_add)
+        };
+        let (vis, vis_add) = if kind == VKind::Line { ((self.anchor.0, 0), 0) } else { (self.anchor, anchor_add) };
+        let (a_op, a_op_add, b_op, b_op_add) = if (vis.0, vis.1, vis_add) <= (cur.0, cur.1, cur_add) {
+            (vis, vis_add, cur, cur_add)
+        } else {
+            (cur, cur_add, vis, vis_add)
+        };
         self.mode = Mode::Normal;
         // `do_pending_operator`: the size of the area is kept to select the same amount again (`3v`, `2V`).
         if !matches!(c, 'v' | 'V' | '\x16' | 'o' | ':') {
@@ -5339,17 +5453,23 @@ impl Editor {
             'O' if kind == VKind::Block => {
                 // The corners are worked out with the area still on (`coladvance` may land on the NUL).
                 self.mode = Mode::Visual(kind);
-                let old = (self.win.line, self.win.col);
-                let (left, mut right) = self.getvcols(old, self.anchor);
-                self.anchor = (self.anchor.0, self.coladvance(self.anchor.0, left));
+                let old = ((self.win.line, self.win.col), self.win.coladd);
+                let (left, mut right) = self.getvcols(old, (self.anchor, self.anchor_add));
+                let (c, a) = self.coladvance_pos(self.anchor.0, left);
+                self.set_anchor((self.anchor.0, c));
+                self.anchor_add = a;
                 // 'selection' exclusive and the cursor at the right-bottom corner: it goes one column right.
-                let want = right + usize::from(old.0 >= self.anchor.0 && self.sel_exclusive());
-                self.win.col = self.coladvance(old.0, want);
+                let want = right + usize::from(old.0.0 >= self.anchor.0 && self.sel_exclusive());
+                let (c, a) = self.coladvance_pos(old.0.0, want);
+                (self.win.col, self.win.coladd) = (c, a);
                 self.win.want_col = want;
-                if self.win.col == old.1 {
-                    right += usize::from(old.0 <= self.anchor.0 && self.sel_exclusive());
-                    self.anchor = (self.anchor.0, self.coladvance(self.anchor.0, right));
-                    self.win.col = self.coladvance(old.0, left);
+                if self.win.col == old.0.1 && (!self.virtual_active() || self.win.coladd == old.1) {
+                    right += usize::from(old.0.0 <= self.anchor.0 && self.sel_exclusive());
+                    let (c, a) = self.coladvance_pos(self.anchor.0, right);
+                    self.set_anchor((self.anchor.0, c));
+                    self.anchor_add = a;
+                    let (c, a) = self.coladvance_pos(old.0.0, left);
+                    (self.win.col, self.win.coladd) = (c, a);
                     self.win.want_col = left;
                 }
                 self.mode = Mode::Visual(kind);
@@ -5357,10 +5477,12 @@ impl Editor {
             }
             'o' | 'O' => {
                 self.mode = Mode::Visual(kind);
-                (self.win.line, self.win.col) = self.anchor;
+                let old_add = self.win.coladd;
+                (self.win.line, self.win.col, self.win.coladd) = (self.anchor.0, self.anchor.1, anchor_add);
                 self.win.want_set = true;
                 self.win.view.valid &= !topline::VALID_VIRTCOL;
-                self.anchor = cur;
+                self.set_anchor(cur);
+                self.anchor_add = old_add;
             }
             'J' | G_JOIN => {
                 // `op_join`: the cursor is at the start of the area; fewer lines than the join needs is a beep, nothing else.
@@ -5443,7 +5565,9 @@ impl Editor {
             'p' | 'P' => self.visual_put(kind, c == 'P', n, false),
             _ => {
                 // The start of a linewise area is `VIsual` at column 0 (`oap->start`); the case operators leave the cursor there.
-                let (from, to, k) = if matches!(c, '~' | 'u' | 'U' | '?') { self.visual_range(kind, a_op, b_op) } else { self.visual_range(kind, a, b) };
+                let case_op = matches!(c, '~' | 'u' | 'U' | '?');
+                let (base_a, base_b, sa0, sb0) = if case_op { (a_op, b_op, a_op_add, b_op_add) } else { (a, b, aa, ab) };
+                let (from, to, k) = self.visual_range(kind, base_a, base_b, virtual_op, include_lb);
                 // `(!oap->is_VIsual || *p_sel == 'o')`: only with 'selection' old does the exclusive rule apply to a Visual area.
                 let (from, to, k) = if k == Kind::Exclusive && self.buf.opts.selection == options::Selection::Old { self.exclusive_rule(from, to, k) } else { (from, to, k) };
                 let op = match c {
@@ -5455,12 +5579,24 @@ impl Editor {
                     '?' => OP_ROT13,
                     op => op,
                 };
+                let (sa, ea) = if kind == VKind::Line {
+                    (0, 0)
+                } else if !case_op && to.0 == base_b.0 + 1 && to.1 == 0 && base_b.1 >= self.line_chars(base_b.0) {
+                    (sa0, 0)
+                } else {
+                    (sa0, sb0)
+                };
+                self.op_start_add = sa;
+                self.op_end_add = ea;
                 self.operate_pending(op, from, to, k);
+                self.op_start_add = 0;
+                self.op_end_add = 0;
                 if case_fn(op).is_some() {
                     self.set_col(from.1);
                 }
             }
         }
+        self.op_virtual = saved_virtual_op;
     }
 
     /// `nv_put_opt` in Visual mode (`v_p`, `v_P`): the selection is deleted and the register put in its place; `p` leaves the deleted text in
@@ -5501,6 +5637,8 @@ impl Editor {
         }
         self.scripts.msg_silent += 1;
         self.visual_op('d', kind, 1);
+        // The put has its own cursor: the delete's clamp exemption does not apply to the end of the key.
+        self.keep_cursor_col = false;
         // The delete of an empty block leaves Visual mode on (`end_visual_mode` is not reached by `block_op`).
         if matches!(self.mode, Mode::Visual(_)) {
             self.mode = Mode::Normal;
@@ -5522,7 +5660,7 @@ impl Editor {
             self.win.col = 0;
         }
         // When a linewise area was deleted the register is put as lines; after a charwise delete lines split the line.
-        let start = self.buf.marks.get(&'[').copied().unwrap_or(crate::editor::buffers::Mark { line: 0, col: 0 });
+        let start = self.buf.marks.get(&'[').copied().unwrap_or(crate::editor::buffers::Mark { line: 0, col: 0, coladd: 0 });
         // Marks hold byte columns (`curwin->w_cursor.col < b_op_start.col`).
         let forward = if kind == VKind::Line { self.win.line < start.line } else { self.line_byte(self.win.line, self.win.col) < start.col };
         let mut put_end = None;
@@ -5617,11 +5755,14 @@ impl Editor {
 
     /// Visual `r<c>`: every selected cluster (not line breaks) becomes `ch`.
     fn visual_replace(&mut self, ch: char, kind: VKind) {
+        let virtual_op = self.virtual_active();
         // 'selection' exclusive: the area ends one char before the cursor or the anchor.
+        let mut include_lb = false;
         if kind == VKind::Char {
-            self.unadjust_for_sel();
+            include_lb = self.unadjust_for_sel();
         }
-        let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
+        let cur = (self.win.line, self.win.col);
+        let (a, b) = if (self.anchor.0, self.anchor.1, self.anchor_add) <= (cur.0, cur.1, self.win.coladd) { (self.anchor, cur) } else { (cur, self.anchor) };
         self.mode = Mode::Normal;
         let replace = |e: &mut Self, r: Range<usize>| {
             let s: String = graphemes::iter(&e.buf.doc.text().slice(r.clone())).map(|g| if g == "\n" { '\n' } else { ch }).collect();
@@ -5634,7 +5775,7 @@ impl Editor {
             // `op_replace`: a selection that ends at the end of a line takes its line break, so the next line is saved too.
             let end = if kind == VKind::Char && b.1 >= self.line_chars(b.0) && b.0 + 1 < self.line_count() { b.0 + 1 } else { b.0 };
             self.u_save_lines(a.0, end);
-            let (from, to, k) = self.visual_range(kind, a, b);
+            let (from, to, k) = self.visual_range(kind, a, b, virtual_op, include_lb);
             let r = self.range(from, to, k);
             replace(self, r);
             self.win.line = a.0;
@@ -6587,7 +6728,7 @@ impl Editor {
             self.set_op_marks(end, end);
             if let Some((line, col)) = start_b {
                 // (Not checked against the line: `'[` may be past its end, as `b_op_start` is.)
-                self.buf.marks.insert('[', buffers::Mark { line, col });
+                self.buf.marks.insert('[', buffers::Mark { line, col, coladd: 0 });
             } else if let Some((l, c)) = start {
                 self.put_mark('[', l, c);
             }
@@ -7254,7 +7395,7 @@ impl Editor {
         self.changes_manual = false;
         self.fold_update_off -= 1;
         if let (true, Some(start)) = (n > 0, first_edit) {
-            let at = buffers::Mark { line: self.buf.doc.text().offset_to_line(start), col: 0 };
+            let at = buffers::Mark { line: self.buf.doc.text().offset_to_line(start), col: 0, coladd: 0 };
             self.add_change_at(at);
             let first_l = self.buf.doc.text().offset_to_line(start) as i64 + 1;
             let last_edit = last_planned.expect("n > 0");
@@ -7323,7 +7464,9 @@ impl Editor {
     #[inline(never)]
     fn reselect_visual(&mut self, cnt: usize, rk: VKind, rvcol: usize, rlines: usize) {
         self.mode = Mode::Visual(rk);
-        self.anchor = (self.win.line, self.win.col);
+        let start_add = self.win.coladd;
+        self.set_anchor((self.win.line, self.win.col));
+        self.anchor_add = start_add;
         // The byte column of the cursor (`w_cursor.col`), which may be inside a char of the line it ends on.
         let mut cursor_byte = graphemes::byte_of(&self.buf.doc.text().line(self.anchor.0), self.anchor.1);
         if rk != VKind::Char || rlines > 1 {
@@ -7348,12 +7491,14 @@ impl Editor {
             } else {
                 self.win.want_col = rvcol;
             }
-            self.win.col = self.coladvance(self.win.line, self.win.want_col);
+            let (c, ad, _) = self.getvpos(self.win.line, self.win.want_col);
+            (self.win.col, self.win.coladd) = (c, ad);
             self.win.want_set = false;
         }
         if rvcol == usize::MAX && !(self.replaying && rk == VKind::Char && rlines <= 1) {
             self.win.want_col = usize::MAX;
-            self.win.col = self.coladvance(self.win.line, usize::MAX);
+            let (c, ad, _) = self.getvpos(self.win.line, usize::MAX);
+            (self.win.col, self.win.coladd) = (c, ad);
             self.win.want_set = false;
         } else if rk == VKind::Block {
             // As wide as the block was, `count` times, from the column of the cursor on the line the area starts on: the

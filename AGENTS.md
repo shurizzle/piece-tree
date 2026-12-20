@@ -10,6 +10,8 @@ Instructions for coding agents working in this repository.
 
 ## Commands
 
+Use `forge` instead of `cargo` when it is available (`command -v forge`); the commands below are written with `cargo`.
+
 ```sh
 cargo test -p piece-tree                       # library tests (~3 s debug)
 cargo test --release -p piece-tree             # same tests, optimized

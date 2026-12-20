@@ -9,7 +9,6 @@ use super::{
     graphemes::{self, Tabs},
     parse::{OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER},
     registers::RegKind,
-    sorted,
 };
 
 /// The operator of a block (`oap->op_type`), as far as `block_prep` tells them apart.
@@ -32,8 +31,12 @@ pub(super) struct BlockOp {
     pub op: BOp,
     pub start: Pos,
     pub end: Pos,
+    pub start_add: usize,
+    pub end_add: usize,
     pub start_vcol: isize,
     pub end_vcol: isize,
+    /// `oap->inclusive`: a Visual block is inclusive; an exclusive forced motion is not.
+    pub inclusive: bool,
     /// `$` was used: the block reaches the end of every line.
     pub is_max: bool,
 }
@@ -85,7 +88,7 @@ fn is_white(b: Option<&u8>) -> bool {
 }
 
 /// `block_prep`: the part of `line` that the block `op` covers; `is_del` for an operator that removes or replaces it.
-pub(super) fn block_prep(line: &str, tabs: Tabs, w: graphemes::Wrap, op: &BlockOp, is_del: bool) -> BlockDef {
+pub(super) fn block_prep(line: &str, tabs: Tabs, w: graphemes::Wrap, op: &BlockOp, is_del: bool, virtual_op: bool) -> BlockDef {
     let mut bd = BlockDef { is_max: op.is_max, ..BlockDef::default() };
     let mut cs = graphemes::cells(line, 0, 0, tabs, w, usize::MAX).peekable();
     let (mut vcol, mut incr, mut prev_pstart) = (0isize, 0isize, 0usize);
@@ -149,9 +152,8 @@ pub(super) fn block_prep(line: &str, tabs: Tabs, w: graphemes::Wrap, op: &BlockO
             pend = cs.peek().map_or(line.len(), |c| c.a);
             if bd.end_vcol <= op.end_vcol && (!is_del || matches!(op.op, BOp::Append | BOp::Replace)) {
                 bd.is_short = true;
-                if op.op == BOp::Append {
-                    // `oap->inclusive` is set for a Visual block.
-                    bd.endspaces = op.end_vcol - bd.end_vcol + 1;
+                if op.op == BOp::Append || virtual_op {
+                    bd.endspaces = op.end_vcol - bd.end_vcol + isize::from(op.inclusive);
                 }
             } else if bd.end_vcol > op.end_vcol {
                 bd.endspaces = bd.end_vcol - op.end_vcol - 1;
@@ -206,15 +208,31 @@ impl Editor {
 
     /// `get_op_vcol`: the block of the Visual selection (anchor to cursor) for the operator `op`.
     pub(super) fn block_oparg(&self, op: BOp) -> BlockOp {
-        let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
+        let anchor = (self.anchor, self.anchor_add);
+        let cur = ((self.win.line, self.win.col), self.win.coladd);
+        let (a, aa, b, bb) = if (anchor.0.0, anchor.0.1, anchor.1) <= (cur.0.0, cur.0.1, cur.1) {
+            (anchor.0, anchor.1, cur.0, cur.1)
+        } else {
+            (cur.0, cur.1, anchor.0, anchor.1)
+        };
+        let virtual_active = self.virtual_active();
         let (tabs, w) = (self.buf.opts.tabs(), self.block_wrap());
-        let vcols = |p: Pos| {
+        let plain = |p: Pos| {
             let s = self.buf.doc.text().line(p.0);
             let inl = self.inline_of(p.0);
             let (x, e) = graphemes::cell_range(&s, p.1, graphemes::Tabs { inl: &inl, ..tabs }, w);
             (x as isize, e as isize - 1)
         };
-        let ((mut start_vcol, mut end_vcol), (s, e)) = (vcols(a), vcols(b));
+        let vcol = |l: usize, c: usize, add: usize| {
+            if virtual_active {
+                let (x, e, _) = self.vvcol(l, c, add);
+                (x as isize, e as isize - 1)
+            } else {
+                plain((l, c))
+            }
+        };
+        let (mut start_vcol, mut end_vcol) = vcol(a.0, a.1, aa);
+        let (s, e) = vcol(b.0, b.1, bb);
         start_vcol = start_vcol.min(s);
         if e > end_vcol {
             // `initial` with 'selection' exclusive: the cell of the cursor is not in the block, when the block reaches its left edge.
@@ -223,18 +241,43 @@ impl Editor {
         // A move that has not been looked at yet (`want_set`) ended `$`.
         let is_max = self.win.want_col == usize::MAX && !self.win.want_set;
         if is_max {
-            // `$`: the end column of the longest line.
-            end_vcol = (a.0..=b.0).map(|l| vcols((l, usize::MAX)).1).max().unwrap_or(0);
+            // `$`: the end column of the longest line, at the cursor's `coladd` (`w_cursor.col = MAXCOL`).
+            let mut last = 0isize;
+            for l in a.0..=b.0 {
+                last = last.max(if virtual_active {
+                    self.vvcol(l, usize::MAX, aa).1 as isize - 1
+                } else {
+                    plain((l, usize::MAX)).1
+                });
+            }
+            end_vcol = last;
         }
-        let end = (b.0, self.coladvance_om(b.0, end_vcol.max(0) as usize, true));
-        let start = (a.0, self.coladvance_om(a.0, start_vcol.max(0) as usize, true));
-        BlockOp { op, start, end, start_vcol, end_vcol, is_max }
+        let adv = |l: usize, want: usize| {
+            if virtual_active {
+                self.coladvance_pos(l, want)
+            } else {
+                (self.coladvance_om(l, want, true), 0)
+            }
+        };
+        let (end_col, end_add) = adv(b.0, end_vcol.max(0) as usize);
+        let (start_col, start_add) = adv(a.0, start_vcol.max(0) as usize);
+        BlockOp {
+            op,
+            start: (a.0, start_col),
+            end: (b.0, end_col),
+            start_add,
+            end_add,
+            start_vcol,
+            end_vcol,
+            inclusive: !self.block_excl,
+            is_max,
+        }
     }
 
     /// `block_prep` for the line `l`, whose inline virtual text takes cells too (`win_charsize`).
     fn prep(&self, l: usize, line: &str, op: &BlockOp, is_del: bool) -> BlockDef {
         let inl = self.inline_of(l);
-        block_prep(line, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.block_wrap(), op, is_del)
+        block_prep(line, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.block_wrap(), op, is_del, self.virtual_active())
     }
 
     /// Replaces the text of line `l` (not its line break).
@@ -252,8 +295,9 @@ impl Editor {
     /// Cursor on byte `b` of line `l`, then kept on a char as Normal mode does.
     fn cursor_at_byte(&mut self, l: usize, b: usize) {
         self.win.line = l;
-        let col = self.line_col(l, self.byte_off(l, b) - self.buf.doc.text().line_to_offset(l));
-        self.set_col(col);
+        let line = self.buf.doc.text().line(l);
+        self.set_col(graphemes::col_of(&line, b.min(line.len())));
+        self.win.coladd = 0;
         self.clamp_normal();
     }
 
@@ -305,22 +349,33 @@ impl Editor {
             self.info(format!("block of {lines} line{} yanked{into}", if lines == 1 { "" } else { "s" }));
         }
         let mut end = op.end;
+        let mut end_add = op.end_add;
         if self.block_excl {
             // `decl(&b_op_end)`: back one char, onto the last char of the line before from column 0.
             end = if end.1 > 0 { (end.0, end.1 - 1) } else if end.0 > 0 { (end.0 - 1, self.line_chars(end.0 - 1).saturating_sub(1)) } else { end };
+            end_add = 0;
         }
+        let mark = |off: usize, add: usize| {
+            let mut m = self.mark_at(off);
+            m.coladd = add;
+            m
+        };
         let (s, e) = (self.mark_off(op.start.0, op.start.1), self.mark_off(end.0, end.1));
-        self.set_op_marks(s, e);
+        let (ms, me) = (mark(s, op.start_add), mark(e, end_add));
+        self.buf.marks.insert('[', ms);
+        self.buf.marks.insert(']', me);
         self.win.line = op.start.0;
         self.set_col(op.start.1);
-        self.clamp_normal();
+        self.win.coladd = op.start_add;
+        self.check_cursor_col();
+        self.keep_cursor_col = true;
     }
 
     /// `op_delete` of a block; `for_change` keeps the cursor where `op_change` wants it (the caller clamps).
     fn block_delete(&mut self, for_change: bool) -> BlockOp {
         let mut op = self.block_oparg(if for_change { BOp::Change } else { BOp::Delete });
         // `do_pending_operator`: the cursor is at the start of the block (`uh_cursor`).
-        (self.win.line, self.win.col) = op.start;
+        (self.win.line, self.win.col, self.win.coladd) = (op.start.0, op.start.1, op.start_add);
         // `op_delete`, block mode.
         self.u_save_lines(op.start.0, op.end.0);
         // One `changed_lines` for the whole block.
@@ -349,16 +404,20 @@ impl Editor {
             Some(b) => self.cursor_at_byte(op.start.0, b),
             None => {
                 self.set_col(op.start.1);
+                self.win.coladd = op.start_add;
+                self.check_cursor_col();
                 self.clamp_normal();
             }
         }
-        // `'[` is the start, `']` the start column of the last line.
+        // `'[` is the start, `']` the line of the end and the column of the start (its `coladd` is left as it was).
         let sb = self.line_byte(op.start.0, op.start.1);
-        self.set_op_marks_bytes((op.start.0, sb), (op.end.0, start_b));
+        self.buf.marks.insert('[', super::buffers::Mark { line: op.start.0, col: sb, coladd: op.start_add });
+        self.buf.marks.insert(']', super::buffers::Mark { line: op.end.0, col: start_b, coladd: op.end_add });
         let off = self.offset();
         self.set_dot(off);
         self.buf.changedtick = tick0 + 1;
         op.start.1 = self.win.col;
+        self.keep_cursor_col = true;
         op
     }
 
@@ -436,15 +495,21 @@ impl Editor {
                 self.put_line(l, &format!("{}{new}{}", &s[..bd.textcol], &s[bd.textcol + bd.textlen..]));
             }
         }
-        let (s, e) = (self.mark_off(op.start.0, op.start.1), self.mark_off(op.end.0, op.end.1));
-        self.set_op_marks(s, e);
+        let tb = self.buf.doc.text();
+        let sb = tb.line_to_offset(op.start.0) + self.line_byte(op.start.0, op.start.1);
+        let eb = tb.line_to_offset(op.end.0) + self.line_byte(op.end.0, op.end.1);
+        self.buf.marks.insert('[', super::buffers::Mark { line: op.start.0, col: sb - tb.line_to_offset(op.start.0), coladd: op.start_add });
+        self.buf.marks.insert(']', super::buffers::Mark { line: op.end.0, col: eb - tb.line_to_offset(op.end.0), coladd: op.end_add });
         if changed {
             let off = self.mark_off(op.start.0, 0);
             self.set_dot(off);
         }
         self.win.line = op.start.0;
         self.set_col(op.start.1);
+        self.win.coladd = op.start_add;
+        self.check_cursor_col();
         self.clamp_normal();
+        self.keep_cursor_col = true;
         // `op_tilde`: "N lines changed" over 'report' lines.
         let lines = op.end.0 - op.start.0 + 1;
         if lines > self.buf.opts.report {

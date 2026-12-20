@@ -4244,6 +4244,25 @@ fn getpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
                     None => 0,
                 },
                 Value::Str(s) if &**s == "." => e.win.coladd as i64,
+                Value::Str(s) if &**s == "v" => {
+                    if matches!(e.mode, crate::editor::Mode::Visual(_)) {
+                        e.anchor_add as i64
+                    } else {
+                        e.win.coladd as i64
+                    }
+                }
+                Value::Str(s) => {
+                    if let Some(m) = s.strip_prefix('\'').and_then(|m| m.chars().next()) {
+                        let m = if m == '`' { '\'' } else { m };
+                        if matches!(m, '<' | '>') && e.buf.last_visual.is_some_and(|(k, ..)| k == crate::editor::VKind::Line) {
+                            0
+                        } else {
+                            e.mark_get(m).map_or(0, |mk| mk.coladd as i64)
+                        }
+                    } else {
+                        0
+                    }
+                }
                 _ => 0,
             };
             Value::list(vec![int(buf), int(l as i64 + 1), int(if c == 2147483647 { c as i64 } else { c as i64 + 1 }), int(coladd)])
@@ -4296,9 +4315,10 @@ fn set_position(e: &mut Editor, a: &[Value], charpos: bool) -> Value {
         let line = (lnum as usize).saturating_sub(1).min(last);
         // shortcut: a byte column inside a multibyte character becomes its head cluster (Neovim's setpos keeps the tail byte
         // until mb_adjust), upgrade if positions carry byte columns
-        let off = e.mark_offset(crate::editor::buffers::Mark { line, col: col as usize });
+        let off = e.mark_offset(crate::editor::buffers::Mark { line, col: col as usize, coladd: 0 });
         (e.win.line, e.win.col) = e.pos_of(off);
         e.win.coladd = n[3].max(0) as usize;
+        e.check_cursor_col();
         if curswant >= 0 {
             (e.win.want_col, e.win.want_set) = (curswant as usize - 1, false);
         }
@@ -4307,7 +4327,7 @@ fn set_position(e: &mut Editor, a: &[Value], charpos: bool) -> Value {
     }
     if c.len() == 2 && c[0] == '\'' {
         let id = if n[0] == 0 { e.buf.id } else { n[0] as usize };
-        let mk = crate::editor::buffers::Mark { line: (lnum as usize).saturating_sub(1), col: col as usize };
+        let mk = crate::editor::buffers::Mark { line: (lnum as usize).saturating_sub(1), col: col as usize, coladd: n[3].max(0) as usize };
         return int(if e.set_mark_pos(c[1], mk, lnum == 0, id) { 0 } else { -1 });
     }
     e.error("E474: Invalid argument");
@@ -4846,7 +4866,7 @@ fn f_wordcount(e: &mut Editor, _a: &[Value]) -> Value {
                 let (s, len): (&str, i64) = match k {
                     VKind::Block => {
                         let op = block.as_ref().expect("made above");
-                        let bd = super::super::block::block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false);
+                        let bd = super::super::block::block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false, false);
                         (&line[bd.textcol..bd.textcol + bd.textlen], bd.textlen as i64)
                     }
                     VKind::Line => (&line, MAXCOL),

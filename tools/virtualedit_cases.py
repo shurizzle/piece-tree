@@ -175,4 +175,141 @@ edit_case("call setline(1,['abc','def'])", "set ve=all", "call cursor(1,1)", "no
 edit_case("call setline(1,'abc def')", "set ve=all", "call cursor(1,1)", "normal! 2l", "call feedkeys('d}', 'x')")
 edit_case("call setline(1,['abc def','xyz'])", "set ve=all", "call cursor(1,1)", "normal! 2l", "call feedkeys('J', 'x')")
 
+# step 3: b:changedtick of multi-line virtual deletes (`truncate_line`, `del_lines`, `del_bytes`, `do_join`)
+def tick_case(lines, keys):
+    add(["call setline(1, %s)" % json.dumps(lines), "set ve=all", "call cursor(1, 1)", "normal! 5l",
+         "let t = b:changedtick", "call feedkeys(%s, 'x')" % json.dumps(keys), "echo b:changedtick - t", "echo getline(1, '$')", "echo St()"])
+
+tick_case(["abc", "def", ""], "vjjd")
+tick_case(["abc", "def", "ghi"], "vjjd")
+tick_case(["abc", "def"], "vjd")
+
+# step 2: Visual anchor coladd, '< '>, gv, o, charwise Visual past end d/y/c
+def vis_case(lines, setup, keys, extra=()):
+    add([f"call setline(1, {json.dumps(lines)})", *setup,
+         f'call feedkeys("{keys}", "x")',
+         "echo getpos('v') getpos('.') getpos(\"'<\") getpos(\"'>\") getcurpos() mode()",
+         "echo getline(1, '$')", "echo string(getreg('\"')) getregtype('\"')",
+         "echo St()", *extra])
+
+V = 'set ve=all'
+# v + l past end (ve=all)
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vlll')
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vllll')
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vlllll')
+vis_case(['abc'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vll')
+# v + l past end (no virtualedit; visual_past allows the NUL)
+vis_case(['abc'], ['call cursor(1, 1)'], 'vlll')
+vis_case(['abc'], ['call cursor(1, 1)'], 'vllll')
+vis_case(['abc'], ['set ve=onemore', 'call cursor(1, 1)'], 'vllll')
+# charwise Visual y/d/c past end
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vllly')
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vlllld')
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vllllcX\\<Esc>')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vlllly')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vllllld')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vllllcX\\<Esc>')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vjd')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vjy')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vjcX\\<Esc>')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vjd')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vjy')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vjcX\\<Esc>')
+# v$ at col 0 and from virtual position
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'v$d')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'v$y')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'v$cX\\<Esc>')
+vis_case(['abc', 'def'], ['call cursor(1, 1)'], 'v$d')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'v$d')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'v$y')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'v$cX\\<Esc>')
+vis_case(['abc', 'def'], ['set sel=exclusive', V, 'call cursor(1, 1)'], 'vllld')
+vis_case(['abc', 'def'], ['set sel=exclusive', V, 'call cursor(1, 1)'], 'v$d')
+# o swaps coladd
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vllllo')
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vllllod')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vjo')
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vjoy')
+# '< '> and gv coladd
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vlll\\<Esc>', ['normal! gv'])
+vis_case(['abc'], [V, 'call cursor(1, 1)'], 'vllll\\<Esc>', ['normal! gv'])
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vlll\\<Esc>', ['normal! gv'])
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vjd\\<Esc>', ['normal! gv'])
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)'], 'vllllo\\<Esc>', ['normal! gv'])
+vis_case(['abc', 'def'], [V, 'call cursor(1, 1)', 'normal! 5l'], 'vjl\\<Esc>', ['normal! gv', 'normal! gv'])
+# setpos of the visual marks with coladd
+add(["call setline(1, ['abc', 'def'])", V, "call setpos(\"'<\", [0, 1, 4, 0])", "echo getpos(\"'<\")", "call setpos(\"'<\", [0, 1, 3, 2])", "echo getpos(\"'<\")", "call setpos(\"'>\", [0, 2, 4, 1])", "echo getpos(\"'>\")", "normal! gv", "echo getpos('v') getcurpos() mode()"])
+
+
+
+# step 1: Visual block past end (block corners, block_prep, block y/d/o/O/$)
+def blk_case(lines, setup, keys, extra=()):
+    add([f"call setline(1, {json.dumps(lines)})", *setup,
+         f'call feedkeys("{keys}", "x")',
+         "echo getpos('v') getpos('.') getcurpos() mode()",
+         "echo getline(1, '$')", "echo string(getreg('\"')) getregtype('\"')",
+         "echo getpos(\"'[\") getpos(\"']\")",
+         "echo St()", *extra])
+
+A = 'set ve=all'
+B = 'set ve=block'
+# block yank
+VBL = '\\<C-v>'
+blk_case(['abc'], [A, 'call cursor(1, 1)'], VBL + '4ly')
+blk_case(['abc'], [A, 'call cursor(1, 1)'], VBL + '4lly')
+blk_case(['abc'], [A, 'call cursor(1, 1)'], VBL + '4ll$y')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '4l2j5ly')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '4l2j5ly')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5ly')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j$y')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j$y')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '4l2j$y')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '4l2j$y')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jy')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jy')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'j$y')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'j$y')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + 'j4ly')
+blk_case(['a\tb', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5ly')
+blk_case(['a\tb', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j5ly')
+blk_case(['a日b', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5ly')
+blk_case(['a日b', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j5ly')
+blk_case(['', 'abcdef', ''], [A, 'call cursor(1, 1)'], VBL + '2l2j5ly')
+blk_case(['', 'abcdef', ''], [A, 'call cursor(1, 1)'], VBL + '2lj$y')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'set sel=exclusive', 'call cursor(1, 1)'], VBL + '2l2j5ly')
+# block delete
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5ld')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j5ld')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '4l2j$d')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '4l2j$d')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j$d')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jd')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jd')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'j$d')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'j$d')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + 'j4ld')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + 'jD')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + 'jD')
+blk_case(['a\tb', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5ld')
+blk_case(['a日b', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5ld')
+blk_case(['', 'abcdef', ''], [A, 'call cursor(1, 1)'], VBL + '2l2j5ld')
+blk_case(['', 'abcdef', ''], [A, 'call cursor(1, 1)'], VBL + '2lj$d')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'set sel=exclusive', 'call cursor(1, 1)'], VBL + '2l2j5ld')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5l~', ['echo getline(1, "$")'])
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5lU')
+# o and O in block
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5lo')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j5lo')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5lO')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j5lO')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5loO')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5lOy')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call cursor(1, 1)'], VBL + '2l2j5lOd')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call cursor(1, 1)'], VBL + '2l2j5lOd')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jO')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jO')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jo')
+blk_case(['abc', 'abcdef', 'ab'], [B, 'call setpos(".", [0, 1, 4, 2])'], VBL + 'jo')
+blk_case(['abc', 'abcdef', 'ab'], [A, 'set sel=exclusive', 'call cursor(1, 1)'], VBL + '2l2j5lO')
+
 print('\n"---\n'.join(CASES))

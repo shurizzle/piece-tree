@@ -875,7 +875,7 @@ impl Editor {
             return;
         }
         (self.win.line, self.win.col) = (a.min(self.line_count() - 1), 0);
-        self.anchor = (self.win.line, 0);
+        self.set_anchor((self.win.line, 0));
         self.mode = Mode::Visual(super::VKind::Line);
         // The column is `MAXCOL`, which `check_cursor` leaves past the end where Visual mode may be there.
         let len = self.line_chars(b);

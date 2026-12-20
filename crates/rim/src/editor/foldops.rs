@@ -1105,7 +1105,8 @@ impl Editor {
         }
         let cur = (self.win.line, self.win.col);
         let (a, b) = if self.anchor <= cur { (self.anchor, cur) } else { (cur, self.anchor) };
-        let (from, _, _) = self.visual_range(kind, a, b);
+        let va = self.virtual_active();
+        let (from, _, _) = self.visual_range(kind, a, b, va, false);
         match c {
             'f' | 'F' if !self.fold_manual_allowed(true) => {
                 // `clearopbeep`
@@ -1158,9 +1159,9 @@ impl Editor {
         }
         if cursor_first {
             (self.win.line, self.win.col) = start;
-            self.anchor = end;
+            self.set_anchor(end);
         } else {
-            self.anchor = start;
+            self.set_anchor(start);
             (self.win.line, self.win.col) = end;
         }
     }

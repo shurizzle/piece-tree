@@ -67,7 +67,7 @@ impl Editor {
         let text = self.buf.doc.text();
         let off = off.min(text.len());
         let line = text.offset_to_line(off);
-        Mark { line, col: off - text.line_to_offset(line) }
+        Mark { line, col: off - text.line_to_offset(line), coladd: 0 }
     }
 
     /// A mark as `getmark_buf` gives it: `'<` is the first of the two ends of the Visual area, `'>` the last, whatever the edits
@@ -75,12 +75,12 @@ impl Editor {
     pub(super) fn mark_get(&self, m: char) -> Option<Mark> {
         if !matches!(m, '<' | '>') {
             // A window starts with its context mark on the first line (`w_pcmark.lnum = 1`).
-            return self.buf.marks.get(&m).copied().or((m == '\'').then_some(Mark { line: 0, col: 0 }));
+            return self.buf.marks.get(&m).copied().or((m == '\'').then_some(Mark { line: 0, col: 0, coladd: 0 }));
         }
         let (lo, hi) = (self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied());
         match (lo, hi) {
             (Some(a), Some(b)) => {
-                let (first, last) = if (a.line, a.col) <= (b.line, b.col) { (a, b) } else { (b, a) };
+                let (first, last) = if (a.line, a.col, a.coladd) <= (b.line, b.col, b.coladd) { (a, b) } else { (b, a) };
                 Some(if m == '<' { first } else { last })
             }
             // Only one end is set: it is both (`getmark_buf`).
@@ -111,7 +111,7 @@ impl Editor {
         } else {
             col
         };
-        self.buf.marks.insert(m, Mark { line, col });
+        self.buf.marks.insert(m, Mark { line, col, coladd: 0 });
     }
 
     /// `setmark_pos`: sets mark `c` at offset `off`; false for a name that is none. `'` and `` ` `` are the previous
@@ -158,9 +158,13 @@ impl Editor {
         match c {
             '`' | '\'' | 'a'..='z' | '[' | ']' | '"' | 'A'..='Z' | '0'..='9' => {}
             '<' | '>' => {
-                if let Some((k, a, b)) = self.buf.last_visual {
-                    self.buf.last_visual = Some(if c == '<' { (k, mk, b) } else { (k, a, mk) });
-                }
+                // `mark_set`: `vi_start`/`vi_end` are set apart; the other end is not set (lnum 0), and `vi_mode` defaults to `v`.
+                let gone = Mark { line: GONE, col: 0, coladd: 0 };
+                self.buf.last_visual = Some(match self.buf.last_visual {
+                    Some((k, a, b)) => (k, if c == '<' { mk } else { a }, if c == '>' { mk } else { b }),
+                    None if c == '<' => (crate::editor::VKind::Char, mk, gone),
+                    None => (crate::editor::VKind::Char, gone, mk),
+                });
             }
             _ => return false,
         }
@@ -220,7 +224,7 @@ impl Editor {
                 }
             }
             // `b_last_cursor.mark.lnum = 1`.
-            self.buf.marks.insert('"', Mark { line: 0, col: 0 });
+            self.buf.marks.insert('"', Mark { line: 0, col: 0, coladd: 0 });
             // The index of the window stays (`w_changelistidx`).
             self.buf.changes.clear();
             return Ok(());
@@ -300,7 +304,7 @@ impl Editor {
         self.buf.marks.remove(&'>');
         match (vs, ve) {
             (Some(a), Some(c)) => {
-                let (lo, hi) = if (a.line, a.col) <= (c.line, c.col) { (a, c) } else { (c, a) };
+                let (lo, hi) = if (a.line, a.col, a.coladd) <= (c.line, c.col, c.coladd) { (a, c) } else { (c, a) };
                 self.buf.marks.insert('<', lo);
                 self.buf.marks.insert('>', hi);
             }
@@ -350,7 +354,7 @@ impl Editor {
         let mut did_title = false;
         let lnum_of = |mk: Mark| if mk.line == GONE { 0 } else { mk.line as i64 + 1 };
         if asked('\'') {
-            let mk = self.buf.marks.get(&'\'').copied().unwrap_or(Mark { line: 0, col: 0 });
+            let mk = self.buf.marks.get(&'\'').copied().unwrap_or(Mark { line: 0, col: 0, coladd: 0 });
             self.show_local_mark(&mut rows, &mut did_title, '\'', mk);
         }
         for c in 'a'..='z' {
@@ -547,8 +551,8 @@ impl Editor {
 
     /// `set_op_marks` for byte columns, `(line, byte)`: Neovim keeps a column inside a multibyte char or past the end of the line.
     pub(super) fn set_op_marks_bytes(&mut self, start: (usize, usize), end: (usize, usize)) {
-        self.buf.marks.insert('[', Mark { line: start.0, col: start.1 });
-        self.buf.marks.insert(']', Mark { line: end.0, col: end.1 });
+        self.buf.marks.insert('[', Mark { line: start.0, col: start.1, coladd: 0 });
+        self.buf.marks.insert(']', Mark { line: end.0, col: end.1, coladd: 0 });
     }
 
     /// `'.`; a command that sets it itself keeps what `end_command` would put there.
@@ -604,7 +608,7 @@ impl Editor {
             // The marks of the tag stack, of the windows that show the buffer (only their line).
             if w.buf == id {
                 for t in w.tagstack.iter_mut().filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0) {
-                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: 0 };
+                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: 0, coladd: 0 };
                     adjust_pos(&mut mk, first, end, amount, after, Adj::NoDel);
                     t.fmark.lnum = mk.line as i64 + 1;
                 }
@@ -622,7 +626,7 @@ impl Editor {
         }
         // The line each window last had in the buffer (`wi_mark`, 1-based).
         for wi in self.buf.wininfo.iter_mut().filter(|wi| wi.lnum > 0) {
-            let mut mk = Mark { line: wi.lnum - 1, col: wi.col };
+            let mut mk = Mark { line: wi.lnum - 1, col: wi.col, coladd: 0 };
             adjust_pos(&mut mk, first, end, amount, after, Adj::Cursor);
             (wi.lnum, wi.col) = (mk.line + 1, mk.col);
         }
@@ -683,7 +687,7 @@ impl Editor {
             }
             if w.buf == id {
                 for t in w.tagstack.iter_mut().filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0) {
-                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: t.fmark.col.max(0) as usize };
+                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: t.fmark.col.max(0) as usize, coladd: 0 };
                     one(&mut mk);
                     (t.fmark.lnum, t.fmark.col) = (mk.line as i64 + 1, mk.col as i64);
                 }
@@ -751,7 +755,7 @@ impl Editor {
                 self.adjust_other_tops(sl + 1, 1, None, -1);
             } else if ed.new_len == 0 {
                 let to_end = bs + ed.old_len == before.len();
-                if removed.starts_with('\n') && to_end {
+                if removed.starts_with('\n') && to_end && !self.marks_chardel {
                     // The last lines: the line break before them went with them.
                     self.mark_adjust(sl + 1, r, None, -ri);
                 } else if !self.marks_chardel && sc == 0 && (removed.ends_with('\n') || (to_end && sl == 0)) {

@@ -710,14 +710,14 @@ impl Editor {
             if old > 0 || new > 0 {
                 self.diff_changed(top as i64 + 1);
                 self.cursormoved_changed(top, top + old, new as isize - old as isize);
-                self.buf.marks.insert('.', Mark { line: top, col: 0 });
+                self.buf.marks.insert('.', Mark { line: top, col: 0, coladd: 0 });
                 self.add_change();
             }
         }
         let h = &mut self.buf.undo.headers[seq];
         let kept = mem::replace(&mut h.namedm, named);
         for (m, l, c) in kept {
-            self.buf.marks.insert(m, Mark { line: l, col: c });
+            self.buf.marks.insert(m, Mark { line: l, col: c, coladd: 0 });
         }
         let h = &mut self.buf.undo.headers[seq];
         let restored = h.visual.take().map(|v| (v, visual));
@@ -727,10 +727,10 @@ impl Editor {
         }
         if let Some(((k, a, b), _)) = restored {
             let (pa, pb) = (a, b);
-            self.buf.last_visual = Some((k, Mark { line: a.0, col: a.1 }, Mark { line: b.0, col: b.1 }));
+            self.buf.last_visual = Some((k, Mark { line: a.0, col: a.1, coladd: 0 }, Mark { line: b.0, col: b.1, coladd: 0 }));
             let ((l1, c1), (l2, c2)) = if pa <= pb { (pa, pb) } else { (pb, pa) };
-            self.buf.marks.insert('<', Mark { line: l1, col: c1 });
-            self.buf.marks.insert('>', Mark { line: l2, col: c2 });
+            self.buf.marks.insert('<', Mark { line: l1, col: c1, coladd: 0 });
+            self.buf.marks.insert('>', Mark { line: l2, col: c2, coladd: 0 });
         }
         self.check_visual_pos();
         let (s, e) = (self.mark_off(moved.op_start.saturating_sub(1), 0), self.mark_off(moved.op_end.saturating_sub(1), 0));

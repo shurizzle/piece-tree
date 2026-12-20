@@ -2840,7 +2840,7 @@ impl Editor {
         let eap = (String::new(), bang);
         // `readfile`: `FileReadCmd` reads instead, with `'[` on the line the text goes below (line 1 when it is 0); the file is not opened.
         let orig_start = self.buf.marks.get(&'[').copied();
-        self.buf.marks.insert('[', super::buffers::Mark { line: after.saturating_sub(1), col: 0 });
+        self.buf.marks.insert('[', super::buffers::Mark { line: after.saturating_sub(1), col: 0, coladd: 0 });
         if self.apply_autocmds_exarg(EVENT_FILEREADCMD, Some(&sfname), Some(&sfname), false, None, eap.clone()) {
             return Ok(());
         }

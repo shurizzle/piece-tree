@@ -164,7 +164,7 @@ impl Window {
             drawn: None,
             stl_cache: None,
             row_hashes: None,
-            off: Mark { line: 0, col: 0 },
+            off: Mark { line: 0, col: 0, coladd: 0 },
             jumps: Vec::new(),
             jump_idx: 0,
             tagstack: Vec::new(),

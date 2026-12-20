@@ -232,7 +232,7 @@ impl Editor {
                     } else if (cur <= vis && (pos < cur || vis < pos)) || (vis < cur && (pos < vis || cur < pos)) {
                         true
                     } else if *kind == VKind::Block {
-                        let (left, right) = self.getvcols(cur, vis);
+                        let (left, right) = self.getvcols((cur, self.win.coladd), (vis, self.anchor_add));
                         let vcol = self.mouse_vcol(x, y);
                         vcol < left || vcol > right
                     } else {

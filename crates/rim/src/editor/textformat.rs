@@ -800,7 +800,7 @@ impl Editor {
         }
         // Format and restore the cursor, which the edits move along (`saved_cursor`).
         let byte_col = self.line_byte(pos.0, pos.1.min(self.line_chars(pos.0)));
-        self.saved_cursor = Some(crate::editor::buffers::Mark { line: pos.0, col: byte_col });
+        self.saved_cursor = Some(crate::editor::buffers::Mark { line: pos.0, col: byte_col, coladd: 0 });
         self.format_lines(-1, false);
         if let Some(mk) = self.saved_cursor.take() {
             let ins = matches!(self.mode, Mode::Insert) || self.formatting;

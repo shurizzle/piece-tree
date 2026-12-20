@@ -614,7 +614,7 @@ impl Editor {
                     let id = self.buflist_add_listed(&sfname);
                     let win = self.win.id;
                     let Some(b) = self.buffer_mut(id) else { continue };
-                    b.marks.insert('"', Mark { line: lnum as usize - 1, col: col as usize });
+                    b.marks.insert('"', Mark { line: lnum as usize - 1, col: col as usize, coladd: 0 });
                     // `buflist_setfpos(buf, curwin, lnum, col, false)`.
                     let mut wip = match b.wininfo.iter().position(|w| w.win == Some(win)) {
                         Some(i) => b.wininfo.remove(i),
@@ -779,7 +779,7 @@ impl Editor {
                     self.error(readerr("mark", pos, "has invalid column number"));
                     return None;
                 }
-                let mark = Mark { line: lnum as usize - 1, col: col as usize };
+                let mark = Mark { line: lnum as usize - 1, col: col as usize, coladd: 0 };
                 match ty {
                     JUMP => Entry::Jump { fname: fname.to_vec(), mark },
                     LOCAL_MARK => Entry::LocalMark { fname: fname.to_vec() },

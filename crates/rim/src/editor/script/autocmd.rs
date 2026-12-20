@@ -1869,7 +1869,7 @@ impl Editor {
         self.buf.au_did_filetype = false;
         if std::mem::take(&mut self.buf.read_cmd) {
             // `'[` is line 1 while it runs; `:write` then writes the file again (`BF_NOTEDITED` goes).
-            self.buf.marks.insert('[', crate::editor::buffers::Mark { line: 0, col: 0 });
+            self.buf.marks.insert('[', crate::editor::buffers::Mark { line: 0, col: 0, coladd: 0 });
             self.buf.new_file = false;
             self.apply_autocmds(EVENT_BUFREADCMD, None, Some(&sfname), false, Some(id));
             if let Some(b) = self.buffer_mut(id) {

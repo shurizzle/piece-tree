@@ -1053,13 +1053,14 @@ impl Editor {
     /// `getvvcol` for a position: the first cell, one past the last, and the cell of the cursor. With virtual editing the
     /// cursor is at the start of its cluster plus `coladd`; a wide char cannot hold it inside.
     pub(super) fn vvcol(&self, l: usize, c: usize, coladd: usize) -> (usize, usize, usize) {
-        let (a, e, cur) = self.vcols_at((l, c));
+        let len = self.line_chars(l);
+        let (a, e, cur) = self.vcols_at((l, c.min(len)));
         if !self.virtual_active() {
             return (a, e, cur);
         }
         let mut add = coladd;
         let mut endadd = 0usize;
-        if c < self.line_chars(l) {
+        if c < len {
             let ch = self.char_at((l, c));
             if ch != '\t' && !ch.is_control() {
                 let (_, width) = self.cell_of((l, c));

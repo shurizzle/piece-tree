@@ -150,7 +150,7 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
                     let s = e.buf.doc.text().line(p.0);
                     s.floor_char_boundary(p.1.min(s.len()))
                 };
-                block = Some(BlockOp { op: BOp::Yank, start: (p1.0, e.line_col(p1.0, fb(e, p1))), end: (p2.0, e.line_col(p2.0, fb(e, p2))), start_vcol, end_vcol, is_max: false });
+                block = Some(BlockOp { op: BOp::Yank, start: (p1.0, e.line_col(p1.0, fb(e, p1))), end: (p2.0, e.line_col(p2.0, fb(e, p2))), start_add: 0, end_add: 0, start_vcol, end_vcol, inclusive: true, is_max: false });
             }
             Kind::Line => {}
         }
@@ -167,7 +167,7 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
 fn piece(e: &Editor, r: &Region, l: usize) -> (isize, (usize, usize), isize, bool, isize) {
     let line = e.buf.doc.text().line(l);
     if let Some(op) = &r.block {
-        let bd = block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false);
+        let bd = block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false, false);
         return (bd.startspaces, (bd.textcol, bd.textlen), bd.endspaces, bd.is_one_char, bd.start_char_vcols);
     }
     // `charwise_block_prep`.
@@ -224,7 +224,7 @@ pub(super) fn f_getregionpos(e: &mut Editor, a: &[Value]) -> Value {
                 let (textcol, textlen) = (textcol as i64, textlen as i64);
                 let prev = |i: usize| line[..line.floor_char_boundary(i.min(line.len()))].char_indices().next_back().map_or(0, |(p, _)| p) as i64;
                 let (start_vcol_bd, op_start_vcol) = match &r.block {
-                    Some(op) => (block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false).start_vcol as i64, op.start_vcol as i64),
+                    Some(op) => (block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false, false).start_vcol as i64, op.start_vcol as i64),
                     None => (0, 0),
                 };
                 if one_char {

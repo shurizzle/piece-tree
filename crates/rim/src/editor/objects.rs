@@ -694,13 +694,13 @@ impl Editor {
     pub(super) fn select_object(&mut self, obj: Obj) {
         match obj {
             Obj::Lines(a, b) => {
-                self.anchor = (a, 0);
+                self.set_anchor((a, 0));
                 self.win.line = b;
                 self.set_col(self.win.col.min(self.line_chars(b)));
                 self.mode = super::Mode::Visual(super::VKind::Line);
             }
             Obj::Chars(r) if !r.is_empty() => {
-                self.anchor = self.pos_of(r.start);
+                self.set_anchor(self.pos_of(r.start));
                 (self.win.line, self.win.col) = self.pos_of(r.end - 1);
                 self.win.want_set = true;
                 self.mode = super::Mode::Visual(super::VKind::Char);
@@ -731,7 +731,7 @@ impl Editor {
             let cur = (self.win.line, self.win.col);
             match self.current_block(cur, Some(self.anchor), n, around, what, other) {
                 Ok((a, c, _)) => {
-                    self.anchor = a;
+                    self.set_anchor(a);
                     (self.win.line, self.win.col) = c;
                     self.win.want_set = true;
                     self.mode = super::Mode::Visual(super::VKind::Char);
@@ -764,9 +764,9 @@ impl Editor {
             let found = self.current_quote(Some(anchor), n, around, obj as u8);
             match found {
                 Ok(r) => {
-                    self.anchor = anchor;
+                    self.set_anchor(anchor);
                     if let Some(v) = r.vis {
-                        self.anchor = (line, self.line_col(line, v));
+                        self.set_anchor((line, self.line_col(line, v)));
                     }
                     self.win.col = self.line_col(line, r.cursor);
                     self.win.want_set = true;
@@ -784,7 +784,7 @@ impl Editor {
                         if restore {
                             std::mem::swap(&mut anchor.1, &mut col);
                         }
-                        self.anchor = anchor;
+                        self.set_anchor(anchor);
                         self.win.col = col;
                     } else {
                         self.win.col = saved_col;
@@ -796,7 +796,7 @@ impl Editor {
         }
         if obj == 's' {
             let (a, c, fresh) = self.current_sent(self.sent_p(self.win.line, self.win.col), Some(self.sent_p(self.anchor.0, self.anchor.1)), n, around);
-            self.anchor = self.sent_pos(a);
+            self.set_anchor(self.sent_pos(a));
             (self.win.line, self.win.col) = self.sent_pos(c);
             self.win.want_set = true;
             // A new area is charwise (`VIsual_mode = 'v'`).
@@ -816,7 +816,7 @@ impl Editor {
                 Ok((a, _, true)) => ext(self, a),
                 Ok((a, b, false)) => {
                     if self.anchor.0 as i64 != a {
-                        self.anchor = (a as usize, 0);
+                        self.set_anchor((a as usize, 0));
                     }
                     self.mode = super::Mode::Visual(super::VKind::Line);
                     ext(self, b);
@@ -833,7 +833,7 @@ impl Editor {
         if obj == 't' {
             match self.current_tagblock((self.win.line, self.win.col), Some(self.anchor), n, around) {
                 Ok(t) => {
-                    self.anchor = t.start;
+                    self.set_anchor(t.start);
                     (self.win.line, self.win.col) = t.end;
                     self.win.want_set = true;
                     self.mode = super::Mode::Visual(super::VKind::Char);
@@ -848,13 +848,13 @@ impl Editor {
                 Ok((a, c, _)) => (a, c),
                 Err((a, p)) => {
                     // The area stays where the failed object left it.
-                    self.anchor = a;
+                    self.set_anchor(a);
                     (self.win.line, self.win.col) = p;
                     self.win.want_set = true;
                     return self.beep_flush();
                 }
             };
-            self.anchor = anchor;
+            self.set_anchor(anchor);
             (self.win.line, self.win.col) = cursor;
             self.win.want_set = true;
             // A linewise selection becomes charwise.

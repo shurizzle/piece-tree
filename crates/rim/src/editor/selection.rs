@@ -1,7 +1,7 @@
 //! `'selection'` (`p_sel`): how far a Visual area reaches. `inclusive` takes the char under the cursor, `exclusive` leaves it out
 //! (`adjust_for_sel`, `unadjust_for_sel` of `normal.c`), `old` is vi's: the cursor may not be on the NUL past the end of the line.
 
-use super::{Editor, Mode, Pos, VKind, graphemes, options::Selection};
+use super::{Editor, Mode, Pos, VKind, options::Selection};
 
 impl Editor {
     /// `VIsual_active && *p_sel != 'o'`: the cursor may be on the NUL past the end of the line.
@@ -17,7 +17,8 @@ impl Editor {
     /// char it ended on; `VIsual_select_exclu_adj` remembers it.
     pub(super) fn adjust_for_sel(&mut self, inclusive: bool) {
         let cur = (self.win.line, self.win.col);
-        if matches!(self.mode, Mode::Visual(_)) && inclusive && self.sel_exclusive() && cur.1 < self.line_chars(cur.0) && self.anchor < cur {
+        let lt = (self.anchor.0, self.anchor.1, self.anchor_add) < (cur.0, cur.1, self.win.coladd);
+        if matches!(self.mode, Mode::Visual(_)) && inclusive && self.sel_exclusive() && cur.1 < self.line_chars(cur.0) && lt {
             self.win.col += 1;
             self.sel_adj = true;
         }
@@ -27,16 +28,16 @@ impl Editor {
     /// that backed up to the end of the previous line, whose line break is then in the area.
     pub(super) fn unadjust_for_sel(&mut self) -> bool {
         let cur = (self.win.line, self.win.col);
-        if self.sel_exclusive() && self.anchor != cur {
-            return if self.anchor < cur {
-                let mut p = cur;
-                let r = self.unadjust_for_sel_inner(&mut p);
-                (self.win.line, self.win.col) = p;
+        if self.sel_exclusive() && (self.anchor, self.anchor_add) != (cur, self.win.coladd) {
+            return if (self.anchor.0, self.anchor.1, self.anchor_add) < (cur.0, cur.1, self.win.coladd) {
+                let (mut p, mut a) = (cur, self.win.coladd);
+                let r = self.unadjust_for_sel_inner(&mut p, &mut a);
+                (self.win.line, self.win.col, self.win.coladd) = (p.0, p.1, a);
                 r
             } else {
-                let mut p = self.anchor;
-                let r = self.unadjust_for_sel_inner(&mut p);
-                self.anchor = p;
+                let (mut p, mut a) = (self.anchor, self.anchor_add);
+                let r = self.unadjust_for_sel_inner(&mut p, &mut a);
+                (self.anchor, self.anchor_add) = (p, a);
                 r
             };
         }
@@ -44,10 +45,17 @@ impl Editor {
     }
 
     /// `unadjust_for_sel_inner`.
-    fn unadjust_for_sel_inner(&mut self, p: &mut Pos) -> bool {
+    fn unadjust_for_sel_inner(&mut self, p: &mut Pos, add: &mut usize) -> bool {
         self.sel_adj = false;
-        if p.1 > 0 {
+        if *add > 0 {
+            *add -= 1;
+        } else if p.1 > 0 {
             p.1 -= 1;
+            // `mark_mb_adjustpos` and `getvcol`: the last cell of the char the column lands on.
+            if self.virtual_active() {
+                let (_, w) = self.cell_of((p.0, p.1));
+                *add = w.saturating_sub(1);
+            }
         } else if p.0 > 0 {
             p.0 -= 1;
             p.1 = self.line_chars(p.0);
@@ -58,13 +66,14 @@ impl Editor {
 
     /// `getvcols`: the left and right virtual columns of the area between `p1` and `p2` (the cells of the two chars, `'selection'` exclusive
     /// leaves the cell of the later one out when it starts at or after the end of the earlier one).
-    pub(super) fn getvcols(&self, p1: Pos, p2: Pos) -> (usize, usize) {
-        let (tabs, w) = (self.buf.opts.tabs(), self.wrap_w());
-        let cells = |p: Pos| {
-            let (x, e) = graphemes::cell_range(&self.buf.doc.text().line(p.0), p.1, tabs, w);
-            (x, e.saturating_sub(1))
+    pub(super) fn getvcols(&self, p1: (Pos, usize), p2: (Pos, usize)) -> (usize, usize) {
+        let order = |a: (Pos, usize), b: (Pos, usize)| (a.0.0, a.0.1, a.1) < (b.0.0, b.0.1, b.1);
+        let (a, b) = if order(p1, p2) { (p1, p2) } else { (p2, p1) };
+        let cells = |(p, add): (Pos, usize)| {
+            let (s, e, _) = self.vvcol(p.0, p.1, add);
+            (s, e.saturating_sub(1))
         };
-        let ((from1, to1), (from2, to2)) = if p1 < p2 { (cells(p1), cells(p2)) } else { (cells(p2), cells(p1)) };
+        let ((from1, to1), (from2, to2)) = (cells(a), cells(b));
         let right = if to2 > to1 {
             if self.sel_exclusive() && from2 > to1 { from2 - 1 } else { to2 }
         } else {
@@ -89,7 +98,7 @@ impl Editor {
         let lines = bot - top + 1;
         let mut s = match kind {
             VKind::Block => {
-                let (left, right) = self.getvcols(cur, self.anchor);
+                let (left, right) = self.getvcols((cur, self.win.coladd), (self.anchor, self.anchor_add));
                 format!("{lines}x{}", right - left + 1)
             }
             VKind::Line => lines.to_string(),

@@ -684,17 +684,17 @@ impl Editor {
         }
         if self.mode == Mode::Visual(VKind::Block) {
             // In block mode the area is divided in four: the corner in the quarter of the pointer is the one that moves.
-            let (left, right) = self.getvcols(start, end);
+            let (left, right) = self.getvcols((start, 0), (end, 0));
             // `w_curswant` is the column of the pointer (a cell of a wide char, not the start of the char).
             let vcol = self.mouse_vcol_rel(rx, ry);
             let want_col = if vcol > (left + right) / 2 { left } else { right };
             let want_line = if cursor.0 >= (start.0 + end.0) / 2 { start.0 } else { end.0 };
-            self.anchor = (want_line, self.coladvance(want_line, want_col));
+            self.set_anchor((want_line, self.coladvance(want_line, want_col)));
         } else if cursor < start {
             // Before the area: the start moves; after it: the end; inside it: the closest side.
-            self.anchor = end;
+            self.set_anchor(end);
         } else if end < cursor {
-            self.anchor = start;
+            self.set_anchor(start);
         } else if end.0 == start.0 {
             self.anchor = if cursor.1 - start.1 > end.1 - cursor.1 { start } else { end };
         } else {
@@ -823,7 +823,7 @@ impl Editor {
             }
             self.find_end_of_word(&mut cur);
         }
-        self.anchor = vis;
+        self.set_anchor(vis);
         (self.win.line, self.win.col) = cur;
         self.win.want_set = true;
     }
@@ -831,7 +831,7 @@ impl Editor {
     /// A double, triple or quadruple click: Visual mode by word (or by the match of a bracket), by line, by block (`do_mouse`).
     fn multi_click(&mut self, count: usize) {
         if !matches!(self.mode, Mode::Visual(_)) {
-            self.anchor = (self.win.line, self.win.col);
+            self.set_anchor((self.win.line, self.win.col));
             self.select = self.mouse_select();
         }
         self.mouse_orig = self.anchor;
