@@ -252,6 +252,8 @@ pub(super) struct Options {
     pub softtabstop: i64,
     /// `'textwidth'`: the width the text is formatted to, 0 for none (rim reads it for 'colorcolumn'; it formats nothing yet).
     pub textwidth: i64,
+    /// `'wrapmargin'`: the columns from the right edge where typing wraps when 'textwidth' is 0.
+    pub wrapmargin: i64,
     /// `'undolevels'`: how many undo steps are kept (-1: none).
     pub undolevels: i64,
     /// `'undoreload'` (global): a reload of a buffer with up to this many lines is saved for undo (-1: always).
@@ -665,6 +667,7 @@ impl Default for Options {
             splitright: false,
             softtabstop: 0,
             textwidth: 0,
+            wrapmargin: 0,
             undolevels: 1000,
             undoreload: 10000,
             modified: false,
@@ -973,6 +976,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("splitright", Some("spr"), true),
     ("softtabstop", Some("sts"), false),
     ("textwidth", Some("tw"), false),
+    ("wrapmargin", Some("wm"), false),
     ("undolevels", Some("ul"), false),
     ("undoreload", Some("ur"), false),
     ("modified", Some("mod"), true),
@@ -1750,6 +1754,7 @@ impl Options {
             "splitright" => on(self.splitright, name),
             "softtabstop" => format!("softtabstop={}", self.softtabstop),
             "textwidth" => format!("textwidth={}", self.textwidth),
+            "wrapmargin" => format!("wrapmargin={}", self.wrapmargin),
             "undolevels" => format!("undolevels={}", self.undolevels),
             "undoreload" => format!("undoreload={}", self.undoreload),
             "varsofttabstop" => format!("varsofttabstop={}", self.varsofttabstop),
@@ -1941,6 +1946,7 @@ impl Options {
             // Any number that fits 32 bits: a negative one is 'shiftwidth'.
             "softtabstop" => self.softtabstop = value.parse().map_err(|_| invalid())?,
             "textwidth" => self.textwidth = value.parse().map_err(|_| invalid())?,
+            "wrapmargin" => self.wrapmargin = value.parse().map_err(|_| invalid())?,
             "undolevels" => self.undolevels = value.parse().map_err(|_| invalid())?,
             "undoreload" => self.undoreload = value.parse().map_err(|_| invalid())?,
             "background" => {

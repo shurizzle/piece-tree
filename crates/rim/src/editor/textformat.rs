@@ -5,7 +5,7 @@ use super::comments::{option_parts, split_part};
 use super::replace::Replace;
 use super::ex::{Addr, Base, LineRange};
 use super::script::Value;
-use super::{Editor, Kind, Pos, flp, graphemes, render::str_width};
+use super::{Editor, Kind, Mode, Pos, flp, graphemes, render::str_width};
 
 const FMT_FORMAT: u8 = 1;
 /// `INSCHAR_DO_COM`.
@@ -27,10 +27,30 @@ fn char_at(line: &str, col: usize) -> Option<char> {
     line[b..].chars().next()
 }
 
+/// `WHITECHAR`: a blank that is not followed by a composing char (one that joins its cluster).
+fn white_char_at(line: &str, col: usize) -> bool {
+    let Some(c) = char_at(line, col) else { return false };
+    if !is_white(c) {
+        return false;
+    }
+    let b = graphemes::byte_of(line, col);
+    graphemes::next(line, b) == b + c.len_utf8()
+}
+
 impl Editor {
-    /// `comp_textwidth`: the width formatted text uses. `wrapmargin` and `formatexpr` are not options of rim yet.
+    /// `comp_textwidth`: the width formatted text uses: `'textwidth'`, else the window width less `'wrapmargin'`, the
+    /// columns of the gutters and 8 for numbers; `gq` falls back to 79.
     pub(super) fn comp_textwidth(&self, force: bool) -> usize {
         let mut tw = self.buf.opts.textwidth.max(0) as usize;
+        let wm = self.buf.opts.wrapmargin;
+        if self.buf.opts.textwidth == 0 && wm != 0 {
+            let w = if self.win.width == usize::MAX { 80 } else { self.win.width } as i64;
+            let mut t = w - wm - self.fdc_count() as i64 - self.win.scwidth as i64;
+            if self.win.opts.number || self.win.opts.relativenumber {
+                t -= 8;
+            }
+            tw = t.max(0) as usize;
+        }
         if force && tw == 0 {
             // `w_view_width`: the window without its gutters; 80 when no frame was laid out.
             let w = if self.win.width == usize::MAX { 80 } else { self.win.width };
@@ -51,10 +71,6 @@ impl Editor {
 
     /// `insertchar` of the typed char path: formats the line when `'textwidth'` asks for it.
     pub(super) fn format_typed_char(&mut self, c: char) {
-        // shortcut: Replace mode does not format yet, upgrade with the Virtual Replace branches of internal_format
-        if self.replacing.is_some() {
-            return;
-        }
         let tw = self.comp_textwidth(false);
         if tw == 0 {
             return;
@@ -195,7 +211,17 @@ impl Editor {
                 self.win.col = startcol;
                 break;
             }
+            let vreplace = self.replacing == Some(Replace::Virtual) && !self.formatting;
+            if !vreplace {
+                // `replace_offset`: how many chars after the break sit on the replace stack above the blanks it removes.
+                let lb = self.buf.doc.text().line(self.win.line).into_owned();
+                let nchars = self.line_chars(self.win.line);
+                let end_byte = graphemes::byte_of(&lb, end_foundcol.saturating_sub(1).min(nchars)) + 1;
+                let entry_byte = graphemes::byte_of(&lb, startcol.min(nchars));
+                self.replace_offset = entry_byte.saturating_sub(end_byte);
+            }
             let _ = (&mut skip_pos, end_foundcol);
+            let entry_col = startcol;
             let mut startcol = startcol;
 
             // Move over the blanks that the break removes, and keep how much text stays on top.
@@ -208,15 +234,46 @@ impl Editor {
                 }
             }
             startcol = startcol.saturating_sub(self.win.col);
-            if !fo_white_par {
+            let mut saved_text = String::new();
+            if vreplace {
+                // In Virtual Replace mode the text moving to the next line is saved and the cursor goes back to the
+                // insertion point, backspacing over what the break removes.
+                let ln = self.buf.doc.text().line(self.win.line).into_owned();
+                let nchars = self.line_chars(self.win.line);
+                let b_after = graphemes::byte_of(&ln, self.win.col.min(nchars));
+                let b_entry = graphemes::byte_of(&ln, entry_col.min(nchars));
+                let n = b_entry.saturating_sub(b_after).min(ln.len().saturating_sub(b_after));
+                saved_text = ln[b_after..b_after + n].to_string();
+                self.win.col = entry_col;
+                if !fo_white_par {
+                    while self.win.col > foundcol {
+                        self.win.col -= 1;
+                        self.replace_do_bs();
+                    }
+                }
+            } else if !fo_white_par {
                 self.win.col = foundcol;
             }
 
             // Split the line, with the comment leader of the top line on the new one.
             let com_list = flags & FMT_COM_LIST != 0;
             let second_open = if com_list { second_indent } else { old_indent };
-            let (new_line, _, did_comment) = self.format_open_line(do_comments, fo_white_par, com_list, second_open, foundcol);
+            let (new_line, _, did_comment) = if vreplace {
+                self.vreplace_open_line(&saved_text, do_comments, second_open, com_list)
+            } else {
+                self.format_open_line(do_comments, fo_white_par, com_list, second_open, foundcol)
+            };
             let _ = did_comment;
+            if !vreplace {
+                self.replace_offset = 0;
+            }
+            // In Virtual Replace mode `saved_text` goes onto the new line after the prefix.
+            if vreplace && second_indent >= 0 && first_line && !com_list {
+                // (numbered list in Virtual Replace: the indent is set before the saved text)
+            }
+            if vreplace {
+                // (already typed by `vreplace_open_line`)
+            }
             if !com_list {
                 old_indent = 0;
                 self.old_indent = None;
@@ -243,11 +300,15 @@ impl Editor {
                 first_line = false;
             }
 
-            self.win.col = (self.win.col + startcol).min(self.line_chars(self.win.line));
+            if !vreplace {
+                self.win.col = (self.win.col + startcol).min(self.line_chars(self.win.line));
+            }
             self.auto_indent = None;
             let _ = new_line;
             redraw = true;
-            self.replace_offset = 0;
+            if !vreplace {
+                self.replace_offset = 0;
+            }
         }
 
         if !format_only && redraw {
@@ -255,32 +316,66 @@ impl Editor {
         }
     }
 
-    /// The `open_line(FORWARD, ...)` of a wrap: split the current line at the cursor, with the comment leader and indent
-    /// of the top line on the new one. Returns the new line text, its cursor column and whether a comment leader was put.
-    fn format_open_line(&mut self, do_comments: bool, keep_trail: bool, com_list: bool, second_line_indent: i64, _split_col: usize) -> (String, usize, bool) {
+    /// `open_line(FORWARD, ...)` in Virtual Replace mode for a wrap: the rest of the line goes on the replace stack, the
+    /// new line's indent replaces the next line (or an appended empty one), and the wrapped text is typed over it.
+    fn vreplace_open_line(&mut self, saved_text: &str, do_comments: bool, second_line_indent: i64, com_list: bool) -> (String, usize, bool) {
         let line_no = self.win.line;
         let line = self.buf.doc.text().line(line_no).into_owned();
         let split = graphemes::byte_of(&line, self.win.col);
-        let mut rest_start = split;
-        while matches!(line.as_bytes().get(rest_start), Some(b' ' | b'\t')) {
-            rest_start += 1;
-        }
-        let skipped = rest_start - split;
-        let p_extra = &line[rest_start..];
+        let rest = line[split..].to_string();
         let saved_indent = self.indent_of(line_no);
         let mut newindent = self.buf.opts.indent_width(&saved_indent);
         if newindent == 0 && !com_list && second_line_indent > 0 {
             newindent = second_line_indent as usize;
         }
+        let (prefix, _, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true);
+        // A line break replaces the rest of the line: push it twice (BS over NL expects that) and the rest of the line.
+        self.replace_push_nul();
+        self.replace_push_nul();
+        if !rest.is_empty() {
+            self.replace_push(rest.as_bytes());
+        }
+        let start = self.buf.doc.text().line_to_offset(line_no);
+        if !rest.is_empty() {
+            self.edit_delete(start + split..start + line.len());
+        }
+        let has_next = line_no + 1 < self.orig_line_count;
+        if has_next {
+            if self.ins_start.is_none_or(|(il, _)| line_no + 1 >= il + self.vr_lines_changed) {
+                self.u_save_lines(line_no + 1, line_no + 1);
+                self.vr_lines_changed += 1;
+            }
+            (self.win.line, self.win.col) = (line_no + 1, 0);
+        } else {
+            let at = self.buf.doc.text().line_end(line_no);
+            self.marks_split = true;
+            self.edit_insert(at, "\n");
+            self.marks_split = false;
+            (self.win.line, self.win.col) = (line_no + 1, 0);
+        }
+        // Type the prefix over the next line (or the new empty one), then the text that wrapped.
+        for c in prefix.chars() {
+            self.replace_char(c);
+        }
+        for c in saved_text.chars() {
+            self.replace_char(c);
+        }
+        self.u_clearline();
+        self.auto_indent = Some(self.win.line);
+        (prefix, self.win.col, false)
+    }
+
+    /// The comment leader and indent `open_line` puts on a new line: `saved` is the line up to the cursor (`line` for `o`/`O`),
+    /// `split` the cursor byte, `newindent` the indent to start with. Returns the prefix, the leader's bytes (without the
+    /// indent it lost) and whether a leader was put.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn comment_prefix(&self, line_no: usize, saved: &str, split: usize, mut newindent: usize, do_comments: bool, backward: bool, p_extra: bool) -> (String, usize, usize) {
         let mut leader_text = String::new();
-        let mut lead_bytes = 0usize;
         let mut extra_space = false;
         let mut newindent_override: Option<usize> = None;
         let mut comment_end: Option<usize> = None;
-
-        let saved = &line[..split.min(line.len())];
         if do_comments {
-            let lead = self.get_leader_len(saved, false, true);
+            let lead = self.get_leader_len(saved, backward, true);
             if lead.len > 0 {
                 let com = self.buf.opts.comments.clone();
                 let parts = option_parts(&com);
@@ -319,6 +414,11 @@ impl Editor {
                         match b {
                             b'b' => require_blank = true,
                             b's' | b'm' => {
+                                if b == b's' && backward {
+                                    // `O` above the start of a comment puts no leader.
+                                    lead_len = 0;
+                                    break;
+                                }
                                 let middle_idx = if b == b's' { idx + 1 } else { idx };
                                 let end_idx = middle_idx + 1;
                                 let middle = parts.get(middle_idx).and_then(|(_, p)| split_part(p).1).unwrap_or_default();
@@ -339,19 +439,29 @@ impl Editor {
                                     }
                                     let last = saved.as_bytes().get(lead_len - 1).copied().unwrap_or(0);
                                     let last_white = matches!(last, b' ' | b'\t');
-                                    if !last_white && ((split == lead_len) || require_blank) {
+                                    if !last_white && ((if p_extra { split == lead_len } else { saved.len() == lead_len }) || require_blank) {
                                         extra_space = true;
                                     }
                                 }
                                 break;
                             }
                             b'e' => {
-                                comment_end = Some(skip_white_byte(saved));
-                                lead_len = 0;
+                                if backward {
+                                    // `O` on the end of a comment inserts the middle leader and a space.
+                                    lead_repl = parts.get(idx.wrapping_sub(1)).and_then(|(_, p)| split_part(p).1).map(|v| String::from_utf8_lossy(&v).into_owned());
+                                    extra_space = true;
+                                } else {
+                                    comment_end = Some(skip_white_byte(saved));
+                                    lead_len = 0;
+                                }
                                 break;
                             }
                             b'f' => {
-                                lead_repl = Some(String::new());
+                                if backward {
+                                    lead_len = 0;
+                                } else {
+                                    lead_repl = Some(String::new());
+                                }
                                 break;
                             }
                             _ => {}
@@ -436,7 +546,6 @@ impl Editor {
                         if leader_text.ends_with([' ', '\t']) {
                             extra_space = false;
                         }
-                        lead_bytes = leader_text.len();
                     }
                 }
             }
@@ -457,31 +566,62 @@ impl Editor {
         }
         if extra_space {
             leader_text.push(' ');
-            lead_bytes = leader_text.len();
         }
-        let mut newcol = leader_text.chars().count();
         let mut leader_chars: Vec<char> = leader_text.chars().collect();
         if newindent > 0 {
             while leader_chars.first().is_some_and(|&c| is_white(c)) {
                 leader_chars.remove(0);
-                newcol -= 1;
             }
         }
         let stripped: String = leader_chars.into_iter().collect();
         let indent_str = if newindent > 0 { self.buf.opts.indent(newindent) } else { String::new() };
-        let indent_chars = graphemes::count(&indent_str);
-        newcol += indent_chars;
         let prefix = format!("{indent_str}{stripped}");
+
+        (prefix, stripped.len(), indent_str.len())
+    }
+
+    /// The `open_line(FORWARD, ...)` of a wrap: split the current line at the cursor, with the comment leader and indent
+    /// of the top line on the new one. Returns the new line text, its cursor column and whether a comment leader was put.
+    fn format_open_line(&mut self, do_comments: bool, keep_trail: bool, com_list: bool, second_line_indent: i64, _split_col: usize) -> (String, usize, bool) {
+        let line_no = self.win.line;
+        let line = self.buf.doc.text().line(line_no).into_owned();
+        let split = graphemes::byte_of(&line, self.win.col);
+        let mut rest_start = split;
+        while matches!(line.as_bytes().get(rest_start), Some(b' ' | b'\t')) {
+            rest_start += 1;
+        }
+        let skipped = rest_start - split;
+        let p_extra = &line[rest_start..];
+        let saved_indent = self.indent_of(line_no);
+        let mut newindent = self.buf.opts.indent_width(&saved_indent);
+        if newindent == 0 && !com_list && second_line_indent > 0 {
+            newindent = second_line_indent as usize;
+        }
+        let saved = &line[..split.min(line.len())];
+        let (prefix, stripped_len, indent_len) = self.comment_prefix(line_no, saved, split, newindent, do_comments, false, true);
+        let newcol = graphemes::count(&prefix);
+        let _ = saved;
 
         // Replace the skipped blanks by the line break and the prefix of the new line; the rest of the line follows.
         let line_start = self.buf.doc.text().line_to_offset(line_no);
+        let replace_normal = self.replacing == Some(Replace::Normal) && !self.formatting;
+        if replace_normal {
+            // The blanks the break removes and the chars typed on the new line go on the replace stack (`open_line`).
+            self.replace_push_nul();
+            for &b in &line.as_bytes()[split..rest_start] {
+                self.replace_push(&[b]);
+            }
+        }
         self.marks_split = true;
         self.edit_replace(line_start + split..line_start + rest_start, &format!("\n{prefix}"));
         self.marks_split = false;
+        if replace_normal {
+            for _ in 0..prefix.len() {
+                self.replace_push_nul();
+            }
+        }
         // `OPENLINE_MARKFIX`: marks on the top line after the break go to the new line.
-        let leader_in_new = stripped.len();
-        let _ = leader_in_new;
-        let less_cols = (split + skipped) as isize - stripped.len() as isize - indent_str.len() as isize;
+        let less_cols = (split + skipped) as isize - stripped_len as isize - indent_len as isize;
         if split + skipped > 0 {
             self.mark_col_adjust(line_no, split + skipped, 1, -less_cols.max(0), 0);
         }
@@ -489,7 +629,19 @@ impl Editor {
         self.win.col = newcol.min(self.line_chars(self.win.line));
         let _ = keep_trail;
         let _ = p_extra;
-        (prefix, newcol, lead_bytes > 0)
+        (prefix, newcol, stripped_len > 0)
+    }
+
+    /// `set_indent`'s correction of `saved_cursor` in `indent.c`: the cursor on the line keeps its place after the indent.
+    pub(super) fn adjust_saved_cursor_indent(&mut self, line: usize, old_len: usize, new_len: usize) {
+        if let Some(mut mk) = self.saved_cursor && mk.line == line {
+            if mk.col >= old_len {
+                mk.col = mk.col.saturating_add_signed(new_len as isize - old_len as isize);
+            } else if mk.col >= new_len {
+                mk.col = new_len;
+            }
+            self.saved_cursor = Some(mk);
+        }
     }
 
     /// `set_indent` on `line` to `width` cells: the leading blanks become `opts.indent(width)`.
@@ -501,6 +653,168 @@ impl Editor {
         }
         let start = self.buf.doc.text().line_to_offset(line);
         self.edit_replace(start..start + old.len(), &new);
+        self.adjust_saved_cursor_indent(line, old.len(), new.len());
+    }
+
+    /// `paragraph_start`: whether a paragraph starts in `line` (0-based): after a blank or non-paragraph line, a missing
+    /// trailing blank with `'formatoptions'` `w`, a numbered item with `n`, or a change of comment leader.
+    fn paragraph_start(&self, line: usize) -> bool {
+        if line == 0 {
+            return true;
+        }
+        if self.buf.doc.text().line(line - 1).is_empty() {
+            return true;
+        }
+        let do_comments = self.has_format_option('q');
+        let (np, leader_len, leader_flags) = self.fmt_check_par(line - 1, do_comments);
+        if np {
+            return true;
+        }
+        let (np, next_leader_len, next_leader_flags) = self.fmt_check_par(line, do_comments);
+        if np {
+            return true;
+        }
+        if self.has_format_option('w') && !self.ends_in_white_line(line - 1) {
+            return true;
+        }
+        if self.has_format_option('n') && self.get_number_indent(line) > 0 {
+            return true;
+        }
+        !self.same_leader(line - 1, leader_len, leader_flags, next_leader_len, next_leader_flags)
+    }
+
+    /// `auto_format`: when `'formatoptions'` has `a`, format from the cursor line to the end of the paragraph, keeping the
+    /// cursor on the same text. `trailblank` allows formatting while the line ends in a blank; `prev_line` may start in the
+    /// previous line (`x` moving a word back up).
+    pub(super) fn auto_format(&mut self, trailblank: bool, prev_line: bool) {
+        if !self.has_format_option('a') {
+            return;
+        }
+        let pos = (self.win.line, self.win.col);
+        let old = self.buf.doc.text().line(pos.0).into_owned();
+        // May remove an added space (and leave the cursor where it was).
+        self.check_auto_format(false);
+        // Don't format in Insert mode when the cursor is on a trailing blank, nor when `1` is set and there is a single
+        // character before the cursor (with another non-blank next they would not be joined back).
+        let wasatend = pos.1 == self.line_chars(pos.0);
+        if !old.is_empty() && !trailblank && wasatend {
+            let (mut l, mut c) = pos;
+            if c > 0 {
+                c -= 1;
+            } else if l > 0 {
+                l -= 1;
+                c = self.line_chars(l);
+            }
+            let line = self.buf.doc.text().line(l).into_owned();
+            if !white_char_at(&line, c) && c > 0 && self.has_format_option('1') {
+                c -= 1;
+                let _ = l;
+            }
+            let line = self.buf.doc.text().line(l).into_owned();
+            if white_char_at(&line, c) {
+                return;
+            }
+        }
+        // Skip when the user just typed whitespace in the middle of the line; the next non-blank formats then.
+        if !old.is_empty() && !trailblank && !wasatend && pos.1 > 0 && (matches!(self.mode, Mode::Insert) || self.formatting) {
+            let line = self.buf.doc.text().line(pos.0).into_owned();
+            if white_char_at(&line, pos.1 - 1) {
+                return;
+            }
+        }
+        // With `c` in 'formatoptions' and `t` missing: only format comments.
+        if self.has_format_option('c') && !self.has_format_option('t') && self.get_leader_len(&old, false, true).len == 0 {
+            return;
+        }
+        // May start formatting in the previous line, so that after `x` a word moves back up if it fits now.
+        if prev_line && !self.paragraph_start(self.win.line) {
+            self.win.line -= 1;
+            if !self.u_save_cursor() {
+                return;
+            }
+        }
+        // Format and restore the cursor, which the edits move along (`saved_cursor`).
+        let byte_col = self.line_byte(pos.0, pos.1.min(self.line_chars(pos.0)));
+        self.saved_cursor = Some(crate::editor::buffers::Mark { line: pos.0, col: byte_col });
+        self.format_lines(-1, false);
+        if let Some(mk) = self.saved_cursor.take() {
+            let ins = matches!(self.mode, Mode::Insert) || self.formatting;
+            if mk.line >= self.line_count() {
+                self.win.line = self.line_count() - 1;
+                let n = self.line_chars(self.win.line);
+                self.win.col = if ins { n } else { n.saturating_sub(1) };
+            } else {
+                self.win.line = mk.line;
+                let line = self.buf.doc.text().line(mk.line).into_owned();
+                let b = line.floor_char_boundary(mk.col.min(line.len()));
+                let c = graphemes::col_of(&line, b);
+                let n = self.line_chars(mk.line);
+                self.win.col = if ins { c.min(n) } else { c.min(n.saturating_sub(1)) };
+            }
+        }
+        // Insert mode: a space after the cursor keeps the paragraph going when `w` is set and the line was broken there.
+        if !wasatend && self.has_format_option('w') {
+            let line = self.buf.doc.text().line(self.win.line).into_owned();
+            let len = line.len();
+            let cur_byte = self.line_byte(self.win.line, self.win.col);
+            if cur_byte == len {
+                let off = self.buf.doc.text().line_end(self.win.line);
+                self.edit_insert(off, " ");
+                self.did_add_space = true;
+            } else {
+                self.check_auto_format(false);
+            }
+        }
+        // `check_cursor`.
+        self.win.line = self.win.line.min(self.line_count() - 1);
+        let n = self.line_chars(self.win.line);
+        let ins = matches!(self.mode, Mode::Insert) || self.formatting;
+        self.win.col = self.win.col.min(if ins { n } else { n.saturating_sub(1) });
+    }
+
+    /// `check_auto_format`: delete the space `auto_format` added once text follows it (at the end of Insert mode or before the
+    /// next format).
+    pub(super) fn check_auto_format(&mut self, end_insert: bool) {
+        if !self.did_add_space {
+            return;
+        }
+        let line = self.buf.doc.text().line(self.win.line).into_owned();
+        if !white_char_at(&line, self.win.col) {
+            self.did_add_space = false;
+            return;
+        }
+        let c = if end_insert { ' ' } else { char_at(&line, self.win.col + 1).unwrap_or('\0') };
+        if c != '\0' {
+            let off = self.offset();
+            let len = self.cluster_len((self.win.line, self.win.col));
+            if len > 0 {
+                self.edit_delete(off..off + len);
+            }
+            let n = self.line_chars(self.win.line);
+            self.win.col = self.win.col.min(n);
+            self.did_add_space = false;
+        }
+    }
+
+    /// The `auto_format` and `check_auto_format` of `stop_insert`, called when Insert mode stops (Esc, a cursor key).
+    pub(super) fn stop_insert_format(&mut self) {
+        if !self.ins_need_undo && self.has_format_option('a') {
+            let tpos = (self.win.line, self.win.col);
+            let mut cc = 'x';
+            if self.win.col > 0 && self.gchar_cursor().is_none() {
+                self.win.col -= 1;
+                let line = self.buf.doc.text().line(self.win.line).into_owned();
+                cc = char_at(&line, self.win.col).unwrap_or('\0');
+                if !is_white(cc) {
+                    (self.win.line, self.win.col) = tpos;
+                }
+            }
+            self.auto_format(true, false);
+            if is_white(cc) && self.gchar_cursor().is_some() {
+                self.win.col += 1;
+            }
+        }
+        self.check_auto_format(true);
     }
 
     /// `get_number_indent`: the screen column after a number/list header of `line` (`'formatlistpat'`), or -1.
@@ -857,11 +1171,13 @@ impl Editor {
                     }
                     // Put the cursor on the last non-space and format (`State = MODE_INSERT`).
                     let line = self.buf.doc.text().line(lnum as usize).into_owned();
-                    let mut col = graphemes::count(&line);
+                    // `State = MODE_NORMAL; coladvance(MAXCOL)`: the last char, then back over trailing blanks to the last
+                    // non-blank (column 0 on a blank line).
+                    let chars = graphemes::count(&line);
+                    let mut col = chars.saturating_sub(1);
                     while col > 0 {
-                        let b = graphemes::byte_of(&line, col - 1);
-                        let c = line[b..].chars().next();
-                        if matches!(c, Some(' ' | '\t')) {
+                        let b = graphemes::byte_of(&line, col);
+                        if matches!(line[b..].chars().next(), Some(' ' | '\t')) {
                             col -= 1;
                         } else {
                             break;

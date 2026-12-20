@@ -1,0 +1,83 @@
+NVIM v0.13.0
+
+['hello', 'world', 'again'] 3 5
+"---
+
+['hello', 'world', 'again and', 'more text', 'here'] 5 4
+"---
+
+['hello ', 'world ', 'again'] 3 5
+"---
+
+['hello', 'world '] 2 6
+"---
+
+['hello ', 'world '] 2 6
+"---
+
+['hello', 'world', 'again '] 3 6
+"---
+
+['hello', 'world', 'again'] 3 4
+"---
+
+['hello', 'world aga'] 2 9
+"---
+
+['one two', 'three four', 'five six'] 3 8
+"---
+
+['hello', 'world', ''] 3 1
+"---
+
+['hello', 'world', 'again	'] 3 6
+"---
+
+['hello', 'world', 'again more', 'text'] 4 4
+"---
+
+['hello', 'world', '	again	'] 3 7
+"---
+
+['  hello', '  world', '  again', '  and more', '  next', '  line', '  here'] 4 10
+"---
+
+['one two', 'three', 'seven', 'eight nine'] 3 1
+"---
+
+3 more lines
+['one two', 'three four', 'ive six', 'seven', 'eight'] 3 1
+"---
+
+['XX world', 'again'] 1 2
+"---
+
+['hello', 'world', 'again more'] 3 1
+"---
+
+['hello world again more'] 1 13
+"---
+
+['	hello', '	world', '	again', '	and', '	more'] 1 1
+"---
+
+['// hello', '// world', '// again', '// and //', 'more x', 'plain text', 'line here', 'more'] 5 6
+"---
+
+['hello', 'world', 'again and', 'then some'] 4 9
+"---
+
+['hello ', 'world ', 'again more ', 'text here ', 'and more ', 'words<x>'] 6 8
+"---
+
+['hello', 'world', 'again one', 'two three'] 3 7
+"---
+
+['aa bb cc', 'dd ee ff', 'gg hh ii', 'jj kk'] 4 1
+"---
+
+['hello world again more'] 1 1
+"---
+
+2 fewer lines; before #2  0 seconds ago
+[''] 1 1

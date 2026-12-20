@@ -1,0 +1,87 @@
+NVIM v0.13.0
+
+['hello', 'world', 'again'] 3 5
+"---
+
+['hello', 'world', 'again'] 3 5
+"---
+
+['hello world again and more text here'] 1 36
+"---
+
+['hello', 'world', 'again'] 3 5
+"---
+
+['// foo bar', '//'] 2 2
+"---
+
+['# foo bar', ''] 2 1
+"---
+
+['/* foo bar', ' *'] 2 2
+"---
+
+[' * foo bar', ' *'] 2 2
+"---
+
+['/* foo */', ''] 2 1
+"---
+
+['// foo bar'] 1 1
+"---
+
+['// foo bar', ''] 2 1
+"---
+
+['// foo bar', '//'] 2 2
+"---
+
+['//', '// foo bar'] 1 2
+"---
+
+['/* foo bar', ' *'] 2 2
+"---
+
+['', '/* foo bar'] 1 1
+"---
+
+[' * foo bar', ' *'] 2 2
+"---
+
+[' *', ' * foo bar'] 1 2
+"---
+
+['// foo bar', ''] 2 1
+"---
+
+['hello', 'world', 'again'] 3 5
+"---
+
+['XX YY ZZ moregain'] 1 13
+"---
+
+['hello', 'world ag'] 2 8
+"---
+
+['hello', 'world', 'again'] 3 5
+"---
+
+['hello', 'world', 'again more'] 3 10
+"---
+
+['hello', 'world', 'again mo', 'again next', 'line', 'content'] 3 8
+"---
+
+['hello', 'world', 'again and', 'more'] 4 4
+"---
+
+['hello', 'world', 'again and', 'more'] 4 4
+"---
+
+['hello', 'world', 'again'] 3 5
+"---
+
+[' */', ''] 2 1
+"---
+
+[' *', ' */'] 1 2

@@ -483,6 +483,7 @@ impl Editor {
         self.block_insert = Some(BlockInsert { op, bd, pre_textlen, ind_pre_col, ind_pre_vcol, start_insert, change: None });
         let col = self.win.col;
         self.insert_at(col);
+        self.format_after_insert = true;
         // `edit(NUL, false, count1)`: the typed text is repeated `count` times.
         self.insert_repeat = (count, false);
     }
@@ -513,6 +514,7 @@ impl Editor {
         });
         let col = self.win.col;
         self.insert_at(col);
+        self.format_after_insert = true;
     }
 
     /// After Insert mode: copies the text typed on the first line of the block to the others (`op_insert`, `op_change`).

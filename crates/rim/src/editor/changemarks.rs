@@ -585,6 +585,10 @@ impl Editor {
             let line2 = i64::try_from(end).unwrap_or(i64::MAX);
             self.qf_mark_adjust_all(first as i64 + 1, line2, amount.map(|a| a as i64), after as i64);
         }
+        if let Some(mut mk) = self.saved_cursor {
+            adjust_pos(&mut mk, first, end, amount, after, Adj::NoDel);
+            self.saved_cursor = Some(mk);
+        }
         self.buf.marks.retain(|&m, mk| match m {
             // `'"` stays where `clrallmarks` put it (`initpos`) until it is set.
             '"' if (mk.line, mk.col) == (0, 0) => true,
@@ -663,6 +667,10 @@ impl Editor {
             return;
         }
         let one = |mk: &mut Mark| col_adjust_pos(mk, lnum, mincol, lnum_amount, col_amount, spaces_removed);
+        if let Some(mut mk) = self.saved_cursor {
+            col_adjust_pos(&mut mk, lnum, mincol, lnum_amount, col_amount, spaces_removed);
+            self.saved_cursor = Some(mk);
+        }
         for (&m, mk) in self.buf.marks.iter_mut() {
             if matches!(m, 'a'..='z' | 'A'..='Z' | '0'..='9' | '.' | '^' | '<' | '>' | '\'') {
                 one(mk);

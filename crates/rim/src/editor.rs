@@ -858,6 +858,13 @@ pub struct Editor {
     auto_indent: Option<usize>,
     /// `format_lines`/`internal_format` while formatting from an operator (Normal mode `State = MODE_INSERT`).
     pub(super) formatting: bool,
+    /// `did_add_space` of `textformat.c`: `auto_format()` put a space after the cursor to keep a paragraph going.
+    pub(super) did_add_space: bool,
+    /// `saved_cursor` of `textformat.c`: a cursor position kept across formatting and moved with the edits (`mark_adjust`).
+    saved_cursor: Option<buffers::Mark>,
+    /// An operator that changed text through Insert mode (`c`, Visual `I`/`A`, `c` of a block): `auto_format(false, true)`
+    /// runs after Insert mode ends (`op_change`, `do_pending_operator`).
+    pub(super) format_after_insert: bool,
     /// Where the cursor was when the pending operator ran (`oap->cursor_start`).
     op_start_cursor: Pos,
     block_insert: Option<block::BlockInsert>,
@@ -1176,6 +1183,9 @@ impl Editor {
             finish_op: false,
             ins_quiet: false,
             ins_leave_ctrl_c: false,
+            did_add_space: false,
+            saved_cursor: None,
+            format_after_insert: false,
             char_pre_done: false,
             dot_set: false,
             redo_force: false,
@@ -3643,8 +3653,12 @@ impl Editor {
     /// `o`/`O`: a new line below/above with the current line's indent (autoindent).
     fn open_line(&mut self, below: bool) {
         // `open_line`: the indent is made again (`set_indent`) with tabs and spaces as 'expandtab' says, not copied.
+        let line = self.buf.doc.text().line(self.win.line).into_owned();
         let raw = self.indent_of(self.win.line);
-        let indent = self.buf.opts.indent(self.buf.opts.indent_width(&raw));
+        let newindent = self.buf.opts.indent_width(&raw);
+        let do_comments = self.has_format_option('o');
+        let (prefix, _, _) = self.comment_prefix(self.win.line, &line, line.len(), newindent, do_comments, !below, false);
+        let indent = prefix;
         if below {
             self.marks_below = true;
             self.line_add = Some(self.win.line + 1);
@@ -3820,6 +3834,7 @@ impl Editor {
         }
         if matches!(op, '<' | '>') {
             self.shift(a.0, b.0, op == '>', 1, a.1, true);
+            self.auto_format(false, true);
             return;
         }
         if matches!(op, OP_FORMAT | OP_FORMAT2) {
@@ -4062,6 +4077,10 @@ impl Editor {
                 }
             }
         }
+        // `op_delete` formats the paragraph after a charwise delete, before it reports the lines (`msgmore`).
+        if op == 'd' && kind != Kind::Linewise {
+            self.auto_format(false, true);
+        }
         // `op_yank` sets `'[` and `']` to the text (a line: from its start to its end), `op_delete` to where it was.
         if op == 'y' {
             let (s, e) = if kind == Kind::Linewise {
@@ -4143,6 +4162,11 @@ impl Editor {
             } else {
                 self.msgmore(self.line_count() as i64 - old_lines);
             }
+        }
+        if op == 'c' {
+            self.format_after_insert = true;
+        } else if op == 'd' && kind == Kind::Linewise && self.has_format_option('a') && self.u_save_cursor() {
+            self.auto_format(false, true);
         }
     }
 
@@ -4417,7 +4441,9 @@ impl Editor {
         // `nv_put`: `prep_redo_cmd` comes before `do_put`, so `.` repeats a put that found nothing to put as well.
         self.redo_force = true;
         let reg = self.paste_source()?;
-        self.paste_reg(reg, after, n)
+        let r = self.paste_reg(reg, after, n);
+        self.auto_format(false, true);
+        r
     }
 
     fn paste_reg(&mut self, Reg { text, kind }: Reg, after: bool, n: usize) -> Option<usize> {
@@ -4531,6 +4557,7 @@ impl Editor {
             })
             .collect();
         self.paste_reg(Reg { text: lines, kind: RegKind::Line }, true, n);
+        self.auto_format(false, true);
     }
 
     /// `Ctrl+A`/`Ctrl+X`: adds `delta` to the decimal number at or after the cursor in the line.
@@ -4910,6 +4937,7 @@ impl Editor {
                     self.beep_flush();
                 } else {
                     self.join((end_line - a_op.0).max(1), c == 'J');
+                    self.auto_format(false, true);
                 }
             }
             // `visual_key` has set marks `<` and `>` for the range.
@@ -4935,6 +4963,7 @@ impl Editor {
                 // 'selection' old: an exclusive end in column 0 of a later line (the NUL of an empty line) is the end of the line before.
                 let last = if kind == VKind::Char && self.buf.opts.selection == options::Selection::Old && b.0 > a.0 && b.1 == 0 && self.line_chars(b.0) == 0 { b.0 - 1 } else { b.0 };
                 self.shift(a.0, last, c == '>', n, start_col, true);
+                self.auto_format(false, true);
                 // The same 'nostartofline' rule as `operate_pending`.
                 if !self.global_opts.startofline {
                     // A redone charwise area ends at the column `redo_VIsual` worked out (`w_curswant`): that is where `beginline`
@@ -5149,6 +5178,7 @@ impl Editor {
             self.buf.marks.insert('>', b);
         }
         self.win.want_set = true;
+        self.auto_format(false, true);
     }
 
     /// Visual `r<c>`: every selected cluster (not line breaks) becomes `ch`.
@@ -5320,7 +5350,10 @@ impl Editor {
             }
             KeyCode::Escape => self.leave_insert(),
             KeyCode::Char('w' | 'u') if ctrl && bs_denied => self.vim_beep("backspace"),
-            KeyCode::Char(c @ ('w' | 'u')) if ctrl && self.replacing.is_some() => self.replace_bs(if c == 'w' { replace::Bs::Word } else { replace::Bs::Line }),
+            KeyCode::Char(c @ ('w' | 'u')) if ctrl && self.replacing.is_some() => {
+                self.replace_bs(if c == 'w' { replace::Bs::Word } else { replace::Bs::Line });
+                self.auto_format(false, true);
+            }
             // `ins_shift`: one 'shiftwidth' more (`Ctrl+T`) or less (`Ctrl+D`) indent; `0` or `^` before `Ctrl+D` takes it all.
             KeyCode::Char(c @ ('t' | 'd')) if ctrl => {
                 let n = self.insert_keys.len();
@@ -5329,9 +5362,17 @@ impl Editor {
                     _ => None,
                 });
                 self.ins_shift(c == 'd', lastc);
+                self.auto_format(false, true);
+                self.inserted_space = false;
             }
-            KeyCode::Char('w') if ctrl => self.delete_before(true),
-            KeyCode::Char('u') if ctrl => self.delete_before(false),
+            KeyCode::Char('w') if ctrl => {
+                self.delete_before(true);
+                self.auto_format(false, true);
+            }
+            KeyCode::Char('u') if ctrl => {
+                self.delete_before(false);
+                self.auto_format(false, true);
+            }
             // `ins_ctrl_ey`: the char of the line above (`Ctrl+Y`) or below (`Ctrl+E`) at the column of the cursor, taken literally.
             KeyCode::Char(c @ ('e' | 'y')) if ctrl => {
                 let line = if c == 'y' { self.win.line.checked_sub(1) } else { Some(self.win.line + 1) }.filter(|&l| l < self.line_count());
@@ -5345,6 +5386,7 @@ impl Editor {
                     Some(s) => {
                         self.auto_indent = None;
                         self.insert_typed(&s);
+                        self.auto_format(false, true);
                         // What `.` and a count repeat is the char (a space after `Ctrl+V`), not the key: the line above may be
                         // another one then.
                         let lit: Vec<KeyEvent> = s.chars().flat_map(|c| if c == ' ' { vec![KeyEvent::new(KeyCode::Char('v'), KeyModifiers::CONTROL), KeyEvent::from(KeyCode::Char(c))] } else { vec![KeyEvent::from(KeyCode::Char(c))] }).collect();
@@ -5425,6 +5467,7 @@ impl Editor {
                 let off = self.offset();
                 self.insert_typed(&char::from(c as u8 - b'a' + 1).to_string());
                 self.set_dot(off);
+                self.auto_format(false, true);
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) && !mem::take(&mut self.char_pre_done) && let Some(res) = self.do_insert_char_pre(c) => {
                 self.ins_normalchar = true;
@@ -5507,18 +5550,30 @@ impl Editor {
                 if first {
                     self.set_dot(off);
                 }
+                self.auto_format(false, true);
             }
             KeyCode::Tab => {
                 self.inserted_space = false;
                 self.ins_tab();
+                self.auto_format(false, true);
             }
-            KeyCode::Enter => self.newline(),
+            KeyCode::Enter => {
+                self.newline();
+                self.auto_format(false, false);
+                self.inserted_space = false;
+            }
             // A Backspace in a Tab or the indent may delete to the previous stop ('smarttab', 'softtabstop').
             // `ins_bs`: nothing to delete in an empty buffer or before the cursor in the buffer, nothing before where the Insert
             // started unless 'backspace' has `start`, no line break unless it has `eol`, no indent unless it has `indent`.
-            KeyCode::Backspace if self.ins_bs_denied() => self.vim_beep("backspace"),
-            KeyCode::Backspace if self.win.col > 0 && self.ins_bs_stops() => {}
-            KeyCode::Backspace if self.replacing.is_some() => self.replace_bs(replace::Bs::Char),
+            KeyCode::Backspace if self.ins_bs_denied() => {
+                self.vim_beep("backspace");
+                self.auto_format(false, true);
+            }
+            KeyCode::Backspace if self.win.col > 0 && self.ins_bs_stops() => self.auto_format(false, true),
+            KeyCode::Backspace if self.replacing.is_some() => {
+                self.replace_bs(replace::Bs::Char);
+                self.auto_format(false, true);
+            }
             KeyCode::Backspace => {
                 // `ins_bs`: joining with the line above when the Insert began on this line saves it too (`u_save(lnum - 2, lnum + 1)`).
                 if self.win.col == 0 && self.win.line > 0 && self.ins_start.is_none_or(|p| p.0 == self.win.line) {
@@ -5540,9 +5595,13 @@ impl Editor {
                     None => self.edit_delete(start..end),
                 }
                 self.ins_bs_lower_orig();
+                self.auto_format(false, true);
             }
             // `ins_del`: nothing under the cursor, and no next line to join.
-            KeyCode::Delete if self.win.col >= self.line_chars(self.win.line) && (self.win.line + 1 >= self.line_count() || !self.buf.opts.can_bs("eol")) => self.vim_beep("backspace"),
+            KeyCode::Delete if self.win.col >= self.line_chars(self.win.line) && (self.win.line + 1 >= self.line_count() || !self.buf.opts.can_bs("eol")) => {
+                self.vim_beep("backspace");
+                self.auto_format(false, true);
+            }
             KeyCode::Delete => {
                 let start = self.offset();
                 // `ins_del`: joining with the next line saves it too (`do_join`).
@@ -5555,6 +5614,7 @@ impl Editor {
                     let r = self.delcombine(start..start + len).unwrap_or(start..start + len);
                     self.edit_delete(r);
                 }
+                self.auto_format(false, true);
             }
             // `ins_s_left`, `ins_s_right`: a word at a time with Shift or Ctrl; nothing to move over is a beep.
             KeyCode::Left if key.modifiers.intersects(KeyModifiers::SHIFT | KeyModifiers::CONTROL) => {
@@ -5683,10 +5743,17 @@ impl Editor {
                         .collect();
                     self.no_abbr += keys.len();
                     self.ins_typebuf(&keys, mapping::Remap::None);
+                    self.auto_format(false, true);
+                    self.inserted_space = false;
                     return;
                 }
                 // `ins_reg`: a register that does not exist or is empty cannot be inserted.
-                None => return self.vim_beep("register"),
+                None => {
+                    self.vim_beep("register");
+                    self.auto_format(false, true);
+                    self.inserted_space = false;
+                    return;
+                }
             },
             ('v', KeyCode::Char(c @ 'a'..='z')) if ctrl => char::from(c as u8 - b'a' + 1).to_string(),
             ('v', KeyCode::Char(c)) if !ctrl && literal::Lit::begin(c).is_some() => {
@@ -5720,6 +5787,7 @@ impl Editor {
             }
         }
         self.insert_typed(&s);
+        self.auto_format(false, true);
     }
 
     /// Types what `Ctrl+V` or `Ctrl+K` made: over the character under the cursor in Replace mode.
@@ -5765,6 +5833,7 @@ impl Editor {
                 self.rec.extend(end);
             }
             self.insert_typed(c.encode_utf8(&mut [0; 4]));
+            self.auto_format(false, true);
         }
         step == literal::Push::Full
     }
@@ -5835,16 +5904,21 @@ impl Editor {
         if self.replacing == Some(replace::Replace::Virtual) {
             return self.vreplace_newline();
         }
-        let line = self.buf.doc.text().line(self.win.line);
-        let indent: String = graphemes::iter(&line).take(self.win.col).take_while(|g| matches!(*g, " " | "\t")).collect();
+        let line = self.buf.doc.text().line(self.win.line).into_owned();
+        let raw: String = graphemes::iter(&line).take(self.win.col).take_while(|g| matches!(*g, " " | "\t")).collect();
         // `open_line` makes the indent again (`set_indent`) as 'expandtab' says, it does not copy it.
-        let indent = if indent.is_empty() { indent } else { self.buf.opts.indent(self.buf.opts.indent_width(&indent)) };
+        let mut newindent = if raw.is_empty() { 0 } else { self.buf.opts.indent_width(&raw) };
         // for ^^D command in insert mode: the indent it took away
-        let indent = match self.old_indent.take() {
-            Some(w) if indent.is_empty() => self.buf.opts.indent(w),
-            _ => indent,
-        };
+        if let Some(w) = self.old_indent.take()
+            && newindent == 0
+        {
+            newindent = w;
+        }
         self.clear_auto_indent();
+        let split = graphemes::byte_of(&line, self.win.col.min(graphemes::count(&line)));
+        let saved = &line[..split];
+        let do_comments = self.has_format_option('r');
+        let (prefix, _, _) = self.comment_prefix(self.win.line, saved, split, newindent, do_comments, false, true);
         // Strange Vi behaviour: In Replace mode, typing a NL will not delete the character under the cursor.  Only push a NUL on the
         // replace stack, nothing to put back when the NL is deleted.  `open_line`: then the blanks it deletes after the cursor,
         // preceded by a NUL.
@@ -5854,21 +5928,22 @@ impl Editor {
             self.replace_push_nul();
         }
         self.marks_split = true;
-        self.insert(&format!("\n{indent}"));
+        self.insert(&format!("\n{prefix}"));
         self.marks_split = false;
         // `open_line` with 'autoindent' (always on in rim): the blanks the text moved to the new line starts with go.
         let (at, rest) = (self.win.line, self.buf.doc.text().line(self.win.line).into_owned());
-        let blanks = rest.as_bytes()[self.win.col.min(rest.len())..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
+        let from = graphemes::byte_of(&rest, self.win.col.min(graphemes::count(&rest)));
+        let blanks = rest.as_bytes()[from..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
         if replace {
-            let from = self.win.col.min(rest.len());
             self.replace_push(&rest.as_bytes()[from..from + blanks]);
-            // for each character in the new indent, there must be a NUL on the replace stack, for when it is deleted with BS
-            for _ in 0..indent.len() {
+            // for each character of the new indent and comment leader, there must be a NUL on the replace stack
+            for _ in 0..prefix.len() {
                 self.replace_push_nul();
             }
         }
         if blanks > 0 {
-            let range = self.range((at, self.win.col), (at, self.win.col + blanks), Kind::Exclusive);
+            let b = graphemes::col_of(&rest, from + blanks);
+            let range = self.range((at, self.win.col), (at, b), Kind::Exclusive);
             self.edit_delete(range);
         }
         // `open_line`: no `U` after adding a line.
@@ -5964,6 +6039,9 @@ impl Editor {
     /// `'[` and `']` are its ends, the undo group is closed); the next change starts a new one (`stop_arrow`). `end` is where the
     /// cursor was before the key.
     fn start_arrow(&mut self, end: Pos) {
+        if !self.arrow_used {
+            self.stop_insert_format();
+        }
         self.arrow_used = true;
         // `stop_insert`: abandon replace stack
         self.rstack.clear();
@@ -6021,6 +6099,9 @@ impl Editor {
         let block = self.finish_block_insert();
         // `ins_esc`: when an autoindent was removed `w_curswant` stays after the indent (the cursor column is not the one wanted).
         let (temp, temp_vcol) = (self.win.col, self.cursor_vcols().0);
+        if !self.arrow_used {
+            self.stop_insert_format();
+        }
         self.stop_insert_ai();
         let indent_removed = self.win.col != temp;
         if indent_removed {
@@ -6086,6 +6167,10 @@ impl Editor {
             self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
         }
         self.ins_leave_ctrl_c = false;
+        // `op_change` and `do_pending_operator` (`I`/`A` of a block) format after `edit()` returns.
+        if std::mem::take(&mut self.format_after_insert) {
+            self.auto_format(false, true);
+        }
         // `edit()` after the loop of `ins_esc`.
         self.pum_check_clear();
     }

@@ -3888,6 +3888,7 @@ impl Editor {
             }
             retval = true;
         }
+        self.auto_format(false, true);
         // Trigger the CompleteDonePre event to give scripts a chance to act upon the completion before clearing the info, and
         // restore ctrl_x_mode, so that complete_info() can be used.
         self.compl.mode = prev_mode;

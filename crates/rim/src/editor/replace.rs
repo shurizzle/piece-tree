@@ -215,12 +215,14 @@ impl Editor {
         // nothing was typed after goes.)
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
-        let indent: String = line[..at].chars().take_while(|&c| c == ' ' || c == '\t').collect();
-        let indent = if indent.is_empty() { indent } else { self.buf.opts.indent(self.buf.opts.indent_width(&indent)) };
+        let raw: String = line[..at].chars().take_while(|&c| c == ' ' || c == '\t').collect();
+        let newindent = if raw.is_empty() { 0 } else { self.buf.opts.indent_width(&raw) };
         self.clear_auto_indent();
         let l = self.win.line;
         let line = self.buf.doc.text().line(l).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
+        let do_comments = self.has_format_option('r');
+        let (prefix, _, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true);
         // a NL replaces the rest of the line, and starts replacing the next line, so push all of the characters left on the line onto
         // the replace stack.  Call twice because BS over NL expects it.
         self.replace_push_nul();
@@ -240,7 +242,7 @@ impl Editor {
         (self.win.line, self.win.col) = (l + 1, 0);
         self.win.want_set = true;
         // gets the stuff on the new line and inserts it char by char, pushing old stuff onto the replace stack
-        for c in indent.chars() {
+        for c in prefix.chars() {
             self.replace_char(c);
         }
         self.u_clearline();

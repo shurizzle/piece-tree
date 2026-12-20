@@ -57,6 +57,7 @@ impl Editor {
         let cur = graphemes::byte_of(&line, self.win.col);
         let start = self.buf.doc.text().line_to_offset(l);
         self.edit_replace(start..start + old.len(), &new);
+        self.adjust_saved_cursor_indent(l, old.len(), new.len());
         let line = self.buf.doc.text().line(l).into_owned();
         let cur = if cur >= old.len() { cur - old.len() + new.len() } else { cur.min(new.len()) };
         self.win.col = graphemes::col_of(&line, cur);
