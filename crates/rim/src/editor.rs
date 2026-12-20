@@ -2982,8 +2982,11 @@ impl Editor {
                 }
             }
         }
-        if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && !std::mem::take(&mut self.keep_cursor_col) {
-            self.clamp_normal();
+        if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty() {
+            self.mb_check_adjust_col();
+            if !std::mem::take(&mut self.keep_cursor_col) {
+                self.clamp_normal();
+            }
         }
     }
 
@@ -3278,8 +3281,9 @@ impl Editor {
                     // `do_pending_operator` with `motion_force`: the type of the motion changes (the `o_v` rule still applies, a delete
                     // that takes whole lines does not).
                     let kind = Self::forced_kind(cmd.force, kind);
-                    let start_add = self.win.coladd;
+                    let start_add = self.adjust_wide_coladd((self.win.line, self.win.col), self.win.coladd);
                     let end_add = self.pending_coladd.take().unwrap_or(0);
+                    let end_add = self.adjust_wide_coladd(to, end_add);
                     if cmd.force == Some('\x16') {
                         self.force_sa = start_add;
                         self.force_ea = end_add;
@@ -3389,12 +3393,14 @@ impl Editor {
                 }
             }
             'R' => {
+                self.normal_insert_col();
                 self.replacing = Some(replace::Replace::Normal);
                 self.insert_was_virtual = false;
                 self.enter_insert();
             }
             // `nv_Replace` with `gR`: `edit()` in MODE_VREPLACE state.
             G_VREPLACE => {
+                self.normal_insert_col();
                 self.replacing = Some(replace::Replace::Virtual);
                 self.insert_was_virtual = true;
                 self.orig_line_count = self.line_count();
@@ -3409,6 +3415,7 @@ impl Editor {
                     return;
                 }
                 let c = arg();
+                self.normal_insert_col();
                 self.replacing = Some(replace::Replace::Virtual);
                 self.insert_was_virtual = true;
                 self.orig_line_count = self.line_count();
@@ -3466,9 +3473,24 @@ impl Editor {
             },
             G_INSERT => {
                 // At the mark `^`, where Insert mode was last left.
-                if let Some(off) = self.mark('^') {
-                    (self.win.line, self.win.col) = self.pos_of(off);
+                if let Some(mk) = self.mark_get('^') {
+                    let l = mk.line.min(self.line_count() - 1);
+                    let text = self.buf.doc.text();
+                    let line = text.line(l);
+                    let mut add = mk.coladd;
+                    let mut col = mk.col.min(line.len());
+                    // A mark whose column went past the shortened line keeps the extra as virtual space.
+                    if mk.col > line.len() {
+                        if self.virtual_active() {
+                            add += mk.col - line.len();
+                        }
+                        col = line.len();
+                    }
+                    let col = graphemes::col_of(&line, line.floor_char_boundary(col));
+                    (self.win.line, self.win.col) = (l, col);
+                    self.win.coladd = add;
                 }
+                self.normal_insert_col();
                 self.insert_at(self.win.col);
             }
             // `nv_undo` and `nv_redo` want the column of the cursor again (`:undo` and `g-` do not).
@@ -3557,6 +3579,7 @@ impl Editor {
                         c += 1;
                     } else if l + 1 < self.line_count() {
                         (l, c) = (l + 1, 0);
+                        self.win.coladd = 0;
                     }
                     if c >= self.line_chars(l) {
                         if wrap && l + 1 < self.line_count() {
@@ -3718,9 +3741,16 @@ impl Editor {
             '\x18' => self.add_number(-(n as i64)),
             'm' => {
                 let off = self.offset();
-                if !self.set_mark(arg(), off) {
+                let m = arg();
+                if !self.set_mark(m, off) {
                     // `nv_mark`: `clearopbeep`.
                     self.beep_flush();
+                } else {
+                    // `setmark` keeps the cursor's `coladd` with the mark.
+                    let key = if m == '`' { '\'' } else { m };
+                    if let Some(mk) = self.buf.marks.get_mut(&key) {
+                        mk.coladd = self.win.coladd;
+                    }
                 }
             }
             'q' => match arg() {
@@ -3863,6 +3893,28 @@ impl Editor {
     fn stuff_replace_tab(&mut self, n: usize) {
         let keys: Vec<_> = n.to_string().chars().map(|c| KeyCode::Char(c).into()).chain([KeyCode::Char('R').into(), KeyCode::Tab.into(), KeyCode::Escape.into()]).map(getchar::mkey_of).collect();
         self.ins_typebuf(&keys, mapping::Remap::None);
+    }
+
+    /// `mark_mb_adjustpos`: `coladd` 1 on the right half of a wide char is the start of it.
+    pub(super) fn adjust_wide_coladd(&self, (line, col): Pos, add: usize) -> usize {
+        if add == 1 && col < self.line_chars(line) {
+            let ch = self.char_at((line, col));
+            if ch != '\t' && !ch.is_control() {
+                let (a, e, _) = self.vvcol(line, col, 0);
+                if e.saturating_sub(a) > 1 {
+                    return 0;
+                }
+            }
+        }
+        add
+    }
+
+    /// `mb_check_adjust_col` at the end of a Normal or Visual mode command: `coladd` 1 on the right half of a wide char is 0.
+    fn mb_check_adjust_col(&mut self) {
+        if self.win.col != 0 && self.win.coladd > 0 {
+            let add = self.adjust_wide_coladd((self.win.line, self.win.col), self.win.coladd);
+            self.win.coladd = add;
+        }
     }
 
     /// `nv_edit` for `i` and `a`: a cursor in virtual space goes to the cell it is at (`coladvance(getviscol())` pretending Insert mode).
@@ -4152,7 +4204,8 @@ impl Editor {
             let mut startspaces = 0usize;
             if l == a.0 {
                 startcol = self.line_byte(l, a.1).min(plen);
-                if sa > 0 && a.1 < self.line_chars(l) {
+                // Only a Tab holds a partial `coladd`; on a wide char its right half counts as the start (`mark_mb_adjustpos`).
+                if sa > 0 && a.1 < self.line_chars(l) && self.char_at((l, a.1)) == '\t' {
                     let (cs, e, _) = self.vcols_at((l, a.1));
                     let ce = e.saturating_sub(1);
                     if ce != cs {
@@ -4423,6 +4476,10 @@ impl Editor {
             b = nb;
             range = nr;
         }
+        // `op_delete`: "When deleted a char in the line, reset coladd." (`gchar_cursor() != NUL`).
+        if matches!(op, 'd' | 'c') && kind != Kind::Linewise && virtual_op && a.0 == b.0 && a.1 < self.line_chars(a.0) {
+            self.win.coladd = 0;
+        }
         let tick0 = self.buf.changedtick;
         match (op, kind) {
             ('y', Kind::Linewise) => {
@@ -4557,6 +4614,10 @@ impl Editor {
                 }
                 self.win.line = a.0;
                 self.set_col(a.1);
+                if matches!(op, 'd' | 'c') && kind != Kind::Linewise && self.win.col == a.1 && sa == 0 && self.win.coladd == 1 {
+                    // `x` on the right half of a wide char (the start's `coladd` was not valid): the cursor keeps no offset.
+                    self.win.coladd = 0;
+                }
                 if op == 'y' {
                     // `op_yank`: the cursor stays on the start of the area, virtual offset and all.
                     self.win.coladd = sa;
@@ -4975,6 +5036,9 @@ impl Editor {
                     at
                 };
                 self.win.line = line;
+                if !self.put_cursend {
+                    self.win.coladd = 0;
+                }
                 self.set_col(self.first_non_blank(line));
                 self.msgmore(s.matches('\n').count() as i64 + i64::from(!s.ends_with('\n')));
                 // `do_put`: `'[` is the start of the first line, `']` the last char of the last, `'.` the first line.
@@ -5071,12 +5135,25 @@ impl Editor {
     fn add_number(&mut self, delta: i64) {
         // `op_addsub`: the line is saved before a number is looked for.
         self.u_save_cursor();
+        let virt = self.virtual_active();
+        let save_add = self.win.coladd;
+        if virt {
+            self.win.coladd = 0;
+            // `do_addsub`: a cursor in virtual space is past the end if its column is the last one.
+            if self.win.col + usize::from(save_add > 0) >= self.line_chars(self.win.line) {
+                self.win.coladd = save_add;
+                return;
+            }
+        }
         let line = self.buf.doc.text().line(self.win.line);
         let from = byte_of_col(&line, self.win.col);
         let Some(k) = line[from..].find(|c: char| c.is_ascii_digit()) else {
             // `do_addsub`: no number to change beeps, but not on an empty line or past the end.
             if from < line.len() {
                 self.beep_flush();
+            }
+            if virt {
+                self.win.coladd = save_add;
             }
             return;
         };
@@ -5089,12 +5166,18 @@ impl Editor {
         let col = graphemes::col_of(&line, start);
         let Some(v) = s.parse::<i64>().ok().and_then(|v| v.checked_add(delta)) else {
             self.error("Number out of range");
+            if virt {
+                self.win.coladd = save_add;
+            }
             return;
         };
         let v = v.to_string();
         let off = self.buf.doc.text().line_to_offset(self.win.line);
         self.edit_replace(off + start..off + end, &v);
         self.set_col(col + v.len() - 1);
+        if virt {
+            self.win.coladd = 0;
+        }
     }
 
     fn visual_key(&mut self, key: KeyEvent, kind: VKind) {
@@ -5944,10 +6027,18 @@ impl Editor {
                 self.inserted_space = false;
             }
             KeyCode::Char('w') if ctrl => {
-                self.delete_before(true);
+                if self.win.coladd > 0 {
+                    self.win.coladd = 0;
+                } else {
+                    self.delete_before(true);
+                }
                 self.auto_format(false, true);
             }
             KeyCode::Char('u') if ctrl => {
+                // `ins_bs`: `BACKSPACE_LINE` eats the virtual spaces, then goes on as usual.
+                if self.win.coladd > 0 {
+                    self.win.coladd = 0;
+                }
                 self.delete_before(false);
                 self.auto_format(false, true);
             }
@@ -6145,6 +6236,11 @@ impl Editor {
             // started unless 'backspace' has `start`, no line break unless it has `eol`, no indent unless it has `indent`.
             KeyCode::Backspace if self.ins_bs_denied() => {
                 self.vim_beep("backspace");
+                self.auto_format(false, true);
+            }
+            // `ins_bs`: in virtual space a Backspace eats a virtual space before the indent or replace logic.
+            KeyCode::Backspace if self.win.coladd > 0 => {
+                self.win.coladd -= 1;
                 self.auto_format(false, true);
             }
             KeyCode::Backspace if self.win.col > 0 && self.ins_bs_stops() => self.auto_format(false, true),
@@ -6502,6 +6598,12 @@ impl Editor {
         if self.replacing == Some(replace::Replace::Virtual) {
             return self.vreplace_newline();
         }
+        // `ins_eol`: put the cursor on the NUL when it is on the last char with `coladd` (after `Ctrl+O`).
+        if self.virtual_active() && self.win.coladd > 0 {
+            let v = self.cursor_vcols().2;
+            let (c, a, _) = self.coladvance2(self.win.line, false, true, v);
+            (self.win.col, self.win.coladd) = (c, a);
+        }
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let raw: String = graphemes::iter(&line).take(self.win.col).take_while(|g| matches!(*g, " " | "\t")).collect();
         // `open_line` makes the indent again (`set_indent`) as 'expandtab' says, it does not copy it.
@@ -6739,8 +6841,11 @@ impl Editor {
         if let Some(off) = block.op_end {
             self.put_off(']', off);
         }
-        // `^`: where Insert mode was left, for `gi`.
+        // `^`: where Insert mode was left, for `gi` (with its `coladd`).
         self.put_off('^', self.offset());
+        if let Some(mk) = self.buf.marks.get_mut(&'^') {
+            mk.coladd = self.win.coladd;
+        }
         self.end_command();
         // `insert_check` runs before the Esc is read: with no repeat left `update_curswant()` takes the column the cursor is on
         // (past the last char), and `ins_esc` only flags it for a new update. An Ex command that follows (`:m`, `:t`, `:N`) uses

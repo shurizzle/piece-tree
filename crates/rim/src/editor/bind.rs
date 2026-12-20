@@ -19,7 +19,7 @@ pub(super) struct BindState {
     pub did_syncbind: bool,
     /// `prev_curwin`, `prev_cursor` of `do_check_cursorbind`.
     prev_curwin: Option<usize>,
-    prev_cursor: (usize, usize),
+    prev_cursor: (usize, usize, usize),
 }
 
 impl Editor {
@@ -157,7 +157,7 @@ impl Editor {
 
     /// `do_check_cursorbind`: the 'cursorbind' windows of the tab page put their cursor on the line and column of the current one.
     pub(super) fn do_check_cursorbind(&mut self) {
-        let pos = (self.win.line, self.win.col);
+        let pos = (self.win.line, self.win.col, self.win.coladd);
         if self.bind.prev_curwin == Some(self.win.id) && self.bind.prev_cursor == pos {
             return;
         }
@@ -174,11 +174,35 @@ impl Editor {
             }
             self.with_window(w, |e| {
                 e.win.line = if e.win.opts.diff { (e.diff_get_corresponding_line(old_curbuf, line as i64 + 1) - 1).max(0) as usize } else { line }.min(e.line_count() - 1);
-                // `check_cursor` with `restart_edit` set: the cursor may be just past the end of the line; `mb_adjust_cursor` puts it on
-                // the start of the char it is in.
-                let len = e.buf.doc.text().line(e.win.line).len();
-                e.win.col = e.line_col(e.win.line, col.min(len));
-                e.win.coladd = coladd;
+                // `do_check_cursorbind`: the byte column and `coladd` of the source, then `check_cursor` with `restart_edit` set (the
+                // cursor may be just past the end of the line) and `mb_adjust_cursor`.
+                let line_bytes = e.buf.doc.text().line(e.win.line).len();
+                let mut bcol = col.min(line_bytes);
+                let oldcol = col;
+                let oldcoladd = oldcol + coladd;
+                let mut add = coladd;
+                if line_bytes == 0 {
+                    bcol = 0;
+                } else if oldcol >= line_bytes {
+                    bcol = line_bytes;
+                }
+                // `check_cursor_col` with 'virtualedit' "all": the visual column is kept on a shorter line.
+                if e.ve_flags() == super::options::VE_ALL {
+                    if oldcoladd > bcol {
+                        add = oldcoladd - bcol;
+                        if bcol + 1 < line_bytes {
+                            let cluster = e.line_col(e.win.line, bcol);
+                            let (a, end, _) = e.vcols_at((e.win.line, cluster));
+                            add = add.min((end as isize - 1 - a as isize).max(0) as usize);
+                        }
+                    } else {
+                        add = 0;
+                    }
+                }
+                let cluster = e.line_col(e.win.line, bcol);
+                e.win.col = cluster;
+                // `mb_adjust_cursor`: a `coladd` of 1 on the right half of a wide char is 0.
+                e.win.coladd = e.adjust_wide_coladd((e.win.line, cluster), add);
                 (e.win.want_col, e.win.want_set) = (curswant, set_curswant);
                 e.clear_valid(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT);
                 // Avoid a scroll here for the cursor position, 'scrollbind' is more important.

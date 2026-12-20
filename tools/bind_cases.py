@@ -210,6 +210,15 @@ FIXED = [
     ["e a.x", "e b.x", "exe \"normal! \\<C-W>^\"", "echo getjumplist()[1] len(getjumplist()[0])"],
     # winrestview / topline changes made by Ex commands do not sync, the next Normal command does
     TWO + [BOTH, "call winrestview({'topline': 30})", "echo getwininfo(win_getid(2))[0].topline", "normal! j"],
+    # 'cursorbind' with 'virtualedit': the coladd and visual column follow
+    TWO + [CBOTH, "windo set ve=all", "normal! 1G5l", "normal! l"],
+    TWO + [CBOTH, "windo set ve=all", "normal! 1G5l", "echo getcurpos(win_getid(1))[1:5] getcurpos(win_getid(2))[1:5]"],
+    TWO + [CBOTH, "windo set ve=all", "normal! 1G$", "normal! l", "echo map(range(1, winnr('$')), {_, w -> getcurpos(win_getid(w))[1:5]})"],
+    ["set nowrap lines=20 columns=60", "e a.x", "vsplit", "enew", "call setline(1, ['abc', 'abcdefghij', 'x'])", "windo set cursorbind ve=all", "wincmd w", "call setpos('.', [0,1,4,2])", "normal! l", "echo map(range(1, winnr('$')), {_, w -> getcurpos(win_getid(w))[1:4]})"],
+    ["set nowrap lines=20 columns=60", "e a.x", "vsplit", "enew", "call setline(1, ['a\tb', 'a日b', 'x'])", "windo set cursorbind ve=all", "wincmd w", "call setpos('.', [0,1,2,1])", "normal! l", "echo map(range(1, winnr('$')), {_, w -> [getcurpos(win_getid(w))[1:4], winsaveview(win_getid(w)).coladd]})"],
+    ["set nowrap lines=20 columns=60", "e a.x", "vsplit", "enew", "call setline(1, ['abc', 'a日b', 'x'])", "windo set cursorbind ve=all", "wincmd w", "call setpos('.', [0,1,4,2])", "normal! l", "echo map(range(1, winnr('$')), {_, w -> getcurpos(win_getid(w))[1:4]})"],
+    TWO + [CBOTH, "windo set ve=all", "normal! 1G5l", "wincmd w", "normal! 1G5l", "normal! l"],
+    TWO + [CBOTH, "windo set ve=onemore", "normal! 1G$", "normal! l"],
 ]
 
 rng = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 1)

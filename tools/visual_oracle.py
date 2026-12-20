@@ -120,6 +120,32 @@ def cases():
                 if style == 2:
                     opts += ["set nowrap", "set cul"]
                 out.append({"o": opts, "l": lines, "k": keys})
+    # 'virtualedit': a block past the end wraps over rows with 'breakindent' and 'showbreak'.
+    long = "abcdefghij" * 10
+    wlines = [
+        ["abc", long, "ab"],
+        ["a\tb", long, "abcdef"],
+        ["", long, "ab"],
+        ["abc", long, ""],
+    ]
+    wkeys = [
+        "\x164l2j5l",
+        "\x162j$",
+        "\x164l2j2l",
+        "v4l2j",
+        "v$j",
+    ]
+    wopts = [
+        ["set wrap", "set breakindent", "set showbreak=>>"],
+        ["set wrap", "set showbreak=>>"],
+        ["set wrap", "set breakindent", "set breakindentopt=shift:4", "set showbreak=>>"],
+        ["set wrap", "set breakindent"],
+    ]
+    for ve in ("all", "block"):
+        for lines, keys in zip(wlines, wkeys):
+            for o in wopts:
+                opts = hv + ["set ve=" + ve] + o
+                out.append({"o": opts, "l": lines, "k": keys})
     return out
 
 

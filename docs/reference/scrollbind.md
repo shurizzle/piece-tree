@@ -48,4 +48,5 @@ another window shows it. `CTRL-W ^` (and `CTRL-W CTRL-^`) splits and edits the a
 Diff windows (`'diff'`) always bind vertically and sync by the lines of the diff: `check_scrollbind` takes `diff_set_topline`,
 'cursorbind' `diff_get_corresponding_line` ([diff.md](diff.md)).
 
-Not ported: 'virtualedit' (`coladd` is only what `winrestview()` set).
+`'virtualedit'`: `'cursorbind'` copies `coladd` and, with 'virtualedit' `all`, keeps the visual column when the other line is shorter
+(`check_cursor_col`), then `mb_adjust_cursor`; `'scrollbind'` is not affected. Cases with `coladd` are in `bind.vim`.

@@ -7589,3 +7589,2171 @@ call setpos(".", [0, 1, 4, 2])
 call feedkeys("\<C-v>jp", "x")
 echo getline(1, "$")
 echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+normal! 8l
+call feedkeys("fb", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 8l
+call feedkeys("Fa", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 8l
+call feedkeys("ta", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 8l
+call feedkeys("Ta", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 8l
+call feedkeys("fb;", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 8l
+call feedkeys("Fa;", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 1l
+call feedkeys("fb,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=all
+call cursor(1,1)
+normal! 1l
+call feedkeys("Fa,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("t\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("2f\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>df", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>dt", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\tb"])
+set ve=all
+call cursor(1,1)
+call feedkeys("dtb", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\tb"])
+set ve=all
+call cursor(1,1)
+call feedkeys("dt\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc def"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys("Fb", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a. b. c"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 7, 2])
+call feedkeys(")", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a. b. c"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 7, 2])
+call feedkeys("(", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["{ a }", "b"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("}", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["{ a }", "b"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("{", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["((a))", "x"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("[(", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a", "{", "}"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("]]", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a", "{", "}"])
+set ve=all
+call cursor(3,1)
+call feedkeys("[[", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+let @/ = 'bc'
+call feedkeys("n", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+let @/ = 'bc'
+call feedkeys("N", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys("*", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys("#", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys('/abc\<CR>', 'x')
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys('?bc\<CR>', 'x')
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! `a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! 'a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=all
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! G
+normal! ``
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=all
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("iX\<Esc>", "x")
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! gi
+call feedkeys("Y\<Esc>", "x")
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("iX\<Esc>", "x")
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 1, 0])
+normal! gi
+call feedkeys("Y\<Esc>", "x")
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc 5"])
+set ve=all
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc 5"])
+set ve=all
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-X>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc 5"])
+set ve=all
+call setpos('.', [0, 1, 5, 0])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc 5"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('RX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('gRX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('grX', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\tb"])
+set ve=all
+call cursor(1,1)
+normal! 2l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('RX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 8l
+call feedkeys("fb", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 8l
+call feedkeys("Fa", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 8l
+call feedkeys("ta", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 8l
+call feedkeys("Ta", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 8l
+call feedkeys("fb;", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 8l
+call feedkeys("Fa;", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 1l
+call feedkeys("fb,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 1l
+call feedkeys("Fa,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("t\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("2f\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>df", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>dt", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\tb"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("dtb", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\tb"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("dt\<Tab>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc def"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys("Fb", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a. b. c"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 7, 2])
+call feedkeys(")", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a. b. c"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 7, 2])
+call feedkeys("(", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["{ a }", "b"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("}", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["{ a }", "b"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("{", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["((a))", "x"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("[(", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a", "{", "}"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("]]", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a", "{", "}"])
+set ve=onemore
+call cursor(3,1)
+call feedkeys("[[", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+let @/ = 'bc'
+call feedkeys("n", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+let @/ = 'bc'
+call feedkeys("N", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys("*", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys("#", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys('/abc\<CR>', 'x')
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc abc", "abc"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 8, 2])
+call feedkeys('?bc\<CR>', 'x')
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! `a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! 'a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=onemore
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! G
+normal! ``
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("iX\<Esc>", "x")
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 2, 1, 0])
+normal! gi
+call feedkeys("Y\<Esc>", "x")
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("iX\<Esc>", "x")
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 1, 0])
+normal! gi
+call feedkeys("Y\<Esc>", "x")
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc 5"])
+set ve=onemore
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc 5"])
+set ve=onemore
+call setpos('.', [0, 1, 6, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-X>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc 5"])
+set ve=onemore
+call setpos('.', [0, 1, 5, 0])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc 5"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('\<C-A>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('RX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('gRX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('grX', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\tb"])
+set ve=onemore
+call cursor(1,1)
+normal! 2l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('RX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i\<BS>\<BS>X\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i\<BS>\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc def"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys('iX\<Esc>', 'x')
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 9, 2])
+call feedkeys('i\<C-W>Y\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc def"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys('iX\<Esc>', 'x')
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 9, 2])
+call feedkeys('i\<C-U>Y\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i\<Home>X\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i\<BS>\<CR>X\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i\<C-O>lX\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call cursor(1,1)
+normal! 5l
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i\<C-O>l\<CR>X\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "abcdef"])
+set ve=all
+set wrap
+call cursor(1,1)
+call setpos('.', [0, 1, 4, 3])
+call feedkeys("gj", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef", "abc"])
+set ve=all
+set wrap
+call cursor(1,1)
+normal! $
+call feedkeys("gj", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>d,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>d;", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>y,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=all
+call cursor(1,1)
+call feedkeys("f\<Tab>c,X\<Esc>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=all
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("p", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=all
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("P", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=all
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("gp", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=all
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("gP", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("3~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("g~l", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("gUl", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=all
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("~~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["", "abc"])
+set ve=all
+call setpos('.', [0, 1, 1, 0])
+call feedkeys("~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("l", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("h", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("x", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 1, 0])
+echo getpos("'a")
+normal! `a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 1, 0])
+normal! 'a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=all
+call setpos('.', [0, 1, 3, 1])
+call feedkeys("vll", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef"])
+set ve=all
+set tw=4 fo=a
+call setpos('.', [0, 1, 5, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i \<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef"])
+set ve=all
+set tw=4 fo=a
+call setpos('.', [0, 1, 5, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i x\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc def"])
+set ve=all
+set tw=6 fo=a
+call setpos('.', [0, 1, 5, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i \<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>d,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>d;", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>y,", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["\tabc\tdef"])
+set ve=onemore
+call cursor(1,1)
+call feedkeys("f\<Tab>c,X\<Esc>", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=onemore
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("p", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=onemore
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("P", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=onemore
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("gp", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=onemore
+call cursor(1,1)
+call setreg('"', 'ZZ\n', 'V')
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("gP", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("3~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("g~l", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("gUl", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc", "def"])
+set ve=onemore
+call setpos('.', [0, 1, 4, 2])
+call feedkeys("~~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["", "abc"])
+set ve=onemore
+call setpos('.', [0, 1, 1, 0])
+call feedkeys("~", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("l", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("h", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("x", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 1, 0])
+echo getpos("'a")
+normal! `a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 2, 1])
+call feedkeys("ma", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call setpos('.', [0, 1, 1, 0])
+normal! 'a
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["a\u65e5b"])
+set ve=onemore
+call setpos('.', [0, 1, 3, 1])
+call feedkeys("vll", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef"])
+set ve=onemore
+set tw=4 fo=a
+call setpos('.', [0, 1, 5, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i \<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abcdef"])
+set ve=onemore
+set tw=4 fo=a
+call setpos('.', [0, 1, 5, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i x\<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc def"])
+set ve=onemore
+set tw=6 fo=a
+call setpos('.', [0, 1, 5, 2])
+call feedkeys("", "x")
+echo getline(1, '$')
+echo string(getreg('"'))
+echo St()
+call feedkeys('i \<Esc>', 'x')
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregion([0,1,1,0],[0,1,3,2]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregionpos([0,1,1,0],[0,1,3,2]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregionpos([0,1,1,0],[0,1,3,2], {'eol': 1}))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregionpos([0,1,2,3],[0,2,4,1]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregion([0,1,2,3],[0,2,4,1]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregion([0,1,2,3],[0,2,4,1], {'type': 'v', 'exclusive': 1}))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregionpos([0,2,1,0],[0,2,5,2]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregion([0,2,1,0],[0,2,5,2]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregion([0,3,1,0],[0,4,1,3]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregionpos([0,3,1,0],[0,4,1,3]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregionpos([0,1,1,0],[0,2,3,2], {'type': "\x161"}))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=all
+call setline(1, ["a	b", "a日b", "abc", ""])
+echo string(getregion([0,1,1,0],[0,2,3,2], {'type': "\x161"}))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+set ve=block
+call setline(1, ["abc", "def"])
+echo string(getregionpos([0,1,1,0],[0,1,4,2]))
+"---
+function! St()
+  let p = getcurpos()
+  let v = winsaveview()
+  return [line('.'), col('.'), p[2], p[3], p[4], virtcol('.'), v.col, v.coladd, v.curswant, &ve, &l:ve]
+endfunction
+call setline(1, ["abc"])
+set ve=onemore
+echo string(getregion([0,1,1,0],[0,1,4,0]))

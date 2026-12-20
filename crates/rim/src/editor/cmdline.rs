@@ -897,6 +897,8 @@ impl Editor {
             // `setpcmark` does nothing under `:global`: the mark stays.
             let busy = self.scripts.global_busy;
             self.scripts.global_busy |= !mark;
+            // `nv_search`: the cursor's `coladd` is cleared after the search found something.
+            self.pending_coladd = Some(0);
             self.move_to('n', to);
             self.scripts.global_busy = busy;
         }

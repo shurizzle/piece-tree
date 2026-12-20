@@ -2197,6 +2197,25 @@ impl Editor {
                             }
                         }
                     }
+                    // A charwise Visual area whose cursor is past the end of its line draws the blank virtual cells up to the cursor
+                    // (`drawline.c` the NUL branch with `wlv.vcol < wlv.tocol`); the cursor cell itself is outside.
+                    if active && matches!(self.mode, Mode::Visual(VKind::Char)) && !self.select && last && n == self.win.line
+                        && self.anchor <= (self.win.line, self.win.col) && self.win.col >= self.line_chars(n) && self.win.coladd > 1
+                    {
+                        let len = self.line_chars(n);
+                        let (row_v, row_w) = if wrap { (ww.row_start(k.min(r.len().saturating_sub(1))), ww.row_width(k)) } else { (self.win.left, text_w) };
+                        let used: usize = spans[gut..].iter().map(|sp| str_width(&sp.text)).sum();
+                        let lo = (len + 1).max(row_v + used);
+                        let hi = (len + self.win.coladd).min(row_v + row_w);
+                        if lo < hi {
+                            let st = area_over(false, None, None, line_at(lo));
+                            let n_sp = hi - lo;
+                            match spans.last_mut() {
+                                Some(l) if l.style == st => l.text.push_str(&" ".repeat(n_sp)),
+                                _ => spans.push(Span { style: st, text: " ".repeat(n_sp) }),
+                            }
+                        }
+                    }
                     // `linehl` of a sign, `QuickFixLine` or a `CursorLine` that replaces them: the whole line gets the group, to the end of the window.
                     let row_line_style = cul_line_style.filter(|_| dcul_x(if wrap { ww.row_start(k.min(r.len().saturating_sub(1))) } else { self.win.left })).or(line_style);
                     if let Some((ls, lh)) = row_line_style {

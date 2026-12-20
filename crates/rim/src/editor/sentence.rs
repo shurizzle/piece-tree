@@ -442,7 +442,7 @@ impl Editor {
             '(' | ')' => {
                 let p = self.findsent(key == ')', n, from)?;
                 // `adjust_cursor`: not on the NUL past the end of a line, and then the motion includes the last char.
-                if p.c > 0 && self.gchar(p) == 0 && !self.visual_past() {
+                if p.c > 0 && self.gchar(p) == 0 && !self.visual_past() && !self.virtual_active() && self.ve_flags() & super::options::VE_ONEMORE == 0 {
                     let line = self.text_line(p.l);
                     (P { l: p.l, c: line.floor_char_boundary(p.c - 1) }, true)
                 } else {

@@ -1,19 +1,17 @@
 //! `getregion()` and `getregionpos()` (`eval/funcs.c`): the text or the positions of a Visual-like region between two positions, as the type
 //! and 'selection' say.
-// shortcut: no 'virtualedit' in rim, so `virtual_op` is always off (`coladd` is 0, a tab is never part of a selection)
 
 use super::{Value, funcs::int};
 use crate::editor::{
     Editor,
     block::{BOp, BlockOp, block_prep},
-    graphemes,
 };
 
 /// What the argument check of `getregionpos` found.
 struct Region {
-    /// The corners as (line, byte column), the first before the second.
-    p1: (usize, usize),
-    p2: (usize, usize),
+    /// The corners as (line, byte column, `coladd`), the first before the second.
+    p1: (usize, usize, usize),
+    p2: (usize, usize, usize),
     inclusive: bool,
     kind: Kind,
     /// The block (`oap`) of a blockwise region.
@@ -28,18 +26,19 @@ enum Kind {
     Block,
 }
 
-/// `list2fpos`: `[fnum, lnum, col, off]`.
-fn list2fpos(e: &mut Editor, v: &Value) -> Option<(i64, i64, i64)> {
+/// `list2fpos`: `[fnum, lnum, col, coladd, curswant]` (the last two optional; `curswant` is not read here).
+fn list2fpos(e: &mut Editor, v: &Value) -> Option<(i64, i64, i64, i64)> {
     let Value::List(l) = v else { return None };
     let items = l.borrow().to_vec();
-    if !(3..=4).contains(&items.len()) {
+    if !(3..=5).contains(&items.len()) {
         return None;
     }
     let (fnum, lnum, col) = (e.nr_chk(&items[0])?, e.nr_chk(&items[1])?, e.nr_chk(&items[2])?);
-    if let Some(off) = items.get(3) {
-        e.nr_chk(off)?;
-    }
-    Some((fnum, lnum, col))
+    let add = match items.get(3) {
+        Some(off) => e.nr_chk(off)?.max(0),
+        None => 0,
+    };
+    Some((fnum, lnum, col, add))
 }
 
 /// `getregionpos`: `None` is `FAIL`.
@@ -52,8 +51,8 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
     {
         return None;
     }
-    let (f1, l1, c1) = list2fpos(e, &a[0])?;
-    let (f2, l2, c2) = list2fpos(e, &a[1])?;
+    let (f1, l1, c1, a1) = list2fpos(e, &a[0])?;
+    let (f2, l2, c2, a2) = list2fpos(e, &a[1])?;
     if f1 != f2 {
         return None;
     }
@@ -97,8 +96,8 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
     }
     e.with_buffer(id, |e| {
         let count = e.line_count() as i64;
-        let mut pos = [(l1, c1), (l2, c2)];
-        for (l, c) in &mut pos {
+        let mut pos = [(l1, c1, a1), (l2, c2, a2)];
+        for (l, c, _) in &mut pos {
             if *l < 1 || *l > count {
                 e.error(format!("E966: Invalid line number: {l}"));
                 return None;
@@ -111,9 +110,10 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
                 return None;
             }
         }
+        let virtual_op = e.virtual_active();
         // Adjustment: the columns are bytes from 0.
-        let mut p1 = (pos[0].0 as usize - 1, pos[0].1 as usize - 1);
-        let mut p2 = (pos[1].0 as usize - 1, pos[1].1 as usize - 1);
+        let mut p1 = (pos[0].0 as usize - 1, pos[0].1 as usize - 1, pos[0].2 as usize);
+        let mut p2 = (pos[1].0 as usize - 1, pos[1].1 as usize - 1, pos[1].2 as usize);
         if p1 >= p2 {
             std::mem::swap(&mut p1, &mut p2);
         }
@@ -123,21 +123,21 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
             Kind::Char => {
                 // 'selection' exclusive: the end goes one char back, to the line before when it was in column 0 (the break is then in).
                 if exclusive && p1 != p2 {
-                    inclusive = !e.unadjust_inner_bytes(&mut p2);
+                    inclusive = !e.unadjust_inner_bytes(&mut p2, virtual_op);
                 }
-                // On the NUL the end is not inclusive.
-                if inclusive && p2.1 >= e.buf.doc.text().line(p2.0).len() {
+                // On the NUL the end is not inclusive (unless virtual editing keeps the position there).
+                if inclusive && !virtual_op && p2.1 >= e.buf.doc.text().line(p2.0).len() {
                     inclusive = false;
                 }
             }
             Kind::Block => {
-                let (tabs, w) = (e.buf.opts.tabs(), e.wrap_w());
-                let cells = |l: usize, b: usize| {
+                let cells = |l: usize, b: usize, add: usize| {
                     let s = e.buf.doc.text().line(l);
-                    let (x, end) = graphemes::cell_range(&s, graphemes::col_of(&s, s.floor_char_boundary(b.min(s.len()))), tabs, w);
+                    let cluster = e.line_col(l, s.floor_char_boundary(b.min(s.len())));
+                    let (x, end, _) = e.vvcol(l, cluster, add);
                     (x as isize, end as isize - 1)
                 };
-                let ((sc1, ec1), (sc2, ec2)) = (cells(p1.0, p1.1), cells(p2.0, p2.1));
+                let ((sc1, ec1), (sc2, ec2)) = (cells(p1.0, p1.1, p1.2), cells(p2.0, p2.1, p2.2));
                 let start_vcol = sc1.min(sc2);
                 let end_vcol = if width > 0 {
                     start_vcol + width as isize - 1
@@ -146,11 +146,21 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
                 } else {
                     ec1.max(ec2)
                 };
-                let fb = |e: &Editor, p: (usize, usize)| {
+                let fb = |e: &Editor, p: (usize, usize, usize)| {
                     let s = e.buf.doc.text().line(p.0);
                     s.floor_char_boundary(p.1.min(s.len()))
                 };
-                block = Some(BlockOp { op: BOp::Yank, start: (p1.0, e.line_col(p1.0, fb(e, p1))), end: (p2.0, e.line_col(p2.0, fb(e, p2))), start_add: 0, end_add: 0, start_vcol, end_vcol, inclusive: true, is_max: false });
+                block = Some(BlockOp {
+                    op: BOp::Yank,
+                    start: (p1.0, e.line_col(p1.0, fb(e, p1))),
+                    end: (p2.0, e.line_col(p2.0, fb(e, p2))),
+                    start_add: p1.2,
+                    end_add: p2.2,
+                    start_vcol,
+                    end_vcol,
+                    inclusive: true,
+                    is_max: false,
+                });
             }
             Kind::Line => {}
         }
@@ -159,6 +169,7 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
         if let Some(c) = line.get(p2.1..).and_then(|r| r.chars().next()) {
             p2.1 += c.len_utf8() - 1;
         }
+        let _ = (virtual_op,);
         Some(Region { p1, p2, inclusive, kind, block, buf: id })
     })
 }
@@ -171,13 +182,46 @@ fn piece(e: &Editor, r: &Region, l: usize) -> (isize, (usize, usize), isize, boo
         return (bd.startspaces, (bd.textcol, bd.textlen), bd.endspaces, bd.is_one_char, bd.start_char_vcols);
     }
     // `charwise_block_prep`.
-    let startcol = if l == r.p1.0 { r.p1.1 } else { 0 };
+    let virtual_op = e.virtual_active();
+    let mut startcol = if l == r.p1.0 { r.p1.1 } else { 0 };
+    let mut startspaces = 0isize;
+    let mut start_char_vcols = 0isize;
     let mut endcol = if l == r.p2.0 { r.p2.1 } else { usize::MAX };
+    let mut endspaces = 0isize;
+    let mut is_one = false;
+    let getvcol = |l: usize, b: usize| -> (isize, isize) {
+        let s = e.buf.doc.text().line(l);
+        let cluster = e.line_col(l, s.floor_char_boundary(b.min(s.len())));
+        let (a, end, _) = e.vcols_at((l, cluster));
+        (a as isize, end as isize - 1)
+    };
+    if l == r.p1.0 && virtual_op {
+        let (cs, ce) = getvcol(l, r.p1.1);
+        if ce != cs && r.p1.2 > 0 {
+            start_char_vcols = ce - cs + 1;
+            startspaces = (start_char_vcols - r.p1.2 as isize).max(0);
+            startcol += 1;
+        }
+    }
+    if l == r.p2.0 && virtual_op {
+        let (cs, ce) = getvcol(l, r.p2.1);
+        let is_nul = r.p2.1 >= line.len();
+        if is_nul || (cs + r.p2.2 as isize) < ce && line.is_char_boundary(r.p2.1) {
+            if r.p1.0 == r.p2.0 && r.p1.1 == r.p2.1 {
+                is_one = true;
+                startspaces = r.p2.2 as isize - r.p1.2 as isize + isize::from(r.inclusive);
+                endcol = startcol;
+            } else {
+                endspaces = r.p2.2 as isize + isize::from(r.inclusive);
+                endcol = endcol.saturating_sub(usize::from(r.inclusive));
+            }
+        }
+    }
     if endcol == usize::MAX {
         endcol = line.len();
     }
-    let len = if startcol > endcol { 0 } else { endcol - startcol + usize::from(r.inclusive) };
-    (0, (startcol, len), 0, false, 0)
+    let len = if startcol > endcol || is_one { 0 } else { endcol - startcol + usize::from(r.inclusive) };
+    (startspaces, (startcol, len), endspaces, is_one, start_char_vcols)
 }
 
 pub(super) fn f_getregion(e: &mut Editor, a: &[Value]) -> Value {
@@ -234,7 +278,7 @@ pub(super) fn f_getregionpos(e: &mut Editor, a: &[Value]) -> Value {
                         off1 = start_char_vcols as i64 - (start_vcol_bd - op_start_vcol);
                     } else {
                         c1 = r.p1.1 as i64 + 1;
-                        off1 = 0;
+                        off1 = r.p1.2 as i64;
                     }
                 } else if r.kind == Kind::Block && op_start_vcol > start_vcol_bd {
                     // A block entirely beyond the end of the line.
@@ -278,14 +322,22 @@ pub(super) fn f_getregionpos(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 impl Editor {
-    /// `unadjust_for_sel_inner` on a position in bytes: one char back, or the end of the line before (true).
-    fn unadjust_inner_bytes(&self, p: &mut (usize, usize)) -> bool {
-        if p.1 > 0 {
+    /// `unadjust_for_sel_inner` on a position in bytes (with `coladd`): one char back, or the end of the line before (true).
+    fn unadjust_inner_bytes(&self, p: &mut (usize, usize, usize), virtual_op: bool) -> bool {
+        if p.2 > 0 {
+            p.2 -= 1;
+        } else if p.1 > 0 {
             let line = self.buf.doc.text().line(p.0);
             p.1 = line.floor_char_boundary(p.1.min(line.len()) - 1);
+            if virtual_op {
+                let cluster = self.line_col(p.0, p.1);
+                let (a, end, _) = self.vcols_at((p.0, cluster));
+                p.2 = (end as isize - 1 - a as isize).max(0) as usize;
+            }
         } else if p.0 > 0 {
             p.0 -= 1;
             p.1 = self.buf.doc.text().line(p.0).len();
+            p.2 = 0;
             return true;
         }
         false

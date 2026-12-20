@@ -1510,6 +1510,98 @@ normal! j
 echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
 "---
 for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit b.x
+windo set cursorbind
+windo set ve=all
+normal! 1G5l
+normal! l
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit b.x
+windo set cursorbind
+windo set ve=all
+normal! 1G5l
+echo getcurpos(win_getid(1))[1:5] getcurpos(win_getid(2))[1:5]
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit b.x
+windo set cursorbind
+windo set ve=all
+normal! 1G$
+normal! l
+echo map(range(1, winnr('$')), {_, w -> getcurpos(win_getid(w))[1:5]})
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit
+enew
+call setline(1, ['abc', 'abcdefghij', 'x'])
+windo set cursorbind ve=all
+wincmd w
+call setpos('.', [0,1,4,2])
+normal! l
+echo map(range(1, winnr('$')), {_, w -> getcurpos(win_getid(w))[1:4]})
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit
+enew
+call setline(1, ['a	b', 'a日b', 'x'])
+windo set cursorbind ve=all
+wincmd w
+call setpos('.', [0,1,2,1])
+normal! l
+echo map(range(1, winnr('$')), {_, w -> [getcurpos(win_getid(w))[1:4], winsaveview(win_getid(w)).coladd]})
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit
+enew
+call setline(1, ['abc', 'a日b', 'x'])
+windo set cursorbind ve=all
+wincmd w
+call setpos('.', [0,1,4,2])
+normal! l
+echo map(range(1, winnr('$')), {_, w -> getcurpos(win_getid(w))[1:4]})
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit b.x
+windo set cursorbind
+windo set ve=all
+normal! 1G5l
+wincmd w
+normal! 1G5l
+normal! l
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
+set nowrap lines=20 columns=60
+e a.x
+vsplit b.x
+windo set cursorbind
+windo set ve=onemore
+normal! 1G$
+normal! l
+echo winnr() map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), getwininfo(win_getid(w))[0].topline, getcurpos(win_getid(w))[1:2], getwininfo(win_getid(w))[0].leftcol, getwinvar(w, '&scb'), getwinvar(w, '&crb')]})
+"---
+for [f, n] in [["a.x", 100], ["b.x", 60], ["c.x", 30], ["d.x", 5]] | call writefile(map(range(1, n), 'f . " line " . v:val . repeat(" word", v:val % 23)'), f) | endfor
 set nowrap lines=24 columns=80
 e a.x
 split b.x

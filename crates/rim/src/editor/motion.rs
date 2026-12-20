@@ -136,6 +136,16 @@ impl Editor {
         })
     }
 
+    /// `nv_csearch` after a successful char search: a Tab found by `f`, `t` (or `,` with an operator) keeps its width as `coladd`.
+    fn csearch_coladd(&mut self, key: char, p: Pos, op: bool) {
+        // (`cap->arg == FORWARD` is true for `f`, `t` and `,` only; `t_cmd` for `t` and `T`.)
+        let tab = self.virtual_active()
+            && self.char_at(p) == '\t'
+            && matches!(key, 'f' | 't' | ',')
+            && (key == 't' || op);
+        self.pending_coladd = Some(if tab { self.cell_of(p).1.saturating_sub(1) } else { 0 });
+    }
+
     /// `find_ident_at_pos` with `FIND_IDENT | FIND_STRING` (`*`, `#`, `Ctrl+R Ctrl+W`): the identifier under the cursor or the next
     /// one in the line, else the non-blank text; its start column, and whether it is an identifier (a word of class 2: `*` then
     /// matches it as a whole word). A word ends where the class of its chars changes (`日本語abc` is two).
@@ -236,7 +246,13 @@ impl Editor {
         let negative = cs.min(0);
         let cs = cs.max(0) as usize;
         let (w1, w2) = (w1 as usize, w2 as usize);
-        let mut col = self.coladvance(line, cs);
+        let (mut col, add) = if self.virtual_active() && atend {
+            let (c, a, _) = self.coladvance2(line, false, true, usize::MAX);
+            (c, a)
+        } else {
+            self.coladvance_pos(line, cs)
+        };
+        self.pending_coladd = Some(add);
         if col > 0 && self.win.opts.wrap {
             // A char split at the end of the last row: advance a row, do not stay in it or move two.
             let mut virtcol = self.vcols_at((line, col)).2;
@@ -664,17 +680,23 @@ impl Editor {
                 self.sol_wanted(l)
             }
             // `N%` goes to N percent of the lines, rounded up (vim).
-            '(' | ')' | '{' | '}' => self.sentence_motion(key, n)?,
+            '(' | ')' | '{' | '}' => {
+                let r = self.sentence_motion(key, n)?;
+                self.pending_coladd = Some(0);
+                r
+            }
             // `nv_brackets`: `[{`, `[(`, `]}`, `])`, `[#`, `]#`, `[*`, `[/`, `]*`, `]/`, `[m`, `]m`, `[M`, `]M`, and `[[`, `[]`, `]]`, `][`.
             '[' | ']' => {
                 let a = arg?;
                 if matches!((key, a), ('[', '{' | '(' | '*' | '/' | '#' | 'm' | 'M') | (']', '}' | ')' | '*' | '/' | '#' | 'm' | 'M')) {
                     let p = self.bracket_block(key == '[', a, n)?;
+                    self.pending_coladd = Some(0);
                     self.set_jump();
                     (p, Kind::Exclusive)
                 } else if a == 'c' {
                     // "[c" and "]c": move to next or previous diff-change (`diff_move_to`, which sets the previous context mark).
                     let l = self.diff_move_to(key == ']', n)?;
+                    self.pending_coladd = Some(0);
                     self.set_jump();
                     ((l, 0), Kind::Exclusive)
                 } else if matches!(a, '[' | ']') {
@@ -686,6 +708,7 @@ impl Editor {
                     let pos = if p.l > last { (last, 0) } else { self.pos_of(self.buf.doc.text().line_to_offset(p.l) + p.c) };
                     // Without an operator the cursor goes to the first non-blank (`beginline(BL_WHITE | BL_FIX)`).
                     let pos = if op.is_none() { (pos.0, self.first_non_blank(pos.0).min(self.line_chars(pos.0).saturating_sub(1))) } else { pos };
+                    self.pending_coladd = Some(0);
                     (pos, if inclusive { Kind::Inclusive } else { Kind::Exclusive })
                 } else {
                     return None;
@@ -758,6 +781,7 @@ impl Editor {
                 let back = self.last_search.as_ref().is_some_and(|s| s.back);
                 let forward = back == (key == 'N');
                 let (to, kind, wrapped) = self.search_motion_wrapped(forward, n, None)?;
+                self.pending_coladd = Some(0);
                 // `nv_next`: an offset that puts the cursor back where it was (on the last char of the text) does not get stuck there: the
                 // search is done again with one more.
                 let shown = (to.0, to.1.min(self.line_chars(to.0).saturating_sub(1)));
@@ -795,12 +819,16 @@ impl Editor {
                 self.set_last_search(Some(s));
                 self.set_vim_var_nr("searchforward", i64::from(key == '*'));
                 let from = self.offset_of((line, start));
-                self.search_motion(key == '*', n, Some(from))?
+                let r = self.search_motion(key == '*', n, Some(from))?;
+                self.pending_coladd = Some(0);
+                r
             }
             'f' | 'F' | 't' | 'T' => {
                 let ch = arg.expect("parse requires an argument");
                 self.last_find = CharSearch { ch: Some(ch), tail: cmd.tail, forward: matches!(key, 'f' | 't'), until: matches!(key, 't' | 'T') };
-                self.find(key, ch, &cmd.tail, n, false)?
+                let p = self.find(key, ch, &cmd.tail, n, false)?;
+                self.csearch_coladd(key, p.0, op.is_some());
+                p
             }
             ';' | ',' => {
                 let CharSearch { ch, tail, forward, until } = self.last_find;
@@ -811,7 +839,9 @@ impl Editor {
                     (false, true) => 'T',
                 };
                 let ch = ch?;
-                self.find(k, ch, &tail, n, true)?
+                let p = self.find(k, ch, &tail, n, true)?;
+                self.csearch_coladd(key, p.0, op.is_some());
+                p
             }
             '|' => {
                 // `nv_pipe`: the column wanted is the one asked for, also when the line is shorter.
@@ -844,6 +874,9 @@ impl Editor {
                     return None;
                 };
                 let p = self.pos_of(off);
+                let add = self.mark_get(m).map_or(0, |mk| mk.coladd);
+                let add = self.adjust_wide_coladd(p, add);
+                self.pending_coladd = Some(if key == '`' && self.virtual_active() { add } else { 0 });
                 if key == '`' { (p, Kind::Exclusive) } else { first(self, p.0) }
             }
             _ => unreachable!("not a motion: {key:?}"),
@@ -948,7 +981,7 @@ impl Editor {
             }
             // `fwd_word` that fails on the last word leaves the cursor on the NUL, where Visual mode may stay (`check_cursor_col`).
             // `findsent` and `findpar` may end on the NUL where Visual mode allows the cursor.
-            '(' | ')' | '{' | '}' if self.visual_past() => {
+            '(' | ')' | '{' | '}' if self.visual_past() || self.virtual_active() || self.ve_flags() & super::options::VE_ONEMORE != 0 => {
                 self.win.col = to.1.min(self.line_chars(to.0));
                 self.win.want_set = true;
             }
