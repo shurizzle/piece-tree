@@ -1,0 +1,51 @@
+NVIM v0.12.7
+
+['one two three four', 'five six seven eight', 'nine ten eleven'] 3 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 3 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 3 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 1 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta iota', 'kappa'] 1 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 4 1
+"---
+
+['// alpha beta', '// gamma delta', '// epsilon zeta', '// eta theta'] 4 1
+"---
+
+3 more lines
+['1. alpha beta', '   gamma delta', '   epsilon', '2. zeta eta', '   theta'] 5 4
+"---
+
+['/* alpha beta', ' * gamma delta', ' * epsilon zeta', ' * eta theta */'] 4 2
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 4 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 4 1
+"---
+
+['FEX 2 ', 'eta theta'] 1 1 
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] 4 1 [1, 1, '']
+"---
+
+['ALPHA BETA GAMMA DELTA', 'EPSILON ZETA'] 2 1
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta']
+4 fewer lines; before #1  0 seconds ago
+['']
+"---
+
+['alpha beta', 'gamma delta', 'epsilon zeta', 'eta theta'] [0, 1, 1, 0] [0, 4, 1, 0]

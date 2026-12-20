@@ -239,6 +239,11 @@ pub(super) struct Options {
     pub includeexpr: String,
     /// `kOptFlagInsecure` of 'includeexpr': it was set from a modeline or in the sandbox, so it is evaluated in the sandbox.
     pub includeexpr_insecure: bool,
+    /// `'formatexpr'` (buffer): the expression `gq` uses, or empty for internal formatting.
+    pub formatexpr: String,
+    pub formatexpr_insecure: bool,
+    /// `'formatprg'` (buffer/global): the external filter of `gq`.
+    pub formatprg: String,
     /// `'smarttab'` (global): Tab and Backspace in an indent work by `shiftwidth`.
     pub smarttab: bool,
     /// 'startofline' (global): `G`, `gg`, `dd` and the like go to the first non-blank, not the column the cursor wanted.
@@ -600,6 +605,9 @@ impl Default for Options {
             modelineexpr: false,
             includeexpr: String::new(),
             includeexpr_insecure: false,
+            formatexpr: String::new(),
+            formatexpr_insecure: false,
+            formatprg: String::new(),
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
             runtimepath: String::new(),
             verbosefile: String::new(),
@@ -920,6 +928,8 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("writeany", Some("wa"), true),
     ("modelineexpr", Some("mle"), true),
     ("includeexpr", Some("inex"), false),
+    ("formatexpr", Some("fex"), false),
+    ("formatprg", Some("fp"), false),
     ("modifiable", Some("ma"), true),
     ("readonly", Some("ro"), true),
     ("bufhidden", Some("bh"), false),
@@ -1821,6 +1831,8 @@ impl Options {
             "findfunc" => format!("findfunc={}", self.findfunc),
             "suffixesadd" => format!("suffixesadd={}", self.suffixesadd),
             "includeexpr" => format!("includeexpr={}", self.includeexpr),
+            "formatexpr" => format!("formatexpr={}", self.formatexpr),
+            "formatprg" => format!("formatprg={}", self.formatprg),
             "shortmess" => format!("shortmess={}", self.shortmess),
             "cpoptions" => format!("cpoptions={}", self.cpoptions),
             "wildignore" => format!("wildignore={}", self.wildignore),
@@ -2101,6 +2113,8 @@ impl Options {
             }
             "suffixesadd" => self.suffixesadd = value.to_string(),
             "includeexpr" => self.includeexpr = value.to_string(),
+            "formatexpr" => self.formatexpr = value.to_string(),
+            "formatprg" => self.formatprg = value.to_string(),
             // `check_illegal_path_names` (`kOptFlagNDname`): no wildcards and no chars a file name seldom has.
             "dictionary" | "thesaurus" if value.contains(['*', '?', '[', '|', ';', '&', '<', '>', '\r', '\n']) => return Err(invalid()),
             "dictionary" => self.dictionary = value.to_string(),
@@ -2729,10 +2743,14 @@ impl Options {
                 }
                 // `set_option`: a value set from a modeline or in the sandbox is marked insecure.
                 let word = &args[startarg..];
-                if res.is_ok() && set_word_option(word) == Some("includeexpr") {
+                if res.is_ok() && matches!(set_word_option(word), Some("includeexpr" | "formatexpr")) {
                     let n = word.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(word.len());
                     if word[n..].starts_with(['=', ':', '+', '-', '^', '&', '<']) {
-                        self.includeexpr_insecure = ctx.modeline || ctx.sandbox;
+                        if set_word_option(word) == Some("includeexpr") {
+                            self.includeexpr_insecure = ctx.modeline || ctx.sandbox;
+                        } else {
+                            self.formatexpr_insecure = ctx.modeline || ctx.sandbox;
+                        }
                     }
                 }
                 if let Err(m) = res {
@@ -2815,7 +2833,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }

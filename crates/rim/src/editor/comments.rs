@@ -14,7 +14,7 @@ fn white(c: u8) -> bool {
 }
 
 /// The parts of an option value that `copy_option_part(.., ",")` gives, with the offset each starts at (`COM_MAX_LEN` is 50).
-fn option_parts(list: &str) -> Vec<(usize, Vec<u8>)> {
+pub(super) fn option_parts(list: &str) -> Vec<(usize, Vec<u8>)> {
     let b = list.as_bytes();
     let (mut p, mut out) = (0, Vec::new());
     while p < b.len() {
@@ -46,7 +46,7 @@ fn option_parts(list: &str) -> Vec<(usize, Vec<u8>)> {
 }
 
 /// A part split at its colon: the flags, and the string (`None` without a colon: the part is ignored).
-fn split_part(part: &[u8]) -> (Vec<u8>, Option<Vec<u8>>) {
+pub(super) fn split_part(part: &[u8]) -> (Vec<u8>, Option<Vec<u8>>) {
     match part.iter().position(|&c| c == b':') {
         Some(c) => (part[..c].to_vec(), Some(part[c + 1..].to_vec())),
         None => (part.to_vec(), None),

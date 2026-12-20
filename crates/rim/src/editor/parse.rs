@@ -77,6 +77,10 @@ pub(super) const OP_TOGGLE: char = '\u{E002}';
 pub(super) const OP_ROT13: char = '\u{E004}';
 /// Internal operator char for `zf` (create a fold).
 pub(super) const OP_FOLD: char = '\u{E003}';
+/// Internal operator char for `gq` (format).
+pub(super) const OP_FORMAT: char = '\u{E005}';
+/// Internal operator char for `gw` (format, keep cursor).
+pub(super) const OP_FORMAT2: char = '\u{E006}';
 
 /// One parsed Normal-mode command.
 /// The composing chars after the char of `r`, `f`, `F`, `t` and `T`: a few, which is all a cluster of text has here.
@@ -143,7 +147,7 @@ pub(super) fn op_pending(s: &str) -> bool {
     if reg.is_none() && register(&mut it, &mut reg).is_err() {
         return false;
     }
-    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!'), _) | (Some('g'), Some('u' | 'U' | '~' | '?')) | (Some('z'), Some('f')))
+    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!'), _) | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w')) | (Some('z'), Some('f')))
 }
 
 pub(super) fn parse(s: &str) -> Parse {
@@ -167,6 +171,8 @@ pub(super) fn parse(s: &str) -> Parse {
             Some('U') => Some(OP_UPPER),
             Some('~') => Some(OP_TOGGLE),
             Some('?') => Some(OP_ROT13),
+            Some('q') => Some(OP_FORMAT),
+            Some('w') => Some(OP_FORMAT2),
             Some(_) => None,
         },
         'z' => match it.peek() {
@@ -186,6 +192,8 @@ pub(super) fn parse(s: &str) -> Parse {
             OP_UPPER => Some('U'),
             OP_TOGGLE => Some('~'),
             OP_ROT13 => Some('?'),
+            OP_FORMAT => Some('q'),
+            OP_FORMAT2 => Some('w'),
             _ => None,
         };
         let mut c2 = count(&mut it);

@@ -18,6 +18,7 @@ mod tagblock;
 mod selection;
 mod paste;
 mod comments;
+mod textformat;
 mod bufarg;
 mod arglist;
 mod bufdel;
@@ -114,7 +115,7 @@ pub use screen::parse_mode_reply;
 pub use tui::{CURSOR_COLORED, caps::{Caps, Env as TermEnv}};
 use options::Options;
 use wordclass::class;
-use parse::{Cmd, MAX_COUNT, OP_FOLD, OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER, Parse, VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg};
+use parse::{Cmd, MAX_COUNT, OP_FOLD, OP_FORMAT, OP_FORMAT2, OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER, Parse, VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg};
 use registers::{Reg, RegKind, Registers};
 use search::Search;
 use buffers::Buffer;
@@ -727,6 +728,10 @@ pub struct Editor {
     /// clears after the cursor moved right of it without an undo step to make.
     ins_start_orig: Option<(usize, usize)>,
     ins_start_b: Option<(usize, usize)>,
+    /// `Insstart_textlen`: cells of the line when Insert mode began, for `'formatoptions'` `l`.
+    ins_start_textlen: usize,
+    /// `Insstart_blank_vcol`: column of the first typed blank of the insertion, `usize::MAX` when none, for `b`.
+    ins_start_blank_vcol: usize,
     update_orig: bool,
     /// An arrow key moved the cursor since the last change in Insert mode (`arrow_used`): the insert is not repeated and the
     /// next change starts a new insertion.
@@ -851,6 +856,10 @@ pub struct Editor {
     insert_repeat: (usize, bool),
     /// Line holding only an indent added by autoindent; emptied if left that way.
     auto_indent: Option<usize>,
+    /// `format_lines`/`internal_format` while formatting from an operator (Normal mode `State = MODE_INSERT`).
+    pub(super) formatting: bool,
+    /// Where the cursor was when the pending operator ran (`oap->cursor_start`).
+    op_start_cursor: Pos,
     block_insert: Option<block::BlockInsert>,
     /// Register being recorded into (`q`) and the keys so far; macros live in registers as text.
     recording: Option<char>,
@@ -1209,6 +1218,8 @@ impl Editor {
             ins_start: None,
             ins_start_orig: None,
             ins_start_b: None,
+            ins_start_textlen: 0,
+            ins_start_blank_vcol: usize::MAX,
             update_orig: true,
             arrow_used: false,
             ins_edited: false,
@@ -1271,6 +1282,8 @@ impl Editor {
             last_insert_keys: None,
             insert_repeat: (1, false),
             auto_indent: None,
+            formatting: false,
+            op_start_cursor: (0, 0),
             block_insert: None,
             recording: None,
             macro_keys: Vec::new(),
@@ -2558,6 +2571,8 @@ impl Editor {
             self.arrow_used = true;
             // `edit()`: `Insstart` is the cursor (before it goes past the end), and `Insstart_orig` follows it.
             self.set_ins_start(Some((self.win.line, self.win.col)));
+            self.ins_start_textlen = self.str_cells(&self.buf.doc.text().line(self.win.line), 0);
+            self.ins_start_blank_vcol = usize::MAX;
             (self.ins_start_orig, self.update_orig) = (None, true);
             self.update_curswant();
             let (line, last) = (self.win.line, self.line_chars(self.win.line).saturating_sub(1));
@@ -2993,9 +3008,10 @@ impl Editor {
                     if cmd.force == Some('\x16') {
                         return self.force_block(op, (self.win.line, self.win.col), to, n, kind != Kind::Inclusive, key == '$');
                     }
+                    let is_fmt = matches!(op, OP_FORMAT | OP_FORMAT2);
                     let (from, to) = self.include_folds((self.win.line, self.win.col), to, kind);
-                    let (from, to, kind) = self.exclusive_rule(from, to, kind);
-                    let kind = if cmd.force.is_some() { kind } else { self.delete_rule(op, from, to, kind) };
+                    let (from, to, kind) = if is_fmt { (from, to, Kind::Linewise) } else { self.exclusive_rule(from, to, kind) };
+                    let kind = if cmd.force.is_some() || is_fmt { kind } else { self.delete_rule(op, from, to, kind) };
                     self.operate_pending(op, from, to, kind);
                     self.reg_one = false;
                 }
@@ -3569,6 +3585,9 @@ impl Editor {
         if self.ins_start.is_none() {
             self.set_ins_start(Some(pos));
         }
+        // `edit()`: `Insstart_textlen` and `Insstart_blank_vcol`.
+        self.ins_start_textlen = self.str_cells(&self.buf.doc.text().line(self.win.line), 0);
+        self.ins_start_blank_vcol = usize::MAX;
     }
 
     /// Sets `Insstart`, and the byte of it Neovim keeps (`Insstart.col`, a byte that later edits of the line do not move).
@@ -3732,6 +3751,7 @@ impl Editor {
     /// `<` or `>` goes back to the column the cursor wanted before it ran (`:d` and `:>` do not).
     fn operate_pending(&mut self, op: char, from: Pos, to: Pos, kind: Kind) {
         let old_col = self.old_col;
+        self.op_start_cursor = (self.win.line, self.win.col);
         // `do_pending_operator`: `w_set_curswant = true`.
         self.win.want_set = true;
         let adjusted = mem::take(&mut self.end_adjusted);
@@ -3800,6 +3820,10 @@ impl Editor {
         }
         if matches!(op, '<' | '>') {
             self.shift(a.0, b.0, op == '>', 1, a.1, true);
+            return;
+        }
+        if matches!(op, OP_FORMAT | OP_FORMAT2) {
+            self.op_format_operator(a, b, op == OP_FORMAT2, kind);
             return;
         }
         if op == '!' {
@@ -4630,6 +4654,11 @@ impl Editor {
             self.pending.clear();
             self.cur_reg = reg;
             self.visual_put(kind, false, n, true);
+        } else if digits(rest.strip_suffix('g').unwrap_or("x")) && rest.ends_with('g') && matches!(c, 'q' | 'w') {
+            let n = num(rest.strip_suffix('g').unwrap_or(""));
+            self.pending.clear();
+            self.cur_reg = reg;
+            self.visual_op(if c == 'q' { OP_FORMAT } else { OP_FORMAT2 }, kind, n);
         } else if digits(rest.strip_suffix('g').unwrap_or("x")) && rest.ends_with('g') && matches!(c, 'u' | 'U' | '~' | '?' | 'J') {
             // `gu`, `gU`, `g~` and `gJ` are `u`, `U`, `~` and `J` (without the spaces) on the area (`nv_operator`, `nv_join`).
             let n = num(rest.strip_suffix('g').unwrap_or(""));
@@ -4918,6 +4947,12 @@ impl Editor {
             // `oap->empty`: a block of the NUL of one line has nothing to delete, and the registers stay.
             'd' if kind == VKind::Block && self.anchor == cur && cur.1 >= self.line_chars(cur.0) => {
                 self.u_save_cursor();
+            }
+            _ if kind == VKind::Block && matches!(c, OP_FORMAT | OP_FORMAT2) => {
+                let (a, b) = sorted(self.anchor, cur);
+                let from = if kind == VKind::Block { (a.0, 0) } else { a };
+                let to = (b.0, self.line_chars(b.0));
+                self.operate_pending(c, from, to, Kind::Linewise);
             }
             _ if kind == VKind::Block && !matches!(c, 'p' | 'P') => self.block_op(c, n),
             // `v_visop`: `I` and `A` make the area linewise, so `VIsual` has column 0 (`do_pending_operator`) and `oap->start` and
@@ -5431,15 +5466,25 @@ impl Editor {
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.ins_normalchar = true;
+                // `insertchar` takes a run of printable ASCII chars from the typeahead at once (not in Replace mode): only the first
+                // of them is a key of the Insert mode loop.
+                let printable = c.is_ascii() && !c.is_ascii_control() && c != '\x7f';
+                let in_batch = printable && self.typed_batch;
+                // `InsertState::insert_typed`: 'formatoptions' `b` remembers the column of the first typed blank.
+                if c == ' ' && !in_batch && self.ins_start_blank_vcol == usize::MAX && self.ins_start.is_none_or(|(l, _)| l == self.win.line) {
+                    self.ins_start_blank_vcol = self.nolist_virtcol();
+                }
+                // Auto-format before the char goes in (`insertchar` calls `internal_format` first).
+                let formats = self.comp_textwidth(false) > 0;
+                if formats {
+                    self.flush_held_splice();
+                    self.format_typed_char(c);
+                }
                 // A run of typed chars is one change for Neovim (`'.` is where it began); Replace mode changes one by one.
                 let (off, first) = (self.offset(), self.replacing.is_some() || !self.ins_batch);
                 self.ins_batch = self.replacing.is_none();
                 // A char taken from the typeahead with the one before it is part of one `ins_str`: one `changed_bytes`.
                 self.tick_skip = self.typed_batch && c.is_ascii() && !c.is_ascii_control() && c != '\x7f' && self.replacing.is_none();
-                // `insertchar` takes a run of printable ASCII chars from the typeahead at once (not in Replace mode): only the first
-                // of them is a key of the Insert mode loop.
-                let printable = c.is_ascii() && !c.is_ascii_control() && c != '\x7f';
-                let in_batch = printable && self.typed_batch;
                 let batch_goes_on = printable
                     && self.replacing.is_none()
                     && self.peek_key.is_some_and(|k| matches!(k.code, KeyCode::Char(n) if n.is_ascii() && !n.is_ascii_control() && n != '\x7f') && !k.modifiers.contains(KeyModifiers::CONTROL));
@@ -5841,6 +5886,7 @@ impl Editor {
         self.ins_need_undo = false;
         let here = (self.win.line, self.win.col);
         self.set_ins_start(Some(here));
+        self.ins_start_textlen = self.str_cells(&self.buf.doc.text().line(self.win.line), 0);
         // Don't update the original insert position when moved to the right, except when nothing was inserted yet.
         // (Neovim compares the columns only, in bytes.)
         if let (Some((_, b)), Some((_, ob))) = (self.ins_start_b, self.insstart_orig())

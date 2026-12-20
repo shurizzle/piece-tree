@@ -3022,7 +3022,7 @@ impl Editor {
     /// `:{range}!cmd` (`do_bang`, `do_filter` with input and output): the lines go through the command (standard input; its standard
     /// output and error replace them). The new lines are put below the old ones, the marks of the old lines move to them, then the old
     /// lines go, so undo is one step and the cursor ends on the first new line.
-    fn filter(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
+    pub(super) fn filter(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
         let (a, b) = self.range0(r, false)?;
         let cmd = self.bang_command(arg)?;
         if cmd.is_empty() {
