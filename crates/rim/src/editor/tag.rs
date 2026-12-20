@@ -2225,22 +2225,20 @@ impl Editor {
 
     /// `do_tags`: `:tags`, the tag stack.
     pub(super) fn do_tags(&mut self) {
-        let mut out = String::from("\n  # TO tag         FROM line  in file/text");
+        let mut rows = vec!["  # TO tag         FROM line  in file/text".to_string()];
         let idx = self.win.tagstackidx;
         let stack = self.win.tagstack.clone();
         for (i, t) in stack.iter().enumerate() {
             // file name not available
             let Some(name) = self.fm_getname(&t.fmark, 30) else { continue };
-            out.push('\n');
             let row = format!("{}{:2} {:2} {:<15} {:5}  ", if i == idx { '>' } else { ' ' }, i + 1, t.cur_match + 1, t.tagname, t.fmark.lnum);
-            out.push_str(&super::messages::trans(&row, false));
-            out.push_str(&super::messages::trans(&name, false));
+            rows.push(format!("{}{}", super::messages::trans(&row, false), super::messages::trans(&name, false)));
         }
         // idx at top of stack
         if idx == stack.len() {
-            out.push_str("\n>");
+            rows.push(">".to_string());
         }
-        self.info_rows(out);
+        self.info_rows_paged(rows.join("\n"), true, super::messages::AfterQ::Continue);
     }
 }
 

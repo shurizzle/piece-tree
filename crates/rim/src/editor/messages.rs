@@ -652,13 +652,16 @@ impl Messages {
 
 /// What the loop of a listing writes to a redirection after `q` (or Ctrl+C) at `-- More --` set `got_int`: Neovim's loops that do
 /// not check it after `msg_putchar('\n')` (`list_one_var_a`, `ex_history`) write the next row's text, `ex_messages` goes on with
-/// `msg_start` of each entry left (one line break each), and those that check it stop (`showoptions`, `showmap`, `syn_list_header`,
-/// `msg_multiline`).
-#[derive(Clone, Copy, PartialEq, Eq)]
+/// `msg_start` of each entry left (one line break each), `Lines` is a listing whose rows are chunks of their own (`listdigraphs`:
+/// the cell `printdigraph` finished), and those that check it stop (`showoptions`, `showmap`, `syn_list_header`, `msg_multiline`).
+#[derive(Clone, PartialEq, Eq)]
 pub(super) enum AfterQ {
     Stop,
     RowText,
     Newlines,
+    Lines(Vec<String>),
+    /// The command's loop ignores `got_int` (`do_tags`): `q` keeps the listing going and prompts again on the next page.
+    Continue,
 }
 
 impl Editor {
@@ -773,11 +776,6 @@ impl Editor {
         if self.scripts.msg_silent == 0 {
             self.msgs.show(Level::Info, text, keep);
         }
-    }
-
-    /// A list whose every row starts with a line break (`msg_putchar('\n')`, `:ls`): the capture adds the first break itself.
-    pub(super) fn info_rows(&mut self, rows: String) {
-        self.info_rows_marked(MsgBuf { text: rows, marks: Vec::new() });
     }
 
     /// The next message shown is `text` all in `group` (`msg_puts_hl`), unless it is not shown (`:silent`).
@@ -895,6 +893,53 @@ impl Editor {
         }
     }
 
+    /// `info_rows_each_after_nl` for a listing whose loop checks `got_int` only between groups of rows (`sign_list_placed`: each
+    /// buffer's header and signs): rows of a group still go to the redirection and the screen after `q` (a page of them can prompt
+    /// again), then the next group is skipped when `got_int` is set.
+    pub(super) fn info_rows_each_after_nl_grouped(&mut self, groups: Vec<Vec<String>>) {
+        if groups.iter().all(Vec::is_empty) {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        if self.scripts.msg_silent == 0
+            && self.screen_drawn
+            && !self.headless
+            && self.buf.opts.cmdheight > 0
+            && let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared)
+        {
+            self.msgs.show_with(Level::Info, text, keep, false);
+        }
+        let mut first = true;
+        for group in groups {
+            if self.got_int {
+                break;
+            }
+            for row in group {
+                if first {
+                    first = false;
+                    self.capture_msg(&row, false);
+                    if self.scripts.msg_silent == 0 {
+                        self.msgs.show(Level::Info, row, keep);
+                        self.more_pause();
+                    }
+                    continue;
+                }
+                self.capture_msg("\n", true);
+                if self.scripts.msg_silent == 0 {
+                    self.msgs.append(Level::Info, "\n", keep);
+                    self.more_pause_inner();
+                }
+                self.capture_msg(&row, true);
+                if self.scripts.msg_silent == 0 {
+                    self.msgs.append(Level::Info, &row, keep);
+                }
+            }
+        }
+        if self.got_int && self.scripts.msg_silent == 0 {
+            self.msgs.clear();
+        }
+    }
+
     /// `info_rows_each_after_nl` for rows with runs of their own (`au_show_for_event`: the groups, the events and the
     /// callbacks in `Title` and `SpecialKey`).
     pub(super) fn info_rows_each_marked_after_nl(&mut self, rows: Vec<MsgBuf>) {
@@ -1003,22 +1048,6 @@ impl Editor {
         }
     }
 
-    /// `info_rows` of a message with runs in their own group.
-    pub(super) fn info_rows_marked(&mut self, msg: MsgBuf) {
-        let keep = self.buf.opts.msg_history;
-        if msg.text.is_empty() {
-            return;
-        }
-        let rows = msg.text[1..].to_string();
-        self.capture_msg(&rows, false);
-        if self.scripts.msg_silent == 0 {
-            // (The first line break goes: the lines of the runs move up one.)
-            self.msgs.pending = msg.marks.into_iter().filter(|m| m.0 > 0).map(|(l, r, g)| (l - 1, r, g)).collect();
-            self.msgs.show(Level::Info, rows, keep);
-            self.more_pause();
-        }
-    }
-
     /// Rows of a listing that start after a newline (`msg_start` or the first `msg_putchar('\n')`): `body` is the text after that
     /// newline, shown and captured as `msg_puts_display` writes it; `absorb` keeps the typed command line as the first row
     /// (`msg_start`), `after_q` is what the command's loop writes to a redirection once `q` set `got_int` (see [`AfterQ`]).
@@ -1048,6 +1077,22 @@ impl Editor {
         self.msgs.pending = pending;
         self.msgs.show(Level::Info, body, keep);
         self.more_pause_paged(offset, after_q);
+    }
+
+    /// `info_rows_paged` of a listing whose rows start with `if (msg_col > 0) msg_putchar('\n')` and no `msg_start` (`qf_list`):
+    /// `rows` starts with the newline of its first row; the redirection already has the line break of the typed command line.
+    pub(super) fn info_rows_paged_at_col(&mut self, rows: String, after_q: AfterQ) {
+        if rows.is_empty() {
+            return;
+        }
+        let keep = self.buf.opts.msg_history;
+        let col = self.msgs.start_col.max(self.msgs.redir_col);
+        if self.msgs.scroll && self.msgs.didout || self.scripts.msg_silent != 0 || self.headless {
+            self.info_rows_at_col(rows);
+            return;
+        }
+        self.msgs.show(Level::Info, rows[1..].to_string(), keep);
+        self.more_pause_paged_inner(0, after_q, true, col);
     }
 
     /// `:set all` (`showoptions`): the rows start after a newline, and the typed command line stays as the first row (`msg_start`);
@@ -1399,7 +1444,16 @@ impl Editor {
     /// (the key reader does it before it waits) and a key scrolls the message or stops the command. `q`, Esc and Ctrl+C set
     /// `got_int`: `:p` and `:g` stop at the line they were printing; Space and the other forward keys let the command go on.
     pub(super) fn more_pause(&mut self) {
-        if self.msgs.more_busy || self.got_int || self.msgs.more_off || self.msgs.more_end || !self.msgs.scroll || !self.buf.opts.more || self.headless || self.scripts.msg_silent != 0 || self.key_reader.is_none() {
+        if self.got_int {
+            return;
+        }
+        self.more_pause_inner();
+    }
+
+    /// `more_pause` of a loop that goes on writing rows after `q` (`sign_list_placed`): Neovim's `do_more_prompt` does not
+    /// stop for `got_int`, it prompts again when the rows fill another page.
+    fn more_pause_inner(&mut self) {
+        if self.msgs.more_busy || self.msgs.more_off || self.msgs.more_end || !self.msgs.scroll || !self.buf.opts.more || self.headless || self.scripts.msg_silent != 0 || self.key_reader.is_none() {
             return;
         }
         self.msgs.more_busy = true;
@@ -1504,13 +1558,22 @@ impl Editor {
     /// own loop writes afterwards (`after_q`). `offset` is the number of leading rows of the message that are not its words (the
     /// typed command line of `:set all` and `:highlight`, `:history`).
     pub(super) fn more_pause_paged(&mut self, offset: usize, after_q: AfterQ) {
+        self.more_pause_paged_inner(offset, after_q, false, 0);
+    }
+
+    fn more_pause_paged_inner(&mut self, offset: usize, after_q: AfterQ, at_col: bool, col: usize) {
         let text = self.msgs.text().to_string();
         let logical: Vec<String> = text.split('\n').map(str::to_string).collect();
         let total = logical.len();
         let off = offset.min(total);
+        let start = |content: String| if at_col && col > 0 { format!("\n{content}") } else { content };
         if self.msgs.more_busy || self.got_int || self.msgs.more_off || self.msgs.more_end || !self.msgs.scroll || !self.buf.opts.more || self.headless || self.scripts.msg_silent != 0 || self.key_reader.is_none() {
             let content = logical[off..].join("\n");
-            self.capture_msg(&content, false);
+            if at_col {
+                self.capture_msg(&start(content), true);
+            } else {
+                self.capture_msg(&content, false);
+            }
             return;
         }
         let disp = self.msg_lines(&text, self.cols);
@@ -1520,7 +1583,11 @@ impl Editor {
         let mut top = self.msgs.more_at.unwrap_or(0);
         if total_disp < top + term {
             let content = logical[off..].join("\n");
-            self.capture_msg(&content, false);
+            if at_col {
+                self.capture_msg(&start(content), true);
+            } else {
+                self.capture_msg(&content, false);
+            }
             return;
         }
         // The display row each logical line starts on: `msg_puts_display` wraps a line at Columns and a pause in the middle of a
@@ -1540,7 +1607,11 @@ impl Editor {
         if captured < total {
             first.push('\n');
         }
-        self.capture_msg(&first, false);
+        if at_col {
+            self.capture_msg(&start(first), true);
+        } else {
+            self.capture_msg(&first, false);
+        }
         loop {
             (self.msgs.pager, self.msgs.page, self.msgs.total, self.msgs.prompt) = (Some(top), page, total_disp, true);
             // The window under the message does not move while the prompt waits (Neovim redraws it only once the command ends): the
@@ -1631,6 +1702,26 @@ impl Editor {
             let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
             if stop {
                 self.got_int = true;
+                if after_q == AfterQ::Continue {
+                    // `quit_more` leaves the page break's count of lines; the loop goes on and prompts again on the next page.
+                    top += page;
+                    let want = last_written(top);
+                    if want > captured {
+                        let mut add = logical[captured..want].join("\n");
+                        if want < total {
+                            add.push('\n');
+                        }
+                        self.capture_msg(&add, true);
+                        captured = want;
+                    }
+                    (self.msgs.pager, self.msgs.more_at) = (Some(top), Some(top));
+                    if total_disp < top + term {
+                        // `wait_return` does not prompt when `quit_more` was set: the screen is cleared as the command ends.
+                        self.msgs.clear();
+                        break;
+                    }
+                    continue;
+                }
                 match after_q {
                     AfterQ::Stop => {}
                     AfterQ::RowText => {
@@ -1645,6 +1736,12 @@ impl Editor {
                             self.capture_msg(&"\n".repeat(n), true);
                         }
                     }
+                    AfterQ::Lines(lines) => {
+                        if let Some(text) = lines.get(captured - off) {
+                            self.capture_msg(text, true);
+                        }
+                    }
+                    AfterQ::Continue => {}
                 }
                 self.msgs.clear();
                 break;

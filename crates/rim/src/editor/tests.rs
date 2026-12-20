@@ -13428,3 +13428,220 @@ fn let_arg_vars_pages_as_neovim() {
     assert_eq!(shots[2], win);
     assert_eq!(redir, format!("\n\n{}\nE121: Undefined variable: nosuch", all[..6].join("\n")));
 }
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn menu_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:menu` keeps the typed command line as its first row, pauses at
+    // `-- More --` right after the newline before the next row (`show_menus_recursive` checks `got_int` after `msg_putchar('\n')`),
+    // so the redirection has that newline alone.
+    let setup: Vec<String> = (1..=8).map(|i| format!("menu Test.Item{i} :echo {i}<CR>")).collect();
+    let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let first = [":menu", "--- Menus ---", "500 Test", "  500 Item1", "      n    :echo 1<CR>", "-- More --"];
+    let (shots, redir) = paged_case(&setup, ":menu", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], first);
+    assert_eq!(shots[1], win);
+    assert_eq!(redir, "\n\n--- Menus ---\n500 Test\n  500 Item1\n      n    :echo 1<CR>\n");
+    let page = ["      v    :echo 1<CR>", "      s    :echo 1<CR>", "      o    :echo 1<CR>", "  500 Item2", "      n    :echo 2<CR>", "-- More --"];
+    let (shots, redir) = paged_case(&setup, ":menu", " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[0], first);
+    assert_eq!(shots[1], page);
+    assert_eq!(shots[2], win);
+    assert_eq!(
+        redir,
+        "\n\n--- Menus ---\n500 Test\n  500 Item1\n      n    :echo 1<CR>\n      v    :echo 1<CR>\n      s    :echo 1<CR>\n      o    :echo 1<CR>\n  500 Item2\n      n    :echo 2<CR>\n"
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn digraph_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:digraphs` keeps the typed command line as its first row and
+    // pauses at `-- More --` on the newline of `printdigraph`; `listdigraphs` checks `got_int` per digraph, so after `q` the cell
+    // that was being printed is still written to the redirection (`printdigraph` writes its pieces before the check), without a
+    // trailing newline.
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let lines = [
+        ":digraphs",
+        "NU ^@  10    SH ^A   1    SX ^B   2    EX ^C   3",
+        "ET ^D   4    EQ ^E   5    AK ^F   6    BL ^G   7",
+        "BS ^H   8    HT ^I   9    LF ^@  10    VT ^K  11",
+        "FF ^L  12    CR ^M  13    SO ^N  14    SI ^O  15",
+        "-- More --",
+    ];
+    let (shots, redir) = paged_case(&[], ":digraphs", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], lines);
+    assert_eq!(shots[1], win);
+    assert_eq!("NU ^@  10    SH ^A   1    SX ^B   2    EX ^C   3\nET ^D   4    EQ ^E   5    AK ^F   6    BL ^G   7\nBS ^H   8    HT ^I   9    LF ^@  10    VT ^K  11\nFF ^L  12    CR ^M  13    SO ^N  14    SI ^O  15\nDL ^P  16", redir.strip_prefix("\n\n").unwrap());
+    let page = [
+        "DL ^P  16    D1 ^Q  17    D2 ^R  18    D3 ^S  19",
+        "D4 ^T  20    NK ^U  21    SY ^V  22    EB ^W  23",
+        "CN ^X  24    EM ^Y  25    SB ^Z  26    EC ^[  27",
+        "FS ^\\  28    GS ^]  29    RS ^^  30    US ^_  31",
+        "SP     32    Nb #   35    DO $   36    At @   64",
+        "-- More --",
+    ];
+    let (shots, redir) = paged_case(&[], ":digraphs", " q");
+    assert_eq!(shots.len(), 3);
+    assert_eq!(shots[0], lines);
+    assert_eq!(shots[1], page);
+    assert_eq!(shots[2], win);
+    assert!(redir.starts_with("\n\nNU ^@  10    SH ^A   1    SX ^B   2    EX ^C   3\n"));
+    assert_eq!(
+        "\nSP     32    Nb #   35    DO $   36    At @   64\n<( [   91",
+        &redir[redir.find("\nSP     32").unwrap()..]
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn sign_place_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:sign place` keeps the typed command line as its first row and
+    // pauses at `-- More --` on the newline before the third sign; `sign_list_placed` checks `got_int` only between buffers, not
+    // between the signs of one, so after `q` the rest of the buffer's signs still goes to the redirection (without a trailing
+    // newline) and the message is cleared.
+    let mut setup = vec!["set signcolumn=no".to_string(), "sign define mytext text=>> texthl=Search linehl=Visual".to_string()];
+    setup.extend((1..=6).map(|i| format!("sign place {i} line={i} name=mytext")));
+    let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&setup, ":sign place", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(
+        shots[0],
+        [
+            ":sign place",
+            "--- Signs ---",
+            "Signs for /nonexistent/rim-test:",
+            "    line=1  id=1  name=mytext  priority=10",
+            "    line=2  id=2  name=mytext  priority=10",
+            "-- More --",
+        ]
+    );
+    assert_eq!(shots[1], win);
+    let rows: Vec<String> = (1..=6).map(|i| format!("    line={i}  id={i}  name=mytext  priority=10")).collect();
+    assert_eq!(
+        redir,
+        format!("\n\n--- Signs ---\nSigns for /nonexistent/rim-test:\n{}", rows.join("\n"))
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn tabs_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:tabs` has no typed command line row, and `q` at `-- More --`
+    // stops the inner loop before the next window's newline; the row being printed when the prompt came is still written to the
+    // redirection (`ex_tabs` checks `got_int` at the top of each window).
+    let setup = ["vsplit"; 5];
+    let (shots, redir) = paged_case(&setup, ":tabs", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(shots[0], ["Tab page 1", ">   /nonexistent/rim-test", "    /nonexistent/rim-test", "    /nonexistent/rim-test", "    /nonexistent/rim-test", "-- More --"]);
+    assert_eq!(
+        redir,
+        "\n\nTab page 1\n>   /nonexistent/rim-test\n    /nonexistent/rim-test\n    /nonexistent/rim-test\n    /nonexistent/rim-test\n    /nonexistent/rim-test"
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn args_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:args` overwrites the command line (`gotocmdline(true)`), lists in
+    // columns (`list_in_columns`); `q` at `-- More --` stops its loop at the top and the redirection keeps the newline after the last
+    // row shown.
+    let cmd = format!("args {}", (1..=50).map(|i| format!("f{i:03}")).collect::<Vec<_>>().join(" "));
+    let setup = [cmd.as_str()];
+    let (shots, redir) = paged_case(&setup, ":args", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(
+        shots[0],
+        [
+            "[f001] f009   f017   f025   f033   f041   f049",
+            "f002   f010   f018   f026   f034   f042   f050",
+            "f003   f011   f019   f027   f035   f043",
+            "f004   f012   f020   f028   f036   f044",
+            "f005   f013   f021   f029   f037   f045",
+            "-- More --",
+        ]
+    );
+    assert_eq!(
+        redir,
+        "\n\n[f001] f009   f017   f025   f033   f041   f049\nf002   f010   f018   f026   f034   f042   f050\nf003   f011   f019   f027   f035   f043   \nf004   f012   f020   f028   f036   f044   \nf005   f013   f021   f029   f037   f045   \n"
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn clist_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:clist` starts its rows on the command line, and after `q` at
+    // `-- More --` the entry being printed is written to the redirection up to the space before its text (`msg_prt_line` stops on
+    // `got_int`); `FOR_ALL_QFL_ITEMS` then stops the loop.
+    let items = (1..=10).map(|i| format!("{{'bufnr': bufnr('%'), 'lnum': {i}, 'text': 'msg {i}'}}")).collect::<Vec<_>>().join(",");
+    let cmd = format!("call setqflist([{items}])");
+    let setup = [cmd.as_str()];
+    let (shots, redir) = paged_case(&setup, ":clist", "q");
+    assert_eq!(shots.len(), 2);
+    assert_eq!(
+        shots[0],
+        [
+            " 1 /nonexistent/rim-test:1: msg 1",
+            " 2 /nonexistent/rim-test:2: msg 2",
+            " 3 /nonexistent/rim-test:3: msg 3",
+            " 4 /nonexistent/rim-test:4: msg 4",
+            " 5 /nonexistent/rim-test:5: msg 5",
+            "-- More --",
+        ]
+    );
+    let rows: Vec<String> = (1..=5).map(|i| format!("{i:>2} /nonexistent/rim-test:{i}: msg {i}")).collect();
+    assert_eq!(redir, format!("\n{}\n 6 /nonexistent/rim-test:6: ", rows.join("\n")));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn tags_listing_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:tags` keeps the typed command line as its first row (`msg_puts_title`
+    // starts with a newline) and `do_tags` never checks `got_int`: `q` at `-- More --` sets `quit_more` and the listing goes on to
+    // prompt again on the next page, the whole list goes to the redirection, and the second `q` leaves the screen without the
+    // hit-enter prompt (`wait_return` skips it for `quit_more`).
+    let items = (1..=12).map(|i| format!("{{'tagname': 'tag{i:02}', 'from': [1, {i}, 1, 0], 'matchnr': 1}}")).collect::<Vec<_>>().join(",");
+    let cmd = format!("call settagstack(0, {{'items': [{items}]}})");
+    let setup = [cmd.as_str()];
+    let row = |i: usize| format!(" {i:>2}  1 {:<15} {i:>5}  a{i}", format!("tag{i:02}"));
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let (shots, redir) = paged_case(&setup, ":tags", "qq");
+    assert_eq!(shots.len(), 3);
+    let mut first = vec![":tags".to_string(), "  # TO tag         FROM line  in file/text".to_string()];
+    first.extend([row(1), row(2), row(3), "-- More --".to_string()]);
+    assert_eq!(shots[0], first);
+    let mut second: Vec<String> = (4..=8).map(row).collect();
+    second.push("-- More --".to_string());
+    assert_eq!(shots[1], second);
+    assert_eq!(shots[2], win);
+    let all: Vec<String> = (1..=12).map(row).collect();
+    assert_eq!(
+        redir,
+        format!("\n\n  # TO tag         FROM line  in file/text\n{}\n>", all.join("\n"))
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn undolist_pages_as_neovim() {
+    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`, where the changes read "1 second ago"): the clock is frozen here;
+    // `:undolist` starts with `msg_start`, the title then one row per leaf checked for `got_int` at the loop top, so `q` leaves the
+    // newline before the fifth row in the redirection.
+    undo::freeze_clock(1_000_000);
+    let setup: Vec<String> = (1..=8).flat_map(|i| [format!("normal! ox{i}"), "silent undo".to_string()]).collect();
+    let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
+    let row = |i: usize| format!("{i:>6}       1  0 seconds ago");
+    let (shots, redir) = paged_case(&setup, ":undolist", "q");
+    assert_eq!(shots.len(), 2);
+    let mut first = vec!["number changes  when               saved".to_string()];
+    first.extend((1..=4).map(row));
+    first.push("-- More --".to_string());
+    assert_eq!(shots[0], first);
+    let rows: Vec<String> = (1..=4).map(row).collect();
+    assert_eq!(redir, format!("\n\nnumber changes  when               saved\n{}\n", rows.join("\n")));
+}

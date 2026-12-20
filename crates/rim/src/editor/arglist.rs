@@ -369,7 +369,7 @@ impl Editor {
                     }
                     let items: Vec<String> = self.alist().iter().map(|a| self.alist_name(a)).collect();
                     let text = list_in_columns(&items, self.win.arg_idx, self.cols);
-                    self.info(text);
+                    self.info_rows_paged(text, false, super::messages::AfterQ::Stop);
                     return Ok(());
                 }
                 return self.ex_arglist_cmd("next", bang, addr_count, line1, line2, arg);

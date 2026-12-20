@@ -564,37 +564,37 @@ impl Menus {
     }
 
     /// `show_menus_recursive`: the lines that list `menu`, or all the menus when there is none.
-    fn show_rec(menu: Option<&Menu>, children: &[Menu], modes: u32, depth: usize, out: &mut String) {
+    fn show_rec(menu: Option<&Menu>, children: &[Menu], modes: u32, depth: usize, out: &mut Vec<String>) {
         if let Some(m) = menu {
             if m.modes & modes == 0 {
                 return;
             }
-            out.push('\n');
-            out.push_str(&"  ".repeat(depth));
+            let mut row = "  ".repeat(depth);
             if m.priority != 0 {
-                out.push_str(&format!("{} ", m.priority));
+                row.push_str(&format!("{} ", m.priority));
             }
-            out.push_str(&trans(&m.name, false));
+            row.push_str(&trans(&m.name, false));
+            out.push(row);
             if m.children.is_empty() {
                 for bit in 0..MODES {
                     if m.modes & modes & (1 << bit) == 0 {
                         continue;
                     }
-                    out.push('\n');
-                    out.push_str(&"  ".repeat(depth + 2));
-                    out.push_str(MODE_CHARS[bit]);
-                    out.push(match m.noremap[bit] {
+                    let mut row = "  ".repeat(depth + 2);
+                    row.push_str(MODE_CHARS[bit]);
+                    row.push(match m.noremap[bit] {
                         Remap::None => '*',
                         Remap::Script => '&',
                         Remap::Yes => ' ',
                     });
-                    out.push(if m.silent[bit] { 's' } else { ' ' });
-                    out.push(if m.modes & m.enabled & (1 << bit) == 0 { '-' } else { ' ' });
-                    out.push(' ');
+                    row.push(if m.silent[bit] { 's' } else { ' ' });
+                    row.push(if m.modes & m.enabled & (1 << bit) == 0 { '-' } else { ' ' });
+                    row.push(' ');
                     match m.strings[bit].as_deref() {
-                        Some(keys) if !keys.is_empty() => out.push_str(&display_keys(keys, false)),
-                        _ => out.push_str("<Nop>"),
+                        Some(keys) if !keys.is_empty() => row.push_str(&display_keys(keys, false)),
+                        _ => row.push_str("<Nop>"),
                     }
+                    out.push(row);
                 }
                 return;
             }
@@ -732,14 +732,14 @@ impl Editor {
 
     /// `show_menus`: the menu the path leads to, or all of them, as `:menu` lists them.
     fn show_menus(&mut self, path_name: &str, modes: u32) -> Res<()> {
-        let mut out = String::from("\n--- Menus ---");
+        let mut rows = vec!["--- Menus ---".to_string()];
         if path_name.is_empty() {
-            Menus::show_rec(None, &self.menus.root, modes, 0, &mut out);
+            Menus::show_rec(None, &self.menus.root, modes, 0, &mut rows);
         } else {
             let path = self.menus.find(path_name, modes)?;
-            Menus::show_rec(find_in(&self.menus.root, &path), &[], modes, 0, &mut out);
+            Menus::show_rec(find_in(&self.menus.root, &path), &[], modes, 0, &mut rows);
         }
-        self.info_rows(out);
+        self.info_rows_each_after_nl(rows);
         Ok(())
     }
 

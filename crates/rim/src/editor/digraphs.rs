@@ -91,22 +91,35 @@ const HEADERS: &[(u32, &str)] = &[
     (0xfffffff, ""),
 ];
 
+/// A row of the `listdigraphs` output: a header or a row of cells.
+#[derive(Default)]
+struct Row {
+    text: String,
+    header: bool,
+    has_cell: bool,
+    first_cell: usize,
+}
+
 /// The text of a listing as the message rows get it: `msg_col` counts the cells.
 struct Out {
-    text: String,
+    rows: Vec<Row>,
     col: usize,
 }
 
 impl Out {
+    fn new() -> Self {
+        Self { rows: vec![Row::default()], col: 0 }
+    }
+
     /// `msg_outtrans`.
     fn puts(&mut self, s: &str) {
         let t = super::messages::trans(s, false);
         self.col += super::graphemes::count_cells(&t);
-        self.text.push_str(&t);
+        self.rows.last_mut().expect("a listing always has a row").text.push_str(&t);
     }
 
     fn newline(&mut self) {
-        self.text.push('\n');
+        self.rows.push(Row::default());
         self.col = 0;
     }
 
@@ -116,6 +129,7 @@ impl Out {
             self.newline();
         }
         self.puts(msg);
+        self.rows.last_mut().expect("a listing always has a row").header = true;
         self.newline();
     }
 
@@ -136,7 +150,8 @@ impl Out {
         }
         if !self.col.is_multiple_of(LIST_WIDTH) {
             let to = (self.col / LIST_WIDTH + 1) * LIST_WIDTH;
-            self.text.push_str(&" ".repeat(to - self.col));
+            let pad = " ".repeat(to - self.col);
+            self.rows.last_mut().expect("a listing always has a row").text.push_str(&pad);
             self.col = to;
         }
         self.puts(&format!("{}{} ", char::from(a), char::from(b)));
@@ -147,14 +162,19 @@ impl Out {
         // `char2cells`: the cells of the char as a message shows it (`^I` for a Tab), a composing one is 1.
         let cells = super::graphemes::count_cells(&super::messages::trans(&c.to_string(), false)).max(1);
         self.puts(&format!("{} {r:3}", if cells == 1 { " " } else { "" }));
+        let row = self.rows.last_mut().expect("a listing always has a row");
+        if !row.has_cell {
+            row.has_cell = true;
+            row.first_cell = row.text.len();
+        }
     }
 }
 
 /// `listdigraphs`: every digraph of the table that gives a char of its own, then the user ones; with `use_headers` (`:digraphs!`)
-/// the name of each block.
-pub(super) fn listdigraphs(user: &[Digr], use_headers: bool, columns: usize) -> String {
-    // The `msg_putchar('\n')` of `listdigraphs` is the row `info` starts a message on.
-    let mut out = Out { text: String::new(), col: 0 };
+/// the name of each block. Returns the text and, per row, what `printdigraph` writes to a redirection after `q` at `-- More --`
+/// (its cell, or for a header the cell of the digraph below it).
+pub(super) fn listdigraphs(user: &[Digr], use_headers: bool, columns: usize) -> (String, Vec<String>) {
+    let mut out = Out::new();
     let mut previous = 0u32;
     for &(a, b, _) in DIGRAPHS {
         let r = getexactdigraph(user, u32::from(a), u32::from(b), false);
@@ -168,7 +188,21 @@ pub(super) fn listdigraphs(user: &[Digr], use_headers: bool, columns: usize) -> 
         }
         out.digraph(d, None, columns);
     }
-    out.text
+    let tails = out
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(i, row)| {
+            if row.header {
+                let next = out.rows.get(i + 1).map_or("", |n| &n.text[..n.first_cell]);
+                format!("{}\n{next}", row.text)
+            } else {
+                row.text[..row.first_cell].to_string()
+            }
+        })
+        .collect();
+    let text = out.rows.into_iter().map(|r| r.text).collect::<Vec<_>>().join("\n");
+    (text, tails)
 }
 
 /// `check_digraph_chars_valid`.

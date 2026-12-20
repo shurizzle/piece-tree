@@ -1359,7 +1359,8 @@ impl Editor {
             return self.info("Nothing to undo");
         }
         lines.sort();
-        self.info(format!("number changes  when               saved\n{}", lines.join("\n")));
+        let body = format!("number changes  when               saved\n{}", lines.join("\n"));
+        self.info_rows_paged(body, false, super::messages::AfterQ::Stop);
     }
 
     /// `ex_undojoin`: the next change goes into the last undo step.

@@ -851,40 +851,38 @@ impl Editor {
         s
     }
 
-    /// `sign_list_placed`.
+    /// `sign_list_placed`: the title, then the header and signs of every buffer (`got_int` is checked between buffers, not
+    /// between the rows of one).
     fn sign_list_placed(&mut self, rbuf: Option<usize>, group: Option<&str>) {
         let ns = self.group_ns(group);
-        let mut out = String::from("\n--- Signs ---");
+        let mut groups = vec![vec!["--- Signs ---".to_string()]];
         let bufs: Vec<usize> = match rbuf {
             Some(b) => vec![b],
             None => self.all_buffers().iter().map(|b| b.id).collect(),
         };
         for b in bufs {
+            let mut rows = Vec::new();
             if self.buf_has_signs(b) {
                 let name = self.buffer(b).map_or_else(|| "[NULL]".to_string(), |x| if x.path.is_some() { x.name() } else { "[NULL]".into() });
-                out.push_str(&format!("\nSigns for {name}:"));
+                rows.push(format!("Signs for {name}:"));
             }
             if !matches!(ns, Ns::Missing) {
                 let mut signs: Vec<Sign> = self.buf_signs(b).iter().filter(|s| s.is_sign() && ns.matches(s)).cloned().collect();
                 if !signs.is_empty() {
                     signs.sort_by(row_cmp);
-                    out.push('\n');
-                    let n = signs.len();
-                    for (i, s) in signs.iter().enumerate() {
+                    for s in &signs {
                         let name = if s.name.is_empty() { String::new() } else { format!("  name={}", self.sign_shown_name(s)) };
                         let grp = s.ns.as_ref().map_or(String::new(), |g| format!("  group={g}"));
-                        out.push_str(&format!("    line={}  id={}{grp}{name}  priority={}", s.row + 1, s.id, s.prio));
-                        if i + 1 < n {
-                            out.push('\n');
-                        }
+                        rows.push(format!("    line={}  id={}{grp}{name}  priority={}", s.row + 1, s.id, s.prio));
                     }
                 }
             }
+            groups.push(rows);
             if rbuf.is_some() {
                 break;
             }
         }
-        self.info_rows(out);
+        self.info_rows_each_after_nl_grouped(groups);
     }
 
     /// `sign_jump`: the line, or -1.

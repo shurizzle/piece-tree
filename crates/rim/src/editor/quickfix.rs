@@ -2145,7 +2145,8 @@ impl Editor {
             all = true;
         }
         let lcs = super::options::parse_listchars(&self.win.opts.listchars).unwrap_or_default();
-        let mut rows = String::new();
+        let mut rows: Vec<String> = Vec::new();
+        let mut tails: Vec<String> = Vec::new();
         for (k, q) in l.items.iter().enumerate() {
             let i = k as i64 + 1;
             if (q.valid || all) && idx1 <= i && i <= idx2 {
@@ -2179,7 +2180,7 @@ impl Editor {
                 if filter_entry {
                     continue;
                 }
-                let mut row = format!("\n{}", super::messages::trans(&head, false));
+                let mut row = super::messages::trans(&head, false);
                 if q.lnum != 0 {
                     row.push(':');
                 }
@@ -2192,15 +2193,19 @@ impl Editor {
                     row.push(':');
                 }
                 row.push(' ');
+                // `msg_prt_line` stops on `got_int` after `q` at `-- More --`: the redirection has the row up to the space before it.
+                tails.push(row.clone());
                 // Remove newlines and leading whitespace from the text.  For an unrecognized line keep the indent, the compiler may mark a
                 // word with ^^^^.
                 let t = qf_fmt_text(if fname.is_some() || q.lnum != 0 { skipwhite(&q.text) } else { &q.text });
                 row.push_str(&super::ex::msg_prt_line(&t, self.win.opts.list, self.buf.opts.tabs(), &lcs));
-                rows.push_str(&row);
+                rows.push(row);
             }
         }
         let filter = self.scripts.cmod_filter.take();
-        self.info_rows_at_col(rows);
+        if !rows.is_empty() {
+            self.info_rows_paged_at_col(format!("\n{}", rows.join("\n")), super::messages::AfterQ::Lines(tails));
+        }
         self.scripts.cmod_filter = filter;
     }
 

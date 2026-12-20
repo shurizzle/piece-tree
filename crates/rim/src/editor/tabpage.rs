@@ -1141,7 +1141,7 @@ impl Editor {
                 rows.push(format!("{mark} {} {}", if dirty { '+' } else { ' ' }, super::messages::trans(&name, false)));
             }
         }
-        self.info_rows(format!("\n{}", rows.join("\n")));
+        self.info_rows_paged(rows.join("\n"), false, super::messages::AfterQ::RowText);
     }
 }
 

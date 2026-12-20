@@ -1586,8 +1586,8 @@ impl Editor {
         if !arg.is_empty() {
             return super::digraphs::putdigraph(&mut self.user_digraphs, arg);
         }
-        let text = super::digraphs::listdigraphs(&self.user_digraphs, bang, self.cols);
-        self.info(text);
+        let (text, tails) = super::digraphs::listdigraphs(&self.user_digraphs, bang, self.cols);
+        self.info_rows_paged(text, true, super::messages::AfterQ::Lines(tails));
         Ok(())
     }
 
