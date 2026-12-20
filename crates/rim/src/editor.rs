@@ -20,6 +20,7 @@ mod paste;
 mod comments;
 mod textformat;
 mod indent;
+mod indent_c;
 mod bufarg;
 mod arglist;
 mod bufdel;

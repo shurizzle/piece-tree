@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 2 lines to indent... 
 3 lines indented 
@@ -225,3 +225,421 @@ shell returned 127
 0 0{,0},0),0],:,0#,!^F,o,O,e  if,else,while,do,for,switch public,protected,private
 1 0} >2s if,else,while,do,for,switch public,foo
 0
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['void f()', '{', '  a;', 'x:', '  b;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['a;', 'label:', 'b;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['if (x) {', '  a;', 'label:', '  b;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['a;', 'label:', 'b;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['a;', 'label:', 'b;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['int x =', '(int){1, 2};', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['enum {', '  A,', '  B', '};', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['int a[] =', '{', '  1,', '  2', '};', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['int a,', '    b;', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['static struct foo', 'bar;', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['return (int){', '  1,', '  2', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+8 lines to indent... 
+9 lines indented 
+[['switch (x) {', '  case 1:', '    y = 2;', '    break;', '  case 2:', '    z = 3;', '  default:', '    w = 4;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 9, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['switch (x) {', '    case 1:', '        y = 2;', '    break;', '    case 2:', '        z = 3;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['switch (x) {', '  case 1:', '    y = 2;', '    break;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['switch (x) {', '  case 1: if (y)', '            z;', '  case 2:', '          if (y)', '            z;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['switch (x) {', '  case 1: {', '            y;', '          }', '  case 2:', '          y;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['switch (x) {', '  case 1: a = 1;', '          b = 2;', '          break;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['switch (x) {', '  case 1: a = 1;', '  case 2: b = 2;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['switch (x) {', '  case 1:', '    a;', '    b;', '  case 2:', '    c;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['if (x)', '  y;', '  else', '  z;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['if (x) {', '  y;', '} else {', '  z;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['if (x) {', '  y;', '}', 'else if (z)', '  w;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['if (x)', 'if (y)', '  z;', '  else', '  w;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['if (x) {', '  if (y) {', '    z;', '  }', '  else', '    w;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['do', 'x++;', 'while (x < 10);', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['do {', '  x++;', '} while (x < 10);', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['do', 'x++;', 'while (x <', '    10);', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['if (a)', '  b;', '  else', '  c;', '  d;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['if (a) {', '  b;', '}', 'else', 'c;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['while (x)', 'if (y)', '  z;', '  w;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+[['for (i = 0; i < n; i++)', 'a[i] = 0;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 2, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['if (x)', '  a;', '  else', '  b;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['if (x)', '{', '  a;', '}', 'else', '{', '  b;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = 1 +', '2 +', '3;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = foo(', '        a,', '        b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['if (x &&', '    y)', 'z;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['if (x &&', '    y)', 'z;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+[['foo(a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 2, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['foo(', '    a,', '    b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['x = [', '  1,', '  2', '];'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['int x =', 'foo +', 'bar;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['/*', ' * a', ' */', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['/*', ' * a', ' */', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['// a', '// b', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x; // a', '   // b', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x;', '// a', '// b'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['/*', '   a', ' */'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['/*', '   a', ' */'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['void f();', 'void g()', '{', '  x;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['void f()', '{', '  x;', '}', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+[['void f(int a,', '    int b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 2, 1, 0]]
+"---
+
+[['void f(int a,', '    int b);'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 2, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['int', 'f()', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['int', 'f()', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['void f()', '{', '  int a;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['void f(a, b)', '  int a;', '  int b;', '{', '  x;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['int', 'main(int argc,', '    char **argv)', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['int main()', ' {', '   return 0;', ' }'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['{', '  x;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['void f() {', '  x;', ' }'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['void f() {', '  x;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['void f() {', '  x;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['void f() {', '    x;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['class A :', '  public B,', '  public C', '{', '  void f();', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['class A :', '  public B,', '  public C', '{', '  void f();', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['A::A(int a)', '  : x(a),', '  y(a)', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['namespace N {', '    void f();', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['namespace', 'N {', '  void f();', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['extern "C" {', '    void f();', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['class A {', '  public:', '    void f();', '  private:', '    int x;', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['class A {', '  public:', '    void f();', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['#if 0', 'x;', '#endif', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]
+"---
+
+[['#pragma omp', 'x;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 2, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x;', '#define A 1', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x;', ' #define A 1', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x = a ?', 'b :', 'c;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['x;', ']', 'y;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+[['x = [1,', '  2];'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 2, 1, 0]]
+"---
+
+3 lines to indent... 
+4 lines indented 
+[['int a = {', '  1, 2', '};', 'b;'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 4, 1, 0]]

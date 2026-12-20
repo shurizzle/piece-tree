@@ -96,3 +96,5 @@ Char boundaries are asserted where a piece is cut (`Piece::split`/`sub`). Old ve
 
 - Knowledge index: [docs/README.md](docs/README.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
+
+- C indenting (`get_c_indent`): `crates/rim/src/editor/indent_c.rs`, called from `indent.rs`.

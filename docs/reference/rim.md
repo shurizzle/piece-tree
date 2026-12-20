@@ -433,7 +433,7 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `cursorcolumn` | `cuc` | off | window-local: the screen column of the cursor (`w_virtcol`) in `CursorColumn` on every other row of the window, under the colors of the text and over a 'cursorline' that is not `line` only (`win_line`, `vcol_hlc`); not in a Visual area, a search match or the filler rows |
 | `colorcolumn` | `cc` | empty | window-local: columns in `ColorColumn`, numbers or `+N`/`-N` from 'textwidth' (none when it is 0), sorted, at most 255 (`check_colorcolumn`, `E474`); drawn as 'cursorcolumn' (which wins on its column), and also on the text of a closed fold; a `0` draws none. `colorcolumn_draws_as_neovim_does` replays `colcol.cases` (116 screens of `tools/colcol_oracle.py`) |
 | `wrapmargin` | `wm` | 0 | buffer-local, with `textwidth` 0 wraps that many columns from the right edge (`editor/textformat.rs` `comp_textwidth`) |
-| `cindent` | `cin` | off | buffer-local: C indenting (`editor/indent.rs`, `parse_cino`) |
+| `cindent` | `cin` | off | buffer-local: C indenting (`editor/indent.rs`, `editor/indent_c.rs`, `parse_cino` cached per buffer) |
 | `cino` | `cino` | empty | buffer-local: `'cinoptions'`, parsed by `parse_cino` |
 | `cinkeys` | `cink` | `0{,0},0),0],:,0#,!^F,o,O,e` | buffer-local: stored; Insert-mode reindenting waits on `indent_c.c` |
 | `cinwords` | `cinw` | `if,else,while,do,for,switch` | buffer-local: stored |

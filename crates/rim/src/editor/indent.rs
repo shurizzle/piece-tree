@@ -295,14 +295,6 @@ fn cin_nocode(b: &[u8], i: usize, hash_comment: i64) -> bool {
     cin_skipcomment(b, i, hash_comment) >= b.len()
 }
 
-fn cin_iscomment(b: &[u8], i: usize) -> bool {
-    b.get(i) == Some(&b'/') && matches!(b.get(i + 1), Some(b'*' | b'/'))
-}
-
-fn cin_islinecomment(b: &[u8], i: usize) -> bool {
-    b.get(i) == Some(&b'/') && b.get(i + 1) == Some(&b'/')
-}
-
 fn isword_b(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
 }
@@ -452,76 +444,21 @@ impl Editor {
         }
     }
 
-    /// `get_c_indent`: the indent of the cursor line. The block, statement, comment and `}` cases of `indent_c.c`
-    /// (not yet the other contexts of the C engine: see `docs/reference/limitations.md`).
+    /// `parse_cino` cached per buffer, recomputed when `'cinoptions'`, `'shiftwidth'` or `'tabstop'` change.
+    fn cino(&mut self) -> CIndent {
+        let key = (self.buf.opts.cinoptions.clone(), self.buf.opts.shiftwidth, self.buf.opts.tabstop);
+        if let Some((c, s, t, v)) = &self.buf.cino && (c.as_str(), *s, *t) == (key.0.as_str(), key.1, key.2) {
+            return v.clone();
+        }
+        let v = self.buf.opts.parse_cino();
+        self.buf.cino = Some((key.0, key.1, key.2, v.clone()));
+        v
+    }
+
+    /// `get_c_indent`: the indent of the cursor line (`indent_c.c`).
     fn get_c_indent(&mut self) -> i64 {
-        let target = self.win.line;
-        let cino = self.buf.opts.parse_cino();
-        if target == 0 {
-            return 0;
-        }
-        let text = self.buf.doc.text().clone();
-        let line_indent = |l: usize| self.buf.opts.indent_width(&self.indent_of(l)) as i64;
-        let mut in_comment = false;
-        let mut comment_line = 0usize;
-        let mut comment_col = 0usize;
-        let mut braces: Vec<usize> = Vec::new();
-        for l in 0..target {
-            let line = text.line(l);
-            let b = line.as_bytes();
-            let mut i = 0usize;
-            while i < b.len() {
-                if in_comment {
-                    if b[i] == b'*' && b.get(i + 1) == Some(&b'/') {
-                        in_comment = false;
-                        i += 2;
-                    } else {
-                        i += 1;
-                    }
-                    continue;
-                }
-                if cin_islinecomment(b, i) {
-                    break;
-                }
-                if b[i] == b'/' && b.get(i + 1) == Some(&b'*') {
-                    in_comment = true;
-                    comment_line = l;
-                    comment_col = self.str_cells(&line[..i], 0);
-                    i += 2;
-                    continue;
-                }
-                if cino.hash_comment != 0 && b[i] == b'#' && i > 0 && matches!(b[i - 1], b' ' | b'\t') {
-                    break;
-                }
-                if b[i] == b'\'' || b[i] == b'"' || (b[i] == b'R' && b.get(i + 1) == Some(&b'"')) {
-                    let j = skip_string(b, i);
-                    i = if j <= i { i + 1 } else { j + 1 };
-                    continue;
-                }
-                if b[i] == b'{' {
-                    braces.push(l);
-                } else if b[i] == b'}' {
-                    braces.pop();
-                }
-                i += 1;
-            }
-        }
-        let line = text.line(target);
-        let b = line.as_bytes();
-        let first = skip_white(b, 0);
-        let mut amount = if in_comment && comment_line < target {
-            comment_col as i64 + if b.get(first) == Some(&b'*') { 1 } else { cino.in_comment }
-        } else if b.get(first) == Some(&b'}') {
-            braces.last().map_or(0, |&l| line_indent(l))
-        } else if let Some(&l) = braces.last() {
-            line_indent(l) + cino.level
-        } else {
-            line_indent(target - 1)
-        };
-        if cin_iscomment(b, first) {
-            amount += cino.comment;
-        }
-        amount.max(0)
+        let cino = self.cino();
+        self.get_c_indent_port(&cino)
     }
 
     /// `get_expr_indent`: `'indentexpr'` with `v:lnum` set, in the sandbox when it was set insecurely, with text locked; the cursor
@@ -558,5 +495,29 @@ impl Editor {
         self.win.line = self.win.line.min(self.line_count() - 1);
         self.win.col = self.win.col.min(self.line_chars(self.win.line));
         if indent < 0 { self.get_indent_lnum(self.win.line) as i64 } else { indent }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_cino_reads_every_letter() {
+        let mut o = Options::default();
+        o.shiftwidth = 4;
+        o.cinoptions = ">2,e1,n1,f2,{1,}2,^1,L3,:2,=3,b1,p5,t6,/7,c8,C2,i9,+1,(3,u2,U1,W1,w1,m1,M1,)9,*2,g2,h2,j1,J1,l1,#1,N1,k1,E1,P1".into();
+        let c = o.parse_cino();
+        assert_eq!((c.level, c.open_imag, c.no_brace, c.first_open, c.open_extra, c.close_extra, c.open_left_imag), (2, 1, 1, 2, 1, 2, 1));
+        assert_eq!((c.jump_label, c.case, c.case_code, c.case_break, c.param, c.func_type, c.comment, c.in_comment, c.in_comment2), (3, 2, 3, 1, 5, 6, 7, 8, 2));
+        assert_eq!((c.cpp_baseclass, c.continuation, c.unclosed, c.unclosed2, c.unclosed_noignore, c.unclosed_wrapped, c.unclosed_whiteok), (9, 1, 3, 2, 1, 1, 1));
+        assert_eq!((c.matching_paren, c.paren_prev, c.maxparen, c.maxcomment, c.scopedecl, c.scopedecl_code), (1, 1, 9, 2, 2, 2));
+        assert_eq!((c.java, c.js, c.keep_case_label, c.hash_comment, c.cpp_namespace, c.if_for_while, c.cpp_extern_c, c.pragma), (1, 1, 1, 1, 1, 1, 1, 1));
+        o.cinoptions = ">2s,(1s,u-1s".into();
+        let c = o.parse_cino();
+        assert_eq!((c.level, c.unclosed, c.unclosed2, c.maxparen), (8, 4, -4, 20));
+        o.cinoptions = ">2.5s".into();
+        let c = o.parse_cino();
+        assert_eq!(c.level, 10);
     }
 }

@@ -456,3 +456,691 @@ set cindent cinoptions=>2s cinkeys=0} cinscopedecls=public,foo
 echo &cindent &cinkeys &cinoptions &cinwords &cinscopedecls
 set nocindent
 echo &cindent
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['void f()', '{', '  a;', 'x:', '  b;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['a;', 'label:', '  b;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x) {', '  a;', 'label:', '  b;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=L1
+call setline(1, ['a;', 'label:', '  b;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=L-2
+call setline(1, ['a;', 'label:', '  b;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['int x =', '  (int){1, 2};', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['enum {', '  A,', '  B', '};', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['int a[] =', '{', '  1,', '  2', '};', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['int a,', 'b;', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['static struct foo', 'bar;', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['return (int){', '  1,', '  2', '};'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['switch (x) {', 'case 1:', 'y = 2;', 'break;', 'case 2:', 'z = 3;', 'default:', 'w = 4;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=:4,=4,b1
+call setline(1, ['switch (x) {', 'case 1:', 'y = 2;', 'break;', 'case 2:', 'z = 3;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=l1
+call setline(1, ['switch (x) {', '  case 1:', '    y = 2;', '    break;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['switch (x) {', 'case 1: if (y)', 'z;', 'case 2:', '  if (y)', '    z;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['switch (x) {', 'case 1: {', '  y;', '}', 'case 2:', '  y;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['switch (x) {', 'case 1: a = 1;', 'b = 2;', 'break;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=:2
+call setline(1, ['switch (x) {', 'case 1: a = 1;', 'case 2: b = 2;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=g1
+call setline(1, ['switch (x) {', '  case 1:', '    a;', '    b;', '  case 2:', '    c;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x)', '  y;', 'else', '  z;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x) {', '  y;', '} else {', '  z;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x) {', '  y;', '}', 'else if (z)', '  w;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x)', '  if (y)', '    z;', '  else', '    w;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x) {', '  if (y) {', '    z;', '  }', '  else', '    w;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['do', '  x++;', 'while (x < 10);', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['do {', '  x++;', '} while (x < 10);', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['do', '  x++;', 'while (x <', '       10);', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (a)', '  b;', 'else', '  c;', 'd;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (a) {', '  b;', '}', 'else', '  c;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['while (x)', '  if (y)', '    z;', 'w;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['for (i = 0; i < n; i++)', '  a[i] = 0;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=}1
+call setline(1, ['if (x)', '  a;', 'else', '  b;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=e1
+call setline(1, ['if (x)', '{', '  a;', '}', 'else', '{', '  b;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x = 1 +', '2 +', '3;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x = foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=(4
+call setline(1, ['x = foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=(0
+call setline(1, ['x = foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=u2
+call setline(1, ['x = foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=U1
+call setline(1, ['x = foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x &&', 'y)', '  z;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=k1
+call setline(1, ['if (x &&', 'y)', '  z;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=w1
+call setline(1, ['foo(a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=W2
+call setline(1, ['foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=m1
+call setline(1, ['foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=M1
+call setline(1, ['foo(', 'a,', 'b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['foo(', '  a,', '  b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x = [', '1,', '2', '];'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=+2
+call setline(1, ['int x =', 'foo +', 'bar;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=c5,C1
+call setline(1, ['/*', ' * a', ' */', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=/4
+call setline(1, ['/*', ' * a', ' */', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['// a', '// b', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x; // a', '// b', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['  x;', '    // a', '// b'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 comments=s1:/*,mb:*,ex:*/
+call setline(1, ['/*', 'a', '*/'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 comments=s1:/*,mb:*,ex:*/ cino=C1
+call setline(1, ['/*', 'a', '*/'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['void f();', 'void g()', '{', '  x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['void f()', '{', '  x;', '}', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['void f(int a,', 'int b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=p4
+call setline(1, ['void f(int a,', 'int b);'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['int', 'f()', '{', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=t4
+call setline(1, ['int', 'f()', '{', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['void f()', '{', '  int a;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['void f(a, b)', '  int a;', '  int b;', '{', '  x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['int', 'main(int argc,', 'char **argv)', '{', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=f1
+call setline(1, ['int main()', '{', '  return 0;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=f2
+call setline(1, ['{', 'x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino={2,}1
+call setline(1, ['void f() {', 'x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=n2
+call setline(1, ['void f() {', 'x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=^2
+call setline(1, ['void f() {', 'x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=e2
+call setline(1, ['void f() {', 'x;', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['class A :', '  public B,', '  public C', '{', '  void f();', '};'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=i2
+call setline(1, ['class A :', '  public B,', '  public C', '{', '  void f();', '};'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['A::A(int a)', '  : x(a),', '    y(a)', '{', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace N {', 'void f();', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace', 'N {', 'void f();', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=E2
+call setline(1, ['extern "C" {', 'void f();', '}'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['class A {', 'public:', '  void f();', 'private:', '  int x;', '};'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=g2,h2
+call setline(1, ['class A {', 'public:', '  void f();', '};'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['#if 0', 'x;', '#endif', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=P2
+call setline(1, ['#pragma omp', 'x;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x;', '#define A 1', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=#1
+call setline(1, ['x;', '#define A 1', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x = a ?', 'b :', 'c;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x;', ']', 'y;'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['x = [1,', '2];'])
+normal! gg=G
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=*2
+call setline(1, ['int a = {', '1, 2', '};', 'b;'])
+normal! gg=G
+echo St()

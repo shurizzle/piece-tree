@@ -57,6 +57,8 @@ fn in_string(line: &[u8], col: usize) -> bool {
 }
 
 /// `check_linecomment`: the column of a `//` comment in the line, else `MAXCOL`.
+pub(super) fn check_linecomment_str(line: &str) -> usize { linecomment(line.as_bytes()) }
+
 fn linecomment(line: &[u8]) -> usize {
     let mut p = 0;
     while let Some(i) = line[p..].iter().position(|&b| b == b'/') {
@@ -67,6 +69,30 @@ fn linecomment(line: &[u8]) -> usize {
         p += 1;
     }
     usize::MAX
+}
+
+fn find_rawstring_end_b(start_line: &str, get_line: &dyn Fn(usize) -> String, start_lnum: usize, start_col: usize, end_lnum: usize, end_col: usize) -> bool {
+    let b = start_line.as_bytes();
+    let Some(rel) = b[start_col + 1..].iter().position(|&c| c == b'(') else { return false };
+    let delim = &b[start_col + 1..start_col + 1 + rel];
+    let mut lnum = start_lnum;
+    while lnum <= end_lnum {
+        let line = get_line(lnum);
+        let lb = line.as_bytes();
+        let from = if lnum == start_lnum { start_col + 1 } else { 0 };
+        let mut p = from;
+        while p < lb.len() {
+            if lnum == end_lnum && p >= end_col {
+                break;
+            }
+            if lb[p] == b')' && lb.get(p + 1..p + 1 + delim.len()) == Some(delim) && lb.get(p + delim.len() + 1) == Some(&b'"') {
+                return true;
+            }
+            p += 1;
+        }
+        lnum += 1;
+    }
+    false
 }
 
 impl Editor {
@@ -84,6 +110,13 @@ impl Editor {
     /// `findmatchlimit(NULL, initc, flags, 0)`: `dir` is 1 for `FM_FORWARD`, -1 for `FM_BACKWARD`, 0 for neither; `cpo` is whether
     /// `'cpoptions'` has `%` and `M`; `mps` is the 'matchpairs' to use.
     pub(super) fn findmatchlimit(&self, line: usize, col: usize, initc: char, dir: i32, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
+        self.findmatchlimit_mt(line, col, initc, dir, 0, false, cpo, mps)
+    }
+
+    /// `findmatchlimit(NULL, initc, flags, maxtravel)`: `maxtravel` limits the lines traveled (0: no limit), `blockstop` is
+    /// `FM_BLOCKSTOP` (stop at a `{` or `}` in column 0).
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn findmatchlimit_mt(&self, line: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
         let (cpo_match, cpo_bsl) = cpo;
         let (mut lnum, mut col) = (line, col);
         let mut linep = self.text_line_s(lnum);
@@ -92,10 +125,14 @@ impl Editor {
         let mut ignore_cend = false;
         let (mut hash_dir, mut comment_dir) = (0i32, 0i32);
         let mut match_escaped = false;
-        if initc == '/' || initc == '*' {
-            // Look for the start or the end of a C comment; `/` ignores the end of a comment when going back.
+        let mut raw_string = false;
+        let mut traveled: i64 = 0;
+        let (orig_lnum, orig_col) = (lnum, col);
+        if initc == '/' || initc == '*' || initc == 'R' {
+            // Look for the start or the end of a C comment (or a raw string for `R`); `/` ignores the end of a comment when going back.
             comment_dir = dir;
             ignore_cend = initc == '/';
+            raw_string = initc == 'R';
             backwards = dir != 1;
             initc = '\0';
         } else if initc != '#' && initc != '\0' {
@@ -252,6 +289,12 @@ impl Editor {
                         break;
                     }
                     lnum -= 1;
+                    if maxtravel > 0 {
+                        traveled += 1;
+                        if traveled > maxtravel {
+                            break;
+                        }
+                    }
                     linep = self.text_line_s(lnum);
                     col = linep.len();
                     do_quotes = -1;
@@ -266,6 +309,13 @@ impl Editor {
                     break;
                 }
                 lnum += 1;
+                if maxtravel != 0 {
+                    let old = traveled;
+                    traveled += 1;
+                    if old > maxtravel {
+                        break;
+                    }
+                }
                 linep = self.text_line_s(lnum);
                 col = 0;
                 do_quotes = -1;
@@ -274,6 +324,12 @@ impl Editor {
             }
             let b = linep.as_bytes();
             let at = |i: usize| b.get(i).copied().unwrap_or(0);
+            if blockstop && col == 0 && matches!(b.first(), Some(b'{' | b'}')) {
+                if b[0] as char == findc {
+                    return Some((lnum, 0, false));
+                }
+                break;
+            }
             if comment_dir != 0 {
                 // Comments do not nest, and quotes in them are ignored.
                 if comment_dir > 0 {
@@ -282,6 +338,14 @@ impl Editor {
                     }
                 } else if col == 0 {
                     continue;
+                } else if raw_string {
+                    if at(col - 1) == b'R' && at(col) == b'"' && b[col + 1..].contains(&b'(') {
+                        let endpos = if count > 0 { match_pos.unwrap_or((orig_lnum, orig_col)) } else { (orig_lnum, orig_col) };
+                        if !find_rawstring_end_b(&linep, &|l| self.text_line_s(l), lnum, col, endpos.0, endpos.1) {
+                            count += 1;
+                            match_pos = Some((lnum, col - 1));
+                        }
+                    }
                 } else if at(col - 1) == b'/' && at(col) == b'*' && (col == 1 || at(col - 2) != b'*') && col < comment_col {
                     count += 1;
                     match_pos = Some((lnum, col - 1));

@@ -132,6 +132,8 @@ pub(super) struct Buffer {
     /// Cluster indexes of recently used long lines, the most recent last (`Editor::with_index`).
     pub cols: RefCell<Vec<LineIndex>>,
     pub opts: Options,
+    /// The parsed `'cinoptions'` (`b_ind_*`), cached for the values of `'cinoptions'`, `'shiftwidth'` and `'tabstop'` it came from.
+    pub cino: Option<(String, usize, usize, super::indent::CIndent)>,
     /// Cursor byte offset when the buffer last left a window, where `:b` puts it back.
     pub last: usize,
     /// Change list (`g;`/`g,`): offsets of recent changes, oldest first, shifted by edits;
@@ -218,6 +220,7 @@ impl Buffer {
             marks: read_marks,
             cols: RefCell::default(),
             opts,
+            cino: None,
             last: 0,
             changes: Vec::new(),
             signs: Vec::new(),
