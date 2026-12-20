@@ -556,6 +556,9 @@ pub(super) struct Options {
     /// 'showbreak', global-local as 'fillchars': the one the window sees in `buf.opts`, its own in `local_showbreak`.
     pub showbreak: String,
     pub local_showbreak: String,
+    /// 'virtualedit', global-local to the window: the one the window sees in `buf.opts`, the global value here, its own in `local_ve`.
+    pub ve: String,
+    pub local_ve: String,
     nobin_modeline: bool,
 }
 
@@ -834,6 +837,8 @@ impl Default for Options {
             local_listchars: String::new(),
             showbreak: String::new(),
             local_showbreak: String::new(),
+            ve: String::new(),
+            local_ve: String::new(),
             foldclose: String::new(),
             foldlevelstart: -1,
             nobin_modeline: true,
@@ -896,6 +901,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("fillchars", Some("fcs"), false),
     ("listchars", Some("lcs"), false),
     ("showbreak", Some("sbr"), false),
+    ("virtualedit", Some("ve"), false),
     ("foldclose", Some("fcl"), false),
     ("cursorline", Some("cul"), true),
     ("cursorcolumn", Some("cuc"), true),
@@ -1335,7 +1341,7 @@ impl Options {
     fn reset_all(&mut self) {
         *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "cursorlineopt", "cursorcolumn", "colorcolumn", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight"]);
+        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "cursorlineopt", "cursorcolumn", "colorcolumn", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight", "virtualedit"]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1712,6 +1718,7 @@ impl Options {
             "fillchars" => format!("fillchars={}", self.fillchars),
             "listchars" => format!("listchars={}", self.listchars),
             "showbreak" => format!("showbreak={}", self.showbreak),
+            "virtualedit" => format!("virtualedit={}", self.ve),
             "foldclose" => format!("foldclose={}", self.foldclose),
             "expandtab" => on(self.expandtab, name),
             "infercase" => on(self.infercase, name),
@@ -2302,6 +2309,13 @@ impl Options {
                 }
                 self.showbreak = value.to_string();
             }
+            "virtualedit" => {
+                if !ve_flags_valid(value) {
+                    self.touched.pop();
+                    return Err("E474: Invalid argument".into());
+                }
+                self.ve = value.to_string();
+            }
             "fillchars" => {
                 // A value that is refused leaves the window's own one alone (`win_out` looks at `touched`).
                 if let Err(e) = check_fillchars(value) {
@@ -2444,6 +2458,7 @@ impl Options {
             // (A window without its own 'listchars' has nothing to list, as with 'statusline'.)
             src.listchars = if src.local_listchars.is_empty() { DEFAULT_LISTCHARS.into() } else { src.local_listchars.clone() };
             src.showbreak = src.local_showbreak.clone();
+            src.ve = src.local_ve.clone();
             src.gl_show_local();
             // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
             src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
@@ -2603,10 +2618,11 @@ impl Options {
             match global {
                 Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
                 // The local value of a global-local option: empty until it is set.
-                _ if scope == Scope::Local && (GLOBAL_LOCAL.contains(&name) || name == "showbreak") => {
+                _ if scope == Scope::Local && (GLOBAL_LOCAL.contains(&name) || name == "showbreak" || name == "virtualedit") => {
                     let mut local = self.clone();
                     local.gl_show_local();
                     local.showbreak = local.local_showbreak.clone();
+                    local.ve = local.local_ve.clone();
                     shown.push(local.showoneopt(name));
                 }
                 _ => shown.push(self.showoneopt(name)),
@@ -2839,7 +2855,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "statusline" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }
@@ -3130,6 +3146,7 @@ fn meta(name: &str) -> Meta {
         "grepprg" | "makeprg" | "makeef" | "errorfile" => Meta { expand: true, ..m },
         "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "complete" | "completeopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "virtualedit" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "diffanchors" => Meta { comma: true, onecomma: true, ..m },
         "diffopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
@@ -3150,6 +3167,49 @@ fn meta(name: &str) -> Meta {
         "backspace" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         _ => m,
     }
+}
+
+/// The flag values of 'virtualedit' (`OptVeFlags` of Neovim: the bits `opt_strings_flags` gives `block, insert, all, onemore, none, NONE`).
+pub(super) const VE_BLOCK: u8 = 1;
+pub(super) const VE_INSERT: u8 = 2;
+pub(super) const VE_ALL: u8 = 4;
+pub(super) const VE_ONEMORE: u8 = 8;
+const VE_NONE: u8 = 16;
+const VE_NONE_U: u8 = 32;
+/// `kOptVeFlagBlock` and `kOptVeFlagInsert` of Neovim: each tests its own bit or `all`.
+pub(super) const VE_BLOCK_MASK: u8 = 0x05;
+pub(super) const VE_INSERT_MASK: u8 = 0x06;
+
+/// `opt_strings_flags(value, opt_ve_values, flags, true)`: names separated by commas (a trailing comma is allowed).
+fn opt_ve_flags(value: &str) -> Option<u8> {
+    let mut flags = 0u8;
+    if value.is_empty() {
+        return Some(0);
+    }
+    let parts: Vec<&str> = value.split(',').collect();
+    for (i, part) in parts.iter().enumerate() {
+        if part.is_empty() {
+            if i + 1 == parts.len() {
+                break;
+            }
+            return None;
+        }
+        let (bit, _) = [(VE_BLOCK, "block"), (VE_INSERT, "insert"), (VE_ALL, "all"), (VE_ONEMORE, "onemore"), (VE_NONE, "none"), (VE_NONE_U, "NONE")]
+            .into_iter()
+            .find(|(_, w)| w == part)?;
+        flags |= bit;
+    }
+    Some(flags)
+}
+
+fn ve_flags_valid(value: &str) -> bool {
+    opt_ve_flags(value).is_some()
+}
+
+/// `get_ve_flags`: the flags of the window's own value, else of the global one, without the "none" bits.
+pub(super) fn ve_flags(local: &str, global: &str) -> u8 {
+    let s = if local.is_empty() { global } else { local };
+    opt_ve_flags(s).unwrap_or(0) & !(VE_NONE | VE_NONE_U)
 }
 
 /// `skiptowhite_esc`: the next blank, a backslash (or `Ctrl-V`) takes the char after it.
@@ -3537,6 +3597,8 @@ pub struct WinOpts {
     pub statusline: String,
     /// 'showbreak' of the window (`w_p_sbr`), global-local: empty follows the global value, `NONE` is none.
     pub showbreak: String,
+    /// 'virtualedit' of the window (`w_p_ve`), global-local: empty follows the global value.
+    pub ve: String,
     /// The fold options (`wo_fen`...).
     pub fold: FoldOpts,
 }
@@ -3544,7 +3606,7 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
     }
 }
 
@@ -3566,7 +3628,7 @@ impl WinOpts {
 
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3699,6 +3761,8 @@ impl WinOpts {
         o.listchars = if self.listchars.is_empty() { global.listchars.clone() } else { self.listchars.clone() };
         o.local_showbreak = self.showbreak.clone();
         o.showbreak = if self.showbreak.is_empty() { global.showbreak.clone() } else { self.showbreak.clone() };
+        o.local_ve = self.ve.clone();
+        o.ve = if self.ve.is_empty() { global.ve.clone() } else { self.ve.clone() };
         o.local_statusline = self.statusline.clone();
         o.statusline = if self.statusline.is_empty() { global.statusline.clone() } else { self.statusline.clone() };
         o.scroll = self.scroll;

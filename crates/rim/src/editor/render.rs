@@ -1047,7 +1047,32 @@ impl Editor {
     /// cursor is drawn on. That is the first, but for a Tab in Normal mode (or Visual after the anchor) without
     /// `list`: its last.
     pub(super) fn cursor_vcols(&self) -> (usize, usize, usize) {
-        self.vcols_at((self.win.line, self.win.col))
+        self.vvcol(self.win.line, self.win.col, self.win.coladd)
+    }
+
+    /// `getvvcol` for a position: the first cell, one past the last, and the cell of the cursor. With virtual editing the
+    /// cursor is at the start of its cluster plus `coladd`; a wide char cannot hold it inside.
+    pub(super) fn vvcol(&self, l: usize, c: usize, coladd: usize) -> (usize, usize, usize) {
+        let (a, e, cur) = self.vcols_at((l, c));
+        if !self.virtual_active() {
+            return (a, e, cur);
+        }
+        let mut add = coladd;
+        let mut endadd = 0usize;
+        if c < self.line_chars(l) {
+            let ch = self.char_at((l, c));
+            if ch != '\t' && !ch.is_control() {
+                let (_, width) = self.cell_of((l, c));
+                endadd = width.saturating_sub(1);
+                if add > endadd {
+                    endadd = 0;
+                } else {
+                    add = 0;
+                }
+            }
+        }
+        let x = a + add;
+        (x, x + endadd + 1, x)
     }
 
     /// The start of line `l` that holds cluster `col` and a few clusters more (the whole line when it is short): what `cell_range` and `byte_of`

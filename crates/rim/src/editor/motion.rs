@@ -1,6 +1,6 @@
 //! Motions: char iterators, words, finds, brackets, screen lines, marks and searches.
 
-use super::{Cmd, Editor, G_CARET, G_DOLLAR, G_DOWN, G_END, G_END_BACK, G_END_BACK_BIG, G_HOME, G_MID, G_MIDDLE, G_UNDER, G_UP, Kind, Pos, graphemes, search};
+use super::{Cmd, Editor, G_CARET, G_DOLLAR, G_DOWN, G_END, G_END_BACK, G_END_BACK_BIG, G_HOME, G_MID, G_MIDDLE, G_UNDER, G_UP, Kind, Mode, Pos, graphemes, search};
 
 /// First char of each cluster of a line, then its `\n` if it has one, from byte `b` on.
 #[cfg(test)]
@@ -301,16 +301,81 @@ impl Editor {
         }
         let Cmd { key, count, op, arg, .. } = *cmd;
         self.no_adj_op_end = false;
+        self.pending_coladd = None;
         let n = count.unwrap_or(1);
         let (line, col) = (self.win.line, self.win.col);
         let last = self.line_count() - 1;
-        let vertical = |e: &Self, l: usize| ((l, e.col_wanted(l)), Kind::Linewise);
         let first = |e: &Self, l: usize| ((l, e.first_non_blank(l)), Kind::Linewise);
         // `beginline(BL_SOL | BL_FIX)` after `G`, `gg`, `H`, `M`, `L` and `N%`.
-        let sol_v = |e: &Self, l: usize| ((l, e.sol_col(l)), Kind::Linewise);
         // `beginline(BL_WHITE | BL_FIX)`: not on the NUL of a line that is all blanks.
         let first_fix = |e: &Self, l: usize| ((l, e.first_non_blank(l).min(e.line_chars(l).saturating_sub(1))), Kind::Linewise);
         Some(match key {
+            // `nv_right` with 'virtualedit': each step asks for the cell right of the cursor (`oneright`).
+            ' ' | 'l' if self.virtual_active() && op.is_none() => {
+                let (mut c, mut add) = (col, self.win.coladd);
+                let mut moved = false;
+                for _ in 0..n {
+                    let v = self.vvcol(line, c, add).2;
+                    let step = if c < self.line_chars(line) {
+                        let ch = self.char_at((line, c));
+                        if ch != '\t' && !ch.is_control() { self.cell_of((line, c)).1 } else { 1 }
+                    } else {
+                        1
+                    };
+                    let want = v + step;
+                    let (nc, na, _) = self.coladvance2(line, false, true, want);
+                    self.coladvance_cached(line, nc, want);
+                    self.win.want_set = true;
+                    if (nc, na) == (c, add) {
+                        self.pending_coladd = Some(add);
+                        break;
+                    }
+                    (c, add, moved) = (nc, na, true);
+                    self.pending_coladd = Some(add);
+                }
+                self.win.want_set = true;
+                self.pending_coladd = Some(add);
+                if !moved {
+                    self.beep_flush();
+                }
+                ((line, c), Kind::Exclusive)
+            }
+            // `nv_left` with 'virtualedit': backwards until the cursor's cell is left of where it was (`oneleft`).
+            'h' | '\x08' if self.virtual_active() && op.is_none() => {
+                let (l, mut c, mut add) = (line, col, self.win.coladd);
+                let mut moved = false;
+                for _ in 0..n {
+                    let v = self.vvcol(l, c, add).2;
+                    if v == 0 {
+                        break;
+                    }
+                    let mut width = 1usize;
+                    loop {
+                        if width > v {
+                            break;
+                        }
+                        let (nc, na, _) = self.coladvance2(l, false, true, v - width);
+                        let nv = self.vvcol(l, nc, na).2;
+                        if nv < v {
+                            (c, add) = (nc, na);
+                            break;
+                        }
+                        width += 1;
+                    }
+                    if add == 1 && c < self.line_chars(l) {
+                        let ch = self.char_at((l, c));
+                        if ch != '\t' && !ch.is_control() && self.cell_of((l, c)).1 > 1 {
+                            add = 0;
+                        }
+                    }
+                    moved = true;
+                }
+                self.pending_coladd = Some(add);
+                if !moved {
+                    self.beep_flush();
+                }
+                ((l, c), Kind::Exclusive)
+            }
             // `nv_right` and `nv_left` for the keys that can wrap to the next or the previous line ('whichwrap').
             ' ' | 'l' if key == ' ' || self.wraps(key) => {
                 let visual = self.visual_past();
@@ -372,13 +437,25 @@ impl Editor {
             // `cursor_down` and `cursor_up` fail on the last and the first line, so `dj` there changes nothing.
             'j' if self.cursor_down_fails(line) => return None,
             'k' if line == 0 => return None,
-            'j' => vertical(self, self.cursor_down_inner(line, n, false)),
-            'k' => vertical(self, self.cursor_up_inner(line, n, false)),
+            'j' => {
+                let l = self.cursor_down_inner(line, n, false);
+                (self.vertical_wanted(l), Kind::Linewise)
+            }
+            'k' => {
+                let l = self.cursor_up_inner(line, n, false);
+                (self.vertical_wanted(l), Kind::Linewise)
+            }
             // `nv_down` and `nv_up` with `cap->arg`: `j` and `k` that end on the first non-blank (`beginline(BL_WHITE | BL_FIX)`).
             '+' | '\r' if self.cursor_down_fails(line) => return None,
             '-' if line == 0 => return None,
-            '+' | '\r' => first_fix(self, self.cursor_down_inner(line, n, false)),
-            '-' => first_fix(self, self.cursor_up_inner(line, n, false)),
+            '+' | '\r' => {
+                self.pending_coladd = Some(0);
+                first_fix(self, self.cursor_down_inner(line, n, false))
+            }
+            '-' => {
+                self.pending_coladd = Some(0);
+                first_fix(self, self.cursor_up_inner(line, n, false))
+            }
             // `nv_lineop` without an operator: `count - 1` lines down, the first non-blank.
             '_' if n > 1 && self.cursor_down_fails(line) => return None,
             '_' => {
@@ -386,8 +463,9 @@ impl Editor {
                 // `nv_lineop`: a yank leaves the column alone, `d`, `<` and `>` (unless forced charwise or blockwise) go where the cursor
                 // wanted, the others to the first non-blank.
                 if op == Some('y') || (matches!(op, Some('d' | '<' | '>')) && !matches!(cmd.force, Some('v' | '\x16'))) {
-                    sol_v(self, l)
+                    self.sol_wanted(l)
                 } else {
+                    self.pending_coladd = Some(0);
                     first_fix(self, l)
                 }
             }
@@ -396,7 +474,8 @@ impl Editor {
                 if (key == G_DOWN && line >= last) || (key == G_UP && line == 0) {
                     return None;
                 }
-                vertical(self, if key == G_DOWN { (line + n).min(last) } else { line.saturating_sub(n) })
+                let l = if key == G_DOWN { (line + n).min(last) } else { line.saturating_sub(n) };
+                (self.vertical_wanted(l), Kind::Linewise)
             }
             G_DOWN | G_UP => {
                 let inclusive = self.win.want_col == usize::MAX;
@@ -423,7 +502,8 @@ impl Editor {
                     let off2 = if wrap && i > 0 { w.rest - w.first } else { 0 };
                     i += (self.win.text_w + off2) / 2;
                 }
-                let mut c = self.coladvance(line, i);
+                let (mut c, add, _) = self.getvpos(line, i);
+                self.pending_coladd = Some(add);
                 self.win.want_set = true;
                 if op.is_none() {
                     self.coladvance_cached(line, c, i);
@@ -441,7 +521,8 @@ impl Editor {
                 let cells = self.linetabsize(line);
                 let to = if count.is_some_and(|c| c > 0 && c <= 100) { cells * n / 100 } else { cells / 2 };
                 self.win.want_set = true;
-                let c = self.coladvance(line, to);
+                let (c, add, _) = self.getvpos(line, to);
+                self.pending_coladd = Some(add);
                 if op.is_none() {
                     self.coladvance_cached(line, c, to);
                 }
@@ -462,15 +543,25 @@ impl Editor {
                         if vcol >= w1 {
                             i += ((vcol - w1) / w2 + 1) * w2;
                         }
-                        let mut c = self.coladvance(line, i);
-                        // A char that got split at the end of the row does not go on to the next one.
-                        let landed = self.vcols_at((line, c)).2;
-                        if c > 0 && landed > i {
-                            // (The column wanted was set before the cursor moved back: it stays the one of the char it landed on.)
-                            (self.win.want_col, self.win.want_set) = (landed, false);
-                            c -= 1;
+                        if self.virtual_active() {
+                            let (c0, add0, _) = self.getvpos(line, i);
+                            let landed = self.vvcol(line, c0, add0).2;
+                            self.win.want_col = landed;
+                            self.win.want_set = false;
+                            self.pending_coladd = Some(add0);
+                            let c = if c0 > 0 && landed > i { c0 - 1 } else { c0 };
+                            ((line, c), Kind::Inclusive)
+                        } else {
+                            let mut c = self.coladvance(line, i);
+                            // A char that got split at the end of the row does not go on to the next one.
+                            let landed = self.vcols_at((line, c)).2;
+                            if c > 0 && landed > i {
+                                // (The column wanted was set before the cursor moved back: it stays the one of the char it landed on.)
+                                (self.win.want_col, self.win.want_set) = (landed, false);
+                                c -= 1;
+                            }
+                            ((line, c), Kind::Inclusive)
                         }
-                        ((line, c), Kind::Inclusive)
                     } else {
                         let (pos, ok) = self.screengo(true, n - 1, false);
                         if !ok {
@@ -484,13 +575,24 @@ impl Editor {
                     (self.win.want_col, self.win.want_set) = (0, true);
                     let l = (line + n - 1).min(last);
                     let i = self.win.left + self.win.text_w - 1;
-                    let mut c = self.coladvance(l, i);
+                    let (mut c, add) = if self.virtual_active() {
+                        let (c, add, _) = self.getvpos(l, i);
+                        (c, add)
+                    } else {
+                        (self.coladvance(l, i), 0)
+                    };
                     // The char that does not fit moves one back.
                     // (`utf_ptr2cells` of the char: the inline text before it takes no part.)
                     let (_, e, _) = self.vcols_at((l, c));
                     let cw = { let t = self.buf.doc.text().line(l); let at = self.line_byte(l, c).min(t.len()); graphemes::iter(&t[at..]).next().map_or(1, |g| graphemes::width(g, self.buf.opts.tabstop)) };
                     if c > 0 && cw > 1 && e > self.win.left + self.win.text_w {
                         c -= 1;
+                    }
+                    if self.virtual_active() {
+                        let landed = self.vvcol(l, c, add).2;
+                        self.win.want_col = landed;
+                        self.win.want_set = false;
+                        self.pending_coladd = Some(add);
                     }
                     ((l, c), Kind::Inclusive)
                 }
@@ -514,9 +616,15 @@ impl Editor {
                 }
                 ((l, c), Kind::Inclusive)
             }
-            '0' => ((line, 0), Kind::Exclusive),
+            '0' => {
+                self.pending_coladd = Some(0);
+                ((line, 0), Kind::Exclusive)
+            }
             // `nv_beginline` with `BL_WHITE | BL_FIX`: not onto the NUL of a line of blanks.
-            '^' => ((line, self.first_non_blank(line).min(self.line_chars(line).saturating_sub(1))), Kind::Exclusive),
+            '^' => {
+                self.pending_coladd = Some(0);
+                ((line, self.first_non_blank(line).min(self.line_chars(line).saturating_sub(1))), Kind::Exclusive)
+            }
             '$' => {
                 // `cursor_down` fails on the last line: the cursor stays and the operator is dropped.
                 if n > 1 && line >= last {
@@ -524,14 +632,30 @@ impl Editor {
                     return None;
                 }
                 let l = (line + n - 1).min(last);
-                ((l, self.line_chars(l).saturating_sub(1)), Kind::Inclusive)
+                let va = self.virtual_active();
+                if !va || col < self.line_chars(line) || op.is_none() {
+                    self.win.want_col = usize::MAX;
+                }
+                let (c, add, _) = self.getvpos(l, usize::MAX);
+                if va && !matches!(self.mode, Mode::Visual(_)) {
+                    // `coladvance2` with `finetune` sets `w_curswant` to the last cell, not `MAXCOL`.
+                    let one_more = usize::from(matches!(self.mode, Mode::Insert) || self.visual_past() || self.insert_one.is_some());
+                    let t = self.linetabsize(l) + one_more;
+                    self.win.want_col = t.saturating_sub(1);
+                }
+                self.win.want_set = false;
+                self.pending_coladd = Some(add);
+                ((l, c), Kind::Inclusive)
             }
             // 'startofline' is off in Neovim: `G`, `gg`, `H`, `M`, `L` and `N%` keep the column the cursor wanted (`beginline(BL_SOL | BL_FIX)`).
-            'g' | 'G' => sol_v(self, count.map_or(if key == 'g' { 0 } else { last }, |c| (c - 1).min(last))),
+            'g' | 'G' => {
+                let l = count.map_or(if key == 'g' { 0 } else { last }, |c| (c - 1).min(last));
+                self.sol_wanted(l)
+            }
             // `nv_scroll`: `cursor_correct` keeps `scrolloff` lines between the cursor and the window edge, except with an operator.
             'H' | 'M' | 'L' => {
                 let l = self.nv_scroll_line(key, n, op.is_none());
-                sol_v(self, l)
+                self.sol_wanted(l)
             }
             // `N%` goes to N percent of the lines, rounded up (vim).
             '(' | ')' | '{' | '}' => self.sentence_motion(key, n)?,
@@ -563,7 +687,10 @@ impl Editor {
             }
             // A search is typed on the command line (`search_op` for an operator): not a motion computed here.
             '/' | '?' => return None,
-            '%' if count.is_some() => sol_v(self, ((n.min(100) * (last + 1)).div_ceil(100)).saturating_sub(1)),
+            '%' if count.is_some() => {
+                let l = ((n.min(100) * (last + 1)).div_ceil(100)).saturating_sub(1);
+                self.sol_wanted(l)
+            }
             '%' => {
                 // `findmatch(oap, NUL)`: a `#if` is a linewise motion.
                 let (p, linewise) = self.findmatch_cursor()?;
@@ -676,7 +803,8 @@ impl Editor {
             '|' => {
                 // `nv_pipe`: the column wanted is the one asked for, also when the line is shorter.
                 (self.win.want_col, self.win.want_set) = (n - 1, false);
-                let c = self.coladvance(line, n - 1);
+                let (c, add, _) = self.getvpos(line, n - 1);
+                self.pending_coladd = Some(add);
                 // `coladvance` leaves `w_virtcol` at the column it was asked for.
                 if op.is_none() {
                     self.coladvance_cached(line, c, n - 1);
@@ -719,6 +847,34 @@ impl Editor {
         if p > start && p.1 > 0 && p.1 >= self.line_chars(p.0) && !self.visual_past() { (p.0, p.1 - 1) } else { p }
     }
 
+    /// `beginline(BL_SOL | BL_FIX)`: with 'startofline' the first non-blank (column 0, no `coladd`), else `coladvance(w_curswant)`.
+    fn sol_wanted(&mut self, l: usize) -> (Pos, Kind) {
+        if self.global_opts.startofline {
+            self.pending_coladd = Some(0);
+            return ((l, self.sol_col(l)), Kind::Linewise);
+        }
+        let (c, add, _) = self.getvpos(l, self.win.want_col);
+        self.pending_coladd = Some(add);
+        if self.virtual_active() && self.win.want_col == usize::MAX && !matches!(self.mode, Mode::Visual(_)) {
+            let one_more = usize::from(matches!(self.mode, Mode::Insert) || self.visual_past() || self.insert_one.is_some());
+            let t = self.linetabsize(l) + one_more;
+            self.win.want_col = t.saturating_sub(1);
+        }
+        ((l, c), Kind::Linewise)
+    }
+
+    /// `cursor_down`/`cursor_up` after the line changed: `coladvance(w_curswant)`.
+    fn vertical_wanted(&mut self, l: usize) -> Pos {
+        let (c, add, _) = self.getvpos(l, self.win.want_col);
+        self.pending_coladd = Some(add);
+        if self.virtual_active() && self.win.want_col == usize::MAX && !matches!(self.mode, Mode::Visual(_)) {
+            let one_more = usize::from(matches!(self.mode, Mode::Insert) || self.visual_past() || self.insert_one.is_some());
+            let t = self.linetabsize(l) + one_more;
+            self.win.want_col = t.saturating_sub(1);
+        }
+        (l, c)
+    }
+
     /// Moves the cursor to a motion's target in Normal or Visual mode; jumps set the `''` mark.
     pub(super) fn move_to(&mut self, key: char, to: Pos) {
         // `nv_goto` sets the mark whether the cursor moves or not.
@@ -734,6 +890,8 @@ impl Editor {
             k => k,
         };
         let from = (self.win.line, self.win.col);
+        let add = self.pending_coladd.take();
+        let old_add = self.win.coladd;
         self.win.line = to.0;
         // `nv_pipe` and `nv_scroll` go through `beginline`, which ends with `adjust_skipcol`.
         if key == '|' {
@@ -752,15 +910,21 @@ impl Editor {
             }
             G_HOME | G_CARET | G_MID | G_MIDDLE | G_DOLLAR | G_END => self.win.col = to.1.min(self.line_chars(to.0)),
             '$' => {
-                // `coladvance(MAXCOL)`: in Visual mode the cursor goes on the position past the last char.
-                self.win.col = if self.visual_past() { self.line_chars(to.0) } else { col };
-                (self.win.want_col, self.win.want_set) = (usize::MAX, false);
+                // `coladvance(MAXCOL)`: in Visual mode the cursor goes on the position past the last char; the wanted column
+                // was set by the motion (`nv_dollar`).
+                self.win.col = to.1.min(self.line_chars(to.0));
             }
             // `oneright`/`oneleft` set `w_set_curswant` only when they moved.
             'h' | 'l' | ' ' | '\x08' => {
-                // `nv_right`: in Visual mode `l` goes on to the position past the last char (`past_line`).
-                let col = if matches!(key, 'l' | ' ' | 'h' | '\x08') && self.visual_past() { to.1.min(self.line_chars(to.0)) } else { col };
-                let moved = from != (to.0, col);
+                // `nv_right`: in Visual mode `l` goes on to the position past the last char (`past_line`); 'onemore' and
+                // 'virtualedit' too.
+                let limit = if self.visual_past() || self.virtual_active() || self.ve_flags() & super::options::VE_ONEMORE != 0 {
+                    self.line_chars(to.0)
+                } else {
+                    self.line_chars(to.0).saturating_sub(1)
+                };
+                let col = to.1.min(limit);
+                let moved = from != (to.0, col) || add.is_some_and(|a| old_add != a);
                 self.win.col = col;
                 self.win.want_set |= moved;
                 // `nv_left`, `nv_right`: nothing moved at all.
@@ -779,6 +943,9 @@ impl Editor {
                 self.win.want_set = true;
             }
             _ => self.set_col(col),
+        }
+        if let Some(a) = add {
+            self.win.coladd = a;
         }
         self.fdo_motion(key, from);
         // `oneright`, `oneleft`, `beginline`, `bck_word`, `bckend_word` and `nv_screengo` end with `adjust_skipcol`.

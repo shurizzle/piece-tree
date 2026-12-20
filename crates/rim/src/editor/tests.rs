@@ -10360,8 +10360,9 @@ fn set_value_completes_to_the_value_it_has() {
     assert_eq!(items(&e, "setl sw="), ["2"]);
     assert!(items(&e, "set ts=4").is_empty() && items(&e, "set nu=").is_empty());
     assert_eq!(items(&e, "set bg="), ["light", "dark"]);
-    // Neovim's lists, cut to what rim has: no option it lacks (`virtualedit`), no value its `:set` refuses (`wildmode=noselect`).
-    assert!(items(&e, "set ve=b").is_empty() && items(&e, "set ve=").is_empty());
+    // Neovim's lists, cut to what rim has: no value its `:set` refuses (`wildmode=noselect`).
+    assert_eq!(items(&e, "set ve=b"), ["block"]);
+    assert_eq!(items(&e, "set ve="), ["block", "insert", "all", "onemore", "none", "NONE"]);
     let wim = items(&e, "set wim=");
     assert!(wim.contains(&"longest".to_string()) && !wim.contains(&"noselect".to_string()), "{wim:?}");
 }

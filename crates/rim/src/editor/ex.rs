@@ -442,6 +442,11 @@ impl Editor {
         if named.contains(&"showbreak") {
             new.showbreak = if local { self.buf.opts.showbreak.clone() } else { String::new() };
         }
+        // 'virtualedit' too: `:set` leaves the window on the global value, `:setlocal` gives it its own.
+        new.ve = self.win.opts.ve.clone();
+        if named.contains(&"virtualedit") {
+            new.ve = if local { self.buf.opts.ve.clone() } else { String::new() };
+        }
         // 'statusline' is global-local like 'fillchars': `:set` clears the window's own value, `:setlocal` gives it one.
         new.statusline = self.win.opts.statusline.clone();
         if named.contains(&"statusline") {
@@ -484,6 +489,18 @@ impl Editor {
         }
         if named.contains(&"scrollbind") {
             self.did_set_scrollbind();
+        }
+        // `did_set_virtualedit`: the cursor is worked out again at the column it had (`validate_virtcol`, `coladvance`).
+        if named.contains(&"virtualedit") {
+            if !local {
+                self.global_opts.ve = self.buf.opts.ve.clone();
+            }
+            if old.ve != self.win.opts.ve || !local {
+                let v = self.validate_virtcol();
+                let (c, add, _) = self.getvpos(self.win.line, v);
+                self.win.col = c;
+                self.win.coladd = add;
+            }
         }
         // `did_set_diff`: the buffer may join or leave the diff buffers.
         if named.contains(&"diff") {

@@ -164,7 +164,7 @@ impl Editor {
         (self.bind.prev_curwin, self.bind.prev_cursor) = (Some(self.win.id), pos);
         let (line, old_curbuf) = (self.win.line, self.buf.id);
         let col = self.line_byte(line, self.win.col);
-        let coladd = if (self.win.coladd.1, self.win.coladd.2) == pos { self.win.coladd.0 } else { 0 };
+        let coladd = self.win.coladd;
         let (curswant, set_curswant) = (self.win.want_col, self.win.want_set);
         let cur = self.win.id;
         let visual = self.visual_off();
@@ -178,7 +178,7 @@ impl Editor {
                 // the start of the char it is in.
                 let len = e.buf.doc.text().line(e.win.line).len();
                 e.win.col = e.line_col(e.win.line, col.min(len));
-                e.win.coladd = if coladd != 0 { (coladd, e.win.line, e.win.col) } else { (0, 0, 0) };
+                e.win.coladd = coladd;
                 (e.win.want_col, e.win.want_set) = (curswant, set_curswant);
                 e.clear_valid(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT);
                 // Avoid a scroll here for the cursor position, 'scrollbind' is more important.

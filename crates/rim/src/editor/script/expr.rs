@@ -968,6 +968,8 @@ impl Editor {
             Some(Value::Str(self.win.opts.listchars.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("showbreak") {
             Some(Value::Str(self.win.opts.showbreak.as_str().into()))
+        } else if scope_local && crate::editor::options::long(name) == Some("virtualedit") {
+            Some(Value::Str(self.win.opts.ve.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("autocomplete") {
             Some(Value::Int(self.buf.opts.local_autocomplete.map_or(-1, i64::from)))
         } else if scope_local && crate::editor::options::long(name) == Some("autoread") {

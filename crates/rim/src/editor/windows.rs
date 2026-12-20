@@ -106,8 +106,8 @@ pub(super) struct Window {
     /// `w_last_width`, `w_last_height`, `w_last_topline`, `w_last_topfill`, `w_last_leftcol`, `w_last_skipcol`: the last snapshot
     /// `WinScrolled` and `WinResized` compare with.
     pub(super) last_scroll: [i64; 6],
-    /// `w_cursor.coladd` that `winrestview()` set, and the cursor (line, column) it belongs to: a cursor that moved has none.
-    pub(super) coladd: (i64, usize, usize),
+    /// `w_cursor.coladd`: the cell offset of a virtual cursor position (past the end of the line or inside a Tab).
+    pub coladd: usize,
     /// `w_folds`, `w_fold_manual`, `w_foldinvalid`.
     pub(super) fold: super::fold::FoldState,
     /// `w_match_head`: the matches, by priority; `w_next_match_id`.
@@ -184,7 +184,7 @@ impl Window {
             topfill: 0,
             scbind_pos: 1,
             last_scroll: [0; 6],
-            coladd: (0, 0, 0),
+            coladd: 0,
             fold: Default::default(),
             matches: Vec::new(),
             next_match_id: super::script::hlfuncs::FIRST_MATCH_ID,

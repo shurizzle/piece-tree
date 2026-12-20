@@ -3747,7 +3747,7 @@ fn f_wincol(e: &mut Editor, _: &[Value]) -> Value {
 fn f_winsaveview(e: &mut Editor, _: &[Value]) -> Value {
     const MAXCOL: i64 = 0x7fff_ffff;
     let byte = crate::editor::graphemes::byte_of(&e.buf.doc.text().line(e.win.line), e.win.col) as i64;
-    let coladd = if (e.win.coladd.1, e.win.coladd.2) == (e.win.line, e.win.col) { e.win.coladd.0 } else { 0 };
+    let coladd = e.win.coladd as i64;
     e.update_curswant();
     let curswant = if e.win.want_col == usize::MAX { MAXCOL } else { e.win.want_col as i64 };
     let skipcol = if e.win.opts.wrap { e.win.top_sub as i64 } else { 0 };
@@ -3781,15 +3781,15 @@ fn f_winrestview(e: &mut Editor, a: &[Value]) -> Value {
     if let Some(n) = get(e, "lnum") {
         // `check_cursor`: the line is in the text.
         e.win.line = (n.clamp(1, nl) - 1) as usize;
-        e.win.col = e.win.col.min(e.line_chars(e.win.line).saturating_sub(1));
+        e.win.col = e.win.col.min(e.line_chars(e.win.line));
     }
     if let Some(n) = get(e, "col") {
         let text = e.buf.doc.text().line(e.win.line);
         let col = crate::editor::graphemes::col_of(&text, (n.max(0) as usize).min(text.len()));
-        e.win.col = col.min(e.line_chars(e.win.line).saturating_sub(1));
+        e.win.col = col.min(e.line_chars(e.win.line));
     }
     if let Some(n) = get(e, "coladd") {
-        e.win.coladd = (n, e.win.line, e.win.col);
+        e.win.coladd = n.max(0) as usize;
     }
     if let Some(n) = get(e, "curswant") {
         e.win.want_col = if n >= 0x7fff_ffff { usize::MAX } else { n.max(0) as usize };
@@ -3811,6 +3811,7 @@ fn f_winrestview(e: &mut Editor, a: &[Value]) -> Value {
     {
         e.win.top_sub = n.max(0) as isize;
     }
+    e.check_cursor_col();
     // `changed_window_setting`: the top line is checked again.
     e.changed_window_setting();
     int(0)
@@ -4150,8 +4151,8 @@ fn f_arglistid(e: &mut Editor, a: &[Value]) -> Value {
     }
 }
 
-/// `getcurpos([winid])`: `[0, lnum, col, coladd, curswant]`, the column and `curswant` 1-based (`MAXCOL` after `$`). The
-/// current window's `curswant` is brought up to date without keeping the change (`getpos_both`).
+/// `getcurpos([winid])`: `[0, lnum, col, coladd, curswant]`, the column and `curswant` 1-based (`MAXCOL` after `$`).
+/// `getpos_both` calls `update_curswant()` and saves `w_curswant`/`w_set_curswant` back (Neovim does not keep the change).
 fn f_getcurpos(e: &mut Editor, a: &[Value]) -> Value {
     getcurpos(e, a, false)
 }
@@ -4171,13 +4172,21 @@ fn getcurpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
             None => return Value::list(vec![int(0); 5]),
         },
     };
-    let (line, col, want) = if id == e.win.id {
+    let (line, col, want, coladd) = if id == e.win.id {
         // `update_curswant`: `validate_virtcol`, which keeps the column it worked out while the cursor did not move.
+        let saved = (e.win.want_col, e.win.want_set, e.win.view.virtcol, e.win.view.valid);
         e.update_curswant();
-        (e.win.line, e.win.col, e.win.want_col)
+        let want = e.win.want_col;
+        // `getpos_both`: a `w_set_curswant` that was set is given back with `w_curswant` and `w_virtcol`;
+        // `w_valid` loses `VALID_VIRTCOL`.
+        if saved.1 {
+            (e.win.want_col, e.win.want_set, e.win.view.virtcol, e.win.view.valid) = saved;
+            e.win.view.valid &= !super::super::topline::VALID_VIRTCOL;
+        }
+        (e.win.line, e.win.col, want, e.win.coladd)
     } else {
         let w = e.windows.iter().find(|w| w.id == id).expect("win_id found it");
-        (w.line, w.col, w.want_col)
+        (w.line, w.col, w.want_col, w.coladd)
     };
     let byte = e.with_window(id, |e| {
         let text = e.buf.doc.text().line(line);
@@ -4185,7 +4194,7 @@ fn getcurpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         if charcol { byteidx_to_charidx(&text, byte) } else { byte }
     });
     let curswant = if want == usize::MAX { MAXCOL } else { want as i64 + 1 };
-    Value::list(vec![int(0), int(line as i64 + 1), int(byte + 1), int(0), int(curswant)])
+    Value::list(vec![int(0), int(line as i64 + 1), int(byte + 1), int(coladd as i64), int(curswant)])
 }
 
 /// `f_virtcol`: the virtual column (`getvvcol`) of a position, or `[start, end]` with a true second argument.
@@ -4228,7 +4237,17 @@ fn getpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         return Value::list(vec![int(buf), int(mk.line as i64 + 1), int(col + 1), int(0)]);
     }
     match var2fpos_c(e, &a[0], true, None, charcol) {
-        Some((l, c)) => Value::list(vec![int(buf), int(l as i64 + 1), int(if c == 2147483647 { c as i64 } else { c as i64 + 1 }), int(0)]),
+        Some((l, c)) => {
+            let coladd = match &a[0] {
+                Value::List(items) => match items.borrow().get(2) {
+                    Some(v) => e.nr_chk(v).filter(|&n| n >= 0).unwrap_or(0),
+                    None => 0,
+                },
+                Value::Str(s) if &**s == "." => e.win.coladd as i64,
+                _ => 0,
+            };
+            Value::list(vec![int(buf), int(l as i64 + 1), int(if c == 2147483647 { c as i64 } else { c as i64 + 1 }), int(coladd)])
+        }
         None => Value::list(vec![int(0); 4]),
     }
 }
@@ -4275,12 +4294,15 @@ fn set_position(e: &mut Editor, a: &[Value], charpos: bool) -> Value {
     if c == ['.'] {
         let last = e.line_count() - 1;
         let line = (lnum as usize).saturating_sub(1).min(last);
+        // shortcut: a byte column inside a multibyte character becomes its head cluster (Neovim's setpos keeps the tail byte
+        // until mb_adjust), upgrade if positions carry byte columns
         let off = e.mark_offset(crate::editor::buffers::Mark { line, col: col as usize });
         (e.win.line, e.win.col) = e.pos_of(off);
+        e.win.coladd = n[3].max(0) as usize;
         if curswant >= 0 {
             (e.win.want_col, e.win.want_set) = (curswant as usize - 1, false);
         }
-        e.clamp_normal();
+        e.check_cursor_col();
         return int(0);
     }
     if c.len() == 2 && c[0] == '\'' {
@@ -4308,8 +4330,9 @@ fn set_cursorpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         e.error("E474: Invalid argument");
         int(-1)
     };
-    let (lnum, col, mut curswant): (i64, i64, i64);
+    let (lnum, col, mut curswant, mut coladd): (i64, i64, i64, i64);
     curswant = -1;
+    coladd = 0;
     if let Value::List(l) = &a[0] {
         // `list2fpos` without a buffer number: `[lnum, col, off, curswant]`.
         let items = l.borrow().to_vec();
@@ -4337,6 +4360,7 @@ fn set_cursorpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
             n[1] = charidx_to_byteidx(&e.buf.doc.text().line(l), n[1]) + 1;
         }
         (lnum, col) = (n[0], n[1]);
+        coladd = n[2].max(0);
         if n[3] >= 0 {
             curswant = n[3];
         }
@@ -4357,13 +4381,16 @@ fn set_cursorpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         // A line below 0 fails below; its text is not read.
         let c = if charcol && l >= 0 { charidx_to_byteidx(&e.buf.doc.text().line((l as usize).min(e.line_count()) - 1), c) + 1 } else { c };
         (lnum, col) = (l, c);
-        if let Some(off) = a.get(2) && e.nr_chk(off).is_none() {
-            return int(-1);
+        if let Some(off) = a.get(2) {
+            match e.nr_chk(off) {
+                Some(n) => coladd = n,
+                None => return int(-1),
+            }
         }
     } else {
         return invarg(e);
     }
-    if lnum < 0 || col < 0 {
+    if lnum < 0 || col < 0 || coladd < 0 {
         return int(-1);
     }
     if lnum > 0 {
@@ -4372,9 +4399,17 @@ fn set_cursorpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
     // The column is a byte index from 1; the cursor holds chars.
     let line = e.buf.doc.text().line(e.win.line);
     let byte = if col == 0x7fff_ffff { usize::MAX } else { (col - 1).max(0) as usize };
-    // `mb_adjust_cursor`: a byte inside a cluster is the cluster.
-    e.win.col = graphemes::col_of(&line, byte.min(line.len()));
-    e.clamp_normal();
+    // `mb_adjust_cursor`: a byte inside a cluster is the cluster. The raw column past the text is kept for `check_cursor_col`.
+    let raw = graphemes::col_of(&line, byte.min(line.len())) + byte.saturating_sub(line.len());
+    e.win.col = raw;
+    e.win.coladd = coladd as usize;
+    e.check_cursor_col();
+    if e.win.coladd == 1 && e.win.col < e.line_chars(e.win.line) {
+        let ch = e.char_at((e.win.line, e.win.col));
+        if ch != '\t' && !ch.is_control() && e.cell_of((e.win.line, e.win.col)).1 > 1 {
+            e.win.coladd = 0;
+        }
+    }
     if curswant >= 0 {
         (e.win.want_col, e.win.want_set) = (curswant as usize - 1, false);
     } else {
@@ -4506,12 +4541,21 @@ fn f_virtcol(e: &mut Editor, a: &[Value]) -> Value {
             None => found = false,
         }
     }
+    let is_cursor_arg = matches!(&a[0], Value::Str(s) if &**s == ".");
     if found && let Some((line, byte)) = var2fpos(e, &a[0], false, winid) {
+        let coladd = if is_cursor_arg {
+            match winid {
+                Some(id) if id != e.win.id => e.windows.iter().find(|w| w.id == id).map_or(0, |w| w.coladd),
+                _ => e.win.coladd,
+            }
+        } else {
+            0
+        };
         let (s, e_) = e.with_window(winid.unwrap_or(e.win.id), |e| {
             let text = e.buf.doc.text().line(line);
             let col = graphemes::col_of(&text, byte.min(text.len()));
-            let inl = e.inline_of(line);
-            graphemes::cell_range(&text, col, graphemes::Tabs { inl: &inl, ..e.buf.opts.tabs() }, e.wrap_w())
+            let (s, e_, _) = e.vvcol(line, col, coladd);
+            (s, e_)
         });
         // `getvvcol` gives the last cell of the cluster; both are 1-based.
         (start, end) = (s as i64 + 1, e_ as i64);

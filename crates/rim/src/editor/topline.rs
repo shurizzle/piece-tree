@@ -40,7 +40,7 @@ pub(super) const VALID_BOTLINE_AP: u8 = 128;
 #[derive(Clone)]
 pub(super) struct View {
     pub valid: u8,
-    cursor: (usize, usize),
+    cursor: (usize, usize, usize),
     skip: isize,
     left: usize,
     text: Option<Text>,
@@ -64,7 +64,7 @@ pub(super) struct View {
 /// `win_alloc` and `win_init_empty`: a window not drawn yet has its bottom line at 2.
 impl Default for View {
     fn default() -> Self {
-        Self { valid: 0, cursor: (0, 0), skip: 0, left: 0, text: None, botline: 2, empty_rows: 0, filler_rows: 0, cline_row: 0, cline_height: 0, virtcol: 0, wl: Vec::new(), wl_text: None, wl_log: 0 }
+        Self { valid: 0, cursor: (0, 0, 0), skip: 0, left: 0, text: None, botline: 2, empty_rows: 0, filler_rows: 0, cline_row: 0, cline_height: 0, virtcol: 0, wl: Vec::new(), wl_text: None, wl_log: 0 }
     }
 }
 
@@ -226,7 +226,7 @@ impl Editor {
 
     /// `check_cursor_moved`: the flags that the cursor line, column or the skipped part of the top line has outdated are cleared.
     pub(super) fn check_cursor_moved(&mut self) {
-        let cur = (self.win.line, self.win.col);
+        let cur = (self.win.line, self.win.col, self.win.coladd);
         let (skip, left) = (self.win.top_sub, self.win.left);
         // A line a mark conceals is shown while the cursor is in it: the rows change when the cursor goes in or out.
         let toggled = cur.0 != self.win.view.cursor.0 && self.win.opts.conceallevel >= 2 && !self.conceal_cursor_line() && (self.decor_conceal_line(cur.0, true) || self.decor_conceal_line(self.win.view.cursor.0, true));
@@ -247,9 +247,9 @@ impl Editor {
         } else if skip != v.skip {
             v.valid &= !(VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CHEIGHT | VALID_CROW | VALID_BOTLINE | VALID_BOTLINE_AP);
             (v.cursor, v.left, v.skip) = (cur, left, skip);
-        } else if cur.1 != v.cursor.1 || left != v.left {
+        } else if cur.1 != v.cursor.1 || cur.2 != v.cursor.2 || left != v.left {
             v.valid &= !(VALID_WROW | VALID_WCOL | VALID_VIRTCOL);
-            (v.cursor.1, v.left) = (cur.1, left);
+            (v.cursor.1, v.cursor.2, v.left) = (cur.1, cur.2, left);
         }
     }
 
@@ -268,6 +268,16 @@ impl Editor {
     /// short to have it (not valid). A command that ends with the cursor where `check_cursor_moved` last saw it keeps that column.
     pub(super) fn coladvance_cached(&mut self, line: usize, col: usize, wcol: usize) {
         self.check_cursor_moved();
+        if self.virtual_active() {
+            // `coladvance` with `getvpos` that succeeded at the column it asked for (wrapping can clip the request).
+            if wcol == usize::MAX || self.char_at((line, col)) == '\t' {
+                self.win.view.valid &= !VALID_VIRTCOL;
+            } else {
+                self.win.view.virtcol = wcol;
+                self.win.view.valid |= VALID_VIRTCOL;
+            }
+            return;
+        }
         // `coladvance` fails (`col < wcol`) when the line ends before the column or the char it landed on starts before it (a wide char,
         // a char with inline virtual text before it).
         if wcol >= self.linetabsize(line) || self.vcols_at((line, col)).0 < wcol {

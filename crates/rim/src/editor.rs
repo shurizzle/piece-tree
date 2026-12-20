@@ -451,6 +451,8 @@ pub struct Editor {
     min_set_ch: usize,
     /// `bckend_word` (`ge`) returned before its end: `move_to` does not call `adjust_skipcol`.
     ge_early: bool,
+    /// `coladd` the motion's `coladvance2` gave, for `move_to` to apply (None: leave it as it is).
+    pending_coladd: Option<usize>,
     /// `topframe->fr_height`: the height the top frame has (0: the area). It is not always the area nor the rows the frames use: the
     /// frames can sum to less (`win_split_ins` of a single window with 'winfixheight' that gets its status row takes the status row off
     /// twice: a row stays unused) and the frame can be higher than the screen (`frame_setheight` adds the rows between the last window
@@ -1086,6 +1088,7 @@ impl Editor {
             term_rows: 24,
             min_set_ch: 1,
             ge_early: false,
+            pending_coladd: None,
             top_h: 0,
             dh: std::collections::BTreeMap::new(),
             touched: std::cell::RefCell::new(Vec::new()),
@@ -1838,29 +1841,124 @@ impl Editor {
         }
     }
 
-    /// `coladvance`: the column (cluster index) of `line` whose cells hold virtual column `wcol` (`coladvance2`: a Tab
-    /// or wide char covers its cells; past the end, the last char, or the end of the line where the cursor may be
-    /// past it: Insert and Visual mode, a `Ctrl+O` command). `usize::MAX` is the end of the line.
-    pub(super) fn coladvance(&self, line: usize, wcol: usize) -> usize {
-        let one_more = usize::from(matches!(self.mode, Mode::Insert) || self.visual_past() || self.insert_one.is_some());
-        let s = self.buf.doc.text().line(line);
-        if wcol == usize::MAX {
-            return (graphemes::count(&s) + one_more).saturating_sub(1);
+    /// `get_ve_flags`: the 'virtualedit' flags of the current window.
+    pub(super) fn ve_flags(&self) -> u8 {
+        options::ve_flags(&self.win.opts.ve, &self.global_opts.ve)
+    }
+
+    /// `virtual_active`: the current mode may put the cursor where there is no character.
+    pub(super) fn virtual_active(&self) -> bool {
+        let f = self.ve_flags();
+        f == options::VE_ALL
+            || (f & options::VE_BLOCK_MASK != 0 && matches!(self.mode, Mode::Visual(VKind::Block)))
+            || (f & options::VE_INSERT_MASK != 0 && matches!(self.mode, Mode::Insert))
+    }
+
+    /// `coladvance2`: the cursor position of `line` at virtual column `wcol`, as (cluster, coladd, OK). `addspaces` (the
+    /// spaces of `coladvance_force`) is not ported yet.
+    pub(super) fn coladvance2(&self, line: usize, addspaces: bool, finetune: bool, wcol: usize) -> (usize, usize, bool) {
+        let _ = addspaces; // shortcut: no addspaces (coladvance_force), port with Insert/put past the end
+        let maxcol = usize::MAX;
+        let one_more = matches!(self.mode, Mode::Insert) || self.visual_past() || self.insert_one.is_some()
+            || (self.ve_flags() & options::VE_ONEMORE != 0 && wcol < maxcol);
+        let one_more = usize::from(one_more);
+        let n = self.line_chars(line);
+        if wcol >= maxcol {
+            let idx = (n + one_more).saturating_sub(1);
+            let mut coladd = 0;
+            if finetune && one_more == 0 && n > 0 {
+                let (_, w) = self.cell_of((line, idx));
+                coladd = w.saturating_sub(1);
+            }
+            return (idx, coladd, true);
         }
-        let (mut col, mut idx) = (0, 0);
+        // With wrapping, do not go past the last cell of the row unless Insert mode is just past the text.
+        let mut wcol = wcol;
+        let width = self.win.text_w;
+        if finetune && self.win.opts.wrap && self.win.width != 0 && wcol >= width && width > 0 {
+            let csize = self.linetabsize(line).saturating_sub(1);
+            if wcol / width > csize / width && (!matches!(self.mode, Mode::Insert) || wcol > csize + 1) {
+                wcol = (csize / width + 1) * width - 1;
+            }
+        }
+        let s = self.buf.doc.text().line(line);
         let inl = self.inline_of(line);
+        let (mut col, mut idx, mut cells, mut head) = (0usize, 0usize, 0usize, 0usize);
         for c in graphemes::cells(&s, 0, 0, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w(), usize::MAX) {
             if col > wcol {
                 break;
             }
-            (col, idx) = (c.end(), idx + 1);
+            cells = c.cells;
+            head = c.head;
+            col = c.end();
+            idx += 1;
         }
-        if col > wcol || one_more == 0 { usize::saturating_sub(idx, 1) } else { idx }
+        let virtual_active = self.virtual_active();
+        if col > wcol || (!virtual_active && one_more == 0) {
+            idx = idx.saturating_sub(1);
+            col = col.saturating_sub(cells.saturating_sub(head));
+        }
+        let mut coladd = 0usize;
+        let mut reached = col as isize;
+        if finetune {
+            let b = wcol as isize - col as isize;
+            let limit = i32::MAX as isize - 2 * self.win.width.min(i32::MAX as usize) as isize;
+            if b > 0 && b < limit {
+                coladd = b as usize;
+            }
+            reached += b;
+        }
+        (idx, coladd, reached >= wcol as isize)
+    }
+
+    /// `getvpos`: `coladvance2` as `coladvance` calls it (`finetune` when virtual editing is active).
+    pub(super) fn getvpos(&self, line: usize, wcol: usize) -> (usize, usize, bool) {
+        self.coladvance2(line, false, self.virtual_active(), wcol)
+    }
+
+    /// `coladvance`: the cluster column of `line` at virtual column `wcol`.
+    pub(super) fn coladvance(&self, line: usize, wcol: usize) -> usize {
+        self.getvpos(line, wcol).0
     }
 
     /// The column of `line` the cursor wants (`coladvance(curwin->w_curswant)`).
     pub(super) fn col_wanted(&self, line: usize) -> usize {
         self.coladvance(line, self.win.want_col)
+    }
+
+    /// `check_cursor_col`: the cursor stays on the line; 'virtualedit' keeps a virtual column.
+    pub(super) fn check_cursor_col(&mut self) {
+        let len = self.line_chars(self.win.line);
+        let oldcol = self.win.col;
+        let old = oldcol.saturating_add(self.win.coladd);
+        let flags = self.ve_flags();
+        if len == 0 {
+            self.win.col = 0;
+        } else if self.win.col >= len {
+            if matches!(self.mode, Mode::Insert)
+                || self.insert_one.is_some()
+                || self.visual_past()
+                || flags & options::VE_ONEMORE != 0
+                || self.virtual_active()
+            {
+                self.win.col = len;
+            } else {
+                self.win.col = len - 1;
+            }
+        }
+        if oldcol == usize::MAX {
+            self.win.coladd = 0;
+        } else if flags == options::VE_ALL {
+            if old > self.win.col {
+                self.win.coladd = old - self.win.col;
+                if self.win.col + 1 < len {
+                    let (_, width) = self.cell_of((self.win.line, self.win.col));
+                    self.win.coladd = self.win.coladd.min(width.saturating_sub(1));
+                }
+            } else {
+                self.win.coladd = 0;
+            }
+        }
     }
 
     /// Byte range covered by a motion from `a` to `b` (`a <= b`).
@@ -4615,6 +4713,9 @@ impl Editor {
             }
             self.pending.clear();
             self.mode = Mode::Normal;
+            // `nv_esc`: `end_visual_mode()`, `check_cursor_col()` and `w_set_curswant = true`.
+            self.check_cursor_col();
+            self.win.want_set = true;
             return self.finish();
         }
         if self.ctrl_bsl_key(key) {
@@ -7228,6 +7329,11 @@ impl Editor {
 
     /// Normal mode keeps the cursor on a char, not past the line end (vim).
     fn clamp_normal(&mut self) {
+        // `check_cursor_col` allows the end of the line with 'virtualedit' 'onemore' and `virtual_active`.
+        if self.ve_flags() & options::VE_ONEMORE != 0 || self.virtual_active() {
+            self.win.col = self.win.col.min(self.line_chars(self.win.line));
+            return;
+        }
         // `adjust_cursor`: only Visual mode (with 'selection' inclusive) keeps the cursor on the end of the line.
         let past = usize::from(self.visual_past());
         self.win.col = self.win.col.min((self.line_chars(self.win.line) + past).saturating_sub(1));

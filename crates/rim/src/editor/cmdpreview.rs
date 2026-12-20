@@ -117,7 +117,7 @@ struct WinSave {
     cursorline: (bool, bool),
     fold: super::fold::FoldState,
     rows: (usize, isize, usize, Option<isize>, usize),
-    coladd: (i64, usize, usize),
+    coladd: usize,
 }
 
 /// `CpInfo`: what the preview changes and gives back.
