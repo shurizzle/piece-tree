@@ -169,6 +169,8 @@ impl Editor {
     /// `ins_char_bytes` in Replace mode for a whole char with its composing chars (`ins_bytes_len` takes them together).
     pub(super) fn replace_cluster(&mut self, s: &str) {
         let c = s.chars().next().unwrap_or('\0');
+        // `ins_char_bytes`: break a Tab or add spaces when the cursor is past the text in virtual space.
+        self.ins_prepare_virtual();
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let col = graphemes::byte_of(&line, self.win.col);
         let (mut oldlen, mut fill) = (0, 0);
@@ -204,6 +206,7 @@ impl Editor {
         let new = format!("{s}{}", " ".repeat(fill));
         self.edit_replace(off..off + oldlen, &new);
         (self.win.line, self.win.col) = self.pos_of(off + s.len());
+        self.win.coladd = 0;
         self.win.want_set = true;
         self.showmatch(c, off);
     }

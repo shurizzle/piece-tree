@@ -311,9 +311,10 @@ impl Editor {
         let first_fix = |e: &Self, l: usize| ((l, e.first_non_blank(l).min(e.line_chars(l).saturating_sub(1))), Kind::Linewise);
         Some(match key {
             // `nv_right` with 'virtualedit': each step asks for the cell right of the cursor (`oneright`).
-            ' ' | 'l' if self.virtual_active() && op.is_none() => {
+            ' ' | 'l' if self.virtual_active() => {
                 let (mut c, mut add) = (col, self.win.coladd);
                 let mut moved = false;
+                let mut inclusive = false;
                 for _ in 0..n {
                     let v = self.vvcol(line, c, add).2;
                     let step = if c < self.line_chars(line) {
@@ -324,10 +325,15 @@ impl Editor {
                     };
                     let want = v + step;
                     let (nc, na, _) = self.coladvance2(line, false, true, want);
-                    self.coladvance_cached(line, nc, want);
+                    if op.is_none() {
+                        self.coladvance_cached(line, nc, want);
+                    }
                     self.win.want_set = true;
                     if (nc, na) == (c, add) {
                         self.pending_coladd = Some(add);
+                        if op.is_some() && !moved && self.line_chars(line) > 0 {
+                            inclusive = true;
+                        }
                         break;
                     }
                     (c, add, moved) = (nc, na, true);
@@ -335,13 +341,13 @@ impl Editor {
                 }
                 self.win.want_set = true;
                 self.pending_coladd = Some(add);
-                if !moved {
+                if !moved && op.is_none() {
                     self.beep_flush();
                 }
-                ((line, c), Kind::Exclusive)
+                ((line, c), if inclusive { Kind::Inclusive } else { Kind::Exclusive })
             }
             // `nv_left` with 'virtualedit': backwards until the cursor's cell is left of where it was (`oneleft`).
-            'h' | '\x08' if self.virtual_active() && op.is_none() => {
+            'h' | '\x08' if self.virtual_active() => {
                 let (l, mut c, mut add) = (line, col, self.win.coladd);
                 let mut moved = false;
                 for _ in 0..n {
@@ -371,7 +377,7 @@ impl Editor {
                     moved = true;
                 }
                 self.pending_coladd = Some(add);
-                if !moved {
+                if !moved && op.is_none() {
                     self.beep_flush();
                 }
                 ((l, c), Kind::Exclusive)
@@ -693,25 +699,30 @@ impl Editor {
             }
             '%' => {
                 // `findmatch(oap, NUL)`: a `#if` is a linewise motion.
+                self.pending_coladd = Some(0);
                 let (p, linewise) = self.findmatch_cursor()?;
                 (p, if linewise { Kind::Linewise } else { Kind::Inclusive })
             }
             // `nv_wordcmd`: `cw` is `ce` only with a char under the cursor (an empty line is the NUL, which is `dw`'s way) that is
             // no blank; a count of words of the same kind (`cpoptions` has `_`: `end_word(count, bigword, stop = true)`).
             'w' | 'W' if op == Some('c') && col < self.line_chars(line) && !matches!(self.char_at((line, col)), ' ' | '\t') => {
+                self.pending_coladd = Some(0);
                 let (p, _) = self.end_word((line, col), n, key == 'W', true, false);
                 (self.adjust_word_end((line, col), p), Kind::Inclusive)
             }
             'w' | 'W' => {
+                self.pending_coladd = Some(0);
                 let (p, ok) = self.fwd_word((line, col), n, key == 'W', op.is_some());
                 if !ok && op.is_none() {
                     self.beep_flush();
                 }
                 // `nv_wordcmd` ends with `adjust_cursor`: a cursor on the NUL of a line goes back onto its last char and the motion is
                 // inclusive (what a forced `v` then makes exclusive).
-                if op.is_some() && p.1 > 0 && p.1 >= self.line_chars(p.0) { ((p.0, p.1 - 1), Kind::Inclusive) } else { (p, Kind::Exclusive) }
+                let adjust = !self.virtual_active() && !self.visual_past() && self.ve_flags() & super::options::VE_ONEMORE == 0;
+                if adjust && p.1 > 0 && p.1 >= self.line_chars(p.0) { ((p.0, p.1 - 1), Kind::Inclusive) } else { (p, Kind::Exclusive) }
             }
             'e' | 'E' => {
+                self.pending_coladd = Some(0);
                 let (p, ok) = self.end_word((line, col), n, key == 'E', false, false);
                 if !ok && op.is_none() {
                     self.beep_flush();
@@ -720,6 +731,7 @@ impl Editor {
             }
             // `nv_bck_word` and `nv_g_cmd`: a failing `b` or `ge` is `clearopbeep`, with an operator too.
             'b' | 'B' => {
+                self.pending_coladd = Some(0);
                 let (p, ok) = self.bck_word((line, col), n, key == 'B', false);
                 if !ok {
                     self.beep_flush();
@@ -731,6 +743,7 @@ impl Editor {
                 (p, Kind::Exclusive)
             }
             G_END_BACK | G_END_BACK_BIG => {
+                self.pending_coladd = Some(0);
                 let (p, ok, finished) = self.bckend_word((line, col), n, key == G_END_BACK_BIG, false);
                 self.ge_early = !finished;
                 if !ok {
@@ -844,7 +857,8 @@ impl Editor {
 
     /// `adjust_cursor` of `nv_wordcmd`: a word end that landed on the NUL of its line (and moved) is the last char of it.
     fn adjust_word_end(&self, start: Pos, p: Pos) -> Pos {
-        if p > start && p.1 > 0 && p.1 >= self.line_chars(p.0) && !self.visual_past() { (p.0, p.1 - 1) } else { p }
+        let can = !self.virtual_active() && self.ve_flags() & super::options::VE_ONEMORE == 0;
+        if can && p > start && p.1 > 0 && p.1 >= self.line_chars(p.0) && !self.visual_past() { (p.0, p.1 - 1) } else { p }
     }
 
     /// `beginline(BL_SOL | BL_FIX)`: with 'startofline' the first non-blank (column 0, no `coladd`), else `coladvance(w_curswant)`.
@@ -938,7 +952,7 @@ impl Editor {
                 self.win.col = to.1.min(self.line_chars(to.0));
                 self.win.want_set = true;
             }
-            'w' | 'W' | 'e' | 'E' if self.visual_past() => {
+            'w' | 'W' | 'e' | 'E' if self.visual_past() || self.virtual_active() || self.ve_flags() & super::options::VE_ONEMORE != 0 => {
                 self.win.col = to.1.min(self.line_chars(to.0));
                 self.win.want_set = true;
             }
