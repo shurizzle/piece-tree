@@ -1141,6 +1141,49 @@ impl Editor {
         isize::from(on)
     }
 
+    /// `set_winbar_win(wp, false, valid_cursor)` of window `id` after `get_winopts`: the bar follows the 'winbar' the window
+    /// got with the buffer it enters. Without `make_room` a layout window with one row left gets none and a float is `E36`.
+    pub(super) fn sync_winbar_no_room(&mut self, id: usize) {
+        let want = self.winbar_want(id);
+        if want == self.above_of(id) {
+            return;
+        }
+        let Some((_, _, ow, oh)) = self.win_box(id) else { return };
+        if want == 1 && oh <= 1 {
+            if self.is_float(id) {
+                self.error("E36: Not enough room");
+            }
+            return;
+        }
+        let w = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) };
+        let Some(w) = w else { return };
+        w.winbar_height = want;
+        w.winbar_cache = None;
+        if want == 0 {
+            w.winbar_click_defs.clear();
+        }
+        let (nw, nh) = match self.window_by_id(id).and_then(|w| w.float) {
+            Some(g) => (g.width, g.height.saturating_sub(want as usize)),
+            None => match self.win_rects().into_iter().find(|(i, _)| *i == id) {
+                Some((_, r)) => (r.w, r.h.saturating_sub(1 + want as usize)),
+                None => return,
+            },
+        };
+        if nh != oh || nw != ow {
+            self.win.row_hashes = None;
+            self.win.stl_cache = None;
+            self.win.winbar_cache = None;
+            self.windows.iter_mut().for_each(|w| {
+                w.row_hashes = None;
+                w.stl_cache = None;
+                w.winbar_cache = None;
+            });
+            self.layout_cur = Some(self.win.id);
+            self.with_window(id, |e| e.win_set_inner_size(id, (ow, oh), (nw, nh)));
+            self.layout_cur = None;
+        }
+    }
+
     /// `set_winbar(true)`: every window of the tab page gets or loses its window bar for the current value of 'winbar'.
     pub(super) fn set_winbar_all(&mut self) {
         if !self.screen_drawn {
@@ -1914,8 +1957,8 @@ impl Editor {
                 } else {
                     (r.h - st).saturating_sub(need_status as usize) / 2
                 };
-                // Not more than there is room for, not less than a window can have.
-                let least = if row { self.buf.opts.winminwidth.max(1) } else { self.buf.opts.winminheight.max(1) } as isize;
+                // Not more than there is room for, not less than a window can have (`wmh1` counts the window bar).
+                let least = if row { self.buf.opts.winminwidth.max(1) as isize } else { self.buf.opts.winminheight.max(1) as isize + self.above_of(self.win.id) };
                 new_size0 = ((new_size0 as isize).min(available - min - 1)).max(least) as usize;
                 // It does not fit in what the window has: the sizes are made equal.
                 no_fit = if row { (r.w as isize) - new_size0 as isize - 1 < self.buf.opts.winminwidth as isize } else { ((r.h - st) as isize) - need_status as isize - new_size0 as isize - 1 < self.buf.opts.winminheight as isize };
@@ -2600,8 +2643,13 @@ impl Editor {
         // The rows below the text of the window are part of its frame.
         let status = self.below_of(id);
         let (wmh, wmw) = (self.buf.opts.winminheight, self.buf.opts.winminwidth);
-        // The current window is at least one row or column, even when 'winminheight' or 'winminwidth' is 0.
-        let size = if width { if id == self.win.id { size.max(wmw).max(1) } else { size } } else { size.max(if id == self.win.id { wmh.max(1) } else { wmh }) };
+        // The current window is at least one row or column, even when 'winminheight' or 'winminwidth' is 0; it keeps room
+        // for its window bar too (`win_setheight_win`).
+        let size = if width {
+            if id == self.win.id { size.max(wmw).max(1) } else { size }
+        } else {
+            size.max((if id == self.win.id { wmh.max(1) } else { wmh }) + self.above_of(id) as usize)
+        };
         let cur = self.win.id;
         self.with_frames(|fr, cx| {
             let Some(path) = fr.path_to(id) else { return };

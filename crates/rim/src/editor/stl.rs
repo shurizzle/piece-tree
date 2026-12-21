@@ -540,16 +540,17 @@ impl Editor {
         for (i, rec) in out.hl.iter().enumerate() {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: style(cur), text: graphemes::transstr(&out.text[p..start]) });
+                spans.push(Span { style: style(cur), text: graphemes::transstr_untab(&out.text[p..start]) });
             }
             cur = i + 1;
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: style(cur), text: graphemes::transstr(&out.text[p..]) });
+            spans.push(Span { style: style(cur), text: graphemes::transstr_untab(&out.text[p..]) });
         }
-        if width > out.width {
-            spans.push(Span { style: style(cur), text: " ".repeat(width - out.width) });
+        let used: usize = spans.iter().map(|s| cells_of(s.text.as_bytes())).sum();
+        if width > used {
+            spans.push(Span { style: style(cur), text: " ".repeat(width - used) });
         }
         Some((spans, out.clicks))
     }
@@ -750,11 +751,11 @@ impl Editor {
         for rec in &out.hl {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..start]) });
+                spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr_untab(&out.text[p..start]) });
             }
             let named = match rec.userhl {
                 0 => None,
-                n if n < 0 => self.group_hl_pub((-n) as usize),
+                n if n < 0 => self.hl_groups.group_name((-n) as i64).and_then(|name| self.hl_groups.style(name, env)),
                 n => self.hl_groups.style(&format!("User{n}"), env),
             };
             cur = match (rec.userhl, named) {
@@ -768,10 +769,11 @@ impl Editor {
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr(&out.text[p..]) });
+            spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr_untab(&out.text[p..]) });
         }
-        if maxwidth > out.width {
-            spans.push(Span { style: Style::Syntax(cur), text: fill.to_string().repeat(maxwidth - out.width) });
+        let used: usize = spans.iter().map(|s| cells_of(s.text.as_bytes())).sum();
+        if maxwidth > used {
+            spans.push(Span { style: Style::Syntax(cur), text: fill.to_string().repeat(maxwidth - used) });
         }
         spans
     }

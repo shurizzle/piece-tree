@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 
 use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
 
+use super::script::value::Value;
+
 use super::{
     Editor, Mode, Pos, VKind, graphemes,
 
@@ -22,6 +24,62 @@ pub(super) enum Drag {
     /// Moving the status row of a window (its height), or the bar to the right of it (its width).
     Height(usize),
     Width(usize),
+}
+
+/// `nvim_input_mouse({button}, {action}, {modifier}, {grid}, {row}, {col})`: the pointer is at the cell now (`getmousepos()`),
+/// the event itself waits in the typeahead for the editor to read input (`input_enqueue_mouse`).
+pub(in crate::editor) fn f_nvim_input_mouse(e: &mut Editor, a: &[Value]) -> Value {
+    use crate::keys::KeyModifiers;
+    let err = |e: &mut Editor, m: &str| -> Value {
+        e.error(format!("E5555: API call: {m}"));
+        Value::None
+    };
+    let text = |v: &Value| match v {
+        Value::Str(s) => Some(s.to_string()),
+        _ => None,
+    };
+    let (Some(button), Some(action)) = (text(&a[0]), text(&a[1])) else {
+        return err(e, "Wrong type for argument 1 or 2 when calling nvim_input_mouse, expecting String");
+    };
+    let modifier = text(&a[2]).unwrap_or_default();
+    let (Value::Int(row), Value::Int(col)) = (&a[4], &a[5]) else {
+        return err(e, "Wrong type for argument 5 or 6 when calling nvim_input_mouse, expecting Integer");
+    };
+    let mut mods = KeyModifiers::NONE;
+    for c in modifier.chars() {
+        match c {
+            'c' | 'C' => mods |= KeyModifiers::CONTROL,
+            's' | 'S' => mods |= KeyModifiers::SHIFT,
+            'a' | 'A' => mods |= KeyModifiers::ALT,
+            '-' => {}
+            _ => return err(e, "invalid modifier"),
+        }
+    }
+    // shortcut: the single grid only, and no x1/x2 buttons; upgrade when a UI or a script sends them.
+    let kind = match (button.as_str(), action.as_str()) {
+        ("left", "press") => Some(MouseEventKind::Down(MouseButton::Left)),
+        ("left", "drag") => Some(MouseEventKind::Drag(MouseButton::Left)),
+        ("left", "release") => Some(MouseEventKind::Up(MouseButton::Left)),
+        ("middle", "press") => Some(MouseEventKind::Down(MouseButton::Middle)),
+        ("middle", "drag") => Some(MouseEventKind::Drag(MouseButton::Middle)),
+        ("middle", "release") => Some(MouseEventKind::Up(MouseButton::Middle)),
+        ("right", "press") => Some(MouseEventKind::Down(MouseButton::Right)),
+        ("right", "drag") => Some(MouseEventKind::Drag(MouseButton::Right)),
+        ("right", "release") => Some(MouseEventKind::Up(MouseButton::Right)),
+        ("wheel", "up") => Some(MouseEventKind::ScrollUp),
+        ("wheel", "down") => Some(MouseEventKind::ScrollDown),
+        ("wheel", "left") => Some(MouseEventKind::ScrollLeft),
+        ("wheel", "right") => Some(MouseEventKind::ScrollRight),
+        ("move", _) => Some(MouseEventKind::Moved),
+        _ => None,
+    };
+    let Some(kind) = kind else { return err(e, "invalid button or action") };
+    let (x, y) = (usize::try_from(*col).unwrap_or(usize::MAX).min(u16::MAX as usize), usize::try_from(*row).unwrap_or(usize::MAX).min(u16::MAX as usize));
+    e.mouse_cell = (x, y);
+    if x != usize::MAX && y != usize::MAX {
+        e.pending_mouse.push(MouseEvent { kind, column: x as u16, row: y as u16, modifiers: mods });
+    }
+    Value::None
 }
 
 /// Whether `flags` (`mouse`) let the mouse work in the mode `mode` stands for (`a` is all).
@@ -108,6 +166,11 @@ impl Editor {
     }
 
     /// A mouse event; `now` is when it came (for double clicks).
+    /// The mouse events `nvim_input_mouse()` queued: the next time the editor reads input.
+    pub fn take_pending_mouse(&mut self) -> Vec<MouseEvent> {
+        std::mem::take(&mut self.pending_mouse)
+    }
+
     pub fn mouse(&mut self, ev: MouseEvent, now: Instant) {
         // An open pop-up menu takes the event (a right button press closes it and goes on to open it again).
         if self.popup.is_some() && self.popup_mouse(ev) {

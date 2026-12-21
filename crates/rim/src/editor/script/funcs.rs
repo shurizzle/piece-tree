@@ -143,6 +143,8 @@ const FUNCS: &[Func] = &[
     func("nvim_open_win", 3, 3, |e, a| secure(e, a, crate::editor::float::f_nvim_open_win)),
     func("nvim_win_set_config", 2, 2, |e, a| secure(e, a, crate::editor::float::f_nvim_win_set_config)),
     func("nvim_win_get_config", 1, 1, |e, a| secure(e, a, crate::editor::float::f_nvim_win_get_config)),
+    func("nvim_win_get_height", 1, 1, |e, a| secure(e, a, crate::editor::float::f_nvim_win_get_height)),
+    func("nvim_input_mouse", 6, 6, |e, a| secure(e, a, crate::editor::mouse::f_nvim_input_mouse)),
     func("nvim_list_tabpages", 0, 0, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_list_tabpages)),
     func("nvim_get_current_tabpage", 0, 0, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_get_current_tabpage)),
     func("nvim_set_current_tabpage", 1, 1, |e, a| secure(e, a, crate::editor::tabpage::f_nvim_set_current_tabpage)),

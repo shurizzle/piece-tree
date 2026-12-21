@@ -1146,6 +1146,17 @@ pub(in crate::editor) fn f_nvim_win_get_config(e: &mut Editor, a: &[Value]) -> V
     }
 }
 
+/// `nvim_win_get_height({win})`: `w_height`, the text and the window bar (without the status row).
+pub(in crate::editor) fn f_nvim_win_get_height(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Int(n) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_win_get_height, expecting Window") };
+    let id = match e.find_window_by_handle(*n) {
+        Ok(id) => id,
+        Err(m) => return api_err(e, m),
+    };
+    let h = e.window_by_id(id).map_or(0, |w| w.rows) + e.above_of(id).max(0) as usize;
+    Value::Int(h as i64)
+}
+
 /// `nvim_win_close({win}, {force})`: `ex_win_close`.
 pub(in crate::editor) fn f_nvim_win_close(e: &mut Editor, a: &[Value]) -> Value {
     let Value::Int(n) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_win_close, expecting Window") };

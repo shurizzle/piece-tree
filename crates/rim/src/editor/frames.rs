@@ -891,7 +891,7 @@ impl Frame {
             };
             (available, needed) = (avail, wmw1 + 1 + min + room);
         } else {
-            let wmh1 = cx.wmh.max(1);
+            let wmh1 = cx.wmh.max(1) + own.wb;
             min = own.min_height(cx) + need_status;
             let avail = if ea {
                 let mut f: &Frame = self;

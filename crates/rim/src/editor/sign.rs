@@ -1602,10 +1602,6 @@ impl Editor {
         Some((self.group_hl_in(id, env)?, self.group_hl_in(id, super::highlight::Env { gui: !env.gui, ..env })?))
     }
 
-    pub(super) fn group_hl_pub(&self, id: usize) -> Option<super::highlight::Style> {
-        self.group_hl(id)
-    }
-
     /// The style of the number of a line: `LineNr`, `CursorLineNr` on the cursor line, over which the `numhl` of a sign goes.
     pub(super) fn number_style(&self, on_cursor: bool, rs: Option<&RowSigns>) -> super::render::Style {
         use super::render::Style;

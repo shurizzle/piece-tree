@@ -1256,6 +1256,24 @@ pub(super) fn transchar(c: char) -> Option<String> {
     }
 }
 
+/// `transstr(s, true)` (status lines and status columns): as `transstr`, and a Tab is `^I` too.
+pub(super) fn transstr_untab(s: &str) -> String {
+    if s.bytes().all(|b| (0x20..0x7f).contains(&b)) {
+        return s.to_owned();
+    }
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '\t' => out.push_str("^I"),
+            _ => match transchar(c) {
+                Some(t) => out.push_str(&t),
+                None => out.push(c),
+            },
+        }
+    }
+    out
+}
+
 /// `transstr`: the text with each char as `transchar` draws it (printable ASCII is copied as it is, with no look at each char).
 pub(super) fn transstr(s: &str) -> String {
     if printable_ascii(s.as_bytes()) {

@@ -470,6 +470,10 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 editor.getout();
                 return Ok(editor.exit_status());
             }
+            // Mouse events `nvim_input_mouse()` queued while the input was handled.
+            for m in editor.take_pending_mouse() {
+                editor.mouse(m, Instant::now());
+            }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {
                 editor.vim_suspend_resume(true);
                 // What was drawn is on the screen; the editor's own state is not touched while the process is stopped.

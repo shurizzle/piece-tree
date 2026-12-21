@@ -1070,6 +1070,8 @@ pub struct Editor {
     /// The cell of the last mouse event and of the one before it.
     mouse_cell: (usize, usize),
     mouse_prev: (usize, usize),
+    /// `nvim_input_mouse()`: events queued for the next time the editor reads input.
+    pending_mouse: Vec<crate::keys::MouseEvent>,
     /// A press of the extend button (Alt or Shift left) was on a status line: its drags move the status line, not the cursor (`status_line_offset`).
     mouse_on_status: bool,
     /// The cells of the completion menu on screen: row, first and last column, candidate.
@@ -1458,6 +1460,7 @@ impl Editor {
             mouse_orig: (0, 0),
             mouse_cell: (usize::MAX, usize::MAX),
             mouse_prev: (usize::MAX, usize::MAX),
+            pending_mouse: Vec::new(),
             mouse_on_status: false,
             menu_hit: Vec::new(),
             screen_drawn: false,

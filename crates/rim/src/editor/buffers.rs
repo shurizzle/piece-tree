@@ -922,6 +922,8 @@ impl Editor {
             self.win_set_minimal_style(self.win.id);
         }
         (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow, self.win.opts.winfixbuf) = fixed;
+        // `get_winopts` ends with `didset_window_options(curwin, false)`: the bar of the window follows the 'winbar' it got.
+        self.sync_winbar_no_room(self.win.id);
         // `get_winopts`: `clearFolding`, 'foldlevel' set to 'foldlevelstart' when that is not negative, and the folds are worked out
         // later (`enter_buffer`: `foldUpdateAll`).
         self.win.fold = super::fold::FoldState::default();

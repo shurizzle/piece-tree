@@ -11239,6 +11239,13 @@ fn diff_draws_as_neovim_does() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
+fn winbar_draws_as_neovim_does() {
+    // `winbar.cases` (`tools/winbar_oracle.py`): 'winbar' as a UI of Neovim 0.12.7 gets it. `RIM_WINBAR_SHOW=<n>` prints case `n` row by row.
+    screens_as_neovim(include_str!("winbar.cases"), "RIM_WINBAR_SHOW", |_| true);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
 fn colorcolumn_draws_as_neovim_does() {
     // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn', 'cursorcolumn', 'cursorline' and 'cursorlineopt' as a UI of Neovim 0.12.7 gets them. `RIM_COLCOL_SHOW=<n>`
     // prints case `n` row by row.
