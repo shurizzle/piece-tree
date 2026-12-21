@@ -173,7 +173,11 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("al", "all", BANG | RANGE | COUNT | TRLBAR),
 
+    c("bal", "ball", RANGE | COUNT | TRLBAR),
+
     c("sal", "sall", BANG | RANGE | COUNT | TRLBAR),
+
+    c("sbal", "sball", RANGE | COUNT | CMDARG | TRLBAR),
 
     c("argdo", "argdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
 
@@ -747,7 +751,7 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "tabdo" | "tab" | "tabclose" | "tabedit" | "tabfind" | "tabmove" | "tabnext" | "tabnew" | "tabonly" => super::range::AddrType::Tabs,
         "tabprevious" | "tabNext" => super::range::AddrType::TabsRelative,
         "checktime" => Other,
-        "all" | "sall" | "snext" | "sNext" | "sprevious" | "wnext" | "wNext" | "wprevious" => Other,
+        "all" | "sall" | "ball" | "sball" | "snext" | "sNext" | "sprevious" | "wnext" | "wNext" | "wprevious" => Other,
         "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "sview" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
         "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,

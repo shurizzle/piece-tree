@@ -1019,6 +1019,325 @@ echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1
 echo execute('ls')
 "---
 for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 1)
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 1)
+sball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+set hidden
+edit b.x
+edit c.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split b.x
+vsplit c.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split b.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+call setline(1, 'changed')
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+call setline(1, 'changed')
+split c.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+call setline(1, 'changed')
+split c.x
+set nohidden
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 1)
+2ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+2ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+ball 2
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+1,2ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+ball!
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+ball x
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 0)
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split b.x
+split c.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split b.x
+split c.x
+2ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split b.x
+split c.x
+call setline(1, 'chg')
+2ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+split b.x
+split c.x
+call setline(1, 'chg')
+set nohidden
+2ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+let w = nvim_open_win(bufadd('d.x'), 0, {'relative': 'editor', 'row': 1, 'col': 1, 'width': 10, 'height': 2})
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+tab ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+2tab ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+sball +1
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+badd c.x
+ball +1
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+au WinEnter * echo 'winenter' winnr()
+au BufEnter * echo 'bufenter' bufname()
+au WinLeave * echo 'winleave' winnr()
+au BufLeave * echo 'bufleave' bufname()
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setline(1, 'chg')
+split b.x
+call setline(1, 'bchg')
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+edit b.x
+badd c.x
+call setbufvar('a.x', '&buflisted', 1)
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+tabnew
+tabnew b.x
+ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+tabnew b.x
+tab ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 1)
+sball 1
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 1)
+0ball
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
+edit a.x
+badd b.x
+call setbufvar('b.x', '&buflisted', 1)
+ball 'x'
+echo winnr() winnr('$') map(range(1, winnr('$')), {_, w -> [bufname(winbufnr(w)), winheight(w), winwidth(w)]}) argidx() argc() argv() bufname() line('.')
+echo map(getjumplist()[0], {_, j -> [bufname(j.bufnr), j.lnum]}) getjumplist()[1]
+echo execute('ls')
+"---
+for f in ["a.x", "b.x", "c.x", "d.x", "e.y"] | call writefile(["l1 " . f, "l2", "l3"], f) | endfor
 args e.y a.x
 %windo echo winnr()
 sargument 1

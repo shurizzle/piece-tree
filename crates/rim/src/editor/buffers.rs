@@ -711,9 +711,6 @@ impl Editor {
             None => {
                 let id = self.buflist_add_path(path);
                 self.set_sfname(id, file);
-                if let Some(w) = self.buffers.iter_mut().find(|b| b.id == id).and_then(|b| b.wininfo.first_mut()) {
-                    w.win = None;
-                }
                 if let Some(b) = self.buffer_mut(id) {
                     b.listed = true;
                 }
@@ -1381,6 +1378,158 @@ impl Editor {
             self.reset_binding();
         }
         true
+    }
+
+    /// `ex_buffer_all` of `:ball` and `:sball`: a window for the first `count` listed buffers (9999: all). Windows of buffers that
+    /// are not in the list, the other windows, the floats and the windows that are not the full width are closed first (when the
+    /// buffer may go); the window of the first buffer is current at the end.
+    pub(super) fn ex_buffer_all(&mut self, count: i64) {
+        use super::script::cmdline::{WSP_BELOW, WSP_ROOM, WSP_VERT};
+        let had_tab = self.scripts.cmod_tab;
+        self.end_visual_mode();
+        self.set_jump();
+        let mut open_wins: i64 = 0;
+        // The windows of the current tab in Neovim's window list order: the layout, then the floats.
+        let order = |e: &Self| {
+            let mut v = e.window_ids();
+            v.extend(e.floats.iter().copied());
+            v
+        };
+        if had_tab > 0 {
+            self.goto_tabpage_tp(0, true, true);
+        }
+        loop {
+            let mut tpnext = self.tabs.get(self.cur_tab + 1).map(|t| t.handle);
+            let mut list = order(self);
+            let mut k = 0;
+            while k < list.len() {
+                let wp = list[k];
+                k += 1;
+                let Some(w) = self.window_by_id(wp) else { continue };
+                let (bid, floating) = (w.buf, w.float.is_some());
+                let nwin = self.win_list_all_tabs_showing(bid);
+                let firstwin = self.window_ids().first().copied();
+                let vertical = self.scripts.cmod_split & WSP_VERT != 0;
+                let narrow = if vertical {
+                    let h = self.window_by_id(wp).map_or(0, |w| w.rows);
+                    let below = self.below_of(wp).max(0) as usize;
+                    let avail = self
+                        .term_rows
+                        .saturating_sub(self.buf.opts.cmdheight + self.tabline_height() + usize::from(self.buf.opts.laststatus == 3));
+                    h + below < avail
+                } else {
+                    self.win_rects().into_iter().find(|(id, _)| *id == wp).is_some_and(|(_, r)| r.w != self.cols)
+                };
+                let cond = nwin > 1 || floating || narrow || (had_tab > 0 && Some(wp) != firstwin);
+                let one_window = self.window_ids().len() == 1 && self.floats.is_empty();
+                let locked = self.buffer(bid).is_some_and(|b| b.locked > 0);
+                if cond && !one_window && !locked && self.aucmd_win != Some(wp) {
+                    if self.win_close(wp, false).is_err() {
+                        break;
+                    }
+                    // Autocommands may have done something strange: start over from the first window and the first tab page.
+                    list = order(self);
+                    k = 0;
+                    tpnext = self.tabs.first().map(|t| t.handle);
+                    open_wins = 0;
+                } else {
+                    open_wins += 1;
+                }
+            }
+            if had_tab == 0 {
+                break;
+            }
+            let Some(h) = tpnext else { break };
+            let i = self.tab_by_handle(h).unwrap_or(0);
+            self.goto_tabpage_tp(i, true, true);
+        }
+        // The buffers: a window for each listed one that has none; one that has a window moves below the current one.
+        self.au_no_enter += 1;
+        let last = self.window_ids().last().copied().unwrap_or(self.win.id);
+        self.win_enter(last);
+        self.au_no_leave += 1;
+        let ids: Vec<usize> = self.all_buffers().iter().map(|b| b.id).collect();
+        let mut split_ok = true;
+        for bid in ids {
+            if open_wins >= count {
+                break;
+            }
+            let Some(listed) = self.buffer(bid).map(|b| b.listed) else { continue };
+            if !listed {
+                continue;
+            }
+            let need_window = if had_tab != 0 {
+                self.win_list_all_tabs_showing(bid) == 0
+            } else if let Some(w) = self.window_ids().into_iter().find(|&w| self.win_buf(w) == bid) {
+                self.win_move_after(w);
+                false
+            } else {
+                true
+            };
+            if need_window && split_ok {
+                // `set_curbuf(buf, DOBUF_GOTO, !clean)`: the buffer is entered without hiding the one left.
+                let (ea, gea) = (mem::replace(&mut self.buf.opts.equalalways, true), mem::replace(&mut self.global_opts.equalalways, true));
+                split_ok = self.split_window_flags(false, 0, WSP_ROOM | WSP_BELOW);
+                (self.buf.opts.equalalways, self.global_opts.equalalways) = (ea, gea);
+                open_wins += 1;
+                if !split_ok {
+                    continue;
+                }
+                self.swap_state.exists_action = super::swap::SEA_DIALOG;
+                // `set_curbuf(buf, DOBUF_GOTO, !(jop_flags & kOptJopFlagClean))`.
+                if !self.buf.opts.jumpoptions.split(',').any(|o| o == "clean") {
+                    self.set_jump();
+                }
+                let prev = self.buf.id;
+                self.switch_buffer_as(bid, true, None);
+                if self.buffer(bid).is_none() {
+                    self.swap_state.exists_action = super::swap::SEA_NONE;
+                    break;
+                }
+                if self.swap_state.exists_action == super::swap::SEA_QUIT {
+                    let _ = self.win_close(self.win.id, true);
+                    open_wins -= 1;
+                    self.swap_state.exists_action = super::swap::SEA_NONE;
+                } else {
+                    self.handle_swap_exists(Some(prev));
+                }
+            }
+            if self.aborting() {
+                break;
+            }
+            // When ":tab" was used open a new tab for a new window repeatedly.
+            if had_tab > 0 && (self.tabs.len() as i64) < self.buf.opts.tabpagemax {
+                self.scripts.cmod_tab = 9999;
+            }
+        }
+        self.au_no_enter -= 1;
+        let first = self.window_ids().first().copied().unwrap_or(self.win.id);
+        self.win_enter(first);
+        self.au_no_leave -= 1;
+        // Close superfluous windows, from the last one back.
+        let mut cur = order(self).last().copied();
+        while open_wins > count {
+            let Some(wp) = cur else { break };
+            if self.window_by_id(wp).is_none() {
+                cur = order(self).last().copied();
+                continue;
+            }
+            let bid = self.win_buf(wp);
+            let hide = self.buffer(bid).is_some_and(|b| self.buf_hide_of(b));
+            let changed = self.buf_changed(bid);
+            let r = (hide || !changed || self.autowrite(bid, false)) && self.aucmd_win != Some(wp);
+            if r {
+                let _ = self.win_close(wp, !hide);
+                open_wins -= 1;
+                cur = order(self).last().copied();
+            } else {
+                let ord = order(self);
+                cur = ord.iter().position(|&x| x == wp).and_then(|i| i.checked_sub(1)).map(|i| ord[i]);
+                if cur.is_none() {
+                    break;
+                }
+            }
+        }
     }
 
     /// `:b`, `:bn`, `:bp`, `:bN`, `:bfirst`, `:brewind`, `:blast`, `:bmodified` and their `:sb` forms (`ex_buffer`, `ex_bnext`,

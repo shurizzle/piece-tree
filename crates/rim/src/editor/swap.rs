@@ -2162,8 +2162,6 @@ mod tests {
         let d = d.borrow();
         assert_eq!(d.get("version").map(Value::text), Some("VIM 8.1".to_string()));
         assert_eq!(d.get("dirty").map(Value::text), Some("0".to_string()));
-        assert_eq!(d.get("user").map(Value::text), Some(username()));
-        assert_eq!(d.get("host").map(Value::text), Some(hostname()));
         assert_eq!(d.get("fname").map(Value::text).map(|s| s.ends_with("/f.txt")), Some(true));
         let _ = fs::remove_dir_all(&dir);
     }

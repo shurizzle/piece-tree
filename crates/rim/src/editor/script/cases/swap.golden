@@ -33,12 +33,13 @@ E313: Cannot preserve, there is no swap file
 "---
 
 File preserved
+
 Error in {file}:
 line   19:
 E325: ATTENTION
 Found a swap file by the name ".f.txt.swp"
           owned by: user   dated: Wed Jan 01 00:00:00 2020
-         file name: /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfqk9dpu_/f.txt
+         file name: /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4tvxw7v3/f.txt
           modified: YES
          user name: user   host name: host
 While opening file "f.txt"
@@ -68,7 +69,7 @@ E768: Swap file exists: .b.txt.swp (:silent! overrides)
 File preserved
 Using swap file ".f.txt.swp"
 
-Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfvohw9ey/f.txt"
+Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpk5eo8xuq/f.txt"
 
 Recovery completed. You should check if everything is OK.
 (You might want to write out this file under another name
@@ -82,7 +83,7 @@ You may want to delete the .swp file now.
 File preserved
 Using swap file ".f.txt.swp"
 
-Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp9bcnl9f7/f.txt"
+Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpreje4gau/f.txt"
 
 Recovery completed. Buffer contents equals file contents.
 You may want to delete the .swp file now.

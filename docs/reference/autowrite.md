@@ -25,7 +25,7 @@ buffer, one without a name or a 'readonly' one without `!`; the write waits for 
 | `Ctrl+^`, `:tag`, the jumps of the quickfix list (`getfile`, `getfile_abandon`) | 'autowrite'; 'confirm' the option only, not `:confirm` |
 | `gf` (`nv_gotofile`) | `autowrite` of a buffer in this window only, not hidden |
 | `:next`, `:argument`, `:first`... (`do_argfile`), `:argdo`, `:bufdo`... (`ex_listdo`) | `CCGD_AW` |
-| `:all` closing a window | `autowrite` of a changed buffer that would be lost |
+| `:all` and `:ball`/`:sball` closing a window | `autowrite` of a changed buffer that would be lost |
 | `:buffer`, `:bnext`... (`do_buffer`) | `can_abandon`, then the dialog |
 | `:bdelete`, `:bunload`, `:bwipeout` | the dialog, else `E89` |
 | `:quit`, `:close`, `:only`, `:tabclose` of another tab page | 'autowriteall' for `:quit`; `can_abandon` for `:only` (`E445`); the dialog |

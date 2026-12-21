@@ -1391,6 +1391,14 @@ impl Editor {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_badd(long == "balt", arg)
                 }
+                "ball" | "sball" if !skip => {
+                    let (mut addr_count, mut line2) = (range.addr_count, range.line2);
+                    if let Some(n) = self.scripts.ea.count {
+                        (line2, addr_count) = (n as i64, addr_count.max(1));
+                    }
+                    self.ex_buffer_all(if addr_count == 0 { 9999 } else { line2 });
+                    Ok(())
+                }
                 "args" | "argglobal" | "arglocal" | "argadd" | "argdelete" | "argedit" | "argument" | "next" | "previous" | "Next" | "first" | "last" | "rewind" | "sargument" | "snext" | "sNext" | "sprevious" | "srewind" | "sfirst" | "slast" | "argdedupe" | "all" | "sall" | "wnext" | "wNext" | "wprevious" | "drop" if !skip => {
                     let (mut addr_count, mut line2) = (range.addr_count, range.line2);
                     if let Some(n) = self.scripts.ea.count {

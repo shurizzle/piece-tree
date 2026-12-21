@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the corpus `listdo`: `:argdo`, `:bufdo`, `:windo`, `:tabdo`, `:all`, `:sall`, `:argdedupe` and the split forms of the argument
+"""Writes the corpus `listdo`: `:argdo`, `:bufdo`, `:windo`, `:tabdo`, `:all`, `:sall`, `:ball`, `:sball`, `:argdedupe` and the split forms of the argument
 list commands (`:sargument`, `:snext`, `:sNext`, `:sprevious`, `:srewind`, `:sfirst`, `:slast`): fixed cases, then random ones.
 
 Usage: python3 -I tools/listdo_cases.py [seed] [count] > crates/rim/src/editor/script/cases/listdo.vim (seed 1, 150 random cases),
@@ -150,6 +150,42 @@ FIXED = [
     ["args a.x b.x c.x", "let w = nvim_open_win(bufadd('b.x'), 0, {'relative': 'editor', 'row': 1, 'col': 1, 'width': 10, 'height': 2})", "all"],
     ["arglocal a.x b.x", "all"],
     ["args a.x b.x c.x", "all", "all"],
+    # `:ball` and `:sball`
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 1)", "ball"],
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 1)", "sball"],
+    ["edit a.x", "badd b.x", "badd c.x", "ball"],
+    ["edit a.x", "set hidden", "edit b.x", "edit c.x", "ball"],
+    ["edit a.x", "split b.x", "vsplit c.x", "ball"],
+    ["edit a.x", "split b.x", "ball"],
+    ["edit a.x", "split", "ball"],
+    ["edit a.x", "call setline(1, 'changed')", "ball"],
+    ["edit a.x", "call setline(1, 'changed')", "split c.x", "ball"],
+    ["edit a.x", "call setline(1, 'changed')", "split c.x", "set nohidden", "ball"],
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 1)", "2ball"],
+    ["edit a.x", "badd b.x", "badd c.x", "2ball"],
+    ["edit a.x", "badd b.x", "badd c.x", "ball 2"],
+    ["edit a.x", "badd b.x", "badd c.x", "1,2ball"],
+    ["edit a.x", "badd b.x", "badd c.x", "ball!"],
+    ["edit a.x", "badd b.x", "badd c.x", "ball x"],
+    ["edit a.x", "ball"],
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 0)", "ball"],
+    ["edit a.x", "split b.x", "split c.x", "ball"],
+    ["edit a.x", "split b.x", "split c.x", "2ball"],
+    ["edit a.x", "split b.x", "split c.x", "call setline(1, 'chg')", "2ball"],
+    ["edit a.x", "split b.x", "split c.x", "call setline(1, 'chg')", "set nohidden", "2ball"],
+    ["edit a.x", "let w = nvim_open_win(bufadd('d.x'), 0, {'relative': 'editor', 'row': 1, 'col': 1, 'width': 10, 'height': 2})", "ball"],
+    ["edit a.x", "badd b.x", "badd c.x", "tab ball"],
+    ["edit a.x", "badd b.x", "badd c.x", "2tab ball"],
+    ["edit a.x", "badd b.x", "badd c.x", "sball +1"],
+    ["edit a.x", "badd b.x", "badd c.x", "ball +1"],
+    ["edit a.x", "badd b.x", "au WinEnter * echo 'winenter' winnr()", "au BufEnter * echo 'bufenter' bufname()", "au WinLeave * echo 'winleave' winnr()", "au BufLeave * echo 'bufleave' bufname()", "ball"],
+    ["edit a.x", "badd b.x", "call setline(1, 'chg')", "split b.x", "call setline(1, 'bchg')", "ball"],
+    ["edit a.x", "edit b.x", "badd c.x", "call setbufvar('a.x', '&buflisted', 1)", "ball"],
+    ["edit a.x", "tabnew", "tabnew b.x", "ball"],
+    ["edit a.x", "tabnew b.x", "tab ball"],
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 1)", "sball 1"],
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 1)", "0ball"],
+    ["edit a.x", "badd b.x", "call setbufvar('b.x', '&buflisted', 1)", "ball 'x'"],
 ]
 
 rng = random.Random(int(sys.argv[1]) if len(sys.argv) > 1 else 1)

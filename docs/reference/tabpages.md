@@ -33,7 +33,8 @@ through `tools/nvim_ui.py`; replayed by `tabline_draws_as_neovim_does`).
   `goto_tabpage`.
 - `gt`, `gT`, `g<Tab>`, `Ctrl+PageDown`, `Ctrl+PageUp`, `CTRL-W T`, `CTRL-W gf`, `CTRL-W gF`, `CTRL-W g<Tab>`, `:wincmd g{x}`.
 - `:tab` before `:split`, `:new`, `:sbuffer` and its family, `:argument`/`:all`/`:sall` (a tab page for each entry while 'tabpagemax'
-  allows, all tab pages are looked at: `arg_all_close_unused_windows`), `:copen` (no existing list window is reused), tags
+  allows, all tab pages are looked at: `arg_all_close_unused_windows`), `:ball`/`:sball` (one window per listed buffer, `:tab ball`
+  creates tab pages while 'tabpagemax' allows; `ex_buffer_all` in `editor/buffers.rs`), `:copen` (no existing list window is reused), tags
   (`:tag`, `Ctrl+]` with 'switchbuf' `newtab`), `gf`/`gF`; `<mods>` of a user command gives `tab` or `{N}tab`.
 - 'switchbuf' `usetab` (`buf_jump_open_tab`, `qf_goto_tabwin_with_file`) and `newtab`.
 - Closing the last window of a tab page closes the tab page (`close_last_window_tabpage`: 'tabclose' `left`/`uselast`); `E444`
@@ -75,4 +76,4 @@ with the click count, the button and the modifiers, a drag that started on the l
 `settabwinvar()`, `win_id2tabwin()`, `win_gotoid()`, `win_getid()` with a tab page, `getwininfo()` (`tabnr`), `win_findbuf()`,
 `win_execute()`, `getcwd()`/`haslocaldir()` with a tab page, `arglistid()`, `getbufinfo()` (`windows` of every tab page).
 
-Not ported: `-p` on the command line (rim takes no options), `:ball`/`:sball` and `:help` (rim has neither), `:mksession`.
+Not ported: `-p` on the command line, `:help` (rim has neither), `:mksession`.

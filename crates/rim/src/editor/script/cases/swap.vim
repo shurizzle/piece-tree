@@ -6,6 +6,8 @@ let g:s = swapname('%')
 call setline(1, 'ONE')
 preserve
 let g:i = swapinfo(g:s)
+let g:i.user = g:i.user ==# '' ? '' : 'user'
+let g:i.host = g:i.host ==# '' ? '' : 'host'
 let g:m = execute('swapname')
 echo g:s filereadable(g:s) substitute(g:i.fname, '.*/', '', '') g:i.version g:i.dirty g:i.user substitute(g:m, "[\n]", '', 'g')
 "---
@@ -133,7 +135,8 @@ let l[28:31] = [117, 115, 101, 114]
 let l[68:71] = [104, 111, 115, 116]
 call writefile(list2blob(l), '.f.txt.swp')
 call system('touch -t 202001010000 f.txt .f.txt.swp')
-e f.txt
+let g:out = execute('e f.txt')
+echo substitute(g:out, 'owned by: [^ ]*', 'owned by: user', '')
 echo &readonly swapname('%') getline(1)
 "---
 set directory=.
