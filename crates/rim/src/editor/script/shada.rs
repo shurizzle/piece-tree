@@ -453,12 +453,79 @@ fn starts_with_icase(b: &str, a: &str) -> bool {
     }
 }
 
+/// `uv_strerror` of libuv's errno table (`include/uv.h`, `UV_ERRNO_MAP`).
+fn uv_strerror(errno: i32) -> String {
+    let s = match errno {
+        libc::E2BIG => "argument list too long",
+        libc::EACCES => "permission denied",
+        libc::EADDRINUSE => "address already in use",
+        libc::EADDRNOTAVAIL => "address not available",
+        libc::EAFNOSUPPORT => "address family not supported",
+        libc::EAGAIN => "resource temporarily unavailable",
+        libc::EALREADY => "connection already in progress",
+        libc::EBADF => "bad file descriptor",
+        libc::EBUSY => "resource busy or locked",
+        libc::ECANCELED => "operation canceled",
+        libc::ECONNABORTED => "software caused connection abort",
+        libc::ECONNREFUSED => "connection refused",
+        libc::ECONNRESET => "connection reset by peer",
+        libc::EDESTADDRREQ => "destination address required",
+        libc::EEXIST => "file already exists",
+        libc::EFAULT => "bad address in system call argument",
+        libc::EFBIG => "file too large",
+        libc::EHOSTUNREACH => "host is unreachable",
+        libc::EINTR => "interrupted system call",
+        libc::EINVAL => "invalid argument",
+        libc::EIO => "i/o error",
+        libc::EISCONN => "socket is already connected",
+        libc::EISDIR => "illegal operation on a directory",
+        libc::ELOOP => "too many symbolic links encountered",
+        libc::EMFILE => "too many open files",
+        libc::EMSGSIZE => "message too long",
+        libc::ENAMETOOLONG => "name too long",
+        libc::ENETDOWN => "network is down",
+        libc::ENETUNREACH => "network is unreachable",
+        libc::ENFILE => "file table overflow",
+        libc::ENOBUFS => "no buffer space available",
+        libc::ENODEV => "no such device",
+        libc::ENOENT => "no such file or directory",
+        libc::ENOMEM => "not enough memory",
+        libc::ENOPROTOOPT => "protocol not available",
+        libc::ENOSPC => "no space left on device",
+        libc::ENOSYS => "function not implemented",
+        libc::ENOTCONN => "socket is not connected",
+        libc::ENOTDIR => "not a directory",
+        libc::ENOTEMPTY => "directory not empty",
+        libc::ENOTSOCK => "socket operation on non-socket",
+        libc::ENOTSUP => "operation not supported on socket",
+        libc::EOVERFLOW => "value too large for defined data type",
+        libc::EPERM => "operation not permitted",
+        libc::EPIPE => "broken pipe",
+        libc::EPROTO => "protocol error",
+        libc::EPROTONOSUPPORT => "protocol not supported",
+        libc::EPROTOTYPE => "protocol wrong type for socket",
+        libc::ERANGE => "result too large",
+        libc::EROFS => "read-only file system",
+        libc::ESHUTDOWN => "cannot send after transport endpoint shutdown",
+        libc::ESPIPE => "invalid seek",
+        libc::ESRCH => "no such process",
+        libc::ETIMEDOUT => "connection timed out",
+        libc::ETXTBSY => "text file is busy",
+        libc::EXDEV => "cross-device link not permitted",
+        libc::ENXIO => "no such device or address",
+        libc::EMLINK => "too many links",
+        libc::ENOTTY => "inappropriate ioctl for device",
+        libc::EILSEQ => "illegal byte sequence",
+        libc::ENOEXEC => "exec format error",
+        _ => return format!("Unknown system error {errno}"),
+    };
+    s.to_string()
+}
+
 fn os_err(e: &io::Error) -> String {
-    match e.kind() {
-        io::ErrorKind::NotFound => "no such file or directory".into(),
-        io::ErrorKind::PermissionDenied => "permission denied".into(),
-        io::ErrorKind::AlreadyExists => "file exists".into(),
-        _ => e.to_string(),
+    match e.raw_os_error() {
+        Some(n) => uv_strerror(n),
+        None => e.to_string(),
     }
 }
 
@@ -610,14 +677,14 @@ impl Editor {
         if srni_flags == 0 {
             return;
         }
-        let oldfiles: Value = if force || current_len == 0 {
-            Value::list(Vec::new())
+        let existing = self.vim_vars.borrow().get("oldfiles").cloned();
+        let oldfiles: Value = if force || !matches!(existing, Some(Value::List(_))) {
+            let v = Value::list(Vec::new());
+            self.vim_vars.borrow_mut().insert("oldfiles".into(), v.clone());
+            v
         } else {
-            self.vim_vars.borrow().get("oldfiles").cloned().unwrap_or_else(|| Value::list(Vec::new()))
+            existing.expect("checked a list")
         };
-        if force || !self.vim_vars.borrow().contains_key("oldfiles") {
-            self.vim_vars.borrow_mut().insert("oldfiles".into(), oldfiles.clone());
-        }
         // History merger state, one per history.
         let mut hms: Vec<HistoryMerger> = (0..crate::editor::cmdhist::History::count()).map(|t| HistoryMerger::new(t, self.buf.opts.history, self.history.entries(t))).collect();
         let mut oldfiles_set: HashSet<Vec<u8>> = HashSet::new();
@@ -685,8 +752,14 @@ impl Editor {
                     if let Some(l) = self.last_sub.as_mut() {
                         l.pat = s.pat.clone();
                     }
+                    if self.last_sub_used {
+                        self.last_search = Some(s.clone());
+                    }
                 } else {
                     self.search_pat = Some(s.clone());
+                    if !self.last_sub_used {
+                        self.last_search = Some(s.clone());
+                    }
                 }
                 if sp.is_last_used {
                     self.last_sub_used = is_sub;
@@ -749,44 +822,55 @@ impl Editor {
             }
             Entry::Mark { ty, name, mark, fname } => match ty {
                 GLOBAL_MARK => {
-                    let Some(buf) = self.shada_find_buffer(seen, &fname) else { return };
                     let c = char::from(name);
                     if mark_global_index(name).is_none() {
                         return;
                     }
-                    if !force {
-                        let old_ts = self.file_mark_meta.get(&c).map_or(0, |m| m.0);
-                        if old_ts >= ts {
-                            return;
-                        }
+                    if !force && self.file_mark_timestamp(c) >= ts {
+                        return;
                     }
-                    if let Some(prev) = self.file_mark_owner.insert(c, buf)
-                        && prev != buf
+                    let buf = self.shada_find_buffer(seen, &fname);
+                    self.pending_marks.remove(&c);
+                    if let Some(prev) = self.file_mark_owner.remove(&c)
                         && let Some(b) = self.buffer_mut(prev)
                     {
                         b.marks.remove(&c);
                     }
-                    if let Some(b) = self.buffer_mut(buf) {
-                        b.marks.insert(c, mark);
+                    if let Some(buf) = buf {
+                        self.file_mark_owner.insert(c, buf);
+                        if let Some(b) = self.buffer_mut(buf) {
+                            b.marks.insert(c, mark);
+                        }
+                        self.file_mark_meta.insert(c, (ts, add));
+                    } else {
+                        self.file_mark_meta.remove(&c);
+                        let fname_s = String::from_utf8_lossy(&fname).into_owned();
+                        self.pending_marks.insert(c, crate::editor::buffers::PendingMark { fname: fname_s, mark, timestamp: ts, additional: add });
                     }
-                    self.file_mark_meta.insert(c, (ts, add));
                 }
                 JUMP => {
-                    let Some(buf) = self.shada_find_buffer(seen, &fname) else { return };
+                    let fname_s = String::from_utf8_lossy(&fname).into_owned();
+                    let buf = self.shada_find_buffer(seen, &fname);
                     let jl = &mut self.win.jumps;
                     let len = jl.len();
                     let mut i = len as isize;
                     while i > 0 {
                         let j = &jl[i as usize - 1];
                         if j.2 <= ts {
-                            if j.0 == buf && j.1.line == mark.line && j.1.col == mark.col {
+                            let same = j.1.line == mark.line
+                                && j.1.col == mark.col
+                                && match buf {
+                                    Some(b) => j.0 == b,
+                                    None => j.0 == 0 && j.3.as_deref() == Some(fname_s.as_str()),
+                                };
+                            if same {
                                 i = -1;
                             }
                             break;
                         }
                         i -= 1;
                     }
-                    let new = (buf, mark, ts);
+                    let new = (buf.unwrap_or(0), mark, ts, if buf.is_some() { None } else { Some(fname_s) });
                     if i < 0 {
                         return;
                     }
@@ -1505,11 +1589,20 @@ impl Editor {
         let jumps = self.win.jumps.clone();
         let adds = self.win.jump_add.clone();
         let mut out = Vec::new();
-        for (i, (buf, mk, ts)) in jumps.iter().copied().enumerate() {
-            if mk.line == usize::MAX || self.shada_ignore_buf(buf, removable) {
+        for (i, (buf, mk, ts, fname)) in jumps.iter().cloned().enumerate() {
+            if mk.line == usize::MAX {
                 continue;
             }
-            let Some(fname) = self.buf_fname(buf) else { continue };
+            let fname = if buf == 0 {
+                let Some(f) = fname else { continue };
+                f
+            } else {
+                if self.shada_ignore_buf(buf, removable) {
+                    continue;
+                }
+                let Some(f) = self.buf_fname(buf) else { continue };
+                f
+            };
             out.push(Item {
                 ty: JUMP,
                 ts,
@@ -1834,8 +1927,8 @@ impl Editor {
         let header = HeaderItem {
             ts: undo::now(),
             map: vec![
-                ("generator", HeaderVal::Str(b"nvim".to_vec())),
-                ("version", HeaderVal::Str(b"NVIM v0.12.7".to_vec())),
+                ("generator", HeaderVal::Str(b"rim".to_vec())),
+                ("version", HeaderVal::Str(format!("RIM v{}", env!("CARGO_PKG_VERSION")).into_bytes())),
                 ("max_kbyte", HeaderVal::Int(max_kbyte_i)),
                 ("pid", HeaderVal::Int(i64::from(std::process::id()))),
                 ("encoding", HeaderVal::Str(b"utf-8".to_vec())),
@@ -1893,16 +1986,27 @@ impl Editor {
             let mut digit_mark_idx = 0usize;
             for name in (b'A'..=b'Z').chain(b'0'..=b'9') {
                 let c = char::from(name);
-                let Some(&id) = self.file_mark_owner.get(&c) else { continue };
-                if self.buffer(id).is_none() || removable.contains(&id) {
-                    continue;
-                }
-                let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()) else { continue };
-                if mk.line == usize::MAX {
-                    continue;
-                }
-                let Some(fname) = self.buf_fname(id) else { continue };
-                let (ts, add) = self.file_mark_meta.get(&c).cloned().unwrap_or((0, Default::default()));
+                let data: Option<(Mark, String, i64, AdditionalData)> = if let Some(&id) = self.file_mark_owner.get(&c) {
+                    if self.buffer(id).is_none() || removable.contains(&id) {
+                        None
+                    } else if let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()).filter(|m| m.line != usize::MAX)
+                        && let Some(fname) = self.buf_fname(id)
+                    {
+                        let (ts, add) = self.file_mark_meta.get(&c).cloned().unwrap_or((0, Default::default()));
+                        Some((mk, fname, ts, add))
+                    } else {
+                        None
+                    }
+                } else if let Some(p) = self.pending_marks.get(&c) {
+                    if self.shada_removable(&p.fname) {
+                        None
+                    } else {
+                        Some((p.mark, p.fname.clone(), p.timestamp, p.additional.clone()))
+                    }
+                } else {
+                    None
+                };
+                let Some((mk, fname, ts, add)) = data else { continue };
                 let item = Item {
                     ty: GLOBAL_MARK,
                     ts,
@@ -2187,7 +2291,7 @@ impl Editor {
                             }
                             continue;
                         };
-                        let cur_ts = self.file_mark_meta.get(&char::from(name)).map_or(0, |m| m.0);
+                        let cur_ts = self.file_mark_timestamp(char::from(name));
                         let slot = if idx < NMARKS { &mut wms.global_marks[idx] } else { &mut wms.numbered_marks[idx - NMARKS] };
                         if let Some(old) = slot {
                             if old.ts >= ts {
@@ -2199,6 +2303,42 @@ impl Editor {
                         } else {
                             *slot = Some(item);
                         }
+                    }
+                }
+                Entry::Mark { ty: JUMP, name: _, mark, fname } => {
+                    let mut i = wms.jumps.len() as isize;
+                    while i > 0 {
+                        let jl = &wms.jumps[i as usize - 1];
+                        if jl.ts <= ts {
+                            if let Entry::Mark { mark: em, fname: ef, .. } = &jl.entry
+                                && same_mark(em, &mark)
+                                && *ef == fname
+                            {
+                                i = -1;
+                            }
+                            break;
+                        }
+                        i -= 1;
+                    }
+                    if i < 0 {
+                        continue;
+                    }
+                    let new = Item { ty: JUMP, ts, entry: Entry::Mark { ty: JUMP, name: 0, mark, fname }, additional: add };
+                    if i > 0 {
+                        if wms.jumps.len() == LIST_MAX {
+                            let pos = i - 1;
+                            wms.jumps.remove(0);
+                            wms.jumps.insert(pos as usize, new);
+                        } else if i as usize == wms.jumps.len() {
+                            wms.jumps.push(new);
+                        } else {
+                            wms.jumps.insert(i as usize, new);
+                        }
+                    } else {
+                        if wms.jumps.len() == LIST_MAX {
+                            continue;
+                        }
+                        wms.jumps.insert(0, new);
                     }
                 }
                 Entry::Mark { ty, name, mark, fname } if ty == LOCAL_MARK || ty == CHANGE => {
@@ -2432,4 +2572,99 @@ impl Editor {
 
 fn max_kbyte_ok(body: &[u8], max_kbyte: usize) -> bool {
     max_kbyte == 0 || body.len() <= max_kbyte * 1024
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::editor::cmdhist::{HIST_CMD, HIST_DEBUG, HIST_EXPR, HIST_INPUT, HIST_SEARCH};
+
+    fn temp_dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("rim-shada-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn fixture() -> &'static str {
+        concat!(env!("CARGO_MANIFEST_DIR"), "/src/editor/script/cases/shada_neovim.shada")
+    }
+
+    #[test]
+    fn neovim_shada_fixture_is_read_and_round_trips() {
+        let mut e = Editor::with_path(piece_tree::Document::new(""), None);
+        e.global_opts.shada = "'10,<50,s10,!,%,f1".into();
+        assert!(e.shada_read_file(Some(fixture()), WANT_INFO | WANT_MARKS | GET_OLDFILES | FORCEIT | MISSING_ERROR));
+        assert!(matches!(e.vars.borrow().get("FOO"), Some(Value::Str(s)) if &**s == "nvim-example"));
+        assert!(matches!(e.vars.borrow().get("BLOB"), Some(Value::Blob(b)) if b.borrow().bytes == [1, 2]));
+        assert!(e.vars.borrow().get("low").is_none());
+        let a = e.regs.peek('a').expect("register a");
+        assert_eq!((a.text.as_str(), a.kind), ("hello", crate::editor::registers::RegKind::Char));
+        let b = e.regs.peek('b').expect("register b");
+        assert_eq!((b.text.as_str(), b.kind), ("one\ntwo\n", crate::editor::registers::RegKind::Line));
+        let c = e.regs.peek('c').expect("register c");
+        assert_eq!(c.text, "ab\ncd");
+        assert!(matches!(c.kind, crate::editor::registers::RegKind::Block(_)));
+        assert_eq!(e.history.entries(HIST_CMD).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["echo hi"]);
+        assert_eq!(e.history.entries(HIST_SEARCH).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["pat", "x"]);
+        assert_eq!(e.history.entries(HIST_EXPR).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["1+1"]);
+        assert_eq!(e.history.entries(HIST_INPUT).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["ins"]);
+        assert_eq!(e.history.entries(HIST_DEBUG).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["dbg"]);
+        assert_eq!(e.search_pat.as_ref().map(|p| p.pat.as_str()), Some("searchpat"));
+        assert_eq!(e.sub_pat.as_ref().map(|p| p.pat.as_str()), Some("x"));
+        assert!(matches!(e.sub_raw.as_ref(), Some((raw, _, _)) if raw == "y"));
+        assert!(matches!(e.last_sub.as_ref(), Some(l) if l.rep == "y"));
+
+        // Merge the fixture with the current state and read it back.
+        let dir = temp_dir("roundtrip");
+        let path = dir.join("merged.shada");
+        fs::copy(fixture(), &path).unwrap();
+        assert!(e.shada_write_file(Some(path.to_str().unwrap()), false));
+        let bytes = fs::read(&path).unwrap();
+        assert!(bytes.windows(3).any(|w| w == b"rim"));
+        assert!(bytes.windows(format!("RIM v{}", env!("CARGO_PKG_VERSION")).len()).any(|w| w == format!("RIM v{}", env!("CARGO_PKG_VERSION")).as_bytes()));
+        let mut r = Editor::with_path(piece_tree::Document::new(""), None);
+        r.global_opts.shada = "'10,<50,s10,!,%,f1".into();
+        assert!(r.shada_read_file(Some(path.to_str().unwrap()), WANT_INFO | WANT_MARKS | GET_OLDFILES | FORCEIT | MISSING_ERROR));
+        assert!(matches!(r.vars.borrow().get("FOO"), Some(Value::Str(s)) if &**s == "nvim-example"));
+        assert_eq!(r.regs.peek('a').map(|x| x.text.as_str()), Some("hello"));
+        assert_eq!(r.history.entries(HIST_CMD).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["echo hi"]);
+        assert_eq!(r.search_pat.as_ref().map(|p| p.pat.as_str()), Some("searchpat"));
+        assert_eq!(r.sub_pat.as_ref().map(|p| p.pat.as_str()), Some("x"));
+        assert!(matches!(r.sub_raw.as_ref(), Some((raw, _, _)) if raw == "y"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn exit_writes_shada_between_vimleavepre_and_vimleave() {
+        let dir = temp_dir("exit");
+        let shada = dir.join("main.shada");
+        let mark = dir.join("mark.txt");
+        let mut e = Editor::with_path(piece_tree::Document::new(""), None);
+        e.global_opts.shada = "'10,<50,s10,!,%,f1".into();
+        e.global_opts.shadafile = shada.to_string_lossy().into_owned();
+        e.shada_auto = true;
+        e.do_cmdline(Some("let g:FOO = 'at-exit'".into()), false, false, false);
+        for ev in ["VimLeavePre", "VimLeave"] {
+            let cmd = format!("autocmd {ev} * call writefile(['{ev}:' . filereadable('{}')], '{}', 'a')", shada.display(), mark.display());
+            e.do_cmdline(Some(cmd), false, false, false);
+        }
+        e.getout();
+        assert!(shada.exists());
+        let rows: Vec<String> = fs::read_to_string(&mark).unwrap().lines().map(str::to_string).collect();
+        assert_eq!(rows, ["VimLeavePre:0", "VimLeave:1"]);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn shadafile_and_n_name_the_file() {
+        let mut e = Editor::with_path(piece_tree::Document::new(""), None);
+        e.global_opts.shada = "'10,<50,s10,nfoo.shada".into();
+        assert_eq!(e.shada_filename(None), Some(expand_env("foo.shada")));
+        e.global_opts.shadafile = "NONE".into();
+        assert_eq!(e.shada_filename(None), None);
+        e.global_opts.shadafile = "bar.shada".into();
+        assert_eq!(e.shada_filename(None), Some("bar.shada".into()));
+        assert_eq!(e.shada_filename(Some("explicit.shada")), Some("explicit.shada".into()));
+    }
 }

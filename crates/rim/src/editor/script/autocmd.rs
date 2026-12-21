@@ -1256,6 +1256,10 @@ impl Editor {
         }
         let id = self.buf.id;
         self.apply_autocmds(EVENT_VIMLEAVEPRE, None, None, false, Some(id));
+        // `getout`: the ShaDa file is written between VimLeavePre and VimLeave.
+        if self.shada_auto {
+            self.shada_write_exit();
+        }
         let id = self.buf.id;
         self.apply_autocmds(EVENT_VIMLEAVE, None, None, false, Some(id));
         self.ui_enter(false);
@@ -1593,7 +1597,11 @@ impl Editor {
         let saved_cur = (self.scripts.cur, self.scripts.cur_seq);
         // `save_funccal`: the local variables of a calling function are not seen.
         let saved_calls = std::mem::take(&mut self.scripts.calls);
-        let saved_search = if self.au.busy { None } else { Some((self.last_search.clone(), self.last_sub.as_ref().map(|s| s.pat.clone()), self.noh_done)) };
+        let saved_search = if self.au.busy {
+            None
+        } else {
+            Some((self.last_search.clone(), self.search_pat.clone(), self.sub_pat.clone(), self.last_sub_used, self.last_sub.as_ref().map(|s| s.pat.clone()), self.noh_done))
+        };
         if !self.au.busy {
             self.buf.did_filetype = false;
         }
@@ -1640,8 +1648,11 @@ impl Editor {
         if !self.au.busy {
             self.buf.did_filetype = false;
         }
-        if let Some((search, sub, noh)) = saved_search {
+        if let Some((search, search_pat, sub_pat, last_sub_used, sub, noh)) = saved_search {
             self.last_search = search;
+            self.search_pat = search_pat;
+            self.sub_pat = sub_pat;
+            self.last_sub_used = last_sub_used;
             if let (Some(l), Some(p)) = (self.last_sub.as_mut(), sub) {
                 l.pat = p;
             }

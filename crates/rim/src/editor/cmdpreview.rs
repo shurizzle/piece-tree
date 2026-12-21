@@ -113,12 +113,14 @@ struct WinSave {
     top: (usize, isize, usize, i64),
     view: super::topline::View,
     off: Mark,
-    jumps: (Vec<(usize, Mark, i64)>, Vec<super::buffers::AdditionalData>, usize),
+    jumps: (JumpList, Vec<super::buffers::AdditionalData>, usize),
     cursorline: (bool, bool),
     fold: super::fold::FoldState,
     rows: (usize, isize, usize, Option<isize>, usize),
     coladd: usize,
 }
+
+type JumpList = Vec<(usize, Mark, i64, Option<String>)>;
 
 /// `CpInfo`: what the preview changes and gives back.
 struct CpInfo {
@@ -136,6 +138,9 @@ struct CpInfo {
     modifiable: bool,
     hl: bool,
     last_search: Option<super::search::Search>,
+    search_pat: Option<super::search::Search>,
+    sub_pat: Option<super::search::Search>,
+    last_sub_used: bool,
     last_sub: Option<super::substitute::LastSub>,
     sub_prev: String,
     layout: (super::windows::Split, std::collections::BTreeMap<usize, isize>),
@@ -282,6 +287,9 @@ impl Editor {
             modifiable: b.opts.modifiable,
             hl: self.hl,
             last_search: self.last_search.clone(),
+            search_pat: self.search_pat.clone(),
+            sub_pat: self.sub_pat.clone(),
+            last_sub_used: self.last_sub_used,
             last_sub: self.last_sub.clone(),
             sub_prev: self.sub_prev.clone(),
             layout: (self.split.clone(), self.dh.clone()),
@@ -360,7 +368,7 @@ impl Editor {
         }
         (self.split, self.dh) = cp.layout;
         self.hl = cp.hl;
-        (self.last_search, self.last_sub, self.sub_prev) = (cp.last_search, cp.last_sub, cp.sub_prev);
+        (self.last_search, self.search_pat, self.sub_pat, self.last_sub_used, self.last_sub, self.sub_prev) = (cp.last_search, cp.search_pat, cp.sub_pat, cp.last_sub_used, cp.last_sub, cp.sub_prev);
         if let Some(v) = cp.errmsg {
             self.vim_vars.borrow_mut().insert("errmsg".into(), v);
         }

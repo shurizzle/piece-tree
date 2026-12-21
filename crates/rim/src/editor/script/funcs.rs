@@ -3664,6 +3664,12 @@ fn var2fpos_bytes(e: &mut Editor, v: &Value, dollar_lnum: bool, winid: Option<us
     }
     let name = e.str_chk(v)?;
     let b = name.as_bytes();
+    if b.first() == Some(&b'\'')
+        && let Some(m) = name.chars().nth(1).map(|m| if m == '`' { '\'' } else { m })
+        && (m.is_ascii_uppercase() || m.is_ascii_digit())
+    {
+        e.resolve_global_mark(m);
+    }
     if b.first() == Some(&b'.') || (b.first() == Some(&b'v') && b.len() == 1) {
         // The start of the Visual area is the cursor when Visual mode is not active (or in another window).
         if b.first() == Some(&b'v') && matches!(e.mode, crate::editor::Mode::Visual(_)) && winid.is_none_or(|id| id == e.win.id) {
@@ -3979,6 +3985,11 @@ fn f_line(e: &mut Editor, a: &[Value]) -> Value {
         }
         None => None,
     };
+    if let Value::Str(s) = &a[0]
+        && let Some(m) = s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|c| c.is_ascii_uppercase() || c.is_ascii_digit()))
+    {
+        e.resolve_global_mark(m);
+    }
     // A file mark in another buffer has a line here (`col()` of it is 0).
     if let Value::Str(s) = &a[0]
         && let Some(l) = s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|_| m.chars().count() == 1)).and_then(|m| e.file_mark_line_elsewhere(m))
@@ -4245,6 +4256,11 @@ fn getpos(e: &mut Editor, a: &[Value], charcol: bool) -> Value {
         named = [Value::Str(s.into())];
         &named[..]
     };
+    if let Value::Str(s) = &a[0]
+        && let Some(m) = s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|c| c.is_ascii_uppercase() || c.is_ascii_digit()))
+    {
+        e.resolve_global_mark(m);
+    }
     let buf = match &a[0] {
         Value::Str(s) => s.strip_prefix('\'').and_then(|m| m.chars().next().filter(|c| c.is_ascii_uppercase() || c.is_ascii_digit())).and_then(|m| e.file_mark_owner.get(&m).copied()).map_or(0, |b| b as i64),
         _ => 0,
@@ -4539,7 +4555,7 @@ fn f_getjumplist(e: &mut Editor, a: &[Value]) -> Value {
         (e.win.jumps.clone(), e.win.jump_idx)
     });
     let mut items = Vec::with_capacity(jumps.len());
-    for (buf, mk, _) in jumps {
+    for (buf, mk, _, _fname) in jumps {
         let mut d = DictMap::new();
         for (k, v) in [("lnum", mk.line as i64 + 1), ("col", mk.col as i64), ("coladd", 0), ("bufnr", buf as i64)] {
             d.insert(k.into(), int(v));
@@ -4802,11 +4818,14 @@ fn f_getmarklist(e: &mut Editor, a: &[Value]) -> Value {
     let mut list = Vec::new();
     let Some(v) = a.first() else {
         for m in ('A'..='Z').chain('0'..='9') {
-            let Some(&id) = e.file_mark_owner.get(&m) else { continue };
-            let Some(b) = e.buffer(id) else { continue };
-            // `buflist_nr2name`: a buffer without a name gives an empty one.
-            let file = b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
-            add(&mut list, &format!("'{m}"), b.marks.get(&m).copied(), id, Some(file));
+            if let Some(&id) = e.file_mark_owner.get(&m) {
+                let Some(b) = e.buffer(id) else { continue };
+                // `buflist_nr2name`: a buffer without a name gives an empty one.
+                let file = b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
+                add(&mut list, &format!("'{m}"), b.marks.get(&m).copied(), id, Some(file));
+            } else if let Some(p) = e.pending_marks.get(&m).cloned() {
+                add(&mut list, &format!("'{m}"), Some(p.mark), 0, Some(p.fname));
+            }
         }
         return Value::list(list);
     };

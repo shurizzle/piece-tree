@@ -70,6 +70,79 @@ impl Editor {
         Mark { line, col: off - text.line_to_offset(line), coladd: 0 }
     }
 
+    /// Timestamp of a global mark (`namedfm[idx].fmark.timestamp`), resolved or waiting for its buffer.
+    pub(in crate::editor) fn file_mark_timestamp(&self, c: char) -> i64 {
+        self.file_mark_meta.get(&c).map_or_else(|| self.pending_marks.get(&c).map_or(0, |p| p.timestamp), |m| m.0)
+    }
+
+    /// `fmarks_check_names`: file marks and jump entries whose file name is this buffer's get its number.
+    pub(in crate::editor) fn fmarks_check_names(&mut self, id: usize) {
+        let Some(name) = self.buffer(id).and_then(|b| b.ffname()) else { return };
+        let fname_eq = |a: &str, b: &str| {
+            if super::script::expand::FIC { a.chars().flat_map(char::to_lowercase).eq(b.chars().flat_map(char::to_lowercase)) } else { a == b }
+        };
+        let matches: Vec<char> = self.pending_marks.iter().filter(|(_, p)| fname_eq(&name, &p.fname)).map(|(&c, _)| c).collect();
+        for c in matches {
+            let Some(p) = self.pending_marks.remove(&c) else { continue };
+            if let Some(prev) = self.file_mark_owner.insert(c, id)
+                && prev != id
+                && let Some(b) = self.buffer_mut(prev)
+            {
+                b.marks.remove(&c);
+            }
+            if let Some(b) = self.buffer_mut(id) {
+                b.marks.insert(c, p.mark);
+            }
+            self.file_mark_meta.insert(c, (p.timestamp, p.additional));
+        }
+        let win = &mut self.win;
+        for w in self.windows.iter_mut().chain(std::iter::once(win)) {
+            for j in w.jumps.iter_mut() {
+                if j.0 == 0 && j.3.as_deref().is_some_and(|f| fname_eq(&name, f)) {
+                    j.0 = id;
+                    j.3 = None;
+                }
+            }
+        }
+    }
+
+    /// `fname2fnum`: a global mark waiting for its buffer loads it (`buflist_new`) and becomes the mark of that buffer.
+    pub(in crate::editor) fn resolve_global_mark(&mut self, c: char) -> bool {
+        if self.file_mark_owner.contains_key(&c) {
+            return true;
+        }
+        let Some(p) = self.pending_marks.remove(&c) else { return false };
+        // `fname2fnum`: only a leading `~/` is expanded.
+        let expanded = if let Some(rest) = p.fname.strip_prefix("~/") {
+            match std::env::var("HOME").ok().filter(|h| !h.is_empty()) {
+                Some(h) => format!("{h}/{rest}"),
+                None => p.fname.clone(),
+            }
+        } else {
+            p.fname.clone()
+        };
+        let full = super::script::full_name(&expanded, false);
+        let path = std::path::PathBuf::from(&full);
+        let (id, created) = if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|bp| super::buffers::same_file(bp, &path))).map(|b| b.id) {
+            (id, false)
+        } else {
+            let id = self.buflist_add_path(path);
+            let short = super::buffers::shorten_fname(std::path::Path::new(&full));
+            self.set_sfname(id, &short);
+            (id, true)
+        };
+        self.file_mark_owner.insert(c, id);
+        if let Some(b) = self.buffer_mut(id) {
+            b.marks.insert(c, p.mark);
+        }
+        self.file_mark_meta.insert(c, (p.timestamp, p.additional));
+        self.fmarks_check_names(id);
+        if created {
+            self.au_buf_new(id, false);
+        }
+        true
+    }
+
     /// A mark as `getmark_buf` gives it: `'<` is the first of the two ends of the Visual area, `'>` the last, whatever the edits
     /// did to each (a deleted line moves one to the top).
     pub(super) fn mark_get(&self, m: char) -> Option<Mark> {
@@ -101,6 +174,7 @@ impl Editor {
         let c = if c == '`' { '\'' } else { c };
         let now = super::undo::now();
         if matches!(c, 'A'..='Z' | '0'..='9') {
+            self.pending_marks.remove(&c);
             self.file_mark_meta.insert(c, (now, Default::default()));
         } else {
             self.buf.mark_meta.insert(c, (now, Default::default()));
@@ -229,11 +303,8 @@ impl Editor {
             b.mark_meta.insert(c, (super::undo::now(), Default::default()));
         }
         if matches!(c, 'A'..='Z' | '0'..='9') {
-            if unset {
-                self.file_mark_meta.remove(&c);
-            } else {
-                self.file_mark_meta.insert(c, (super::undo::now(), Default::default()));
-            }
+            self.pending_marks.remove(&c);
+            self.file_mark_meta.insert(c, (super::undo::now(), Default::default()));
         }
         if matches!(c, 'A'..='Z' | '0'..='9') && let Some(prev) = self.file_mark_owner.insert(c, id) && prev != id {
             if prev == self.buf.id {
@@ -297,13 +368,16 @@ impl Editor {
                             self.markset_au(m, 0, 0, id);
                         }
                     } else if let Some(owner) = self.file_mark_owner.remove(&m) {
-                        self.file_mark_meta.remove(&m);
+                        self.file_mark_meta.insert(m, (super::undo::now(), Default::default()));
                         let had = if owner == id { self.buf.marks.remove(&m) } else { self.buffer_mut(owner).and_then(|b| b.marks.remove(&m)) };
                         // A mark of a buffer that is gone was still set: Neovim keeps its file name.
                         let alive = self.buffer(owner).is_some();
                         if had.is_some() || !alive {
                             self.markset_au(m, 0, 0, if alive { owner } else { id });
                         }
+                    } else if self.pending_marks.remove(&m).is_some() {
+                        self.file_mark_meta.insert(m, (super::undo::now(), Default::default()));
+                        self.markset_au(m, 0, 0, id);
                     }
                 }
                 continue;
@@ -407,11 +481,14 @@ impl Editor {
             if !asked(c) {
                 continue;
             }
-            let Some(&id) = self.file_mark_owner.get(&c) else { continue };
-            let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()) else { continue };
-            let current = id == self.buf.id;
-            let Some(name) = self.mark_name(id, lnum_of(mk), 15) else { continue };
-            show_one_mark(self, &mut rows, &mut did_title, c, mk, &name, current);
+            if let Some(&id) = self.file_mark_owner.get(&c) {
+                let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()) else { continue };
+                let current = id == self.buf.id;
+                let Some(name) = self.mark_name(id, lnum_of(mk), 15) else { continue };
+                show_one_mark(self, &mut rows, &mut did_title, c, mk, &name, current);
+            } else if let Some(p) = self.pending_marks.get(&c).cloned() {
+                show_one_mark(self, &mut rows, &mut did_title, c, p.mark, &p.fname, false);
+            }
         }
         for c in ['"', '[', ']', '^', '.'] {
             if asked(c)
@@ -469,7 +546,7 @@ impl Editor {
         let mut title = super::messages::MsgBuf::default();
         title.puts_hl(" jump line  col file/text", "Title");
         let mut rows = vec![title];
-        for (i, (buf, mk, _)) in jumps.iter().enumerate() {
+        for (i, (buf, mk, _, _fname)) in jumps.iter().enumerate() {
             if mk.line == GONE {
                 continue;
             }

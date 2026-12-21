@@ -43,6 +43,15 @@ pub(super) struct Mark {
     pub coladd: usize,
 }
 
+/// A global mark or jump whose file has no buffer yet (`xfmark_T` with `fnum == 0`).
+#[derive(Clone)]
+pub(in crate::editor) struct PendingMark {
+    pub fname: String,
+    pub mark: Mark,
+    pub timestamp: i64,
+    pub additional: AdditionalData,
+}
+
 /// One file being edited: its text and history, its marks and options.
 /// What `U` swaps with a line: the text the line had before the latest run of changes made to it, and the column.
 #[derive(Clone, Debug)]
@@ -206,6 +215,11 @@ pub struct WinInfo {
 }
 
 impl Buffer {
+    /// `b_ffname`: the full name of the file, when it has one.
+    pub(in crate::editor) fn ffname(&self) -> Option<String> {
+        self.path.as_ref().map(|p| super::script::full_name(&p.display().to_string(), false))
+    }
+
     pub fn new(id: usize, doc: Document, path: Option<PathBuf>, mut opts: Options) -> Self {
         opts.filetype = path.as_deref().map_or("", |p| filetype::detect_text(p, doc.text())).into();
         let modelines_pending = path.is_some();
@@ -505,7 +519,9 @@ impl Editor {
         let mut b = Buffer::new(self.next_buf, Document::new(""), Some(path), self.global_opts.clone()).for_window(self.win.id);
         (b.listed, b.unloaded, b.changedtick, b.never_loaded) = (false, true, 1, true);
         self.buffers.push(b);
-        self.next_buf
+        let id = self.next_buf;
+        self.fmarks_check_names(id);
+        id
     }
 
     /// Loads `text` into a new modified buffer without a file, not shown (`rim - -`).
@@ -640,6 +656,8 @@ impl Editor {
             self.buf.path = Some(path);
             self.buf.sfname = Some(new.to_string());
         }
+        let renamed = self.buf.id;
+        self.fmarks_check_names(renamed);
         self.buf.notedited = true;
         // `setfname`: `ml_timestamp`, the time of the file of the new name.
         let id = self.buf.id;
@@ -1112,6 +1130,7 @@ impl Editor {
             self.free_events(id, true, true);
             self.reuse_curbuf(doc, Some(path));
             self.buf.sfname = Some(file.to_string());
+            self.fmarks_check_names(id);
             self.au_buf_new(id, true);
         } else {
             self.next_buf += 1;
@@ -1119,6 +1138,7 @@ impl Editor {
             b.sfname = Some(file.to_string());
             self.buffers.push(b);
             let id = self.next_buf;
+            self.fmarks_check_names(id);
             self.au_buf_new(id, true);
             if self.buffer(id).is_some() {
                 self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
@@ -1186,7 +1206,9 @@ impl Editor {
         b.sfname = typed;
         b.unload();
         self.arglist.push(super::arglist::ArgEntry { fname: b.name(), fnum: b.id });
+        let id = b.id;
         self.buffers.push(b);
+        self.fmarks_check_names(id);
         Ok(())
     }
 

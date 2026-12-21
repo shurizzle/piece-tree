@@ -59,11 +59,9 @@ impl Editor {
     }
 
     /// `ctx_save_funcs`: what `:function! {name}` lists of each function but the lambdas (of the script-local ones only with
-    /// `scriptonly`).
-    // shortcut: the functions are in the order of their names, not in the order of Neovim's hash table, upgrade with that table
+    /// `scriptonly`), in the order of Neovim's `func_hashtab`.
     fn ctx_save_funcs(&mut self, scriptonly: bool) -> Vec<Value> {
-        let mut names: Vec<String> = self.scripts.funcs.keys().map(ToString::to_string).collect();
-        names.sort();
+        let names: Vec<String> = self.scripts.funcs.in_order().iter().map(|s| s.to_string()).collect();
         let mut out = Vec::new();
         for name in names {
             // A numbered function (of a Dictionary) cannot be named on a command line: `E129`, and `exec_impl` leaves it out.

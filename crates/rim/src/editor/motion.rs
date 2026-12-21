@@ -862,6 +862,9 @@ impl Editor {
                     '`' => '\'',
                     m => m,
                 };
+                if m.is_ascii_uppercase() || m.is_ascii_digit() {
+                    self.resolve_global_mark(m);
+                }
                 // A file mark of another buffer takes the window there.
                 if let Some(id) = self.file_mark_elsewhere(m) {
                     // `buflist_getfile` -> `getfile`.

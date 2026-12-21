@@ -3,7 +3,7 @@ NVIM v0.12.7
 Error in {file}:
 line   18:
 E486: Pattern not found: two
-['h:nvim:10:utf-8:NVIM v0.12.7', 'bufs:[''1:0:Xa'']', 'var:[''FOO'', ''bar'']', 'var:[''BLOB'', ''^A^B'', 10]', 'gmark:48:1:0:Xa', 'reg:97:0:0:0:[''hello'']', 'reg:98:1:0:0:[''one'', ''two'']', 'reg:99:2:1:0:[''ab'', ''cd'']', 'jump:1:0:Xa', 'sp:pat:-:v:true:-:-:-:-:v:true:-:-', 'sp:two:-:v:true:-:-:v:false:v:true:-:-:-', 'sub:TWO', 'lmark:-1:1:0:Xa', 'lmark:46:2:0:Xa', 'change:-1:2:0:Xa', 'hist:[0, ''echo 1'']', 'hist:[1, ''foo'', 0]', 'hist:[1, ''two'', 0]', 'hist:[2, ''1+1'']', 'hist:[3, ''ins'']', 'hist:[4, ''dbg'']']
+['h:10:utf-8', 'bufs:[''1:0:Xa'']', 'var:[''FOO'', ''bar'']', 'var:[''BLOB'', ''^A^B'', 10]', 'gmark:48:1:0:Xa', 'reg:97:0:0:0:[''hello'']', 'reg:98:1:0:0:[''one'', ''two'']', 'reg:99:2:1:0:[''ab'', ''cd'']', 'jump:1:0:Xa', 'sp:pat:-:v:true:-:-:-:-:v:true:-:-', 'sp:two:-:v:true:-:-:v:false:v:true:-:-:-', 'sub:TWO', 'lmark:-1:1:0:Xa', 'lmark:46:2:0:Xa', 'change:-1:2:0:Xa', 'hist:[0, ''echo 1'']', 'hist:[1, ''foo'', 0]', 'hist:[1, ''two'', 0]', 'hist:[2, ''1+1'']', 'hist:[3, ''ins'']', 'hist:[4, ''dbg'']']
 "---
 
 ['h', 'bufs:[''1:0:Xa'']', 'var:[''FOO'', ''two'']', 'var:[''BAR'', ''new'']', 'gmark:48:1:0:Xa', 'gmark:49:1:0:Xa', 'reg:97:[''second'']', 'jump:1:0:Xa', 'sp:pat:-:-:v:true', 'lmark:-1:1:0:Xa', 'lmark:46:3:0:Xa', 'change:-1:3:0:Xa', 'change:-1:2:0:Xa', 'hist:[0, ''echo one'']', 'hist:[0, ''echo two'']']
@@ -27,3 +27,103 @@ echo two b 1+1 ins dbg
 Error in {file}:
 line    2:
 E886: System error while opening ShaDa file missing.shada for reading: no such file or directory
+"---
+
+Error in {file}:
+line    1:
+E539: Illegal character <=>: shada='1,<50,s10,%,f0,c,h,:1,/1,=1,@1,>1
+['h', 'var:[''FOO'', ''x'']', 'var:[''K_L'', ''z'']', 'sp:pat:-:-', 'hist:[0, '':one'']', 'hist:[0, '':two'']', 'hist:[1, ''/one'', 0]', 'hist:[1, ''/two'', 0]', 'hist:[2, ''=one'']', 'hist:[2, ''=two'']', 'hist:[3, ''@one'']', 'hist:[3, ''@two'']', 'hist:[4, ''>one'']', 'hist:[4, ''>two'']']
+"---
+
+0
+"---
+
+['t:1', 'bufs:1', 'var:FOO:5', 't:7', 'reg:97:5', 't:8', 't:10', 'hist:[0, ''echo small'']']
+"---
+
+1 1
+via n
+1 1
+1 0
+"---
+
+['t:1', 'bufs:[]', 'var:[''FOO'', ''kept'']', 'sp:pat']
+"---
+
+['reg:97:[''1'', ''2'']', 'reg:100:[''one'']']
+"---
+
+oldpat [0, 2, 1, 0] 42 histx ['Xa', 'Xb']
+['var:[''x'', 42, 99]', 'unk:[1, 2]', 'sp:oldpat:123', 'hist:[0, ''histx'', 77]']
+"---
+
+nowa future future [1, 3, 1, 0] [1, 3, 1, 0] [0, 3, 1, 0] [0, 3, 1, 0] nowvar nowbar keptonly
+['histpast', 'histnow', 'histfuture']
+"---
+
+new newpat [1, 3, 1, 0] [0, 3, 1, 0] oldvar ['Xa']
+old oldpat [1, 3, 1, 0] [0, 3, 1, 0] oldvar
+"---
+
+kept new new
+kept cleared new
+"---
+
+['bufs:[''Xa'']']
+['bufs:[]']
+[]
+"---
+
+Error in {file}:
+line    3:
+E576: Error while reading ShaDa file: last entry specified that it occupies 108 bytes, but file ended earlier
+E136: Did not rename f.shada.tmp.a because f.shada does not look like a ShaDa file
+E136: Do not forget to remove f.shada.tmp.a or rename it manually to f.shada.
+['hello'] 1
+"---
+
+Error in {file}:
+line    6:
+E137: ShaDa file is not writable: ro.shada
+E136: Do not forget to remove ro.shada.tmp.a or rename it manually to ro.shada.
+1 1
+"---
+
+Error in {file}:
+line    8:
+E138: All e.shada.tmp.X files exist, cannot write ShaDa file!
+1
+"---
+
+Error in {file}:
+line    7:
+E575: Error while reading ShaDa file: search pattern entry at position 0 is not a dict
+ok
+line   10:
+E576: Reading ShaDa file: last entry specified that it occupies 50 bytes, but file ended earlier
+ok
+"---
+
+[['''A', 'Xa', 1, 2], ['''B', 'Xb', 0, 3]]
+
+mark line  col file/text
+ '      1    0 a
+ A      2    0 b
+ B      3    0 {root}/Xb
+ "      1    0 a
+ .      2    0 b
+[['''A', 1, 2], ['''B', 2, 3]]
+[[2, 0, 2], [1, 0, 1]]
+"---
+
+[2, 3, 1, 0]
+1 0
+"---
+
+rim-example 0z0102 hello v one
+two
+ V ab
+cd ^V2
+echo hi x 1+1 ins dbg
+searchpat
+yx

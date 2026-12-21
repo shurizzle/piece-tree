@@ -411,7 +411,6 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 // The autocommands of leaving may read keys: the loop's state is let go first.
                 drop(sh);
                 editor.getout();
-                editor.shada_write_exit();
                 return Ok(editor.exit_status());
             }
         }
@@ -469,7 +468,6 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             editor.set_input_waiting(false);
             if !go {
                 editor.getout();
-                editor.shada_write_exit();
                 return Ok(editor.exit_status());
             }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {
@@ -507,7 +505,6 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
                 // The autocommands of leaving may read keys: the loop's state is let go first.
                 drop(sh);
                 editor.getout();
-                editor.shada_write_exit();
                 return Ok(editor.exit_status());
             }
             if std::mem::take(&mut sh.usr1) {
@@ -537,7 +534,6 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
         idle |= editor.timed_out();
         if editor.quitting() {
             editor.getout();
-            editor.shada_write_exit();
             return Ok(editor.exit_status());
         }
     }

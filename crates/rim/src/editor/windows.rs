@@ -72,7 +72,7 @@ pub(super) struct Window {
     /// oldest first, shifted by edits; `jump_idx` is the entry the next `Ctrl+O` goes back from
     /// (`jumps.len()` when not moving through the list). The third value is the time of the jump (`fmark.timestamp`), which places a
     /// jump `ctxpop()` brings back.
-    pub jumps: Vec<(usize, Mark, i64)>,
+    pub jumps: Vec<(usize, Mark, i64, Option<String>)>,
     /// ShaDa additional data of each jump, parallel to `jumps`.
     pub jump_add: Vec<super::buffers::AdditionalData>,
     pub jump_idx: usize,

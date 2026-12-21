@@ -1073,10 +1073,6 @@ impl Funcs {
         old
     }
 
-    pub(in crate::editor) fn keys(&self) -> impl Iterator<Item = &RcStr> {
-        self.map.keys()
-    }
-
     pub(in crate::editor) fn values(&self) -> impl Iterator<Item = &Rc<UFunc>> {
         self.map.values()
     }

@@ -679,6 +679,8 @@ pub struct Editor {
     file_mark_owner: HashMap<char, usize>,
     /// ShaDa timestamp and additional data of each file mark.
     file_mark_meta: HashMap<char, (i64, buffers::AdditionalData)>,
+    /// File marks whose file has no buffer yet (`namedfm[i].fname`).
+    pending_marks: HashMap<char, buffers::PendingMark>,
     /// The editor is the main process (not a test): files opened later read their ShaDa marks.
     shada_auto: bool,
     /// The exclusive rule changed the end of the motion that runs (`oap->end_adjusted`).
@@ -1244,6 +1246,7 @@ impl Editor {
             put_cursend: false,
             file_mark_owner: HashMap::new(),
             file_mark_meta: HashMap::new(),
+            pending_marks: HashMap::new(),
             shada_auto: false,
             end_adjusted: false,
             marks_manual: false,
@@ -1477,6 +1480,8 @@ impl Editor {
         e.buf.undo.empty = e.buf.doc.text().is_empty() && !had_bytes;
         e.buf.save_file_ff();
         e.buf.read_stamp();
+        let id = e.buf.id;
+        e.fmarks_check_names(id);
         e.check_marks_read();
         e.arglist.push(arglist::ArgEntry { fname: e.buf.name(), fnum: 1 });
         Ok(e)
@@ -1548,9 +1553,10 @@ impl Editor {
             };
             return Some(Reg { text, kind: RegKind::Char });
         }
-        // `/`: the last search pattern.
+        // `/`: the last used search pattern (`last_search_pat()` is `spats[last_idx]`).
         if name == '/' {
-            return self.last_search.as_ref().map(|s| Reg { text: s.pat.clone(), kind: RegKind::Char });
+            let pat = if self.last_sub_used { self.sub_pat.as_ref() } else { self.search_pat.as_ref() };
+            return pat.map(|s| Reg { text: s.pat.clone(), kind: RegKind::Char });
         }
         // `get_spec_reg`: the file name, the alternate file name and the last command line.
         let special = match name {
@@ -2487,19 +2493,54 @@ impl Editor {
     pub(super) fn cleanup_jumplist(&mut self, loadfiles: bool) {
         // The phantom jump is compared with the current buffer (`curbuf`) and the cursor line of the window cleaned (`wp->w_cursor`), which
         // differ for a window other than the current one.
+        if loadfiles {
+            let unresolved: Vec<(usize, String)> = self
+                .win
+                .jumps
+                .iter()
+                .enumerate()
+                .filter(|(_, j)| j.0 == 0 && j.1.line != usize::MAX)
+                .filter_map(|(i, j)| j.3.clone().map(|f| (i, f)))
+                .collect();
+            for (i, fname) in unresolved {
+                let expanded = if let Some(rest) = fname.strip_prefix("~/") {
+                    match std::env::var("HOME").ok().filter(|h| !h.is_empty()) {
+                        Some(h) => format!("{h}/{rest}"),
+                        None => fname.clone(),
+                    }
+                } else {
+                    fname.clone()
+                };
+                let full = script::full_name(&expanded, false);
+                let path = std::path::PathBuf::from(&full);
+                let id = if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|bp| buffers::same_file(bp, &path))).map(|b| b.id) {
+                    id
+                } else {
+                    let id = self.buflist_add_path(path);
+                    let short = buffers::shorten_fname(std::path::Path::new(&full));
+                    self.set_sfname(id, &short);
+                    self.au_buf_new(id, false);
+                    id
+                };
+                if let Some(j) = self.win.jumps.get_mut(i) {
+                    j.0 = id;
+                    j.3 = None;
+                }
+            }
+        }
         let (cur_buf, cur_line) = (self.actual_cur.map_or(self.buf.id, |c| c.1), self.win.line);
         let jumps = std::mem::take(&mut self.win.jumps);
         let adds = std::mem::take(&mut self.win.jump_add);
         let (len, mut idx) = (jumps.len(), self.win.jump_idx);
-        let mut kept: Vec<(usize, buffers::Mark, i64)> = Vec::with_capacity(len);
+        let mut kept: Vec<(usize, buffers::Mark, i64, Option<String>)> = Vec::with_capacity(len);
         let mut kept_add: Vec<buffers::AdditionalData> = Vec::with_capacity(len);
         for from in 0..len {
             if idx == from {
                 idx = kept.len();
             }
-            let dup = jumps[from + 1..].iter().any(|j| j.0 == jumps[from].0 && j.1.line == jumps[from].1.line);
+            let dup = jumps[from].0 != 0 && jumps[from + 1..].iter().any(|j| j.0 == jumps[from].0 && j.1.line == jumps[from].1.line);
             if !dup {
-                kept.push(jumps[from]);
+                kept.push(jumps[from].clone());
                 kept_add.push(adds.get(from).cloned().unwrap_or_default());
             }
         }
@@ -2517,9 +2558,9 @@ impl Editor {
     /// `Ctrl+O` (`back`) and `Ctrl+I`: `n` entries through the jump list (`get_jumplist`), switching buffer when
     /// the entry is in another one.
     fn jump_list(&mut self, back: bool, n: usize) {
+        self.cleanup_jumplist(true);
         self.win.jumps.retain(|j| j.0 == self.buf.id || self.buffers.iter().any(|b| b.id == j.0));
         self.win.jump_idx = self.win.jump_idx.min(self.win.jumps.len());
-        self.cleanup_jumplist(true);
         let mut count = if back { -(n as isize) } else { n as isize };
         let target = loop {
             let (len, idx) = (self.win.jumps.len() as isize, self.win.jump_idx as isize);
@@ -2537,7 +2578,7 @@ impl Editor {
                 }
             }
             self.win.jump_idx = (self.win.jump_idx as isize + count) as usize;
-            let (buf, mk, _) = self.win.jumps[self.win.jump_idx];
+            let (buf, mk, _, _fname) = self.win.jumps[self.win.jump_idx].clone();
             if buf == self.buf.id || self.buffers.iter().any(|b| b.id == buf) {
                 break (buf, mk);
             }
@@ -2565,7 +2606,7 @@ impl Editor {
     pub(super) fn push_jump(&mut self) {
         let (id, mk) = (self.buf.id, self.mark_at(self.offset()));
         let jumps = &mut self.win.jumps;
-        jumps.push((id, mk, undo::now()));
+        jumps.push((id, mk, undo::now(), None));
         self.win.jump_add.push(Default::default());
         if jumps.len() > LIST_MAX {
             jumps.remove(0);
