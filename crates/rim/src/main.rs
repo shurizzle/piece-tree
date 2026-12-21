@@ -58,16 +58,28 @@ fn main() -> ExitCode {
     }
 }
 
+/// `-p[N]`: `Some(N)` (`0` alone) for the option, `None` for anything else (`get_number_arg`).
+fn parse_dash_p(text: &str) -> Option<i64> {
+    let rest = text.strip_prefix("-p")?;
+    if !rest.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some(if rest.is_empty() { 0 } else { rest.parse().unwrap_or(i64::MAX) })
+}
+
 fn run() -> io::Result<u8> {
     // `command_line_scan`: `-d` is diff mode, `-i` the ShaDa file, `-n` disables swap files,
-    // `-r`/`-L` recovery mode, `-c`/`+cmd`/`--cmd` commands, `--` ends the options.
+    // `-r`/`-L` recovery mode, `-p[N]` tab pages, `-c`/`+cmd`/`--cmd` commands, `--` ends the options.
     let (mut diff, mut no_swap, mut recovery, mut files, mut options, mut shadafile) = (false, false, false, Vec::<PathBuf>::new(), true, None::<String>);
+    let mut tabs: Option<i64> = None;
     let (mut commands, mut pre_commands) = (Vec::<String>::new(), Vec::<String>::new());
     let mut argv = env::args_os().skip(1);
     while let Some(a) = argv.next() {
         let text = a.to_string_lossy().into_owned();
         if options && a == "-d" {
             diff = true;
+        } else if options && let Some(n) = parse_dash_p(&text) {
+            tabs = Some(n);
         } else if options && a == "-n" {
             no_swap = true;
         } else if options && (a == "-r" || a == "-L") {
@@ -103,9 +115,14 @@ fn run() -> io::Result<u8> {
         }
     }
     let no_files = files.is_empty();
+    // `-p` alone: one tab page per file (`GARGCOUNT`); `-p0` is the same (`window_count == 0`).
+    let tab_count = tabs.map(|n| if n == 0 { files.iter().filter(|p| p.as_os_str() != "-").count() as i64 } else { n });
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    if let Some(n) = tab_count {
+        editor.set_start_tabs(n);
+    }
     if no_swap {
         editor.set_updatecount(0);
     }
@@ -371,5 +388,19 @@ impl Drop for TerminalGuard {
         let _ = mouse_out(false);
         let mut out = io::stdout();
         let _ = self.give_back(&mut out);
+    }
+}
+
+#[cfg(test)]
+mod cli_tests {
+    #[test]
+    fn dash_p_takes_an_optional_number() {
+        assert_eq!(super::parse_dash_p("-p"), Some(0));
+        assert_eq!(super::parse_dash_p("-p0"), Some(0));
+        assert_eq!(super::parse_dash_p("-p3"), Some(3));
+        assert_eq!(super::parse_dash_p("-p12"), Some(12));
+        assert_eq!(super::parse_dash_p("-p2x"), None);
+        assert_eq!(super::parse_dash_p("-p-1"), None);
+        assert_eq!(super::parse_dash_p("-o"), None);
     }
 }

@@ -51,11 +51,11 @@ Minimal vim-like terminal editor in `crates/rim/`. Purpose: exercise the library
 ## Usage
 
 ```sh
-rim [-d] [-i shada] [--] [file | -]...
+rim [-d] [-i shada] [-p[N]] [--] [file | -]...
 ```
 
 - Every file is loaded into a buffer (a file named twice once); the first is shown, `:bn`/`:b N` reach the others.
-- `-d`: diff mode, a window for each file (see [diff.md](diff.md)); `-i shada` chooses the ShaDa file (`NONE` disables it; the `'shadafile'` option does the same); `--` ends the options.
+- `-d`: diff mode, a window for each file (see [diff.md](diff.md)); `-i shada` chooses the ShaDa file (`NONE` disables it; the `'shadafile'` option does the same); `-p[N]`: a tab page for each file (at most `N`, `'tabpagemax'`), the first `N` loaded in the tab pages, the rest hidden buffers, extra tab pages empty listed buffers (`create_windows`, `make_tabpages`, `edit_buffers` of `main.c`; `Editor::open_rest`); `--` ends the options.
 - No argument: an empty buffer without a file (`[No Name]`). Over it the intro (`editor/intro.rs`, Neovim's `intro_message` with rim's own logo and lines) is drawn centered on the screen, `row = (Rows - 12 [- rows below the windows with `laststatus` 2]) / 2`, only with `row >= 2` and 50 columns or more, never on the last row; it stays while the buffer is empty, unnamed, the first one, in the first and only window and `shortmess` has no `I`, and once one of these fails it never comes back (`still_may_intro`). Highlights: logo `Special` then `String` from the first `╲`, version `String`, `─` rows `NonText`, `:` and `<Enter>` `SpecialKey`, the command `Identifier`. `:intro` clears the screen, shows it whatever the size and the next key only takes it away (`ex_intro`; does nothing headless). `-` reads standard input into a buffer without a file that counts as modified (`printf 'x\n' | rim -`); keys then come from `/dev/tty` and the clipboard answer is read from it too.
 
 - Missing file → empty buffer; created on first save.

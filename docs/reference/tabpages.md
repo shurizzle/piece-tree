@@ -76,4 +76,9 @@ with the click count, the button and the modifiers, a drag that started on the l
 `settabwinvar()`, `win_id2tabwin()`, `win_gotoid()`, `win_getid()` with a tab page, `getwininfo()` (`tabnr`), `win_findbuf()`,
 `win_execute()`, `getcwd()`/`haslocaldir()` with a tab page, `arglistid()`, `getbufinfo()` (`windows` of every tab page).
 
-Not ported: `-p` on the command line, `:help` (rim has neither), `:mksession`.
+`-p[N]` on the command line (`main.rs`, `Editor::open_rest`): one tab page per file, `N` (default: the
+number of files, `-p0` too) limited by `'tabpagemax'`; each tab page loads the file at its place in the
+argument list (`edit_buffers`), the files past the tab pages stay hidden and unloaded, and the extra
+tab pages get empty listed buffers numbered after the argument buffers.
+
+Not ported: `:help` (rim has none), `:mksession`.

@@ -565,6 +565,86 @@ fn diff_mode_start_opens_a_window_for_each_file_as_nvim_d() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn dash_p_opens_tab_pages_like_nvim() {
+    let dir = temp_dir("dashp");
+    let files: Vec<PathBuf> = ["a", "b", "c"].iter().map(|n| dir.join(n)).collect();
+    for (p, text) in files.iter().zip(["a\n", "b\n", "c\n"]) {
+        fs::write(p, text).unwrap();
+    }
+    let start = |count: i64, args: &[PathBuf]| {
+        let mut it = args.iter().cloned();
+        let mut stdin = || Ok(String::new());
+        let mut e = Editor::start(&mut it, &mut stdin).unwrap();
+        e.set_size(80, 24);
+        e.set_start_tabs(count);
+        e.open_rest(it, &mut stdin).unwrap();
+        e
+    };
+    // The tab pages in order: buffer number, file name, argument index, listed, loaded.
+    let state = |e: &mut Editor| -> Vec<(usize, String, usize, bool, bool)> {
+        let n = e.eval("tabpagenr('$')").unwrap().echo().parse::<usize>().unwrap();
+        feed(e, ":tabfirst\n");
+        let mut out = Vec::new();
+        for i in 0..n {
+            let name = e.buf.path.as_ref().and_then(|p| p.file_name()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            out.push((e.buf.id, name, e.win.arg_idx, e.buf.listed, !e.buf.unloaded));
+            if i + 1 < n {
+                feed(e, ":tabnext\n");
+            }
+        }
+        out
+    };
+    // `-p a b c`: one loaded tab page for each file; the current tab page is the first one.
+    let mut e = start(3, &files);
+    assert_eq!((e.tabs.len() as i64, e.eval("tabpagenr()").unwrap().echo()), (3, "1".to_string()));
+    assert_eq!(
+        state(&mut e),
+        vec![
+            (1, "a".to_string(), 0, true, true),
+            (2, "b".to_string(), 1, true, true),
+            (3, "c".to_string(), 2, true, true),
+        ]
+    );
+    assert_eq!(e.eval("len(getbufinfo())").unwrap().echo(), "3");
+    // `-p2 a b c`: two tab pages, the third file a hidden buffer.
+    let mut e = start(2, &files);
+    assert_eq!((e.tabs.len() as i64, e.eval("tabpagenr()").unwrap().echo()), (2, "1".to_string()));
+    assert_eq!(state(&mut e), vec![(1, "a".to_string(), 0, true, true), (2, "b".to_string(), 1, true, true)]);
+    assert!(e.buffers.iter().any(|b| b.id == 3 && b.unloaded && b.listed), "the third file is a hidden buffer");
+    // `-p5 a b`: the other tab pages get empty listed buffers, numbered after the argument buffers.
+    let mut e = start(5, &[files[0].clone(), files[1].clone()]);
+    assert_eq!((e.tabs.len() as i64, e.eval("tabpagenr()").unwrap().echo()), (5, "1".to_string()));
+    assert_eq!(
+        state(&mut e),
+        vec![
+            (1, "a".to_string(), 0, true, true),
+            (2, "b".to_string(), 1, true, true),
+            (3, String::new(), 2, true, true),
+            (4, String::new(), 3, true, true),
+            (5, String::new(), 4, true, true),
+        ]
+    );
+    // `-p1`: one tab page, the other files hidden and unloaded.
+    let mut e = start(1, &files);
+    assert_eq!((e.tabs.len() as i64, e.eval("tabpagenr()").unwrap().echo()), (1, "1".to_string()));
+    assert_eq!(state(&mut e), vec![(1, "a".to_string(), 0, true, true)]);
+    assert!(e.buffers.iter().all(|b| b.unloaded && b.listed), "the other files are hidden and unloaded");
+    // 'tabpagemax' limits the tab pages; the files not opened stay hidden.
+    let mut it = files.iter().cloned();
+    let mut stdin = || Ok(String::new());
+    let mut e = Editor::start(&mut it, &mut stdin).unwrap();
+    e.set_size(80, 24);
+    e.buf.opts.tabpagemax = 2;
+    e.set_start_tabs(4);
+    e.open_rest(it, &mut stdin).unwrap();
+    assert_eq!(e.tabs.len(), 2);
+    assert_eq!(e.eval("tabpagenr()").unwrap().echo(), "1");
+    assert_eq!(state(&mut e), vec![(1, "a".to_string(), 0, true, true), (2, "b".to_string(), 1, true, true)]);
+    fs::remove_dir_all(dir).unwrap();
+}
+
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("rim-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();

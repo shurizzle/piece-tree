@@ -1087,6 +1087,8 @@ pub struct Editor {
     runtime: Option<PathBuf>,
     /// The buffers read from standard input whose events wait for the init file (`open_rest`).
     stdin_bufs: Vec<usize>,
+    /// `-p[N]`: `make_tabpages` count, when more than one tab page is asked for (`open_rest`).
+    start_tabs: Option<i64>,
     langs: HashMap<String, Option<Rc<syntax::Lang>>>,
     /// `:syntax on|off`: while off nothing is parsed or colored and the `f`/`c`/`a` objects do nothing.
     syntax_on: bool,
@@ -1464,6 +1466,7 @@ impl Editor {
             clipboard_reader: None,
             runtime: None,
             stdin_bufs: Vec::new(),
+            start_tabs: None,
             syntax_on: true,
             defer_parse: false,
             input_waiting: false,
@@ -1524,12 +1527,78 @@ impl Editor {
         })
     }
 
+    /// `-p[N]`: the number of tab pages (0: one per file); more than one is `make_tabpages` in `open_rest`.
+    pub fn set_start_tabs(&mut self, n: i64) {
+        self.start_tabs = (n > 1).then_some(n);
+    }
+
     /// The other files of the command line, loaded as hidden buffers (after the init file, so they
-    /// copy its options).
+    /// copy its options). With `-p[N]` the first few are loaded in tab pages (`create_windows`,
+    /// `make_tabpages`, `edit_buffers` of main.c): one for each tab page up to 'tabpagemax', the
+    /// others empty listed buffers; the rest stay hidden.
     pub fn open_rest(&mut self, args: impl Iterator<Item = PathBuf>, stdin: &mut impl FnMut() -> io::Result<String>) -> io::Result<()> {
         // `read_stdin`, after the init file.
         for id in mem::take(&mut self.stdin_bufs) {
             self.read_stdin_events(id);
+        }
+        let args: Vec<PathBuf> = args.collect();
+        if let Some(want) = self.start_tabs.take() {
+            let total = (want as usize).min(self.buf.opts.tabpagemax.max(1) as usize);
+            if total > 1 {
+                // `command_line_scan`: every remaining file has its listed, unloaded buffer first.
+                let mut ids = Vec::with_capacity(args.len());
+                for p in &args {
+                    if p.as_os_str() == "-" {
+                        let id = self.add_text(&stdin()?);
+                        self.read_stdin_events(id);
+                        ids.push(Some(id));
+                    } else {
+                        ids.push(Some(self.open_more(p.clone())?));
+                    }
+                }
+                // `make_tabpages`: count = min(maxcount, 'tabpagemax'), count - 1 new tab pages, autocommands blocked.
+                let saved = self.au_event_disable_all();
+                let mut made = 1;
+                for _ in 1..total {
+                    if !self.win_new_tabpage(0, None) {
+                        break;
+                    }
+                    made += 1;
+                }
+                self.au_event_restore(saved);
+                let total = made;
+                // `edit_buffers`: the other tab pages get the files of the argument list in order,
+                // or an empty new buffer when there are no more files; Win/Buf Enter/Leave are off.
+                self.au_no_enter += 1;
+                self.au_no_leave += 1;
+                for i in 1..total {
+                    self.goto_tabpage_tp(i, true, true);
+                    self.win.arg_idx = i;
+                    match ids.get(i - 1).copied().flatten() {
+                        Some(id) => {
+                            if args.get(i - 1).is_some_and(|p| p.as_os_str() == "-") {
+                                self.switch_buffer_as(id, true, None);
+                            } else {
+                                let name = args.get(i - 1).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+                                let hide = std::mem::replace(&mut self.ecmd_hide, true);
+                                let _ = self.edit_file_noj(&name);
+                                self.ecmd_hide = hide;
+                            }
+                        }
+                        None => {
+                            let id = self.new_scratch();
+                            self.au_buf_new(id, true);
+                            self.switch_buffer_as(id, true, None);
+                        }
+                    }
+                }
+                self.goto_tabpage_tp(0, true, true);
+                self.au_no_enter -= 1;
+                let first = self.window_ids().first().copied().unwrap_or(self.win.id);
+                self.win_enter(first);
+                self.au_no_leave -= 1;
+                return Ok(());
+            }
         }
         for p in args {
             if p.as_os_str() == "-" {

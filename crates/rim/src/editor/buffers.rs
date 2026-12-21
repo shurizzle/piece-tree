@@ -1255,10 +1255,10 @@ impl Editor {
         Ok(())
     }
 
-    /// Loads `path` into a new buffer without showing it (`rim a b`); a file already loaded is skipped.
-    pub fn open_more(&mut self, path: PathBuf) -> io::Result<()> {
-        if self.all_buffers().iter().any(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))) {
-            return Ok(());
+    /// Loads `path` into a new buffer without showing it (`rim a b`); a file already loaded is skipped. Returns its buffer.
+    pub fn open_more(&mut self, path: PathBuf) -> io::Result<usize> {
+        if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id) {
+            return Ok(id);
         }
         // The buffer is not loaded until it is entered, as Neovim's arguments are; a file that cannot be read is reported then.
         self.next_buf += 1;
@@ -1271,7 +1271,7 @@ impl Editor {
         let id = b.id;
         self.buffers.push(b);
         self.fmarks_check_names(id);
-        Ok(())
+        Ok(id)
     }
 
     /// `do_buffer_ext(DOBUF_GOTO / DOBUF_SPLIT, ..)`: go to a buffer, `start` says where the search begins and `count` how
