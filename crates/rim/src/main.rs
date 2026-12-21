@@ -59,12 +59,17 @@ fn main() -> ExitCode {
 }
 
 fn run() -> io::Result<u8> {
-    // `command_line_scan`: `-d` is diff mode, `-i` the ShaDa file, `--` ends the options.
-    let (mut diff, mut files, mut options, mut shadafile) = (false, Vec::<PathBuf>::new(), true, None::<String>);
+    // `command_line_scan`: `-d` is diff mode, `-i` the ShaDa file, `-n` disables swap files,
+    // `-r`/`-L` recovery mode, `--` ends the options.
+    let (mut diff, mut no_swap, mut recovery, mut files, mut options, mut shadafile) = (false, false, false, Vec::<PathBuf>::new(), true, None::<String>);
     let mut argv = env::args_os().skip(1);
     while let Some(a) = argv.next() {
         if options && a == "-d" {
             diff = true;
+        } else if options && a == "-n" {
+            no_swap = true;
+        } else if options && (a == "-r" || a == "-L") {
+            recovery = true;
         } else if options && a == "--" {
             options = false;
         } else if options && a == "-i" {
@@ -84,6 +89,13 @@ fn run() -> io::Result<u8> {
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    if no_swap {
+        editor.set_updatecount(0);
+    }
+    if recovery {
+        editor.set_recoverymode();
+    }
+    editor.enable_swap();
     if let Some(f) = shadafile {
         editor.set_shadafile(f);
     }
@@ -113,6 +125,7 @@ fn run() -> io::Result<u8> {
     if diff {
         editor.diff_mode_windows();
     }
+    editor.swap_after_start();
     editor.finish_start();
     editor.set_clipboard_reader(read_clipboard);
     let caps = editor::Caps::load(&editor::TermEnv::from_process());

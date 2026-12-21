@@ -201,6 +201,8 @@ pub(super) struct Buffer {
     pub qf_stack_buf: bool,
     /// Read from a file whose modelines have not been looked at yet (`Editor::check_modelines`).
     pub modelines_pending: bool,
+    /// The swap file of the buffer (`b_ml.ml_mfp`, `memline.c`).
+    pub swap: super::swap::Swap,
     /// Undo headers (`b_u_*`).
     pub undo: UndoTree,
 }
@@ -295,6 +297,7 @@ impl Buffer {
             au_did_filetype: false,
             locked: 0,
             modelines_pending,
+            swap: Default::default(),
             undo: UndoTree::new(doc_empty),
         }
     }
@@ -661,6 +664,9 @@ impl Editor {
         self.buf.notedited = true;
         // `setfname`: `ml_timestamp`, the time of the file of the new name.
         let id = self.buf.id;
+        if self.swap_enabled {
+            self.swap_setname(id);
+        }
         self.ml_timestamp(id);
         if let Some(old) = old_path.filter(|_| !old_name.is_empty()) {
             // `buflist_new(.., lnum, 0)`: the buffer of that name (this one, when the name did not change) and the line the
@@ -770,6 +776,17 @@ impl Editor {
             None => self.buf.load(Document::new(""), true, false),
         }
         self.check_marks_read();
+        if self.swap_enabled {
+            if self.scripts.cmod_noswapfile {
+                self.buf.opts.swapfile = false;
+            }
+            let id = self.buf.id;
+            let newfile = self.buf.new_file;
+            self.swap_init_buffer(id);
+            let saved_sea = self.swap_dialog_enter();
+            self.swap_check_need_swap(id, newfile);
+            self.swap_dialog_leave(saved_sea);
+        }
     }
 
     /// `readfile` when the file cannot be opened: `[Permission Denied]`, and the buffer is 'readonly' (`w!` is needed).
@@ -797,6 +814,9 @@ impl Editor {
 
     /// `buflist_new(.., BLN_CURBUF)` for a buffer that stays reusable: the same number, nothing else kept.
     fn reuse_curbuf(&mut self, doc: Document, path: Option<PathBuf>) {
+        if self.swap_enabled {
+            self.swap_before_reuse_curbuf();
+        }
         // `do_ecmd` makes the buffer the alternate one first and gives the old alternate back when the buffer is reused;
         // with none before, the buffer is its own alternate.
         self.win.alt = self.win.alt.or(Some(self.buf.id));
@@ -1177,6 +1197,17 @@ impl Editor {
         }
         if file_ro {
             self.buf.opts.readonly = true;
+        }
+        if self.swap_enabled {
+            if self.scripts.cmod_noswapfile {
+                self.buf.opts.swapfile = false;
+            }
+            let id = self.buf.id;
+            let newfile = self.buf.new_file;
+            self.swap_init_buffer(id);
+            let saved_sea = self.swap_dialog_enter();
+            self.swap_check_need_swap(id, newfile);
+            self.swap_dialog_leave(saved_sea);
         }
         if self.read_pre() {
             self.enter_after_read();

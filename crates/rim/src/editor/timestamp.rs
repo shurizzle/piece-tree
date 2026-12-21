@@ -455,6 +455,9 @@ impl Editor {
         if let Some(b) = self.buffer_mut(id) {
             b.stamp = b.path.as_deref().map(Stamp::of_file).unwrap_or_default();
         }
+        if self.swap_enabled {
+            self.swap_timestamp(id);
+        }
     }
 
     /// `:checktime [N]` (`ex_checktime`): every buffer in a window, or buffer `N`.

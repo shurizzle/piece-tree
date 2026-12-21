@@ -398,6 +398,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("noh", "nohlsearch", TRLBAR),
     c("sync", "syncbind", TRLBAR),
+    c("pres", "preserve", TRLBAR),
+    c("swapn", "swapname", TRLBAR),
     c("dif", "diffupdate", BANG | TRLBAR),
     c("diffg", "diffget", RANGE | ZEROR | EXTRA | TRLBAR),
     c("diffo", "diffoff", BANG | TRLBAR),

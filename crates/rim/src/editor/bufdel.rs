@@ -157,6 +157,9 @@ impl Editor {
         if self.buffer(id).is_none() {
             return;
         }
+        if self.swap_enabled {
+            self.swap_close_buffer(id);
+        }
         let global = self.global_opts.clone();
         let Some(b) = self.buffers.iter_mut().find(|b| b.id == id) else { return };
         b.unload();

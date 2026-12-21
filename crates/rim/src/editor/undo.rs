@@ -584,6 +584,24 @@ fn ins_lines(text: &Text, at: usize, lines: &str) -> Text {
     t
 }
 
+/// `os_ctime_r(..., true)`: the `ctime(3)` form without the trailing newline.
+pub(super) fn ctime_string(tt: i64) -> String {
+    let t = tt as libc::time_t;
+    // SAFETY: `tm` is plain data that `localtime_r` fills in, and `strftime` writes at most `buf.len()` bytes and reads
+    // the NUL-terminated format.
+    let tm = unsafe {
+        let mut tm: libc::tm = mem::zeroed();
+        if libc::localtime_r(&t, &mut tm).is_null() {
+            return String::new();
+        }
+        tm
+    };
+    let mut buf = [0u8; 80];
+    // SAFETY: see above.
+    let n = unsafe { libc::strftime(buf.as_mut_ptr().cast(), buf.len(), c"%a %b %d %H:%M:%S %Y".as_ptr(), &tm) };
+    String::from_utf8_lossy(&buf[..n]).into_owned()
+}
+
 /// `undo_fmt_time`: "N seconds ago" for a change less than 100 seconds old, else the clock time (the date too after 12 hours).
 pub(super) fn fmt_time(tt: i64, now: i64) -> String {
     let age = now - tt;

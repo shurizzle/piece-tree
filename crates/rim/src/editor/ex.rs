@@ -1295,6 +1295,19 @@ impl Editor {
                 self.ex_syncbind();
                 Ok(())
             }
+            _ if abbr(n, "swapn", "swapname") || n == "swapname" => {
+                let s = self.swap_name(self.buf.id);
+                if s.is_empty() {
+                    self.info("No swap file");
+                } else {
+                    self.info(s);
+                }
+                Ok(())
+            }
+            _ if abbr(n, "pres", "preserve") => {
+                self.swap_preserve();
+                Ok(())
+            }
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.set_no_hlsearch(true);
                 Ok(())
@@ -1775,6 +1788,7 @@ impl Editor {
         let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
         let olds = self.options_before(&args, &global, scope);
         let old_ul = self.buf.opts.undolevels;
+        let old_uc = self.global_opts.updatecount;
         let old_funcs = self.compl_funcs_save();
         let (text, mut err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
         // The options that were set: the last one named failed when there is an error.
@@ -1925,6 +1939,14 @@ impl Editor {
             });
         }
         self.share_global();
+        if self.swap_enabled {
+            if set_names.contains(&"updatecount") {
+                self.swap_did_set_updatecount(old_uc);
+            }
+            if set_names.contains(&"swapfile") {
+                self.swap_did_set_swapfile();
+            }
+        }
         if set_names.contains(&"undolevels") {
             self.did_set_undolevels(old_ul);
         }

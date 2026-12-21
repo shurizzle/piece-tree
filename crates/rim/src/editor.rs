@@ -82,6 +82,7 @@ mod sign;
 mod stl;
 mod sentence;
 mod substitute;
+mod swap;
 mod syntax;
 mod undo;
 mod setvalues;
@@ -683,6 +684,10 @@ pub struct Editor {
     pending_marks: HashMap<char, buffers::PendingMark>,
     /// The editor is the main process (not a test): files opened later read their ShaDa marks.
     shada_auto: bool,
+    /// The swap subsystem runs (the main editor and the golden corpora, not the unit tests of other features).
+    pub(in crate::editor) swap_enabled: bool,
+    /// The swap file state shared by the buffers (`swap_exists_action`, `recoverymode`, the `'updatecount'` counter).
+    pub(in crate::editor) swap_state: swap::SwapState,
     /// The exclusive rule changed the end of the motion that runs (`oap->end_adjusted`).
     end_adjusted: bool,
     /// Marks a command left past the last line (`dd` on it): the position and the length of the text then.
@@ -1248,6 +1253,8 @@ impl Editor {
             file_mark_meta: HashMap::new(),
             pending_marks: HashMap::new(),
             shada_auto: false,
+            swap_enabled: false,
+            swap_state: Default::default(),
             end_adjusted: false,
             marks_manual: false,
             changes_manual: false,
@@ -1600,6 +1607,27 @@ impl Editor {
     }
 
     /// The init file and the files of the command line are loaded: `has('vim_starting')` is false from now on.
+    /// The main editor writes swap files; the unit tests of other features leave them off.
+    pub fn enable_swap(&mut self) {
+        self.swap_enabled = true;
+    }
+
+    /// `'updatecount'` from the command line (`-n` sets it to 0), before the files are opened.
+    pub fn set_updatecount(&mut self, n: i64) {
+        self.global_opts.updatecount = n;
+        self.buf.opts.updatecount = n;
+    }
+
+    /// The first buffer was opened before the init file: its swap file is created now (`check_need_swap`).
+    pub fn swap_after_start(&mut self) {
+        let id = self.buf.id;
+        let newfile = self.buf.new_file || !self.buf.path.as_deref().is_some_and(|p| p.exists());
+        self.swap_init_buffer(id);
+        let saved = self.swap_dialog_enter();
+        self.swap_check_need_swap(id, newfile);
+        self.swap_dialog_leave(saved);
+    }
+
     pub fn finish_start(&mut self) {
         // `main()`: `setpcmark()` after the first buffer is entered, so the jump list starts with the first position and `Ctrl+O`
         // after a move that is no jump goes back there.
@@ -1690,6 +1718,9 @@ impl Editor {
     /// Work for when no key came for a while (`main`): compacts the text once its piece count
     /// passes `compactat`, between commands only.
     pub fn idle(&mut self) {
+        if self.swap_enabled {
+            self.swap_idle();
+        }
         let at = self.buf.opts.compactat;
         if at > 0 && self.mode == Mode::Normal && self.buf.undo.synced && self.buf.doc.text().piece_count() > at {
             self.compact();
@@ -2172,6 +2203,11 @@ impl Editor {
         let splice_as = self.splice_as.take();
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
+        // `changed()`: the swap file of the buffer is created at the first change.
+        if self.swap_enabled {
+            let id = self.buf.id;
+            self.swap_changed(id);
+        }
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.
         self.buf.set_modified(true);
         self.buf.changedtick += u64::from(!mem::take(&mut self.tick_skip));
@@ -2791,6 +2827,13 @@ impl Editor {
     }
 
     fn key_inner(&mut self, key: KeyEvent) -> bool {
+        if self.swap_enabled {
+            let bytes = match key.code {
+                KeyCode::Char(c) => c.len_utf8(),
+                _ => 1,
+            };
+            self.swap_key_count(bytes);
+        }
         // An open pop-up menu takes the keys.
         if self.popup.is_some() && self.popup_key(key) {
             return !self.quit;

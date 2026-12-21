@@ -1262,6 +1262,10 @@ impl Editor {
         }
         let id = self.buf.id;
         self.apply_autocmds(EVENT_VIMLEAVE, None, None, false, Some(id));
+        // `os_exit`: `ml_close_all(true)` deletes the swap files at a normal exit.
+        if self.swap_enabled {
+            self.swap_close_all();
+        }
         self.ui_enter(false);
         self.quit |= quit.0;
         self.scripts.quitting |= quit.1;

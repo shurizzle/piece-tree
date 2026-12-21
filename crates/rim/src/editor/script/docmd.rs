@@ -285,6 +285,8 @@ pub(in crate::editor) struct State {
     pub cmod_filter: Option<(regex::Regex, bool)>,
     /// `CMOD_BROWSE` (`:browse`) of the command being run.
     pub cmod_browse: bool,
+    /// `CMOD_NOSWAPFILE`: no swap file for the buffers this command opens (`ml_open`).
+    pub cmod_noswapfile: bool,
     /// `sandbox`: `:sandbox`, or a function defined in it, is running: what could do harm is refused (`E48`).
     pub sandbox: u32,
     /// `secure`: the command of a tags file is running (1); 2 once it tried something `check_secure` refuses (`E12`).
@@ -870,6 +872,7 @@ impl Editor {
         let mut saved_hide = self.scripts.cmod_hide;
         let mut saved_confirm = self.scripts.cmod_confirm;
         let mut saved_browse = self.scripts.cmod_browse;
+        let mut saved_noswapfile = self.scripts.cmod_noswapfile;
         let mut saved_filter = None;
         let mut did_sandbox = false;
         let mut saved_ei: Option<String> = None;
@@ -916,6 +919,7 @@ impl Editor {
             saved_hide = std::mem::replace(&mut self.scripts.cmod_hide, mods.hide);
             saved_confirm = std::mem::replace(&mut self.scripts.cmod_confirm, mods.confirm);
             saved_browse = std::mem::replace(&mut self.scripts.cmod_browse, mods.browse);
+            saved_noswapfile = std::mem::replace(&mut self.scripts.cmod_noswapfile, mods.noswapfile);
             saved_filter = Some(std::mem::replace(&mut self.scripts.cmod_filter, mods.filter.take()));
             if mods.sandbox {
                 self.scripts.sandbox += 1;
@@ -1707,6 +1711,7 @@ impl Editor {
         self.scripts.cmod_hide = saved_hide;
         self.scripts.cmod_confirm = saved_confirm;
         self.scripts.cmod_browse = saved_browse;
+        self.scripts.cmod_noswapfile = saved_noswapfile;
         if let Some(f) = saved_filter {
             self.scripts.cmod_filter = f;
         }

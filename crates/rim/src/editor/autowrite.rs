@@ -197,24 +197,42 @@ impl Editor {
     /// is not the buffer's own (`other`), or the buffer was not edited from it or is new; 'confirm' asks ("Overwrite existing
     /// file"), a yes sets `forceit`. 'writeany' skips the check. True to go on.
     pub(super) fn check_overwrite(&mut self, id: usize, path: &std::path::Path, fname: &str, other: bool, forceit: &mut bool, append: bool) -> bool {
-        // shortcut: no `BF_READERR` and no swap file check (`E768`), when rim tracks read errors and has swap files
+        // shortcut: no `BF_READERR` (a buffer whose file could not be read is not asked about before it is written over)
         let fresh = self.buffer(id).is_some_and(|b| !b.opts.bt_nofilename() && (b.notedited || b.new_file));
-        if !(other || fresh) || self.buf.opts.writeany || !path.exists() || *forceit || append {
+        if !(other || fresh) || self.buf.opts.writeany || !path.exists() {
             return true;
         }
-        if path.is_dir() {
-            self.error(format!("E17: \"{}\" is a directory", path.display()));
-            return false;
-        }
-        if self.confirm_on() {
-            if super::script::inputfuncs::do_dialog(self, &format!("Overwrite existing file \"{fname}\"?"), "&Yes\n&No", 2) != 1 {
+        if !*forceit && !append {
+            if path.is_dir() {
+                self.error(format!("E17: \"{}\" is a directory", path.display()));
                 return false;
             }
-            *forceit = true;
-            return true;
+            if self.confirm_on() {
+                if super::script::inputfuncs::do_dialog(self, &format!("Overwrite existing file \"{fname}\"?"), "&Yes\n&No", 2) != 1 {
+                    return false;
+                }
+                *forceit = true;
+            } else {
+                self.error("E13: File exists (add ! to override)");
+                return false;
+            }
         }
-        self.error("E13: File exists (add ! to override)");
-        false
+        // For ":w! filename" check that no swap file exists for "filename".
+        if other && self.scripts.emsg_silent == 0 {
+            let swapname = self.swap_name_for_write(fname);
+            if std::path::Path::new(&swapname).exists() {
+                if self.confirm_on() {
+                    if super::script::inputfuncs::do_dialog(self, &format!("Swap file \"{swapname}\" exists, overwrite anyway?"), "&Yes\n&No", 2) != 1 {
+                        return false;
+                    }
+                    *forceit = true;
+                } else {
+                    self.error(format!("E768: Swap file exists: {swapname} (:silent! overrides)"));
+                    return false;
+                }
+            }
+        }
+        true
     }
 
     /// `check_overwrite` of a write of buffer `id` to its own file (`dialog_changed`, `:wall`).

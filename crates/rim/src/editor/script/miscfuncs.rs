@@ -94,10 +94,9 @@ pub(super) fn f_swapfilelist(e: &mut Editor, _: &[Value]) -> Value {
 }
 
 /// `swapname({buf})`: the swap file of the buffer.
-// shortcut: rim writes no swap file (as Neovim with `-n`), so there is none; upgrade with swap files
 pub(super) fn f_swapname(e: &mut Editor, a: &[Value]) -> Value {
-    let _ = e.tv_get_buf_emsg(&a[0]);
-    string("")
+    let Some(id) = e.tv_get_buf_emsg(&a[0]) else { return string("") };
+    string(e.swap_name(id))
 }
 
 /// `swapinfo({fname})`: what block 0 of a swap file of Neovim (or Vim) says (`swapfile_dict`), or why it cannot be read.
