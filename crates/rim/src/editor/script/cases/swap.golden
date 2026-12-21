@@ -38,7 +38,7 @@ line   19:
 E325: ATTENTION
 Found a swap file by the name ".f.txt.swp"
           owned by: user   dated: Wed Jan 01 00:00:00 2020
-         file name: /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfkcovf2c/f.txt
+         file name: /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfqk9dpu_/f.txt
           modified: YES
          user name: user   host name: host
 While opening file "f.txt"
@@ -63,3 +63,46 @@ E768: Swap file exists: .b.txt.swp (:silent! overrides)
 1 ['x']
 "b.txt" 1L, 2B written
 ['x']
+"---
+
+File preserved
+Using swap file ".f.txt.swp"
+
+Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfvohw9ey/f.txt"
+
+Recovery completed. You should check if everything is OK.
+(You might want to write out this file under another name
+and run diff with the original file to check for changes)
+You may want to delete the .swp file now.
+
+
+['ONE', 'two'] 1
+"---
+
+File preserved
+Using swap file ".f.txt.swp"
+
+Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp9bcnl9f7/f.txt"
+
+Recovery completed. Buffer contents equals file contents.
+You may want to delete the .swp file now.
+
+
+['one', 'two'] 0
+"---
+
+Error in {file}:
+line    3:
+E305: No swap file found for nosuchfile
+"---
+
+File preserved
+1 0 .f.txt.swo one
+"---
+
+File preserved
+0 1 .f.txt.swo one
+"---
+
+File preserved
+1 1 1 ONE

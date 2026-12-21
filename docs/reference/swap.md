@@ -26,13 +26,34 @@ leaves. Recovery reads the same tree; block 0 carries the fields `swapinfo()` re
   `SwapExists` with `v:swapname`/`v:swapchoice`, the ATTENTION dialog (default Open Read-Only in headless, choices
   Open Read-Only, Edit anyway, Recover, Delete it, Quit, Abort; `proc_running` hides Delete it for a running process), `E325`
   message text, and `E768` in `check_overwrite` (`:w!` to another name with a swap file, `:silent!` overrides).
-- CLI `-n` (updatecount 0), `-r`/`-L` (recovery mode: no ATTENTION prompt).
+- CLI `-n` (updatecount 0), `-r`/`-L` (recovery mode), `-c`/`+cmd`/`--cmd` (commands run after startup; the first
+  also sets `v:swapcommand` as `:<cmd>\r`), `rim -r` without files prints the `recover_names` listing on stderr.
+- Recovery (`ml_recover` in `Editor::swap_recover`): `:recover[!] [file]`, `rim -r file`, direct `.s[a-w][a-z]` swap file
+  names, `recover_names` searches in every directory of 'directory' (`.` names `.f.txt.sw?`/`f.txt.sw?`, `//` percent
+  names, fallback `.swp`), single match or listing + number prompt; messages `Using swap file`, `Original file`, `E308`,
+  `E305`–`E312`, `???` markers for damaged pointer/data blocks and `???END`, negative block numbers read from the
+  original file, recovered buffer install, `'modified'` when the recovered lines differ from the original file, `BF_RECOVERED`,
+  `Recovery completed...` messages with the diff hint or the equal-contents line, `Note: process STILL RUNNING: pid`,
+  `BufReadPost`/`BufWinEnter`.
+- Neovim's default `nvim.swapfile` `SwapExists` handler ported into `findswapname` (`default_swapfile`): a swap file of a
+  running process of the same user sets `v:swapchoice='e'` and shows `W325: Ignoring swapfile from Nvim process %d`;
+  `autocmd! nvim.swapfile` disables it; user `SwapExists` autocommands run after it and may override `v:swapchoice`.
+- `v:swapcommand` set from the first `-c`/`+cmd` command.
+
+- The block tree (`editor/swap/memline.rs`) is a port of `ml_append_int`/`ml_delete_int`/`ml_flush_line`/`ml_find_line`,
+  `mf_new`/`mf_get`/`mf_put`/`mf_free`/`mf_trans_add`/`mf_sync` with Neovim's map iteration order and pointer/data splits;
+  line edits of a buffer become `ml_replace`/`ml_append`/`ml_delete` from their splice range, touching only the lines
+  the edits cover (`offset_to_line` and slices of those lines; several edits of one change are applied in order; a ~100k-line
+  buffer takes 2000 edits without copying the buffer). Byte tests against Neovim fixtures: fresh 3-line block 0/blocks, fresh
+  30-line multi-block, setline/append/delete edits, block delete + block reuse. The swap file is rebuilt from the lines only
+  when no mirror exists (e.g. a `:file` name given to a scratch buffer before its first swap). Syncs write only the dirty
+  blocks at their file offsets (no whole-file rewrite; block 0 is written directly; `:preserve` writes the blocks it translates).
+  The mirror keeps the data blocks in memory (like Neovim's cached blocks, about the swap file's size, no eviction) and no
+  full copy of the swap image; a write batch copies each dirty block only while it is written.
 
 ## Not yet
 
-- `:recover`, `nvim -r file`, the `-r` listing, `recover_names`.
-- Neovim's default `nvim.swapfile` `SwapExists` autocommand (skips the prompt and shows `W325` for a swap file owned by a
-  running Nvim process of the same user).
-- `v:swapcommand` (only set by Neovim for `-c`/`+cmd` arguments).
-- Exact block-by-block history of Neovim's memline after edits (single-block buffers and freshly read buffers match
-  byte-for-byte; multi-block buffers are structurally valid and recoverable).
+- Pointer block split above 170 data blocks is ported but has no recorded byte fixture; deleting a block that leaves an
+  earlier negative block can leave different untouched negatives negative than Neovim (recovery/pointer semantics stay valid).
+- Line-splitting edits (Enter inside a line) are mapped as a replace/append from their splice; whole-line edits match
+  Neovim's fixtures.

@@ -145,3 +145,86 @@ write! b.txt
 echo filereadable('b.txt') readfile('b.txt')
 silent! write! b.txt
 echo readfile('b.txt')
+"---
+set updatecount=200
+set directory=.
+call writefile(['one', 'two'], 'f.txt')
+e f.txt
+call setline(1, 'ONE')
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+call rename('saved.swp', '.f.txt.swp')
+let l = blob2list(readblob('.f.txt.swp'))
+for i in range(24, 27)
+  let l[i] = 0
+endfor
+call writefile(list2blob(l), '.f.txt.swp')
+enew
+recover f.txt
+echo getline(1, '$') &modified
+"---
+set updatecount=200
+set directory=.
+call writefile(['one', 'two'], 'f.txt')
+e f.txt
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+call rename('saved.swp', '.f.txt.swp')
+let l = blob2list(readblob('.f.txt.swp'))
+for i in range(24, 27)
+  let l[i] = 0
+endfor
+call writefile(list2blob(l), '.f.txt.swp')
+enew
+recover f.txt
+echo getline(1, '$') &modified
+"---
+set directory=.
+enew
+recover nosuchfile
+"---
+set updatecount=200
+set directory=.
+call writefile(['one'], 'f.txt')
+e f.txt
+call setline(1, 'changed')
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+call rename('saved.swp', '.f.txt.swp')
+let g:out = execute('e f.txt')
+echo g:out =~# 'W325: Ignoring swapfile from Nvim process ' &readonly swapname('%') getline(1)
+"---
+set updatecount=200
+set directory=.
+call writefile(['one'], 'f.txt')
+e f.txt
+call setline(1, 'changed')
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+call rename('saved.swp', '.f.txt.swp')
+autocmd! nvim.swapfile
+autocmd SwapExists * let v:swapchoice = 'o'
+let g:out = execute('e f.txt')
+echo g:out =~# 'W325' &readonly swapname('%') getline(1)
+"---
+set updatecount=200
+set directory=.
+call writefile(['one', 'two'], 'f.txt')
+e f.txt
+call setline(1, 'ONE')
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+call rename('saved.swp', '.f.txt.swp')
+enew
+let g:out = execute('recover f.txt')
+echo g:out =~# 'Recovery completed. You should check if everything is OK.' g:out =~# 'Note: process STILL RUNNING: ' &modified getline(1)

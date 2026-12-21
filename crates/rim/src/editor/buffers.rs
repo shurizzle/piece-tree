@@ -782,6 +782,7 @@ impl Editor {
             }
             let id = self.buf.id;
             let newfile = self.buf.new_file;
+            self.swap_init_memline(id, !self.buf.empty_at_open);
             self.swap_init_buffer(id);
             let saved_sea = self.swap_dialog_enter();
             self.swap_check_need_swap(id, newfile);
@@ -1204,6 +1205,7 @@ impl Editor {
             }
             let id = self.buf.id;
             let newfile = self.buf.new_file;
+            self.swap_init_memline(id, had_bytes);
             self.swap_init_buffer(id);
             let saved_sea = self.swap_dialog_enter();
             self.swap_check_need_swap(id, newfile);

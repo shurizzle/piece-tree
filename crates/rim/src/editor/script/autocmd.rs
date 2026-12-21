@@ -800,6 +800,13 @@ impl Editor {
     #[allow(clippy::too_many_arguments)]
     pub(in crate::editor) fn do_autocmd_event(&mut self, event: usize, pat: &str, once: bool, nested: bool, cmd: &str, del: bool, group: i32) -> bool {
         let findgroup = if group == AUGROUP_ALL { self.au.current } else { group };
+        if del
+            && cmd.is_empty()
+            && event == EVENT_SWAPEXISTS
+            && findgroup == self.au.augroup_find("nvim.swapfile")
+        {
+            self.swap_state.default_swapfile = false;
+        }
         if pat.is_empty() && del {
             self.au.del_for_event_and_group(event, findgroup);
             return true;

@@ -2,13 +2,15 @@
 //! (block 0 `ZeroBlock`, pointer blocks, data blocks), created and synced where Neovim does it.
 
 use std::fs::{self, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::script::auevents::EVENT_SWAPEXISTS;
 use super::script::{Value};
 use super::Editor;
+
+pub(in crate::editor) mod memline;
 
 const PAGE: usize = 4096;
 const ZERO_SIZE: usize = 1024;
@@ -40,10 +42,11 @@ pub struct Swap {
     pub may_swap: bool,
     /// `BF_RECOVERED`: the attention prompt is skipped once.
     pub recovered: bool,
+    /// The block tree of `memline.c`.
+    pub ml: Option<memline::Memline>,
 }
 
 /// What the editor keeps of the swap subsystem.
-#[derive(Default)]
 pub struct SwapState {
     /// `swap_exists_action`.
     pub exists_action: u8,
@@ -51,6 +54,14 @@ pub struct SwapState {
     pub recoverymode: bool,
     /// `updatescript`'s character counter for `'updatecount'`.
     pub count: usize,
+    /// Neovim's default `nvim.swapfile` `SwapExists` autocommand is still registered.
+    pub default_swapfile: bool,
+}
+
+impl Default for SwapState {
+    fn default() -> Self {
+        Self { exists_action: 0, recoverymode: false, count: 0, default_swapfile: true }
+    }
 }
 
 fn long_to_char(n: i64, out: &mut [u8]) {
@@ -491,12 +502,118 @@ impl Editor {
         }
     }
 
-    /// `ml_open`: `b_may_swap` of a buffer just created.
+    /// `ml_open` + `readfile`: the block tree of the buffer as Neovim builds it reading its lines.
+    pub(in crate::editor) fn swap_init_memline(&mut self, id: usize, had_bytes: bool) {
+        if !self.swap_enabled {
+            return;
+        }
+        let lines = buf_lines(self, id).unwrap_or_default();
+        let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+        let mut ml = memline::Memline::new();
+        ml.read_file(&refs, had_bytes);
+        if let Some(b) = self.buffer_mut(id) {
+            b.swap.ml = Some(ml);
+        }
+    }
+
+    /// `ml_open`: `b_may_swap` of a buffer just created, and its block tree when it is not built yet.
     pub(in crate::editor) fn swap_init_buffer(&mut self, id: usize) {
         let (swf, dont) = self.buffer(id).map_or((false, true), |b| (b.opts.swapfile, b.opts.bt_dontwrite()));
         let uc = self.global_opts.updatecount != 0;
+        let need_ml = self.buffer(id).is_some_and(|b| b.swap.ml.is_none() && b.path.is_some());
         if let Some(b) = self.buffer_mut(id) {
             b.swap.may_swap = !dont && swf && uc;
+        }
+        if need_ml && self.swap_enabled {
+            let had_bytes = self.buffer(id).is_some_and(|b| !b.empty_at_open);
+            self.swap_init_memline(id, had_bytes);
+        }
+    }
+
+    /// The line operations of an edit, as Neovim's `ml_replace`/`ml_append`/`ml_delete` call them. Works only on the
+    /// lines the edits touch (their byte ranges), never on the whole buffer.
+    pub(in crate::editor) fn swap_memline_edit(&mut self, id: usize, before: &piece_tree::Text, after: &piece_tree::Text, edits: &[piece_tree::Edit]) {
+        if !self.swap_enabled || edits.is_empty() {
+            return;
+        }
+        let Some(ml) = self.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()) else { return };
+        let mut byte_shift = 0isize;
+        let mut line_delta = 0isize;
+        for e in edits {
+            let orig_start = (e.start as isize - byte_shift) as usize;
+            let orig_end = orig_start + e.old_len;
+            let line_before = before.offset_to_line(orig_start.min(before.len()));
+            let line_start = before.line_to_offset(line_before);
+            let cur_line = (line_before as isize + line_delta).max(0) as usize;
+            let old_text = if e.old_len > 0 { before.slice(orig_start..orig_end) } else { std::borrow::Cow::Borrowed("") };
+            let repl = if e.new_len > 0 { after.slice(e.start..e.start + e.new_len) } else { std::borrow::Cow::Borrowed("") };
+            let k_old = memchr::memchr_iter(b'\n', old_text.as_bytes()).count();
+            let k_new = memchr::memchr_iter(b'\n', repl.as_bytes()).count();
+            let starts_line = orig_start == line_start;
+            let at_eof = e.old_len == 0 && orig_start == before.len();
+            if e.old_len == 0 {
+                if k_new == 0 {
+                    let text = after.line(cur_line.min(after.line_count() - 1)).into_owned();
+                    ml.replace_line((cur_line + 1) as i32, &text);
+                } else if starts_line && repl.ends_with('\n') && !at_eof {
+                    // Whole lines inserted before the existing line.
+                    let mut parts: Vec<&str> = repl.split('\n').collect();
+                    if parts.last() == Some(&"") {
+                        parts.pop();
+                    }
+                    for (j, l) in parts.iter().enumerate() {
+                        ml.append_line((cur_line + j) as i32, l);
+                    }
+                } else if at_eof && repl.starts_with('\n') {
+                    // Lines appended after the last line (`append()` at the end).
+                    let old_n = before.line_count();
+                    let parts: Vec<&str> = repl.split('\n').skip(1).collect();
+                    for (j, l) in parts.iter().enumerate() {
+                        ml.append_line((old_n + j) as i32, l);
+                    }
+                } else {
+                    // A line split by newline(s).
+                    let first = after.line(cur_line.min(after.line_count() - 1)).into_owned();
+                    ml.replace_line((cur_line + 1) as i32, &first);
+                    for j in 1..=k_new {
+                        let idx = (cur_line + j).min(after.line_count() - 1);
+                        let text = after.line(idx).into_owned();
+                        ml.append_line((cur_line + j) as i32, &text);
+                    }
+                }
+                line_delta += k_new as isize;
+                byte_shift += e.new_len as isize;
+                continue;
+            }
+            let old_lines_raw = before.offset_to_line(orig_end - 1) as isize - line_before as isize + 1;
+            let ends_nl = old_text.ends_with('\n');
+            let mut old_lines = old_lines_raw as usize;
+            if ends_nl && !starts_line {
+                old_lines += 1;
+            }
+            let new_span = (old_lines as isize + k_new as isize - k_old as isize).max(0) as usize;
+            if new_span == 0 {
+                for _ in 0..old_lines {
+                    ml.delete_line((cur_line + 1) as i32);
+                }
+            } else {
+                let common = old_lines.min(new_span);
+                for i in 0..common {
+                    let idx = (cur_line + i).min(after.line_count() - 1);
+                    let text = after.line(idx).into_owned();
+                    ml.replace_line((cur_line + i + 1) as i32, &text);
+                }
+                for _ in common..old_lines {
+                    ml.delete_line((cur_line + 1 + common) as i32);
+                }
+                for j in old_lines..new_span {
+                    let idx = (cur_line + j).min(after.line_count() - 1);
+                    let text = after.line(idx).into_owned();
+                    ml.append_line((cur_line + j) as i32, &text);
+                }
+            }
+            line_delta += k_new as isize - k_old as isize;
+            byte_shift += e.new_len as isize - e.old_len as isize;
         }
     }
 
@@ -550,12 +667,35 @@ impl Editor {
         while !dirp.is_empty() {
             let Some(fname) = self.findswapname(id, &mut dirp, Purpose::Create, &mut found_existing_dir) else { continue };
             let Some(ff) = self.buffer(id).and_then(|b| b.ffname()) else { break };
-            let lines: Vec<String> = buf_lines(self, id).unwrap_or_default();
-            let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
             let modified = self.buffer(id).is_some_and(|b| b.modified);
             let eol = self.buffer(id).map_or(piece_tree::LineEnding::Lf, |b| b.doc.eol());
-            let bytes = swap_bytes(Some(&ff), &fname, &refs, modified, eol);
-            match OpenOptions::new().write(true).create_new(true).open(&fname).and_then(|mut f| f.write_all(&bytes)) {
+            if self.buffer(id).is_some_and(|b| b.swap.ml.is_none()) {
+                let had = self.buffer(id).is_some_and(|b| !b.empty_at_open);
+                self.swap_init_memline(id, had);
+            }
+            let zero = zero_block(Some(&ff), &fname, modified, eol);
+            let mut writes = Vec::new();
+            let mut bytes = Vec::new();
+            if let Some(ml) = self.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()) {
+                ml.set_block0(&zero);
+                writes = ml.take_writes();
+            } else {
+                let lines: Vec<String> = buf_lines(self, id).unwrap_or_default();
+                let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
+                bytes = swap_bytes(Some(&ff), &fname, &refs, modified, eol);
+            }
+            let res = OpenOptions::new().write(true).create_new(true).open(&fname).and_then(|mut f| {
+                if writes.is_empty() {
+                    f.write_all(&bytes)
+                } else {
+                    for (off, data) in &writes {
+                        f.seek(SeekFrom::Start(*off as u64))?;
+                        f.write_all(data)?;
+                    }
+                    Ok(())
+                }
+            });
+            match res {
                 Ok(()) => {
                     if let Some(b) = self.buffer_mut(id) {
                         b.swap.fname = Some(fname.clone());
@@ -564,6 +704,7 @@ impl Editor {
                     break;
                 }
                 Err(_) => {
+                    let _ = fs::remove_file(&fname);
                     // Another editor took the name: try the next directory (`findswapname` would have seen it).
                     continue;
                 }
@@ -606,14 +747,36 @@ impl Editor {
         self.swap_close_file(id);
     }
 
-    /// Writes the swap file of `id` now; false on failure or no swap file.
-    fn swap_write(&mut self, id: usize) -> bool {
+    /// Puts the written blocks into the swap file at their offsets (the file is not rewritten whole).
+    fn write_writes(fname: &str, writes: &[(usize, Vec<u8>)]) -> bool {
+        let Ok(mut f) = OpenOptions::new().write(true).create(true).truncate(false).open(fname) else { return false };
+        for (off, data) in writes {
+            if f.seek(SeekFrom::Start(*off as u64)).is_err() || f.write_all(data).is_err() {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// Writes the swap file of `id` now; `preserve`: `ml_preserve` (translates negative blocks), else `ml_sync_all`.
+    fn swap_write(&mut self, id: usize, preserve: bool) -> bool {
         let Some(fname) = self.buffer(id).and_then(|b| b.swap.fname.clone()) else { return false };
         let Some(ff) = self.buffer(id).and_then(|b| b.ffname()) else { return false };
-        let lines = buf_lines(self, id).unwrap_or_default();
-        let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
         let modified = self.buffer(id).is_some_and(|b| b.modified);
         let eol = self.buffer(id).map_or(piece_tree::LineEnding::Lf, |b| b.doc.eol());
+        let zero = zero_block(Some(&ff), &fname, modified, eol);
+        if let Some(ml) = self.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()) {
+            ml.set_block0(&zero);
+            if preserve {
+                ml.preserve();
+            } else {
+                ml.sync_all();
+            }
+            let writes = ml.take_writes();
+            return Self::write_writes(&fname, &writes);
+        }
+        let lines = buf_lines(self, id).unwrap_or_default();
+        let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
         let bytes = swap_bytes(Some(&ff), &fname, &refs, modified, eol);
         fs::write(&fname, &bytes).is_ok()
     }
@@ -622,10 +785,10 @@ impl Editor {
     pub(in crate::editor) fn swap_sync_all(&mut self) {
         let ids: Vec<usize> = self.all_buffers().iter().filter(|b| !b.unloaded && b.swap.fname.is_some()).map(|b| b.id).collect();
         if self.buf.swap.fname.is_some() && !ids.contains(&self.buf.id) {
-            self.swap_write(self.buf.id);
+            self.swap_write(self.buf.id, false);
         }
         for id in ids {
-            self.swap_write(id);
+            self.swap_write(id, false);
         }
     }
 
@@ -636,7 +799,7 @@ impl Editor {
             self.error("E313: Cannot preserve, there is no swap file");
             return;
         }
-        if self.swap_write(id) {
+        if self.swap_write(id, true) {
             self.info("File preserved");
         } else {
             self.error("E314: Preserve failed");
@@ -645,8 +808,17 @@ impl Editor {
 
     /// `ml_timestamp`: the file time and name changed in block 0 (after `:w` or `:file`).
     pub(in crate::editor) fn swap_timestamp(&mut self, id: usize) {
-        if self.buffer(id).is_some_and(|b| b.swap.fname.is_some()) {
-            self.swap_write(id);
+        let Some(fname) = self.buffer(id).and_then(|b| b.swap.fname.clone()) else { return };
+        let Some(ff) = self.buffer(id).and_then(|b| b.ffname()) else { return };
+        let modified = self.buffer(id).is_some_and(|b| b.modified);
+        let eol = self.buffer(id).map_or(piece_tree::LineEnding::Lf, |b| b.doc.eol());
+        let zero = zero_block(Some(&ff), &fname, modified, eol);
+        if let Some(ml) = self.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()) {
+            ml.set_block0(&zero);
+            let writes = ml.take_writes();
+            Self::write_writes(&fname, &writes);
+        } else {
+            self.swap_write(id, false);
         }
     }
 
@@ -722,7 +894,7 @@ impl Editor {
                 if let Some(b) = self.buffer_mut(id) {
                     b.swap.fname = Some(target);
                 }
-                self.swap_write(id);
+                self.swap_timestamp(id);
             }
         } else {
             self.error("E302: Could not rename swap file");
@@ -781,7 +953,9 @@ impl Editor {
                         choice = CHOICE_DELETE;
                     }
                     let buf_fname_au = buf_fname.clone();
-                    let has_au = choice == 0 && self.swap_state.exists_action != SEA_NONE && self.au.has_event(EVENT_SWAPEXISTS);
+                    let has_au = choice == 0
+                        && self.swap_state.exists_action != SEA_NONE
+                        && (self.au.has_event(EVENT_SWAPEXISTS) || self.swap_state.default_swapfile);
                     if has_au {
                         choice = self.swap_do_swapexists(id, &buf_fname_au, &fname);
                     }
@@ -939,6 +1113,17 @@ impl Editor {
     fn swap_do_swapexists(&mut self, id: usize, buf_fname: &str, fname: &str) -> i64 {
         self.vim_vars.borrow_mut().insert("swapname".into(), Value::Str(fname.into()));
         self.vim_vars.borrow_mut().insert("swapchoice".into(), Value::Str("".into()));
+        // Neovim's default `nvim.swapfile` handler (runtime Lua): ignore a swap file of a running process of the same
+        // user, pick Edit and show W325. User autocommands run after it and may change `v:swapchoice`.
+        if self.swap_state.default_swapfile
+            && let Some(info) = read_block0(fname)
+        {
+            let pid = swapfile_proc_running(info.pid, fname);
+            if pid > 0 && info.user == username() {
+                self.vim_vars.borrow_mut().insert("swapchoice".into(), Value::Str("e".into()));
+                self.info(format!("W325: Ignoring swapfile from Nvim process {pid}"));
+            }
+        }
         self.apply_autocmds(EVENT_SWAPEXISTS, Some(buf_fname), None, false, Some(id));
         self.vim_vars.borrow_mut().insert("swapname".into(), Value::Str("".into()));
         let choice = match self.vim_vars.borrow().get("swapchoice") {
@@ -954,6 +1139,455 @@ impl Editor {
             'a' => CHOICE_ABORT,
             _ => 0,
         }
+    }
+}
+
+impl Editor {
+    /// `set_swapcommand`: `v:swapcommand` for the SwapExists autocommands (`-c`/`+cmd`).
+    pub fn set_swapcommand(&mut self, command: &str) {
+        self.vim_vars.borrow_mut().insert("swapcommand".into(), Value::Str(format!(":{command}\r").into()));
+    }
+
+    /// `-r` without a file: the text `recover_names(NULL, true)` prints.
+    pub fn recover_list_string(&mut self) -> String {
+        let matches = self.recover_matches(None);
+        self.recover_list_text(None, &matches)
+    }
+
+    /// `recover_names(fname, false, NULL, nr, ..)`: the swap files of the directories of 'directory'.
+    fn recover_matches(&mut self, fname: Option<&str>) -> Vec<String> {
+        use super::script::expand::{EW_FILE, EW_KEEPALL, EW_SILENT};
+        let dirs = self.global_opts.directory.clone();
+        let mut dirp = dirs.as_str();
+        let mut out = Vec::new();
+        let fname_res = fname.map(|f| resolve_symlink_fname(f).unwrap_or_else(|| f.to_string()));
+        while !dirp.is_empty() {
+            let dir = copy_option_part(&mut dirp, ",");
+            let mut pats: Vec<String> = Vec::new();
+            if fname.is_none() {
+                if dir == "." {
+                    pats.extend(["*.sw?".to_string(), ".*.sw?".to_string(), ".sw?".to_string()]);
+                } else {
+                    pats.extend([
+                        concat_fnames(&dir, "*.sw?"),
+                        concat_fnames(&dir, ".*.sw?"),
+                        concat_fnames(&dir, ".sw?"),
+                    ]);
+                }
+            } else if let Some(fr) = fname_res.as_deref() {
+                if dir == "." {
+                    let t = path_tail(fr);
+                    let (head, tail) = fr.split_at(t);
+                    pats.push(format!("{head}.{tail}.sw?"));
+                    pats.push(format!("{fr}.sw?"));
+                } else if dir.len() > 1 && dir.ends_with("//") {
+                    let full = super::script::full_name(fr, true);
+                    let pct: String = full.chars().map(|c| if c == '/' { '%' } else { c }).collect();
+                    pats.push(format!("{}{}.sw?", &dir[..dir.len() - 1], pct));
+                } else {
+                    let tail = path_tail(fr);
+                    let p = concat_fnames(&dir, &fr[tail..]);
+                    pats.push(format!("{p}.sw?"));
+                }
+            }
+            let patrefs: Vec<&str> = pats.iter().map(String::as_str).collect();
+            let mut files = self.expand_wildcards(&patrefs, EW_KEEPALL | EW_FILE | EW_SILENT).unwrap_or_default();
+            if dirp.is_empty() && out.is_empty() && files.is_empty() && let Some(fr) = fname_res.as_deref() {
+                let t = path_tail(fr);
+                let (head, tail) = fr.split_at(t);
+                let sw = format!("{head}.{tail}.swp");
+                if std::path::Path::new(&sw).exists() {
+                    files.push(sw);
+                }
+            }
+            // The current buffer's own swap file is not a candidate.
+            if let Some(own) = self.buf.swap.fname.clone() {
+                files.retain(|f| !super::buffers::same_file(std::path::Path::new(&own), std::path::Path::new(f)));
+            }
+            out.extend(files);
+        }
+        out
+    }
+
+    /// The listing of `recover_names(.., true, ..)`.
+    fn recover_list_text(&mut self, fname: Option<&str>, matches: &[String]) -> String {
+        let mut out = String::from("Swap files found:\n");
+        if fname.is_some() {
+            // The heading of each directory is printed in the order of 'directory'; the matching names are grouped as
+            // Neovim does (one heading per directory, its files in order).
+            let dirs = self.global_opts.directory.clone();
+            let mut dirp = dirs.as_str();
+            let mut idx = 0usize;
+            while !dirp.is_empty() {
+                let dir = copy_option_part(&mut dirp, ",");
+                let head = if dir == "." { "   Using specified name:\n".to_string() } else { format!("   In directory {}:\n", home_replace(&dir)) };
+                out.push_str(&head);
+                let here: Vec<&String> = matches.iter().filter(|m| {
+                    let parent = std::path::Path::new(m).parent().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+                    (dir == "." && !m.contains('/')) || dir == "." && parent.is_empty() || dir.trim_end_matches('/') == parent.trim_end_matches('/')
+                }).collect();
+                if here.is_empty() {
+                    out.push_str("      -- none --\n");
+                } else {
+                    for f in here {
+                        idx += 1;
+                        out.push_str(&format!("{idx}.    {}\n", &f[path_tail(f)..]));
+                        out.push_str(&swapfile_info_text(f));
+                    }
+                }
+            }
+        } else {
+            let dirs = self.global_opts.directory.clone();
+            let mut dirp = dirs.as_str();
+            let mut idx = 0usize;
+            while !dirp.is_empty() {
+                let dir = copy_option_part(&mut dirp, ",");
+                if dir == "." {
+                    out.push_str("   In current directory:\n");
+                } else {
+                    out.push_str(&format!("   In directory {}:\n", home_replace(&dir)));
+                }
+                let one_dir = matches.iter().filter(|m| {
+                    if dir == "." {
+                        let p = std::path::Path::new(m);
+                        p.parent().is_none_or(|p| p.as_os_str().is_empty())
+                    } else {
+                        m.starts_with(&format!("{}/", dir.trim_end_matches('/'))) || m.starts_with(&dir)
+                    }
+                });
+                let mut any = false;
+                for f in one_dir {
+                    any = true;
+                    idx += 1;
+                    out.push_str(&format!("{idx}.    {}\n", &f[path_tail(f)..]));
+                    out.push_str(&swapfile_info_text(f));
+                }
+                if !any {
+                    out.push_str("      -- none --\n");
+                }
+            }
+        }
+        out
+    }
+
+    /// `:recover` and `-r file`: `ml_recover(checkext)`. True when the buffer holds the recovered text.
+    pub fn swap_recover(&mut self, checkext: bool) -> bool {
+        let was_recovery = self.swap_state.recoverymode;
+        self.swap_state.recoverymode = true;
+        let ok = self.swap_recover_inner(checkext);
+        self.swap_state.recoverymode = was_recovery;
+        ok
+    }
+
+    fn swap_recover_inner(&mut self, checkext: bool) -> bool {
+        let bname = self.buf.path_name().unwrap_or_default();
+        let len = bname.len();
+        let directly = checkext
+            && len >= 4
+            && bname[len - 4..len - 2].eq_ignore_ascii_case(".s")
+            && (b'a'..=b'w').contains(&bname.as_bytes()[len - 2].to_ascii_lowercase())
+            && bname.as_bytes()[len - 1].is_ascii_alphabetic();
+        let fname_used = if directly {
+            bname.clone()
+        } else {
+            let matches = self.recover_matches(Some(&bname));
+            if matches.is_empty() {
+                self.error(format!("E305: No swap file found for {bname}"));
+                return false;
+            }
+            if matches.len() == 1 {
+                matches[0].clone()
+            } else {
+                let text = self.recover_list_text(Some(&bname), &matches);
+                self.info_whole(text);
+                let prompt = "Enter number of swap file to use (0 to quit): ";
+                self.next_msg_in(prompt, "Question");
+                self.show_echo(prompt.to_string());
+                let mut digits = String::new();
+                while let Some(ev) = self.get_key(None, false) {
+                    use crate::keys::KeyCode;
+                    match ev.code {
+                        KeyCode::Enter => break,
+                        KeyCode::Escape => { digits.clear(); break; }
+                        KeyCode::Char(c)
+                            if !ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL) && c.is_ascii_digit() =>
+                        {
+                            digits.push(c);
+                            if c == '0' { break; }
+                        }
+                        _ => {}
+                    }
+                }
+                let n: usize = digits.parse().unwrap_or(0);
+                if n < 1 || n > matches.len() {
+                    return false;
+                }
+                matches[n - 1].clone()
+            }
+        };
+        let Ok(bytes) = fs::read(&fname_used) else {
+            self.error(format!("E306: Cannot open {fname_used}"));
+            return false;
+        };
+        if bytes.len() < ZERO_SIZE {
+            self.error_ml(
+                format!("Unable to read block 0 from {fname_used}\nMaybe no changes were made or Nvim did not update the swap file."),
+                true,
+            );
+            return false;
+        }
+        let host = String::from_utf8_lossy(&bytes[68..108]).split('\0').next().unwrap_or("").to_string();
+        if &bytes[2..9] == b"VIM 3.0" {
+            self.info_whole(format!(
+                "{fname_used} cannot be used with this version of Nvim.\nUse Vim version 3.0.\n"
+            ));
+            return false;
+        }
+        if &bytes[..2] != b"b0" {
+            self.error(format!("E307: {fname_used} does not look like a Nvim swap file"));
+            return false;
+        }
+        if !magic_ok(&bytes) {
+            self.info_whole(format!(
+                "{fname_used} cannot be used on this computer.\nThe file was created on {host},\nor the file has been damaged."
+            ));
+            return false;
+        }
+        let page_size = char_to_long(&bytes[12..16]) as usize;
+        if page_size < 1048 {
+            self.info_whole(format!("{fname_used} has been damaged (page size is smaller than minimum value).\n"));
+            return false;
+        }
+        if directly {
+            let raw = String::from_utf8_lossy(&bytes[B0_FNAME_OFF..B0_FNAME_OFF + FNAME_ORG]).into_owned();
+            let name = raw.split('\0').next().unwrap_or("").to_string();
+            let path = super::fname(&expand_env_path(&name));
+            self.buf.path = Some(path);
+            self.buf.sfname = None;
+        }
+        let info = read_block0(&fname_used);
+        let (_info_pid, b0_mtime, b0_flags) = info.as_ref().map_or((0, 0, 0u8), |i| (i.pid, 0i64, i.flags));
+        let _ = b0_mtime;
+        let b0_mtime = char_to_long(&bytes[16..20]);
+        let ffname = self.buf.ffname();
+        self.info_whole(format!("Using swap file \"{}\"\n", home_replace(&fname_used)));
+        let orig_name = ffname.as_deref().map(home_replace).unwrap_or_else(|| self.buf.name());
+        self.info_whole(format!("Original file \"{orig_name}\"\n"));
+        // E308: original file date against the swap file's.
+        let orig_meta = ffname.as_deref().and_then(|p| fs::metadata(p).ok());
+        let swap_mtime = fs::metadata(&fname_used).ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs() as i64);
+        if let Some(m) = &orig_meta {
+            use std::os::unix::fs::MetadataExt;
+            if swap_mtime.is_some_and(|s| m.mtime() > s) || m.mtime() != b0_mtime {
+                self.error("E308: Warning: Original file may have been changed");
+            }
+        }
+        let orig_lines: Option<Vec<String>> = ffname.as_deref().and_then(|p| fs::read_to_string(p).ok()).map(|s| {
+            let mut l: Vec<String> = s.split('\n').map(str::to_string).collect();
+            if s.ends_with('\n') { l.pop(); }
+            l
+        });
+        let mut errors = 0usize;
+        let recovered = match read_swap_tree(&bytes, page_size, orig_lines.as_deref(), &mut errors) {
+            Some(lines) => lines,
+            None => return false,
+        };
+        // The name of the file from the swap file when recovering directly.
+        let orig_ok = orig_lines.is_some();
+        let modified = !orig_ok || orig_lines.as_deref() != Some(recovered.as_slice());
+        let text = recovered.join("\n");
+        let mut doc = piece_tree::Document::from_string(text.clone());
+        if b0_flags & 3 != 0 {
+            let ff = match b0_flags & 3 {
+                2 => piece_tree::LineEnding::CrLf,
+                3 => piece_tree::LineEnding::Cr,
+                _ => piece_tree::LineEnding::Lf,
+            };
+            doc.set_eol(ff);
+        }
+        let had = !text.is_empty();
+        self.buf.install(doc, true, had);
+        self.buf.modified = modified;
+        if modified {
+            self.buf.changedtick += 1;
+        }
+        self.buf.save_file_ff();
+        self.buf.swap.recovered = true;
+        if let Some(b) = self.buffer_mut(self.buf.id) {
+            b.swap.may_swap = false;
+        }
+        (self.win.line, self.win.col) = (0, 0);
+        self.win.reset_view();
+        if errors > 0 {
+            self.info_whole(">>>>>>>>>>>>>\n".into());
+            self.error("E312: Errors detected while recovering; look for lines starting with ???");
+            self.info_whole("\nSee \":help E312\" for more information.\n>>>>>>>>>>>>>".into());
+        } else {
+            if modified {
+                self.info_whole("Recovery completed. You should check if everything is OK.\n(You might want to write out this file under another name\nand run diff with the original file to check for changes)".into());
+            } else {
+                self.info_whole("Recovery completed. Buffer contents equals file contents.".into());
+            }
+            let running = info.as_ref().map_or(0, |i| swapfile_proc_running(i.pid, &fname_used));
+            let mut tail = String::from("You may want to delete the .swp file now.");
+            if running > 0 {
+                tail.push_str(&format!("\nNote: process STILL RUNNING: {running}"));
+            }
+            tail.push_str("\n\n");
+            self.info_whole(tail);
+        }
+        let id = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_BUFREADPOST, None, ffname.as_deref(), false, Some(id));
+        let id = self.buf.id;
+        self.apply_autocmds(super::script::auevents::EVENT_BUFWINENTER, None, ffname.as_deref(), false, Some(id));
+        true
+    }
+}
+
+/// Read the block tree of a swap file as `ml_recover` does. `None` when block 1 is missing or not a pointer block.
+fn read_swap_tree(bytes: &[u8], page_size: usize, orig: Option<&[String]>, errors: &mut usize) -> Option<Vec<String>> {
+    let total = bytes.len() / page_size;
+    let mut out: Vec<String> = Vec::new();
+    #[allow(clippy::too_many_arguments)]
+    fn walk(
+        bytes: &[u8],
+        page_size: usize,
+        total: usize,
+        bnum: usize,
+        pages: usize,
+        expected: Option<i32>,
+        orig: Option<&[String]>,
+        errors: &mut usize,
+        out: &mut Vec<String>,
+        depth: usize,
+        root: bool,
+    ) -> Result<(), ()> {
+        let get = |bnum: usize, pages: usize| -> Option<&[u8]> {
+            let start = bnum.checked_mul(page_size)?;
+            let len = pages.checked_mul(page_size)?;
+            bytes.get(start..start.checked_add(len)?)
+        };
+        if depth > 64 {
+            *errors += 1;
+            out.push("???MANY LINES MISSING".into());
+            return Ok(());
+        }
+        let Some(blk) = get(bnum, pages).filter(|_| bnum < total) else {
+            if root && bnum == 1 {
+                return Err(());
+            }
+            *errors += 1;
+            out.push("???MANY LINES MISSING".into());
+            return Ok(());
+        };
+        let id = u16::from_ne_bytes([blk[0], blk[1]]);
+        if id == 0x7074 {
+            let mut count = u16::from_ne_bytes([blk[2], blk[3]]) as usize;
+            let cmax = u16::from_ne_bytes([blk[4], blk[5]]) as usize;
+            if cmax != PB_MAX {
+                *errors += 1;
+                out.push("???LINE COUNT WRONG".into());
+            }
+            if count > PB_MAX {
+                *errors += 1;
+                count = PB_MAX;
+            }
+            if count == 0 {
+                *errors += 1;
+                out.push("???EMPTY BLOCK".into());
+                return Ok(());
+            }
+            if let Some(exp) = expected {
+                let sum: i32 = (0..count).map(|i| i32::from_ne_bytes(blk[8 + i * 24 + 8..8 + i * 24 + 12].try_into().unwrap())).sum();
+                if sum != exp {
+                    *errors += 1;
+                    out.push("???LINE COUNT WRONG".into());
+                }
+            }
+            for i in 0..count {
+                let at = 8 + i * 24;
+                let b = i64::from_ne_bytes(blk[at..at + 8].try_into().unwrap());
+                let lc = i32::from_ne_bytes(blk[at + 8..at + 12].try_into().unwrap());
+                let old = i32::from_ne_bytes(blk[at + 12..at + 16].try_into().unwrap());
+                let pc = i32::from_ne_bytes(blk[at + 16..at + 20].try_into().unwrap());
+                if b < 0 {
+                    let ok = lc > 0 && old >= 1 && orig.is_some_and(|l| (old as usize - 1 + lc as usize) <= l.len());
+                    if ok {
+                        let l = orig.unwrap();
+                        for line in &l[old as usize - 1..old as usize - 1 + lc as usize] {
+                            out.push(line.clone());
+                        }
+                    } else {
+                        *errors += 1;
+                        out.push("???LINES MISSING".into());
+                    }
+                    continue;
+                }
+                let pc = if pc < 1 { 1 } else { pc as usize };
+                if b as usize + pc > total {
+                    *errors += 1;
+                    out.push("???ILLEGAL BLOCK NUMBER".into());
+                    continue;
+                }
+                walk(bytes, page_size, total, b as usize, pc, Some(lc), orig, errors, out, depth + 1, false)?;
+            }
+        } else if id == 0x6461 {
+            let db_txt_start = u32::from_ne_bytes(blk[8..12].try_into().unwrap()) as usize;
+            let mut db_txt_end = u32::from_ne_bytes(blk[12..16].try_into().unwrap()) as usize;
+            let db_lines = i64::from_ne_bytes(blk[16..24].try_into().unwrap());
+            let mut has_error = false;
+            if pages * page_size != db_txt_end {
+                *errors += 1;
+                has_error = true;
+                out.push("??? from here until ???END lines may be messed up".into());
+                db_txt_end = pages * page_size;
+            }
+            if let Some(exp) = expected
+                && i64::from(exp) != db_lines
+            {
+                *errors += 1;
+                has_error = true;
+                out.push("??? from here until ???END lines may have been inserted/deleted".into());
+            }
+            let end = db_txt_end.min(blk.len());
+            let mut did_q = false;
+            let mut i = 0i64;
+            while i < db_lines {
+                let idx_at = HEADER + i as usize * INDEX;
+                if idx_at + INDEX > end || idx_at >= db_txt_start {
+                    *errors += 1;
+                    out.push("??? lines may be missing".into());
+                    break;
+                }
+                let ts = (u32::from_ne_bytes(blk[idx_at..idx_at + INDEX].try_into().unwrap()) & 0x7fff_ffff) as usize;
+                if ts <= HEADER || ts >= end {
+                    *errors += 1;
+                    if !did_q {
+                        did_q = true;
+                        out.push("???".into());
+                    }
+                } else {
+                    did_q = false;
+                    let rest = &blk[ts..end];
+                    let n = memchr::memchr(0, rest).unwrap_or(rest.len());
+                    out.push(String::from_utf8_lossy(&rest[..n]).into_owned());
+                }
+                i += 1;
+            }
+            if has_error {
+                out.push("???END".into());
+            }
+        } else if root && bnum == 1 {
+            return Err(());
+        } else {
+            *errors += 1;
+            out.push("???BLOCK MISSING".into());
+        }
+        Ok(())
+    }
+    match walk(bytes, page_size, total, 1, 1, None, orig, errors, &mut out, 0, true) {
+        Ok(()) => Some(out),
+        Err(()) => None,
     }
 }
 
@@ -1095,6 +1729,149 @@ mod tests {
     }
 
     #[test]
+    fn memline_port_matches_neovim_swap_bytes() {
+        let want = include_bytes!("script/cases/swap_neovim.swp");
+        let dir = temp_dir("mlfixture");
+        let f = write_file(&dir, "f.txt", "alpha\nbeta\ngamma\n");
+        let swap = dir.join("f.txt.swp");
+        let mut ml = memline::Memline::new();
+        ml.read_file(&["alpha", "beta", "gamma"], true);
+        let zero = zero_block(Some(f.to_str().unwrap()), swap.to_str().unwrap(), false, piece_tree::LineEnding::Lf);
+        ml.set_block0(&zero);
+        assert!(ml.preserve());
+        let got = ml.bytes();
+        assert_eq!(got.len(), want.len());
+        assert_eq!(got[1006..1024], want[1006..1024]);
+        assert_eq!(&got[PAGE..], &want[PAGE..]);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn memline_port_matches_neovim_multiblock_swap_bytes() {
+        let want = include_bytes!("script/cases/swap_neovim_multiblock.swp");
+        let dir = temp_dir("mlmb");
+        let f = write_file(&dir, "f.txt", "");
+        let swap = dir.join("f.txt.swp");
+        let line = "x".repeat(1000);
+        let lines: Vec<&str> = (0..30).map(|_| line.as_str()).collect();
+        let mut ml = memline::Memline::new();
+        ml.read_file(&lines, true);
+        let zero = zero_block(Some(f.to_str().unwrap()), swap.to_str().unwrap(), false, piece_tree::LineEnding::Lf);
+        ml.set_block0(&zero);
+        assert!(ml.preserve());
+        let got = ml.bytes();
+        assert_eq!(got.len(), want.len());
+        assert_eq!(got[1006..1024], want[1006..1024]);
+        for (i, (a, b)) in got.iter().zip(want.iter()).enumerate().skip(PAGE) {
+            if a != b {
+                panic!("first diff at {i} block {} off {} got {:?} want {:?}", i / PAGE, i % PAGE, &got[i..(i + 16).min(got.len())], &want[i..(i + 16).min(want.len())]);
+            }
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn memline_port_matches_neovim_swap_bytes_after_edits() {
+        let want = include_bytes!("script/cases/swap_neovim_edits.swp");
+        let dir = temp_dir("mledit");
+        let f = write_file(&dir, "f.txt", &("x".repeat(1000) + "\n").repeat(30));
+        let mut e = ed("");
+        e.swap_enabled = true;
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.set_updatecount(200);
+        e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        e.do_cmdline(Some("call setline(2, 'REPLACED')".into()), false, false, false);
+        e.do_cmdline(Some("call append(4, ['NEW1', 'NEW2'])".into()), false, false, false);
+        e.do_cmdline(Some("call deletebufline('%', 6, 7)".into()), false, false, false);
+        e.do_cmdline(Some("call deletebufline('%', 10, 13)".into()), false, false, false);
+        e.do_cmdline(Some("preserve".into()), false, false, false);
+        let sw = dir.join("f.txt.swp");
+        let got = fs::read(&sw).unwrap();
+        assert_eq!(got.len(), want.len(), "msgs={:?}", e.msgs.text());
+        for (i, (a, b)) in got.iter().zip(want.iter()).enumerate().skip(PAGE) {
+            if a != b {
+                panic!("first diff at {i} block {} off {} got {:?} want {:?} msgs={:?}", i / PAGE, i % PAGE, &got[i..(i + 16).min(got.len())], &want[i..(i + 16).min(want.len())], e.msgs.text());
+            }
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn memline_port_matches_neovim_swap_bytes_after_block_delete_and_reuse() {
+        let want = include_bytes!("script/cases/swap_neovim_blockreuse.swp");
+        let dir = temp_dir("mlbr");
+        let f = write_file(&dir, "f.txt", &("x".repeat(1000) + "\n").repeat(30));
+        let mut e = ed("");
+        e.swap_enabled = true;
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.set_updatecount(200);
+        e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        e.do_cmdline(Some("call deletebufline('%', 5, 8)".into()), false, false, false);
+        e.do_cmdline(Some("call append(4, ['NEW1', 'NEW2'])".into()), false, false, false);
+        e.do_cmdline(Some("preserve".into()), false, false, false);
+        let sw = dir.join("f.txt.swp");
+        let got = fs::read(&sw).unwrap();
+        assert_eq!(got.len(), want.len(), "msgs={:?}", e.msgs.text());
+        for (i, (a, b)) in got.iter().zip(want.iter()).enumerate().skip(PAGE) {
+            if a != b {
+                panic!("first diff at {i} block {} off {} got {:?} want {:?}", i / PAGE, i % PAGE, &got[i..(i + 16).min(got.len())], &want[i..(i + 16).min(want.len())]);
+            }
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn swap_edits_on_a_large_buffer_touch_only_the_line() {
+        let dir = temp_dir("perf");
+        let mut content = String::with_capacity(100_000 * 40);
+        for i in 0..100_000 {
+            content.push_str(&format!("line {i:06} abcdefghijklmnopqrstuvwxyz0123\n"));
+        }
+        let f = write_file(&dir, "big.txt", &content);
+        let mut e = ed("");
+        e.swap_enabled = true;
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.set_updatecount(200);
+        e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        let start = std::time::Instant::now();
+        for i in 0..2000 {
+            let lnum = (i * 47) % 100_000 + 1;
+            e.do_cmdline(Some(format!("call setline({lnum}, 'changed {i}')")), false, false, false);
+        }
+        let elapsed = start.elapsed();
+        assert!(elapsed < std::time::Duration::from_secs(2), "2000 edits on 100k lines took {elapsed:?}");
+        assert_eq!(e.buf.swap.ml.as_ref().unwrap().line_count, 100_000);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn swap_applies_several_edits_from_one_change() {
+        let dir = temp_dir("multiedit");
+        let f = write_file(&dir, "f.txt", "aa\nbb\ncc\n");
+        let mut e = ed("");
+        e.swap_enabled = true;
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.set_updatecount(200);
+        e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        let before = e.buf.doc.text().clone();
+        let edits = vec![(0..2, "AA"), (6..8, "CC")];
+        e.buf.doc.apply_edits(&edits);
+        let after = e.buf.doc.text().clone();
+        let es = e.buf.doc.last_edits().to_vec();
+        assert_eq!(es.len(), 2);
+        let id = e.buf.id;
+        e.swap_memline_edit(id, &before, &after, &es);
+        e.do_cmdline(Some("preserve".into()), false, false, false);
+        let sw = dir.join("f.txt.swp");
+        let saved = dir.join("saved.swp");
+        fs::copy(&sw, &saved).unwrap();
+        let mut r = ed("");
+        r.do_cmdline(Some(format!("recover! {}", saved.display())), false, false, false);
+        assert_eq!(r.buf.doc.text().slice(0..r.buf.doc.text().len()), "AA\nbb\nCC");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn swap_lifecycle_writes_syncs_and_deletes() {
         let dir = temp_dir("life");
         let f = write_file(&dir, "f.txt", "alpha\nbeta\ngamma\n");
@@ -1110,14 +1887,14 @@ mod tests {
         assert!(b0.fname_raw.starts_with(dir.to_str().unwrap()));
         assert!(!b0.dirty);
         assert_eq!(b0.flags, 1 | 4 | 8);
-        // The pointer tree has the three lines in one data block.
+        // Opening the swap file writes block 0 only (as `ml_open_file` does).
+        assert_eq!(fs::read(&sw).unwrap().len(), PAGE);
+        e.do_cmdline(Some("call setline(1, 'ALPHA')".into()), false, false, false);
+        e.do_cmdline(Some("preserve".into()), false, false, false);
         let bytes = fs::read(&sw).unwrap();
         assert_eq!(bytes.len(), 3 * PAGE);
         assert_eq!(&bytes[PAGE..PAGE + 2], &0x7074u16.to_ne_bytes());
         assert_eq!(&bytes[2 * PAGE..2 * PAGE + 2], &0x6461u16.to_ne_bytes());
-        e.do_cmdline(Some("call setline(1, 'ALPHA')".into()), false, false, false);
-        e.do_cmdline(Some("preserve".into()), false, false, false);
-        let bytes = fs::read(&sw).unwrap();
         assert!(bytes.windows(6).any(|w| w == b"ALPHA\0"));
         let b0 = read_block0(sw.to_str().unwrap()).unwrap();
         assert!(b0.dirty);
@@ -1176,4 +1953,64 @@ mod tests {
         assert_eq!(d.get("fname").map(Value::text).map(|s| s.ends_with("/f.txt")), Some(true));
         let _ = fs::remove_dir_all(&dir);
     }
+    #[test]
+    fn recover_line_equals_file_after_rim_multiblock_swap_recovery() {
+        let dir = temp_dir("recovermb");
+        let text: String = (1..=120).map(|i| format!("line {i:04} {}\n", "x".repeat(1100))).collect();
+        let f = write_file(&dir, "big.txt", &text);
+        let mut e = ed("");
+        e.swap_enabled = true;
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.set_updatecount(200);
+        e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        e.do_cmdline(Some("call setline(1, 'FIRST')".into()), false, false, false);
+        e.do_cmdline(Some("preserve".into()), false, false, false);
+        let sw = dir.join("big.txt.swp");
+        let saved = dir.join("saved.swp");
+        fs::copy(&sw, &saved).unwrap();
+        let mut r = ed("");
+        r.global_opts.directory = dir.to_string_lossy().into_owned();
+        r.do_cmdline(Some(format!("recover! {}", saved.display())), false, false, false);
+        assert_eq!(r.line_count(), 120);
+        assert_eq!(r.buf.doc.text().slice(0..5), "FIRST");
+        assert!(r.buf.modified);
+        // Compare the recovered text with the original multi-block swap text (line 1 replaced by setline).
+        let want = fs::read_to_string(&f).unwrap();
+        let mut lines: Vec<&str> = want.trim_end_matches('\n').split('\n').collect();
+        lines[0] = "FIRST";
+        assert_eq!(r.buf.doc.text().slice(0..r.buf.doc.text().len()), lines.join("\n"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn recover_reads_neovim_swap_and_lists_recover_names() {
+        let dir = temp_dir("recni");
+        let f = write_file(&dir, "f.txt", "alpha\nbeta\ngamma\n");
+        let sw = dir.join("f.txt.swp");
+        fs::write(&sw, include_bytes!("script/cases/swap_neovim.swp")).unwrap();
+        let mut e = ed("");
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.do_cmdline(Some(format!("recover! {}", sw.display())), false, false, false);
+        assert_eq!(e.buf.doc.text().slice(0..16), "alpha\nbeta\ngamma", "msgs={:?}", e.msgs.text());
+        let mut e2 = ed("");
+        e2.global_opts.directory = dir.to_string_lossy().into_owned();
+        e2.do_cmdline(Some(format!("recover! {}", f.display())), false, false, false);
+        let t2 = e2.buf.doc.text();
+        assert_eq!(t2.slice(0..t2.len()), "alpha\nbeta\ngamma", "msgs={:?} path={:?}", e2.msgs.text(), e2.buf.path);
+        // The listing of `recover_names(NULL, true)`.
+        let sub = dir.join("d");
+        fs::create_dir_all(&sub).unwrap();
+        fs::write(sub.join("x.swp"), include_bytes!("script/cases/swap_neovim.swp")).unwrap();
+        let empty = dir.join("e");
+        fs::create_dir_all(&empty).unwrap();
+        let mut l = ed("");
+        l.global_opts.directory = format!("{},{}", sub.display(), empty.display());
+        let text = l.recover_list_string();
+        assert!(text.starts_with("Swap files found:\n"), "{text}");
+        assert!(text.contains(&format!("   In directory {}:\n1.    x.swp\n", sub.display())), "{text}");
+        assert!(text.contains(&format!("   In directory {}:\n      -- none --\n", empty.display())), "{text}");
+        assert_eq!(l.recover_list_string().matches("Swap files found:").count(), 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
 }

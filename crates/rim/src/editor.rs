@@ -1607,6 +1607,11 @@ impl Editor {
     }
 
     /// The init file and the files of the command line are loaded: `has('vim_starting')` is false from now on.
+    /// Runs one Ex command line (`-c`, `+cmd`, `--cmd`) or a command of the init file.
+    pub fn run_cmdline(&mut self, line: &str) -> bool {
+        self.command(line)
+    }
+
     /// The main editor writes swap files; the unit tests of other features leave them off.
     pub fn enable_swap(&mut self) {
         self.swap_enabled = true;
@@ -2203,9 +2208,12 @@ impl Editor {
         let splice_as = self.splice_as.take();
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
-        // `changed()`: the swap file of the buffer is created at the first change.
+        // `changed()`: the line operations reach the memline mirror, then the swap file is created at the first change.
         if self.swap_enabled {
             let id = self.buf.id;
+            let after = self.buf.doc.text().clone();
+            let edits = self.buf.doc.last_edits().to_vec();
+            self.swap_memline_edit(id, &before, &after, &edits);
             self.swap_changed(id);
         }
         // `changed()`: a command that rewrites a line with the same text modifies the buffer too.

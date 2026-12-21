@@ -60,10 +60,12 @@ fn main() -> ExitCode {
 
 fn run() -> io::Result<u8> {
     // `command_line_scan`: `-d` is diff mode, `-i` the ShaDa file, `-n` disables swap files,
-    // `-r`/`-L` recovery mode, `--` ends the options.
+    // `-r`/`-L` recovery mode, `-c`/`+cmd`/`--cmd` commands, `--` ends the options.
     let (mut diff, mut no_swap, mut recovery, mut files, mut options, mut shadafile) = (false, false, false, Vec::<PathBuf>::new(), true, None::<String>);
+    let (mut commands, mut pre_commands) = (Vec::<String>::new(), Vec::<String>::new());
     let mut argv = env::args_os().skip(1);
     while let Some(a) = argv.next() {
+        let text = a.to_string_lossy().into_owned();
         if options && a == "-d" {
             diff = true;
         } else if options && a == "-n" {
@@ -77,6 +79,20 @@ fn run() -> io::Result<u8> {
                 return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"-i\""));
             };
             shadafile = Some(v.to_string_lossy().into_owned());
+        } else if options && a == "-c" {
+            let Some(v) = argv.next() else {
+                return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"-c\""));
+            };
+            commands.push(v.to_string_lossy().into_owned());
+        } else if options && a == "--cmd" {
+            let Some(v) = argv.next() else {
+                return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"--cmd\""));
+            };
+            pre_commands.push(v.to_string_lossy().into_owned());
+        } else if options && text.starts_with("-c") && text.len() > 2 {
+            commands.push(text[2..].to_string());
+        } else if options && text.starts_with('+') {
+            commands.push(if text == "+" { "$".into() } else { text[1..].to_string() });
         } else {
             let mut p = PathBuf::from(a);
             // A directory after a file in diff mode is the file of the same name in it.
@@ -86,6 +102,7 @@ fn run() -> io::Result<u8> {
             files.push(p);
         }
     }
+    let no_files = files.is_empty();
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
@@ -95,7 +112,13 @@ fn run() -> io::Result<u8> {
     if recovery {
         editor.set_recoverymode();
     }
+    if let Some(first) = commands.first() {
+        editor.set_swapcommand(first);
+    }
     editor.enable_swap();
+    for c in &pre_commands {
+        editor.run_cmdline(c);
+    }
     if let Some(f) = shadafile {
         editor.set_shadafile(f);
     }
@@ -121,12 +144,29 @@ fn run() -> io::Result<u8> {
         editor.load_init(&dir.join("rim").join("init.vim"));
     }
     editor.shada_read_startup();
+    if recovery && no_files {
+        let text = editor.recover_list_string();
+        eprint!("{text}");
+        return Ok(0);
+    }
     editor.open_rest(args, &mut stdin)?;
     if diff {
         editor.diff_mode_windows();
     }
-    editor.swap_after_start();
+    if recovery {
+        if !editor.swap_recover(true) {
+            return Ok(1);
+        }
+    } else {
+        editor.swap_after_start();
+    }
     editor.finish_start();
+    for c in &commands {
+        editor.run_cmdline(c);
+    }
+    if editor.quitting() {
+        return Ok(editor.exit_status());
+    }
     editor.set_clipboard_reader(read_clipboard);
     let caps = editor::Caps::load(&editor::TermEnv::from_process());
     let guard = TerminalGuard::enter(&caps)?;

@@ -1308,6 +1308,18 @@ impl Editor {
                 self.swap_preserve();
                 Ok(())
             }
+            _ if abbr(n, "rec", "recover") => {
+                if self.buf.is_dirty() && !bang {
+                    Err(DIRTY.into())
+                } else {
+                    if !a.is_empty() {
+                        self.buf.path = Some(super::fname(a));
+                        self.buf.sfname = Some(a.to_string());
+                    }
+                    let _ = self.swap_recover(true);
+                    Ok(())
+                }
+            }
             _ if abbr(n, "noh", "nohlsearch") => {
                 self.set_no_hlsearch(true);
                 Ok(())
