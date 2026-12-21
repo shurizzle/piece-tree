@@ -253,6 +253,11 @@ const FUNCS: &[Func] = &[
     func("bufname", 0, 1, f_bufname),
     func("bufnr", 0, 2, f_bufnr),
     func("call", 2, 3, |e, a| e.f_call_func(a)),
+    func("timer_info", 0, 1, super::timers::f_timer_info),
+    func("timer_pause", 2, 2, super::timers::f_timer_pause),
+    func("timer_start", 2, 3, super::timers::f_timer_start),
+    func("timer_stop", 1, 1, super::timers::f_timer_stop),
+    func("timer_stopall", 0, 0, super::timers::f_timer_stopall),
     func("function", 1, 3, |e, a| e.common_function(a, false)),
     func("funcref", 1, 3, |e, a| e.common_function(a, true)),
     func("garbagecollect", 0, 1, f_garbagecollect),
@@ -3529,7 +3534,7 @@ fn f_has(e: &mut Editor, a: &[Value]) -> Value {
     let name = e.tv_str(&a[0]).to_ascii_lowercase();
     // shortcut: only what rim has is true (Neovim's list holds folding, spell, quickfix...); `vim` and `nvim` are false and `rim` true by design
     let n = (name == "vim_starting" && !e.scripts.started)
-        || matches!(name.as_str(), "rim" | "eval" | "float" | "num64" | "multi_byte" | "multi_byte_encoding" | "fname_case")
+        || matches!(name.as_str(), "rim" | "eval" | "float" | "num64" | "multi_byte" | "multi_byte_encoding" | "fname_case" | "timers")
         || (cfg!(unix) && name == "unix")
         || (cfg!(target_os = "macos") && matches!(name.as_str(), "mac" | "macunix" | "osx" | "osxdarwin"))
         || (cfg!(target_os = "linux") && name == "linux");

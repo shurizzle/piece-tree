@@ -818,7 +818,9 @@ impl Editor {
     pub fn run_scheduled(&mut self) -> bool {
         // `deferred_events` is a queue of the main loop too.
         let au = self.run_deferred_au();
-        self.run_scheduled_folds() || au
+        let folds = self.run_scheduled_folds();
+        let timers = self.run_timers();
+        folds || au || timers
     }
 
     fn run_scheduled_folds(&mut self) -> bool {
@@ -858,6 +860,8 @@ impl Editor {
         if let Some(mut sleep) = self.sleeper.take() {
             sleep(self, dur);
             self.sleeper = Some(sleep);
+        } else {
+            self.advance_timers(dur);
         }
     }
 

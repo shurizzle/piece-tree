@@ -221,6 +221,8 @@ pub(in crate::editor) struct State {
     pub last_dict_func: usize,
     /// `trylevel`: the `:try` conditionals open, over all the nested `do_cmdline`s.
     pub trylevel: usize,
+    /// `callback_depth`: the callbacks running (timers; `state()` has one `c` each, at most three).
+    pub callback_depth: usize,
     /// An exception is being thrown, and which (`did_throw`, `current_exception`).
     pub did_throw: bool,
     pub current_exception: Option<super::exceptions::ExRef>,

@@ -25,7 +25,6 @@ pub(super) fn f_reg_executing(e: &mut Editor, _: &[Value]) -> Value {
 }
 
 /// `state([what])`: the chars of what is busy, those of `what` only when given.
-// shortcut: no 'c' (callbacks of timers and jobs): rim has none, upgrade when it has
 pub(super) fn f_state(e: &mut Editor, a: &[Value]) -> Value {
     // `tv_get_string`: after a type error the include is empty.
     let include = a.first().map(|v| e.str_chk(v).unwrap_or_default());
@@ -42,6 +41,10 @@ pub(super) fn f_state(e: &mut Editor, a: &[Value]) -> Value {
     add('x', e.au.busy);
     add('a', e.ins_compl_active());
     add('S', !e.was_safe);
+    // `get_callback_depth()`: one `c` for each callback running, at most three.
+    for _ in 0..e.scripts.callback_depth.min(3) {
+        add('c', true);
+    }
     add('s', e.msgs.scrolled);
     string(out)
 }

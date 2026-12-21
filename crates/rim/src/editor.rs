@@ -434,6 +434,8 @@ pub struct Editor {
     vim_vars: script::Vars,
     /// What the scripts keep: `s:` variables, the files being sourced.
     scripts: script::State,
+    /// The timers (`timer_start()`...), run from the event loop (`evloop.rs`, `Editor::run_timers`).
+    timers: script::timers::Timers,
     buffers: Vec<Buffer>,
     windows: Vec<Window>,
     split: windows::Split,
@@ -1097,6 +1099,7 @@ impl Editor {
             func_vars: script::new_vars(),
             vim_vars: script::init_vim_vars(),
             scripts: script::State::new(),
+            timers: Default::default(),
             buffers: Vec::new(),
             windows: Vec::new(),
             split: windows::Split::Win(FIRST_WIN_ID),

@@ -185,6 +185,12 @@ fn key_reader(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<S
                     return None;
                 }
             }
+            // A blocking wait (`getchar()`; not `getchar(0)` or a peek) runs the main loop's events: the timers due, whose
+            // changes are drawn before it waits on.
+            let waiting = !peek && wait != Some(Duration::ZERO);
+            if waiting && editor.run_timers() {
+                drawn = false;
+            }
             let left = end.map(|e| e.saturating_duration_since(Instant::now()));
             // A wait that is not over shows what there is first (what the script has echoed).
             if !drawn && left != Some(Duration::ZERO) {
@@ -196,6 +202,11 @@ fn key_reader(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<S
             }
             let esc = shared.borrow().esc_left(editor.keycode_wait());
             let timeout = match (left, esc) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
+            let timer = if waiting { editor.timer_wait() } else { None };
+            let timeout = match (timeout, timer) {
                 (Some(a), Some(b)) => Some(a.min(b)),
                 (a, b) => a.or(b),
             };
@@ -245,9 +256,13 @@ fn sleeper(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdo
             if left.is_zero() {
                 return;
             }
+            let timeout = match (Some(left), editor.timer_wait()) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
             let mut sh = shared.borrow_mut();
             sh.fed = false;
-            if let Err(e) = el.borrow_mut().dispatch(Some(left), &mut sh) {
+            if let Err(e) = el.borrow_mut().dispatch(timeout, &mut sh) {
                 sh.err = Some(io::Error::other(e.to_string()));
                 return;
             }
@@ -296,13 +311,23 @@ fn waiter(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdou
                     return false;
                 }
             }
+            if editor.run_timers()
+                && let Err(e) = editor.render(&mut *out.borrow_mut())
+            {
+                shared.borrow_mut().err = Some(e);
+                return false;
+            }
             let left = end.saturating_duration_since(Instant::now());
             if left.is_zero() {
                 return false;
             }
+            let timeout = match (Some(left), editor.timer_wait()) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (a, b) => a.or(b),
+            };
             let mut sh = shared.borrow_mut();
             sh.fed = false;
-            if let Err(e) = el.borrow_mut().dispatch(Some(left), &mut sh) {
+            if let Err(e) = el.borrow_mut().dispatch(timeout, &mut sh) {
                 sh.err = Some(io::Error::other(e.to_string()));
                 return false;
             }
