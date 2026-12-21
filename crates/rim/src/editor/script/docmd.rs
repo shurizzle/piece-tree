@@ -221,6 +221,11 @@ pub(in crate::editor) struct State {
     pub last_dict_func: usize,
     /// `trylevel`: the `:try` conditionals open, over all the nested `do_cmdline`s.
     pub trylevel: usize,
+    /// `DOCMD_NOWAIT` for the next outermost `do_cmdline` (`nvim_command()`, `do_cmdline_cmd`): its messages do not go below each
+    /// other and nothing holds a hit-enter prompt back.
+    pub nowait: bool,
+    /// The outermost `do_cmdline` running was not `DOCMD_NOWAIT`: it holds the hit-enter prompts back (`no_wait_return`).
+    pub wait_held: bool,
     /// `callback_depth`: the callbacks running (timers; `state()` has one `c` each, at most three).
     pub callback_depth: usize,
     /// An exception is being thrown, and which (`did_throw`, `current_exception`).
@@ -641,6 +646,9 @@ impl Editor {
         // The outermost `do_cmdline` (not `DOCMD_NOWAIT`, not recursive) puts the messages of all its
         // commands below each other (`msg_scroll`), and waits for a key at the end if they do not fit.
         if self.scripts.depth == 1 {
+            self.scripts.wait_held = !self.scripts.nowait;
+        }
+        if self.scripts.depth == 1 && !self.scripts.nowait {
             self.msgs.scroll = true;
             // (Below the messages of a hit-enter prompt the first one starts a row of its own.)
             self.msgs.didout = self.msgs.under;
@@ -832,6 +840,7 @@ impl Editor {
         self.scripts.verbose = saved_verbose;
         self.scripts.depth -= 1;
         if self.scripts.depth == 0 {
+            self.scripts.wait_held = false;
             self.msgs.scroll = false;
             self.msgs.didout = false;
             // Interrupted at `-- More --`: the message the command wrote is cleared (`wait_return` with `quit_more` redraws the window);

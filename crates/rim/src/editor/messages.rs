@@ -170,6 +170,9 @@ pub(super) struct Messages {
     pub scrolled: bool,
     /// Enter, Space and Esc only dismiss it (`hit-enter` of `messagesopt`); otherwise any key also runs.
     pub prompt: bool,
+    /// The message ends in a line break that wrote nothing on the row after it (`msg_didout` off): a hit-enter prompt goes on that row
+    /// (`hit_return_msg`), not below it.
+    pub nl_open: bool,
     /// The first line shown by the pager (`more`) while the message is taller than the screen, the lines of a page, and all of them.
     pub pager: Option<usize>,
     pub page: usize,
@@ -352,6 +355,7 @@ impl Messages {
         // `msg_start` with `msg_scroll`: a message after another one starts on the next row, and keeps its
         // own colour.
         let own = level;
+        self.nl_open = false;
         // (An empty `:echo` started a row and wrote nothing on it, `msg_didout` is off: the next message goes on that row.)
         let open = self.scroll && !self.didout && !text.is_empty() && std::mem::take(&mut self.open_row);
         let joined = (self.scroll && self.didout && !text.is_empty()) || open;
@@ -534,6 +538,7 @@ impl Messages {
 
     /// `:echon`: continues the message of this command line; the first one just shows.
     pub fn append(&mut self, level: Level, text: &str, keep: usize) {
+        self.nl_open = false;
         if self.scroll && (self.didout || (self.open_row && !text.is_empty())) {
             self.open_row = false;
             self.didout = true;
@@ -570,6 +575,7 @@ impl Messages {
     }
 
     pub fn clear(&mut self) {
+        self.nl_open = false;
         self.didout = false;
         self.open_row = false;
         self.cleared += 1;
@@ -724,6 +730,32 @@ impl Editor {
     pub(super) fn info(&mut self, text: impl Into<String>) {
         let text = self.msg_strtrunc(text.into());
         self.info_whole(text);
+    }
+
+    /// `msg_end` -> `wait_return(false)`: a message that scrolled the screen up (`need_wait_return`) asks for a key now, unless the
+    /// outermost command line holds the prompt back to its end (`no_wait_return`). The messages and the prompt stay above what is
+    /// written next (no redraw in between).
+    // shortcut: only the messages of a recovery from the ATTENTION prompt call it, every `msg()` of Neovim does; when another
+    // caller needs the prompt in the middle of a command.
+    pub(super) fn msg_end(&mut self) {
+        if self.headless || self.scripts.wait_held || self.scripts.msg_silent > 0 || !self.msgs.text().contains('\n') || self.key_reader.is_none() {
+            return;
+        }
+        self.msgs.prompt = true;
+        // The line break after the message is written after the prompt (`msg_putchar('\n')` follows `msg()`).
+        self.msgs.nl_open = self.msgs.text().ends_with('\n');
+        let _ = self.get_key(None, false);
+        self.msgs.nl_open = false;
+        // `hit_return_msg` wrote the prompt on the row after the message (on the empty one after a line break); what comes next goes
+        // below it.
+        let had_nl = self.msgs.text().ends_with('\n');
+        let text = format!("{}{}Press ENTER or type command to continue", self.msgs.text(), if had_nl { "" } else { "\n" });
+        let n = text.split('\n').count();
+        self.msgs.levels.resize(n - 1, Level::Info);
+        self.msgs.levels.push(Level::More);
+        self.msgs.cur = Some((self.msgs.levels[0], text));
+        self.msgs.seq += 1;
+        self.msgs.didout = true;
     }
 
     /// `info` for a listing written with `msg_puts` (not `msg()`): `:filter` does not drop it whole, the listing filters

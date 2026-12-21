@@ -797,6 +797,11 @@ pub struct Editor {
     still_may_intro: bool,
     /// `:intro` was given: the next frame is the intro alone, and the next key only takes it away (`ex_intro`).
     intro_colon: bool,
+    /// The rows of the windows of the last frame no message scrolled up: `update_screen` is not called while one did
+    /// (`msg_scrolled`), the windows show these under it.
+    frozen_rows: Option<Vec<Vec<render::Span>>>,
+    /// The screen is not redrawn under the messages (the ATTENTION prompt), until a frame has no message that scrolled up.
+    pub(super) frozen: bool,
     /// `u_oldcount` and `u_newcount`: lines in the regions an undo or redo replaced, before and after.
     u_oldcount: i64,
     u_newcount: i64,
@@ -816,6 +821,9 @@ pub struct Editor {
     /// next are the same text when a row is empty, Neovim's call is for the rows.
     line_add: Option<usize>,
     line_add_now: Option<usize>,
+    /// The edits of a command that tells the swap file's memline its own `ml_*` calls when it is done (`open_line`,
+    /// `do_join`) do not reach it one by one.
+    swap_batch: u32,
     /// The next edit as the command asks it (start byte, bytes taken, bytes put): `Document` trims what both sides share, which moves the
     /// splice Neovim reports (a join when the next line is empty: Neovim's tree is edited at the end of the first line; `set_indent`
     /// replaces the whole indent).
@@ -1307,6 +1315,8 @@ impl Editor {
             redraw_forced: false,
             headless: false,
             still_may_intro: false,
+            frozen_rows: None,
+            frozen: false,
             intro_colon: false,
             u_oldcount: 0,
             u_newcount: 0,
@@ -1317,6 +1327,7 @@ impl Editor {
             line_del_now: None,
             line_add: None,
             line_add_now: None,
+            swap_batch: 0,
             splice_as: None,
             splice_as_now: None,
             last_search: None,
@@ -1624,13 +1635,27 @@ impl Editor {
     }
 
     /// The first buffer was opened before the init file: its swap file is created now (`check_need_swap`).
-    pub fn swap_after_start(&mut self) {
+    /// `no_wait_return` of `main()` around `create_windows` (`rim -r`).
+    pub fn hold_wait_return(&mut self, on: bool) {
+        self.scripts.wait_held = on;
+    }
+
+    /// False when the answer at the ATTENTION prompt was "Quit" or "Abort": rim exits with 1 (`check_swap_exists_action`).
+    pub fn swap_after_start(&mut self) -> bool {
         let id = self.buf.id;
         let newfile = self.buf.new_file || !self.buf.path.as_deref().is_some_and(|p| p.exists());
         self.swap_init_buffer(id);
         let saved = self.swap_dialog_enter();
+        // `create_windows` runs with `no_wait_return` set: the messages of a recovery wait once, at the end.
+        let held = std::mem::replace(&mut self.scripts.wait_held, true);
         self.swap_check_need_swap(id, newfile);
+        let quit = self.swap_state.exists_action == swap::SEA_QUIT;
+        if !quit {
+            self.handle_swap_exists(None);
+        }
+        self.scripts.wait_held = held;
         self.swap_dialog_leave(saved);
+        !quit
     }
 
     pub fn finish_start(&mut self) {
@@ -2209,7 +2234,7 @@ impl Editor {
         let line_add = self.line_add.take();
         let r = f(&mut self.buf.doc);
         // `changed()`: the line operations reach the memline mirror, then the swap file is created at the first change.
-        if self.swap_enabled {
+        if self.swap_enabled && self.swap_batch == 0 {
             let id = self.buf.id;
             let after = self.buf.doc.text().clone();
             let edits = self.buf.doc.last_edits().to_vec();
@@ -4186,6 +4211,8 @@ impl Editor {
         let after_code = self.buf.opts.cindent && do_cindent && below && !self.has_format_option('/');
         let (prefix, _, _) = self.comment_prefix(self.win.line, &line, line.len(), newindent, do_comments, !below, false, after_code);
         let indent = prefix;
+        let lines_before = self.line_count();
+        self.swap_batch += 1;
         if below {
             self.marks_below = true;
             self.line_add = Some(self.win.line + 1);
@@ -4195,6 +4222,12 @@ impl Editor {
         } else {
             self.line_add = Some(self.win.line);
             self.edit_insert(self.buf.doc.text().line_to_offset(self.win.line), &format!("{indent}\n"));
+        }
+        self.swap_batch -= 1;
+        // `open_line(FORWARD)` in Insert mode (the repeats of `3o`) also truncates the line above at the cursor.
+        let head = (below && matches!(self.mode, Mode::Insert)).then(|| self.win.line - 1);
+        if self.line_count() > lines_before {
+            self.swap_ml_open_line(self.win.line, head);
         }
         // `Insstart` of `o` and `O` is the start of the new line, before its indent, and so is `'.`.
         if !matches!(self.mode, Mode::Insert) {
@@ -4981,7 +5014,10 @@ impl Editor {
         self.u_save_lines(first, (first + times).min(self.line_count() - 1));
         let first_len = self.buf.doc.text().line(first).len();
         let mut joined = false;
+        let mut n_joined = 0;
+        let lines_before = self.line_count();
         let mut prev_end = self.buf.doc.text().line(first).chars().last();
+        self.swap_batch += 1;
         // `do_join`: the folds are updated twice, by `changed_lines` of the joined line (the lines below it still there, the folds
         // not yet moved) and by `del_lines`.
         let two_step = self.fold_iems_any();
@@ -5031,6 +5067,12 @@ impl Editor {
             self.marks_join = false;
             self.set_col(col);
             joined = true;
+            n_joined += 1;
+        }
+        self.swap_batch -= 1;
+        // ('nomodifiable' joins a copy: nothing changed.)
+        if joined && self.line_count() + n_joined == lines_before {
+            self.swap_ml_join(first, n_joined);
         }
         if two_step {
             self.fold_update_off -= 1;
@@ -6850,6 +6892,8 @@ impl Editor {
         }
         self.marks_split = true;
         self.ins_no_break = true;
+        let lines_before = self.line_count();
+        self.swap_batch += 1;
         self.insert(&format!("\n{prefix}"));
         self.ins_no_break = false;
         self.marks_split = false;
@@ -6868,6 +6912,10 @@ impl Editor {
             let b = graphemes::col_of(&rest, from + blanks);
             let range = self.range((at, self.win.col), (at, b), Kind::Exclusive);
             self.edit_delete(range);
+        }
+        self.swap_batch -= 1;
+        if self.line_count() > lines_before {
+            self.swap_ml_open_line(at, Some(at - 1));
         }
         // `open_line`: no `U` after adding a line.
         self.u_clearline();

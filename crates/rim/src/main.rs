@@ -154,11 +154,15 @@ fn run() -> io::Result<u8> {
         editor.diff_mode_windows();
     }
     if recovery {
-        if !editor.swap_recover(true) {
+        // `create_windows` with `no_wait_return` set: the messages wait once, at the end.
+        editor.hold_wait_return(true);
+        let ok = editor.swap_recover(true);
+        editor.hold_wait_return(false);
+        if !ok {
             return Ok(1);
         }
-    } else {
-        editor.swap_after_start();
+    } else if !editor.swap_after_start() {
+        return Ok(1);
     }
     editor.finish_start();
     for c in &commands {

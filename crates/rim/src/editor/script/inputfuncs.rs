@@ -292,7 +292,10 @@ fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
     // Neovim without a screen answers the default and leaves the buttons out: `:redir` collects the message only.
     e.capture_msg(&format!("{msg}\n"), false);
     // `display_confirm_msg` and the buttons of `prompt_for_input(confirm_buttons, HLF_M, ..)`: all in `MoreMsg`.
-    let all = format!("{msg}\n{shown}: ");
+    // `confirm_msg` starts with a line break: on an empty message row (no message, no command line typed) it scrolls up a blank row.
+    let typed = e.cmdline_left.as_ref().is_some_and(|(seq, cl, _)| *seq == e.msgs.seq && *cl == e.msgs.cleared);
+    let lead = if e.msgs.text().is_empty() && !typed { "\n" } else { "" };
+    let all = format!("{lead}{msg}\n{shown}: ");
     e.next_msg_in(&all, "MoreMsg");
     e.show_echo(all);
     let mut hit = None;

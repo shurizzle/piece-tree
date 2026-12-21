@@ -784,9 +784,13 @@ impl Editor {
             let newfile = self.buf.new_file;
             self.swap_init_memline(id, !self.buf.empty_at_open);
             self.swap_init_buffer(id);
-            let saved_sea = self.swap_dialog_enter();
+            // The ATTENTION prompt asks when the command that enters the buffer set `swap_exists_action` (`goto_buffer`, `do_ecmd`).
             self.swap_check_need_swap(id, newfile);
-            self.swap_dialog_leave(saved_sea);
+            // `readfile` reads nothing after "Quit": `handle_swap_exists` of the caller unloads the buffer.
+            if self.swap_state.exists_action == super::swap::SEA_QUIT {
+                self.buf.load(Document::new(""), true, false);
+                self.au.read = false;
+            }
         }
     }
 
@@ -1094,7 +1098,14 @@ impl Editor {
             }
             // The current buffer was made over for this file: it is read now.
             if id == prev && self.buf.unloaded {
+                // `do_ecmd`: `swap_exists_action = SEA_DIALOG` while the file is read, `handle_swap_exists` after.
+                self.swap_state.exists_action = super::swap::SEA_DIALOG;
                 self.load_current();
+                let quit = self.swap_state.exists_action == super::swap::SEA_QUIT;
+                self.handle_swap_exists(Some(prev));
+                if quit {
+                    return Err(String::new());
+                }
                 self.win.reset_view();
                 (self.win.line, self.win.col) = (0, 0);
                 return Ok(());
@@ -1119,6 +1130,10 @@ impl Editor {
                     return Err(String::new());
                 }
             }
+            // `do_ecmd` of a buffer that is not loaded: `swap_exists_action = SEA_DIALOG` while it is read.
+            if !loaded {
+                self.swap_state.exists_action = super::swap::SEA_DIALOG;
+            }
             self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
             // `do_ecmd`: `curwin->w_pcmark` goes back to line 1, column 0 on another file.
             if self.buf.id == id {
@@ -1126,10 +1141,18 @@ impl Editor {
             }
             // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
             if self.buf.id != id && self.aborting() {
+                self.swap_state.exists_action = super::swap::SEA_NONE;
                 return Err(String::new());
             }
             self.unload_if_unused(prev, !hide);
             self.enter_events();
+            if !loaded {
+                let quit = self.swap_state.exists_action == super::swap::SEA_QUIT;
+                self.handle_swap_exists(Some(prev));
+                if quit {
+                    return Err(String::new());
+                }
+            }
             // `do_ecmd` of a buffer that is loaded already: `msg_start()` before the file info (`'shortmess'` `F` has it off).
             if loaded {
                 self.oldbuf_message();
@@ -1207,12 +1230,20 @@ impl Editor {
             let newfile = self.buf.new_file;
             self.swap_init_memline(id, had_bytes);
             self.swap_init_buffer(id);
-            let saved_sea = self.swap_dialog_enter();
+            // `do_ecmd`: `swap_exists_action = SEA_DIALOG` while the file is read.
+            self.swap_state.exists_action = super::swap::SEA_DIALOG;
             self.swap_check_need_swap(id, newfile);
-            self.swap_dialog_leave(saved_sea);
+            // `readfile` does not read the file after "Quit" at the ATTENTION prompt: `open_buffer` gives `BufEnter` and fails, and
+            // `do_ecmd` fails after `handle_swap_exists`.
+            if self.swap_state.exists_action == super::swap::SEA_QUIT {
+                self.au_buf(super::script::auevents::EVENT_BUFENTER, id);
+                self.handle_swap_exists(Some(prev));
+                return Err(String::new());
+            }
         }
         if self.read_pre() {
             self.enter_after_read();
+            self.handle_swap_exists(Some(prev));
             return Ok(());
         }
         self.dir_message();
@@ -1223,6 +1254,7 @@ impl Editor {
         }
         self.read_post();
         self.enter_after_read();
+        self.handle_swap_exists(Some(prev));
         Ok(())
     }
 
@@ -1370,8 +1402,7 @@ impl Editor {
             } else if !arg.is_empty() {
                 return Err(format!("E488: Trailing characters: {arg}"));
             }
-            let ok = if addr_count == 0 { self.do_buffer_goto(split, BufStart::Current, true, 0, forceit) } else { self.do_buffer_goto(split, BufStart::First, true, line2, forceit) };
-            let _ = ok;
+            self.goto_buffer(split, |e| if addr_count == 0 { e.do_buffer_goto(split, BufStart::Current, true, 0, forceit) } else { e.do_buffer_goto(split, BufStart::First, true, line2, forceit) });
             return Ok(());
         }
         // `ADDR_OTHER`: the default is 1, not the cursor line.
@@ -1379,14 +1410,31 @@ impl Editor {
             line2 = 1;
         }
         let line2 = i64::from(line2 as i32);
-        let _ = match name {
-            "bnext" => self.do_buffer_goto(split, BufStart::Current, true, line2, forceit),
-            "bprevious" | "bNext" => self.do_buffer_goto(split, BufStart::Current, false, line2, forceit),
-            "bmodified" => self.do_buffer_goto(split, BufStart::Mod, true, line2, forceit),
-            "brewind" => self.do_buffer_goto(split, BufStart::First, true, 0, forceit),
-            _ => self.do_buffer_goto(split, BufStart::Last, false, 0, forceit),
-        };
+        self.goto_buffer(split, |e| match name {
+            "bnext" => e.do_buffer_goto(split, BufStart::Current, true, line2, forceit),
+            "bprevious" | "bNext" => e.do_buffer_goto(split, BufStart::Current, false, line2, forceit),
+            "bmodified" => e.do_buffer_goto(split, BufStart::Mod, true, line2, forceit),
+            "brewind" => e.do_buffer_goto(split, BufStart::First, true, 0, forceit),
+            _ => e.do_buffer_goto(split, BufStart::Last, false, 0, forceit),
+        });
         Ok(())
+    }
+
+    /// `goto_buffer`: `go` enters the buffer with the ATTENTION prompt on (`SEA_DIALOG`, unless an answer is set already), then
+    /// `handle_swap_exists`; "Quit" of a split form closes the new window, nothing else.
+    pub(super) fn goto_buffer(&mut self, split: bool, go: impl FnOnce(&mut Self) -> bool) {
+        let (save_sea, old) = (self.swap_state.exists_action, self.buf.id);
+        if self.swap_state.exists_action == super::swap::SEA_NONE {
+            self.swap_state.exists_action = super::swap::SEA_DIALOG;
+        }
+        go(self);
+        if self.swap_state.exists_action == super::swap::SEA_QUIT && split {
+            // Quitting means closing the split window, nothing else.
+            let _ = self.win_close(self.win.id, true);
+            self.swap_state.exists_action = save_sea;
+        } else {
+            self.handle_swap_exists(Some(old));
+        }
     }
 
     /// `check_can_set_curbuf_forceit`: false, with `E1513`, when the window keeps its buffer ('winfixbuf') and there is no `!`.

@@ -51,9 +51,41 @@ leaves. Recovery reads the same tree; block 0 carries the fields `swapinfo()` re
   The mirror keeps the data blocks in memory (like Neovim's cached blocks, about the swap file's size, no eviction) and no
   full copy of the swap image; a write batch copies each dirty block only while it is written.
 
+- Neovim's block numbers after `:preserve` depend on the order of its block map, which every read (`ml_get`, `ml_find_line`)
+  changes as well as every edit: `Memline::get`/`find` replay a read. The mirror sees the edits of the editor, not its reads (the
+  fixture tests replay the reads Neovim traced), so in the editor a delete or a sync may number the negative blocks it translates
+  differently from Neovim; the tree, the counts and recovery are the same. Block 0 is taken (`mf_get(0)`) when a file is read
+  (`check_need_swap` comes before the lines), at `ml_open_file`, `ml_timestamp` and `ml_setname` (`upd_block0`); `ml_setflags`
+  changes it in place (`set_block0`). `ml_preserve` forgets the stack after each sync (`ml_stack_top = 0`).
+- Commands that split or join lines tell the memline their own calls (`Editor::swap_batch` holds back the edits of the splice):
+  Enter in Insert mode and `o`/`O` are `open_line` (`ml_append` of the new line, `ml_replace` when its indent is set, then
+  `ml_replace` of the head), `J`/`:join` is `do_join` (`ml_replace` of the first line, then `del_lines`).
+- Byte fixtures (`script/cases/swap_neovim*.swp`, recorded from Neovim 0.12.7 with `updatecount=200`, the dynamic fields
+  of block 0 masked): fresh 3-line and 30-line files, setline/append/delete, block delete and reuse, a 700-line file (pointer
+  block split, `ptrsplit`), a block delete before `:preserve` (`blockdelete`), Enter inside a line (`enter`), `J` and `3J`
+  (`join`, `join3`), `o` and `O` (`opena`, `openb`), `3dd` and `dd` of the last line (`dd3`, `ddlast`).
+- The ATTENTION prompt is `E325` (`emsg`) and `do_dialog` with the buttons of `findswapname` (no `(D)elete it` when the process
+  runs): the message starts on a new row and scrolls up under a `msgsep` row; "Quit" and "Abort" leave the file unread and go to
+  the buffer before or a new empty one (`handle_swap_exists`), "Recover" reads the file and recovers it. The commands that ask
+  set `swap_exists_action` to `SEA_DIALOG` as Neovim's do: `:edit` (`do_ecmd`), and `:buffer`/`:sbuffer` and their family,
+  `:argdo`/`:bufdo` of a buffer not loaded (`Editor::goto_buffer`, `goto_buffer` of `buffer.c`: "Quit" after `:sbuffer`
+  closes the new window); `load_current` alone (`bufload()`, API) does not ask.
+- The dialog and what the command writes after it are drawn over the screen as it was (`Editor::frozen`: the windows keep the
+  rows of the last frame while a message is scrolled up). Esc is `SEA_CHOICE_NONE` (a line break, the hit-enter prompt). Under
+  `nvim_command()`/`do_cmdline_cmd` (`DOCMD_NOWAIT`, `Scripts::nowait`) nothing holds the hit-enter prompt back
+  (`no_wait_return` is 0): each message of a recovery waits for a key where it is written (`Editor::msg_end`), so a UI sees
+  `Using swap file` alone first; a typed `:recover`/`:edit` (`Scripts::wait_held`) waits once, at the end.
+- Its screens are `attention.cases` (`tools/attention_oracle.py`: `:edit`, `:buffer`, `:sbuffer`; the directory of a case has a
+  fixed length and is masked, the full name in `Original file` wraps at the same place), replayed by
+  `attention_prompt_draws_as_neovim_does`.
+
 ## Not yet
 
-- Pointer block split above 170 data blocks is ported but has no recorded byte fixture; deleting a block that leaves an
-  earlier negative block can leave different untouched negatives negative than Neovim (recovery/pointer semantics stay valid).
-- Line-splitting edits (Enter inside a line) are mapped as a replace/append from their splice; whole-line edits match
-  Neovim's fixtures.
+- Only the messages of a recovery wait in the middle of a command (`msg_end`), and only after an ATTENTION prompt is the screen
+  kept under scrolled messages; Neovim does both for every message.
+- `load_current` reads the file before the swap check (the memline mirror is built from the lines); on "Quit" the text is
+  dropped, nothing of it was shown.
+- The memline mirror sees edits, not reads (`ml_get` of drawing, motions, searches): after a `:preserve` or a `:w` with two or
+  more blocks appended since the file was read, their numbers can differ from Neovim's (same tree, same recovery).
+- `rim`'s message rows have the attribute of `Normal`, Neovim's the one of the empty `MsgArea` (same look; the replay test maps
+  one to the other).

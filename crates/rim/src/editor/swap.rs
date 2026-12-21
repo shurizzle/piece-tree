@@ -22,6 +22,7 @@ const FNAME_NOCRYPT: usize = 898;
 const B0_FNAME_OFF: usize = 2 + 10 + 4 * 4 + 40 + 40;
 
 pub(in crate::editor) const SEA_NONE: u8 = 0;
+pub(in crate::editor) const SEA_DIALOG: u8 = 1;
 pub(in crate::editor) const SEA_QUIT: u8 = 2;
 pub(in crate::editor) const SEA_RECOVER: u8 = 3;
 pub(in crate::editor) const SEA_READONLY: u8 = 4;
@@ -510,6 +511,12 @@ impl Editor {
         let lines = buf_lines(self, id).unwrap_or_default();
         let refs: Vec<&str> = lines.iter().map(String::as_str).collect();
         let mut ml = memline::Memline::new();
+        // `readfile` calls `check_need_swap` before it reads the lines: the swap file opens first.
+        let opens = self.global_opts.updatecount != 0
+            && self.buffer(id).is_some_and(|b| b.opts.swapfile && !b.opts.bt_dontwrite() && b.swap.fname.is_none() && (!b.opts.readonly || !b.new_file));
+        if opens {
+            ml.open_before_read();
+        }
         ml.read_file(&refs, had_bytes);
         if let Some(b) = self.buffer_mut(id) {
             b.swap.ml = Some(ml);
@@ -617,11 +624,49 @@ impl Editor {
         }
     }
 
+    /// `open_line`: `ml_append` of the new line `new` (0-based) without the indent `set_indent` puts back, `ml_replace` of
+    /// it when it has one, then in Insert mode `ml_replace` of the line `head` it was split from. Then `changed()`.
+    pub(in crate::editor) fn swap_ml_open_line(&mut self, new: usize, head: Option<usize>) {
+        if !self.swap_enabled {
+            return;
+        }
+        let id = self.buf.id;
+        let text = self.buf.doc.text().clone();
+        if let Some(ml) = self.buf.swap.ml.as_mut() {
+            let line = text.line(new);
+            let extra = line.trim_start_matches([' ', '\t']);
+            ml.append_line(new as i32, extra);
+            if extra.len() != line.len() {
+                ml.replace_line(new as i32 + 1, &line);
+            }
+            if let Some(h) = head {
+                ml.replace_line(h as i32 + 1, &text.line(h));
+            }
+        }
+        self.swap_changed(id);
+    }
+
+    /// `do_join`: `ml_replace` of the joined line `first` (0-based), then `del_lines` of the `count` lines after it.
+    pub(in crate::editor) fn swap_ml_join(&mut self, first: usize, count: usize) {
+        if !self.swap_enabled {
+            return;
+        }
+        let id = self.buf.id;
+        let text = self.buf.doc.text().clone();
+        if let Some(ml) = self.buf.swap.ml.as_mut() {
+            ml.replace_line(first as i32 + 1, &text.line(first));
+            for _ in 0..count {
+                ml.delete_line(first as i32 + 2);
+            }
+        }
+        self.swap_changed(id);
+    }
+
     /// `do_exedit`: the ATTENTION dialog is enabled while a file is loaded (`swap_exists_action = SEA_DIALOG`).
     pub(in crate::editor) fn swap_dialog_enter(&mut self) -> u8 {
         let saved = self.swap_state.exists_action;
         if self.swap_state.exists_action == SEA_NONE {
-            self.swap_state.exists_action = 1;
+            self.swap_state.exists_action = SEA_DIALOG;
         }
         saved
     }
@@ -629,6 +674,39 @@ impl Editor {
     /// `handle_swap_exists`: `swap_exists_action` is reset after the file is loaded.
     pub(in crate::editor) fn swap_dialog_leave(&mut self, saved: u8) {
         self.swap_state.exists_action = saved;
+    }
+
+    /// `handle_swap_exists(old_curbuf)`: what the answer at the ATTENTION prompt asks for once the buffer is entered. "Quit" and
+    /// "Abort" (`SEA_QUIT`) unload it and go back to `old`, or to a new empty buffer when `old` is none, gone or this buffer
+    /// (made with the autocommands blocked); "Recover" recovers it from the swap file.
+    pub(in crate::editor) fn handle_swap_exists(&mut self, old: Option<usize>) {
+        match self.swap_state.exists_action {
+            SEA_QUIT => {
+                // don't want it again
+                self.swap_state.exists_action = SEA_NONE;
+                let cur = self.buf.id;
+                let target = match old {
+                    Some(o) if o != cur && self.buffer(o).is_some() => o,
+                    _ => {
+                        let id = self.new_scratch();
+                        if let Some(b) = self.buffer_mut(id) {
+                            b.listed = true;
+                        }
+                        id
+                    }
+                };
+                self.switch_buffer_as(target, true, Some(super::bufdel::BufAction::Unload));
+                self.unload_if_unused(cur, true);
+                self.enter_events();
+            }
+            SEA_RECOVER => {
+                self.msgs.scroll = true;
+                self.swap_recover(false);
+                self.check_modelines();
+            }
+            _ => {}
+        }
+        self.swap_state.exists_action = SEA_NONE;
     }
 
     /// `check_need_swap`: after reading a file (or a new file) into a buffer.
@@ -677,7 +755,7 @@ impl Editor {
             let mut writes = Vec::new();
             let mut bytes = Vec::new();
             if let Some(ml) = self.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()) {
-                ml.set_block0(&zero);
+                ml.upd_block0(&zero);
                 writes = ml.take_writes();
             } else {
                 let lines: Vec<String> = buf_lines(self, id).unwrap_or_default();
@@ -814,7 +892,7 @@ impl Editor {
         let eol = self.buffer(id).map_or(piece_tree::LineEnding::Lf, |b| b.doc.eol());
         let zero = zero_block(Some(&ff), &fname, modified, eol);
         if let Some(ml) = self.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()) {
-            ml.set_block0(&zero);
+            ml.upd_block0(&zero);
             let writes = ml.take_writes();
             Self::write_writes(&fname, &writes);
         } else {
@@ -932,7 +1010,8 @@ impl Editor {
                     && !recovered
                     && let Some(info) = read_block0(&fname)
                 {
-                        let sw_fname = info.fname_raw.trim_end_matches('\0').to_string();
+                        // `b0_fname` is a C string: the encoding and the flags at the end of its field are not part of it.
+                        let sw_fname = info.fname_raw.split('\0').next().unwrap_or("").to_string();
                         if info.flags & 4 != 0 {
                             let ff0 = ffname.as_deref().unwrap_or("");
                             let btail = &ff0[path_tail(ff0)..];
@@ -965,11 +1044,35 @@ impl Editor {
                     if choice == 0 {
                         let proc_running = read_block0(&fname).map(|i| swapfile_proc_running(i.pid, &fname) != 0).unwrap_or(false);
                         let fhname = home_replace(&fname);
-                        let mut msg = self.attention_message(id, &fname, &fhname);
+                        let msg = self.attention_message(id, &fname, &fhname);
                         if self.swap_state.exists_action != SEA_NONE {
-                            msg = format!("E325: ATTENTION\n{msg}Swap file \"{fhname}\" already exists!\n");
-                            self.error_ml(msg, true);
-                            choice = self.attention_choice(proc_running);
+                            // `attention_message` gives `E325` (`emsg`), then `do_dialog` writes the rest over it from the
+                            // command line row.
+                            self.error("E325: ATTENTION");
+                            let buttons = if proc_running {
+                                "&Open Read-Only\n&Edit anyway\n&Recover\n&Quit\n&Abort"
+                            } else {
+                                "&Open Read-Only\n&Edit anyway\n&Recover\n&Delete it\n&Quit\n&Abort"
+                            };
+                            // `readfile` asks before it reads: while the prompt waits the buffer is still empty.
+                            let shown = (self.buf.id == id).then(|| {
+                                let doc = std::mem::replace(&mut self.buf.doc, piece_tree::Document::new(""));
+                                (doc, self.win.line, self.win.col, self.win.top)
+                            });
+                            // The dialog and what the command writes after it are drawn over the screen as it was.
+                            self.frozen = true;
+                            choice = super::script::inputfuncs::do_dialog(self, &format!("{msg}Swap file \"{fhname}\" already exists!"), buttons, 1);
+                            if let Some((doc, line, col, top)) = shown {
+                                self.buf.doc = doc;
+                                (self.win.line, self.win.col, self.win.top) = (line, col, top);
+                            }
+                            // `msg_reset_scroll`: the screen did not scroll, the row of the prompt is the one the next message goes
+                            // below.
+                            self.msgs.didout = true;
+                            // compensate for missing "Delete it" button
+                            if proc_running && choice >= 4 {
+                                choice += 1;
+                            }
                         } else {
                             self.error("E325: ATTENTION");
                             self.info(msg);
@@ -993,7 +1096,14 @@ impl Editor {
                             self.swap_state.exists_action = SEA_QUIT;
                             self.got_int = true;
                         }
-                        _ => {}
+                        // `msg_puts("\n")`, and `need_wait_return` (unless `msg_silent`).
+                        _ => {
+                            if self.scripts.msg_silent == 0 {
+                                let keep = self.buf.opts.msg_history;
+                                self.msgs.append(super::messages::Level::Info, "\n", keep);
+                                self.msgs.nl_open = true;
+                            }
+                        }
                     }
                     if choice != 0 && fs::symlink_metadata(&fname).is_err() {
                         break;
@@ -1053,60 +1163,6 @@ impl Editor {
         msg.push_str(fname);
         msg.push_str("\"\n    to avoid this message.\n");
         msg
-    }
-
-    /// The dialog of the ATTENTION prompt: the button number, the default (1) when no key comes.
-    fn attention_choice(&mut self, proc_running: bool) -> i64 {
-        let buttons = if proc_running {
-            "&Open Read-Only\n&Edit anyway\n&Recover\n&Quit\n&Abort"
-        } else {
-            "&Open Read-Only\n&Edit anyway\n&Recover\n&Delete it\n&Quit\n&Abort"
-        };
-        let default = 1i64;
-        let mut hotkeys = Vec::new();
-        for b in buttons.split('\n') {
-            let mut key = None;
-            for c in b.chars() {
-                if c == '&' {
-                    continue;
-                }
-                if key.is_none() {
-                    key = Some(c.to_lowercase().next().unwrap_or(c));
-                }
-            }
-            hotkeys.push(key.unwrap_or(' '));
-        }
-        let saved = std::mem::replace(&mut self.dialog, true);
-        let mut hit = None;
-        while hit.is_none() {
-            let Some(ev) = self.attention_key() else { hit = Some(default); break };
-            use crate::keys::KeyCode;
-            let ctrl = ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL);
-            hit = match ev.code {
-                KeyCode::Enter => Some(default),
-                KeyCode::Char('j' | 'm') if ctrl => Some(default),
-                KeyCode::Escape => Some(0),
-                KeyCode::Char('c') if ctrl => Some(0),
-                KeyCode::Char(c) if !ctrl => {
-                    let c = c.to_lowercase().next().unwrap_or(c);
-                    hotkeys.iter().position(|&h| h == c).map(|i| i as i64 + 1)
-                }
-                _ => None,
-            };
-        }
-        self.dialog = saved;
-        let mut choice = hit.unwrap_or(default);
-        if proc_running && choice >= 4 {
-            choice += 1;
-        }
-        choice
-    }
-
-    fn attention_key(&mut self) -> Option<crate::keys::KeyEvent> {
-        let normal = std::mem::take(&mut self.exec_normal);
-        let ev = self.get_key(None, false);
-        self.exec_normal = normal;
-        ev
     }
 
     /// `do_swapexists`: the choice from `v:swapchoice` of the SwapExists autocommands.
@@ -1371,8 +1427,10 @@ impl Editor {
         let b0_mtime = char_to_long(&bytes[16..20]);
         let ffname = self.buf.ffname();
         self.info_whole(format!("Using swap file \"{}\"\n", home_replace(&fname_used)));
+        self.msg_end();
         let orig_name = ffname.as_deref().map(home_replace).unwrap_or_else(|| self.buf.name());
         self.info_whole(format!("Original file \"{orig_name}\"\n"));
+        self.msg_end();
         // E308: original file date against the swap file's.
         let orig_meta = ffname.as_deref().and_then(|p| fs::metadata(p).ok());
         let swap_mtime = fs::metadata(&fname_used).ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs() as i64);
@@ -1424,9 +1482,12 @@ impl Editor {
             self.info_whole("\nSee \":help E312\" for more information.\n>>>>>>>>>>>>>".into());
         } else {
             if modified {
-                self.info_whole("Recovery completed. You should check if everything is OK.\n(You might want to write out this file under another name\nand run diff with the original file to check for changes)".into());
+                self.info_whole("Recovery completed. You should check if everything is OK.".into());
+                self.msg_end();
+                self.info_whole("(You might want to write out this file under another name\nand run diff with the original file to check for changes)".into());
             } else {
                 self.info_whole("Recovery completed. Buffer contents equals file contents.".into());
+                self.msg_end();
             }
             let running = info.as_ref().map_or(0, |i| swapfile_proc_running(i.pid, &fname_used));
             let mut tail = String::from("You may want to delete the .swp file now.");
@@ -1702,6 +1763,8 @@ mod tests {
 
     #[test]
     fn swap_names_follow_makeswapname() {
+        // The current directory is read: no test may change it meanwhile.
+        let _cwd = crate::editor::script::golden::CWD_LOCK.read();
         assert_eq!(makeswapname("f.txt", "."), ".f.txt.swp");
         assert_eq!(makeswapname("d/f.txt", "."), "d/.f.txt.swp");
         assert_eq!(makeswapname("f.txt", "s"), "s/f.txt.swp");
@@ -1770,6 +1833,151 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
+    /// Compare a swap image past block 0 with a Neovim fixture, naming the first differing byte.
+    fn assert_swap_eq(got: &[u8], want: &[u8]) {
+        for (i, (a, b)) in got.iter().zip(want.iter()).enumerate().skip(PAGE) {
+            if a != b {
+                panic!("first diff at {i} block {} off {} got {:?} want {:?}", i / PAGE, i % PAGE, &got[i..(i + 16).min(got.len())], &want[i..(i + 16).min(want.len())]);
+            }
+        }
+        assert_eq!(got.len(), want.len());
+    }
+
+    #[test]
+    fn memline_port_matches_neovim_pointer_split() {
+        // 700 lines of 1000 bytes: 175 data blocks, more than one pointer block holds, so block 1 gets a level.
+        let want = include_bytes!("script/cases/swap_neovim_ptrsplit.swp");
+        let line = "x".repeat(1000);
+        let lines: Vec<&str> = (0..700).map(|_| line.as_str()).collect();
+        let mut ml = memline::Memline::new();
+        ml.open_before_read();
+        ml.read_file(&lines, true);
+        // The `ml_get` calls of `nvim --clean f.txt` (traced with lldb) move blocks in the hash order the syncs walk:
+        // `beginline` after `readfile`, a Lua `nvim_buf_get_lines` of the last line, `check_cursor_col`, then
+        // `do_modelines` (the first five lines, the last five from the end) and the cursor line again.
+        for l in [1, 700, 1].into_iter().chain(1..=5).chain((696..=700).rev()).chain([1]) {
+            ml.get(l);
+        }
+        ml.set_block0(&[0u8; 1024]);
+        assert!(ml.preserve());
+        assert_swap_eq(&ml.bytes(), want);
+    }
+
+    #[test]
+    fn memline_port_matches_neovim_block_delete_and_reuse_reads() {
+        // The calls of `nvim --clean f.txt` with `deletebufline('%', 5, 8)` and `append(4, ['NEW1', 'NEW2'])`, as lldb
+        // traced them: the reads move blocks in the hash order, which picks the numbers `:preserve` gives.
+        let want = include_bytes!("script/cases/swap_neovim_blockreuse.swp");
+        let line = "x".repeat(1000);
+        let lines: Vec<&str> = (0..30).map(|_| line.as_str()).collect();
+        let mut ml = memline::Memline::new();
+        ml.open_before_read();
+        ml.read_file(&lines, true);
+        for l in READS_AFTER_OPEN_30 {
+            ml.get(l);
+        }
+        // `u_save` reads the lines it saves, then they are deleted.
+        for l in 5..=8 {
+            ml.get(l);
+        }
+        for _ in 0..4 {
+            ml.delete_line(5);
+        }
+        ml.get(0);
+        ml.find(1);
+        ml.append_line(4, "NEW1");
+        ml.append_line(5, "NEW2");
+        ml.find(1);
+        ml.find(1);
+        ml.get(1);
+        ml.get(2);
+        ml.set_block0(&[0u8; 1024]);
+        assert!(ml.preserve());
+        assert_swap_eq(&ml.bytes(), want);
+    }
+
+    /// The reads `nvim --clean f.txt` makes on a 30-line file after `readfile` (lldb trace): `beginline`, the Lua
+    /// filetype check of the last line, `check_cursor_col`, `do_modelines`, `check_cursor_col`.
+    const READS_AFTER_OPEN_30: [i32; 14] = [1, 30, 1, 1, 2, 3, 4, 5, 30, 29, 28, 27, 26, 1];
+
+    /// Replays traced reads on a buffer's mirror: `n` is `ml_get(n)`, `-n` `ml_find_line_or_offset` reaching line `n`.
+    fn ml_reads(e: &mut Editor, gets: &[i32]) {
+        let id = e.buf.id;
+        let ml = e.buffer_mut(id).and_then(|b| b.swap.ml.as_mut()).unwrap();
+        for &l in gets {
+            if l < 0 { ml.find(-l) } else { ml.get(l) }
+        }
+    }
+
+    #[test]
+    fn memline_port_matches_neovim_block_delete_before_preserve() {
+        // Deleting a whole data block (`mf_free` of a negative block) before the first `:preserve`: Neovim leaves the
+        // block of lines 5-8 negative in the pointer block (its translation is skipped by the hash walk of `mf_sync`).
+        let want = include_bytes!("script/cases/swap_neovim_blockdelete.swp");
+        let dir = temp_dir("mlbd");
+        let f = write_file(&dir, "f.txt", &("x".repeat(1000) + "\n").repeat(30));
+        let mut e = ed("");
+        e.swap_enabled = true;
+        e.global_opts.directory = dir.to_string_lossy().into_owned();
+        e.set_updatecount(200);
+        e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        // `u_save` reads the lines it saves; `deleted_lines_mark` walks to line 9 by blocks.
+        ml_reads(&mut e, &READS_AFTER_OPEN_30);
+        ml_reads(&mut e, &[9, 10, 11, 12]);
+        e.do_cmdline(Some("call deletebufline('%', 9, 12)".into()), false, false, false);
+        ml_reads(&mut e, &[0, -1, -5]);
+        e.do_cmdline(Some("preserve".into()), false, false, false);
+        let got = fs::read(dir.join("f.txt.swp")).unwrap();
+        assert_swap_eq(&got, want);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn line_split_join_open_and_delete_make_neovims_memline_calls() {
+        // Each command on a fresh 30-line file (1000-byte lines, so the blocks are full), then `:preserve`, against
+        // Neovim's swap file. The reads (`ml_get`, `ml_find_line_or_offset`) Neovim makes before and after the
+        // command are replayed from its lldb trace; the line operations come from rim.
+        type Case<'a> = (&'a str, &'a [u8], &'a str, &'a [i32], &'a [i32]);
+        let cases: &[Case] = &[
+        // Enter inside line 3: `open_line` appends the rest, then replaces the head.
+        ("enter", include_bytes!("script/cases/swap_neovim_enter.swp"), "exe \"normal! 3G5|i\\<CR>\\<Esc>\"", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 1, 1, 2, 1, 3, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], &[-1, 4, 3, 4, 5, 4, 4, 4, 4, 4, 4]),
+        // `J`: `do_join` replaces line 3 (too long for its block: the flush appends and deletes it), then deletes line 4.
+        ("join", include_bytes!("script/cases/swap_neovim_join.swp"), "normal! 3GJ", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 1, 1, 2, 1, 3, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3, 4, 3, 4, -1, 3], &[3, 3, 3, 3, 4, 3]),
+        // `:join` of three lines: one `ml_replace`, then `del_lines` of the two others.
+        ("join3", include_bytes!("script/cases/swap_neovim_join3.swp"), "3,5join", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 3, 4, 5, 3, 4, -1, 5, -1, 4, 3], &[3, 3]),
+        // `o`: `open_line` appends an empty line, the line above is not replaced (Normal mode).
+        ("openb", include_bytes!("script/cases/swap_neovim_openb.swp"), "exe \"normal! 3Go\\<Esc>\"", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 1, 1, 2, 1, 3, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3, 3], &[4, -1, 4, 4, 3, 4, 5, 4, 4, 4, 4, 4, 4]),
+        // `O`: `open_line` appends after line 2.
+        ("opena", include_bytes!("script/cases/swap_neovim_opena.swp"), "exe \"normal! 3GO\\<Esc>\"", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 1, 1, 2, 1, 3, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3, 3], &[3, -1, 3, 3, 3, 4, 5, 3, 3, 3, 3, 3, 3]),
+        // `3dd`: `del_lines` deletes line 3 three times.
+        ("dd3", include_bytes!("script/cases/swap_neovim_dd3.swp"), "normal! 3G3dd", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 1, 1, 2, 1, 3, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3, 5, 5, 5, 5, 5, 5, 3, 3, 4, 4, 5, 5, 3, 4, 5], &[-1, 3, 3, 3, 3, 3, 3, 4]),
+        // `dd` on the last line deletes it alone (the line above is not rewritten).
+        ("ddlast", include_bytes!("script/cases/swap_neovim_ddlast.swp"), "normal! Gdd", &[1, 30, 30, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 30, 30, 29, 29, 28, 28, 27, 27, 26, 26, 1, 1, 1, 1, 2, 1, 30, 30, 30, 30, 30, 29, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30], &[-1, -5, -9, -13, -17, -21, -25, -29, 29, 29, 29, 29, 29, 29, 28, 29, 29]),
+        ];
+        let text: String = (0..30).map(|i| format!("{i:04}{}\n", "y".repeat(996))).collect();
+        let mut failed = Vec::new();
+        for &(name, want, cmd, pre, post) in cases {
+            let dir = temp_dir(&format!("ml{name}"));
+            let f = write_file(&dir, "f.txt", &text);
+            let mut e = ed("");
+            e.swap_enabled = true;
+            e.global_opts.directory = dir.to_string_lossy().into_owned();
+            e.set_updatecount(200);
+            e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+            ml_reads(&mut e, pre);
+            e.do_cmdline(Some(cmd.into()), false, false, false);
+            ml_reads(&mut e, post);
+            e.do_cmdline(Some("preserve".into()), false, false, false);
+            let got = fs::read(dir.join("f.txt.swp")).unwrap();
+            let r = std::panic::catch_unwind(|| assert_swap_eq(&got, want));
+            let _ = fs::remove_dir_all(&dir);
+            if r.is_err() {
+                failed.push(name);
+            }
+        }
+        assert!(failed.is_empty(), "failed: {failed:?}");
+    }
+
     #[test]
     fn memline_port_matches_neovim_swap_bytes_after_edits() {
         let want = include_bytes!("script/cases/swap_neovim_edits.swp");
@@ -1806,8 +2014,14 @@ mod tests {
         e.global_opts.directory = dir.to_string_lossy().into_owned();
         e.set_updatecount(200);
         e.do_cmdline(Some(format!("e {}", f.display())), false, false, false);
+        // rim's mirror sees the line edits, not the reads: the reads Neovim makes (traced with lldb, see
+        // `memline_port_matches_neovim_block_delete_and_reuse_reads`) are replayed around the commands.
+        ml_reads(&mut e, &READS_AFTER_OPEN_30);
+        ml_reads(&mut e, &[5, 6, 7, 8]);
         e.do_cmdline(Some("call deletebufline('%', 5, 8)".into()), false, false, false);
+        ml_reads(&mut e, &[0, -1]);
         e.do_cmdline(Some("call append(4, ['NEW1', 'NEW2'])".into()), false, false, false);
+        ml_reads(&mut e, &[-1, -1, 1, 2]);
         e.do_cmdline(Some("preserve".into()), false, false, false);
         let sw = dir.join("f.txt.swp");
         let got = fs::read(&sw).unwrap();

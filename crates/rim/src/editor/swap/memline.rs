@@ -118,7 +118,13 @@ pub(in crate::editor) struct Memline {
     locked_pos: bool,
     ml_flags: u8,
     line_lnum: i32,
+    /// `ML_LINE_DIRTY`: `line_ptr` is a changed line to write at the next flush (else `line_lnum` only names the
+    /// line `ml_get` read last).
+    line_dirty: bool,
     line_ptr: Vec<u8>,
+    /// `ml_open_file` ran its `ml_upd_block0` before the lines were read (`check_need_swap` in `readfile`): the
+    /// block-0 write that follows the read must not get block 0 again.
+    block0_got: bool,
 }
 
 impl Memline {
@@ -146,7 +152,9 @@ impl Memline {
             locked_pos: false,
             ml_flags: ML_EMPTY,
             line_lnum: 0,
+            line_dirty: false,
             line_ptr: Vec::new(),
+            block0_got: false,
         };
         let b0 = m.mf_new(false, 1);
         m.blocks[b0].as_mut().unwrap().data[..2].copy_from_slice(b"b0");
@@ -477,24 +485,12 @@ impl Memline {
                     high = low - 1;
                     low -= e.1;
                     if nb < 0 {
-                        let old_nb = nb;
                         let nb2 = self.mf_trans_del(nb);
                         if nb != nb2 {
                             nb = nb2;
-                            let pc = pb_count(&self.blocks[hp].as_ref().unwrap().data);
-                            let b = self.blocks[hp].as_mut().unwrap();
                             let mut ee = e;
                             ee.0 = nb;
-                            pe_set(&mut b.data, i, ee);
-                            // Stale slots past pb_count may hold a copy of the old entry (a deleted pointer entry
-                            // left its slot in place): Neovim's pointer block writes them translated too.
-                            for j in pc..PB_MAX {
-                                let mut st = pe_get(&b.data, j);
-                                if st.0 == old_nb {
-                                    st.0 = nb;
-                                    pe_set(&mut b.data, j, st);
-                                }
-                            }
+                            pe_set(&mut self.blocks[hp].as_mut().unwrap().data, i, ee);
                             dirty = true;
                         }
                     }
@@ -527,6 +523,11 @@ impl Memline {
         if self.line_lnum == 0 {
             return;
         }
+        if !self.line_dirty {
+            self.line_lnum = 0;
+            return;
+        }
+        self.line_dirty = false;
         let lnum = self.line_lnum;
         let new_line = std::mem::take(&mut self.line_ptr);
         let new_len = new_line.len();
@@ -568,7 +569,8 @@ impl Memline {
                 self.locked_pos = true;
             } else {
                 let mark = u32_at(&self.blocks[hp].as_ref().unwrap().data, HEADER + idx * INDEX) & 0x8000_0000 != 0;
-                self.ml_append_int(lnum, &new_line, if mark { ML_APPEND_MARK } else { 0 });
+                // `new_line` ends with its NUL, which `ml_append_int` adds again.
+                self.ml_append_int(lnum, &new_line[..new_len - 1], if mark { ML_APPEND_MARK } else { 0 });
                 self.ml_delete_int(lnum, 0);
             }
         }
@@ -683,8 +685,8 @@ impl Memline {
         };
         let mut bnum_left = self.bnum(hp_left);
         let mut bnum_right = self.bnum(hp_right);
-        let pc_left = self.blocks[hp_left].as_ref().unwrap().pages;
-        let pc_right = self.blocks[hp_right].as_ref().unwrap().pages;
+        let mut pc_left = self.blocks[hp_left].as_ref().unwrap().pages;
+        let mut pc_right = self.blocks[hp_right].as_ref().unwrap().pages;
         if !in_left {
             let b = self.blocks[hp_right].as_mut().unwrap();
             let ts = u32_at(&b.data, 8);
@@ -745,7 +747,7 @@ impl Memline {
             b.data[ts2 as usize + line.len()] = 0;
             lc_left += 1;
         }
-        let (lnum_left, lnum_right): (i32, i32) = if db_idx < 0 {
+        let (mut lnum_left, mut lnum_right): (i32, i32) = if db_idx < 0 {
             (lnum + 1, 0)
         } else {
             (0, if in_left { lnum + 2 } else { lnum + 1 })
@@ -790,8 +792,7 @@ impl Memline {
                 return;
             }
             // Pointer block full: split it (taking block 1 to another level).
-            let mut pp_new = self.ml_new_ptr();
-            if self.bnum(hp_s) == 1 {
+            let pp_new = if self.bnum(hp_s) == 1 {
                 let full = self.ml_new_ptr();
                 let old = self.blocks[hp_s].as_ref().unwrap().data.clone();
                 self.blocks[full].as_mut().unwrap().data.copy_from_slice(&old);
@@ -799,7 +800,6 @@ impl Memline {
                 let lc = self.line_count;
                 {
                     let b = self.blocks[hp_s].as_mut().unwrap();
-                    let _ = &mut b.data;
                     set_pb_count(&mut b.data, 1);
                     pe_set(&mut b.data, 0, (full_bnum, lc, 1, 1));
                 }
@@ -807,8 +807,10 @@ impl Memline {
                 hp_s = full;
                 self.stack[stack_idx as usize].index = 0;
                 stack_idx += 1;
-                pp_new = self.ml_new_ptr();
-            }
+                self.ml_new_ptr()
+            } else {
+                self.ml_new_ptr()
+            };
             let count = pb_count(&self.blocks[hp_s].as_ref().unwrap().data);
             let moved = count - pb_idx - 1;
             if moved > 0 {
@@ -842,6 +844,10 @@ impl Memline {
             lc_right = sr;
             bnum_left = self.bnum(hp_s);
             bnum_right = self.bnum(pp_new);
+            lnum_left = 0;
+            lnum_right = 0;
+            pc_left = 1;
+            pc_right = 1;
             self.mf_put(hp_s, true, false);
             self.mf_put(pp_new, true, false);
             stack_idx -= 1;
@@ -932,6 +938,7 @@ impl Memline {
         self.line_ptr = line.to_vec();
         self.line_ptr.push(0);
         self.line_lnum = lnum;
+        self.line_dirty = true;
         self.ml_flags = (self.ml_flags | 0x02) & !ML_EMPTY;
     }
 
@@ -944,6 +951,31 @@ impl Memline {
         }
         if self.line_count > 1 && self.ml_flags & ML_EMPTY == 0 {
             self.ml_delete_int(self.line_count, 0);
+        }
+    }
+
+    /// `ml_get`: reading a line moves the blocks of its path to the end of the memfile's hash order. Only the fixture tests replay
+    /// reads: the editor's mirror sees edits.
+    #[cfg(test)]
+    pub(super) fn get(&mut self, lnum: i32) {
+        // Line 0 reads line 1.
+        let lnum = lnum.max(1);
+        if lnum > self.line_count || self.line_lnum == lnum {
+            return;
+        }
+        self.ml_flush_line();
+        if self.ml_find_line(lnum, FIND).is_some() {
+            self.line_lnum = lnum;
+        }
+    }
+
+    /// `ml_find_line_or_offset` (`line2byte()`, the byte counts of buffer updates): a lookup that leaves no line
+    /// buffered.
+    #[cfg(test)]
+    pub(super) fn find(&mut self, lnum: i32) {
+        self.ml_flush_line();
+        if lnum >= 1 && lnum <= self.line_count {
+            self.ml_find_line(lnum, FIND);
         }
     }
 
@@ -975,6 +1007,8 @@ impl Memline {
         self.ml_find_line(0, FLUSH);
         let mut ok = true;
         self.mf_sync(MFS_ALL);
+        // The stack is invalid after `mf_sync(.., MFS_ALL)`.
+        self.stack.clear();
         if self.neg_count > 0 {
             let mut lnum = 1i32;
             while self.neg_count > 0 && lnum <= self.line_count {
@@ -986,11 +1020,31 @@ impl Memline {
             }
             self.ml_find_line(0, FLUSH);
             self.mf_sync(MFS_ALL);
+            self.stack.clear();
         }
         let _ = &mut ok;
         true
     }
 
+    /// `ml_open_file` before `readfile` reads the lines: its `ml_upd_block0` gets block 0 first.
+    pub(super) fn open_before_read(&mut self) {
+        if let Some(id) = self.mf_get(0, 1) {
+            self.mf_put(id, true, false);
+            self.block0_got = true;
+        }
+    }
+
+    /// `ml_upd_block0`: gets block 0 (moving it in the hash order), then writes it.
+    pub(super) fn upd_block0(&mut self, zero: &[u8; 1024]) {
+        if !std::mem::take(&mut self.block0_got)
+            && let Some(id) = self.mf_get(0, 1)
+        {
+            self.mf_put(id, true, false);
+        }
+        self.set_block0(zero);
+    }
+
+    /// `ml_setflags`: block 0 changed in place (no `mf_get`) and written.
     pub(super) fn set_block0(&mut self, zero: &[u8; 1024]) {
         if let Some(&id) = self.ids.get(&0) {
             {
@@ -1022,4 +1076,6 @@ impl Memline {
         out
     }
 }
+
+
 

@@ -2952,6 +2952,26 @@ impl Editor {
             self.cursor_cell = at;
             (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
         }
+        // A message taller than 'cmdheight' (`msg_scrolled`, the condition of the hit-enter prompt below) written while the screen is
+        // not redrawn (`do_dialog` of the ATTENTION prompt and what follows it in the command): the windows keep the rows the last
+        // frame gave them.
+        // shortcut: only after an ATTENTION prompt, Neovim does not redraw under any message that scrolled up until its hit-enter
+        // prompt is answered; when the rest of the messages wait in the middle of a command as Neovim's do.
+        let msg_rows = self.msg_lines(self.msgs.text(), w).len();
+        let cmd_mode = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm);
+        let scrolled_up = (msg_rows > self.buf.opts.cmdheight.max(1) || self.msg_runs_into()) && !self.msgs.hint && !cmd_mode;
+        if !scrolled_up {
+            self.frozen = false;
+        }
+        match &self.frozen_rows {
+            Some(old) if self.frozen && old.len() == rows.len() => {
+                rows.clone_from(old);
+                (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
+                (other_lines, no_line) = (Vec::new(), Vec::new());
+            }
+            _ if self.frozen => {}
+            _ => self.frozen_rows.get_or_insert_with(Vec::new).clone_from(&rows),
+        }
         let input = match &self.mode {
             // The lines of a here document have no `:` (`getexline` with no first character).
             Mode::Command(s) if self.scripts.pending_here.is_some() || self.scripts.pending_func.is_some() || self.scripts.pending_append.is_some() => Some((s.clone(), self.line_pos)),
@@ -3129,6 +3149,11 @@ impl Editor {
                 // "Press ENTER" is text of the message grid: it wraps as the rest does.
                 const PRESS: &str = "Press ENTER or type command to continue";
                 let press = if !asking && self.msgs.prompt && !self.dialog { wrap(PRESS, w) } else { Vec::new() };
+                // `hit_return_msg`: after a line break nothing is on the row (`msg_didout` off), the prompt goes on it.
+                let mut lines = lines;
+                if !press.is_empty() && self.msgs.nl_open && self.msgs.text().ends_with('\n') {
+                    lines.pop();
+                }
                 let room = (rows.len() + ch_rows).saturating_sub(press.len());
                 let keep = room.min(lines.len());
                 // `ui_comp_msg_set_pos`: the row above a message that scrolled up is the `msgsep` item of 'fillchars' in `MsgSeparator`.

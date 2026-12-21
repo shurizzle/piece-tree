@@ -10794,7 +10794,6 @@ fn clicks_on_inline_text_go_where_neovim_puts_them() {
             for r in fr.rows.iter().take(10) {
                 eprintln!("ROW {}", r.iter().map(|s| s.text.as_str()).collect::<String>().chars().take(40).collect::<String>());
             }
-            eprintln!("DBG {} => {}", f[2], script(&mut e, &["echo virtcol('.') . ' ' . virtcol('$') . ' ' . line('.') . ' ' . col('.') . ' ' . winline() . ' ' . wincol() . ' ' . getline('.')"]));
         }
         if known.contains(&idx) {
             assert_ne!(got, f[3], "line {idx} of inline_mouse.cases matches now: remove it from `known`");
@@ -10902,6 +10901,176 @@ fn tabline_draws_as_neovim_does() {
     // `tabline.cases` (`tools/tabline_oracle.py`): the tab pages line as a UI of Neovim 0.12.7 gets it, as `floats_draw_as_neovim_does`.
     // `RIM_TABLINE_SHOW=<n>` prints case `n` row by row.
     screens_as_neovim(include_str!("tabline.cases"), "RIM_TABLINE_SHOW", |_| true);
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn attention_prompt_draws_as_neovim_does() {
+    // `attention.cases` (`tools/attention_oracle.py`): the ATTENTION prompt of a swap file left by another session and the screen
+    // after the key that answers it, as a UI of Neovim 0.12.7 gets them (24 rows). The owner and the dates are tokens.
+    use std::{cell::RefCell, rc::Rc, time::{Duration, SystemTime}};
+    fn tokens(row: &str) -> String {
+        let (mut text, mut att): (Vec<char>, Vec<char>) = {
+            let (t, a) = row.rsplit_once('|').unwrap();
+            (t.chars().collect(), a.chars().collect())
+        };
+        for (pat, tok, fixed) in [("owned by: ", "@OWNER@", None), ("dated: ", "@DATE@", Some(24))] {
+            let t: String = text.iter().collect();
+            let Some(at) = t.find(pat) else { continue };
+            let s = t[..at + pat.len()].chars().count();
+            let e = fixed.map_or_else(|| text[s..].iter().position(|c| *c == ' ').map_or(text.len(), |p| s + p), |n| (s + n).min(text.len()));
+            if text[s] == '@' {
+                continue;
+            }
+            let a0 = att[s];
+            text.splice(s..e, tok.chars());
+            att.splice(s..e, std::iter::repeat_n(a0, tok.len()));
+        }
+        format!("{}|{}", text.iter().collect::<String>(), att.iter().collect::<String>())
+    }
+    // shortcut: rim draws the message rows with the attribute of `Normal`, Neovim with one of its own for the empty `MsgArea` (the same
+    // look); the letter of `MsgArea` (the end of the last row) becomes the one of `Normal` (row 0), and the letters are given again.
+    // Upgrade when the message grid has a `MsgArea` attribute of its own.
+    fn msgarea_as_normal(rows: &[String]) -> Vec<String> {
+        let att = |r: &String| r.rsplit_once('|').unwrap().1.to_string();
+        let (from, to) = (att(&rows[rows.len() - 1]).chars().last().unwrap(), att(&rows[0]).chars().next().unwrap());
+        let mut seen: Vec<char> = Vec::new();
+        rows.iter()
+            .map(|r| {
+                let (t, a) = r.rsplit_once('|').unwrap();
+                let a: String = a
+                    .chars()
+                    .map(|c| if c == from { to } else { c })
+                    .map(|c| {
+                        let k = seen.iter().position(|&x| x == c).unwrap_or_else(|| {
+                            seen.push(c);
+                            seen.len() - 1
+                        });
+                        char::from(65 + k as u8)
+                    })
+                    .collect();
+                format!("{t}|{a}")
+            })
+            .collect()
+    }
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let (mut bad, mut n) = (Vec::new(), 0);
+    for line in include_str!("attention.cases").lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let pid: u32 = f[0].parse().unwrap();
+        let keys: Vec<String> = if f[1].is_empty() { Vec::new() } else { f[1].split('\u{a6}').map(unescape_case).collect() };
+        let rows: Vec<String> = f[2].split('\u{a6}').map(unescape_case).collect();
+        let cmd = f[3];
+        // The length of the directory of `tools/attention_oracle.py` (`DIR_LEN`): the full name of `f.txt` wraps where Neovim's did.
+        let d = format!("{}/rim-attention-{}-{n}-", std::env::temp_dir().canonicalize().unwrap().display(), std::process::id());
+        assert!(d.len() < 96);
+        let d = std::path::PathBuf::from(format!("{d:x<96}"));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let mut swap = include_bytes!("script/cases/swap_neovim.swp").to_vec();
+        swap[24..28].copy_from_slice(&pid.to_le_bytes());
+        for (at, len, s) in [(28, 40, "user"), (68, 40, "host"), (108, 64, "~/f.txt")] {
+            swap[at..at + len].fill(0);
+            swap[at..at + s.len()].copy_from_slice(s.as_bytes());
+        }
+        std::fs::write(d.join("f.txt"), "alpha\nbeta\ngamma\n").unwrap();
+        std::fs::write(d.join(".f.txt.swp"), &swap).unwrap();
+        let now = SystemTime::now();
+        for (name, t) in [("f.txt", SystemTime::UNIX_EPOCH + Duration::from_secs(1_600_000_000)), (".f.txt.swp", now - Duration::from_secs(60))] {
+            std::fs::File::options().write(true).open(d.join(name)).unwrap().set_modified(t).unwrap();
+        }
+        std::env::set_current_dir(&d).unwrap();
+        let mut e = ed("");
+        let defaults = crate::editor::options::Options::default();
+        let wopts = crate::editor::options::WinOpts::load(&defaults, None, None);
+        (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) = (defaults.clone(), defaults, wopts.clone(), wopts);
+        e.hl_groups = crate::editor::highlight::Highlights::default();
+        (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, false);
+        e.buf.path = None;
+        e.swap_enabled = true;
+        // `--cmd "set shortmess+=I"` of the oracle: no intro.
+        e.command("set shortmess+=I");
+        e.msgs.clear();
+        e.frame(80, 24);
+        let shot = |e: &mut Editor| -> Vec<String> {
+            // What `render` writes to a terminal of 80x24.
+            if e.shown.size != (80, 24) {
+                e.shown.reset((80, 24));
+            }
+            let f = e.frame(80, 24);
+            super::screen::draw(&f, &mut e.shown, &mut Vec::new()).unwrap();
+            let mut seen: Vec<u32> = Vec::new();
+            let rows: Vec<(String, String)> = (0..24)
+                .map(|r| {
+                    let (mut t, mut a) = (String::new(), String::new());
+                    for c in 0..80 {
+                        let (s, attr) = e.shown.cell(r, c).unwrap_or_default();
+                        t.push_str(&s);
+                        let k = seen.iter().position(|&x| x == attr).unwrap_or_else(|| {
+                            seen.push(attr);
+                            seen.len() - 1
+                        });
+                        a.push(char::from(65 + k as u8));
+                    }
+                    (t, a)
+                })
+                .collect();
+            // The directory as `@`s (`mask_dir` of the oracle), also where it wraps to the next row.
+            let dir = std::env::current_dir().unwrap().display().to_string();
+            let flat: Vec<char> = rows.iter().map(|(t, _)| t.as_str()).collect::<String>().replace(&dir, &"@".repeat(dir.len())).chars().collect();
+            rows.iter().enumerate().map(|(i, (_, a))| tokens(&format!("{}|{a}", flat[i * 80..(i + 1) * 80].iter().collect::<String>()))).collect()
+        };
+        // The keys come one at a time; when there are none left the screen is what waits for one (and no key ever comes).
+        let waiting: Rc<RefCell<Option<Vec<String>>>> = Rc::new(RefCell::new(None));
+        let key_of = |k: &str| -> crate::keys::KeyEvent {
+            match k {
+                "<Esc>" => KeyCode::Escape.into(),
+                "<CR>" => KeyCode::Enter.into(),
+                k => KeyCode::Char(k.chars().next().unwrap()).into(),
+            }
+        };
+        let left = Rc::new(RefCell::new(keys.clone().into_iter()));
+        let (w, l) = (waiting.clone(), left.clone());
+        e.set_key_reader(Box::new(move |e, _, _| match l.borrow_mut().next() {
+            Some(k) => Some(key_of(&k)),
+            None => {
+                if w.borrow().is_none() {
+                    *w.borrow_mut() = Some(shot(e));
+                }
+                None
+            }
+        }));
+        // `nvim_command("source case.vim")` runs between `try_start` and `try_end`: an error is an exception that goes back to the
+        // caller, not a message on the screen.
+        e.scripts.trylevel += 1;
+        e.scripts.nowait = true;
+        e.source_string("case.vim", &format!("set updatecount=200 directory=.\n{cmd}"));
+        e.scripts.trylevel -= 1;
+        e.scripts.nowait = false;
+        (e.scripts.current_exception, e.scripts.did_throw, e.scripts.need_rethrow, e.scripts.did_emsg) = (None, false, false, false);
+        // The keys the command did not read go to the main loop (the hit-enter prompt it left).
+        loop {
+            let k = left.borrow_mut().next();
+            let Some(k) = k else { break };
+            e.frame(80, 24);
+            e.key(key_of(&k));
+        }
+        let got = waiting.borrow_mut().take().unwrap_or_else(|| shot(&mut e));
+        let rows = msgarea_as_normal(&rows);
+        std::env::set_current_dir(&old).unwrap();
+        let _ = std::fs::remove_dir_all(&d);
+        if std::env::var("RIM_ATTENTION_SHOW").is_ok_and(|v| v.parse() == Ok(n)) {
+            for (a, b) in rows.iter().zip(&got) {
+                eprintln!("SHOW  nv  {a}\nSHOW  rim {b}");
+            }
+        }
+        if let Some(at) = got.iter().zip(&rows).position(|(a, b)| a != b) {
+            bad.push(format!("case {n} (pid {pid}, keys {keys:?}, {cmd}): row {at}\n  nv  {}\n  rim {}", rows[at], got[at]));
+        }
+        n += 1;
+    }
+    assert!(bad.is_empty(), "{} of {n} differ:\n{}", bad.len(), bad.join("\n"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

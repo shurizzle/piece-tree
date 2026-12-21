@@ -599,7 +599,7 @@ impl Editor {
                 }
                 match found {
                     Some(id) => {
-                        self.do_buffer_goto(false, BufStart::First, true, id as i64, forceit);
+                        self.goto_buffer(false, |e| e.do_buffer_goto(false, BufStart::First, true, id as i64, forceit));
                     }
                     None => go = false,
                 }
@@ -655,7 +655,7 @@ impl Editor {
                         if self.buffer(next).is_none() {
                             break;
                         }
-                        self.do_buffer_goto(false, BufStart::First, true, next as i64, forceit);
+                        self.goto_buffer(false, |e| e.do_buffer_goto(false, BufStart::First, true, next as i64, forceit));
                         // Autocommands took it elsewhere.
                         if self.buf.id != next {
                             break;
