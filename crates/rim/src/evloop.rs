@@ -188,7 +188,7 @@ fn key_reader(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<S
             // A blocking wait (`getchar()`; not `getchar(0)` or a peek) runs the main loop's events: the timers due, whose
             // changes are drawn before it waits on.
             let waiting = !peek && wait != Some(Duration::ZERO);
-            if waiting && editor.run_timers() {
+            if waiting && (editor.run_timers() | editor.run_jobs()) {
                 drawn = false;
             }
             let left = end.map(|e| e.saturating_duration_since(Instant::now()));
@@ -311,7 +311,7 @@ fn waiter(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdou
                     return false;
                 }
             }
-            if editor.run_timers()
+            if (editor.run_timers() | editor.run_jobs())
                 && let Err(e) = editor.render(&mut *out.borrow_mut())
             {
                 shared.borrow_mut().err = Some(e);

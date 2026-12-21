@@ -820,7 +820,8 @@ impl Editor {
         let au = self.run_deferred_au();
         let folds = self.run_scheduled_folds();
         let timers = self.run_timers();
-        folds || au || timers
+        let jobs = self.run_jobs();
+        folds || au || timers || jobs
     }
 
     fn run_scheduled_folds(&mut self) -> bool {
@@ -860,6 +861,22 @@ impl Editor {
         if let Some(mut sleep) = self.sleeper.take() {
             sleep(self, dur);
             self.sleeper = Some(sleep);
+        } else if self.has_jobs() {
+            // Wait for real time while the job threads run (no loop to wake): the events are drained
+            // every millisecond.
+            let end = std::time::Instant::now() + dur;
+            loop {
+                self.run_scheduled();
+                if !self.has_jobs() {
+                    break;
+                }
+                let left = end.saturating_duration_since(std::time::Instant::now());
+                if left.is_zero() {
+                    break;
+                }
+                std::thread::sleep(left.min(std::time::Duration::from_millis(1)));
+            }
+            self.advance_timers(dur);
         } else {
             self.advance_timers(dur);
         }

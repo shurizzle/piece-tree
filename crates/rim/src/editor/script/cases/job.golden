@@ -1,0 +1,149 @@
+NVIM v0.12.7
+
+id 3 pid 1
+info 3 ['/bin/sh', '-c', 'printf "a\nb"; printf "e" >&2; exit 3'] bytes job
+wait [3]
+wait2 [0]
+out [['out', 3, ['a', 'b'], 'stdout'], ['err', 3, ['e'], 'stderr'], ['exit', 3, 3, 'exit']]
+freed {} {}
+"---
+
+id 3
+wait [2]
+out [['out', 3, ['x'], 'stdout'], ['out', 3, [''], 'stdout'], ['exit', 3, 2, 'exit']]
+"---
+
+send 3 8 10 2 0
+close 1 1
+wait [0]
+out [['out', 3, ['one', 'two', 'three', 'fourAB'], 'stdout'], ['exit', 3, 0, 'exit']]
+"---
+
+pid 1
+stop 1
+wait [-3]
+out [['out', 3, [''], 'stdout'], ['exit', 3, 143, 'exit']]
+"---
+
+wa [0]
+wb [0]
+wc [0]
+wd [0]
+we [0]
+o [['out', ['str']], ['exit', 0], ['out', ['x|y|xterm-256color']], ['out', ['yes|path']], ['out', ['read=']], ['out', ['ok']]]
+"---
+
+pinfo 3 ['/bin/sh', '-c', 'stty size; printf "zed"; printf "perr" >&2; exit 5'] bytes job 1
+pwait [5]
+resize 1
+rw [0]
+pew [0]
+pout [['out', ['12 41', 'zedperr']], ['exit', 5], ['out', ['9 55', '']], ['out', ['ansi||yes']]]
+"---
+
+nvim_get_chan_info(0) => {}
+nvim_get_chan_info(1) => {}
+nvim_get_chan_info(2) => {'id': 2, 'mode': 'bytes', 'stream': 'stderr'}
+nvim_get_chan_info(999) => {}
+nvim_get_chan_info(-1) => {}
+nvim_get_chan_info("x") ERR Vim(let):E5555: API call: Wrong type for argument 1 when calling nvim_get_chan_info, expecting Integer
+id 3
+id2 4
+out [['out', 4, ['hi'], 'stdout'], ['exit', 4, 2, 'exit']]
+jobwait([4]) => [-3]
+nvim_get_chan_info(4) => {}
+jobpid(4) ERR Vim(let):E900: Invalid channel id
+jobstop(4) => 0
+chansend(4, "x") ERR Vim(let):E900: Invalid channel id
+chanclose(4) => 1
+chanclose(4) => 1
+chanclose(4, "stdout") => 1
+chanclose(4, "rpc") => 1
+chanclose(4, "bogus") ERR Vim(let):Invalid channel stream "bogus"
+jobwait([999]) => [-3]
+jobstop(999) => 0
+jobpid(999) ERR Vim(let):E900: Invalid channel id
+chansend(999, "x") ERR Vim(let):E900: Invalid channel id
+chanclose(999) ERR Vim(let):E900: Invalid channel id
+jobresize(2, 1, 2) ERR Vim(let):E900: Invalid channel id: not a job
+"---
+
+jobstart([]) ERR Vim(let):E474: Invalid argument
+jobstart(5) ERR Vim(let):E475: Invalid argument: expected String or List
+jobstart(["nonexistent_cmd_xyz"]) ERR Vim(let):E475: Invalid value for argument cmd: 'nonexistent_cmd_xyz' is not executable
+jobstart(["/bin/sh"], []) ERR Vim(let):E475: Invalid argument: expected dictionary
+jobstart(["/bin/sh"], {"stdin": "bad"}) ERR Vim(let):E475: Invalid value for argument stdin: bad
+jobstart(["/bin/sh"], {"cwd": "/nonexistent_xyz"}) ERR Vim(let):E475: Invalid argument: expected valid directory
+jobstart(["/bin/sh"], {"env": []}) ERR Vim(let):E475: Invalid argument: env
+jobstart(["/bin/sh"], {"on_stdout": 1}) ERR Vim(let):E6000: Argument is not a function or function name
+jobstart(["/bin/sh"], {"on_stdout": "1bad"}) ERR Vim(let):E921: Invalid callback argument
+jobstart(["/bin/sh"], {"pty": 1, "rpc": 1}) ERR Vim(let):E475: Invalid argument: job cannot have both 'pty' and 'rpc' options set
+jobstart(["/bin/sh"], {"pty": 1, "detach": 1}) ERR Vim(let):E475: Invalid argument: terminal/pty job cannot be detached
+jobstart(["/bin/sh"], {"term": "x"}) ERR Vim(let):E475: Invalid argument: 'term' must be Boolean
+jobwait("x") ERR Vim(let):E474: Invalid argument
+jobwait([1], "x") ERR Vim(let):E474: Invalid argument
+jobstop("x") ERR Vim(let):E474: Invalid argument
+jobpid("x") ERR Vim(let):E474: Invalid argument
+jobresize(1, "x", 2) ERR Vim(let):E474: Invalid argument
+chansend("x", "y") ERR Vim(let):E474: Invalid argument
+chanclose("x") ERR Vim(let):E474: Invalid argument
+sandbox jobstart(["/bin/sh"]) ERR Vim(let):E121: Undefined variable: sandbox
+jobresize(4, 1, 2) ERR Vim(let):E904: channel is not a pty
+"---
+
+w1 0 1
+w2 -1
+w3 0
+w4 0
+w5 -1
+w6
+Error in {file}:
+line    9:
+E121: Undefined variable: nosuchvar -3
+w7 0 3
+wait("x", {-> 1}) ERR Vim(let):E475: Invalid value for argument 1
+wait(10, {-> 1}, 0) ERR Vim(let):E475: Invalid value for argument 3
+wait(10, {-> 1}, "x") ERR Vim(let):E475: Invalid value for argument 3
+wait(10, {-> 1}, -1) ERR Vim(let):E475: Invalid value for argument 3
+"---
+
+w [0]
+nul [[['a
+b', '']], ['exit', 0]]
+w2 [0]
+self ['k']
+w3 [6]
+det [['exit', 6]]
+w4 [0]
+st c
+"---
+
+t0 [-1] [-1]
+stop 1 [-3]
+w2 [0]
+"---
+
+close 1
+chansend(3, "x") ERR Vim(let):Can't send data to closed stream
+chanclose(3, "stdin") => 1
+chanclose(3, "stderr") => 1
+chanclose(3, "stdout") => 1
+stop 1
+w [0]
+chansend(4, "x") ERR Vim(let):Can't send data to closed stream
+chanclose(4) => 1
+jobpid(4) ERR Vim(let):E900: Invalid channel id
+"---
+
+w1 [0]
+w2 [0]
+w3 [0]
+o [['ansi|truecolor'], ['vt100|truecolor'], ['envterm|truecolor']]
+"---
+
+w1 0
+w2
+Error in {file}:
+line    2:
+E745: Using a List as a Number -3
+w4 0 4

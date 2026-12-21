@@ -251,7 +251,7 @@ fn input_text(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
 }
 
 /// `os_can_exe`: `name` is a file that can be run, or is found in `$PATH`.
-fn find_exe(name: &str) -> Option<std::path::PathBuf> {
+pub(super) fn find_exe(name: &str) -> Option<std::path::PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     let ok = |p: &std::path::Path| p.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0);
     if name.contains('/') {

@@ -20,6 +20,7 @@ mod miscfuncs;
 mod context;
 mod shada;
 mod testing;
+pub(in crate::editor) mod jobs;
 pub(in crate::editor) mod timers;
 mod winfuncs;
 pub(crate) use sysfuncs::delete_tempdir;

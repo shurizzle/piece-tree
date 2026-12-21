@@ -216,7 +216,7 @@ impl Editor {
 
 /// `callback_from_typval`: `None` for `E921` (it gives the message); `Some(None)` for `kCallbackNone`, a callback that is
 /// not called (`0`, `v:null`, the empty string); `Some(Some(value))` for a Funcref or a partial.
-fn callback_from_typval(e: &mut Editor, v: &Value) -> Option<Option<Value>> {
+pub(in crate::editor) fn callback_from_typval(e: &mut Editor, v: &Value) -> Option<Option<Value>> {
     let invalid = |e: &mut Editor| {
         e.error("E921: Invalid callback argument");
         None

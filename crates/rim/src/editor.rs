@@ -436,6 +436,8 @@ pub struct Editor {
     scripts: script::State,
     /// The timers (`timer_start()`...), run from the event loop (`evloop.rs`, `Editor::run_timers`).
     timers: script::timers::Timers,
+    /// The jobs and channels (`jobstart()`...): their threads push events here (`Editor::run_jobs`).
+    jobs: script::jobs::Jobs,
     buffers: Vec<Buffer>,
     windows: Vec<Window>,
     split: windows::Split,
@@ -1100,6 +1102,7 @@ impl Editor {
             vim_vars: script::init_vim_vars(),
             scripts: script::State::new(),
             timers: Default::default(),
+            jobs: Default::default(),
             buffers: Vec::new(),
             windows: Vec::new(),
             split: windows::Split::Win(FIRST_WIN_ID),

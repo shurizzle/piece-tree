@@ -1503,6 +1503,7 @@ impl Editor {
 
     /// What wakes the loop when a write is over (`main` makes it: the loop does not poll for it).
     pub fn set_waker(&mut self, wake: Arc<dyn Fn() + Send + Sync>) {
+        self.jobs.set_waker(Arc::clone(&wake));
         self.waker = Some(wake);
     }
 
