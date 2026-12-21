@@ -1404,13 +1404,6 @@ function! St()
   return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
 endfunction
 set cindent et sw=2
-call setline(1, ['if (x) {', 'y;', '}'])
-echo cindent(1) cindent(2) cindent(3) cindent(0) cindent(9)
-"---
-function! St()
-  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
-endfunction
-set cindent et sw=2
 call setline(1, 'if (x) {')
 call setline(2, '  y;')
 call setline(3, '}')
@@ -1473,4 +1466,88 @@ endfunction
 set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,=~IF
 call setline(1, 'x;')
 call feedkeys("oif (\<CR>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!,^F,0o,O,e
+call setline(1, 'if (x) {')
+call setline(2, '   y;')
+call setline(3, '}')
+call feedkeys("2GA\<CR>z\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!,^F,0o,O,e
+call setline(1, 'if (x) {')
+call setline(2, '   ')
+call setline(3, '}')
+call feedkeys("2GA\<CR>z\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 fo=r
+call setline(1, 'if (x) {')
+call setline(2, '   y; // c d')
+call setline(3, '}')
+call feedkeys("2G$gR\<CR>z\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 fo=r cinkeys=0{,0},0),:,0#,!,^F,O,e
+call setline(1, 'if (x) {')
+call setline(2, '   y; // c d')
+call setline(3, '}')
+call feedkeys("2G$gR\<CR>z\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'class A {')
+call setline(2, '  ')
+call feedkeys("2GApublic::\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,^F,o,O,e,0=endif
+call setline(1, 'if (x) {')
+call feedkeys("o x endif\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,^F,o,O,e,;
+call setline(1, 'if (x) {')
+call setline(2, '  y')
+call feedkeys("A;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call setline(2, '  )')
+call feedkeys("2G2li\<C-F>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,^F,o,O,e,=foo
+call setline(1, 'if (x) {')
+call setline(2, '  foo')
+call feedkeys("jA\<C-N>\<Esc>", 'xt')
 echo St()

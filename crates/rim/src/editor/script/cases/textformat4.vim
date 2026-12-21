@@ -142,3 +142,51 @@ set tw=10 fo=tco
 call setline(1, [' */'])
 normal! O
 echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq
+call setline(1, ['if (x) {', '      alpha beta gamma delta'])
+call feedkeys("jA x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq cinkeys=0{,0},0),:,0#,!,^F,O,e
+call setline(1, ['if (x) {', '      alpha beta gamma delta'])
+call feedkeys("jA x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq cinkeys=0{,0},0),:,0#,!,^F,0o,O,e
+call setline(1, ['if (x) {', '      alpha beta gamma delta'])
+call feedkeys("jA x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq
+call setline(1, ['if (x) {', '      alpha beta gamma delta', 'next'])
+normal! 2G
+normal gqq
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq/ comments=://
+call setline(1, ['if (x) {', '      y; // alpha beta gamma delta', 'next'])
+normal! 2G
+normal gqq
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq comments=://
+call setline(1, ['if (x) {', '      y; // alpha beta gamma delta', 'next'])
+normal! 2G
+normal gqq
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq
+call setline(1, ['if (x) {', '      alpha beta gamma delta', 'next'])
+call feedkeys("j$gR x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq
+call setline(1, ['if (x) {', '      alpha beta gamma delta', '}'])
+call feedkeys("j$gR x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.')
+"---
+set cindent et sw=2 tw=20 fo=tcq comments=://
+call setline(1, ['if (x) {', '      // alpha beta gamma delta', 'next'])
+call feedkeys("j$gR x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.')

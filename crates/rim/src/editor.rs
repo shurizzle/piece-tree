@@ -6694,7 +6694,8 @@ impl Editor {
         let saved = &line[..split];
         let do_comments = self.has_format_option('r');
         let cino = self.cino();
-        let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', true, &cino);
+        let line_white = self.linewhite(self.win.line as i64);
+        let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent && !self.has_format_option('/');
         let (prefix, _, _) = self.comment_prefix(self.win.line, saved, split, newindent, do_comments, false, true, after_code);
         // Strange Vi behaviour: In Replace mode, typing a NL will not delete the character under the cursor.  Only push a NUL on the

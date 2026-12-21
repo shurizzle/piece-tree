@@ -225,7 +225,11 @@ impl Editor {
         let line = self.buf.doc.text().line(l).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
         let do_comments = self.has_format_option('r');
-        let (prefix, _, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true, false);
+        let cino = self.cino();
+        let line_white = self.linewhite(l as i64);
+        let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
+        let after_code = self.buf.opts.cindent && do_cindent;
+        let (prefix, _, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true, after_code);
         // a NL replaces the rest of the line, and starts replacing the next line, so push all of the characters left on the line onto
         // the replace stack.  Call twice because BS over NL expects it.
         self.replace_push_nul();
@@ -244,7 +248,20 @@ impl Editor {
         }
         (self.win.line, self.win.col) = (l + 1, 0);
         self.win.want_set = true;
-        // gets the stuff on the new line and inserts it char by char, pushing old stuff onto the replace stack
+        // `open_line` starts the next line with just the prefix while cindent picks its indent, then restores the line that was
+        // there and types the prefix over it, pushing the old stuff onto the replace stack.
+        let start = self.buf.doc.text().line_to_offset(l + 1);
+        let old_next = self.buf.doc.text().line(l + 1).into_owned();
+        self.edit_replace(start..start + old_next.len(), &prefix);
+        self.win.col = graphemes::count(&prefix);
+        if do_cindent {
+            let saved = self.replacing.take();
+            self.do_c_expr_indent();
+            self.replacing = saved;
+        }
+        let prefix = self.buf.doc.text().line(l + 1).into_owned();
+        self.edit_replace(start..start + prefix.len(), &old_next);
+        self.win.col = 0;
         for c in prefix.chars() {
             self.replace_char(c);
         }

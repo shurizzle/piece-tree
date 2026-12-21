@@ -397,7 +397,9 @@ impl Editor {
             newindent = second_line_indent as usize;
         }
         let cino = self.cino();
-        let after_code = self.buf.opts.cindent && self.cindent_on() && self.in_cinkeys(0x101, b' ', true, &cino);
+        let line_white = self.linewhite(line_no as i64);
+        let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
+        let after_code = self.buf.opts.cindent && do_cindent;
         let (prefix, _, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true, after_code);
         // A line break replaces the rest of the line: push it twice (BS over NL expects that) and the rest of the line.
         self.replace_push_nul();
@@ -423,7 +425,21 @@ impl Editor {
             self.marks_split = false;
             (self.win.line, self.win.col) = (line_no + 1, 0);
         }
-        // Type the prefix over the next line (or the new empty one).
+        // `open_line` starts the next line with just the prefix while cindent picks its indent, then types the prefix over the
+        // line that was there.
+        let at = self.buf.doc.text().line_to_offset(line_no + 1);
+        let old_next = self.buf.doc.text().line(line_no + 1).into_owned();
+        self.edit_replace(at..at + old_next.len(), &prefix);
+        self.win.col = graphemes::count(&prefix);
+        if do_cindent {
+            // (`open_line` does the indenting as Insert mode, not Virtual Replace: the replace stack is done after.)
+            let saved = self.replacing.take();
+            self.do_c_expr_indent();
+            self.replacing = saved;
+        }
+        let prefix = self.buf.doc.text().line(line_no + 1).into_owned();
+        self.edit_replace(at..at + prefix.len(), &old_next);
+        self.win.col = 0;
         for c in prefix.chars() {
             self.replace_char(c);
         }
@@ -684,7 +700,9 @@ impl Editor {
         }
         let saved = &line[..split.min(line.len())];
         let cino = self.cino();
-        let after_code = self.buf.opts.cindent && self.cindent_on() && self.in_cinkeys(0x101, b' ', true, &cino);
+        let line_white = self.linewhite(line_no as i64);
+        let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
+        let after_code = self.buf.opts.cindent && do_cindent;
         let (prefix, stripped_len, indent_len) = self.comment_prefix(line_no, saved, split, newindent, do_comments, false, true, after_code);
         let newcol = graphemes::count(&prefix);
         let _ = saved;
@@ -714,6 +732,9 @@ impl Editor {
         }
         self.win.line = line_no + 1;
         self.win.col = newcol.min(self.line_chars(self.win.line));
+        if do_cindent {
+            self.do_c_expr_indent();
+        }
         let _ = keep_trail;
         let _ = p_extra;
         (prefix, newcol, stripped_len > 0)

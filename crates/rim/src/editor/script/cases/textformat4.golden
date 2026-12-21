@@ -1,4 +1,4 @@
-NVIM v0.13.0
+NVIM v0.12.7
 
 ['hello', 'world', 'again'] 3 5
 "---
@@ -85,3 +85,32 @@ NVIM v0.13.0
 "---
 
 [' *', ' */'] 1 2
+"---
+
+['if (x) {', '      alpha beta', '        gamma delta', '        x'] 4 9
+"---
+
+['if (x) {', '      alpha beta', '      gamma delta x'] 3 19
+"---
+
+['if (x) {', '      alpha beta', '      gamma delta x'] 3 19
+"---
+
+['if (x) {', '      alpha beta', '        gamma delta', 'next'] 3 9
+"---
+
+3 more lines
+['if (x) {', '      y; // alpha', '         // beta', '         // gamma', '         // delta', 'next'] 5 10
+"---
+
+3 more lines
+['if (x) {', '      y; // alpha', '         // beta', '         // gamma', '         // delta', 'next'] 5 10
+"---
+
+['if (x) {', '      alpha beta', '        gamma delt x'] 3 20
+"---
+
+['if (x) {', '      alpha beta', '        gamma delt x'] 3 20
+"---
+
+['if (x) {', '      // alpha beta', '      // gamma delt', '      // x'] 4 10

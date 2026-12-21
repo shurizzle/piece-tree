@@ -1427,3 +1427,476 @@ echo last_buffer_nr() buffer_exists(1) buffer_name(1) buffer_number() getwinpos(
 echo filecopy('Xnosuch', 'Xfc2') filereadable('Xfc2')
 "---
 echo ctxsize() ctxpush(['regs']) ctxsize() type(ctxget()) ctxset({}) ctxpop() ctxsize() type(swapfilelist())
+"---
+set cindent et sw=2
+call setline(1, ['if (x) {', 'y;', '}'])
+call cursor(2, 1)
+echo cindent(1) cindent(2) cindent(3) cindent(0) cindent(9) cindent('.') cindent('$') getpos('.')
+"---
+set cindent et sw=2 cino=>2
+call setline(1, ['int f()', '{', '  a;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 comments=://
+call setline(1, ['if (x) {', '  // c', '  y;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['#if 1', 'if (x) {', 'a;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set nocindent et sw=2
+call setline(1, ['if (x) {', 'y;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2
+call setline(1, ['int main() {', '  R"(', '  {', ')";', '  statement;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2
+call setline(1, ['int main() {', '  const char *s = R"xy( { )xy";', '  x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['int f() {', "  char c = '\\101';", '  char d = \'a\';', '  x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 cino=E2
+call setline(1, ['extern "C" {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=E2
+call setline(1, ['extern "C++" {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=E2
+call setline(1, ['extern /* c */ "C"{', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=E2
+call setline(1, ['extern "C" "C++" {', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=E2
+call setline(1, ['extern "C" x {', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace A::B {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['inline namespace N {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['export namespace N {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace N M {', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace ::N {', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace 1 {', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=N2
+call setline(1, ['namespace N {', '  namespace M {', 'x;', '  }', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2
+call setline(1, ['int foo(a, b)', 'int a;', 'char *b;', '{', 'return 1;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2
+call setline(1, ['static struct foo', 'bar(x)', '{', 'y;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2
+call setline(1, ['enum E', 'x;', 'unsigned int', 'y;', 'static int', 'z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2
+call setline(1, ['int f(int a,', 'int b) {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['int f(', 'int a,', 'int b)', '{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2 cino=t3,p4
+call setline(1, ['int', 'f(a,', 'b);', 'x;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['class A {', 'public:', '  void f();', 'private:', '  int x;', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2 cino=g1,h2
+call setline(1, ['class A {', 'public:', 'f();', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cinscopedecls=mylabel,other
+call setline(1, ['mylabel {', 'x;', 'other:', 'y;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['A::A()', '  : a(1),', '    b(2)', '{', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['class A {', '  A() : x(1),', '        y(2) {}', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['int x = y ?', 'a : b;', 'c;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['class A :', 'public B {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['struct S :', '  T', '{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 comments=s1:/*,mb:*,ex:*/ cino=c5,C1
+call setline(1, ['/*', ' * a', ' */', 'x;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 comments=sl:/*,mb:*,ex:*/ cino=/3
+call setline(1, ['  /*', '   * a', '   */', 'x;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 comments=sr:/*,mb:*,ex:*/ cino=/3
+call setline(1, ['  /*', '   * a', '   */', 'x;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 comments=s1:/*,mb:*,ex:*/ cino=c5,C1
+call setline(1, ['if (x) {', '  /* a', '   b', '  */', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 comments=:://
+call setline(1, ['// a', '// b', 'x;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 comments=://
+call setline(1, ['x; // a', '// b'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['var o = {', '  key: 1,', '  other: 2', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['var a = [', '  1,', '  2', '];'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['f({', '  a: 1,', '  b: 2', '});'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['switch (x) {', 'case 1:', '  a;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=j1
+call setline(1, ['class A {', '  void f() {', '    x;', '  }', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 cino=(4,u2
+call setline(1, ['if (x &&', 'y)', '  z;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=(0,U1,w1,W2,k1,m1,M1
+call setline(1, ['x = foo(', 'a,', 'b);'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=(2,)
+call setline(1, ['x = foo(bar(', 'a,', 'b));'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=k1
+call setline(1, ['if (a &&', '    b) {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['x = 1 + \', '  2;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2
+call setline(1, ['x = \ // c', '  2;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2
+call setline(1, ['int x =', '  1;', 'int y = foo', '  (1);'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['int a[', '  1', ']'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['do {', '  x;', '} while (y);', 'z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['if (a)', '  x;', 'else', '  if (b)', '    y;', '  else', '    z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7)
+"---
+set cindent et sw=2
+call setline(1, ['do', '  x;', 'while (y);', 'z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cinwords=foo,bar
+call setline(1, ['foo', '  x;', 'bar (y)', '  z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['int f(int a,', 'int b);', 'x;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['int a;', 'int b', '= 1;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['x[0] =', '  a;', 'y = foo(', '  1);'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=L-2
+call setline(1, ['a;', 'label:', '  b;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=l1
+call setline(1, ['switch (x) {', 'case 1:', '  a;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=P0
+call setline(1, ['#pragma omp', 'x;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=#1
+call setline(1, ['# define A 1', '  # define B 2', 'x;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino={2,}1,^2,n2
+call setline(1, ['void f() {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=f2
+call setline(1, ['{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=e2
+call setline(1, ['if (x)', '{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['switch (x) {', "case 'a':", 'case "x":', 'case 1 / 2:', 'case 1 /* c */:', 'default:', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7)
+"---
+set cindent et sw=2
+call setline(1, ['int a = {', '  1', '};', 'int b = (int){', '  2', '};', 'return {', '  3', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7) cindent(8) cindent(9)
+"---
+set cindent et sw=2
+call setline(1, ['int x /* c */ =', '  1;', 'int y = "a",', '  z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['int f(int a, // c', '#if 1', 'int b,', '#endif', 'int c)', '{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7) cindent(8)
+"---
+set cindent et sw=2
+call setline(1, ['do {', '  x;', '} while (y); // c', 'z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=k1
+call setline(1, ['for (a &&', 'b)', '  x;', 'while (c &&', 'd)', '  y;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2 cino=k1
+call setline(1, ['if ((a &&', '     b) && c)', '  x;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['class A : public B,', '  private C {', '  x;', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['class A : public B,', '  private C,', '  public D {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 cino=i2
+call setline(1, ['class A : B<int, int> {', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=i0
+call setline(1, ['class A :', '  public B,', '  public C', '{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2 cino=N2,E2
+call setline(1, ['namespace N {', '#ifdef X', 'extern "C" {', '#endif', 'int f();', '#ifdef X', '}', '#endif', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7) cindent(8) cindent(9)
+"---
+set cindent et sw=2 comments=s1:/*, mb:*, ex:*/ cino=/3,c5,C1
+call setline(1, ['/*', ' * a', ' */', 'x;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 comments=s1:/*,mb:*,ex:*/
+call setline(1, ['/*', '', '  x', '*/'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['foo(', '  /* c */ x,', '  y);'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['foo(', '  /* c */', '  y);'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=(2,U1
+call setline(1, ['foo((a) &&', '    b);'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=(2,u2
+call setline(1, ['foo(bar(baz(', '  x);'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 cino=M2
+call setline(1, ['x = foo(', 'a', ')', 'b;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['switch (x) {', 'case 1:', '  a();', '  break;', 'default:', '  b();', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['var f = function() {', '  var x = 1;', '  return x;', '};'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['var a = [', '  1, // c', '  2,', '];'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=J1
+call setline(1, ['foo({', '  a: [', '    1,', '    2,', '  ],', '  b: 2', '});'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7)
+"---
+set cindent et sw=2 cino=j1
+call setline(1, ['public class A {', '  private int x;', '  void f() {', '    if (x) {', '      y();', '    }', '  }', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6) cindent(7) cindent(8)
+"---
+set cindent et sw=2
+call setline(1, ['int a,', '    b;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2
+call setline(1, ['int f() {', '  return;', '}', 'int x =', '  1;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2
+call setline(1, ['x = 1 + \', '  2;', 'y = \', '  3;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['int a =', 'foo,', '  bar;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2 cino=L2
+call setline(1, ['if (x) {', 'label:', '  y;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['a;', '// c', 'label:', 'b;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['a;', 'label:', '', 'b;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino={4
+call setline(1, ['if (x)', '  {', '  y;', '  }'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2 cino=b2,l1
+call setline(1, ['switch (x) {', 'case 1:', '  a();', 'case 2:', '  break;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2
+call setline(1, ['label: if (x)', '  y;', 'z;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['if (x) {', '  y;', '} else {', '  z;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 comments=s2:/*,mb:*,ex0:*/ cino=/4,c5,C1
+call setline(1, ['/*', ' * a', ' */', 'x;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['if (a) {', '  b;', '}', ';', '  c;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2
+call setline(1, ['int a;', ';', 'x;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['x = 1', 'y = 2 \', '  3;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['x;', 'y \', '  3;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['foo(', '  a,', '  b);'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['  x = 1 \', '    + 2,', '    + 3;'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['foo,', 'bar;'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2
+call setline(1, ['int f(', '  int a, // c', '#if 1', '  int b,', '#endif', '  int c);'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5) cindent(6)
+"---
+set cindent et sw=2
+call setline(1, ['int f(int a,', '  int b)'])
+echo cindent(1) cindent(2)
+"---
+set cindent et sw=2 comments=s1:/*,mb:*,ex:*/
+call setline(1, ['foo(', '  /* c */ x,', '  y);'])
+echo cindent(1) cindent(2) cindent(3)
+"---
+set cindent et sw=2
+call setline(1, ['if (x) {', 'label:', '}', 'z;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['if (x) {', '  do {', '    a;', '  } while (y);', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4) cindent(5)
+"---
+set cindent et sw=2 cino=L2
+call setline(1, ['if (x) {', '  label:', '  y;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['static int f()', '{', 'x;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
+"---
+set cindent et sw=2
+call setline(1, ['signed char', 'x;', 'unsigned long', 'y;'])
+echo cindent(1) cindent(2) cindent(3) cindent(4)
