@@ -32,7 +32,7 @@ fn name_to_mod_mask(c: u8) -> u32 {
 
 /// `get_special_key_code`: the number of the key at the start of `name` (`keycodes.lua`, any case): a char, or the negative code of a
 /// key of its own (`<t_xx>`: the two bytes of `xx`); `None` when there is no such name.
-fn get_special_key_code(name: &str) -> Option<i32> {
+pub(in crate::editor) fn get_special_key_code(name: &str) -> Option<i32> {
     let b = name.as_bytes();
     if b.starts_with(b"t_") && b.len() > 3 {
         return Some(-(i32::from(b[2]) + (i32::from(b[3]) << 8)));

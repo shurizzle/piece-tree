@@ -36,6 +36,7 @@ impl Editor {
         if self.auto_indent.is_some() && !self.buf.doc.text().line(self.win.line).trim_start_matches([' ', '\t']).is_empty() {
             self.auto_indent = None;
         }
+        self.can_cindent = false;
         self.win.want_set = true;
     }
 

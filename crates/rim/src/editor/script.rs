@@ -34,7 +34,7 @@ mod expr;
 pub(in crate::editor) mod funcs;
 mod hashtab;
 mod heredoc;
-mod keycodes;
+pub(super) mod keycodes;
 pub(in crate::editor) mod mapfuncs;
 mod menufuncs;
 mod charfuncs;

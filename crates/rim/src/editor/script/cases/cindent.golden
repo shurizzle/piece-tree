@@ -1,0 +1,277 @@
+NVIM v0.13.0
+
+7 lines to indent... 
+8 lines indented 
+[['{', '', '    /* this is', '     * a real serious important big', '     * comment', '     */', '    /* insert " about life, the universe, and the rest" after "serious" */', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+14 lines to indent... 
+15 lines indented 
+[['{', '    /*', '     * Testing for comments, without ''cin'' set', '     */', '', '    /*', '     * what happens here?', '     */', '', '    /*', '       the end of the comment, try inserting a line below */', '', '    /* how about', '       this one */', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 15, 1, 0]]
+"---
+
+4 lines to indent... 
+5 lines indented 
+[['{', '    var = this + that + vec[0] * vec[0]', '        + vec[1] * vec[1]', '        + vec2[2] * vec[2];', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 5, 1, 0]]
+"---
+
+13 lines to indent... 
+14 lines indented 
+[['{', '    asdf asdflkajds f;', '    if (tes & ting) {', '        asdf asdf asdf ;', '        asdfa sdf asdf;', '        }', '    testing1;', '    if (tes & ting)', '    {', '        asdf asdf asdf ;', '        asdfa sdf asdf;', '        }', '    testing2;', '    }'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 14, 1, 0]]
+"---
+
+20 lines to indent... 
+21 lines indented 
+[['main ( int first_par, /*', '                       * Comment for', '                       * first par', '                       */', '       int second_par /*', '                       * Comment for', '                       * second par', '                       */', '     )', '{', '    func( first_par, /*', '                      * Comment for', '                      * first par', '                      */', '          second_par /*', '                      * Comment for', '                      * second par', '                      */', '        );', '', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 21, 1, 0]]
+"---
+
+9 lines to indent... 
+10 lines indented 
+[['main(void)', '{', '    /* Make sure that cino=X0s is not parsed like cino=Xs. */', '    if (cond)', '        foo();', '    else', '    {', '        bar();', '    }', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 10, 1, 0]]
+"---
+
+13 lines to indent... 
+14 lines indented 
+[['', '{', '    do', '    {', '        if ()', '        {', '            if ()', '                asdf;', '            else', '                asdf;', '        }', '    } while ();', '    cmd;		/* this should go under the } */', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 14, 1, 0]]
+"---
+
+11 lines to indent... 
+12 lines indented 
+[['', 'void f()', '{', '    if ( k() ) {', '        l();', '', '    } else { /* Start (two words) end */', '        m();', '    }', '', '    n();', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 12, 1, 0]]
+"---
+
+10 lines to indent... 
+11 lines indented 
+[['', 'void f()', '{', '    if ( k() )', '        {', '        l();', '        } else { /* Start (two words) end */', '        m();', '        }', '    n();	/* should be under the if () */', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 11, 1, 0]]
+"---
+
+31 lines to indent... 
+32 lines indented 
+[['void bar(void)', '    {', '    static array[2][2] =', '        {', '            { 1, 2 },', '            { 3, 4 },', '        }', '', '    while (a)', '        {', '        foo(&a);', '        }', '', '        {', '        int a;', '            {', '            a = a + 1;', '            }', '        }', '    b = a;', '    }', '', 'void func(void)', '    {', '    a = 1;', '        {', '        b = 2;', '        }', '    c = 3;', '    d = 4;', '    }', '/* foo */'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 32, 1, 0]]
+"---
+
+8 lines to indent... 
+9 lines indented 
+[['a()', '{', '    do {', '        a = a +', '            a;', '    } while ( a );		/* add text under this line */', '    if ( a )', '        a;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 9, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['a()', '{', 'label1:', '    /* hmm */', '    // comment', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['/*', ' * A simple comment', ' */', '', '/*', ' ** A different comment', ' */'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['void f()', '{', '', '    /*********', '      A comment.', '     *********/', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['void f()', '{', '', '    /*********', '    A comment.', '     *********/', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['void f()', '{', '    c = c1 &&', '        (', '         c2 ||', '         c3', '        ) && c4;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['void f()', '{', '    c = c1 &&', '        (', '         c2 ||', '         c3', '        ) && c4;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['void f()', '{', '    c = c1 &&', '        (', '            c2 ||', '            c3', '        ) && c4;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['void f()', '{', '    if (   c1', '           && (   c2', '                  || c3))', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['void f()', '{', '    if (   c1', '        && (   c2', '            || c3))', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+10 lines to indent... 
+11 lines indented 
+[['void f()', '{', '    c = c1 && (', '        c2 ||', '        c3', '        ) && c4;', '    if (', '        c1 && c2', '       )', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 11, 1, 0]]
+"---
+
+10 lines to indent... 
+11 lines indented 
+[['void f()', '{', '    c = c1 && (', '        c2 ||', '        c3', '    ) && c4;', '    if (', '        c1 && c2', '    )', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 11, 1, 0]]
+"---
+
+11 lines to indent... 
+12 lines indented 
+[['void f()', '{', '    switch (x)', '    {', '        case 1:', '            a = b;', '        break;', '        default:', '            a = 0;', '        break;', '    }', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 12, 1, 0]]
+"---
+
+12 lines to indent... 
+13 lines indented 
+[['void f()', '{', '    invokeme(', '         argu,', '         ment);', '    invokeme(', '         argu,', '         ment', '         );', '    invokeme(argu,', '             ment', '            );', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 13, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['void f()', '{', '    statement;', '          // comment 1', '          // comment 2', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['void f()', '{', '    statement;', '    // comment 1', '    // comment 2', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+8 lines to indent... 
+9 lines indented 
+[['class CAbc', '{', '    int Test() { return FALSE; }', '', 'public: // comment', '    void testfall();', 'protected:', '    void testfall();', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 9, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['class Foo : public Bar', '{', '    public:', '        virtual void method1(void) = 0;', '        virtual void method2(int arg1,', '                             int arg2,', '                             int arg3) = 0;', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['void', 'foo()', '{', '    if (a)', '    {', '    } else', '        asdf;', '}'], [0, 1, 4, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+36 lines to indent... 
+37 lines indented 
+[['', '{', '    averylongfunctionnamelongfunctionnameaverylongfunctionname()->asd(', '            asdasdf,', '            func(asdf,', '                 asdfadsf),', '            asdfasdf', '            );', '', '    /* those are ugly, but consequent */', '', '    func()->asd(asdasdf,', '                averylongfunctionname(', '                        abc,', '                        dec)->averylongfunctionname(', '                                asdfadsf,', '                                asdfasdf,', '                                asdfasdf,', '                                ),', '                func(asdfadf,', '                     asdfasdf', '                    ),', '                asdasdf', '               );', '', '    averylongfunctionnameaverylongfunctionnameavery()->asd(fasdf(', '                    abc,', '                    dec)->asdfasdfasdf(', '                            asdfadsf,', '                            asdfasdf,', '                            asdfasdf,', '                            ),', '            func(asdfadf,', '                 asdfasdf),', '            asdasdf', '            );', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 37, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['int main ()', '{', '    if (cond1 &&', '            cond2', '            )', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['void func(int a', '#if defined(FOO)', '          , int b', '          , int c', '#endif', '         )', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]
+"---
+
+9 lines to indent... 
+10 lines indented 
+[['', '    void', 'func(int a', '#if defined(FOO)', '     , int b', '     , int c', '#endif', '    )', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 10, 1, 0]]
+"---
+
+69 lines to indent... 
+50 lines to indent... 
+70 lines indented 
+[['void func(void)', '{', '    if(x==y)', '        if(y==z)', '            foo=1;', '        else { bar=1;', '            baz=2;', '        }', '    printf("Foo!\n");', '}', '', 'void func1(void)', '{', '    char* tab[] = {"foo", "bar",', '        "baz", "quux",', '        "this line used", "to be indented incorrectly"};', '    foo();', '}', '', 'void func2(void)', '{', '    int tab[] =', '    {1, 2,', '        3, 4,', '        5, 6};', '', '    printf("This line used to be indented incorrectly.\n");', '}', '', 'int foo[]', '#ifdef BAR', '', '= { 1, 2, 3,', '    4, 5, 6 }', '', '#endif', '    ;', 'int baz;', '', 'void func3(void)', '{', '    int tab[] = {', '        1, 2,', '        3, 4,', '        5, 6};', '', '    printf("Don''t you dare indent this line incorrectly!\n");', '}', '', '    void', 'func4(a, b,', '        c)', '    int a;', '    int b;', '    int c;', '{', '}', '', '    void', 'func5(', '        int a,', '        int b)', '{', '}', '', '    void', 'func6(', '        int a)', '{', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 70, 1, 0]]
+"---
+
+22 lines to indent... 
+23 lines indented 
+[['void func(void)', '{', '    int tab[] =', '    {', '        1, 2, 3,', '        4, 5, 6};', '', '    printf("Indent this line correctly!\n");', '', '    switch (foo)', '    {', '        case bar:', '            printf("bar");', '            break;', '        case baz: {', '            printf("baz");', '            break;', '        }', '        case quux:', '            printf("But don''t break the indentation of this instruction\n");', '            break;', '    }', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 23, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['void func(void)', '{', '    cout << "a"', '        << "b"', '        << ") :"', '        << "c";', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+5 lines to indent... 
+6 lines indented 
+[['void func(void)', '{', '    /*', '     * This is a comment.', '     */', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 6, 1, 0]]
+"---
+
+8 lines to indent... 
+9 lines indented 
+[['void func(void)', '{', '    for (int i = 0; i < 10; ++i)', '        if (i & 1) {', '            foo(1);', '        } else', '            foo(0);', '    baz();', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 9, 1, 0]]
+"---
+
+24 lines to indent... 
+25 lines indented 
+[['void func(void)', '{', '    if (condition1', '            && condition2)', '        action();', '    function(argument1', '             && argument2);', '', '    if (c1 && (c2 ||', '                c3))', '        foo;', '    if (c1 &&', '            (c2 || c3))', '    {', '    }', '', '    if (   c1', '            && (      c2', '                      || c3))', '        foo;', '    func( c1', '          && (     c2', '                   || c3))', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 25, 1, 0]]
+"---
+
+24 lines to indent... 
+25 lines indented 
+[['void func(void)', '{', '    if (condition1', '            && condition2)', '        action();', '    function(argument1', '        && argument2);', '', '    if (c1 && (c2 ||', '                c3))', '        foo;', '    if (c1 &&', '            (c2 || c3))', '    {', '    }', '', '    if (   c1', '            && (      c2', '                || c3))', '        foo;', '    func(   c1', '        && (      c2', '            || c3))', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 25, 1, 0]]
+"---
+
+25 lines to indent... 
+26 lines indented 
+[['void func(void)', '{', '    if (condition1', '            && condition2)', '        action();', '    function(argument1', '        && argument2);', '', '    if (c1 && (c2 ||', '                c3))', '        foo;', '    if (c1 &&', '            (c2 || c3))', '    {', '    }', '    if (c123456789', '            && (c22345', '                || c3))', '        printf("foo\n");', '', '    c = c1 &&', '        (', '            c2 ||', '            c3', '        ) && c4;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 26, 1, 0]]
+"---
+
+30 lines to indent... 
+31 lines indented 
+[['void func(void)', '{', '    if (condition1', '            && condition2)', '        action();', '    function(argument1', '             && argument2);', '', '    if (c1 && (c2 ||', '                c3))', '        foo;', '    if (c1 &&', '            (c2 || c3))', '    {', '    }', '    if (c123456789', '            && (c22345', '                || c3))', '        printf("foo\n");', '', '    if (   c1', '            && (   c2', '                   || c3))', '        foo;', '', '    a_long_line(', '        argument,', '        argument);', '    a_short_line(argument,', '                 argument);', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 31, 1, 0]]
+"---
+
+19 lines to indent... 
+20 lines indented 
+[['void func(void)', '{', '    if (condition1', '            && condition2)', '        action();', '    function(argument1', '            && argument2);', '', '    if (c1 && (c2 ||', '              c3))', '        foo;', '    if (c1 &&', '            (c2 || c3))', '    {', '    }', '    if (c123456789', '            && (c22345', '              || c3))', '        printf("foo\n");', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 20, 1, 0]]
+"---
+
+28 lines to indent... 
+29 lines indented 
+[['void func(void)', '{', '    if (condition1', '            && condition2)', '        action();', '    function(argument1', '             && argument2);', '', '    if (c1 && (c2 ||', '                c3))', '        foo;', '    if (c1 &&', '            (c2 || c3))', '    {', '    }', '    if (c123456789', '            && (c22345', '                || c3))', '        printf("foo\n");', '', '    if (   c1', '            && (      c2', '                || c3))', '        foo;', '    func(   c1', '         && (      c2', '             || c3))', '        foo;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 29, 1, 0]]
+"---
+
+15 lines to indent... 
+16 lines indented 
+[['void func(void)', '{', '    if (condition1', '      && condition2)', '        action();', '    function(argument1', '        && argument2);', '', '    if (c1 && (c2 ||', '          c3))', '        foo;', '    if (c1 &&', '      (c2 || c3))', '    {', '    }', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 16, 1, 0]]
+"---
+
+13 lines to indent... 
+14 lines indented 
+[['JSSTART', 'var bar = {', '    foo: {', '        that: this,', '        some: ok,', '    },', '    "bar":{', '        a : 2,', '        b: "123abc",', '        x: 4,', '        "y": 5', '    }', '}', 'JSEND'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 14, 1, 0]]
+"---
+
+6 lines to indent... 
+7 lines indented 
+[['JSSTART', 'var foo = [', '    1,', '    2,', '    3', '];', 'JSEND'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 7, 1, 0]]
+"---
+
+8 lines to indent... 
+9 lines indented 
+[['JSSTART', 'function bar() {', '    var foo = [', '        1,', '        2,', '        3', '    ];', '}', 'JSEND'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 9, 1, 0]]
+"---
+
+59 lines to indent... 
+50 lines to indent... 
+60 lines indented 
+[['JSSTART', '(function($){', '', '    if (cond &&', '            cond) {', '        stmt;', '    }', '    window.something.left =', '        (width - 50 + offset) + "px";', '    var class_name=''myclass'';', '', '    function private_method() {', '    }', '', '    var public_method={', '        method: function(options,args){', '            private_method();', '        }', '    }', '', '    function init(options) {', '', '        $(this).data(class_name+''_public'',$.extend({},{', '            foo: ''bar'',', '            bar: 2,', '            foobar: [', '                1,', '                2,', '                3', '            ],', '            callback: function(){', '                return true;', '            }', '        }, options||{}));', '    }', '', '    $.fn[class_name]=function() {', '', '        var _arguments=arguments;', '        return this.each(function(){', '', '            var options=$(this).data(class_name+''_public'');', '            if (!options) {', '                init.apply(this,_arguments);', '', '            } else {', '                var method=public_method[_arguments[0]];', '', '                if (typeof(method)!=''function'') {', '                    console.log(class_name+'' has no method "''+_arguments[0]+''"'');', '                    return false;', '                }', '                _arguments[0]=options;', '                method.apply(this,_arguments);', '            }', '        });', '    }', '', '})(jQuery);', 'JSEND'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 60, 1, 0]]
+"---
+
+15 lines to indent... 
+16 lines indented 
+[['JSSTART', 'function init(options) {', '    $(this).data(class_name+''_public'',$.extend({},{', '        foo: ''bar'',', '        bar: 2,', '        foobar: [', '            1,', '            2,', '            3', '        ],', '        callback: function(){', '            return true;', '        }', '    }, options||{}));', '}', 'JSEND'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 16, 1, 0]]
+"---
+
+17 lines to indent... 
+18 lines indented 
+[['JSSTART', '(function($){', '    function init(options) {', '        $(this).data(class_name+''_public'',$.extend({},{', '            foo: ''bar'',', '            bar: 2,', '            foobar: [', '                1,', '                2,', '                3', '            ],', '            callback: function(){', '                return true;', '            }', '        }, options||{}));', '    }', '})(jQuery);', 'JSEND'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 18, 1, 0]]
+"---
+
+11 lines to indent... 
+12 lines indented 
+[['/* start of define */', '{', '}', '#define AAA \', '    BBB\', '    CCC', '', '#define CNT \', '    1 + \', '    2 + \', '    4', '/* end of define */'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 12, 1, 0]]
+"---
+
+2 lines to indent... 
+3 lines indented 
+[['{', '    a = second/*bug*/*line;', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 3, 1, 0]]
+"---
+
+10 lines to indent... 
+11 lines indented 
+[['class Foo', '{', 'public:', '    virtual void foo() = 0;', 'public slots:', '    void onBar();', 'signals:', '    void baz();', 'private:', '    int x;', '};'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 11, 1, 0]]
+"---
+
+7 lines to indent... 
+8 lines indented 
+[['{', '    #pragma omp parallel', '    {', '        #pragma omp task', '        foo();', '        # pragma omp taskwait', '    }', '}'], [0, 1, 1, 0], [0, 1, 1, 0], [0, 8, 1, 0]]

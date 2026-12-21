@@ -20,6 +20,9 @@ impl Editor {
         let (et, sta, sw, sts) = (o.expandtab, o.smarttab, o.sw_value(), o.sts_value());
         let vsts = !o.vsts_array.is_empty();
         let ind = self.inindent();
+        if ind {
+            self.can_cindent = false;
+        }
         // 'tabstop' (or the stops of 'vartabstop') is not the 'shiftwidth'.
         let differs = match o.vts_array[..] {
             [] => o.tabstop != sw,

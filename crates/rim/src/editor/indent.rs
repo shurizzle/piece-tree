@@ -445,7 +445,7 @@ impl Editor {
     }
 
     /// `parse_cino` cached per buffer, recomputed when `'cinoptions'`, `'shiftwidth'` or `'tabstop'` change.
-    fn cino(&mut self) -> CIndent {
+    pub(super) fn cino(&mut self) -> CIndent {
         let key = (self.buf.opts.cinoptions.clone(), self.buf.opts.shiftwidth, self.buf.opts.tabstop);
         if let Some((c, s, t, v)) = &self.buf.cino && (c.as_str(), *s, *t) == (key.0.as_str(), key.1, key.2) {
             return v.clone();
@@ -459,6 +459,44 @@ impl Editor {
     fn get_c_indent(&mut self) -> i64 {
         let cino = self.cino();
         self.get_c_indent_port(&cino)
+    }
+
+    /// `cindent_on`: C indenting by `get_c_indent` or `'indentexpr'` is on.
+    pub(super) fn cindent_on(&self) -> bool {
+        self.buf.opts.cindent || !self.buf.opts.indentexpr.is_empty()
+    }
+
+    /// `fixthisline`: set the indent of the cursor line to the one `get_the_indent` gives; an empty line keeps `did_ai`.
+    fn fixthisline(&mut self, how: How) {
+        let amount = self.indent_how(how);
+        if amount < 0 {
+            return;
+        }
+        self.change_indent(super::insshift::Indent::Set(amount as usize), false);
+        if self.linewhite(self.win.line as i64) {
+            self.auto_indent = Some(self.win.line);
+        }
+    }
+
+    /// `do_c_expr_indent`: reindent the cursor line with `'indentexpr'` or `get_c_indent`.
+    pub(super) fn do_c_expr_indent(&mut self) {
+        if !self.buf.opts.indentexpr.is_empty() {
+            self.fixthisline(How::Expr);
+        } else {
+            self.fixthisline(How::C);
+        }
+    }
+
+    /// `cindent(lnum)`: the indent `get_c_indent` gives line `line` (0-based), -1 out of the buffer.
+    pub(super) fn cindent_at(&mut self, line: i64) -> i64 {
+        if line < 0 || line >= self.line_count() as i64 {
+            return -1;
+        }
+        let save = self.win.line;
+        self.win.line = line as usize;
+        let amount = self.get_c_indent();
+        self.win.line = save;
+        amount
     }
 
     /// `get_expr_indent`: `'indentexpr'` with `v:lnum` set, in the sandbox when it was set insecurely, with text locked; the cursor

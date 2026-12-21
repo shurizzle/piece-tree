@@ -1144,3 +1144,333 @@ set cindent et sw=2 cino=*2
 call setline(1, ['int a = {', '1, 2', '};', 'b;'])
 normal! gg=G
 echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call feedkeys("ohello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call feedkeys("o}\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call setline(2, '  y;')
+call setline(3, '}')
+call feedkeys("jOhello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call setline(2, '  y;')
+call setline(3, '}')
+call feedkeys("jAhello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x = 1;')
+call feedkeys("oif (y)\<CR>z;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("o x = 1 +\<CR>2;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("o  <C-F>y;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call setline(2, '  y;')
+call feedkeys("o<C-F>z;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call setline(2, '  y;')
+call setline(3, '}')
+call feedkeys("i\<CR>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'void f()')
+call setline(2, '{')
+call setline(3, '}')
+call feedkeys("GxOhello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'void f()')
+call setline(2, '{')
+call setline(3, '}')
+call feedkeys("Gohello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x = foo(a);')
+call feedkeys("f(a\<CR>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x = foo(a);')
+call feedkeys("f)a\<CR>b;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call cursor(1, 1)
+call feedkeys("oif\<CR>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("oa:\<CR>b;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("oaddress:\<CR>b;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,0=if
+call setline(1, 'x;')
+call feedkeys("oif (\<CR>y;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,*<Return>
+call setline(1, 'if (x)')
+call feedkeys("A\<CR>y;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,=e~
+call setline(1, 'x;')
+call feedkeys("oElsE\<CR>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("oelse\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (a)')
+call setline(2, '  x;')
+call feedkeys("Goelse\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cino=:2,=3
+call setline(1, 'switch (x) {')
+call setline(2, '  case 1:')
+call feedkeys("ocase 2:\<CR>y;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'class A {')
+call setline(2, 'public:')
+call feedkeys("ovoid f();\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x; // c')
+call feedkeys("ohello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 comments=://
+call setline(1, 'x; // c')
+call feedkeys("ohello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 comments=:// formatoptions=ro/
+call setline(1, 'x; // c')
+call feedkeys("ohello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("o/*\<CR> * c\<CR> */\<CR>y;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x;')
+call feedkeys("o// c\<CR>y;\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set indentexpr='v:lnum*2' et sw=2 indentkeys=0{,0},:,0#,!^F,o,O,e
+call setline(1, 'x;')
+call feedkeys("ohello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set indentexpr='v:lnum*2' et sw=2 indentkeys=0{,0},:,0#,!^F,o,O,e
+call setline(1, 'x;')
+call feedkeys("i<C-F>hello\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, ['if (x) {', 'y;', '}'])
+echo cindent(1) cindent(2) cindent(3) cindent(0) cindent(9)
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call setline(2, '  y;')
+call setline(3, '}')
+call feedkeys("jA)<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x = foo(a);')
+call feedkeys("f(a)<C-F><Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'x = foo(a);')
+call feedkeys("f(a)<C-F>b\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2
+call setline(1, 'if (x) {')
+call setline(2, '  y;')
+call setline(3, '}')
+call feedkeys("j0i\<C-F>\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,<Space>
+call setline(1, 'x = 1 +')
+call feedkeys("A \<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,0=.
+call setline(1, 'x;')
+call feedkeys("o.\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,=en
+call setline(1, 'x;')
+call feedkeys("oendif\<Esc>", 'xt')
+echo St()
+"---
+function! St()
+  return [getline(1, '$'), getpos('.'), getpos("'["), getpos("']")]
+endfunction
+set cindent et sw=2 cinkeys=0{,0},0),:,0#,!^F,o,O,e,=~IF
+call setline(1, 'x;')
+call feedkeys("oif (\<CR>\<Esc>", 'xt')
+echo St()

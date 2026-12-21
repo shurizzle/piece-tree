@@ -3857,6 +3857,11 @@ impl Editor {
             let ptr = (!self.compl.list.is_empty() && self.compl.used_match && !ctrl_e).then(|| self.compl.list[self.compl.curr].str.clone());
             self.ins_compl_fix_redo_buf_for_leader(ptr.as_deref());
         }
+        let want_cindent = self.can_cindent && self.cindent_on();
+        if self.compl.mode == Cx::WholeLine && want_cindent {
+            self.do_c_expr_indent();
+        }
+        let want_cindent = want_cindent && self.compl.mode != Cx::WholeLine;
         let mut word: Option<String> = None;
         // If the popup menu is displayed pressing CTRL-Y means accepting the selection without inserting anything. When
         // compl_enter_selects is set the Enter key does the same.
@@ -3908,6 +3913,12 @@ impl Editor {
         self.compl.num_bests = 0;
         self.compl.extra = None;
         self.compl.ins_end_col = 0;
+        if want_cindent {
+            let cino = self.cino();
+            if self.in_cinkeys(0x103, b' ', self.inindent(), &cino) {
+                self.do_c_expr_indent();
+            }
+        }
         // Trigger the CompleteDone event to give scripts a chance to act upon the end of completion.
         self.do_autocmd_completedone(key, prev_mode, word.as_deref());
         retval

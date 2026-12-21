@@ -974,6 +974,8 @@ pub struct Editor {
     /// `ins_at_eol` of `ins_ctrl_o`: the cursor was past the end of its line when Insert mode was left;
     /// Insert mode comes back past its end when the command ended on that line.
     ins_at_eol: bool,
+    /// `can_cindent` of `edit.c`: C indenting may run on this line.
+    can_cindent: bool,
     /// The key being handled is `<Left>` or `<Right>`, which 'whichwrap' lists apart from `h` and `l`.
     arrow_key: bool,
     /// `old_col` of `normal_cmd`: `w_curswant` when the command began, which `do_pending_operator` goes back to after a linewise delete.
@@ -1372,6 +1374,7 @@ impl Editor {
             insert_pending: None,
             insert_one: None,
             ins_at_eol: false,
+            can_cindent: false,
             arrow_key: false,
             old_col: 0,
             no_adj_op_end: false,
@@ -3958,6 +3961,7 @@ impl Editor {
         self.finish_op = false;
         self.may_trigger_modechanged();
         self.ins_need_undo = true;
+        self.can_cindent = true;
         self.ins_batch = false;
         self.inserted_space = false;
         self.typed_batch = false;
@@ -4035,7 +4039,10 @@ impl Editor {
         let raw = self.indent_of(self.win.line);
         let newindent = self.buf.opts.indent_width(&raw);
         let do_comments = self.has_format_option('o');
-        let (prefix, _, _) = self.comment_prefix(self.win.line, &line, line.len(), newindent, do_comments, !below, false);
+        let cino = self.cino();
+        let do_cindent = self.cindent_on() && self.in_cinkeys(if below { 0x101 } else { 0x102 }, b' ', true, &cino);
+        let after_code = self.buf.opts.cindent && do_cindent && below && !self.has_format_option('/');
+        let (prefix, _, _) = self.comment_prefix(self.win.line, &line, line.len(), newindent, do_comments, !below, false, after_code);
         let indent = prefix;
         if below {
             self.marks_below = true;
@@ -4058,6 +4065,10 @@ impl Editor {
         self.insert_at(graphemes::count(&indent));
         // `open_line`: `did_ai` with 'autoindent', whatever the indent.
         self.auto_indent = Some(self.win.line);
+        self.can_cindent = true;
+        if do_cindent {
+            self.do_c_expr_indent();
+        }
     }
 
     /// Empties the cursor line if it only holds an unused auto indent (vim).
@@ -5888,7 +5899,22 @@ impl Editor {
         self.ins_just_started = false;
         self.ins_normalchar = false;
         let (len_before, line_before) = (self.buf.doc.text().len(), self.win.line);
+        let cindent_on = self.cindent_on();
+        let line_is_white = self.inindent();
+        let keytyped = getchar::mkey_of(key).code;
         self.insert_key_inner(key);
+        if matches!(self.mode, Mode::Insert) && self.can_cindent && cindent_on {
+            let cino = self.cino();
+            if self.in_cinkeys(keytyped, b' ', line_is_white, &cino) {
+                if self.arrow_used {
+                    self.stop_arrow();
+                } else if self.ins_need_undo {
+                    self.u_save_cursor();
+                    self.ins_need_undo = false;
+                }
+                self.do_c_expr_indent();
+            }
+        }
         // 'autocomplete': after a typed char that was inserted (`normalchar`), or a Backspace, `Ctrl+W` or `Ctrl+U` that deleted.
         if mem::take(&mut self.ins_normalchar) && let KeyCode::Char(c) = key.code {
             self.may_trigger_autocomplete(Some(c));
@@ -5950,6 +5976,37 @@ impl Editor {
                 }
             } else {
                 return self.insert_pending_key(p, key);
+            }
+        }
+        // `edit.c`: `!key` in 'cinkeys' reindents now without inserting the key; `*key` reindents before it is inserted.
+        if self.cindent_on() && self.compl.mode == insexpand::Cx::Normal {
+            let line_is_white = self.inindent();
+            let cino = self.cino();
+            let kt = getchar::mkey_of(key).code;
+            if self.in_cinkeys(kt, b'!', line_is_white, &cino) {
+                if self.insert_keys.last() == Some(&key) {
+                    self.insert_keys.pop();
+                }
+                if !self.replaying && self.rec.last() == Some(&key) {
+                    self.rec.pop();
+                }
+                if self.arrow_used {
+                    self.stop_arrow();
+                } else if self.ins_need_undo {
+                    self.u_save_cursor();
+                    self.ins_need_undo = false;
+                }
+                self.do_c_expr_indent();
+                return;
+            }
+            if self.can_cindent && self.in_cinkeys(kt, b'*', line_is_white, &cino) {
+                if self.arrow_used {
+                    self.stop_arrow();
+                } else if self.ins_need_undo {
+                    self.u_save_cursor();
+                    self.ins_need_undo = false;
+                }
+                self.do_c_expr_indent();
             }
         }
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
@@ -6198,6 +6255,9 @@ impl Editor {
                 if c == ' ' && !in_batch && self.ins_start_blank_vcol == usize::MAX && self.ins_start.is_none_or(|(l, _)| l == self.win.line) {
                     self.ins_start_blank_vcol = self.nolist_virtcol();
                 }
+                if c == ' ' && self.inindent() {
+                    self.can_cindent = false;
+                }
                 // Auto-format before the char goes in (`insertchar` calls `internal_format` first).
                 let formats = self.comp_textwidth(false) > 0;
                 if formats {
@@ -6261,6 +6321,9 @@ impl Editor {
                 self.auto_format(false, true);
             }
             KeyCode::Backspace => {
+                if self.inindent() {
+                    self.can_cindent = false;
+                }
                 // `ins_bs`: joining with the line above when the Insert began on this line saves it too (`u_save(lnum - 2, lnum + 1)`).
                 if self.win.col == 0 && self.win.line > 0 && self.ins_start.is_none_or(|p| p.0 == self.win.line) {
                     self.u_save_lines(self.win.line - 1, self.win.line);
@@ -6630,7 +6693,10 @@ impl Editor {
         let split = graphemes::byte_of(&line, self.win.col.min(graphemes::count(&line)));
         let saved = &line[..split];
         let do_comments = self.has_format_option('r');
-        let (prefix, _, _) = self.comment_prefix(self.win.line, saved, split, newindent, do_comments, false, true);
+        let cino = self.cino();
+        let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', true, &cino);
+        let after_code = self.buf.opts.cindent && do_cindent && !self.has_format_option('/');
+        let (prefix, _, _) = self.comment_prefix(self.win.line, saved, split, newindent, do_comments, false, true, after_code);
         // Strange Vi behaviour: In Replace mode, typing a NL will not delete the character under the cursor.  Only push a NUL on the
         // replace stack, nothing to put back when the NL is deleted.  `open_line`: then the blanks it deletes after the cursor,
         // preceded by a NUL.
@@ -6664,6 +6730,10 @@ impl Editor {
         self.u_clearline();
         // `open_line`: `did_ai` with 'autoindent', whatever the indent.
         self.auto_indent = Some(self.win.line);
+        self.can_cindent = true;
+        if do_cindent {
+            self.do_c_expr_indent();
+        }
     }
 
     /// `stop_arrow`: the first change after an arrow key starts a new insertion at the cursor. `Insstart_orig` stays

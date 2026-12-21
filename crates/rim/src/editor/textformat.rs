@@ -396,7 +396,9 @@ impl Editor {
         if newindent == 0 && !com_list && second_line_indent > 0 {
             newindent = second_line_indent as usize;
         }
-        let (prefix, _, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true);
+        let cino = self.cino();
+        let after_code = self.buf.opts.cindent && self.cindent_on() && self.in_cinkeys(0x101, b' ', true, &cino);
+        let (prefix, _, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true, after_code);
         // A line break replaces the rest of the line: push it twice (BS over NL expects that) and the rest of the line.
         self.replace_push_nul();
         self.replace_push_nul();
@@ -434,13 +436,30 @@ impl Editor {
     /// `split` the cursor byte, `newindent` the indent to start with. Returns the prefix, the leader's bytes (without the
     /// indent it lost) and whether a leader was put.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn comment_prefix(&self, line_no: usize, saved: &str, split: usize, mut newindent: usize, do_comments: bool, backward: bool, p_extra: bool) -> (String, usize, usize) {
+    pub(super) fn comment_prefix(&self, line_no: usize, saved: &str, split: usize, mut newindent: usize, do_comments: bool, backward: bool, p_extra: bool, after_code: bool) -> (String, usize, usize) {
         let mut leader_text = String::new();
         let mut extra_space = false;
         let mut newindent_override: Option<usize> = None;
         let mut comment_end: Option<usize> = None;
+        let saved0 = saved;
+        let mut adjusted: Option<String> = None;
         if do_comments {
-            let lead = self.get_leader_len(saved, backward, true);
+            let mut lead = self.get_leader_len(saved0, backward, true);
+            if lead.len == 0 && after_code {
+                let full = self.cline(line_no);
+                let cs = super::findmatch::check_linecomment_str(&full);
+                if cs != usize::MAX {
+                    let l2 = self.get_leader_len(&full[cs..], false, true);
+                    if l2.len != 0 {
+                        let before = &full[..cs];
+                        let spaces: String = before.chars().map(|c| if c == ' ' || c == '\t' { c } else { ' ' }).collect();
+                        adjusted = Some(format!("{spaces}{}", &full[cs..]));
+                        lead.len = l2.len + cs;
+                        lead.flags = l2.flags;
+                    }
+                }
+            }
+            let saved = adjusted.as_deref().unwrap_or(saved0);
             if lead.len > 0 {
                 let com = self.buf.opts.comments.clone();
                 let parts = option_parts(&com);
@@ -615,6 +634,7 @@ impl Editor {
                 }
             }
         }
+        let saved = adjusted.as_deref().unwrap_or(saved0);
         if comment_end.is_some_and(|p| saved.as_bytes().get(p..p + 2) == Some(b"*/")) {
             // We finished a C comment: line up with the line that started it.
             let text = self.buf.doc.text();
@@ -663,7 +683,9 @@ impl Editor {
             newindent = second_line_indent as usize;
         }
         let saved = &line[..split.min(line.len())];
-        let (prefix, stripped_len, indent_len) = self.comment_prefix(line_no, saved, split, newindent, do_comments, false, true);
+        let cino = self.cino();
+        let after_code = self.buf.opts.cindent && self.cindent_on() && self.in_cinkeys(0x101, b' ', true, &cino);
+        let (prefix, stripped_len, indent_len) = self.comment_prefix(line_no, saved, split, newindent, do_comments, false, true, after_code);
         let newcol = graphemes::count(&prefix);
         let _ = saved;
 

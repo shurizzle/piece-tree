@@ -225,7 +225,7 @@ impl Editor {
         let line = self.buf.doc.text().line(l).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
         let do_comments = self.has_format_option('r');
-        let (prefix, _, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true);
+        let (prefix, _, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true, false);
         // a NL replaces the rest of the line, and starts replacing the next line, so push all of the characters left on the line onto
         // the replace stack.  Call twice because BS over NL expects it.
         self.replace_push_nul();

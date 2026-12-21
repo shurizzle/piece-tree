@@ -475,6 +475,7 @@ const FUNCS: &[Func] = &[
     func("foldclosedend", 1, 1, f_foldclosedend),
     func("foldlevel", 1, 1, f_foldlevel),
     func("indent", 1, 1, f_indent),
+    func("cindent", 1, 1, f_cindent),
     func("foldtext", 0, 0, f_foldtext),
     func("foldtextresult", 1, 1, f_foldtextresult),
     func("wincol", 0, 0, f_wincol),
@@ -3865,6 +3866,15 @@ fn f_indent(e: &mut Editor, a: &[Value]) -> Value {
         let line = e.buf.doc.text().line(lnum as usize - 1).to_string();
         let blanks = line.len() - line.trim_start_matches([' ', '\t']).len();
         return int(e.buf.opts.indent_width(&line[..blanks]) as i64);
+    }
+    int(-1)
+}
+
+/// `f_cindent`: the indent `get_c_indent` gives line `lnum`, -1 for a line that is not there.
+fn f_cindent(e: &mut Editor, a: &[Value]) -> Value {
+    let lnum = tv_get_lnum(e, &a[0]);
+    if lnum >= 1 && lnum <= e.line_count() as i64 {
+        return int(e.cindent_at(lnum - 1));
     }
     int(-1)
 }

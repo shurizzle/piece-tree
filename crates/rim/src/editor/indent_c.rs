@@ -1,8 +1,9 @@
 //! `get_c_indent` and the helpers of `indent_c.c`.
 #![allow(clippy::collapsible_if, clippy::collapsible_match, clippy::if_same_then_else, clippy::no_effect, clippy::while_let_loop)]
 
-use super::findmatch::{check_linecomment_str};
+use super::findmatch::check_linecomment_str;
 use super::indent::CIndent;
+use super::script::keycodes;
 use super::Editor;
 
 /// A position of a line: a 0-based line number and a byte column.
@@ -444,7 +445,7 @@ fn is_terminated(s: &str, hash: i64, incl_open: bool, incl_comma: bool) -> u8 {
 }
 
 impl Editor {
-    fn cline(&self, l: usize) -> String {
+    pub(super) fn cline(&self, l: usize) -> String {
         self.buf.doc.text().line(l).to_string()
     }
 
@@ -1264,8 +1265,41 @@ impl Editor {
         None
     }
 
-    fn ci_in_cinkeys_ascii(&self, key: u8, when: u8, line_is_empty: bool) -> bool {
-        let look = if !self.buf.opts.indentexpr.is_empty() { &self.buf.opts.indentkeys } else { &self.buf.opts.cinkeys };
+    /// `vim_iswordp` at byte `p` of `b` (`'iskeyword'`).
+    fn ci_iswordp(&self, b: &[u8], p: usize) -> bool {
+        if p >= b.len() {
+            return false;
+        }
+        let c0 = b[p];
+        if c0 < 0x80 {
+            return self.buf.opts.kw.has(u32::from(c0));
+        }
+        let rest = String::from_utf8_lossy(&b[p..]);
+        let c = rest.chars().next().unwrap_or('\0');
+        super::wordclass::iswordc(c, &self.buf.opts.kw)
+    }
+
+    fn ci_mb_prevptr(&self, b: &[u8], s: usize) -> usize {
+        if s == 0 {
+            return 0;
+        }
+        let mut p = s - 1;
+        while p > 0 && (b[p] & 0xC0) == 0x80 {
+            p -= 1;
+        }
+        p
+    }
+
+    /// `in_cinkeys` of `indent_c.c`: whether `keytyped` is in `'cinkeys'` (`'indentkeys'` when `'indentexpr'` is set),
+    /// for the condition `when` (`'*'`, `'!'` or `' '`).
+    pub(super) fn in_cinkeys(&self, keytyped: i32, when: u8, line_is_empty: bool, cino: &CIndent) -> bool {
+        const KEY_OPEN_FORW: i32 = 0x101;
+        const KEY_OPEN_BACK: i32 = 0x102;
+        const KEY_COMPLETE: i32 = 0x103;
+        if keytyped == 0 {
+            return false;
+        }
+        let look = if !self.buf.opts.indentexpr.is_empty() { self.buf.opts.indentkeys.clone() } else { self.buf.opts.cinkeys.clone() };
         let b = look.as_bytes();
         let mut i = 0usize;
         while i < b.len() {
@@ -1285,26 +1319,70 @@ impl Editor {
                 }
                 i += 1;
             }
+            let col = self.line_byte(self.win.line, self.win.col);
             if at(b, i) == b'^' && (b'?'..=b'_').contains(&at(b, i + 1)) {
-                if try_match && key == at(b, i + 1) & 0x1f {
+                if try_match && keytyped == i32::from(at(b, i + 1)) & 0x1f {
                     return true;
                 }
                 i += 2;
             } else if at(b, i) == b'o' {
-                if try_match && key == 0x80 {
+                if try_match && keytyped == KEY_OPEN_FORW {
                     return true;
                 }
                 i += 1;
             } else if at(b, i) == b'O' {
-                if try_match && key == 0x81 {
+                if try_match && keytyped == KEY_OPEN_BACK {
                     return true;
                 }
                 i += 1;
             } else if at(b, i) == b'e' {
+                if try_match && keytyped == i32::from(b'e') && col >= 4 {
+                    let line = self.cline(self.win.line);
+                    let lb = line.as_bytes();
+                    if skip_white(lb, 0) == col - 4 && lb.get(col - 4..col) == Some(b"else") {
+                        return true;
+                    }
+                }
                 i += 1;
             } else if at(b, i) == b':' {
+                if try_match && keytyped == i32::from(b':') {
+                    let line = self.cline(self.win.line);
+                    let mut cp = CPos { lnum: self.win.line, col: 0 };
+                    if is_case_s(&line, false, cino.hash_comment)
+                        || isscopedecl_s(&line, &self.buf.opts.cinscopedecls, cino.hash_comment)
+                        || self.ci_islabel(&mut cp, cino)
+                    {
+                        return true;
+                    }
+                    let line = self.cline(self.win.line);
+                    let lb = line.as_bytes();
+                    if col > 2 && at(lb, col - 1) == b':' && at(lb, col - 2) == b':' {
+                        let mut modline = lb.to_vec();
+                        modline[col - 1] = b' ';
+                        let s2 = String::from_utf8_lossy(&modline).to_string();
+                        let mut cp = CPos { lnum: self.win.line, col: 0 };
+                        if is_case_s(&s2, false, cino.hash_comment)
+                            || isscopedecl_s(&s2, &self.buf.opts.cinscopedecls, cino.hash_comment)
+                            || self.ci_islabel(&mut cp, cino)
+                        {
+                            return true;
+                        }
+                    }
+                }
                 i += 1;
             } else if at(b, i) == b'<' {
+                if try_match {
+                    let c1 = at(b, i + 1);
+                    if b"<>!*oOe0:".contains(&c1) && keytyped == i32::from(c1) {
+                        return true;
+                    }
+                    if let Some(name) = std::str::from_utf8(&b[i + 1..]).ok()
+                        && let Some(code) = keycodes::get_special_key_code(name)
+                        && keytyped == code
+                    {
+                        return true;
+                    }
+                }
                 while i < b.len() && b[i] != b'>' {
                     i += 1;
                 }
@@ -1313,23 +1391,64 @@ impl Editor {
                 }
             } else if at(b, i) == b'=' && !matches!(at(b, i + 1), b',' | 0) {
                 i += 1;
-                if at(b, i) == b'~' {
+                let icase = if at(b, i) == b'~' {
                     i += 1;
-                }
-                let end = b[i..].iter().position(|&c| c == b',').map_or(b.len(), |p| i + p);
-                if (try_match || try_match_word) && end > i && key == b[end - 1] {
-                    return true;
+                    true
+                } else {
+                    false
+                };
+                let word_start = i;
+                let end = b[word_start..].iter().position(|&c| c == b',').map_or(b.len(), |p| word_start + p);
+                let word = &b[word_start..end];
+                if (try_match || try_match_word) && col >= word.len() {
+                    let mut matched = false;
+                    let line = self.cline(self.win.line);
+                    let lb = line.as_bytes();
+                    if keytyped == KEY_COMPLETE {
+                        let mut s = col;
+                        while s > 0 {
+                            let p = self.ci_mb_prevptr(lb, s);
+                            if !self.ci_iswordp(lb, p) {
+                                break;
+                            }
+                            s = p;
+                        }
+                        if s + word.len() <= col {
+                            let seg = &lb[s..s + word.len()];
+                            matched = if icase { seg.eq_ignore_ascii_case(word) } else { seg == word };
+                        }
+                    } else if keytyped == i32::from(at(b, end - 1))
+                        || (icase && (0..256).contains(&keytyped) && at(b, end - 1).eq_ignore_ascii_case(&(keytyped as u8)))
+                    {
+                        if col >= word.len() {
+                            let before_ok = col == word.len() || !self.ci_iswordp(lb, col - word.len() - 1);
+                            let seg = &lb[col - word.len()..col];
+                            matched = before_ok && (if icase { seg.eq_ignore_ascii_case(word) } else { seg == word });
+                        }
+                    }
+                    if matched && try_match_word && !try_match {
+                        let white = skip_white(lb, 0);
+                        if white != col - word.len() {
+                            matched = false;
+                        }
+                    }
+                    if matched {
+                        return true;
+                    }
                 }
                 i = end;
             } else {
-                if try_match && at(b, i) == key {
+                if try_match && i32::from(at(b, i)) == keytyped {
                     return true;
                 }
                 if i < b.len() {
                     i += 1;
                 }
             }
-            while i < b.len() && (b[i] == b',' || b[i] == b' ') {
+            if at(b, i) == b',' {
+                i += 1;
+            }
+            while at(b, i) == b' ' {
                 i += 1;
             }
         }
@@ -1408,7 +1527,13 @@ impl Editor {
         let mut ind_continuation = cino.continuation;
         let mut cache = CppBaseCache { found: false, lpos: CPos { lnum: usize::MAX, col: 0 } };
         let cur_curpos = CPos { lnum: target, col: 0 };
-        let linecopy = self.cline(target);
+        let mut linecopy = self.cline(target);
+        if matches!(self.mode, super::Mode::Insert) {
+            let col = self.line_byte(self.win.line, self.win.col);
+            if col < linecopy.len() && linecopy.as_bytes()[col] == b')' {
+                linecopy.truncate(col);
+            }
+        }
         let theline = linecopy[skip_white(linecopy.as_bytes(), 0)..].to_string();
         let tb = theline.as_bytes();
         let mut cur = CPos { lnum: target, col: 0 };
@@ -1420,7 +1545,7 @@ impl Editor {
                 return -1;
             }
         }
-        if at(tb, 0) == b'#' && (at(linecopy.as_bytes(), 0) == b'#' || self.ci_in_cinkeys_ascii(b'#', b' ', true)) {
+        if at(tb, 0) == b'#' && (at(linecopy.as_bytes(), 0) == b'#' || self.in_cinkeys(i32::from(b'#'), b' ', true, cino)) {
             let directive = &theline[1..];
             let di = skip_white(directive.as_bytes(), 0);
             if cino.pragma == 0 || !directive[di..].starts_with("pragma") {
@@ -2431,6 +2556,7 @@ impl Editor {
                                 }
                             }
                         }
+                        ln = cur.lnum as i64;
                     }
                 }
             }

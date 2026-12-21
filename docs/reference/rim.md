@@ -435,12 +435,12 @@ Where an option lives follows Neovim's scopes (`scope` in `options.lua`), each c
 | `wrapmargin` | `wm` | 0 | buffer-local, with `textwidth` 0 wraps that many columns from the right edge (`editor/textformat.rs` `comp_textwidth`) |
 | `cindent` | `cin` | off | buffer-local: C indenting (`editor/indent.rs`, `editor/indent_c.rs`, `parse_cino` cached per buffer) |
 | `cino` | `cino` | empty | buffer-local: `'cinoptions'`, parsed by `parse_cino` |
-| `cinkeys` | `cink` | `0{,0},0),0],:,0#,!^F,o,O,e` | buffer-local: stored; Insert-mode reindenting waits on `indent_c.c` |
+| `cinkeys` | `cink` | `0{,0},0),0],:,0#,!^F,o,O,e` | buffer-local: the keys that reindent in Insert mode (`indent_c.rs`: `in_cinkeys`, `*`/`!`/`0`/`=` word/`<>` keys) |
 | `cinwords` | `cinw` | `if,else,while,do,for,switch` | buffer-local: stored |
 | `cinscopedecls` | `cinsd` | `public,protected,private` | buffer-local: stored |
 | `equalprg` | `ep` | empty | global-local: the filter `=` runs through (`editor/indent.rs`, `op_colon`) |
 | `indentexpr` | `inde` | empty | buffer-local: the expression `=` uses for each line with `v:lnum` (insecure when set from a modeline or the sandbox) |
-| `indentkeys` | `indk` | `0{,0},0),0],:,0#,!^F,o,O,e` | buffer-local: option stored; Insert-mode reindenting waits on `indent_c.c` |
+| `indentkeys` | `indk` | `0{,0},0),0],:,0#,!^F,o,O,e` | buffer-local: the keys that reindent in Insert mode when 'indentexpr' is set (`indent_c.rs`: `in_cinkeys`) |
 | `textwidth` | `tw` | 0 | buffer-local, not below 0 (`E487`); saved and set to 0 by 'binary'; formats typed text in Insert mode, after edits with `'formatoptions'` `a` (`auto_format`) and with `gq`/`gw` (`editor/textformat.rs`: `internal_format`, `auto_format`, `format_lines`, `op_format`, `open_line` of the break, 'formatoptions' including Replace/Virtual Replace and `o`/`r`/`m`/`M`/`B`, 'wrapmargin', comment leaders, numbered lists by 'formatlistpat', 'formatexpr', 'formatprg'); read by 'colorcolumn' too (see [limitations.md](limitations.md)) |
 | `wrap` | | on | long lines continue on the next screen rows, as Neovim lays them out: the virtual column runs on over the line, so a Tab goes up to the next multiple of `tabstop` and may go over the edge into the next row, and a wide char that would start in the last cell of a row leaves a `>` there and is drawn on the next row; `nowrap` scrolls sideways |
 | `tabstop` | `ts` | 8 | tab width (1–9999), the width Tab inserts |
