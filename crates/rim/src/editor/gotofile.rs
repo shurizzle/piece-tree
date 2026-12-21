@@ -177,10 +177,10 @@ impl Editor {
                 Ok(())
             }
         } else {
-            let jumps = (self.win.jumps.clone(), self.win.jump_idx);
+            let jumps = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
             let r = self.edit_file_ex(name, false, true, leave);
             // (`setpcmark` is the caller's.)
-            (self.win.jumps, self.win.jump_idx) = jumps;
+            (self.win.jumps, self.win.jump_add, self.win.jump_idx) = jumps;
             r
         };
         self.ecmd_no_eap = saved;

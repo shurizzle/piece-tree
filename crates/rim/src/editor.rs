@@ -677,6 +677,10 @@ pub struct Editor {
     put_cursend: bool,
     /// The buffer each file mark (`A`-`Z`, `0`-`9`) is in; the mark is in the `marks` of that buffer.
     file_mark_owner: HashMap<char, usize>,
+    /// ShaDa timestamp and additional data of each file mark.
+    file_mark_meta: HashMap<char, (i64, buffers::AdditionalData)>,
+    /// The editor is the main process (not a test): files opened later read their ShaDa marks.
+    shada_auto: bool,
     /// The exclusive rule changed the end of the motion that runs (`oap->end_adjusted`).
     end_adjusted: bool,
     /// Marks a command left past the last line (`dd` on it): the position and the length of the text then.
@@ -811,6 +815,16 @@ pub struct Editor {
     splice_as: Option<(usize, usize, usize)>,
     splice_as_now: Option<(usize, usize, usize)>,
     last_search: Option<Search>,
+    /// `spats[RE_SEARCH]`: the last search pattern as the ShaDa file keeps it.
+    search_pat: Option<Search>,
+    /// `spats[RE_SUBST]`: the last substitute pattern as the ShaDa file keeps it.
+    sub_pat: Option<Search>,
+    /// `last_idx == 1`: the last used pattern was the substitute one.
+    last_sub_used: bool,
+    /// `old_sub.sub`, its timestamp and additional data (`SubReplacementString`).
+    sub_raw: Option<(String, i64, buffers::AdditionalData)>,
+    /// `reg_prev_sub` before `raw_to_internal` (the raw expanded replacement).
+    sub_prev_raw: String,
     /// Last `:s` (pattern, replacement, flags) for `&`, `:&`, `g&`.
     last_sub: Option<substitute::LastSub>,
     /// The flags of the last `:s` (`static subflags_T`).
@@ -1229,6 +1243,8 @@ impl Editor {
             ml_empty: false,
             put_cursend: false,
             file_mark_owner: HashMap::new(),
+            file_mark_meta: HashMap::new(),
+            shada_auto: false,
             end_adjusted: false,
             marks_manual: false,
             changes_manual: false,
@@ -1294,6 +1310,11 @@ impl Editor {
             splice_as: None,
             splice_as_now: None,
             last_search: None,
+            search_pat: None,
+            sub_pat: None,
+            last_sub_used: false,
+            sub_raw: None,
+            sub_prev_raw: String::new(),
             last_sub: None,
             sub_flags: substitute::SubFlags::default(),
             sub_prev: String::new(),
@@ -1456,6 +1477,7 @@ impl Editor {
         e.buf.undo.empty = e.buf.doc.text().is_empty() && !had_bytes;
         e.buf.save_file_ff();
         e.buf.read_stamp();
+        e.check_marks_read();
         e.arglist.push(arglist::ArgEntry { fname: e.buf.name(), fnum: 1 });
         Ok(e)
     }
@@ -1591,6 +1613,17 @@ impl Editor {
     pub fn set_termguicolors(&mut self, on: bool) {
         self.buf.opts.termguicolors = on;
         self.global_opts.termguicolors = on;
+    }
+
+    /// The main process: ShaDa files are read for the buffers opened after startup.
+    pub fn enable_shada(&mut self) {
+        self.shada_auto = true;
+    }
+
+    /// `-i` or `:set shadafile`: the file name used instead of 'shada' (`NONE` disables).
+    pub fn set_shadafile(&mut self, file: String) {
+        self.global_opts.shadafile = file;
+        self.buf.opts.shadafile = self.global_opts.shadafile.clone();
     }
 
     /// Tells the next `render` that input is waiting, so it does not parse the syntax tree: the parse is the cost of an edit in a big
@@ -2402,12 +2435,17 @@ impl Editor {
                 self.buf.new_change = false;
                 if ch.len() == LIST_MAX {
                     ch.remove(0);
+                    self.buf.changes_meta.remove(0);
                 }
                 ch.push(last);
+                self.buf.changes_meta.push((undo::now(), Default::default()));
             }
         }
         if let Some(e) = ch.last_mut() {
             *e = last;
+        }
+        if let Some(m) = self.buf.changes_meta.last_mut() {
+            *m = (undo::now(), Default::default());
         }
         self.buf.change_idx = ch.len();
     }
@@ -2451,8 +2489,10 @@ impl Editor {
         // differ for a window other than the current one.
         let (cur_buf, cur_line) = (self.actual_cur.map_or(self.buf.id, |c| c.1), self.win.line);
         let jumps = std::mem::take(&mut self.win.jumps);
+        let adds = std::mem::take(&mut self.win.jump_add);
         let (len, mut idx) = (jumps.len(), self.win.jump_idx);
         let mut kept: Vec<(usize, buffers::Mark, i64)> = Vec::with_capacity(len);
+        let mut kept_add: Vec<buffers::AdditionalData> = Vec::with_capacity(len);
         for from in 0..len {
             if idx == from {
                 idx = kept.len();
@@ -2460,6 +2500,7 @@ impl Editor {
             let dup = jumps[from + 1..].iter().any(|j| j.0 == jumps[from].0 && j.1.line == jumps[from].1.line);
             if !dup {
                 kept.push(jumps[from]);
+                kept_add.push(adds.get(from).cloned().unwrap_or_default());
             }
         }
         if idx == len {
@@ -2467,9 +2508,10 @@ impl Editor {
         }
         if loadfiles && idx == kept.len() && kept.last().is_some_and(|l| l.0 == cur_buf && l.1.line == cur_line) {
             kept.pop();
+            kept_add.pop();
             idx -= 1;
         }
-        (self.win.jumps, self.win.jump_idx) = (kept, idx);
+        (self.win.jumps, self.win.jump_add, self.win.jump_idx) = (kept, kept_add, idx);
     }
 
     /// `Ctrl+O` (`back`) and `Ctrl+I`: `n` entries through the jump list (`get_jumplist`), switching buffer when
@@ -2524,8 +2566,10 @@ impl Editor {
         let (id, mk) = (self.buf.id, self.mark_at(self.offset()));
         let jumps = &mut self.win.jumps;
         jumps.push((id, mk, undo::now()));
+        self.win.jump_add.push(Default::default());
         if jumps.len() > LIST_MAX {
             jumps.remove(0);
+            self.win.jump_add.remove(0);
         }
         self.win.jump_idx = jumps.len();
     }
@@ -7214,6 +7258,13 @@ impl Editor {
         // `sub_set_replacement` is not done for the preview.
         if typed_pat.is_some() && !preview {
             self.last_sub = Some(LastSub { pat: self.last_sub.as_ref().map_or_else(String::new, |l| l.pat.clone()), rep: rep.clone() });
+            if let Some(raw) = &s.raw_rep {
+                self.sub_raw = Some((raw.clone(), undo::now(), Default::default()));
+                // Keep the raw previous replacement for ShaDa reads (`regtilde` over raw text).
+                let prev = std::mem::take(&mut self.sub_prev_raw);
+                let expanded = substitute::raw_tilde(raw, &prev);
+                self.sub_prev_raw = expanded;
+            }
         }
         let mut flags = self.sub_flags;
         let (rest, r_flag) = flags.parse(&s.flags);
@@ -7336,8 +7387,16 @@ impl Editor {
                 l.pat = pat.clone();
             } else if let Ok(mut se) = Search::new("(?m)\\n") {
                 se.pat = pat.clone();
-                self.set_last_search(Some(se));
+                self.last_search = Some(se);
             }
+            if let Some(mut se) = self.last_search.clone() {
+                se.timestamp = undo::now();
+                se.magic = true;
+                se.additional = Default::default();
+                self.sub_pat = Some(se);
+                self.last_sub_used = true;
+            }
+            self.set_no_hlsearch(false);
             return false;
         }
         let s = SubRun { all: flags.all, ignore_case: flags.ic, confirm: flags.ask, count: flags.count, rep, error: flags.error, print: flags.print, number: flags.number, list: flags.list };
@@ -7364,7 +7423,7 @@ impl Editor {
             hay.insert(text.len(), "\n");
         }
         if s.confirm && !s.count && !preview {
-            self.set_last_search(Some(search.clone()));
+            self.set_sub_search(search.clone());
             self.hl = true;
             self.confirm = Some(Confirm { search, rep: s.rep, all: s.all, next: start, end, n: 0, lines: 0, last_line: None, cur: 0..0, did_save: false, virt });
             self.mode = Mode::Confirm;
@@ -7476,7 +7535,7 @@ impl Editor {
                 self.buf.opts.modifiable = ma;
             }
             let n = found.len();
-            self.set_last_search(Some(search));
+            self.set_sub_search(search);
             self.hl = true;
             if n == 0 {
                 if s.error && !self.scripts.global_busy {
@@ -7598,7 +7657,7 @@ impl Editor {
             let last_l = self.buf.doc.text().offset_to_line(last_edit.start + last_edit.new_len) as i64 + 1;
             self.fold_changed(first_l, last_l);
         }
-        self.set_last_search(Some(search));
+        self.set_sub_search(search);
         self.hl = true;
         if n == 0 {
             // The match an expression aborted at was found (`got_match`): no error, the cursor stays where that match put it.

@@ -369,8 +369,28 @@ impl Editor {
 
     /// A search pattern is stored: `save_re_pat` turns the highlighting on again.
     pub(super) fn set_last_search(&mut self, s: Option<super::search::Search>) {
-        self.last_search = s;
+        self.last_search = s.clone();
+        if let Some(mut s) = s {
+            // `save_re_pat`: the timestamp, the magic and the smartcase state as the pattern was saved.
+            s.timestamp = super::undo::now();
+            s.magic = true;
+            s.additional = Default::default();
+            self.search_pat = Some(s);
+        }
+        self.last_sub_used = false;
         // `save_re_pat`.
+        self.set_no_hlsearch(false);
+    }
+
+    /// `save_re_pat(RE_SUBST)`: the last substitute pattern, also the last used one (`last_idx` 1).
+    pub(super) fn set_sub_search(&mut self, s: super::search::Search) {
+        let mut p = s.clone();
+        p.timestamp = super::undo::now();
+        p.magic = true;
+        p.additional = Default::default();
+        self.last_search = Some(p.clone());
+        self.sub_pat = Some(p);
+        self.last_sub_used = true;
         self.set_no_hlsearch(false);
     }
 

@@ -20,7 +20,11 @@ pub(super) struct HistEntry {
     pub num: i64,
     pub text: String,
     /// The separator a search was typed with (`/` or `?`), NUL for the others.
-    sep: char,
+    pub(super) sep: char,
+    /// Time the entry was added.
+    pub timestamp: i64,
+    /// Additional data from a ShaDa file.
+    pub additional: super::buffers::AdditionalData,
 }
 
 #[derive(Debug, Default)]
@@ -94,6 +98,8 @@ impl History {
         let mut h = l.remove(i);
         self.hisnum[t] += 1;
         h.num = self.hisnum[t];
+        h.timestamp = crate::editor::undo::now();
+        h.additional = Default::default();
         l.push(h);
         true
     }
@@ -120,7 +126,7 @@ impl History {
             l.remove(0);
         }
         self.hisnum[t] += 1;
-        l.push(HistEntry { num: self.hisnum[t], text: s.to_string(), sep });
+        l.push(HistEntry { num: self.hisnum[t], text: s.to_string(), sep, timestamp: crate::editor::undo::now(), additional: Default::default() });
         if t == HIST_SEARCH && in_map.is_some() {
             self.last_maptick = in_map;
         }
@@ -192,6 +198,21 @@ impl History {
     /// The name of history `t` (`history_names`).
     pub fn name(t: usize) -> &'static str {
         HISTORY_NAMES[t]
+    }
+
+    /// The entries of history `t` with their timestamps, oldest first (`hist_iter`).
+    pub fn entries(&self, t: usize) -> Vec<HistEntry> {
+        self.lists[t].clone()
+    }
+
+    /// `hms_to_he_array`: history `t` becomes `entries`, numbered from 1.
+    pub fn install(&mut self, t: usize, mut entries: Vec<HistEntry>) {
+        for (i, e) in entries.iter_mut().enumerate() {
+            e.num = i as i64 + 1;
+        }
+        self.hisnum[t] = entries.len() as i64;
+        self.lists[t] = entries;
+        self.emptied[t] = false;
     }
 
     /// `HIST_COUNT`.

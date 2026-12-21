@@ -66,12 +66,20 @@ pub(super) struct Search {
     pub re: Rc<Regex>,
     pub back: bool,
     pub offset: Offset,
+    /// `magic` of a ShaDa search pattern entry.
+    pub magic: bool,
+    /// `no_scs` of a ShaDa search pattern entry (`smartcase` off).
+    pub no_scs: bool,
+    /// Time the pattern was saved (`spats[].timestamp`).
+    pub timestamp: i64,
+    /// Additional data from a ShaDa file.
+    pub additional: crate::editor::buffers::AdditionalData,
 }
 
 impl Search {
     pub fn new(pat: &str) -> Result<Search, String> {
         Regex::new(pat)
-            .map(|re| Search { pat: pat.into(), re: Rc::new(re), back: false, offset: Offset::None })
+            .map(|re| Search { pat: pat.into(), re: Rc::new(re), back: false, offset: Offset::None, magic: true, no_scs: false, timestamp: 0, additional: Default::default() })
             .map_err(|e| format!("Invalid pattern: {e}"))
     }
 

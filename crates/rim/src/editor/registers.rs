@@ -39,6 +39,8 @@ pub(super) enum RegSource {
 #[derive(Default)]
 pub(super) struct Registers {
     map: HashMap<char, Reg>,
+    /// ShaDa timestamp and additional data of each register (`yankreg_T.timestamp`, `additional_data`).
+    meta: HashMap<char, (i64, super::buffers::AdditionalData)>,
     /// `y_previous`: the register the unnamed one stands for, the one last written (none: register 0).
     prev: Option<char>,
     /// Text to send to the system clipboard on the next draw.
@@ -64,9 +66,14 @@ fn key(name: char) -> char {
 }
 
 impl Registers {
+    fn touch(&mut self, target: char) {
+        self.meta.insert(target, (super::undo::now(), Default::default()));
+    }
+
     /// Appends `reg` to the register of the uppercase `name`; the register after it.
     fn append(&mut self, name: char, reg: Reg) -> Reg {
-        let e = self.map.entry(key(name)).or_insert(Reg { text: String::new(), kind: reg.kind });
+        let k = key(name);
+        let e = self.map.entry(k).or_insert(Reg { text: String::new(), kind: reg.kind });
         // Appending lines to characters makes the register linewise, like vim.
         if reg.kind == RegKind::Line && e.kind != RegKind::Line && !e.text.is_empty() {
             e.text.push('\n');
@@ -75,7 +82,9 @@ impl Registers {
         if reg.kind == RegKind::Line {
             e.kind = RegKind::Line;
         }
-        e.clone()
+        let out = e.clone();
+        self.touch(k);
+        out
     }
 
     /// `write_reg_contents`: the text goes to `name` and nowhere else; the unnamed register and the history stay,
@@ -89,13 +98,16 @@ impl Registers {
             }
             '"' => {
                 self.map.insert('0', reg);
+                self.touch('0');
                 self.prev = Some('0');
             }
             c => {
                 if matches!(c, '+' | '*') {
                     self.clipboard = Some(reg.text.clone());
                 }
-                self.map.insert(key(c), reg);
+                let k = key(c);
+                self.map.insert(k, reg);
+                self.touch(k);
             }
         }
     }
@@ -126,7 +138,7 @@ impl Registers {
 
     /// `op_global_reg_iter`: the registers ShaDa keeps (`0`-`9`, `a`-`z`, `-`) that hold something (`reg_empty`), with their lines,
     /// their type and whether the unnamed register stands for them.
-    pub fn saved(&mut self) -> Vec<(char, Vec<String>, RegKind, bool)> {
+    pub fn saved(&mut self) -> Vec<(char, Vec<String>, RegKind, bool, i64, super::buffers::AdditionalData)> {
         self.sync();
         ('0'..='9')
             .chain('a'..='z')
@@ -134,9 +146,36 @@ impl Registers {
             .filter_map(|c| {
                 let (lines, kind) = self.lines_of(c)?;
                 let empty = lines.is_empty() || (lines.len() == 1 && kind == RegKind::Char && lines[0].is_empty());
-                (!empty).then(|| (c, lines, kind, self.prev == Some(c)))
+                (!empty).then(|| {
+                    let (ts, ad) = self.meta.get(&c).cloned().unwrap_or_default();
+                    (c, lines, kind, self.prev == Some(c), ts, ad)
+                })
             })
             .collect()
+    }
+
+    /// The timestamp of register `name` (`op_reg_get` of ShaDa's read and merge), None when it holds nothing (`reg_empty`).
+    pub fn timestamp_of(&mut self, name: char) -> Option<i64> {
+        self.sync();
+        let k = key(name);
+        let empty = match self.map.get(&k) {
+            None => true,
+            Some(r) => r.text.is_empty() && r.kind == RegKind::Char,
+        };
+        if empty {
+            return Some(self.meta.get(&k).map_or(0, |m| m.0));
+        }
+        Some(self.meta.get(&k).map_or(0, |m| m.0))
+    }
+
+    /// `op_reg_set` from a ShaDa entry: the timestamp and additional data are those of the entry.
+    pub fn set_reg_shada(&mut self, name: char, reg: Reg, unnamed: bool, timestamp: i64, additional: super::buffers::AdditionalData) -> bool {
+        if !self.set_reg(name, reg, unnamed) {
+            return false;
+        }
+        let k = key(name);
+        self.meta.insert(k, (timestamp, additional));
+        true
     }
 
     /// `op_reg_set`: register `name` becomes `reg` (an uppercase name is the lowercase register, nothing is appended, the clipboard
@@ -146,9 +185,11 @@ impl Registers {
         if !(name.is_ascii_alphanumeric() || matches!(name, '-' | '*' | '+')) {
             return false;
         }
-        self.map.insert(key(name), reg);
+        let k = key(name);
+        self.map.insert(k, reg);
+        self.touch(k);
         if is_unnamed {
-            self.prev = Some(key(name));
+            self.prev = Some(k);
         }
         true
     }
@@ -218,6 +259,7 @@ impl Registers {
                 }
                 if old_size + newlines == 0 {
                     self.map.remove(&target);
+                    self.meta.remove(&target);
                     self.finish(name, target);
                     return;
                 }
@@ -244,6 +286,7 @@ impl Registers {
         }
         if lines.is_empty() {
             self.map.remove(&target);
+            self.meta.remove(&target);
             self.finish(name, target);
             return;
         }
@@ -256,6 +299,7 @@ impl Registers {
             self.clipboard = Some(reg.text.clone());
         }
         self.map.insert(target, reg);
+        self.touch(target);
         self.finish(name, target);
     }
 
@@ -270,6 +314,7 @@ impl Registers {
     pub fn set_expr(&mut self, text: String) {
         self.expr_line = None;
         self.map.insert('=', Reg { text, kind: RegKind::Char });
+        self.touch('=');
     }
 
     /// The register stored under `k` (what `store` returns), the clipboard ones included.
@@ -306,16 +351,21 @@ impl Registers {
             Some(c @ ('+' | '*')) => {
                 // Read back through an OSC 52 query (`Editor::reg`), never from here.
                 self.clipboard = Some(reg.text.clone());
-                self.map.insert(key(c), reg);
-                key(c)
+                let k = key(c);
+                self.map.insert(k, reg);
+                self.touch(k);
+                k
             }
             Some(c) if c.is_ascii_alphanumeric() || c == '-' => {
-                self.map.insert(key(c), reg);
-                key(c)
+                let k = key(c);
+                self.map.insert(k, reg);
+                self.touch(k);
+                k
             }
             // `op_reg_index` is -1 for any other register (`"`, `#`): register 0.
             _ => {
                 self.map.insert('0', reg);
+                self.touch('0');
                 '0'
             }
         };
@@ -376,6 +426,8 @@ impl Registers {
         } else {
             e.text.push_str(&text);
         }
+        let k = key(name);
+        self.touch(k);
     }
 }
 

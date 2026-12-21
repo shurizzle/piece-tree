@@ -73,6 +73,8 @@ pub(super) struct Window {
     /// (`jumps.len()` when not moving through the list). The third value is the time of the jump (`fmark.timestamp`), which places a
     /// jump `ctxpop()` brings back.
     pub jumps: Vec<(usize, Mark, i64)>,
+    /// ShaDa additional data of each jump, parallel to `jumps`.
+    pub jump_add: Vec<super::buffers::AdditionalData>,
     pub jump_idx: usize,
     /// The tag stack (`w_tagstack`, at most `TAGSTACKSIZE` entries) and the entry the next tag goes to (`w_tagstackidx`).
     pub tagstack: Vec<super::tag::Taggy>,
@@ -166,6 +168,7 @@ impl Window {
             row_hashes: None,
             off: Mark { line: 0, col: 0, coladd: 0 },
             jumps: Vec::new(),
+            jump_add: Vec::new(),
             jump_idx: 0,
             tagstack: Vec::new(),
             tagstackidx: 0,
@@ -1664,7 +1667,7 @@ impl Editor {
     fn split_from_float(&mut self, row: bool, size: usize) -> bool {
         let fl = self.win.id;
         let mut w = self.new_split_window();
-        (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+        (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         self.copy_loclist_stack(fl, &mut w);
         // `win_init`: the float's frame is not the new window's.
@@ -1766,7 +1769,7 @@ impl Editor {
                     self.copy_loclist_stack(self.win.id, &mut w);
                 }
                 // `win_init`: `copy_jumplist`.
-                (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+                (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
                 (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
                 w
             }))

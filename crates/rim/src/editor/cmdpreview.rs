@@ -113,7 +113,7 @@ struct WinSave {
     top: (usize, isize, usize, i64),
     view: super::topline::View,
     off: Mark,
-    jumps: (Vec<(usize, Mark, i64)>, usize),
+    jumps: (Vec<(usize, Mark, i64)>, Vec<super::buffers::AdditionalData>, usize),
     cursorline: (bool, bool),
     fold: super::fold::FoldState,
     rows: (usize, isize, usize, Option<isize>, usize),
@@ -130,7 +130,7 @@ struct CpInfo {
     /// what the preview did to them, as in Neovim).
     marks: std::collections::HashMap<char, Mark>,
     frame: bool,
-    changes: (Vec<Mark>, usize, bool),
+    changes: (Vec<Mark>, Vec<(i64, super::buffers::AdditionalData)>, usize, bool),
     undo: super::undo::UndoTree,
     undolevels: i64,
     modifiable: bool,
@@ -259,7 +259,7 @@ impl Editor {
                 top: (w.top, w.top_sub, w.left, w.topfill),
                 view: w.view.clone(),
                 off: w.off,
-                jumps: (w.jumps.clone(), w.jump_idx),
+                jumps: (w.jumps.clone(), w.jump_add.clone(), w.jump_idx),
                 cursorline: (w.opts.cursorline, w.all_opts.cursorline),
                 fold: w.fold.clone(),
                 rows: (w.wcol, w.wrow, w.fraction, w.prev_fraction_row, w.rows),
@@ -276,7 +276,7 @@ impl Editor {
             changedtick: (b.changedtick, b.last_changedtick, b.last_changedtick_i),
             marks: if frame { b.marks.clone() } else { b.marks.iter().filter(|(c, _)| matches!(c, '[' | ']')).map(|(c, m)| (*c, *m)).collect() },
             frame,
-            changes: (b.changes.clone(), b.change_idx, b.new_change),
+            changes: (b.changes.clone(), b.changes_meta.clone(), b.change_idx, b.new_change),
             undo: std::mem::replace(&mut b.undo, super::undo::UndoTree::new(b.doc.text().is_empty())),
             undolevels: b.opts.undolevels,
             modifiable: b.opts.modifiable,
@@ -326,7 +326,7 @@ impl Editor {
         (b.changedtick, b.last_changedtick, b.last_changedtick_i) = cp.changedtick;
         if cp.frame {
             b.marks = cp.marks;
-            (b.changes, b.change_idx, b.new_change) = cp.changes;
+            (b.changes, b.changes_meta, b.change_idx, b.new_change) = cp.changes;
         } else {
             for c in ['[', ']'] {
                 match cp.marks.get(&c) {
@@ -352,7 +352,7 @@ impl Editor {
             (w.top, w.top_sub, w.left, w.topfill) = s.top;
             w.view = s.view;
             w.off = s.off;
-            (w.jumps, w.jump_idx) = s.jumps;
+            (w.jumps, w.jump_add, w.jump_idx) = s.jumps;
             (w.opts.cursorline, w.all_opts.cursorline) = s.cursorline;
             w.fold = s.fold;
             (w.wcol, w.wrow, w.fraction, w.prev_fraction_row, w.rows) = s.rows;

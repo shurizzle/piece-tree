@@ -1384,9 +1384,17 @@ impl Editor {
                 self.ex_oldfiles();
                 Ok(())
             }
+            _ if abbr(n, "rshad", "rshada") || abbr(n, "rvim", "rviminfo") => {
+                self.ex_shada(true, bang, a);
+                Ok(())
+            }
+            _ if abbr(n, "wshad", "wshada") || abbr(n, "wvim", "wviminfo") => {
+                self.ex_shada(false, bang, a);
+                Ok(())
+            }
             // `ex_clearjumps`.
             _ if abbr(n, "cle", "clearjumps") => {
-                (self.win.jumps, self.win.jump_idx) = (Vec::new(), 0);
+                (self.win.jumps, self.win.jump_add, self.win.jump_idx) = (Vec::new(), Vec::new(), 0);
                 Ok(())
             }
             "=" => self.lines(r, (self.line_count(), self.line_count())).map(|(_, b)| self.info(b.to_string())),
@@ -2550,7 +2558,8 @@ impl Editor {
         };
         let search = self.ex_regex(&pat)?;
         self.last_sub = Some(super::substitute::LastSub { pat: pat.clone(), rep: self.last_sub.as_ref().map_or_else(String::new, |l| l.rep.clone()) });
-        self.set_no_hlsearch(false);
+        // `search_regcomp(.., RE_BOTH, ..)`: the pattern is saved as both search and substitute patterns.
+        self.set_sub_search(search.clone());
         if self.scripts.global_busy {
             // The cursor line only.
             let l = self.win.line;

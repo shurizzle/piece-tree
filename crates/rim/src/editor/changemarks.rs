@@ -96,10 +96,24 @@ impl Editor {
         text.line_to_offset(line) + l.floor_char_boundary(m.col.min(l.len()))
     }
 
+    /// Records the ShaDa timestamp (now) and clears the additional data of mark `c`.
+    fn note_mark(&mut self, c: char) {
+        let c = if c == '`' { '\'' } else { c };
+        let now = super::undo::now();
+        if matches!(c, 'A'..='Z' | '0'..='9') {
+            self.file_mark_meta.insert(c, (now, Default::default()));
+        } else {
+            self.buf.mark_meta.insert(c, (now, Default::default()));
+        }
+    }
+
     /// Sets mark `m` at an offset of the text now.
     pub(super) fn put_off(&mut self, m: char, off: usize) {
         let mk = self.mark_at(off);
         self.buf.marks.insert(m, mk);
+        if matches!(m, '"' | '^' | '.' | 'a'..='z' | 'A'..='Z' | '0'..='9') {
+            self.note_mark(m);
+        }
     }
 
     /// A mark at a line and char column. Neovim keeps it where it was set, also past the end of its line or of the text
@@ -112,6 +126,9 @@ impl Editor {
             col
         };
         self.buf.marks.insert(m, Mark { line, col, coladd: 0 });
+        if matches!(m, '"' | '^' | '.' | 'a'..='z' | 'A'..='Z' | '0'..='9') {
+            self.note_mark(m);
+        }
     }
 
     /// `setmark_pos`: sets mark `c` at offset `off`; false for a name that is none. `'` and `` ` `` are the previous
@@ -131,9 +148,11 @@ impl Editor {
         match c {
             'a'..='z' | '[' | ']' | '<' | '>' | '"' | '\'' => {
                 self.buf.marks.insert(c, mk);
+                self.note_mark(c);
             }
             '`' => {
                 self.buf.marks.insert('\'', mk);
+                self.note_mark('\'');
             }
             'A'..='Z' | '0'..='9' => {
                 if let Some(prev) = self.file_mark_owner.insert(c, self.buf.id)
@@ -143,6 +162,7 @@ impl Editor {
                     b.marks.remove(&c);
                 }
                 self.buf.marks.insert(c, mk);
+                self.note_mark(c);
             }
             _ => return false,
         }
@@ -174,8 +194,13 @@ impl Editor {
         let key = if c == '`' { '\'' } else { c };
         if unset {
             self.buf.marks.remove(&key);
+            self.buf.mark_meta.remove(&key);
+            if matches!(key, 'A'..='Z' | '0'..='9') {
+                self.file_mark_meta.remove(&key);
+            }
         } else {
             self.buf.marks.insert(key, mk);
+            self.note_mark(key);
         }
         if key != '\'' {
             let id = self.buf.id;
@@ -198,8 +223,17 @@ impl Editor {
         }
         if unset {
             b.marks.remove(&c);
+            b.mark_meta.remove(&c);
         } else {
             b.marks.insert(c, mk);
+            b.mark_meta.insert(c, (super::undo::now(), Default::default()));
+        }
+        if matches!(c, 'A'..='Z' | '0'..='9') {
+            if unset {
+                self.file_mark_meta.remove(&c);
+            } else {
+                self.file_mark_meta.insert(c, (super::undo::now(), Default::default()));
+            }
         }
         if matches!(c, 'A'..='Z' | '0'..='9') && let Some(prev) = self.file_mark_owner.insert(c, id) && prev != id {
             if prev == self.buf.id {
@@ -219,6 +253,7 @@ impl Editor {
         if arg.is_empty() && bang {
             // `clrallmarks`; `'<` and `'>` and the file marks stay.
             for c in ('a'..='z').chain(['"', '^', '.', '[', ']']) {
+                self.buf.mark_meta.remove(&c);
                 if self.buf.marks.remove(&c).is_some() {
                     self.markset_au(c, 0, 0, id);
                 }
@@ -227,6 +262,7 @@ impl Editor {
             self.buf.marks.insert('"', Mark { line: 0, col: 0, coladd: 0 });
             // The index of the window stays (`w_changelistidx`).
             self.buf.changes.clear();
+            self.buf.changes_meta.clear();
             return Ok(());
         }
         if bang {
@@ -256,10 +292,12 @@ impl Editor {
                 };
                 for m in c..=to {
                     if k == 1 {
+                        self.buf.mark_meta.remove(&m);
                         if self.buf.marks.remove(&m).is_some() {
                             self.markset_au(m, 0, 0, id);
                         }
                     } else if let Some(owner) = self.file_mark_owner.remove(&m) {
+                        self.file_mark_meta.remove(&m);
                         let had = if owner == id { self.buf.marks.remove(&m) } else { self.buffer_mut(owner).and_then(|b| b.marks.remove(&m)) };
                         // A mark of a buffer that is gone was still set: Neovim keeps its file name.
                         let alive = self.buffer(owner).is_some();
@@ -272,6 +310,7 @@ impl Editor {
             }
             match c {
                 '"' | '^' | '.' | '[' | ']' => {
+                    self.buf.mark_meta.remove(&c);
                     if self.buf.marks.remove(&c).is_some() {
                         self.markset_au(c, 0, 0, id);
                     }

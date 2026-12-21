@@ -42,6 +42,9 @@ impl Editor {
                     w.jump_idx -= 1;
                 }
                 w.jumps.remove(i);
+                if i < w.jump_add.len() {
+                    w.jump_add.remove(i);
+                }
             }
         }
     }
@@ -167,6 +170,12 @@ impl Editor {
                             w.jump_idx -= 1;
                         }
                         w.jumps.remove(i);
+                        if i < w.jump_add.len() {
+                            w.jump_add.remove(i);
+                        }
+                if i < w.jump_add.len() {
+                    w.jump_add.remove(i);
+                }
                     }
                 }
                 // Remove all tag stack entries that match the deleted buffer.
@@ -181,7 +190,7 @@ impl Editor {
             }
         } else if del {
             // `free_buffer_stuff(buf, kBffClearWinInfo | kBffInitChangedtick)`, `b_p_bl = false`.
-            (b.listed, b.wininfo, b.marks, b.vars, b.changes, b.change_idx, b.last_visual, b.last, b.opts) = (false, Vec::new(), std::collections::HashMap::new(), Default::default(), Vec::new(), 0, None, 0, global);
+            (b.listed, b.wininfo, b.marks, b.vars, b.changes, b.changes_meta, b.change_idx, b.last_visual, b.last, b.opts) = (false, Vec::new(), std::collections::HashMap::new(), Default::default(), Vec::new(), Vec::new(), 0, None, 0, global);
             // `buf_clear_file` ends with `unchanged()`, which counts for `b:changedtick` even when the flag was off.
             b.changedtick += 1;
             // `uc_clear(&buf->b_ucmds)`, `map_clear_mode` of the mappings and the abbreviations.

@@ -578,7 +578,7 @@ impl Editor {
         // `win_alloc_firstwin(old_curtab->tp_curwin)`: `win_init` makes it like the window of the old tab page.
         let mut w = self.new_split_window();
         self.copy_loclist_stack(self.win.id, &mut w);
-        (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+        (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         // We don't want cursor- and scroll-binding in the first window.
@@ -621,7 +621,7 @@ impl Editor {
         let handle = self.last_tab_handle;
         let mut w = self.new_split_window();
         self.copy_loclist_stack(self.win.id, &mut w);
-        (w.jumps, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_idx);
+        (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         // We don't want cursor- and scroll-binding in the first window.

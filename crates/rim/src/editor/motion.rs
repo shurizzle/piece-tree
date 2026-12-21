@@ -816,6 +816,8 @@ impl Editor {
                 // (The pattern as Neovim makes it: what `n` writes and `searchcount()` counts.)
                 s.pat = hist;
                 s.back = key == '#';
+                // `no_smartcase`: `*` and `#` do not use 'smartcase'.
+                s.no_scs = true;
                 self.set_last_search(Some(s));
                 self.set_vim_var_nr("searchforward", i64::from(key == '*'));
                 let from = self.offset_of((line, start));

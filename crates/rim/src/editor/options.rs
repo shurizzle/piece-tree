@@ -487,8 +487,10 @@ pub(super) struct Options {
     pub undodir: String,
     /// `'directory'` (global): where the swap files are (`swapfilelist()`; rim writes none).
     pub directory: String,
-    /// `'shada'` (global): what ShaDa keeps; rim writes no ShaDa file, the contexts of `ctxpush()` read its `%` and `r` parts.
+    /// `'shada'` (global): what ShaDa keeps.
     pub shada: String,
+    /// `'shadafile'` (global): overrides the ShaDa file name; empty uses 'shada', `NONE` disables it.
+    pub shadafile: String,
     pub viewoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
@@ -814,6 +816,7 @@ impl Default for Options {
             undodir: default_state_dir("undo"),
             directory: default_state_dir("swap"),
             shada: "!,'100,<50,s10,h,r/tmp/,r/private/".to_string(),
+            shadafile: String::new(),
             viewoptions: "folds,cursor,curdir".into(),
             wildignore: String::new(),
             wildignorecase: false,
@@ -1111,6 +1114,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("undodir", Some("udir"), false),
     ("directory", Some("dir"), false),
     ("shada", Some("sd"), false),
+    ("shadafile", Some("sdf"), false),
     ("viewoptions", Some("vop"), false),
     ("wildignore", Some("wig"), false),
     ("cdpath", Some("cd"), false),
@@ -1159,6 +1163,9 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
     // The `alias` of `options.lua`.
     if matches!(name, "vi" | "viminfo") {
         return Some("shada");
+    }
+    if matches!(name, "vif" | "viminfofile") {
+        return Some("shadafile");
     }
     // Each `&opt` of the default 'statusline' asks at every build, which is every frame while the buffer changes: a scan of `NAMES` was a
     // third of the evaluation of its expressions (`feel_check`, `x2000 u2000 ^R2000`). The first entry that has the name wins, as the scan did.
@@ -1315,7 +1322,7 @@ impl Options {
         (to.diffopt, to.diffexpr, to.patchexpr) = (self.diffopt.clone(), self.diffexpr.clone(), self.patchexpr.clone());
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.undodir = self.undodir.clone();
-        (to.directory, to.shada) = (self.directory.clone(), self.shada.clone());
+        (to.directory, to.shada, to.shadafile) = (self.directory.clone(), self.shada.clone(), self.shadafile.clone());
         (to.wildignore, to.wildignorecase, to.cdpath) = (self.wildignore.clone(), self.wildignorecase, self.cdpath.clone());
         to.eventignore = self.eventignore.clone();
         (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
@@ -1862,6 +1869,7 @@ impl Options {
             "undodir" => format!("undodir={}", self.undodir),
             "directory" => format!("directory={}", self.directory),
             "shada" => format!("shada={}", self.shada),
+            "shadafile" => format!("shadafile={}", self.shadafile),
             "viewoptions" => format!("viewoptions={}", self.viewoptions),
             "shell" => format!("shell={}", self.shell),
             "runtimepath" => format!("runtimepath={}", self.runtimepath),
@@ -2221,6 +2229,7 @@ impl Options {
                 check_shada(value)?;
                 self.shada = value.to_string();
             }
+            "shadafile" => self.shadafile = value.to_string(),
             // `did_set_str_generic` with the values of 'sessionoptions'.
             "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
@@ -3190,6 +3199,7 @@ fn meta(name: &str) -> Meta {
         "viewdir" => Meta { expand: true, ..m },
         "undodir" | "directory" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "shadafile" => Meta { expand: true, ..m },
         "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" | "cdpath" => Meta { comma: true, nodup: true, expand: true, ..m },
         "tags" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },

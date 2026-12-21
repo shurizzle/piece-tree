@@ -1,0 +1,29 @@
+NVIM v0.12.7
+
+Error in {file}:
+line   18:
+E486: Pattern not found: two
+['h:nvim:10:utf-8:NVIM v0.12.7', 'bufs:[''1:0:Xa'']', 'var:[''FOO'', ''bar'']', 'var:[''BLOB'', ''^A^B'', 10]', 'gmark:48:1:0:Xa', 'reg:97:0:0:0:[''hello'']', 'reg:98:1:0:0:[''one'', ''two'']', 'reg:99:2:1:0:[''ab'', ''cd'']', 'jump:1:0:Xa', 'sp:pat:-:v:true:-:-:-:-:v:true:-:-', 'sp:two:-:v:true:-:-:v:false:v:true:-:-:-', 'sub:TWO', 'lmark:-1:1:0:Xa', 'lmark:46:2:0:Xa', 'change:-1:2:0:Xa', 'hist:[0, ''echo 1'']', 'hist:[1, ''foo'', 0]', 'hist:[1, ''two'', 0]', 'hist:[2, ''1+1'']', 'hist:[3, ''ins'']', 'hist:[4, ''dbg'']']
+"---
+
+['h', 'bufs:[''1:0:Xa'']', 'var:[''FOO'', ''two'']', 'var:[''BAR'', ''new'']', 'gmark:48:1:0:Xa', 'gmark:49:1:0:Xa', 'reg:97:[''second'']', 'jump:1:0:Xa', 'sp:pat:-:-:v:true', 'lmark:-1:1:0:Xa', 'lmark:46:3:0:Xa', 'change:-1:3:0:Xa', 'change:-1:2:0:Xa', 'hist:[0, ''echo one'']', 'hist:[0, ''echo two'']']
+"---
+
+Error in {file}:
+line   15:
+E486: Pattern not found: b
+one 0z01FF first v l1
+l2
+ V xy
+z ^V2
+echo two b 1+1 ins dbg
+[0, 0, 0, 0] [0, 0, 0, 0] 1 pat
+['Xa']
+"---
+
+['Xa']
+"---
+
+Error in {file}:
+line    2:
+E886: System error while opening ShaDa file missing.shada for reading: no such file or directory

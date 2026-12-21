@@ -19,6 +19,22 @@ use super::{Editor, ex, undo::UndoTree, graphemes::LineIndex, filetype, options:
 /// Long lines whose cluster index a buffer keeps.
 pub(super) const INDEXES: usize = 4;
 
+/// `AdditionalData` of `shada.c`: unknown msgpack items of a ShaDa entry, kept across a read and a write.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(in crate::editor) struct AdditionalData {
+    pub items: Vec<Vec<u8>>,
+}
+
+impl AdditionalData {
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    pub fn push(&mut self, item: Vec<u8>) {
+        self.items.push(item);
+    }
+}
+
 /// A mark: 0-based line and byte column, as `pos_T` (the column is not adjusted when text before it in the line changes).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Mark {
@@ -129,6 +145,14 @@ pub(super) struct Buffer {
     pub chunks: bool,
     /// `a`–`z`, `'`, `[`, `<`... as Neovim keeps them: a line and a byte column, which can lie past the end of the text.
     pub marks: HashMap<char, Mark>,
+    /// Timestamp and ShaDa additional data of the local marks (`" ^ . a`–`z`).
+    pub mark_meta: HashMap<char, (i64, AdditionalData)>,
+    /// Whether the ShaDa file's marks of this buffer were read (`b_marks_read`).
+    pub marks_read: bool,
+    /// `additional_data` of the buffer list entry.
+    pub additional: AdditionalData,
+    /// Timestamp and ShaDa additional data of the change list entries, parallel to `changes`.
+    pub changes_meta: Vec<(i64, AdditionalData)>,
     /// Cluster indexes of recently used long lines, the most recent last (`Editor::with_index`).
     pub cols: RefCell<Vec<LineIndex>>,
     pub opts: Options,
@@ -218,6 +242,10 @@ impl Buffer {
             title: None,
             // `readfile`: a file read is `'[` to `']`.
             marks: read_marks,
+            mark_meta: HashMap::new(),
+            marks_read: false,
+            additional: AdditionalData::default(),
+            changes_meta: Vec::new(),
             cols: RefCell::default(),
             opts,
             cino: None,
@@ -723,6 +751,7 @@ impl Editor {
             }
             None => self.buf.load(Document::new(""), true, false),
         }
+        self.check_marks_read();
     }
 
     /// `readfile` when the file cannot be opened: `[Permission Denied]`, and the buffer is 'readonly' (`w!` is needed).
@@ -1111,6 +1140,7 @@ impl Editor {
         if !read_cmd {
             self.buf.read_stamp();
         }
+        self.check_marks_read();
         self.buf.new_file = !denied && !path_exists;
         self.buf.read_cmd = read_cmd;
         if let Some(l) = self.au.left {

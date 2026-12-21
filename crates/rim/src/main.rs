@@ -59,13 +59,19 @@ fn main() -> ExitCode {
 }
 
 fn run() -> io::Result<u8> {
-    // `command_line_scan`: `-d` is diff mode, `--` ends the options.
-    let (mut diff, mut files, mut options) = (false, Vec::<PathBuf>::new(), true);
-    for a in env::args_os().skip(1) {
+    // `command_line_scan`: `-d` is diff mode, `-i` the ShaDa file, `--` ends the options.
+    let (mut diff, mut files, mut options, mut shadafile) = (false, Vec::<PathBuf>::new(), true, None::<String>);
+    let mut argv = env::args_os().skip(1);
+    while let Some(a) = argv.next() {
         if options && a == "-d" {
             diff = true;
         } else if options && a == "--" {
             options = false;
+        } else if options && a == "-i" {
+            let Some(v) = argv.next() else {
+                return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"-i\""));
+            };
+            shadafile = Some(v.to_string_lossy().into_owned());
         } else {
             let mut p = PathBuf::from(a);
             // A directory after a file in diff mode is the file of the same name in it.
@@ -78,6 +84,10 @@ fn run() -> io::Result<u8> {
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    if let Some(f) = shadafile {
+        editor.set_shadafile(f);
+    }
+    editor.enable_shada();
     if diff {
         editor.diff_mode_init();
     }
@@ -98,6 +108,7 @@ fn run() -> io::Result<u8> {
         editor.set_runtime(dir.join("rim"));
         editor.load_init(&dir.join("rim").join("init.vim"));
     }
+    editor.shada_read_startup();
     editor.open_rest(args, &mut stdin)?;
     if diff {
         editor.diff_mode_windows();

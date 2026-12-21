@@ -2200,7 +2200,7 @@ impl Editor {
         };
         let Some(m) = found else { return false };
         if !keep {
-            let s = super::search::Search { pat: pat.to_string(), re: std::rc::Rc::new(re), back, offset: super::search::Offset::None };
+            let s = super::search::Search { pat: pat.to_string(), re: std::rc::Rc::new(re), back, offset: super::search::Offset::None, magic: false, no_scs: false, timestamp: 0, additional: Default::default() };
             self.set_last_search(Some(s));
         }
         let (line, b) = self.pos_of(m.start);
