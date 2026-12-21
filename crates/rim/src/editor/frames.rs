@@ -20,6 +20,8 @@ pub(super) struct Frame {
     pub h: isize,
     /// The rows below the text of the window of a leaf (`w_status_height + w_hsep_height`).
     pub st: isize,
+    /// The rows above the text of the window of a leaf (`w_winbar_height`).
+    pub wb: isize,
 }
 
 /// What the algorithms read of the options and the windows.
@@ -59,18 +61,18 @@ impl Frame {
     /// The frames of `split`, with the sizes the windows have in `rects`; `right`: the frame ends at the right edge of the screen.
     /// The frames of `split`, with the sizes the windows have in `rects`; `right`: the frame ends at the right edge of the screen; a
     /// window is `dh(id)` rows higher than its frame (`Editor::dh`).
-    pub fn of_dh(split: &Split, rects: &[(usize, Rect)], right: bool, dh: &dyn Fn(usize) -> isize, below: &dyn Fn(usize) -> isize) -> Frame {
+    pub fn of_dh(split: &Split, rects: &[(usize, Rect)], right: bool, dh: &dyn Fn(usize) -> isize, below: &dyn Fn(usize) -> isize, above: &dyn Fn(usize) -> isize) -> Frame {
         match split {
             Split::Win(id) => {
                 let r = rects.iter().find(|(w, _)| w == id).map(|(_, r)| *r).unwrap_or(Rect { x: 0, y: 0, w: 1, h: 1 });
-                Frame { win: Some(*id), row: false, kids: Vec::new(), w: r.w as isize + isize::from(!right), h: r.h as isize - dh(*id), st: below(*id) }
+                Frame { win: Some(*id), row: false, kids: Vec::new(), w: r.w as isize + isize::from(!right), h: r.h as isize - dh(*id), st: below(*id), wb: above(*id) }
             }
             Split::Row(v) | Split::Col(v) => {
                 let row = matches!(split, Split::Row(_));
                 let n = v.len();
-                let kids: Vec<Frame> = v.iter().enumerate().map(|(i, c)| Frame::of_dh(&c.node, rects, right && (!row || i + 1 == n), dh, below)).collect();
+                let kids: Vec<Frame> = v.iter().enumerate().map(|(i, c)| Frame::of_dh(&c.node, rects, right && (!row || i + 1 == n), dh, below, above)).collect();
                 let (w, h) = if row { (kids.iter().map(|k| k.w).sum(), kids.iter().map(|k| k.h).max().unwrap_or(0)) } else { (kids.iter().map(|k| k.w).max().unwrap_or(0), kids.iter().map(|k| k.h).sum()) };
-                Frame { win: None, row, kids, w, h, st: 0 }
+                Frame { win: None, row, kids, w, h, st: 0, wb: 0 }
             }
         }
     }
@@ -113,7 +115,7 @@ impl Frame {
     /// `frame_minheight(frp, NULL)`: 'winminheight' and the status row of each window.
     fn min_height(&self, cx: &FrameCtx) -> isize {
         match self.win {
-            Some(w) => cx.wmh + self.st + isize::from(cx.wmh == 0 && cx.cur == Some(w)),
+            Some(w) => cx.wmh + self.st + self.wb + isize::from(cx.wmh == 0 && cx.cur == Some(w)),
             None if self.row => self.kids.iter().map(|k| k.min_height(cx)).max().unwrap_or(0),
             None => self.kids.iter().map(|k| k.min_height(cx)).sum(),
         }
@@ -160,17 +162,18 @@ impl Frame {
     /// The frames of `win_split_ins` for a window put on the far side of the whole layout (`WSP_TOP`/`WSP_BOT`): a leaf `new_id` of
     /// `new_size` rows or columns (plus its status row, or its separator) next to the frame `curfrp` (the top frame, or its first or
     /// last child when it has the layout of the split), which gives it the room. `status` is the status rows of the windows after it.
-    pub fn insert_toplevel(&mut self, cx: &FrameCtx, status: isize, vertical: bool, top: bool, new_id: usize, new_size: isize) {
+    #[allow(clippy::too_many_arguments)]
+    pub fn insert_toplevel(&mut self, cx: &FrameCtx, status: isize, wb: isize, vertical: bool, top: bool, new_id: usize, new_size: isize) {
         let same = self.win.is_none() && self.row == vertical;
         let (w, h) = (self.w, self.h);
         if !same {
-            let old = std::mem::replace(self, Frame { win: None, row: vertical, kids: Vec::new(), w, h, st: 0 });
+            let old = std::mem::replace(self, Frame { win: None, row: vertical, kids: Vec::new(), w, h, st: 0, wb: 0 });
             self.kids.push(old);
         }
         let leaf = if vertical {
-            Frame { win: Some(new_id), row: false, kids: Vec::new(), w: new_size + isize::from(top), h, st: status }
+            Frame { win: Some(new_id), row: false, kids: Vec::new(), w: new_size + isize::from(top), h, st: status, wb }
         } else {
-            Frame { win: Some(new_id), row: false, kids: Vec::new(), w, h: new_size + status, st: status }
+            Frame { win: Some(new_id), row: false, kids: Vec::new(), w, h: new_size + status, st: status, wb }
         };
         let cur = if top { 0 } else { self.kids.len() - 1 };
         let cur_right = vertical && top && !same;
@@ -495,6 +498,43 @@ impl Frame {
         if let Some(p) = self.path_to(id) {
             self.at(&p).st = st;
         }
+    }
+
+    /// Sets the rows above the text of window `id` (`w_winbar_height`).
+    pub fn set_wb(&mut self, id: usize, wb: isize) {
+        if let Some(p) = self.path_to(id) {
+            self.at(&p).wb = wb;
+        }
+    }
+
+    /// `find_horizontally_resizable_frame`: the frame `fr` (the path to window `id`), or the frame above or holding it, that has a row
+    /// to give to a winbar. None when only `fr` has room (which does not count) or there is none.
+    pub fn winbar_donor(&self, cx: &FrameCtx, path: &[usize]) -> Option<Vec<usize>> {
+        let mut p = path.to_vec();
+        loop {
+            let f = self.at_ref(&p);
+            if f.h > f.min_height(cx) {
+                return (p != path).then_some(p);
+            }
+            if p.is_empty() {
+                return None;
+            }
+            // In a column of frames go to the frame above; at the top or in a row go to the parent.
+            let parent_path = &p[..p.len() - 1];
+            if !self.at_ref(parent_path).row && p[p.len() - 1] > 0 {
+                *p.last_mut().expect("a step") -= 1;
+            } else {
+                p = parent_path.to_vec();
+            }
+        }
+    }
+
+    /// `resize_frame_for_winbar`: take a row from the frame `donor` and give it to the window at `path` (its frame grows by one).
+    pub fn take_row_for_winbar(&mut self, cx: &FrameCtx, path: &[usize], donor: &[usize]) {
+        let dh = self.at_ref(donor).h;
+        self.at(donor).new_height(cx, dh - 1, false, false);
+        self.at(path).h += 1;
+        self.fix_heights();
     }
 
     /// `last_status_rec` for the bottom windows `gain` that get a status row (in layout order): the row is taken from the window

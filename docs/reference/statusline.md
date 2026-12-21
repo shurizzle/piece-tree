@@ -1,4 +1,4 @@
-# 'statusline', 'ruler' and 'statuscolumn'
+# 'statusline', 'winbar', 'ruler' and 'statuscolumn'
 
 Code: `crates/rim/src/editor/stl.rs` (port of `statusline.c` `build_stl_str_hl`, `win_redr_custom`, `redraw_ruler`, `comp_col`; `drawline.c` `draw_statuscol`), drawing in `render.rs`, clicks in `mouse.rs`.
 
@@ -31,7 +31,11 @@ Corpus `cases/stlbuild.vim` (500 cases) against Neovim; unit tests `statuscolumn
 
 Global-local like 'fillchars' (`Options.statusline` / `local_statusline`, `WinOpts.statusline`): `:set` gives the global value and clears the window's own one, `:setlocal` sets the window's. An empty global value is the default again (`Editor::on_global`). The default is Neovim's without its three Lua items (`term_exitcode()`, `vim.ui.progress_status()`, `vim.diagnostic.status()`, which give an empty string without the plugins that set them): rim has no Lua (`DEFAULT_STATUSLINE`; `nvim_eval_statusline()` of it matches Neovim's for the same reason). It reads 'showcmdloc', 'busy', 'ruler' and 'rulerformat'.
 `status_line_spans` (`win_redr_custom`) builds the row of a window: fill from 'fillchars' `stl`/`stlnc`, `StatusLine`/`StatusLineNC` as the base, `%#Group#` and `%N*` over it (`User1`..`User9`). 'laststatus' 3 builds it once, for the current window, as wide as the screen. An error in the format empties the option in the scope it came from (the global one stays empty, no default is put back). A click on a `%@func@` region calls the function (`Window.stl_click_defs`), elsewhere on the row it grabs the line.
-`:setlocal` lists the local 'statusline' only when the window has one. `:mkview` does not write it.
+`:setlocal` lists the local 'statusline' only when the window has one. `:mkview` writes it when the window has one.
+
+## 'winbar'
+
+Global-local like 'statusline' (`Options.winbar` / `local_winbar`, `WinOpts.winbar`): `:set` sets the global value and clears the window's own, `:setlocal` sets only the window's. A float uses only its own value (`set_winbar_win`: a one-row float clears the copied local value; setting one when its view height is <= 1 is `E36`). `Window.winbar_height` is `w_winbar_height` (0 or 1); `Editor::set_winbar_all` is `set_winbar(true)` from the option hook: adding a bar when the view is at least two rows takes a row from the window's text (frame unchanged), otherwise `resize_frame_for_winbar` takes a row from the nearest frame above or holding it (`Frame::winbar_donor`, `E36` and the loop stops when none can give). Removing it gives the text row back without resizing the frame. `Frame.wb` is the bar height in `frame_minheight`; `win_equal_rec` counts it per window (`max_wincount_col`, `EqualCtx.above`). The row is drawn at the top of the window (`win_redr_custom` with `draw_winbar`): fill `'fillchars'` `wbr`, base `WinBar` (current window) / `WinBarNC`, built by `build_stl_str_hl` and cached like the status line (`Window.winbar_cache`; `:redrawstatus` clears it). A click in it calls the `%@func@` of the cell (`Window.winbar_click_defs`); `getmousepos()`/`winrow` count from the top of the frame and `getwininfo()` reports `winbar`, with `height` excluding the bar (`winheight()` too). Unit tests `winbar_*` in `editor/tests.rs`.
 
 ## 'ruler', 'rulerformat', 'showcmdloc'
 

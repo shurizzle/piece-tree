@@ -26,7 +26,7 @@ One topic per file. Fetch only what the task needs.
 | [reference/checktime.md](reference/checktime.md) | You touch the file timestamps: `:checktime`, 'autoread', `FileChangedShell`, `buf_reload`, the `:w` check of a changed file (`editor/timestamp.rs`) |
 | [reference/diff.md](reference/diff.md) | You touch diff mode: `editor/diff.rs` (`diff.c`, `linematch.c`), the xdiff port (`editor/xdiff.rs`), their oracles, what is not ported yet |
 | [reference/signs.md](reference/signs.md) | You touch `:sign`, the `sign_*()` functions or the sign column: how signs follow the text, 'signcolumn', what is not the same as Neovim |
-| [reference/statusline.md](reference/statusline.md) | You touch 'statusline', 'ruler', 'rulerformat', 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, status line, ruler, width rules, clicks |
+| [reference/statusline.md](reference/statusline.md) | You touch 'statusline', 'winbar', 'ruler', 'rulerformat', 'statuscolumn', `nvim_eval_statusline()` or `editor/stl.rs`: format engine, status line, winbar, ruler, width rules, clicks |
 | [reference/autocmd.md](reference/autocmd.md) | You touch `:autocmd`, `:augroup`, `:doautocmd`, the events and where they fire (`script/autocmd.rs`, `auevents.rs`), `'eventignore'`, `<afile>`/`<abuf>`/`<amatch>` |
 | [reference/syntax.md](reference/syntax.md) | You touch tree-sitter highlighting or the `f`/`c`/`a` text objects: built-in grammars, runtime layout, `tools/grammars.sh`, capture colors, locals, injections, edit sync |
 | [reference/limitations.md](reference/limitations.md) | Known shortcuts, risks and the roadmap |

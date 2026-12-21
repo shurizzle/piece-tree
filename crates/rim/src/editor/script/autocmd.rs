@@ -2221,6 +2221,9 @@ impl Editor {
     /// (`apply_optionset_autocmd`). `:set` calls it after each of its arguments (`set_words`).
     pub(in crate::editor) fn options_after(&mut self, olds: Vec<OptOld>, touched: &[&'static str], scope: crate::editor::options::Scope, modeline: bool) {
         use crate::editor::options::Scope;
+        if touched.contains(&"winbar") {
+            self.set_winbar_all();
+        }
         let mut seen: Vec<&str> = Vec::new();
         for &name in touched {
             if seen.contains(&name) {

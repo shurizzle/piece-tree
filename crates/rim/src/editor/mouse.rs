@@ -66,10 +66,9 @@ impl Editor {
         allows(&self.buf.opts.mouse, mode)
     }
 
-    /// Text rows of a window of area `r` (without its status row).
-    fn text_rows(&self, r: Rect, windows: usize) -> usize {
-        let _ = windows;
-        r.h.saturating_sub(1).max(1)
+    /// Text rows of window `id` of area `r` (without its winbar and status row).
+    fn text_rows(&self, id: usize, r: Rect) -> usize {
+        r.h.saturating_sub(1 + self.above_of(id) as usize).max(1)
     }
 
     /// The line and cluster at `x` cells from the left of the current window and `row` rows from
@@ -147,8 +146,8 @@ impl Editor {
             MouseEventKind::Down(MouseButton::Left) => self.mouse_down(x, y, now),
             MouseEventKind::Drag(MouseButton::Left) => self.mouse_drag(x, y),
             MouseEventKind::Up(MouseButton::Left) => self.drag = None,
-            MouseEventKind::Down(MouseButton::Right) => self.mouse_right(x, y, true, alt),
-            MouseEventKind::Drag(MouseButton::Right) => self.mouse_right(x, y, false, alt),
+            MouseEventKind::Down(MouseButton::Right) => self.mouse_right(x, y, true, alt, mods),
+            MouseEventKind::Drag(MouseButton::Right) => self.mouse_right(x, y, false, alt, mods),
             MouseEventKind::Down(MouseButton::Middle) => self.mouse_middle(x, y),
             MouseEventKind::ScrollUp | MouseEventKind::ScrollDown | MouseEventKind::ScrollLeft | MouseEventKind::ScrollRight => self.mouse_scroll(ev.kind, ev.modifiers.intersects(crate::keys::KeyModifiers::SHIFT | crate::keys::KeyModifiers::CONTROL), x, y),
             _ => {}
@@ -158,13 +157,17 @@ impl Editor {
     /// What is under the cell: a window's text, its status row, or the bar after it.
     pub(super) fn locate(&self, x: usize, y: usize) -> Option<(usize, Rect, Part)> {
         let rects = self.win_rects();
-        let n = rects.len();
         for &(id, r) in &rects {
             let status = self.below_of(id) == 1 && self.buf.opts.laststatus != 3;
-            let text = self.text_rows(r, n);
+            let above = self.above_of(id) as usize;
+            let text = self.text_rows(id, r);
+            let text_y = r.y + above;
             if (r.x..r.x + r.w).contains(&x) {
-                if (r.y..r.y + text).contains(&y) {
+                if (text_y..text_y + text).contains(&y) {
                     return Some((id, r, Part::Text));
+                }
+                if above > 0 && (r.y..text_y).contains(&y) {
+                    return Some((id, r, Part::Winbar));
                 }
                 if status && y == r.y + r.h - 1 {
                     return Some((id, r, Part::Status));
@@ -200,6 +203,12 @@ impl Editor {
         }
         match self.locate(x, y) {
             Some((id, r, Part::Text)) => self.click_text(id, r, x, y, now),
+            Some((id, r, Part::Winbar)) => {
+                let def = if id == self.win.id { self.win.winbar_click_defs.get(x - r.x).cloned() } else { self.with_window(id, |e| e.win.winbar_click_defs.get(x - r.x).cloned()) };
+                if let Some(d) = def.filter(|d| d.kind == 3) {
+                    self.call_click_def_func(&d, 1);
+                }
+            }
             // A click on a `%@func@` region of the status line runs the function; anywhere else it grabs the line to move it.
             Some((id, r, Part::Status)) => {
                 let def = if id == self.win.id { self.win.stl_click_defs.get(x - r.x).cloned() } else { self.with_window(id, |e| e.win.stl_click_defs.get(x - r.x).cloned()) };
@@ -395,16 +404,18 @@ impl Editor {
             self.enforce_win_size();
         }
         // A click in the 'statuscolumn': a click function runs, a fold column item opens or closes the fold.
+        let above = self.above_of(id) as usize;
+        let text_y = y - r.y - above;
         if !self.win.opts.fold.statuscolumn.is_empty() {
             let off = self.lead_cols() + self.num_cols(self.line_count(), self.win.rows);
-            if x - r.x < off && self.click_statuscol(r, x - r.x, y - r.y, count, same_win, off) {
+            if x - r.x < off && self.click_statuscol(r, x - r.x, text_y, count, same_win, off) {
                 return;
             }
         }
         // A click in the fold column: `+` opens the fold, any other mark closes it, a blank is a plain click (`MOUSE_FOLD_OPEN`/`_CLOSE`).
         let fdc = self.fdc_count().min(r.w.saturating_sub(1));
         if self.win.opts.fold.statuscolumn.is_empty() && x - r.x < fdc {
-            let (line, _) = self.pos_at(self.gutter(), y - r.y);
+            let (line, _) = self.pos_at(self.gutter(), text_y);
             let mark = self.fold_column_text(line as i64 + 1, fdc).chars().nth(x - r.x);
             if let Some(mark) = mark.filter(|&c| c != ' ') {
                 let saved = (self.win.line, self.win.col);
@@ -422,7 +433,7 @@ impl Editor {
                 return;
             }
         }
-        let (line, col) = self.pos_at(x - r.x, y - r.y);
+        let (line, col) = self.pos_at(x - r.x, text_y);
         (self.win.line, self.win.col, self.win.want_set) = (line, col, true);
         self.mouse_want(x, y);
         if self.mode == Mode::Insert {
@@ -440,17 +451,25 @@ impl Editor {
         if count > 1 && self.mode != Mode::Insert {
             self.multi_click(count);
         }
-        self.drag = Some(Drag::Select { id, rect: r, anchor: if count == 1 { pos } else { self.anchor }, clicks: count, orig: self.mouse_orig, cell: (x, y) });
+        let trect = Rect { y: r.y + above, h: r.h.saturating_sub(above).saturating_sub(1).max(1), ..r };
+        self.drag = Some(Drag::Select { id, rect: trect, anchor: if count == 1 { pos } else { self.anchor }, clicks: count, orig: self.mouse_orig, cell: (x, y) });
     }
 
     /// The right button (`do_mouse`): with `'mousemodel'` extend it extends the Visual area; with the pop-up models a press opens the menu
     /// (`do_popup`) and the other events do nothing.
-    fn mouse_right(&mut self, x: usize, y: usize, click: bool, alt: bool) {
+    fn mouse_right(&mut self, x: usize, y: usize, click: bool, alt: bool, mods: crate::keys::KeyModifiers) {
         if self.buf.opts.mousemodel == "extend" {
             return self.mouse_extend(x, y, click, alt);
         }
-        if click && matches!(self.locate(x, y), Some((_, _, Part::Text))) {
-            self.do_popup(x, y);
+        match self.locate(x, y) {
+            Some((_, _, Part::Text)) if click => self.do_popup(x, y),
+            Some((id, r, Part::Winbar)) if click => {
+                let def = if id == self.win.id { self.win.winbar_click_defs.get(x - r.x).cloned() } else { self.with_window(id, |e| e.win.winbar_click_defs.get(x - r.x).cloned()) };
+                if let Some(d) = def.filter(|d| d.kind == 3) {
+                    self.call_click_def_func_with(&d, 1, MouseButton::Right, mods);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -471,8 +490,8 @@ impl Editor {
 
     /// The virtual column (the cell) under the pointer, in the current window.
     pub(super) fn mouse_vcol(&self, x: usize, y: usize) -> usize {
-        let Some((_, r, _)) = self.locate(x, y) else { return 0 };
-        self.mouse_vcol_rel(x - r.x, y - r.y)
+        let Some((id, r, _)) = self.locate(x, y) else { return 0 };
+        self.mouse_vcol_rel(x - r.x, y.saturating_sub(r.y + self.above_of(id) as usize))
     }
 
     /// `jump_to_mouse` with `MOUSE_FOCUS`: a pointer above or below the rows of the window scrolls it by the rows outside (`w_topline`), and the
@@ -599,8 +618,9 @@ impl Editor {
             let (row, col) = (y - r.y, x - r.x);
             (winid, winrow, wincol) = (id as i64, row as i64 + 1, col as i64 + 1);
             if part == Part::Text {
+                let trow = row - self.above_of(id) as usize;
                 let (lnum, byte, add) = self.with_window(id, |e| {
-                    let lnum = e.pos_at(col, row).0;
+                    let lnum = e.pos_at(col, trow).0;
                     let vcol = e.mouse_vcol(x, y);
                     let text = e.buf.doc.text().line(lnum);
                     let inl = e.inline_of(lnum);
@@ -626,7 +646,7 @@ impl Editor {
     /// The position under the pointer when it is in the text of the current window.
     pub(super) fn mouse_text_pos(&self, x: usize, y: usize) -> Option<Pos> {
         match self.locate(x, y) {
-            Some((id, r, Part::Text)) if id == self.win.id => Some(self.pos_at(x - r.x, y - r.y)),
+            Some((id, r, Part::Text)) if id == self.win.id => Some(self.pos_at(x - r.x, y - r.y - self.above_of(id) as usize)),
             _ => None,
         }
     }
@@ -646,20 +666,22 @@ impl Editor {
         // The pointer may be outside the window (past its right edge, in another window, below its text): `jump_to_mouse` with `MOUSE_FOCUS` keeps the
         // window and its cell goes on as a position of this window.
         let cur = self.win_rects().into_iter().find(|(i, _)| *i == self.win.id).map(|(_, r)| r);
+        let cur_id = cur.map_or(self.win.id, |_| self.win.id);
+        let above = self.above_of(cur_id) as usize;
         let (rx, ry) = match (self.locate(x, y), cur) {
-            (Some((id, r, Part::Text)), _) if id == self.win.id => (x - r.x, y - r.y),
+            (Some((id, r, Part::Text)), _) if id == self.win.id => (x - r.x, y - r.y - above),
             // (A drag onto the status row of this window is a row below its text: it scrolls.)
             (Some((id, _, Part::Status)), Some(r)) if !click && id == self.win.id && !self.mouse_on_status => {
-                let rows = self.text_rows(r, self.window_ids().len());
-                (x.saturating_sub(r.x), r.y + self.mouse_scroll_past_edge(y as isize - r.y as isize, rows) - r.y)
+                let rows = self.text_rows(id, r);
+                (x.saturating_sub(r.x), r.y + above + self.mouse_scroll_past_edge(y as isize - (r.y + above) as isize, rows) - (r.y + above))
             }
-            (Some((_, _, Part::Status)), _) => {
+            (Some((_, _, Part::Status | Part::Winbar)), _) => {
                 self.mouse_on_status = click;
                 return;
             }
             (_, Some(r)) => {
-                let rows = self.text_rows(r, self.window_ids().len());
-                (x.saturating_sub(r.x), r.y + self.mouse_scroll_past_edge(y as isize - r.y as isize, rows) - r.y)
+                let rows = self.text_rows(cur_id, r);
+                (x.saturating_sub(r.x), r.y + above + self.mouse_scroll_past_edge(y as isize - (r.y + above) as isize, rows) - (r.y + above))
             }
             _ => return,
         };
@@ -877,7 +899,7 @@ impl Editor {
     fn mouse_drag(&mut self, x: usize, y: usize) {
         match self.drag {
             Some(Drag::Select { id, rect, anchor, clicks, orig, cell }) if self.win.id == id => {
-                let text = self.text_rows(rect, self.window_ids().len());
+                let text = rect.h;
                 // (The pointer may be past the right edge of the window: its cell goes on as a column of the text, `jump_to_mouse`.)
                 let (cx, cy) = (x.max(rect.x), rect.y + self.mouse_scroll_past_edge(y as isize - rect.y as isize, text));
                 let (line, col) = self.pos_at(cx - rect.x, cy - rect.y);
@@ -904,7 +926,7 @@ impl Editor {
             // `win_drag_vsep_line`).
             Some(Drag::Height(id)) => {
                 if let Some(&(_, r)) = self.win_rects().iter().find(|(i, _)| *i == id) {
-                    let status = r.y + r.h - self.below_of(id) as usize;
+                    let status = r.y + r.h - 1;
                     self.win_drag(id, false, y as isize - status as isize);
                 }
             }
@@ -973,6 +995,7 @@ impl Editor {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Part {
     Text,
+    Winbar,
     Status,
     Bar,
 }

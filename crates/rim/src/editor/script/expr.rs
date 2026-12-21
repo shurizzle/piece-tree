@@ -978,6 +978,8 @@ impl Editor {
             Some(Value::Str(l.into()))
         } else if scope_local && crate::editor::options::long(name) == Some("statusline") {
             Some(Value::Str(self.win.opts.statusline.as_str().into()))
+        } else if scope_local && crate::editor::options::long(name) == Some("winbar") {
+            Some(Value::Str(self.win.opts.winbar.as_str().into()))
         } else {
             self.buf.opts.lookup(name)
         };

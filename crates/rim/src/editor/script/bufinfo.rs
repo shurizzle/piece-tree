@@ -311,7 +311,7 @@ impl Editor {
             ("topline", int(top as i64 + 1)),
             ("botline", int(botline as i64)),
             ("leftcol", int(left as i64)),
-            ("winbar", int(0)),
+            ("winbar", int(e.above_of(id) as i64)),
             ("width", int(width as i64)),
             ("bufnr", int(buf as i64)),
             ("wincol", int(col + 1)),

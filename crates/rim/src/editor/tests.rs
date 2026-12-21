@@ -7428,6 +7428,82 @@ fn the_status_line_follows_statusline_and_its_groups() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
 #[test]
+fn winbar_draws_on_top_and_takes_a_row() {
+    let mut e = ed("a\nb\nc");
+    script(&mut e, &["set nonu nornu", "set winbar=W"]);
+    let rows = screen(&e.frame(10, 5));
+    assert_eq!(&rows[..4], ["W", "a", "b", "c"]);
+    let info = script(&mut e, &["echo winheight(0) getwininfo(win_getid())[0].winbar &winbar &l:winbar"]);
+    assert_eq!(info, "3 1 W ");
+    script(&mut e, &["setlocal winbar=L"]);
+    let rows = screen(&e.frame(12, 5));
+    assert_eq!(rows[0], "L");
+    // A split gives both windows the global bar.
+    let _ = e.frame(10, 8);
+    let _ = script(&mut e, &["set winbar=G", "split"]);
+    let rows = screen(&e.frame(10, 8));
+    assert_eq!(rows[0], "G");
+    assert_eq!(rows[4], "G");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn winbar_heights_match_neovim_and_float_uses_only_its_local_value() {
+    let mut e = ed("x");
+    let _ = e.frame(80, 24);
+    script(&mut e, &["set winbar=G", "split"]);
+    let info = script(&mut e, &["echo winheight(0) winheight(1) winheight(2) getwininfo()[0].winbar getwininfo()[1].winbar"]);
+    assert_eq!(info, "10 10 9 1 1");
+    // A float does not take the global value; its own enables the bar and its config height includes it.
+    let mut e = ed("x");
+    script(&mut e, &["set winbar=G", "let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 7, 'width': 30})"]);
+    assert_eq!(script(&mut e, &["echo getwininfo(w)[0].height getwininfo(w)[0].winbar"]), "7 0");
+    script(&mut e, &["call win_execute(w, 'setlocal winbar=bar')"]);
+    assert_eq!(script(&mut e, &["echo getwininfo(w)[0].height getwininfo(w)[0].winbar"]), "6 1");
+    let rows = screen(&e.frame(40, 12));
+    assert!(rows[2].contains("bar"), "{rows:?}");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn winbar_local_values_equalize_and_lack_of_room_is_e36() {
+    let mut e = ed("x");
+    let _ = e.frame(60, 13);
+    script(&mut e, &["set equalalways | set winbar= | setlocal winbar=a | split", "setlocal winbar= | split", "setlocal winbar=b | split"]);
+    let got = script(&mut e, &["echo string(map(getwininfo(), {_,d->[d.winid, d.winnr, d.height, d.winbar]}))"]);
+    assert_eq!(got, "[[1003, 1, 1, 1], [1002, 2, 1, 1], [1001, 3, 2, 0], [1000, 4, 1, 1]]");
+    // No room for a window bar: E36 and the first window keeps none.
+    let mut e = ed("x");
+    let _ = e.frame(60, 13);
+    script(&mut e, &["set winbar= | split | split | split | split | split"]);
+    assert_eq!(script(&mut e, &["set winbar=test"]), "E36: Not enough room");
+    assert_eq!(script(&mut e, &["echo &winbar getwininfo()[0].winbar"]), "test 0");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn winbar_shows_variable_at_next_redraw_and_clicks_its_func() {
+    let mut e = ed("a\nb");
+    script(&mut e, &["let g:x = 'one'", "set winbar=%{g:x}"]);
+    let shown = |e: &mut Editor| -> bool { screen(&e.frame(20, 6)).iter().any(|r| r.starts_with("one")) };
+    assert!(shown(&mut e));
+    script(&mut e, &["let g:x = 'two'"]);
+    assert!(shown(&mut e));
+    script(&mut e, &["redrawstatus"]);
+    assert!(!shown(&mut e));
+    let rows = screen(&e.frame(20, 6));
+    assert!(rows.iter().any(|r| r.starts_with("two")), "{rows:?}");
+    // `%@func@` in the window bar runs the function.
+    use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut e = ed("a\nb");
+    script(&mut e, &["let g:clicks = []", "function! Cb(minwid, clicks, button, mods) abort\n  call add(g:clicks, [a:minwid, a:clicks, a:button, a:mods])\nendfunction", "set winbar=x%@Cb@yy"]);
+    let _ = e.frame(20, 6);
+    e.mouse(MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 1, row: 0, modifiers: KeyModifiers::NONE }, std::time::Instant::now());
+    assert_eq!(script(&mut e, &["echo g:clicks"]), "[[0, 1, 'l', '    ']]");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
 fn each_window_has_its_own_status_line_fill_and_format() {
     let mut e = ed("a\nb\nc");
     script(&mut e, &["set stl=G", "set fcs=stl:=,stlnc:-", "split", "setlocal stl=L"]);

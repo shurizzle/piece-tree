@@ -108,6 +108,8 @@ impl Editor {
                 "sidescrolloff" => Some(self.win.opts.sidescrolloff.map(|n| n.to_string())),
                 "fillchars" => Some(Some(self.win.opts.fillchars.clone()).filter(|f| !f.is_empty())),
                 "listchars" => Some(Some(self.win.opts.listchars.clone()).filter(|f| !f.is_empty())),
+                "statusline" => Some(Some(self.win.opts.statusline.clone()).filter(|f| !f.is_empty())),
+                "winbar" => Some(Some(self.win.opts.winbar.clone()).filter(|f| !f.is_empty())),
                 n if super::options::GLOBAL_LOCAL.contains(&n) => Some(self.buf.opts.gl_local(n).filter(|p| !p.is_empty()).map(str::to_string)),
                 _ => None,
             };

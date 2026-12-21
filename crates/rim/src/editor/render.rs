@@ -2565,7 +2565,7 @@ impl Editor {
         // A float is as big as its config says (`win_config_float`).
         let size = match self.win.float {
             Some(g) => Some((g.width, g.height)),
-            None => rects.iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| (r.w, r.h.saturating_sub(1).max(1))),
+            None => rects.iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| (r.w, r.h.saturating_sub(1 + self.above_of(self.win.id) as usize).max(1))),
         };
         if let Some((rw, rh)) = size {
             let old = self.window_layout(rw, rh, true).old_botline;
@@ -2684,19 +2684,30 @@ impl Editor {
             if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
                 w.grid_off = (r.y as i64, r.x as i64);
             }
-            let text_h = if has_status { r.h.saturating_sub(1).max(1) } else { r.h };
+            let above = self.above_of(id) as usize;
+            let text_h = if has_status { r.h.saturating_sub(1 + above).max(1) } else { r.h };
+            let text_y = r.y + above;
+            let status_y = r.y + r.h - 1;
             let active = id == self.win.id;
             // 'laststatus' 3 has one status line, for the current window and as wide as the screen.
             let (want, sw) = if global { (active, w) } else { (self.below_of(id) == 1, r.w) };
-            let (pane, status) = if active {
+            let (pane, status, winbar) = if active {
                 let pane = self.window_rows(r.w, text_h, true);
-                (pane, want.then(|| self.status_line_spans(sw, true)))
+                let wb = (above > 0).then(|| self.winbar_spans(r.w, true));
+                (pane, want.then(|| self.status_line_spans(sw, true)), wb)
             } else {
                 self.with_window(id, |e| {
                     let pane = e.window_rows(r.w, text_h, false);
-                    (pane, want.then(|| e.status_line_spans(sw, false)))
+                    let wb = (above > 0).then(|| e.winbar_spans(r.w, false));
+                    (pane, want.then(|| e.status_line_spans(sw, false)), wb)
                 })
             };
+            if let Some(spans) = winbar {
+                put(r.x, r.y, spans);
+                if let Some(a) = same_acc.get_mut(r.y) {
+                    *a = Some(false);
+                }
+            }
             // 'winhighlight' of the window.
             let mut pane = pane;
             // `win_line`: 'cursorline' is drawn in every window that has it; the current one's is `Frame::cursor_line`.
@@ -2713,7 +2724,7 @@ impl Editor {
                     }
                     // (With 'rightleft' the gutter is on the right.)
                     let cols = if self.window_by_id(id).is_some_and(|w| w.opts.rightleft) { r.x..(r.x + r.w).saturating_sub(g) } else { (r.x + g).min(r.x + r.w)..r.x + r.w };
-                    other_lines.push((r.y + i, cols));
+                    other_lines.push((text_y + i, cols));
                 }
             }
             let whl = self.win_hl(id, false);
@@ -2730,14 +2741,14 @@ impl Editor {
                 for (i, row) in pane.rows.iter_mut().enumerate() {
                     let c = cul.filter(|_| pane.cursor_rows.contains(&i));
                     if c.is_some() {
-                        no_line.push((r.y + i, r.x..r.x + r.w));
+                        no_line.push((text_y + i, r.x..r.x + r.w));
                     }
                     *row = winhl_row(&whl, row, c, if i == first { g1 } else { g2 }, r.w, rl, &ui, &ui_alt);
                 }
             }
             if active {
-                cursor = (r.x + pane.cursor.0, r.y + pane.cursor.1);
-                cursor_rows = r.y + pane.cursor_rows.start..r.y + pane.cursor_rows.end;
+                cursor = (r.x + pane.cursor.0, text_y + pane.cursor.1);
+                cursor_rows = text_y + pane.cursor_rows.start..text_y + pane.cursor_rows.end;
                 // The gutter has its own highlights: the background of 'cursorline' is the text's.
                 let (g1, g2) = self.cursor_gutters;
                 let span = |g: usize| if self.win.opts.rightleft { r.x..(r.x + r.w).saturating_sub(g) } else { (r.x + g).min(r.x + r.w)..r.x + r.w };
@@ -2748,7 +2759,7 @@ impl Editor {
                 }
             }
             let cursor_rows_in_pane = pane.cursor_rows.clone();
-            panes.push(PaneRect { x: r.x, y: r.y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter, scroll: pane.scroll, gutter_shift: 0 });
+            panes.push(PaneRect { x: r.x, y: text_y, w: r.w, h: pane.rows.len().min(text_h), gutter: pane.gutter, scroll: pane.scroll, gutter_shift: 0 });
             let (mut gutter_hashes, mut text_hashes) = (Vec::with_capacity(pane.rows.len()), Vec::with_capacity(pane.rows.len()));
             for (i, mut spans) in pane.rows.into_iter().enumerate() {
                 // One window needs no padding: rows are cleared to their end.
@@ -2763,11 +2774,11 @@ impl Editor {
                     gutter_hashes.push(row_hash(&spans[..g]));
                     text_hashes.push(row_hash(&spans[g..]));
                 }
-                put(r.x, r.y + i, spans);
+                put(r.x, text_y + i, spans);
             }
             let mut row_same: Vec<Same> = Vec::new();
             if skippable {
-                let rect = (r.x, r.y, r.w, text_h);
+                let rect = (r.x, text_y, r.w, text_h);
                 // The cursor line has the background of `CursorLine` on the spans `draw` makes of it, whatever the spans say.
                 // (The other windows with 'cursorline' have theirs too: `Frame::other_lines`.)
                 let cursor_rows = if self.window_by_id(id).is_some_and(|w| w.opts.cul_text()) { cursor_rows_in_pane.clone() } else { 0..0 };
@@ -2779,10 +2790,10 @@ impl Editor {
                 }
                 let end = if single { w } else { r.x + r.w };
                 for (i, same) in row_same.iter().enumerate() {
-                    if let Some(a) = same_acc.get_mut(r.y + i) {
+                    if let Some(a) = same_acc.get_mut(text_y + i) {
                         *a = Some(a.unwrap_or(true) && *same == Same::All);
                     }
-                    if let Some(info) = skip_info.get_mut(r.y + i) {
+                    if let Some(info) = skip_info.get_mut(text_y + i) {
                         info.push((r.x, SegSkip { same: *same, gut_spans: pane.gutter_spans.get(i).copied().unwrap_or(0), gutter_w: pane.gutter, end }));
                     }
                 }
@@ -2792,22 +2803,22 @@ impl Editor {
                     global_spans = spans;
                 }
                 if r.y + r.h < area.h {
-                    hseps.push((r.x, r.x + r.w, r.y + text_h, whl.apply(Style::Split, &ui, &ui_alt)));
+                    hseps.push((r.x, r.x + r.w, status_y, whl.apply(Style::Split, &ui, &ui_alt)));
                 }
                 let st = whl.apply(Style::Split, &ui, &ui_alt);
-                for (cx, cy) in [(r.x.checked_sub(1), r.y.checked_sub(1)), (Some(r.x + r.w), r.y.checked_sub(1)), (r.x.checked_sub(1), Some(r.y + text_h)), (Some(r.x + r.w), Some(r.y + text_h))] {
+                for (cx, cy) in [(r.x.checked_sub(1), r.y.checked_sub(1)), (Some(r.x + r.w), r.y.checked_sub(1)), (r.x.checked_sub(1), Some(status_y)), (Some(r.x + r.w), Some(status_y))] {
                     if let (Some(cx), Some(cy)) = (cx, cy) {
                         corners.push((cx, cy, st));
                     }
                 }
             } else if let Some(spans) = status {
-                put(r.x, r.y + text_h, spans);
-                if let Some(a) = same_acc.get_mut(r.y + text_h) {
+                put(r.x, status_y, spans);
+                if let Some(a) = same_acc.get_mut(status_y) {
                     *a = Some(false);
                 }
             }
             if r.x + r.w < w {
-                let end = if global { r.y + text_h } else { r.y + r.h };
+                let end = if global { status_y } else { r.y + r.h };
                 if global {
                     vseps.push((r.x + r.w, r.y, end, whl.apply(Style::Split, &ui, &ui_alt)));
                 } else {
@@ -2820,11 +2831,11 @@ impl Editor {
                         Span { style: Style::Dual(st(env), st(hl::Env { gui: !env.gui, ..env })), text: fill.to_string() }
                     });
                     for y in r.y..end {
-                        let cell = if y == r.y + text_h { stl_cell.clone() } else { None };
+                        let cell = if y == status_y { stl_cell.clone() } else { None };
                         // (`win_draw_vsep`: `WinSeparator` of the window's namespace.)
                         put(r.x + r.w, y, vec![cell.unwrap_or(Span { style: whl.apply(Style::Split, &ui, &ui_alt), text: "│".into() })]);
                         // The separator is where the window's right edge is: as the rows of the window are, it is.
-                        if let Some(Same::All) = row_same.get(y - r.y).copied()
+                        if y >= text_y && let Some(Same::All) = row_same.get(y - text_y).copied()
                             && let Some(info) = skip_info.get_mut(y)
                         {
                             info.push((r.x + r.w, SegSkip { same: Same::All, gut_spans: 0, gutter_w: 0, end: r.x + r.w + 1 }));
@@ -3229,7 +3240,19 @@ impl Editor {
                 w.grid_off = (g.adj[0] as i64, g.adj[3] as i64);
             }
             let active = id == self.win.id;
-            let pane = if active { self.window_rows(g.width, g.height, true) } else { self.with_window(id, |e| e.window_rows(g.width, g.height, false)) };
+            let above = self.above_of(id) as usize;
+            let text_h = g.height.saturating_sub(above);
+            let (pane, winbar) = if active {
+                let pane = self.window_rows(g.width, text_h, true);
+                let wb = (above > 0).then(|| self.winbar_spans(g.width, true));
+                (pane, wb)
+            } else {
+                self.with_window(id, |e| {
+                    let pane = e.window_rows(g.width, text_h, false);
+                    let wb = (above > 0).then(|| e.winbar_spans(g.width, false));
+                    (pane, wb)
+                })
+            };
             let group = |e: &Self, id: usize| (e.hl_groups.style_of_id(id, env), e.hl_groups.style_of_id(id, alt_env));
             let named = |e: &Self, n: &str| (e.hl_groups.style(n, env).unwrap_or_default(), e.hl_groups.style(n, alt_env).unwrap_or_default());
             let hl = self.win_hl(id, true);
@@ -3286,19 +3309,26 @@ impl Editor {
             let cul = (self.window_by_id(id).is_some_and(|w| w.opts.cul_text()) && !(active && matches!(self.mode, Mode::Visual(_)))).then(|| hl.group("CursorLine").unwrap_or_else(|| named(self, "CursorLine")));
             let (g1, g2) = self.cursor_gutters;
             let rl = self.window_by_id(id).is_some_and(|w| w.opts.rightleft);
-            for i in 0..g.height {
+            if let Some(spans) = winbar {
+                for (k, (t, st)) in cells_of(&spans).into_iter().take(g.width).enumerate() {
+                    if let Some(cell) = grid.get_mut(g.adj[0]).and_then(|r| r.get_mut(k + g.adj[3])) {
+                        *cell = (t, st);
+                    }
+                }
+            }
+            for i in 0..text_h {
                 let c = cul.filter(|_| pane.cursor_rows.contains(&i));
                 let row = pane.rows.get(i).map_or(&[][..], Vec::as_slice);
                 let mut spans = if c.is_some() || !row.is_empty() { winhl_row(&hl, row, c, if i == pane.cursor_rows.start { g1 } else { g2 }, if c.is_some() { g.width } else { 0 }, rl, ui, alt) } else { Vec::new() };
                 spans = take_cols(&spans, 0, g.width);
                 for (k, (t, st)) in cells_of(&spans).into_iter().enumerate() {
-                    if let Some(cell) = grid.get_mut(i + g.adj[0]).and_then(|r| r.get_mut(k + g.adj[3])) {
+                    if let Some(cell) = grid.get_mut(i + g.adj[0] + above).and_then(|r| r.get_mut(k + g.adj[3])) {
                         *cell = (t, st);
                     }
                 }
             }
             if active {
-                cursor = Some(((tx + pane.cursor.0 as i64).max(0) as usize, ty + pane.cursor.1));
+                cursor = Some(((tx + pane.cursor.0 as i64).max(0) as usize, ty + above + pane.cursor.1));
             }
             if c.border {
                 let border = hl.group("FloatBorder").unwrap_or_else(|| named(self, "FloatBorder"));

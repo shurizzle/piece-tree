@@ -25,6 +25,10 @@ pub(super) struct Window {
     pub stc_click_defs: Vec<super::stl::ClickDef>,
     /// `w_status_click_defs`: what a click on each cell of the status line does.
     pub stl_click_defs: Vec<super::stl::ClickDef>,
+    /// `w_winbar_click_defs`: what a click on each cell of the window bar does.
+    pub winbar_click_defs: Vec<super::stl::ClickDef>,
+    /// `w_winbar_height`: 1 when the window bar is shown (`set_winbar_win`).
+    pub winbar_height: isize,
     /// `w_alt_fnum`: the alternate buffer of this window (`#`, `Ctrl+^`).
     pub alt: Option<usize>,
     /// Id of the buffer shown.
@@ -63,6 +67,8 @@ pub(super) struct Window {
     pub drawn: Option<super::redraw::Drawn>,
     /// The status line as it was made, and from what (`stl.rs`).
     pub stl_cache: Option<super::stl::StlCache>,
+    /// The window bar as it was made (`stl.rs`).
+    pub winbar_cache: Option<super::stl::StlCache>,
     /// The rows of the last frame as hashes (`redraw.rs`).
     pub row_hashes: Option<super::redraw::RowHashes>,
     /// Cursor byte offset while the window is parked, shifted by the edits made in other windows;
@@ -146,6 +152,8 @@ impl Window {
             statuscol_line_count: std::cell::Cell::new(0),
             stc_click_defs: Vec::new(),
             stl_click_defs: Vec::new(),
+            winbar_click_defs: Vec::new(),
+            winbar_height: 0,
             alt: None,
             buf,
             line: 0,
@@ -165,6 +173,7 @@ impl Window {
             match_cache: RefCell::default(),
             drawn: None,
             stl_cache: None,
+            winbar_cache: None,
             row_hashes: None,
             off: Mark { line: 0, col: 0, coladd: 0 },
             jumps: Vec::new(),
@@ -793,6 +802,10 @@ pub(super) struct EqualCtx<'a> {
     pub wmh: i64,
     /// `w_status_height` of every window: 1 or 0.
     pub below: &'a dyn Fn(usize) -> i64,
+    /// `w_winbar_height` of every window: 1 or 0.
+    pub above: &'a dyn Fn(usize) -> i64,
+    /// The global 'winbar' is set (`global_winbar_height() > 0`).
+    pub global_winbar: bool,
     /// `'laststatus'` is 0: the bottom window has no status row, which counts as a row of its own.
     pub ls0: bool,
     /// `'laststatus'` is 3: every column of frames counts a row for a window without status row or separator (`win_equal_rec`: `else if
@@ -811,21 +824,29 @@ pub(super) struct EqualCtx<'a> {
     pub before: &'a [(usize, Rect)],
 }
 
-/// `get_maximum_wincount` of a frame that is a column of `kids` frames (or not): how many windows fit in `height` rows.
-fn max_wincount(column: bool, kids: usize, cx: &EqualCtx, mut height: i64) -> i64 {
-    let each = cx.wmh + 1;
-    if !column {
-        return height / each;
+/// `get_maximum_wincount` of a column of frames: how many windows fit in `height` rows.
+fn max_wincount_col(v: &[Child], cx: &EqualCtx, mut height: i64) -> i64 {
+    if cx.global_winbar {
+        return height / (cx.wmh + 2);
     }
     let mut total = 0;
-    for _ in 0..kids {
+    for c in v {
+        let each = cx.wmh + 1 + (cx.above)(c.node.first_leaf());
         if height < each {
             break;
         }
         height -= each;
         total += 1;
     }
-    total + height / each
+    total + height / (cx.wmh + 1)
+}
+
+/// `get_maximum_wincount` of frame `node`: how many windows of it fit in `height` rows.
+fn max_wincount(node: &Split, cx: &EqualCtx, height: i64) -> i64 {
+    match node {
+        Split::Col(v) => max_wincount_col(v, cx, height),
+        _ => height / (cx.wmh + 1 + (cx.above)(node.first_leaf())),
+    }
 }
 
 impl Split {
@@ -865,7 +886,7 @@ impl Split {
     /// `frame_minheight`: `special` gives `'winheight'` to `next_curwin`.
     fn min_height(&self, cx: &EqualCtx, special: bool) -> i64 {
         match self {
-            Split::Win(id) => (if special && *id == cx.next { cx.wh } else { cx.wmh }) + (cx.below)(*id),
+            Split::Win(id) => (if special && *id == cx.next { cx.wh } else { cx.wmh }) + (cx.below)(*id) + (cx.above)(*id),
             Split::Row(v) => v.iter().map(|c| c.node.min_height(cx, special)).max().unwrap_or(0),
             Split::Col(v) => v.iter().map(|c| c.node.min_height(cx, special)).sum(),
         }
@@ -900,7 +921,7 @@ impl Split {
     /// and its status row is part of its height) spread over the frames. A child stores its size as `rects` wants it: without the
     /// separator column in a row. `top`: this is the top frame.
     ///
-    /// shortcut: there is no `'winbar'`, no global status line and no floating window, so the heights have no part for them.
+    /// shortcut: no global status line and no floating window, so the heights have no part for them.
     fn equal_rec(&mut self, cx: &EqualCtx, row: i64, width: i64, height: i64, right: bool, top: bool) {
         let is_row = matches!(self, Split::Row(_));
         let (Split::Row(v) | Split::Col(v)) = self else { return };
@@ -930,14 +951,14 @@ impl Split {
         let (min_one, win_min, win_cur) = if is_row { (cx.wmw + 1, cx.wmw, cx.wiw) } else { (cx.wmh + 1, cx.wmh, cx.wh) };
         let (equalize, along) = if is_row { (cx.dir != 'v', width) } else { (cx.dir != 'h', height) };
         // The number of windows that fit in `size` of a frame `nd` of this node.
-        let count_of = |nd: &Child, size: i64| if is_row { size / min_one } else { max_wincount(matches!(nd.node, Split::Col(_)), nd.node.kids().len(), cx, size) };
+        let count_of = |nd: &Child, size: i64| if is_row { size / min_one } else { max_wincount(&nd.node, cx, size) };
         let (mut totwincount, mut room, mut next_size, mut has_next) = (0, 0, 0, false);
         let mut newsize = vec![0; k];
         if equalize {
             // The most windows that fit, and the room left for them when `next_curwin` has what `'winwidth'` or `'winheight'` say.
             let n: i64 = infos.iter().map(|i| i.n).sum();
             let extra_sep = if is_row { i64::from(right) } else { i64::from(row + height >= cx.cmdline_row && cx.ls0 || cx.ls3) };
-            totwincount = if is_row { (n + extra_sep) / min_one } else { max_wincount(true, k, cx, n + extra_sep) };
+            totwincount = if is_row { (n + extra_sep) / min_one } else { max_wincount_col(v, cx, n + extra_sep) };
             has_next = infos.iter().any(|i| i.has);
             let m: i64 = infos.iter().map(|i| i.m).sum();
             room = along - m;
@@ -1102,6 +1123,100 @@ impl Editor {
         isize::from(has)
     }
 
+    /// `w_winbar_height` of window `id`: 1 when its window bar is shown.
+    pub(super) fn above_of(&self, id: usize) -> isize {
+        if id == self.win.id {
+            self.win.winbar_height
+        } else {
+            self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.winbar_height)
+        }
+    }
+
+    /// The height the window bar of window `id` wants now (`set_winbar_win`): a float only its own 'winbar', a window of the
+    /// layout the global one or its own.
+    fn winbar_want(&self, id: usize) -> isize {
+        let w = if id == self.win.id { Some(&self.win) } else { self.windows.iter().find(|w| w.id == id) };
+        let Some(w) = w else { return 0 };
+        let on = if w.float.is_some() { !w.opts.winbar.is_empty() } else { !self.global_opts.winbar.is_empty() || !w.opts.winbar.is_empty() };
+        isize::from(on)
+    }
+
+    /// `set_winbar(true)`: every window of the tab page gets or loses its window bar for the current value of 'winbar'.
+    pub(super) fn set_winbar_all(&mut self) {
+        if !self.screen_drawn {
+            for id in self.win_list() {
+                let want = self.winbar_want(id);
+                if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
+                    w.winbar_height = want;
+                }
+            }
+            return;
+        }
+        let mut old: Vec<(usize, usize, usize)> = Vec::new();
+        let mut changed = false;
+        for id in self.win_list() {
+            let want = self.winbar_want(id);
+            if want == self.above_of(id) {
+                continue;
+            }
+            let Some((_, _, ow, oh)) = self.win_box(id) else { continue };
+            if want == 1 && oh <= 1 {
+                if self.is_float(id) {
+                    self.error("E36: Not enough room");
+                    continue;
+                }
+                // `resize_frame_for_winbar`: the frame above or holding this one gives a row.
+                let mut donor_found = false;
+                self.with_frames(|fr, cx| {
+                    let Some(path) = fr.path_to(id) else { return };
+                    if let Some(dp) = fr.winbar_donor(cx, &path) {
+                        fr.take_row_for_winbar(cx, &path, &dp);
+                        fr.set_wb(id, want);
+                        donor_found = true;
+                    }
+                });
+                if !donor_found {
+                    self.error("E36: Not enough room");
+                    break;
+                }
+            }
+            old.push((id, ow, oh));
+            if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
+                w.winbar_height = want;
+                w.winbar_cache = None;
+                if want == 0 {
+                    w.winbar_click_defs.clear();
+                }
+            }
+            changed = true;
+        }
+        if changed {
+            let rects = self.win_rects();
+            for &(id, ow, oh) in &old {
+                let (w, nh) = match self.window_by_id(id).and_then(|w| w.float) {
+                    Some(g) => (g.width, g.height.saturating_sub(self.above_of(id) as usize)),
+                    None => match rects.iter().find(|(i, _)| *i == id) {
+                        Some((_, r)) => (r.w, r.h.saturating_sub(1 + self.above_of(id) as usize)),
+                        None => continue,
+                    },
+                };
+                if nh != oh || w != ow {
+                    self.layout_cur = Some(self.win.id);
+                    self.with_window(id, |e| e.win_set_inner_size(id, (ow, oh), (w, nh)));
+                    self.layout_cur = None;
+                }
+            }
+            self.win.row_hashes = None;
+            self.win.stl_cache = None;
+            self.win.winbar_cache = None;
+            self.windows.iter_mut().for_each(|w| {
+                w.row_hashes = None;
+                w.stl_cache = None;
+                w.winbar_cache = None;
+            });
+        }
+    }
+
     /// How much higher the rectangle of window `id` is than its frame: the height it differs by (`dh`) and the virtual row of a
     /// window with no status row or separator (the text of a window is always `rect.h - 1`).
     pub(super) fn adj(&self, id: usize) -> isize {
@@ -1247,8 +1362,9 @@ impl Editor {
         let after = self.win_rects();
         let (st0, st1) = (usize::from(before_status), 1usize);
         for &(id, r) in &after {
-            let h = r.h.saturating_sub(st1);
-            let (h0, w0) = before.iter().find(|(b, _)| *b == id).map_or((0, r.w), |(_, b)| (b.h.saturating_sub(st0), b.w));
+            let ab = self.above_of(id) as usize;
+            let h = r.h.saturating_sub(st1 + ab);
+            let (h0, w0) = before.iter().find(|(b, _)| *b == id).map_or((0, r.w), |(_, b)| (b.h.saturating_sub(st0 + ab), b.w));
             if h != h0 || r.w != w0 {
                 self.with_window(id, |e| e.win_set_inner_size(id, (w0, h0), (r.w, h)));
             }
@@ -1476,6 +1592,7 @@ impl Editor {
             let o = &self.buf.opts;
             let fixed = |id: usize| self.fixed_size(id);
             let below = |id: usize| self.below_of(id) as i64;
+            let above = |id: usize| self.above_of(id) as i64;
             // `before` as frames: without the virtual row and the height a window differs from its frame by.
             let before_frames: Vec<(usize, Rect)> = before.iter().map(|&(id, r)| (id, Rect { h: (r.h as isize - self.adj(id)).max(0) as usize, ..r })).collect();
             let cx = EqualCtx {
@@ -1484,6 +1601,8 @@ impl Editor {
                 wh: o.winheight as i64,
                 wmh: o.winminheight as i64,
                 below: &below,
+                above: &above,
+                global_winbar: !self.global_opts.winbar.is_empty(),
                 ls0: o.laststatus <= 0,
                 ls3: o.laststatus == 3,
                 cmdline_row: self.screen.h as i64,
@@ -1845,6 +1964,8 @@ impl Editor {
         // `do_equal` looks at the frame the window is in before the new one is put in.
         let needs_equal = moving.is_some() || self.split_needs_equal(&before, row, new_size0 as i64, no_fit, need_status) && size == 0 || no_fit;
         assert!(self.split.insert(self.win.id, wid, row, after), "the current window is in the layout");
+        let is_new = new.is_some();
+        self.windows.extend(new);
         if !self.screen_drawn {
             self.split.equalize();
         } else {
@@ -1871,8 +1992,6 @@ impl Editor {
         } else {
             self.dh.remove(&self.win.id);
         }
-        let is_new = new.is_some();
-        self.windows.extend(new);
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
@@ -1990,12 +2109,13 @@ impl Editor {
             // The new window has the rows below it that the layout it is in gives it, and the windows that had none and get them
             // (`frame_add_statusline`, `frame_add_hsep`) count them in `frame_minheight` before the frames are resized.
             let status_after = self.below_in(&split, id);
+            let wb_new = self.window_by_id(id).map_or_else(|| window.as_ref().map_or(self.win.winbar_height, |w| w.winbar_height), |w| w.winbar_height);
             let bump: Vec<usize> = self.window_ids().into_iter().filter(|&w| self.below_of(w) == 0 && self.below_in(&split, w) == 1).collect();
             let (fr, ch) = self.run_frames(|fr, cx| {
                 for &w in &bump {
                     fr.set_st(w, 1);
                 }
-                fr.insert_toplevel(cx, status_after, vertical, top, id, new_size);
+                fr.insert_toplevel(cx, status_after, wb_new, vertical, top, id, new_size);
             });
             fr.apply(&mut split, true);
             self.split = split;
@@ -2040,6 +2160,7 @@ impl Editor {
             (o.winfixheight, o.winfixwidth, o.previewwindow, o.winfixbuf) = (false, false, false, false);
         }
         w.alt = self.win.alt;
+        w.winbar_height = self.win.winbar_height;
         // `win_init_some`: the new window uses the argument list of the old one.
         (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
         // `win_init`: the local directory of the old window.
@@ -2125,7 +2246,7 @@ impl Editor {
         });
         // The shape of the layout without the window, with the sizes the frames have.
         self.split.remove(gone, None);
-        super::frames::Frame::of_dh(&self.split, &new_rects, true, &|_| 0, &|id| self.below_of(id)).apply(&mut self.split, true);
+        super::frames::Frame::of_dh(&self.split, &new_rects, true, &|_| 0, &|id| self.below_of(id), &|id| self.above_of(id)).apply(&mut self.split, true);
         self.forget_touched();
         // `winframe_remove` + `frame_flatten`: the top frame is as high as the frames it held (a single window gets that height).
         if self.screen_drawn && self.window_ids().len() == 1 {
@@ -2585,7 +2706,8 @@ impl Editor {
         let mut failed = Vec::new();
         if self.window_ids().len() > 1 {
             let (adj, below) = (|id: usize| self.dh.get(&id).copied().unwrap_or(0) + 1 - old(id), |id: usize| old(id));
-            let (fr, _) = self.run_frames_with(before, &adj, &below, |fr, cx| {
+            let above = |id: usize| self.above_of(id);
+            let (fr, _) = self.run_frames_with(before, &adj, &below, &above, |fr, cx| {
                 if is3 != was3 {
                     fr.resize_top(cx, if is3 { -1 } else { 1 });
                 }
@@ -2636,12 +2758,12 @@ impl Editor {
 
     /// `run_frames` for the layout as `rects` say it was.
     fn run_frames_from(&self, rects: &[(usize, Rect)], f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
-        self.run_frames_with(rects, &|id| self.adj(id), &|id| self.below_of(id), f)
+        self.run_frames_with(rects, &|id| self.adj(id), &|id| self.below_of(id), &|id| self.above_of(id), f)
     }
 
     /// `run_frames` for a layout where the windows have the rows below them (`below`) and the heights from their frames (`adj`) given.
-    fn run_frames_with(&self, rects: &[(usize, Rect)], adj: &dyn Fn(usize) -> isize, below: &dyn Fn(usize) -> isize, f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
-        let mut fr = super::frames::Frame::of_dh(&self.split, rects, true, adj, below);
+    fn run_frames_with(&self, rects: &[(usize, Rect)], adj: &dyn Fn(usize) -> isize, below: &dyn Fn(usize) -> isize, above: &dyn Fn(usize) -> isize, f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
+        let mut fr = super::frames::Frame::of_dh(&self.split, rects, true, adj, below, above);
         // `topframe->fr_height`, which is not always what the frames below it add up to.
         if self.top_h > 0 {
             fr.h = self.top_h as isize;

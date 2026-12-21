@@ -172,6 +172,7 @@ thread_local! {
 pub(super) struct StlCache {
     fmt: String,
     local: bool,
+    winbar: bool,
     maxwidth: usize,
     active: bool,
     win: usize,
@@ -220,11 +221,12 @@ fn visual_anchor(e: &Editor) -> Option<(usize, usize)> {
 }
 
 impl StlCache {
-    fn new(e: &Editor, maxwidth: usize, active: bool, spans: Vec<super::render::Span>) -> StlCache {
-        let (fmt, opt) = e.statusline_format();
+    fn new(e: &Editor, maxwidth: usize, active: bool, spans: Vec<super::render::Span>, winbar: bool) -> StlCache {
+        let (fmt, opt) = if winbar { e.winbar_format() } else { e.statusline_format() };
         StlCache {
             fmt,
-            local: matches!(opt, StlOpt::Statusline { local: true }),
+            local: matches!(opt, StlOpt::Statusline { local: true } | StlOpt::Winbar { local: true }),
+            winbar,
             maxwidth,
             active,
             win: e.win.id,
@@ -254,8 +256,14 @@ impl StlCache {
         // The height and 'scroll' the options keep are the scratch of whichever window of the buffer was looked at last: not what a status line
         // shows, and different at each look.
         (self.buf_opts.win_height, self.buf_opts.scroll) = (e.buf.opts.win_height, e.buf.opts.scroll);
-        let local = !e.win.opts.statusline.is_empty();
-        let fmt = if local { &e.win.opts.statusline } else { &e.global_opts.statusline };
+        let local = if self.winbar { !e.win.opts.winbar.is_empty() } else { !e.win.opts.statusline.is_empty() };
+        let fmt = if self.winbar {
+            if local { &e.win.opts.winbar } else { &e.global_opts.winbar }
+        } else if local {
+            &e.win.opts.statusline
+        } else {
+            &e.global_opts.statusline
+        };
         self.maxwidth == maxwidth
             && self.active == active
             && self.win == e.win.id
@@ -299,6 +307,8 @@ pub(super) enum StlOpt {
     Rulerformat,
     /// 'tabline'.
     Tabline,
+    /// 'winbar'; `local` when the window's own value is the one being built.
+    Winbar { local: bool },
     /// `nvim_eval_statusline()`: no option (`kOptInvalid`).
     None,
 }
@@ -626,6 +636,37 @@ impl Editor {
         (fmt, StlOpt::Statusline { local })
     }
 
+    /// The format of the window bar of the current window: its own 'winbar', else the global one.
+    fn winbar_format(&self) -> (String, StlOpt) {
+        let local = !self.win.opts.winbar.is_empty();
+        let fmt = if local { self.win.opts.winbar.clone() } else { self.global_opts.winbar.clone() };
+        (fmt, StlOpt::Winbar { local })
+    }
+
+    /// `win_redr_custom` with `draw_winbar`: the spans of the window bar of the current window, `maxwidth` cells wide.
+    pub(super) fn winbar_spans(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+        if let Some(mut c) = self.win.winbar_cache.take()
+            && c.matches(self, maxwidth, active)
+        {
+            let spans = c.spans.clone();
+            self.win.winbar_cache = Some(c);
+            return spans;
+        }
+        let errors = self.scripts.emsg_count;
+        let spans = self.winbar_spans_x(maxwidth, active);
+        let cache = StlCache::new(self, maxwidth, active, spans.clone(), true);
+        self.win.winbar_cache = (self.scripts.emsg_count == errors).then_some(cache);
+        spans
+    }
+
+    fn winbar_spans_x(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+        let (fmt, opt) = self.winbar_format();
+        let fill = self.fillchar_pub("wbr", ' ');
+        let (spans, out) = self.custom_spans_dual(&fmt, opt, fill, maxwidth, if active { "WinBar" } else { "WinBarNC" }, active);
+        self.win.winbar_click_defs = click_defs(&out, maxwidth, true);
+        spans
+    }
+
     /// `win_redr_custom` for the status line of the current window: the spans of one row `maxwidth` cells wide. `active` is whether the
     /// window is the current one (`StatusLine`, else `StatusLineNC`). The click definitions of the row are kept for the window.
     pub(super) fn status_line_spans(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
@@ -639,6 +680,7 @@ impl Editor {
         for w in self.windows.iter_mut().chain([&mut self.win]) {
             if all || w.buf == buf {
                 w.stl_cache = None;
+                w.winbar_cache = None;
             }
         }
     }
@@ -659,7 +701,7 @@ impl Editor {
         let errors = self.scripts.emsg_count;
         let spans = self.status_line_spans_x(maxwidth, active);
         // A format that failed went back to its default: the next one is made again.
-        self.win.stl_cache = (self.scripts.emsg_count == errors).then(|| StlCache::new(self, maxwidth, active, spans.clone()));
+        self.win.stl_cache = (self.scripts.emsg_count == errors).then(|| StlCache::new(self, maxwidth, active, spans.clone(), false));
         spans
     }
 
@@ -1573,6 +1615,8 @@ impl Editor {
                     self.global_opts.tabline.clear();
                     self.buf.opts.tabline.clear();
                 }
+                StlOpt::Winbar { local: true } => self.win.opts.winbar.clear(),
+                StlOpt::Winbar { local: false } => self.global_opts.winbar.clear(),
                 StlOpt::None => {}
             }
         }

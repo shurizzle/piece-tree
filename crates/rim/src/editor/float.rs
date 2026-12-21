@@ -566,10 +566,10 @@ impl Editor {
     /// text (`grid_adjust` of `w_grid`).
     pub(super) fn win_pos(&self, id: usize) -> ((i64, i64), (i64, i64)) {
         match self.window_by_id(id).and_then(|w| w.float) {
-            Some(g) => ((g.row, g.col), (g.row + g.adj[0] as i64, g.col + g.adj[3] as i64)),
+            Some(g) => ((g.row, g.col), (g.row + g.adj[0] as i64 + self.above_of(id) as i64, g.col + g.adj[3] as i64)),
             None => {
                 let p = self.win_rects().into_iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.y as i64, r.x as i64));
-                (p, p)
+                (p, (p.0 + self.above_of(id) as i64, p.1))
             }
         }
     }
@@ -578,9 +578,9 @@ impl Editor {
     /// size of its text (`w_view_width`, `w_view_height`); None when it is not on the screen.
     pub(super) fn win_box(&self, id: usize) -> Option<(i64, i64, usize, usize)> {
         if let Some(g) = self.window_by_id(id).and_then(|w| w.float) {
-            return Some((g.row, g.col, g.width, g.height));
+            return Some((g.row, g.col, g.width, g.height.saturating_sub(self.above_of(id) as usize)));
         }
-        self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| (r.y as i64, r.x as i64, r.w, r.h.saturating_sub(1)))
+        self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| (r.y as i64, r.x as i64, r.w, r.h.saturating_sub(1 + self.above_of(id) as usize)))
     }
 
     /// `win_config_float`: window `id` takes `fc`, and its size and its first place are worked out.
@@ -744,8 +744,12 @@ impl Editor {
         self.floats.insert(0, id);
         if let Some(w) = self.window_mut_any(id) {
             w.float = Some(Geom::default());
-            // `win_new_float`: a float has no status line ('statusline' is cleared).
+            // `win_new_float`: a float has no status line ('statusline' is cleared); a one-row float has no winbar either.
             w.opts.statusline.clear();
+            if fc.height == 1 {
+                w.opts.winbar.clear();
+            }
+            w.winbar_height = 0;
         }
         self.win_config_float(id, fc);
         id

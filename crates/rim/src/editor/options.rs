@@ -425,6 +425,9 @@ pub(super) struct Options {
     /// 'statusline': the global value in `Editor.global_opts`; in the scratch of `buf.opts` the one the window sees, as 'fillchars'.
     pub statusline: String,
     pub local_statusline: String,
+    /// 'winbar' (global-local as 'statusline'): the global value here, the window's own in `WinOpts::winbar`.
+    pub winbar: String,
+    pub local_winbar: String,
     /// `messagesopt`: a message of several rows waits for a key (`hit-enter`) or is dropped at the
     /// next one (`wait:N`, whose delay is not honored); lines of `:messages` history kept.
     pub msg_hit_enter: bool,
@@ -784,6 +787,8 @@ impl Default for Options {
             busy: 0,
             statusline: DEFAULT_STATUSLINE.into(),
             local_statusline: String::new(),
+            winbar: String::new(),
+            local_winbar: String::new(),
             msg_hit_enter: true,
             msg_wait: None,
             msg_history: 500,
@@ -1090,6 +1095,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("showcmdloc", Some("sloc"), false),
     ("busy", None, false),
     ("statusline", Some("stl"), false),
+    ("winbar", Some("wbr"), false),
     ("more", None, true),
     ("buftype", Some("bt"), false),
     ("cmdwinheight", Some("cwh"), false),
@@ -1839,6 +1845,7 @@ impl Options {
             "showcmdloc" => format!("showcmdloc={}", self.showcmdloc),
             "busy" => format!("busy={}", self.busy),
             "statusline" => format!("statusline={}", self.statusline),
+            "winbar" => format!("winbar={}", self.winbar),
             "more" => on(self.more, name),
             "wildmenu" => on(self.wildmenu, name),
             "equalalways" => on(self.equalalways, name),
@@ -2330,6 +2337,16 @@ impl Options {
             // `did_set_statuscolumn`: `check_stl_option`, unless the value starts with "%!" (an expression that gives the format).
             // `did_set_statusline`, `did_set_rulerformat`: `check_stl_option`, unless the value starts with "%!"; a 'rulerformat' that starts
             // with `%99(` gives the width of the ruler.
+            // `did_set_winbar`: `check_stl_option`, unless the value starts with "%!".
+            "winbar" => {
+                if !value.starts_with("%!")
+                    && let Some(m) = super::stl::check_stl_option(value)
+                {
+                    self.touched.pop();
+                    return Err(m.into());
+                }
+                self.winbar = value.to_string();
+            }
             "statusline" | "rulerformat" => {
                 let ruf = name == "rulerformat";
                 if ruf {
@@ -2535,6 +2552,7 @@ impl Options {
             src.gl_show_local();
             // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
             src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
+            src.winbar = src.local_winbar.clone();
         }
         let default = Options::default();
         let mut items = Vec::new();
@@ -2691,11 +2709,12 @@ impl Options {
             match global {
                 Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
                 // The local value of a global-local option: empty until it is set.
-                _ if scope == Scope::Local && (GLOBAL_LOCAL.contains(&name) || name == "showbreak" || name == "virtualedit") => {
+                _ if scope == Scope::Local && (GLOBAL_LOCAL.contains(&name) || name == "showbreak" || name == "virtualedit" || name == "winbar") => {
                     let mut local = self.clone();
                     local.gl_show_local();
                     local.showbreak = local.local_showbreak.clone();
                     local.ve = local.local_ve.clone();
+                    local.winbar = local.local_winbar.clone();
                     shown.push(local.showoneopt(name));
                 }
                 _ => shown.push(self.showoneopt(name)),
@@ -2928,7 +2947,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "swapfile" | "statusline" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "swapfile" | "statusline" | "winbar" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }
@@ -3669,6 +3688,8 @@ pub struct WinOpts {
     pub listchars: String,
     /// 'statusline' of the window (`w_p_stl`), global-local: empty follows the global value.
     pub statusline: String,
+    /// 'winbar' of the window (`w_p_wbr`), global-local like 'statusline'.
+    pub winbar: String,
     /// 'showbreak' of the window (`w_p_sbr`), global-local: empty follows the global value, `NONE` is none.
     pub showbreak: String,
     /// 'virtualedit' of the window (`w_p_ve`), global-local: empty follows the global value.
@@ -3680,7 +3701,7 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), winbar: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
     }
 }
 
@@ -3702,7 +3723,7 @@ impl WinOpts {
 
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
+        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), winbar: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3839,6 +3860,8 @@ impl WinOpts {
         o.ve = if self.ve.is_empty() { global.ve.clone() } else { self.ve.clone() };
         o.local_statusline = self.statusline.clone();
         o.statusline = if self.statusline.is_empty() { global.statusline.clone() } else { self.statusline.clone() };
+        o.local_winbar = self.winbar.clone();
+        o.winbar = if self.winbar.is_empty() { global.winbar.clone() } else { self.winbar.clone() };
         o.scroll = self.scroll;
         o.fold = self.fold.clone();
     }

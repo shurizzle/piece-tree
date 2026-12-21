@@ -452,6 +452,10 @@ impl Editor {
         if named.contains(&"statusline") {
             new.statusline = if local { self.buf.opts.statusline.clone() } else { String::new() };
         }
+        new.winbar = self.win.opts.winbar.clone();
+        if named.contains(&"winbar") {
+            new.winbar = if local { self.buf.opts.winbar.clone() } else { String::new() };
+        }
         // `did_set_global_chars_option`: `:set` leaves the window on the global value, `:setlocal` gives it its own.
         new.fillchars = self.win.opts.fillchars.clone();
         if named.contains(&"fillchars") {
