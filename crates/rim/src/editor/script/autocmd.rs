@@ -2224,6 +2224,10 @@ impl Editor {
         if touched.contains(&"winbar") {
             self.set_winbar_all();
         }
+        // `did_set_statusline` of a float: its status line shows or goes.
+        if touched.contains(&"statusline") {
+            self.update_float_statuslines();
+        }
         let mut seen: Vec<&str> = Vec::new();
         for &name in touched {
             if seen.contains(&name) {

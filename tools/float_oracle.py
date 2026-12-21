@@ -18,13 +18,20 @@ NVIM = os.environ.get("NVIM", "nvim")
 
 
 def run(lines):
-    # `"mouse {button} {action} {modifier} {row} {col}` lines are mouse events sent after the script (`-` is no modifier).
-    mouse = [(b, a, "" if m == "-" else m, int(r), int(c)) for _, b, a, m, r, c in (l.split() for l in lines if l.startswith('"mouse '))]
+    # `"mouse {button} {action} {modifier} {row} {col}` lines are mouse events and `"key {keys}` lines are keys typed through
+    # `nvim_input()`, sent after the script in the order they appear (`-` is no modifier).
+    actions = []
+    for l in lines:
+        if l.startswith('"mouse '):
+            _, b, a, m, r, c = l.split()
+            actions.append(("mouse", b, a, "" if m == "-" else m, int(r), int(c)))
+        elif l.startswith('"key '):
+            actions.append(("key", l[len('"key '):]))
     with tempfile.TemporaryDirectory() as d:
         d = os.path.realpath(d)
         path = os.path.join(d, "case.vim")
         open(path, "w").write("\n".join(lines) + "\n")
-        return nvim_ui.screen(NVIM, path, cwd=d, mouse=mouse)[:23]
+        return nvim_ui.screen(NVIM, path, cwd=d, actions=actions)[:23]
 
 
 def job(lines):

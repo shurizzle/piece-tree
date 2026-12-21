@@ -7,6 +7,7 @@
 use piece_tree::Text;
 
 use super::{Editor, graphemes};
+use super::windows::Rect;
 
 /// The height of a line above the first one or below the last one (`MAXCOL` in Neovim, which is no number of rows: it is only compared).
 const MAXCOL: isize = isize::MAX;
@@ -1886,7 +1887,15 @@ impl Editor {
     /// `textpos2screenpos(wp, pos, .., false)` for window `id`: the screen row and the start, cursor and end columns (from 1) of the
     /// char at byte `col` of line `lnum` (from 1); zeros when it is not shown. `w_botline` is the one the window keeps.
     pub(super) fn textpos2screenpos(&mut self, id: usize, lnum: i64, col: usize) -> (i64, i64, i64, i64) {
-        let Some(r) = self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| r) else { return (0, 0, 0, 0) };
+        let above = self.above_of(id).max(0) as usize;
+        let float_h = self.window_by_id(id).and_then(|w| w.float).map(|g| g.height.saturating_sub(above));
+        let r = if let Some(g) = self.window_by_id(id).and_then(|w| w.float) {
+            // `w_winrow + w_winrow_off`, `w_wincol + w_wincol_off`: the first cell of the text of the float.
+            Rect { x: (g.col + g.adj[3] as i64).max(0) as usize, y: (g.row + g.adj[0] as i64 + above as i64).max(0) as usize, w: g.width, h: g.height }
+        } else {
+            let Some(r) = self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| r) else { return (0, 0, 0, 0) };
+            r
+        };
         self.with_window(id, |e| {
             let (top, botline) = (e.win.top as i64 + 1, e.win.view.botline as i64);
             let (mut row, mut visible, mut folded) = (0, false, false);
@@ -1940,7 +1949,7 @@ impl Editor {
                         row += rowoff;
                     }
                     x -= e.win.left as i64;
-                    if x >= 0 && x < vw && row >= 0 && row < e.win.rows as i64 {
+                    if x >= 0 && x < vw && row >= 0 && row < float_h.unwrap_or(e.win.rows) as i64 {
                         coloff = x - scol + r.x as i64 + 1;
                         row += r.y as i64 + 1;
                     } else {

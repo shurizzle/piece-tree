@@ -131,9 +131,9 @@ pub(super) struct Geom {
 }
 
 impl Geom {
-    /// `w_height_outer`, `w_width_outer`.
-    pub(super) fn outer(&self) -> (usize, usize) {
-        (self.height + self.adj[0] + self.adj[2], self.width + self.adj[1] + self.adj[3])
+    /// `w_height_outer`, `w_width_outer`: the float with its border, and its own status line (`float_status`).
+    pub(super) fn outer(&self, status: usize) -> (usize, usize) {
+        (self.height + self.adj[0] + self.adj[2] + status, self.width + self.adj[1] + self.adj[3])
     }
 }
 
@@ -583,6 +583,50 @@ impl Editor {
         self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| (r.y as i64, r.x as i64, r.w, r.h.saturating_sub(1 + self.above_of(id) as usize)))
     }
 
+    /// `win_config_float`'s status line of float `id`: one row when its own 'statusline' is set and 'laststatus' is 1 or 2.
+    pub(super) fn sync_float_status(&mut self, id: usize) {
+        let ls = self.buf.opts.laststatus;
+        let want = match self.window_by_id(id) {
+            Some(w) if w.float.is_some() && !w.opts.statusline.is_empty() && (ls == 1 || ls == 2) => 1,
+            _ => 0,
+        };
+        let Some(w) = self.window_mut_any(id) else { return };
+        if w.float.is_none() || w.status_height == want {
+            return;
+        }
+        w.status_height = want;
+        if want == 0 {
+            w.stl_click_defs.clear();
+        } else {
+            w.stl_cache = None;
+        }
+        if let Some(g) = w.float.as_mut() {
+            g.pos_changed = true;
+        }
+    }
+
+    /// The floats on the screen as the compositor has them, lowest first (`ui_comp_mouse_focus` walks them from the top).
+    pub(super) fn floats_on_screen(&self) -> Vec<usize> {
+        let mut v: Vec<(i64, u64, usize)> = self
+            .floats
+            .iter()
+            .filter_map(|&id| {
+                let w = self.window_by_id(id)?;
+                let g = w.float?;
+                (!w.config.hide && g.layer != 0).then_some((w.config.zindex, g.layer, id))
+            })
+            .collect();
+        v.sort_unstable();
+        v.into_iter().map(|(_, _, id)| id).collect()
+    }
+
+    /// `win_float_update_statusline`: the floats whose status line shows or goes for the current 'laststatus'.
+    pub(super) fn update_float_statuslines(&mut self) {
+        for id in self.floats.clone() {
+            self.sync_float_status(id);
+        }
+    }
+
     /// `win_config_float`: window `id` takes `fc`, and its size and its first place are worked out.
     pub(super) fn win_config_float(&mut self, id: usize, mut fc: WinConfig) {
         if fc.relative == Rel::Cursor {
@@ -623,6 +667,7 @@ impl Editor {
         if old != (g.width, g.height) {
             self.float_inner_size(id, old, (g.width, g.height));
         }
+        self.sync_float_status(id);
     }
 
     /// `ui_ext_win_position` of a float whose place changed (`w_pos_changed`): its place on the screen, from where it is anchored, kept
@@ -662,7 +707,7 @@ impl Editor {
             Rel::Laststatus => row += (self.term_rows - self.buf.opts.cmdheight) as f64 - f64::from(u8::from(self.buf.opts.laststatus >= 2 || self.buf.opts.laststatus == 1 && self.window_ids().len() > 1)),
             _ => {}
         }
-        let (oh, ow) = g.outer();
+        let (oh, ow) = g.outer(self.status_height(id));
         let east = c.anchor & ANCHOR_EAST != 0;
         let south = c.anchor & ANCHOR_SOUTH != 0;
         let mut r = row as i64 - if south { oh as i64 } else { 0 };
@@ -746,6 +791,7 @@ impl Editor {
             w.float = Some(Geom::default());
             // `win_new_float`: a float has no status line ('statusline' is cleared); a one-row float has no winbar either.
             w.opts.statusline.clear();
+            w.status_height = 0;
             if fc.height == 1 {
                 w.opts.winbar.clear();
             }
@@ -815,6 +861,7 @@ impl Editor {
         // statuscolumn, statusline: cleared
         o.fold.statuscolumn.clear();
         o.statusline.clear();
+        self.sync_float_status(id);
     }
 
     /// `nvim_open_win(buf, enter, config)`.

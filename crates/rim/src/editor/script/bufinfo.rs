@@ -293,8 +293,8 @@ impl Editor {
             continue;
         }
         let Some((row, col, width, height)) = e.win_box(id) else { continue };
-        // A float has no status line.
-        let status = usize::from(!e.is_float(id));
+        // A float has its own status line when its 'statusline' is set.
+        let status = e.status_height(id);
         let (top, left) = e.win_view_of(id);
         let buf = e.win_buf(id);
         let lines = e.buffer(buf).map_or(0, |b| b.doc.text().line_count());

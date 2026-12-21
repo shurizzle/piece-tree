@@ -793,6 +793,9 @@ pub struct Editor {
     redraw_forced: bool,
     /// No screen to ask on (the golden tests run as a headless Neovim does): a hit-enter prompt waits for nothing.
     pub(super) headless: bool,
+    /// A UI is attached, so `win_ui_flush` puts the grids of floats into the compositor (`ui_comp_mouse_focus` finds them);
+    /// a headless Neovim has none.
+    pub(super) ui_active: bool,
     /// `still_may_intro` of `update_screen`: the intro is drawn until the first frame it may not be; only a start without a file sets it.
     still_may_intro: bool,
     /// `:intro` was given: the next frame is the intro alone, and the next key only takes it away (`ex_intro`).
@@ -1318,6 +1321,7 @@ impl Editor {
             ex_normal: 0,
             redraw_forced: false,
             headless: false,
+            ui_active: true,
             still_may_intro: false,
             frozen_rows: None,
             frozen: false,
@@ -3228,7 +3232,8 @@ impl Editor {
         }
         if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty() {
             self.mb_check_adjust_col();
-            if !std::mem::take(&mut self.keep_cursor_col) {
+            // After `Ctrl+O` Insert resumes at the cursor the command left, past the end of its line too.
+            if !std::mem::take(&mut self.keep_cursor_col) && self.insert_one.is_none() {
                 self.clamp_normal();
             }
         }
@@ -3321,8 +3326,11 @@ impl Editor {
         self.arrow_key = matches!(key.code, KeyCode::Left | KeyCode::Right);
         if self.pending.is_empty() {
             self.old_col = self.win.want_col;
-            // A command starts with the cursor on a char (`:>` can leave it past the end, where `col()` still shows it).
-            self.clamp_normal();
+            // A command starts with the cursor on a char (`:>` can leave it past the end, where `col()` still shows it);
+            // a Visual command may start past the end of a line (`coladvance` with `one_more`).
+            if !matches!(self.mode, Mode::Visual(_)) {
+                self.clamp_normal();
+            }
         }
         let c = if key.code == KeyCode::End && self.pending.ends_with('g') { parse::G_END_MARK } else { c };
         // `"=`: the expression is typed now, the command that uses its value follows.
@@ -6414,44 +6422,7 @@ impl Editor {
                 self.insert_keys.pop();
                 self.insert_pending = Some('g');
             }
-            KeyCode::Char('o') if ctrl => {
-                // set curwin->w_curswant for next K_DOWN or K_UP (the loop of `edit()` before each key)
-                if !self.arrow_used {
-                    self.win.want_set = true;
-                }
-                // One Normal command; a count no longer repeats the insert (vim).
-                self.insert_repeat = (1, false);
-                // `stop_insert`: abandon replace stack
-                self.rstack.clear();
-                // `ins_esc` with `restart_edit`: Insert mode is left, with its events.
-                self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVEPRE);
-                self.insert_one = Some((self.win.line, self.win.col));
-                self.ins_at_eol = self.win.col >= self.line_chars(self.win.line);
-                // `ins_esc`: the insertion so far is the change `.` repeats, ended by an Esc (`AppendToRedobuff(ESC_STR)`), and the last
-                // inserted text; after a cursor key `start_arrow` did that already.
-                if self.insert_keys.last() == Some(&key) {
-                    self.insert_keys.pop();
-                }
-                if !self.arrow_used {
-                    if !self.replaying && self.rec.last() == Some(&key) {
-                        self.rec.pop();
-                        self.rec.push(KeyCode::Escape.into());
-                    }
-                    let keys = self.insert_keys.clone();
-                    self.last_insert = Some(keys_text(&keys));
-                    self.last_insert_keys = Some(keys);
-                    // `stop_insert`: `'[` is where the insert started, `']` where it ended.
-                    let end = self.offset();
-                    self.set_op_marks(end, end);
-                    if let Some((l, c)) = self.ins_start {
-                        self.put_mark('[', l, c);
-                    }
-                }
-                self.end_command();
-                self.mode = Mode::Normal;
-                self.may_trigger_modechanged();
-                self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
-            }
+            KeyCode::Char('o') if ctrl => self.ins_ctrl_o(Some(key), None),
             // `Ctrl+Z` and `Ctrl+L` are not Insert mode keys in Neovim ('insertmode' is off), and `Ctrl+N`, `Ctrl+P` (an empty
             // 'complete'), `Ctrl+F` and `Ctrl+S` are not outside their mode of Ctrl+X (`normalchar`): they are typed as the character
             // they are.
@@ -7102,6 +7073,55 @@ impl Editor {
             self.put_mark('[', l, c);
         }
         self.end_command();
+    }
+
+    /// `Ctrl+O` in Insert mode leaves it for one Normal command (`restart_edit`). `visual`: the mouse started a Visual area while
+    /// Insert mode was still active (`do_mouse` then stuffs `Ctrl+O`), which stays active as the mode after Insert leaves.
+    pub(super) fn ins_ctrl_o(&mut self, key: Option<KeyEvent>, visual: Option<VKind>) {
+        // set curwin->w_curswant for next K_DOWN or K_UP (the loop of `edit()` before each key)
+        if !self.arrow_used {
+            self.win.want_set = true;
+        }
+        // One Normal command; a count no longer repeats the insert (vim).
+        self.insert_repeat = (1, false);
+        // `stop_insert`: abandon replace stack
+        self.rstack.clear();
+        // `ins_esc` with `restart_edit`: Insert mode is left, with its events.
+        self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVEPRE);
+        self.insert_one = Some((self.win.line, self.win.col));
+        self.ins_at_eol = self.win.col >= self.line_chars(self.win.line);
+        // `ins_esc`: the insertion so far is the change `.` repeats, ended by an Esc (`AppendToRedobuff(ESC_STR)`), and the last
+        // inserted text; after a cursor key `start_arrow` did that already.
+        if let Some(key) = key
+            && self.insert_keys.last() == Some(&key)
+        {
+            self.insert_keys.pop();
+        }
+        if !self.arrow_used {
+            if let Some(key) = key
+                && !self.replaying
+                && self.rec.last() == Some(&key)
+            {
+                self.rec.pop();
+                self.rec.push(KeyCode::Escape.into());
+            }
+            let keys = self.insert_keys.clone();
+            self.last_insert = Some(keys_text(&keys));
+            self.last_insert_keys = Some(keys);
+            // `stop_insert`: `'[` is where the insert started, `']` where it ended.
+            let end = self.offset();
+            self.set_op_marks(end, end);
+            if let Some((l, c)) = self.ins_start {
+                self.put_mark('[', l, c);
+            }
+        }
+        self.end_command();
+        self.mode = match visual {
+            Some(kind) => Mode::Visual(kind),
+            None => Mode::Normal,
+        };
+        self.may_trigger_modechanged();
+        self.ins_apply_autocmds(script::auevents::EVENT_INSERTLEAVE);
     }
 
     fn leave_insert(&mut self) {

@@ -5246,6 +5246,122 @@ fn mouse_clicks_drags_wheel_and_windows() {
     assert_eq!(e.win_rects()[1].1.h, top.h + 1);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn mouse_over_a_float_its_status_line_and_its_window_bar() {
+    use crate::keys::{KeyModifiers, MouseButton as B, MouseEvent, MouseEventKind as K};
+    use std::time::Instant;
+    let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
+    let click = |e: &mut Editor, x, y| {
+        let t = Instant::now();
+        e.mouse(ev(K::Down(B::Left), x, y), t);
+        e.mouse(ev(K::Up(B::Left), x, y), t);
+    };
+    let mut e = ed("one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten");
+    let _ = e.frame(40, 12);
+    script(&mut e, &[
+        "set mouse=a nonu norelativenumber nosc laststatus=2",
+        "let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 20})",
+        "call win_execute(w, 'setlocal winbar=BAR statusline=%l:%c')",
+    ]);
+    let _ = e.frame(40, 12);
+    let w = e.floats[0];
+    // A click on the text enters the float and puts the cursor there; getmousepos() counts its border and window bar.
+    click(&mut e, 11, 3);
+    let _ = e.frame(40, 12);
+    assert_eq!(e.win.id, w);
+    assert_eq!((e.win.line, e.win.col), (0, 1));
+    assert_eq!(script(&mut e, &["echo json_encode([getmousepos().winid, getmousepos().winrow, getmousepos().wincol, getmousepos().line, getmousepos().column])"]), format!("[{w}, 2, 2, 1, 2]"));
+    // screenrow() and screencol() are the cells in the float's grid, not on the screen.
+    assert_eq!(script(&mut e, &["echo json_encode([screenrow(), screencol(), screenpos(win_getid(), 1, 1).row, screenpos(win_getid(), 1, 1).col])"]), "[2, 2, 4, 11]");
+    // The status line under the text keeps its row when 'laststatus' changes.
+    assert_eq!(script(&mut e, &["echo getwininfo(w)[0].status_height"]), "1");
+    script(&mut e, &["set laststatus=0"]);
+    assert_eq!(script(&mut e, &["echo getwininfo(w)[0].status_height"]), "0");
+    script(&mut e, &["set laststatus=3"]);
+    assert_eq!(script(&mut e, &["echo getwininfo(w)[0].status_height"]), "0");
+    script(&mut e, &["set laststatus=1"]);
+    assert_eq!(script(&mut e, &["echo getwininfo(w)[0].status_height"]), "1");
+    let _ = e.frame(40, 12);
+    // A right click on the status line of the current float opens no pop-up menu: the pointer is below its text, so it
+    // scrolls by one row and a Visual area starts in it; a wheel over it scrolls the float.
+    let top = e.with_window(w, |e| e.win.top);
+    e.mouse(ev(K::Down(B::Right), 11, 7), Instant::now());
+    assert!(e.popup.is_none());
+    assert_eq!(e.with_window(w, |e| e.win.top), top + 1);
+    assert!(matches!(e.mode, Mode::Visual(VKind::Char)));
+    e.mouse(ev(K::ScrollDown, 11, 7), Instant::now());
+    assert!(e.with_window(w, |e| e.win.top) > top + 1);
+    // A click on the window bar runs its `%@func@` without entering the float.
+    script(&mut e, &["let g:clicked = []", "function! Cb(...) abort\n  call add(g:clicked, 1)\nendfunction"]);
+    script(&mut e, &["call win_execute(w, 'setlocal winbar=x%@Cb@yy')"]);
+    let _ = e.frame(40, 12);
+    click(&mut e, 1, 0);
+    click(&mut e, 11, 2);
+    assert_ne!(e.win.id, w);
+    assert_eq!(script(&mut e, &["echo g:clicked nvim_win_get_height(w)"]), "[1] 5");
+    // A float that cannot be focused lets the click through to the window under it.
+    script(&mut e, &["call nvim_win_set_config(w, {'relative': 'editor', 'row': 2, 'col': 10, 'focusable': v:false})"]);
+    let _ = e.frame(40, 12);
+    click(&mut e, 11, 3);
+    assert_eq!(script(&mut e, &["echo getmousepos().winid win_getid()"]), "1000 1000");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn right_click_on_a_float_status_line_goes_to_the_current_window() {
+    use crate::keys::{KeyModifiers, MouseButton as B, MouseEvent, MouseEventKind as K};
+    use std::time::Instant;
+    let ev = |kind, x: u16, y: u16| MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
+    let click = |e: &mut Editor, kind, x, y| e.mouse(ev(kind, x, y), Instant::now());
+    let text: String = (1..=20).map(|i| format!("L{i}")).collect::<Vec<_>>().join("\n");
+    let mut e = ed(&text);
+    let _ = e.frame(60, 12);
+    script(&mut e, &[
+        "set mouse=a nonu norelativenumber nosc laststatus=2 hidden",
+        "let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30})",
+        "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')",
+    ]);
+    let _ = e.frame(60, 12);
+    // The pointer is taken relative to the current window (row 7 of its text, column 11), which is below its rows: it
+    // scrolls like a drag past its edge; a Visual area starts at the old cursor, the cursor past the end of the line.
+    click(&mut e, K::Down(B::Right), 11, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2] getpos('v')[1:2]"]), "v [8, 3] [1, 1]");
+    // A drag after the press keeps the anchor and moves the cursor.
+    click(&mut e, K::Drag(B::Right), 10, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2] getpos('v')[1:2]"]), "v [8, 3] [1, 1]");
+    // In Visual mode the closer side of the area moves: an anchor at line 9, the cursor at line 1, a click at line 8.
+    feed(&mut e, "\x1b");
+    script(&mut e, &["call cursor(9, 1)"]);
+    let _ = feed(&mut e, "vgg");
+    click(&mut e, K::Down(B::Right), 11, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2] getpos('v')[1:2]"]), "v [8, 3] [1, 1]");
+    // `'mouse'` without `v`: no Visual mode, the cursor on the last char of the line.
+    feed(&mut e, "\x1b");
+    script(&mut e, &["set mouse=n", "call cursor(1, 1)"]);
+    click(&mut e, K::Down(B::Right), 11, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2]"]), "n [8, 2]");
+    // A drag without a press is nothing; a Visual area with `'mouse'` without `v` is left alone.
+    feed(&mut e, "\x1b");
+    script(&mut e, &["set mouse=a", "call cursor(1, 1)"]);
+    click(&mut e, K::Drag(B::Right), 11, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2]"]), "n [1, 1]");
+    feed(&mut e, "v");
+    script(&mut e, &["set mouse=n"]);
+    click(&mut e, K::Down(B::Right), 11, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2]"]), "v [1, 1]");
+    // In Insert mode the right click moves the cursor (past the end of the line); with no `v` in `'mouse'` no Visual area.
+    feed(&mut e, "\x1b");
+    script(&mut e, &["set mouse=i", "call cursor(1, 1)"]);
+    let _ = feed(&mut e, "i");
+    click(&mut e, K::Down(B::Right), 11, 7);
+    assert_eq!(script(&mut e, &["echo mode() getpos('.')[1:2]"]), "i [8, 3]");
+    // A right click in command-line mode is nothing here.
+    feed(&mut e, "\x1b:");
+    click(&mut e, K::Down(B::Right), 11, 7);
+    assert!(matches!(e.mode, Mode::Command(_)));
+}
+
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn mouse_in_hit_enter_and_the_completion_menu() {
@@ -11278,11 +11394,18 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         // makes the bound windows follow.
         e.check_binds();
         e.command("redraw");
-        // `"mouse {button} {action} {modifier} {row} {col}` lines: mouse events after the script, at one time (`nvim_input_mouse()`).
+        // `"mouse {button} {action} {modifier} {row} {col}` lines are mouse events after the script, at one time (`nvim_input_mouse()`),
+        // `"key {keys}` lines keys typed after them (`nvim_input()`), in the order they appear.
         let now = Instant::now();
-        let mut moused = false;
-        for l in script.iter().filter_map(|l| l.strip_prefix("\"mouse ")) {
-            let f: Vec<&str> = l.split(' ').collect();
+        let mut dirty = false;
+        for l in &script {
+            if let Some(keys) = l.strip_prefix("\"key ") {
+                feed(&mut e, keys);
+                dirty = true;
+                continue;
+            }
+            let Some(rest) = l.strip_prefix("\"mouse ") else { continue };
+            let f: Vec<&str> = rest.split(' ').collect();
             let button = match f[0] {
                 "left" => MouseButton::Left,
                 "right" => MouseButton::Right,
@@ -11300,9 +11423,9 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
                 _ => m,
             });
             e.mouse(MouseEvent { kind, column: f[4].parse().expect("a column"), row: f[3].parse().expect("a row"), modifiers }, now);
-            moused = true;
+            dirty = true;
         }
-        if moused {
+        if dirty {
             e.command("redraw");
         }
         let mut seen: Vec<u32> = Vec::new();

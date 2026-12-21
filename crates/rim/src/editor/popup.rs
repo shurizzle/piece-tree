@@ -282,7 +282,8 @@ impl Editor {
             return None;
         }
         if id == self.win.id {
-            return Some((id, self.pos_at(x - r.x, y - r.y)));
+            let row = y as isize - (r.y + self.above_of(id).max(0) as usize) as isize;
+            return Some((id, self.pos_at_row(x.saturating_sub(r.x), row)));
         }
         // Another window: its text is not laid out here, the start of its line is close enough to tell it is not in an area.
         Some((id, (0, 0)))

@@ -204,16 +204,29 @@ class UI:
         self.p.wait()
 
 
-def screen(nvim, script, rows=24, cols=80, cwd=None, keys=None, mouse=None, args=()):
+def screen(nvim, script, rows=24, cols=80, cwd=None, keys=None, mouse=None, args=(), actions=None):
     """`keys` (as `nvim_input()` takes them) are typed after the script, one at a time, the screen idle after each. `mouse` events
     (the arguments of `nvim_input_mouse()` but the grid: button, action, modifier, row, col) come after, 0.1 seconds apart (presses on one
-    cell are a double click). `args` go to `nvim` after its own."""
+    cell are a double click). `actions` (a list of ("key", keys) / ("mouse", button, action, modifier, row, col)) runs instead, in order.
+    `args` go to `nvim` after its own."""
     ui = UI(nvim, rows, cols, cwd, args)
     try:
         ui.send("nvim_ui_attach", [cols, rows, {"ext_linegrid": True, "rgb": False}])
         ui.pump(0.3)
         ui.send("nvim_command", ["source " + script])
         ui.pump(0.5)
+        if actions is not None:
+            for a in actions:
+                if a[0] == "key":
+                    ui.send("nvim_input", [a[1]])
+                    ui.pump(0.3)
+                else:
+                    _, b, act, m, r, c = a
+                    ui.send("nvim_input_mouse", [b, act, m, 0, r, c])
+                    ui.pump(0.1)
+            if any(a[0] == "mouse" for a in actions):
+                ui.pump(0.5)
+            return ui.screen()
         for k in keys or []:
             ui.send("nvim_input", [k])
             ui.pump(0.3)

@@ -158,6 +158,7 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
         // Neovim has drawn its screen when a script runs: `:resize` works.
         e.screen_drawn = true;
         e.headless = true;
+        e.ui_active = false;
         // Neovim starts in its first buffer: nothing is alternate.
         e.win.alt = None;
         // `main()` calls `setpcmark()` before it runs `-c` and `-S`.

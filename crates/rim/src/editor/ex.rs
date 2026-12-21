@@ -1856,9 +1856,12 @@ impl Editor {
         if ["tabstop", "vartabstop", "list", "wrap", "listchars", "showbreak"].iter().any(|n| super::options::Options::names(&args, n)) {
             self.win.view.valid &= !super::topline::VALID_VIRTCOL;
         }
-        // `did_set_laststatus`: the bottom windows get or lose their status row.
-        if self.screen_drawn && old_ls != self.buf.opts.laststatus {
-            self.laststatus_changed(&old_rects, &old_below, old_ls);
+        // `did_set_laststatus`: the bottom windows get or lose their status row, and so do the floats.
+        if old_ls != self.buf.opts.laststatus {
+            if self.screen_drawn {
+                self.laststatus_changed(&old_rects, &old_below, old_ls);
+            }
+            self.update_float_statuslines();
         }
         // `did_set_lines_or_columns`: the screen gets the size.
         // `did_set_keymap`: the keymap is loaded; `E544` when there is none.

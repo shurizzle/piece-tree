@@ -26,6 +26,7 @@ CLICK = ["let g:n = 0",
          "endfunction"]
 
 FLOAT = "let w = nvim_open_win(0, %s, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30})"
+LONG = ["call setline(1, map(range(1, 21), {_, i -> 'L' . i}))", "set nonu noru nosc"]
 
 CASES = [
     TEXT + ["set winbar=hello"],
@@ -85,6 +86,52 @@ CASES = [
     TEXT + ["set winbar=%#NonExistent#x"],
     TEXT + ["set winbar=%1x%2y%*z"],
     TEXT + ["set winbar=one", "setlocal winbar=two", "set winbar="],
+    # a float's own status line, inside its border, below its height
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + [FLOAT % "1", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + ["let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30, 'border': 'single'})", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')"],
+    TEXT + ["let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30, 'border': 'single'})", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')"],
+    TEXT + ["set laststatus=0", FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + ["set laststatus=1", FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + ["set laststatus=3", FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + ["set laststatus=3", "let w = nvim_open_win(0, 1, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30})", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + HI + ["let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30})", "call win_execute(w, 'setlocal statusline=%#WinBar#abc%=def')"],
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')", "set laststatus=0"],
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')", "set laststatus=3"],
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=STAT')", "call nvim_win_set_config(w, {'relative': 'editor', 'row': 2, 'col': 10, 'style': 'minimal'})"],
+    TEXT + ["let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 20, 'col': 0, 'height': 5, 'width': 10})", "call win_execute(w, 'setlocal statusline=STAT')"],
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=')"],
+    # clicks on a float: its text, its window bar and its status line
+    TEXT + CLICK + [FLOAT % "0", "call win_execute(w, 'setlocal winbar=x%@Cb@yy')", '"mouse left press - 2 11'],
+    TEXT + CLICK + [FLOAT % "1", "call win_execute(w, 'setlocal winbar=x%@Cb@yy')", '"mouse left press - 2 11'],
+    TEXT + CLICK + [FLOAT % "0", "call win_execute(w, 'setlocal winbar=x%@Cb@yy')", '"mouse left press - 2 10'],
+    TEXT + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=%l.%c')", '"mouse left press - 3 11'],
+    LONG + [FLOAT % "0", "call win_execute(w, 'setlocal statusline=%l:%c')", '"mouse left press - 7 11'],
+    LONG + ["let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 20, 'border': 'single'})", "call win_execute(w, 'setlocal statusline=%l:%c')", '"mouse left press - 8 12'],
+    TEXT + ["let w = nvim_open_win(0, 0, {'relative': 'editor', 'row': 2, 'col': 10, 'height': 5, 'width': 30, 'focusable': v:false})", '"mouse left press - 3 11'],
+    # a right click on the status line of a float: no pop-up menu, a Visual area in the current window (the keep-focus path)
+    # (the float has a buffer of its own, so a Visual area of the layout buffer is not drawn in it)
+    LONG + ["set hidden statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden mousemodel=popup statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden mousemodel=extend statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden mouse=n statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden mouse=v statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden statusline=%l:%c", "let m = win_getid()", FLOAT % "1", "call win_execute(m, 'enew')", "call win_execute(w, 'setlocal winbar=BAR statusline=%{mode()}=%l:%c')", '"mouse right press - 7 11'],
+    LONG + ["set hidden statusline=%{mode()}=%l:%c winbar=G", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden statusline=%l:%c", "split", "wincmd j", "enew", "call setline(1, ['B1','B2','B3','B4'])", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 2", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press - 7 11'],
+    LONG + ["set hidden statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"mouse right press A 7 11'],
+    LONG + ["set hidden statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", "call setpos('.', [0,1,1,0])", "normal! v", "call setpos('.', [0,9,2,0])", '"mouse right press - 7 11'],
+    # Insert mode: the mouse starts Visual mode and `do_mouse` stuffs `Ctrl+O`, which leaves Insert; after the Visual command
+    # (a yank, a delete or Esc) Insert resumes. The `x` makes the mode and the cursor after the restart visible.
+    LONG + ["set hidden laststatus=2 showmode statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"key i', '"mouse right press - 7 11', '"key y', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"key i', '"mouse right press - 7 11', '"key d', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"key i', '"mouse right press - 7 11', '"key \x1b', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode statusline=%{mode()}=%l:%c", "enew", "call setline(1, ['F1','F2','F3','F4'])", FLOAT % "0", "buffer 1", "call win_execute(w, 'setlocal winbar=BAR statusline=STAT')", '"key i', '"mouse left press - 4 12', '"mouse left drag - 6 14', '"mouse left release - 6 14', '"key y', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode statusline=%{mode()}=%l:%c", '"key i', '"mouse left press - 4 12', '"mouse left drag - 6 14', '"key y', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode mousemodel=extend statusline=%{mode()}=%l:%c", '"key i', '"mouse right press - 4 12', '"key y', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode mousemodel=extend statusline=%{mode()}=%l:%c", '"key i', '"mouse right press - 4 12', '"key \x1b', '"key x'],
+    LONG + ["set hidden laststatus=2 showmode mousemodel=extend statusline=%{mode()}=%l:%c", '"key i', '"mouse right press - 4 12', '"key d', '"key x'],
 ]
 
 if __name__ == "__main__":

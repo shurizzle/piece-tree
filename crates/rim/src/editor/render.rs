@@ -2904,6 +2904,10 @@ impl Editor {
                 put(x, y, vec![Span { style: st, text: glyph.into() }]);
             }
             if area.h > 0 {
+                // `win_redr_status` of the current window when it is a float: it draws the global status line over it.
+                if self.is_float(self.win.id) {
+                    global_spans = self.status_line_spans(w, true);
+                }
                 put(0, area.h - 1, global_spans);
             }
         }
@@ -3242,15 +3246,18 @@ impl Editor {
             let active = id == self.win.id;
             let above = self.above_of(id) as usize;
             let text_h = g.height.saturating_sub(above);
-            let (pane, winbar) = if active {
+            let status = self.status_height(id);
+            let (pane, winbar, stl) = if active {
                 let pane = self.window_rows(g.width, text_h, true);
                 let wb = (above > 0).then(|| self.winbar_spans(g.width, true));
-                (pane, wb)
+                let stl = (status > 0).then(|| self.status_line_spans(g.width, true));
+                (pane, wb, stl)
             } else {
                 self.with_window(id, |e| {
                     let pane = e.window_rows(g.width, text_h, false);
                     let wb = (above > 0).then(|| e.winbar_spans(g.width, false));
-                    (pane, wb)
+                    let stl = (status > 0).then(|| e.status_line_spans(g.width, false));
+                    (pane, wb, stl)
                 })
             };
             let group = |e: &Self, id: usize| (e.hl_groups.style_of_id(id, env), e.hl_groups.style_of_id(id, alt_env));
@@ -3276,8 +3283,9 @@ impl Editor {
                 }
             };
             // The grid of the float (`w_grid_alloc`): its text, then its border, title and footer, each put over what is there
-            // (`grid_draw_border`); then the grid is composed over the screen (`compose_line`).
-            let (oh, ow) = g.outer();
+            // (`grid_draw_border`); then the grid is composed over the screen (`compose_line`). The status line of the float is
+            // inside the border, below its height (`w_height_outer` counts it).
+            let (oh, ow) = g.outer(status);
             let mut grid: Vec<Vec<(String, Style)>> = vec![vec![(" ".to_string(), hl.apply(Style::Plain, ui, alt)); ow]; oh];
             // `grid_line_puts`: a wide char that does not fit at the end is a `>`; a char put over half of a wide one blanks the other half.
             let set = |grid: &mut Vec<Vec<(String, Style)>>, y: usize, x: usize, text: &str, st: Style| {
@@ -3316,6 +3324,13 @@ impl Editor {
                     }
                 }
             }
+            if let Some(spans) = stl {
+                for (k, (t, st)) in cells_of(&spans).into_iter().take(g.width).enumerate() {
+                    if let Some(cell) = grid.get_mut(g.adj[0] + g.height).and_then(|r| r.get_mut(k + g.adj[3])) {
+                        *cell = (t, st);
+                    }
+                }
+            }
             for i in 0..text_h {
                 let c = cul.filter(|_| pane.cursor_rows.contains(&i));
                 let row = pane.rows.get(i).map_or(&[][..], Vec::as_slice);
@@ -3342,7 +3357,7 @@ impl Editor {
                     Style::Dual(s.0, s.1)
                 };
                 let ch = |i: usize| if c.border_chars[i].is_empty() { " ".to_string() } else { c.border_chars[i].clone() };
-                let (irow, icol) = (g.height, g.width);
+                let (irow, icol) = (g.height + status, g.width);
                 let adj = g.adj;
                 let put = |grid: &mut Vec<Vec<(String, Style)>>, y: usize, x: usize, i: usize| set(grid, y, x, &ch(i), attr(self, i));
                 if adj[0] == 1 {

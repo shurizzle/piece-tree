@@ -29,6 +29,8 @@ pub(super) struct Window {
     pub winbar_click_defs: Vec<super::stl::ClickDef>,
     /// `w_winbar_height`: 1 when the window bar is shown (`set_winbar_win`).
     pub winbar_height: isize,
+    /// `w_status_height` of a float: 1 when its own 'statusline' is shown, 0 otherwise (`win_config_float`).
+    pub status_height: isize,
     /// `w_alt_fnum`: the alternate buffer of this window (`#`, `Ctrl+^`).
     pub alt: Option<usize>,
     /// Id of the buffer shown.
@@ -154,6 +156,7 @@ impl Window {
             stl_click_defs: Vec::new(),
             winbar_click_defs: Vec::new(),
             winbar_height: 0,
+            status_height: 0,
             alt: None,
             buf,
             line: 0,
@@ -1129,6 +1132,15 @@ impl Editor {
             self.win.winbar_height
         } else {
             self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.winbar_height)
+        }
+    }
+
+    /// The rows below the text of window `id` as it is drawn: for a float its own status line, else its layout status row.
+    pub(super) fn status_height(&self, id: usize) -> usize {
+        if self.is_float(id) {
+            self.window_by_id(id).map_or(0, |w| w.status_height.max(0) as usize)
+        } else {
+            self.below_of(id).max(0) as usize
         }
     }
 

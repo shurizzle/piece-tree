@@ -373,10 +373,10 @@ pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
     let mut out = String::new();
     for _ in 0..2 {
         for (i, id) in e.winnr_list().into_iter().enumerate() {
-            // The status row is not counted, as `winheight()` does.
-            let (h, w) = match e.win_box(id) {
-                Some(b) if e.is_float(id) => (b.3, b.2),
-                _ => rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w)),
+            // `w_height` (the window bar is in it, the status row is not) and `w_width`.
+            let (h, w) = match e.window_by_id(id).and_then(|x| x.float) {
+                Some(g) => (g.height, g.width),
+                None => rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w)),
             };
             out.push_str(&format!("{}resize {h}|vert {}resize {w}|", i + 1, i + 1));
         }
@@ -389,13 +389,16 @@ pub(super) fn f_getmousepos(e: &mut Editor, _: &[Value]) -> Value {
     Value::dict(e.getmousepos().into_iter().map(|(k, v)| (k.into(), int(v))).collect())
 }
 
-/// `screenrow()` and `screencol()`: the cell of the cursor in the last frame drawn, from 1.
+/// `screenrow()` and `screencol()`: `ui_current_row()`/`ui_current_col()` of the cursor's grid, from 1: for a float the
+/// cell in its own grid (`grid_adjust`: the border and the window bar are added, the row and column of the float are not).
 pub(super) fn f_screenrow(e: &mut Editor, _: &[Value]) -> Value {
-    int(e.cursor_cell.1 as i64 + 1)
+    let top = e.window_by_id(e.win.id).and_then(|w| w.float).map_or(0, |g| g.row.max(0) as usize);
+    int(e.cursor_cell.1.saturating_sub(top) as i64 + 1)
 }
 
 pub(super) fn f_screencol(e: &mut Editor, _: &[Value]) -> Value {
-    int(e.cursor_cell.0 as i64 + 1)
+    let left = e.window_by_id(e.win.id).and_then(|w| w.float).map_or(0, |g| g.col.max(0) as usize);
+    int(e.cursor_cell.0.saturating_sub(left) as i64 + 1)
 }
 
 /// `screenpos({winid}, {lnum}, {col})`: where the char is on the screen (`textpos2screenpos`); `E966` past the last line.
