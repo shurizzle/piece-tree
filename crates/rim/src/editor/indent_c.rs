@@ -635,6 +635,10 @@ impl Editor {
 
     fn ci_islabel(&self, cur: &mut CPos, cino: &CIndent) -> bool {
         let line = self.cline(cur.lnum);
+        self.ci_islabel_s(cur, cino, &line)
+    }
+
+    fn ci_islabel_s(&self, cur: &mut CPos, cino: &CIndent, line: &str) -> bool {
         let b = line.as_bytes();
         let s = skipcomment(b, 0, cino.hash_comment);
         if isdefault_s(&line[s..], cino.hash_comment) || isscopedecl_s(&line[s..], &self.buf.opts.cinscopedecls, cino.hash_comment) {
@@ -1363,7 +1367,7 @@ impl Editor {
                         let mut cp = CPos { lnum: self.win.line, col: 0 };
                         if is_case_s(&s2, false, cino.hash_comment)
                             || isscopedecl_s(&s2, &self.buf.opts.cinscopedecls, cino.hash_comment)
-                            || self.ci_islabel(&mut cp, cino)
+                            || self.ci_islabel_s(&mut cp, cino, &s2)
                         {
                             return true;
                         }
@@ -2784,6 +2788,12 @@ mod tests {
         assert!(isinit_s("typedef enum { a } E;", 0));
         assert!(isinit_s("static struct S s = {", 0));
         assert!(!isinit_s("int x = 1;", 0));
+        assert!(!is_compound_init(b"x = &y", 0, 0));
+        assert!(is_compound_init(b"x = (1", 0, 0));
+        assert!(is_compound_init(b"x = (1)", 0, 0));
+        assert!(is_compound_init(b"x = (a + b) /* c", 0, 0));
+        assert_eq!(after_label("case 'a': x", 0), Some(10));
+        assert_eq!(after_label("a: case 1: x", 0), Some(11));
         assert_eq!(skip_string(b"\"a\"x", 0), 3);
         assert_eq!(skip_string(b"'a'x", 0), 3);
         assert!(has_js_key("key: 1", 0));
@@ -2801,7 +2811,14 @@ mod tests {
         let mut i = 0;
         assert_eq!(copy_opt_part(opt, &mut i), "s1:/*");
         assert_eq!(copy_opt_part(opt, &mut i), "mb:*");
+        let opt = b".a\\,b,  c";
+        let mut i = 0;
+        assert_eq!(copy_opt_part(opt, &mut i), ".a,b");
+        assert_eq!(copy_opt_part(opt, &mut i), "c");
         assert!(prefix_match("/* a", "/*", 2));
         assert!(!prefix_match("// a", "/*", 2));
+        assert!(prefix_match("abc", "", 0));
+        assert!(prefix_match("x", "x", 5));
+        assert!(!prefix_match("xy", "x", 5));
     }
 }
