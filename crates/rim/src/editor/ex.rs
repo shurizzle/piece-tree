@@ -2486,15 +2486,20 @@ impl Editor {
             self.feed_keys(keys, typed, true);
         } else {
             let outer_rest = mem::replace(&mut self.rest, keys.iter().copied().collect());
+            let outer_mapped = mem::replace(&mut self.rest_mapped, !typed);
             while let Some(k) = self.rest.pop_front() {
                 self.peek_key = self.rest.front().copied();
                 self.flush_typeahead = false;
                 // `flush_buffers(FLUSH_MINIMAL)` drops the mapped part of the typeahead only: keys `feedkeys(.., 't')` typed stay.
                 if !self.key(k) || (mem::take(&mut self.flush_typeahead) && !typed) {
+                    if !typed && !self.rest.is_empty() {
+                        self.atom_abort();
+                    }
                     break;
                 }
             }
             self.rest = outer_rest;
+            self.rest_mapped = outer_mapped;
         }
         self.tb_flush();
         self.run_feedq();

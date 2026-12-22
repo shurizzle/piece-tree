@@ -2562,13 +2562,12 @@ impl Options {
         let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
-            // (A window without its own 'listchars' has nothing to list, as with 'statusline'.)
-            src.listchars = if src.local_listchars.is_empty() { DEFAULT_LISTCHARS.into() } else { src.local_listchars.clone() };
+            // An unset local value is listed empty when the default is not (`listchars=`, `statusline=`).
+            src.listchars = src.local_listchars.clone();
             src.showbreak = src.local_showbreak.clone();
             src.ve = src.local_ve.clone();
             src.gl_show_local();
-            // A window without its own 'statusline' has nothing to list: it is the default, which `:setlocal` leaves out.
-            src.statusline = if src.local_statusline.is_empty() { DEFAULT_STATUSLINE.into() } else { src.local_statusline.clone() };
+            src.statusline = src.local_statusline.clone();
             src.winbar = src.local_winbar.clone();
         }
         let default = Options::default();
@@ -2578,14 +2577,28 @@ impl Options {
             if ctx.filter.as_ref().is_some_and(|(re, force)| re.is_match(n) == *force) {
                 continue;
             }
-            // A window value of 'scrolloff', 'sidescrolloff' or 'scrolloffpad' that is unset is listed as -1.
-            let unset = ctx.scope == Scope::Local && ["scrolloff", "sidescrolloff", "scrolloffpad"].iter().position(|x| *x == n).is_some_and(|i| src.local_win_nums[i].is_none());
-            if ctx.scope != Scope::Both && !has_local_value(n) || (!all && !unset && src.show(n) == default.show(n)) {
+            // `optval_default`: an unset local value is never the default: a window value of 'scrolloff', 'sidescrolloff' or
+            // 'scrolloffpad' is listed as -1, a global-local flag as `--name`.
+            let unset = if ctx.scope != Scope::Local {
+                None
+            } else if let Some(i) = ["scrolloff", "sidescrolloff", "scrolloffpad"].iter().position(|x| *x == n) {
+                src.local_win_nums[i].is_none().then(|| format!("  {n}=-1"))
+            } else {
+                match n {
+                    "autocomplete" => src.local_autocomplete.is_none().then(|| format!("--{n}")),
+                    "autoread" => src.local_autoread.is_none().then(|| format!("--{n}")),
+                    _ => None,
+                }
+            };
+            // The default of 'scroll' is 0 (`win_default_scroll` sets the window value, not the global one), so any window lists it.
+            let is_default = if n == "scroll" && ctx.scope != Scope::Global { src.scroll == 0 } else { src.show(n) == default.show(n) };
+            if ctx.scope != Scope::Both && !has_local_value(n) || (!all && unset.is_none() && is_default) {
                 continue;
             }
-            let text = if unset { format!("  {n}=-1") } else { src.showoneopt(n) };
+            let flag = src.flag(n).is_some();
+            let text = unset.unwrap_or_else(|| src.showoneopt(n));
             // A flag always fits; the others take their name, the value and one more.
-            let len = if src.flag(n).is_some() { 1 } else { n.len() + text.split_once('=').map_or(0, |(_, v)| v.width()) + 1 };
+            let len = if flag { 1 } else { n.len() + text.split_once('=').map_or(0, |(_, v)| v.width()) + 1 };
             items.push((text, len));
         }
         layout_options(title, &items, ctx.cols)

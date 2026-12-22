@@ -238,7 +238,7 @@ impl Editor {
         start_vcol = start_vcol.min(s);
         if e > end_vcol {
             // `initial` with 'selection' exclusive: the cell of the cursor is not in the block, when the block reaches its left edge.
-            end_vcol = if self.sel_exclusive() && !self.replaying && s > end_vcol { s - 1 } else { e };
+            end_vcol = if self.sel_exclusive() && s > end_vcol { s - 1 } else { e };
         }
         // A move that has not been looked at yet (`want_set`) ended `$`.
         let is_max = self.win.want_col == usize::MAX && !self.win.want_set;
@@ -354,13 +354,8 @@ impl Editor {
             let into = reg.map_or_else(String::new, |r| format!(" into \"{r}"));
             self.info(format!("block of {lines} line{} yanked{into}", if lines == 1 { "" } else { "s" }));
         }
-        let mut end = op.end;
-        let mut end_add = op.end_add;
-        if self.block_excl {
-            // `decl(&b_op_end)`: back one char, onto the last char of the line before from column 0.
-            end = if end.1 > 0 { (end.0, end.1 - 1) } else if end.0 > 0 { (end.0 - 1, self.line_chars(end.0 - 1).saturating_sub(1)) } else { end };
-            end_add = 0;
-        }
+        // `op_yank_reg` backs `']` off only for a charwise yank (f440b689be): an exclusive forced-blockwise motion keeps the corner.
+        let (end, end_add) = (op.end, op.end_add);
         let mark = |off: usize, add: usize| {
             let mut m = self.mark_at(off);
             m.coladd = add;

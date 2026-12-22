@@ -2308,7 +2308,7 @@ impl Editor {
         let orig = (self.win.line, self.win.col);
         self.with_window(id, |e| e.do_mousescroll(kind, fast, ver, hor));
         if matches!(self.mode, super::Mode::Insert) && (self.win.line, self.win.col) != orig {
-            self.start_arrow(orig);
+            self.start_arrow(orig, true);
         }
     }
 

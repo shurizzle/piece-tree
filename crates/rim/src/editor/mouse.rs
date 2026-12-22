@@ -174,6 +174,8 @@ impl Editor {
     }
 
     fn mouse_event(&mut self, ev: MouseEvent, now: Instant) {
+        // `kKeyMouse`: a Visual session the mouse touched cannot be replayed by `.`.
+        self.vis_void = true;
         if self.msgs.hint {
             self.msgs.clear();
         }

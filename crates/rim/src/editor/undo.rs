@@ -461,7 +461,8 @@ impl UndoTree {
     /// `u_undoredo`: swaps what the entries of header `seq` hold with what the buffer holds. `text` is the buffer before the
     /// move (the entries are applied to it in order, as Neovim does, to compare lines for the cursor), `cursor_line` the
     /// cursor line (0-based) and `text_empty` whether the text after the move is empty.
-    pub fn swap(&mut self, seq: usize, mut text: Text, cursor_line: usize, text_empty: bool) -> Moved {
+    /// `undo`: the step goes back, which puts the cursor where it was before the change (#5989).
+    pub fn swap(&mut self, seq: usize, mut text: Text, cursor_line: usize, text_empty: bool, undo: bool) -> Moved {
         let h = &mut self.headers[seq];
         let (uh_line, uh_col) = (h.cursor.0 as i64 + 1, h.cursor.1);
         let mut lc = text.line_count();
@@ -529,6 +530,9 @@ impl UndoTree {
         let mut line = cur.clamp(1, lc.max(1) as i64);
         if uh_line + 1 == line && line > 1 {
             line -= 1;
+        }
+        if undo && uh_line <= lc.max(1) as i64 {
+            line = uh_line;
         }
         let col = if uh_line == line { Col::Header(uh_col) } else { Col::Wanted };
         let lc = lc as i64;
@@ -677,7 +681,8 @@ impl Editor {
             }
             self.buf.did_warn = true;
         }
-        let cursor = cursor.unwrap_or((self.win.line, self.win.col));
+        // `uh_cursor = atom_origin_pos(buf)`: the cursor before the action, else where the change is made.
+        let cursor = self.atom_origin_pos().or(cursor).unwrap_or((self.win.line, self.win.col));
         self.buf.undo.levels = self.buf.opts.undolevels;
         let ver = self.buf.doc.seq();
         if self.buf.undo.save((top, bot, newbot), lc, cursor, src, ver) {
@@ -1009,7 +1014,7 @@ impl Editor {
         self.buf.doc.goto(target);
         // (`u_undoredo` deletes and appends lines: `ml_updatechunk`.)
         self.buf.chunks = true;
-        let moved = self.buf.undo.swap(id, before.clone(), self.win.line, self.buf.doc.text().is_empty());
+        let moved = self.buf.undo.swap(id, before.clone(), self.win.line, self.buf.doc.text().is_empty(), undo);
         // `u_undoredo` ends with `changed()` or `unchanged()` by the old flags, and keeps the current ones in the header.
         let old = mem::replace(&mut self.buf.undo.headers[id].changed, self.buf.modified);
         self.buf.set_modified(old);
@@ -1406,25 +1411,28 @@ impl Editor {
         self.u_doit(count, true, true);
         let t = &mut self.buf.undo;
         let Some(to_forget) = t.curhead else { return false };
-        // Delete the current redo header; the redo header becomes the next alternative branch (if any).
-        t.newhead = t.headers[to_forget].next;
-        t.curhead = t.headers[to_forget].alt_next;
-        if let Some(ch) = t.curhead {
-            t.headers[to_forget].alt_next = None;
-            t.headers[ch].alt_prev = t.headers[to_forget].alt_prev;
-            t.seq_cur = t.headers[ch].next.map_or(0, |n| t.headers[n].seq);
-        } else if let Some(nh) = t.newhead {
-            t.seq_cur = t.headers[nh].seq;
+        // `u_forget_header`: the undone branch goes; the tree is positioned at its parent, with the alternate branch as redo.
+        let (parent, alt, alt_prev) = (t.headers[to_forget].next, t.headers[to_forget].alt_next, t.headers[to_forget].alt_prev);
+        if let Some(a) = alt {
+            t.headers[a].alt_prev = alt_prev;
         }
-        if let Some(ap) = t.headers[to_forget].alt_prev {
-            t.headers[ap].alt_next = t.curhead;
+        if let Some(ap) = alt_prev {
+            t.headers[ap].alt_next = alt;
         }
-        if let Some(nh) = t.newhead {
-            t.headers[nh].prev = t.curhead;
+        if let Some(p) = parent {
+            t.headers[p].prev = alt;
         }
+        if t.oldhead == Some(to_forget) {
+            t.oldhead = alt;
+        }
+        // Detached: `u_freebranch` must not touch the alternate branch.
+        (t.headers[to_forget].alt_next, t.headers[to_forget].alt_prev) = (None, None);
+        (t.newhead, t.curhead) = (parent, alt);
+        t.seq_cur = parent.map_or(0, |p| t.headers[p].seq);
         if t.seq_last == t.headers[to_forget].seq {
             t.seq_last -= 1;
         }
+        t.synced = true;
         t.freebranch(to_forget, &mut None);
         true
     }
@@ -1486,16 +1494,16 @@ mod tests {
         u.save((1, 3, 0), 4, (1, 0), None, 0);
         assert!(u.sync(true, 6));
         assert_eq!(u.headers[1].entries[0].bot, 5);
-        let m = u.swap(1, Text::from("a\nb\nc\nd\ne\nf"), 0, false);
+        let m = u.swap(1, Text::from("a\nb\nc\nd\ne\nf"), 0, false, true);
         assert_eq!((m.old, m.new), (3, 1));
-        let m = u.swap(1, Text::from("a\nb\nc\nd"), 0, false);
+        let m = u.swap(1, Text::from("a\nb\nc\nd"), 0, false, false);
         assert_eq!((m.old, m.new), (1, 3));
         // Lines added at the end of the buffer: `bot` stays 0.
         let mut u = UndoTree::new(false);
         u.save((3, 4, 0), 3, (0, 0), None, 0);
         assert_eq!(u.headers[1].entries[0].bot, 0);
         assert!(u.sync(true, 4));
-        let m = u.swap(1, Text::from("a\nb\nc\nd"), 0, false);
+        let m = u.swap(1, Text::from("a\nb\nc\nd"), 0, false, true);
         assert_eq!((m.old, m.new), (1, 0));
     }
 

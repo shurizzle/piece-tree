@@ -175,8 +175,10 @@ impl Editor {
         if virt {
             let new_line = line[..new_col].to_string();
             let start = self.buf.doc.text().line_to_offset(l);
-            // Put back original line
-            self.edit_replace(start..start + line.len(), &orig_line);
+            // Put back original line (`ml_replace` changes nothing when the indent was already right: the tick stays).
+            if line != orig_line {
+                self.edit_replace(start..start + line.len(), &orig_line);
+            }
             self.win.col = orig_col;
             // Backspace from cursor to start of line
             while self.win.col > 0 {

@@ -6,6 +6,7 @@
 mod autowrite;
 mod bind;
 mod block;
+mod cmdatom;
 mod cmdpreview;
 mod conceal;
 mod drawflow;
@@ -726,8 +727,6 @@ pub struct Editor {
     resel_visual: Option<(VKind, usize, usize)>,
     /// `b_visual.vi_curswant`: the column the cursor wanted when the last Visual area ended.
     vis_want: usize,
-    /// `old_col` of a redone Visual operator: `w_curswant` as it was when `.` ran.
-    redo_old_col: Option<usize>,
     /// `got_fdt_error` and `last_wp`/`last_lnum` of `get_foldtext`: an error in 'foldtext' stops evaluating it until the window changes or the lines start over.
     fdt_error: bool,
     /// `disable_fold_update`: while it is above 0 a change does not update the folds.
@@ -750,6 +749,9 @@ pub struct Editor {
     /// `foldtextresult()` rejects a recursive call.
     in_foldtextresult: bool,
     fdt_last: Option<(usize, i64)>,
+    /// `kVatomVoid` of the Visual session (`rec` holds its keys from the command that started it): something `.` cannot replay
+    /// touched the area (the mouse, scrolling, Select mode).
+    vis_void: bool,
     /// `redo_VIsual_*`: like `resel_visual`, for operators other than `y`; with the index in `rec` where the operator's keys start.
     redo_vis: Option<((VKind, usize, usize), usize)>,
     /// `del_bytes(.., fixpos)` is running.
@@ -771,6 +773,9 @@ pub struct Editor {
     /// An arrow key moved the cursor since the last change in Insert mode (`arrow_used`): the insert is not repeated and the
     /// next change starts a new insertion.
     arrow_used: bool,
+    /// The cursor move of `arrow_used` was a jump (`kInsJump`: mouse, `PageUp`, `Ctrl+Home`, `Ctrl+O`...): `.` repeats only what follows it.
+    /// A cursor key (`kInsArrow`) is part of the insert `.` repeats.
+    arrow_jump: bool,
     /// Something was typed since Insert mode began (`!ins_need_undo`).
     ins_edited: bool,
     /// `ins_need_undo`: the next change in Insert mode saves the cursor line first (`stop_arrow`).
@@ -936,6 +941,13 @@ pub struct Editor {
     last_macro: Option<char>,
     /// The keys of the `:normal` or the macro that runs and are not given yet (`getchar()` takes them first).
     rest: std::collections::VecDeque<KeyEvent>,
+    /// `rest` holds keys that were not typed (`:normal`, `feedkeys()` without `t`): they count as `tb_maplen` for `typebuf_typed`.
+    rest_mapped: bool,
+    /// `composite.open` and `composite.origin` of `input_cmdatom.c`: the user action in progress and the buffer, cursor and
+    /// `b:changedtick` at its start; undo puts the cursor back there (`atom_origin_pos`).
+    atom: Option<cmdatom::Origin>,
+    /// How deep `key_exec` is nested: a command at 0 is a toplevel frame (`CmdFrame.parent == NULL`).
+    atom_depth: usize,
     /// The register the last macro was recorded in (`reg_recorded()`).
     last_recorded: Option<char>,
     /// `reg_executing`: the register the macro that runs comes from.
@@ -1297,7 +1309,6 @@ impl Editor {
             obj_end_nul: std::cell::Cell::new(None),
             resel_visual: None,
             vis_want: 0,
-            redo_old_col: None,
             fdt_error: false,
             fold_update_off: 0,
             fold_adjust_defer: None,
@@ -1310,6 +1321,7 @@ impl Editor {
             in_foldtextresult: false,
             fdt_last: None,
             redo_vis: None,
+            vis_void: false,
             del_fixpos: false,
             ins_batch: false,
             ins_start: None,
@@ -1319,6 +1331,7 @@ impl Editor {
             ins_start_blank_vcol: usize::MAX,
             update_orig: true,
             arrow_used: false,
+            arrow_jump: false,
             ins_edited: false,
             ins_need_undo: false,
             key_typed: false,
@@ -1398,6 +1411,9 @@ impl Editor {
             paste_state: paste::PasteState::default(),
             last_macro: None,
             rest: Default::default(),
+            rest_mapped: false,
+            atom: None,
+            atom_depth: 0,
             last_recorded: None,
             reg_executing: None,
             was_safe: false,
@@ -2517,15 +2533,12 @@ impl Editor {
         } else {
             (cur, self.win.coladd, self.anchor, self.anchor_add)
         };
-        // A redone Visual operator (`.`) does not touch `b_visual` (`redo_VIsual_busy`).
-        if !self.replaying {
-            let (lo, hi) = (self.mark_at_pos(a, aa), self.mark_at_pos(b, ab));
-            self.buf.marks.insert('<', lo);
-            self.buf.marks.insert('>', hi);
-            self.buf.last_visual = Some((kind, self.mark_at_pos(self.anchor, self.anchor_add), self.mark_at_pos(cur, self.win.coladd)));
-            self.buf.visual_eval = None;
-            self.vis_want = self.cursor_want();
-        }
+        let (lo, hi) = (self.mark_at_pos(a, aa), self.mark_at_pos(b, ab));
+        self.buf.marks.insert('<', lo);
+        self.buf.marks.insert('>', hi);
+        self.buf.last_visual = Some((kind, self.mark_at_pos(self.anchor, self.anchor_add), self.mark_at_pos(cur, self.win.coladd)));
+        self.buf.visual_eval = None;
+        self.vis_want = self.cursor_want();
         self.vis_saved = None;
         self.mode = Mode::Normal;
         // `end_visual_mode`: no virtual offset is left where the mode no longer allows one.
@@ -2569,9 +2582,16 @@ impl Editor {
         {
             let (count, cmd, n) = (*count, cmd.clone(), *n);
             if let Some((vis, at)) = self.redo_vis.take() {
-                // A Visual operator: `.` selects an area of the same size and runs the keys of the operator.
-                let tail = self.rec[at.min(self.rec.len())..].to_vec();
-                self.last_change = Some(LastChange { vis: Some(vis), count: None, cmd: String::new(), tail });
+                let at = at.min(self.rec.len());
+                let gv = self.rec[..at].windows(2).any(|w| w == [char_key('g'), char_key('v')]);
+                if !self.vis_void && !gv {
+                    // `atom_visual_end_suffix`: `.` replays the keys of the Visual session, the selection and the operator (64a301184e).
+                    self.last_change = Some(LastChange { vis: None, count: None, cmd: String::new(), tail: self.rec.clone() });
+                } else {
+                    // An unreplayable session (or one with `gv`): `1v` selects an area of the size of the last one, then the operator.
+                    let tail = self.rec[at..].to_vec();
+                    self.last_change = Some(LastChange { vis: Some(vis), count: None, cmd: String::new(), tail });
+                }
             } else {
                 let tail = self.rec[n.min(self.rec.len())..].to_vec();
                 self.last_change = Some(LastChange { vis: None, count, cmd, tail });
@@ -2807,6 +2827,10 @@ impl Editor {
     }
 
     fn key_exec(&mut self, key: KeyEvent) -> bool {
+        self.atom_frame(|e| e.key_exec_frame(key))
+    }
+
+    fn key_exec_frame(&mut self, key: KeyEvent) -> bool {
         // `ex_intro` ends with `plain_vgetc`: the key is read and dropped.
         if mem::take(&mut self.intro_colon) {
             return true;
@@ -2990,6 +3014,7 @@ impl Editor {
         if !self.replaying {
             if self.mode == Mode::Normal && self.pending.is_empty() {
                 self.rec.clear();
+                self.vis_void = false;
             }
             if matches!(self.mode, Mode::Normal | Mode::Insert | Mode::Visual(_)) {
                 self.rec.push(key);
@@ -3098,6 +3123,7 @@ impl Editor {
             // `edit()` runs again (`arrow_used`): the next change saves its line and starts what `.` repeats (`stop_arrow`), nothing
             // typed leaves the insertion before `Ctrl+O` as the change.
             self.arrow_used = true;
+            self.arrow_jump = true;
             // `edit()`: `Insstart` is the cursor (before it goes past the end), and `Insstart_orig` follows it.
             self.set_ins_start(Some((self.win.line, self.win.col)));
             self.ins_start_textlen = self.str_cells(&self.buf.doc.text().line(self.win.line), 0);
@@ -3154,9 +3180,13 @@ impl Editor {
     /// What `normal_execute`, `nv_ctrlg`, `nv_ctrlh` and `nv_ctrlo` do for a key in Visual mode that is special to Select mode. False for any
     /// other key.
     fn select_key(&mut self, key: KeyEvent, kind: VKind) -> bool {
+        // `Visual.select`: Select mode input makes the session unreplayable.
+        if self.select {
+            self.vis_void = true;
+        }
         let plain = key.modifiers.difference(KeyModifiers::SHIFT).is_empty();
         // `normal_execute`: `old_col` is `w_curswant` when the command begins.
-        self.old_col = self.redo_old_col.unwrap_or_else(|| self.cursor_want());
+        self.old_col = self.cursor_want();
         let ctrl = |c: char| key.code == KeyCode::Char(c) && key.modifiers.contains(KeyModifiers::CONTROL);
         // `CTRL-G` toggles between Visual and Select mode (`nv_ctrlg`).
         if ctrl('g') || (key.code == KeyCode::Char('\x07') && plain) {
@@ -4060,46 +4090,36 @@ impl Editor {
     /// `.`: replays the last change; a count replaces the original one.
     fn repeat(&mut self, count: Option<usize>) {
         let Some(lc) = self.last_change.clone() else { return };
-        if let Some((kind, _, _)) = lc.vis {
-            // `redo_VIsual_busy`: select the same amount again (`1v` does it), then the operator.
+        let head: Vec<char> = if let Some((kind, _, _)) = lc.vis {
+            // An unreplayable Visual session: `1v` selects an area of the size of the last one, then the operator.
             let sel = match kind {
                 VKind::Char => 'v',
                 VKind::Line => 'V',
                 VKind::Block => '\x16',
             };
-            let keys: Vec<KeyEvent> = ['1', sel].into_iter().map(char_key).chain(self.expand_pastes(lc.tail)).collect();
-            self.resel_visual = lc.vis;
-            // `normal_cmd` takes `old_col` before `do_pending_operator` sets the column of the redone area.
-            self.redo_old_col = Some(self.win.want_col);
-            self.replaying = true;
-            let saved = self.tb_save(mapping::Remap::None);
-            for (i, &k) in keys.iter().enumerate() {
-                self.peek_key = keys.get(i + 1).copied();
-                self.flush_typeahead = false;
-                if !self.key(k) || mem::take(&mut self.flush_typeahead) {
-                    break;
-                }
-            }
-            self.peek_key = None;
-            self.tb_restore(saved, false);
-            self.replaying = false;
-            self.redo_old_col = None;
-            return;
-        }
-        let digits = count.or(lc.count).map(|n| n.to_string()).unwrap_or_default();
-        let keys: Vec<KeyEvent> = digits.chars().chain(lc.cmd.chars()).map(char_key).chain(self.expand_pastes(lc.tail)).collect();
+            vec!['1', sel]
+        } else {
+            count.or(lc.count).map(|n| n.to_string()).unwrap_or_default().chars().chain(lc.cmd.chars()).collect()
+        };
+        let keys: Vec<KeyEvent> = head.into_iter().map(char_key).chain(self.expand_pastes(lc.tail)).collect();
         self.replaying = true;
         let saved = self.tb_save(mapping::Remap::None);
+        let mut flushed = false;
         for (i, &k) in keys.iter().enumerate() {
             self.peek_key = keys.get(i + 1).copied();
             self.flush_typeahead = false;
             if !self.key(k) || mem::take(&mut self.flush_typeahead) {
+                flushed = keys.len() > i + 1;
                 break;
             }
         }
         self.peek_key = None;
         self.tb_restore(saved, false);
         self.replaying = false;
+        // `flush_buffers` that discards the keys of `.` in Visual mode ends it at the end of the command (`Visual.need_end`).
+        if flushed && matches!(self.mode, Mode::Visual(_)) {
+            self.end_visual_mode();
+        }
     }
 
     fn play_macro(&mut self, r: char, n: usize) {
@@ -5259,7 +5279,7 @@ impl Editor {
     }
 
     /// `d<C-v>{motion}`: the motion becomes a Visual block from where the operator started to where the motion ended.
-    /// `exclusive`: the motion was not inclusive, so `']` of a yank is one char before the corner (`decl` in `op_yank`); `dollar`: it was `$`.
+    /// `exclusive`: the motion was not inclusive (`oap->inclusive`); `dollar`: it was `$`.
     fn force_block(&mut self, op: char, from: Pos, to: Pos, n: usize, exclusive: bool, dollar: bool) {
         let key = match op {
             parse::OP_UPPER => 'U',
@@ -5269,15 +5289,7 @@ impl Editor {
             c @ ('d' | 'c' | 'y' | '<' | '>') => c,
             _ => return self.beep_flush(),
         };
-        // `oap->empty`: an exclusive motion that did not move leaves nothing to operate on (`c` still starts Insert mode).
-        if exclusive && from == to && matches!(key, 'd' | 'c') {
-            (self.win.line, self.win.col) = from;
-            if key == 'c' {
-                self.u_save_line(from.0);
-                self.enter_insert();
-            }
-            return;
-        }
+        // `oap->empty` is never set for a block (9.2.1233): `oap->end` is already its last column.
         self.set_anchor(from);
         self.anchor_add = self.force_sa;
         (self.win.line, self.win.col) = to;
@@ -5491,7 +5503,7 @@ impl Editor {
         } else {
             (cur, self.win.coladd, self.anchor, self.anchor_add)
         };
-        if !self.replaying {
+        {
             let (lo, hi) = (self.mark_at_pos(a, aa), self.mark_at_pos(b, ab));
             self.buf.marks.insert('<', lo);
             self.buf.marks.insert('>', hi);
@@ -5501,6 +5513,11 @@ impl Editor {
             if !matches!(key.code, KeyCode::Char(d) if d.is_ascii_digit()) {
                 self.vis_want = self.cursor_want();
             }
+        }
+        // `atom_cmd_end`: a key that scrolls (`kKeyScrollMove`, `kKeyScrollView`) makes the session unreplayable.
+        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        if self.pending.is_empty() && !self.replaying && (matches!(key.code, KeyCode::PageUp | KeyCode::PageDown) || (ctrl && matches!(key.code, KeyCode::Char('d' | 'u' | 'f' | 'b' | 'e' | 'y')))) {
+            self.vis_void = true;
         }
         // `nv_esc` for `CTRL-C` in Visual mode ends it as Esc does.
         if key.code == KeyCode::Escape || (key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL)) {
@@ -5539,7 +5556,7 @@ impl Editor {
         self.arrow_key = matches!(key.code, KeyCode::Left | KeyCode::Right);
         if self.pending.is_empty() {
             // (`w_curswant` after a motion that sets `w_set_curswant` is the column the cursor is in.)
-            self.old_col = self.redo_old_col.unwrap_or_else(|| self.cursor_want());
+            self.old_col = self.cursor_want();
         }
         let c = if key.code == KeyCode::End && self.pending.ends_with('g') { parse::G_END_MARK } else { c };
         if self.pending == "\"" {
@@ -5692,7 +5709,7 @@ impl Editor {
         if kind == VKind::Line {
             // A cursor before the anchor is where the region starts, column and all (`oap->start`): `Vky` leaves it there, `Vjy` goes to
             // the start of the line.
-            let col = if self.replaying || (self.win.line, self.win.col) == a && self.anchor != a { a.1 } else { 0 };
+            let col = if (self.win.line, self.win.col) == a && self.anchor != a { a.1 } else { 0 };
             ((a.0, col), (b.0, 0), Kind::Linewise)
         } else if kind == VKind::Char {
             let end_nul = b.1 >= self.line_chars(b.0);
@@ -5897,8 +5914,8 @@ impl Editor {
             '<' | '>' if kind == VKind::Block => self.block_shift(c == '>', n),
             '<' | '>' => {
                 let old_col = self.old_col;
-                // `oap->start` of a linewise selection is `VIsual` at column 0 (the cursor when that is above it, or when the area is redone: `redo_VIsual_busy` skips that line).
-                let start_col = if kind == VKind::Line && cur.0 >= self.anchor.0 && !self.replaying { 0 } else { a.1 };
+                // `oap->start` of a linewise selection is `VIsual` at column 0 (the cursor when that is above it).
+                let start_col = if kind == VKind::Line && cur.0 >= self.anchor.0 { 0 } else { a.1 };
                 // `prep_redo` comes before the operator: `.` repeats a shift that changed nothing too.
                 self.redo_force = true;
                 // 'selection' old: an exclusive end in column 0 of a later line (the NUL of an empty line) is the end of the line before.
@@ -5909,8 +5926,7 @@ impl Editor {
                 if !self.global_opts.startofline {
                     // A redone charwise area ends at the column `redo_VIsual` worked out (`w_curswant`): that is where `beginline`
                     // of `op_shift` goes back to (`.` does not restore the column of a charwise operator).
-                    let want = if self.replaying && kind != VKind::Line { self.win.want_col } else { old_col };
-                    self.win.col = self.coladvance(self.win.line, want);
+                    self.win.col = self.coladvance(self.win.line, old_col);
                 }
                 self.win.want_set = true;
             }
@@ -5996,25 +6012,17 @@ impl Editor {
         let block_end = (self.win.line, self.win.col);
         // `do_put` of one charwise line over a Visual area puts it in each of its lines (`end_lnum` of `b_visual`).
         let orig_end = self.anchor.0.max(self.win.line);
-        // `prep_redo_cmd` is overwritten by the delete that runs first: `.` repeats that delete (`"_d` for `P`) on an area of the
-        // same size, not the put.
-        if !self.replaying {
-            self.rec.pop();
-            if cursend {
-                self.rec.pop();
+        // Where the keys of the put begin in `rec` (its count and register with it).
+        let put_at = {
+            let mut at = self.rec.len().saturating_sub(if cursend { 2 } else { 1 });
+            while at > 0 && matches!(self.rec[at - 1].code, KeyCode::Char(c) if c.is_ascii_digit()) {
+                at -= 1;
             }
-            while self.rec.last().is_some_and(|k| matches!(k.code, KeyCode::Char(c) if c.is_ascii_digit())) {
-                self.rec.pop();
+            if at >= 2 && self.rec[at - 2] == char_key('"') {
+                at -= 2;
             }
-            if self.rec.len() >= 2 && self.rec[self.rec.len() - 2] == char_key('"') {
-                self.rec.truncate(self.rec.len() - 2);
-            }
-            if keep {
-                self.rec.extend(['"', '_'].map(char_key));
-            }
-            self.rec.push(char_key('d'));
-        }
-        let put_at = self.rec.len().saturating_sub(if keep { 3 } else { 1 });
+            at
+        };
         // The delete may overwrite the register that is to be put: it is copied first.
         let saved = self.reg(name.unwrap_or('"'));
         let save_fen = self.win.opts.fold.enable;
@@ -6032,11 +6040,20 @@ impl Editor {
         if matches!(self.mode, Mode::Visual(_)) {
             self.mode = Mode::Normal;
         }
-        if let Some(((_, vcol, _), at)) = &mut self.redo_vis {
-            *at = put_at;
-            // `do_pending_operator(cap, 0, false)`: the inner linewise delete leaves `w_curswant` at old_col 0 (no `MAXCOL`).
-            if kind == VKind::Line && *vcol == usize::MAX {
-                *vcol = 0;
+        // `atom_visual_end` of the put: `.` replays the session and the put; the delete inside it preps nothing (`atom_suppress`).
+        // A session that cannot be replayed leaves `prep_redo_cmd`: `.` is the put alone, outside Visual mode.
+        if !self.replaying {
+            self.redo_vis = None;
+            if !self.vis_void {
+                if let Some((rk, mut vcol, lines)) = self.resel_visual {
+                    // `do_pending_operator(cap, 0, false)`: the inner linewise delete leaves `w_curswant` at old_col 0 (no `MAXCOL`).
+                    if kind == VKind::Line && vcol == usize::MAX {
+                        vcol = 0;
+                    }
+                    self.redo_vis = Some(((rk, vcol, lines), put_at));
+                }
+            } else {
+                self.rec_cmd = Some((None, String::new(), put_at));
             }
         }
         self.scripts.msg_silent -= 1;
@@ -6226,12 +6243,9 @@ impl Editor {
         if (key.code != KeyCode::Escape && !ctrl_c) || self.insert_pending.is_some() {
             self.insert_keys.push(key);
         }
-        // Cursor keys are not part of what an insertion types: not for the repeat, nor for `.`, nor for the `.` register.
+        // Cursor keys are not part of what an insertion types: not for the repeat, nor for the `.` register (`.` is `start_arrow`'s).
         if matches!(key.code, KeyCode::Left | KeyCode::Right | KeyCode::Up | KeyCode::Down | KeyCode::Home | KeyCode::End | KeyCode::PageUp | KeyCode::PageDown) && self.insert_pending.is_none() {
             self.insert_keys.pop();
-            if !self.replaying && self.mode == Mode::Insert {
-                self.rec.pop();
-            }
         }
         // `ins_bs`: `did_ai` stays after a Backspace (`Ctrl+W`, `Ctrl+U`) unless it joined lines or left the cursor in the first two
         // columns; the key after it sees what it left.
@@ -6477,6 +6491,7 @@ impl Editor {
                 // `AppendCharToRedobuff(K_INS)`: after a cursor key (or `Ctrl+O`) the insertion that `.` repeats has ended, the key is
                 // added after it (and `.` then starts Insert mode again).
                 if self.arrow_used
+                    && self.arrow_jump
                     && !self.replaying
                     && let Some(lc) = self.last_change.as_mut()
                 {
@@ -6691,9 +6706,17 @@ impl Editor {
             }
             _ => {}
         }
-        // `start_arrow`: after a cursor key that moved (`Home` and `End` always start it) the insert is not repeated any more.
-        if moves && !self.arrow_used && (before != (self.win.line, self.win.col) || before_add != self.win.coladd || matches!(key.code, KeyCode::Home | KeyCode::End)) {
-            self.start_arrow(before);
+        // `start_arrow`: a cursor key that moved (`Home` and `End` always do) ends the insertion; a jump also ends what `.` repeats.
+        let jump = matches!(key.code, KeyCode::PageUp | KeyCode::PageDown)
+            || (matches!(key.code, KeyCode::Up | KeyCode::Down) && key.modifiers.contains(KeyModifiers::SHIFT))
+            || (matches!(key.code, KeyCode::Home | KeyCode::End) && key.modifiers.contains(KeyModifiers::CONTROL));
+        let moved = before != (self.win.line, self.win.col) || before_add != self.win.coladd || matches!(key.code, KeyCode::Home | KeyCode::End);
+        // `.` has a cursor key that moved, until a jump; a jump has the Esc `start_arrow` puts in its place.
+        if moves && !self.replaying && self.mode == Mode::Insert && !(moved && !jump && !(self.arrow_used && self.arrow_jump)) && self.rec.last() == Some(&key) {
+            self.rec.pop();
+        }
+        if moves && moved && (!self.arrow_used || (jump && !self.arrow_jump)) {
+            self.start_arrow(before, jump);
         }
     }
 
@@ -7022,6 +7045,7 @@ impl Editor {
     /// where it was when the cursor moved right of it (no new insertion for the block operators then).
     fn stop_arrow(&mut self) {
         self.arrow_used = false;
+        let jumped = mem::take(&mut self.arrow_jump);
         let need_undo = self.ins_need_undo;
         self.u_save_cursor();
         self.ins_need_undo = false;
@@ -7040,7 +7064,8 @@ impl Editor {
         let key = self.insert_keys.pop();
         self.insert_keys.clear();
         self.insert_keys.extend(key);
-        if !self.replaying {
+        // (After a cursor key the insert `.` repeats goes on.)
+        if !self.replaying && jumped {
             let n = self.rec.len().saturating_sub(1);
             self.rec_cmd = Some((None, "i".into(), n));
         }
@@ -7087,7 +7112,12 @@ impl Editor {
                     self.win.col = self.coladvance(l, start);
                     self.win.want_set = true;
                     if !self.arrow_used {
-                        self.start_arrow(before);
+                        self.start_arrow(before, false);
+                    }
+                    // `start_arrow` captures `CTRL-G j` and `CTRL-G k` in what `.` repeats.
+                    if !self.replaying {
+                        self.rec.push(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::CONTROL));
+                        self.rec.push(char_key(if down { 'j' } else { 'k' }));
                     }
                 } else {
                     // `ins_up`, `ins_down`: no line there.
@@ -7104,23 +7134,30 @@ impl Editor {
     /// `start_arrow`: a cursor key that moved ends the insertion as Esc does (the text typed so far is the last inserted text,
     /// `'[` and `']` are its ends, the undo group is closed); the next change starts a new one (`stop_arrow`). `end` is where the
     /// cursor was before the key.
-    fn start_arrow(&mut self, end: Pos) {
+    /// `jump`: a move `start_arrow` gets no key for (`NUL`), which also ends what `.` repeats; after a cursor key `.` repeats the
+    /// whole insert, the key included (64a301184e).
+    pub(super) fn start_arrow(&mut self, end: Pos, jump: bool) {
         if !self.arrow_used {
             self.stop_insert_format();
+            // `stop_insert`: abandon replace stack
+            self.rstack.clear();
+            self.insert_repeat.0 = 1;
+            let keys = mem::take(&mut self.insert_keys);
+            self.last_insert_keys = Some(keys.clone());
+            self.last_insert = Some(keys_text(&keys));
+            let end = self.mark_off(end.0, end.1);
+            self.set_op_marks(end, end);
+            if let Some((l, c)) = self.ins_start {
+                self.put_mark('[', l, c);
+            }
+        } else if !jump || self.arrow_jump {
+            return;
         }
-        self.arrow_used = true;
-        // `stop_insert`: abandon replace stack
-        self.rstack.clear();
-        self.insert_repeat.0 = 1;
-        let keys = mem::take(&mut self.insert_keys);
-        self.last_insert_keys = Some(keys.clone());
-        self.last_insert = Some(keys_text(&keys));
-        let end = self.mark_off(end.0, end.1);
-        self.set_op_marks(end, end);
-        if let Some((l, c)) = self.ins_start {
-            self.put_mark('[', l, c);
-        }
+        // (After a cursor key the session goes on: the `.` it sets here is replaced when it ends.)
+        self.redo_force |= self.arrow_used;
         self.end_command();
+        self.arrow_used = true;
+        self.arrow_jump = jump;
     }
 
     /// `Ctrl+O` in Insert mode leaves it for one Normal command (`restart_edit`). `visual`: the mouse started a Visual area while
@@ -7145,7 +7182,9 @@ impl Editor {
         {
             self.insert_keys.pop();
         }
-        if !self.arrow_used {
+        if !self.arrow_used || !self.arrow_jump {
+            // `ins_esc` appends the Esc after a cursor key too: the session with its moves is what `.` repeats.
+            self.redo_force |= self.arrow_used;
             if let Some(key) = key
                 && !self.replaying
                 && self.rec.last() == Some(&key)
@@ -7153,6 +7192,8 @@ impl Editor {
                 self.rec.pop();
                 self.rec.push(KeyCode::Escape.into());
             }
+        }
+        if !self.arrow_used {
             let keys = self.insert_keys.clone();
             self.last_insert = Some(keys_text(&keys));
             self.last_insert_keys = Some(keys);
@@ -7238,6 +7279,8 @@ impl Editor {
         // (`Insstart` is a byte: the text before it may have changed, the mark is still that byte of the line.)
         let start_b = self.ins_start_b;
         let was_arrow = self.arrow_used;
+        // `ins_esc` after a cursor key: the Esc closes the session `.` repeats, moves included.
+        self.redo_force |= was_arrow && !mem::take(&mut self.arrow_jump);
         (self.ins_start_orig, self.ins_start_b, self.update_orig) = (None, None, true);
         self.arrow_used = false;
         self.ins_edited = false;
@@ -8004,8 +8047,6 @@ impl Editor {
         let start_add = self.win.coladd;
         self.set_anchor((self.win.line, self.win.col));
         self.anchor_add = start_add;
-        // The byte column of the cursor (`w_cursor.col`), which may be inside a char of the line it ends on.
-        let mut cursor_byte = graphemes::byte_of(&self.buf.doc.text().line(self.anchor.0), self.anchor.1);
         if rk != VKind::Char || rlines > 1 {
             self.win.line = (self.win.line + rlines.saturating_mul(cnt) - 1).min(self.line_count() - 1);
             // `check_cursor`: the byte column, cut at the end of the line (the NUL is allowed in Visual mode, not with
@@ -8013,16 +8054,12 @@ impl Editor {
             let text = self.buf.doc.text();
             let (first, last) = (text.line(self.anchor.0), text.line(self.win.line));
             let max = if self.visual_past() { last.len() } else { graphemes::prev(&last, last.len()) };
-            cursor_byte = graphemes::byte_of(&first, self.anchor.1).min(max);
+            // (The byte column of the cursor, `w_cursor.col`, may be inside a char of the line it ends on.)
+            let cursor_byte = graphemes::byte_of(&first, self.anchor.1).min(max);
             self.win.col = graphemes::col_of(&last, cursor_byte);
         }
         if rk == VKind::Char {
-            if rlines <= 1 && self.replaying {
-                // `redo_VIsual_busy`: `w_virtcol + rv_vcol - 1` in a C `int`; a `$` area (`MAXCOL`) wraps to a negative
-                // column, which `coladvance` takes for column 0.
-                let w = (self.cursor_vcols().2 as i64 + rvcol.min(0x7fff_ffff) as i64 - 1) as i32;
-                self.win.want_col = w.max(0) as usize;
-            } else if rlines <= 1 {
+            if rlines <= 1 {
                 self.win.want_col = self.cursor_vcols().2;
                 self.win.want_col = self.win.want_col.saturating_add(rvcol.saturating_mul(cnt)).saturating_sub(usize::from(!self.sel_exclusive()));
             } else {
@@ -8032,19 +8069,15 @@ impl Editor {
             (self.win.col, self.win.coladd) = (c, ad);
             self.win.want_set = false;
         }
-        if rvcol == usize::MAX && !(self.replaying && rk == VKind::Char && rlines <= 1) {
+        if rvcol == usize::MAX {
             self.win.want_col = usize::MAX;
             let (c, ad, _) = self.getvpos(self.win.line, usize::MAX);
             (self.win.col, self.win.coladd) = (c, ad);
             self.win.want_set = false;
         } else if rk == VKind::Block {
-            // As wide as the block was, `count` times, from the column of the cursor on the line the area starts on: the
-            // column `check_cursor` left on the last line (Visual mode: up to its end).
-            // (The column is a byte one: `check_cursor` cuts it at the length of the last line, and on the first line it is in
-            // the char that holds that byte.)
+            // As wide as the block was, `count` times, from the column of `Visual.start` (the cursor where the area starts).
             let line = self.win.line;
-            let text = self.buf.doc.text();
-            let first_col = graphemes::col_of(&text.line(self.anchor.0), cursor_byte);
+            let first_col = self.anchor.1;
             self.win.line = self.anchor.0;
             let col = self.win.col;
             self.win.col = first_col;
@@ -8056,9 +8089,8 @@ impl Editor {
             self.win.want_col = w;
             self.win.col = self.coladvance(self.win.line, w);
             self.win.want_set = false;
-        } else if rk != VKind::Char || !self.replaying {
-            // (`w_set_curswant`: the wanted column is where the cursor ended; the `.` of a charwise area, `redo_VIsual`, keeps
-            // the one it set.)
+        } else {
+            // (`w_set_curswant`: the wanted column is where the cursor ended.)
             self.win.want_set = true;
         }
     }

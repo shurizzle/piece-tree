@@ -710,6 +710,10 @@ impl Editor {
 
     /// `flush_buffers(FLUSH_MINIMAL)`: what a mapping put in front goes, the keys that were typed stay.
     fn flush_mapped(&mut self) {
+        // (`flush_buffers` with `tb_maplen`: the mapping never completes, `atom_composite_abort`.)
+        if self.tb.front().is_some_and(|t| t.mapped) {
+            self.atom_abort();
+        }
         while self.tb.front().is_some_and(|t| t.mapped) {
             self.tb.pop_front();
         }

@@ -184,7 +184,8 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
                         // Neovim's main loop (`normal_check`) updates `curswant` before it reads the next typed line, as the
                         // `:` key does in rim.
                         e.update_topline_cursor();
-                        e.run_command(line);
+                        // The line is typed after `:`, a command of Normal mode: its frame is the toplevel one.
+                        e.atom_frame(|e| e.run_command(line));
                     }
                 }
             }

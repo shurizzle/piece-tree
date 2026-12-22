@@ -296,7 +296,8 @@ fn undo_clamps_the_cursor() {
     let mut e = run("ab", "Acdef\x1b");
     assert_eq!(pos(&e), (0, 5));
     feed(&mut e, "u");
-    assert_eq!(pos(&e), (0, 1));
+    // Undo puts the cursor where the action began (`uh_cursor = atom_origin_pos`, Neovim 0.13): before `A`.
+    assert_eq!(pos(&e), (0, 0));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -2112,14 +2113,22 @@ fn set_options() {
     // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
     assert_eq!(e.msg(), "  tabstop=4\nE518: Unknown option: foo");
     // A bare `:set` lists the options that are not at their default, in columns of 20.
-    assert_eq!(run("a", ":set all&\n:set\n").msg(), "--- Options ---");
-    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{}", "  ignorecase", "  shiftwidth=5", "  tabstop=3"));
-    // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); a global-local
-    // option without a local value is listed empty (`completeopt=`, `path=`, `tags=`), as in Neovim.
-    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(), format!(
-            "--- Local option values ---\n{:<20}{:<20}{:<20}{}\n{:<20}{:<20}{}\n{:<20}{:<20}{}",
-            "  completeopt=", "  grepprg=", "  shiftwidth=5", "  tags=", "  errorformat=", "  makeprg=", "  tabstop=3", "  grepformat=", "  path=", "  tagcase="
-        ));
+    // The default of 'scroll' is 0, so the window's value is listed.
+    assert_eq!(run("a", ":set all&\n:set\n").msg(), "--- Options ---\n  scroll=11");
+    assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:set\n").msg(), format!("--- Options ---\n{:<20}{:<20}{:<20}{}", "  ignorecase", "  scroll=11", "  shiftwidth=5", "  tabstop=3"));
+    // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); an unset local
+    // value is listed when it is not the default: empty (`completeopt=`, `statusline=`), -1 (`scrolloff=-1`), `--` for a flag
+    // (`--autoread`), as in Neovim 0.13. (Neovim lists 'backupcopy', 'keywordprg', 'lispwords', 'fsync' and `undolevels=-123456`
+    // too: rim has no such options, nor a local 'undolevels'.)
+    assert_eq!(
+        run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(),
+        "--- Local option values ---\n\
+         --autocomplete        grepprg=            scrolloff=-1        tabstop=3\n\
+         --autoread            listchars=          scrolloffpad=-1     tagcase=\n  \
+         completeopt=        makeprg=            shiftwidth=5        tags=\n  \
+         errorformat=        path=               sidescrolloff=-1\n  \
+         grepformat=         scroll=11           statusline="
+    );
     assert_eq!(run("a", ":set all&\n:set ts=3 sw=5 ic\n:setglobal\n").msg(), format!("--- Global option values ---\n{:<20}{}", "  shiftwidth=5", "  tabstop=3"));
     // tabstop: display, Tab key and shifts.
     let mut e = run("\tx", ":set ts=2\n");
@@ -11453,9 +11462,10 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         e.buf.path = None;
         e.msgs.clear();
         e.frame(80, 24);
-        e.source_string("case.vim", &script.join("\n"));
         // The script is an RPC request: Neovim runs it as the `K_EVENT` of a Normal mode command, whose end (`normal_finish_command`)
-        // makes the bound windows follow.
+        // makes the bound windows follow. Its frame is the toplevel one: the keys of a `feedkeys()` run in nested frames, and the
+        // action began at the cursor before the script (`atom_cmd_start`).
+        e.atom_frame(|e| e.source_string("case.vim", &script.join("\n")));
         e.check_binds();
         e.command("redraw");
         // `"mouse {button} {action} {modifier} {row} {col}` lines are mouse events after the script, at one time (`nvim_input_mouse()`),
