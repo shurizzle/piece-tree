@@ -2157,12 +2157,26 @@ impl Editor {
     }
 
     /// Destination of `:m`/`:t`: a 1-based line, 0 for the top.
-    fn dest(&mut self, arg: &str) -> Result<usize, String> {
-        // `ex_copymove`: `get_address` on the argument; it must name a line of the text (or 0).
+    fn dest(&mut self, arg: &str) -> Result<(usize, u8), String> {
+        // `ex_copymove`: `get_address` on the argument, then `get_flags`; anything after them is `E488` (0.13); the address must
+        // name a line of the text (or 0).
         let cur = self.win.line as i64 + 1;
-        let (n, _) = self.get_address(arg, AddrType::Lines, false, false, cur)?;
+        let (n, used) = self.get_address(arg, AddrType::Lines, false, false, cur)?;
+        let mut rest = arg[used..].trim_start_matches([' ', '\t']);
+        let mut flags = 0;
+        while let Some(c) = rest.chars().next().filter(|c| "lp#".contains(*c)) {
+            flags |= match c {
+                'l' => EXFLAG_LIST,
+                '#' => EXFLAG_NR,
+                _ => script::cmdline::EXFLAG_PRINT,
+            };
+            rest = rest[1..].trim_start_matches([' ', '\t']);
+        }
+        if !rest.is_empty() {
+            return Err(format!("E488: Trailing characters: {rest}"));
+        }
         match n {
-            Some(n) if n >= 0 && n <= self.line_count() as i64 => Ok(n as usize),
+            Some(n) if n >= 0 && n <= self.line_count() as i64 => Ok((n as usize, flags)),
             _ => Err("E16: Invalid range".into()),
         }
     }
@@ -2170,7 +2184,7 @@ impl Editor {
     /// `:m {address}`: the lines go below the address; the cursor ends on the last one.
     fn move_lines(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
         let (a, b) = self.range0(r, false)?;
-        let dest = self.dest(arg)?;
+        let (dest, flags) = self.dest(arg)?;
         if dest > a && dest <= b {
             return Err("E134: Cannot move a range of lines into itself".into());
         }
@@ -2237,13 +2251,14 @@ impl Editor {
         if moves && n > self.buf.opts.report && !self.scripts.global_busy {
             self.info(format!("{n} line{} moved", if n == 1 { "" } else { "s" }));
         }
+        self.may_print(flags);
         Ok(())
     }
 
     /// `:t {address}`/`:co`: a copy of the lines below the address; the cursor on its last line.
     fn copy_lines(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
         let (a, b) = self.range0(r, false)?;
-        let dest = self.dest(arg)?;
+        let (dest, flags) = self.dest(arg)?;
         let block = self.lines_text(a, b);
         self.u_save(dest, dest + 1);
         self.insert_lines(dest, &block);
@@ -2254,6 +2269,7 @@ impl Editor {
         self.u_clearline();
         self.line_wanted_col(dest + b - a);
         self.msgmore((b - a + 1) as i64);
+        self.may_print(flags);
         Ok(())
     }
 
@@ -2367,23 +2383,20 @@ impl Editor {
             // Nothing is kept in the black hole: one empty line.
             '_' => Some(Reg { text: String::new(), kind: RegKind::Char }),
             '.' => {
-                // `do_put('_')` makes the empty line; then Neovim types `i`, the text inserted last and Esc, and goes to
-                // `'[`, once the command is done (`stuff_inserted`); none inserted yet is an error after the line.
-                let at = if bang { l2 - 1 } else { l2 };
-                self.insert_lines(at, "");
-                let off = self.offset_of((at, 0));
-                self.put_off('[', off);
-                self.put_off(']', off);
-                self.set_dot(off);
-                self.first_line(at);
-                self.msgmore(1);
+                // 0.13 stuffs `<Cmd>put _<CR>` for the empty line, then `i`, the text inserted last and Esc (`stuff_inserted`), then
+                // `g'[`, and runs them before the command ends (`exec_stuffed`); none inserted yet is `E29`, whose `emsg` flushes
+                // what was stuffed before it, the line too, but not the `g'[` after it.
                 let Some(keys) = self.last_insert_keys.clone() else {
-                    return Err("E29: No inserted text yet".into());
+                    self.error("E29: No inserted text yet");
+                    let l = self.mark('[').map_or(self.win.line, |off| self.pos_of(off).0);
+                    self.first_line(l);
+                    return Ok(());
                 };
                 let mut stuffed = vec![KeyEvent::from(KeyCode::Char('i'))];
                 stuffed.extend(keys);
                 stuffed.push(KeyCode::Escape.into());
-                self.scripts.stuffed.push(stuffed);
+                self.scripts.stuffed.push((Some(if bang { "put! _" } else { "put _" }), stuffed));
+                self.run_stuffed();
                 return Ok(());
             }
             '=' => {
@@ -2464,7 +2477,10 @@ impl Editor {
     /// Runs `keys` as typed in Normal mode; an unfinished command or insert ends as with Esc.
     /// What commands stuffed into the typeahead (`:put .`), typed when the command line is done, each followed by `g'[`.
     pub(super) fn run_stuffed(&mut self) {
-        for keys in std::mem::take(&mut self.scripts.stuffed) {
+        for (cmd, keys) in std::mem::take(&mut self.scripts.stuffed) {
+            if let Some(cmd) = cmd {
+                self.command(cmd);
+            }
             self.run_keys(&keys);
             if let Some(off) = self.mark('[') {
                 // `g'[`: the first non-blank of the line of `'[`.

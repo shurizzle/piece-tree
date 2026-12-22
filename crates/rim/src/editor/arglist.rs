@@ -453,27 +453,30 @@ impl Editor {
                     let n = l2 - l1 + 1;
                     if !arg.is_empty() {
                         self.error("E474: Invalid argument");
-                    } else if n <= 0 {
+                        return Ok(());
+                    }
+                    if n <= 0 {
                         // Not an error for `:%argdel` of an empty list.
                         if l1 != 1 || l2 != 0 {
                             self.error("E16: Invalid range");
                         }
-                    } else {
-                        self.alist_mut().drain(l1 as usize - 1..l2 as usize);
-                        let idx = self.win.arg_idx as isize;
-                        if idx >= l2 {
-                            self.win.arg_idx = (idx - n) as usize;
-                        } else if idx > l1 {
-                            self.win.arg_idx = l1 as usize;
-                        }
-                        if self.alist().is_empty() {
-                            self.win.arg_idx = 0;
-                        } else if self.win.arg_idx >= self.alist().len() {
-                            self.win.arg_idx = self.alist().len() - 1;
-                        }
+                        return Ok(());
+                    }
+                    self.alist_mut().drain(l1 as usize - 1..l2 as usize);
+                    let idx = self.win.arg_idx as isize;
+                    if idx >= l2 {
+                        self.win.arg_idx = (idx - n) as usize;
+                    } else if idx > l1 {
+                        self.win.arg_idx = l1 as usize;
                     }
                 } else {
                     self.do_arglist(arg, What::Del, 0, false);
+                }
+                // 0.13: the index is kept inside the list after deleting by name too.
+                if self.alist().is_empty() {
+                    self.win.arg_idx = 0;
+                } else if self.win.arg_idx >= self.alist().len() {
+                    self.win.arg_idx = self.alist().len() - 1;
                 }
             }
         }

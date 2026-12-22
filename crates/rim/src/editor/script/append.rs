@@ -74,6 +74,38 @@ impl Editor {
         self.append_finish(&st);
     }
 
+    /// `ex_append` with `eap->skip` (9.2.1159): the command is not run, its lines up to the `.` are only read, so they are not taken
+    /// for commands.
+    pub(super) fn ex_append_skip(&mut self, arg: &str, next: &mut Option<String>) {
+        let mut arg = arg;
+        let reading = self.scripts.readers.last().is_some_and(|r| !matches!(r.base, ReaderBase::None));
+        loop {
+            // `get_append_line`.
+            let theline = if let Some(rest) = arg.strip_prefix('|') {
+                let t = rest.to_string();
+                arg = "";
+                t
+            } else if !reading {
+                let Some(n) = next.take() else { return };
+                match n.split_once('\n') {
+                    Some((l, rest)) => {
+                        *next = Some(rest.to_string());
+                        l.to_string()
+                    }
+                    None => n,
+                }
+            } else {
+                match self.ea_getline(true) {
+                    Some(l) => l,
+                    None => return,
+                }
+            };
+            if theline == "." {
+                return;
+            }
+        }
+    }
+
     fn append_begin(&mut self, long: &str, line2: usize, forceit: bool, change_indent: Option<usize>) -> AppendState {
         // The `!` flag toggles 'autoindent'.
         let ai = self.buf.opts.autoindent != forceit;

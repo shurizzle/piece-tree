@@ -775,8 +775,8 @@ E1210: Number required for argument 4
 Error in {file}:
 line    1:
 E117: Unknown function: nosuch
-0
-[]
+1
+['{file} line 1: msg: Expected ''x'' but got ''{file}'': msg']
 "---
 
 Error in {file}:

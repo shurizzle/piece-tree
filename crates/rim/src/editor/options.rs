@@ -2231,7 +2231,7 @@ impl Options {
             // `did_set_tagcase`: the values of `opt_tc_values`; an empty local value is the global one (`set_one` refuses an empty global one).
             "tagcase" => {
                 if !value.is_empty() {
-                    opt_strings_flags(value, &["followic", "ignore", "match", "followscs", "smart"], false)?;
+                    opt_strings_flags(value, TAGCASE_VALUES, false)?;
                 }
                 self.tagcase = value.to_string();
             }
@@ -2833,8 +2833,9 @@ impl Options {
         let old = self.show(name).split_once('=').map(|x| x.1.to_string()).unwrap_or_default();
         let (new, used) = stropt_get_newval(meta(name), &old, value, op);
         argp = p + 1 + used;
+        // `did_set_tagcase`: an empty global value goes through `opt_strings_flags`, which refuses it.
         if name == "tagcase" && new.is_empty() && scope != Scope::Local {
-            return (argp, Err(E_INVARG.into()));
+            return (argp, opt_strings_flags("", TAGCASE_VALUES, false));
         }
         (argp, self.set_value(name, &new))
     }
@@ -3015,6 +3016,9 @@ fn layout_options(title: &str, items: &[(String, usize)], cols: usize) -> String
     }
     out
 }
+
+/// `opt_tc_values`.
+const TAGCASE_VALUES: &[&str] = &["followic", "ignore", "match", "followscs", "smart"];
 
 /// `opt_strings_flags`: `val` is one of `values` (an empty one only when `values` has it), or with `list` items of them (a
 /// comma after the last one is fine, an empty item is not). The error names the item that is none of them and lists them all.

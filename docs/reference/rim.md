@@ -384,7 +384,7 @@ Every `:` command line is `[range] name[!] [arg]` (`ex::parse`); names take vim'
 |---|---|
 | `:[range]d [x] [count]` | delete lines (linewise register; `count` lines from the range's last line) |
 | `:[range]y [x] [count]` | yank lines; the cursor stays |
-| `:[range]m {addr}` | move the lines below `addr` (`0`: on top); into itself → `E134: Cannot move a range of lines into itself`; the address is parsed as above (`E16` when it is not a line) |
+| `:[range]m {addr}` | move the lines below `addr` (`0`: on top); into itself → `E134: Cannot move a range of lines into itself`; the address is parsed as above (`E16` when it is not a line), then the flags `l`, `p`, `#` (the line is printed); anything else after them is `E488` (0.13; `:t` too) |
 | `:[range]t {addr}` `:co` | copy the lines below `addr` |
 | `:[range]> [count]` `:<` | shift by `shiftwidth` as `>`/`<`; each extra `>`/`<` once more (`:>>>`) |
 | `:[range]j[!] [count]` | join (one address: with the next line); `!` keeps blanks and adds no space |

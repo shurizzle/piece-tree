@@ -165,6 +165,20 @@ fn skip_nomagic(l: &[u8], start: usize, delim: u8) -> usize {
     super::script::cmdline::skip_regexp_magic(&s, start, delim, false).min(l.len())
 }
 
+/// `tagfunc_cmd_kind` (9.2.0848): the "cmd" of a 'tagfunc' result as a tags file address: `Some(false)` for a line number or a
+/// `/pat/`/`?pat?`, `Some(true)` for any other Ex command (it needs a "|" terminator), none when it cannot be stored in a tag line.
+fn tagfunc_cmd_kind(cmd: &str) -> Option<bool> {
+    let b = cmd.as_bytes();
+    match b.first() {
+        Some(c) if c.is_ascii_digit() => b.iter().all(u8::is_ascii_digit).then_some(false),
+        Some(&d @ (b'/' | b'?')) => {
+            let end = super::script::cmdline::skip_regexp_magic(cmd, 1, d, false);
+            (b.get(end) == Some(&d) && end + 1 == b.len()).then_some(false)
+        }
+        _ => (!cmd.contains(['\t', '\r', '\n'])).then_some(true),
+    }
+}
+
 /// `find_extra`: the end of the address (line numbers and patterns separated by `;`), where `;"` follows it; none when it does not.
 fn find_extra(l: &[u8], start: usize) -> Option<usize> {
     let at = |i: usize| l.get(i).copied().unwrap_or(0);
@@ -810,11 +824,19 @@ impl Editor {
                 break;
             };
             let has_extra = fields.iter().any(|f| !matches!(f.0.as_str(), "name" | "filename" | "cmd"));
+            let Some(generic) = tagfunc_cmd_kind(&cmd) else {
+                self.error(E_TFU_RET);
+                break;
+            };
             let line = if name_only {
                 name
             } else {
                 let mut p = format!("{name}\t{fname}\t{cmd}");
-                if has_extra {
+                if generic {
+                    // Terminate the command.
+                    p.push('|');
+                }
+                if generic || has_extra {
                     p.push_str(";\"");
                     if let Some(k) = get("kind") {
                         p.push('\t');
@@ -2024,7 +2046,8 @@ impl Editor {
             let mut pbuf = cmd_full[..pend].to_string();
             // Remove "<Tab>fieldname:value" stuff; we don't need here.
             if let Some(e) = find_extra(pbuf.as_bytes(), 0) {
-                pbuf.truncate(e);
+                // Drop a trailing "|" that terminates a generic Ex command, so it is not run as an empty command separator.
+                pbuf.truncate(if e > 0 && pbuf.as_bytes()[e - 1] == b'|' { e - 1 } else { e });
             }
             // Expand file name, when needed (for environment variables).  If 'tagrelative' option set, change file name.
             let mut fname = self.expand_tag_fname(fname, &m.tag_fname, true);

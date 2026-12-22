@@ -1769,5 +1769,7 @@ pub(super) fn skipped_when_inactive(long: &str) -> bool {
     !matches!(
         long,
         "while" | "endwhile" | "for" | "endfor" | "if" | "elseif" | "else" | "endif" | "call" | "defer" | "echo" | "echoerr" | "echomsg" | "echon" | "execute" | "let" | "const" | "unlet" | "lockvar" | "unlockvar" | "function" | "delfunction" | "return" | "try" | "catch" | "finally" | "endtry" | "throw" | "substitute" | "&" | "&&" | "~" | "syntax" | "match" | "vertical"
+            // They read a block of lines (9.2.1159).
+            | "append" | "change" | "insert"
     )
 }

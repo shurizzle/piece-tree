@@ -18,6 +18,9 @@ fn load(vim: &str, golden: &str) -> (Vec<String>, Vec<String>) {
 /// Cases that differ from Neovim and are known to: (file, case numbers, from 0). Each phase of
 /// docs/reference/vimscript.md empties its part of this list; it never grows.
 /// The corpora whose cases make files and read the directory: each case runs in a directory of its own, as the oracle's does.
+/// Corpora whose case file has a fixed path, the one `tools/vimscript_oracle.py` gives it: their cases match patterns against the
+/// name of the script (`assert_fails()` and its context), which must not depend on a random directory.
+const FIXED_CASE_PATH: &[&str] = &["testing"];
 const CWD_CORPORA: &[&str] = &["float", "compl13", "compl6", "compl9", "compl10", "compl11", "compl12", "verbose", "colors", "system", "morefuncs", "winargs", "blob2", "blob3", "blobargs", "expandone", "arglist", "cmdarg", "bufopts", "readerr", "bufline", "bufinfo", "tick", "nul", "sfname", "bufwin", "changelist", "setreg", "setlocal", "file", "buftype", "mkview", "arglocal", "sign", "signedit", "argidx", "textoff", "stlbuild", "stlopt", "readcmd", "filter", "autocmd4", "autocmd5", "autocmd6", "autocmd7", "autocmd10", "autocmd12", "autocmd16", "strfuncs", "sysfuncs", "filesearch", "testing", "localdir", "cdpath", "statefuncs", "miscfuncs", "ctx", "cmdlinecomp", "wildinsert", "compl2", "listdo", "gotofile", "tag", "qf", "qfwin", "tabpage", "bind", "autowrite", "diff", "checktime", "shada", "swap", "mksession", "mkrc", "readmsg"];
 
 /// The current directory is the process's: the tests that change it take this lock for writing, the ones that read it (a
@@ -120,7 +123,14 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
         if std::env::var_os("RIM_GOLDEN_TRACE").is_some() {
             eprintln!("case {i}");
         }
-        let path = dir.join("case.vim");
+        // `FIXED_CASE_PATH` of `tools/vimscript_oracle.py`: the case file where the oracle put it.
+        let path = if FIXED_CASE_PATH.contains(&name) {
+            let c = fs::canonicalize("/tmp").unwrap().join("rim-case").join(name).join(i.to_string());
+            fs::create_dir_all(&c).unwrap();
+            c.join("case.vim")
+        } else {
+            dir.join("case.vim")
+        };
         fs::write(&path, format!("{script}\n")).unwrap();
         let mut e = ed("");
         // The groups of Neovim, not the palette of the other tests.

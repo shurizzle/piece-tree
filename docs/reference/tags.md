@@ -19,7 +19,7 @@ without 'magic', translated by `nomagic_regex` (`\(`, `\*`, `\/`, `^`, `$`).
 
 'tagfunc' (`findtags_apply_tfu`): called with the pattern, the flags (`c` at the cursor, `i` Insert completion, `r` a regexp) and
 `{'buf_ffname': ...}`; `v:null` falls back to the files, a List of Dictionaries is the matches (`name`, `filename`, `cmd`, `kind`,
-`user_data`, the other keys extra fields), anything else `E987`/`E986`; it may not change the tag stack (`E986` from
+`user_data`, the other keys extra fields), anything else `E987`/`E986`; a "cmd" that is neither a line number nor one `/pat/`/`?pat?` with nothing after it is a generic Ex command, stored with a `|` terminator (dropped again by `jumpto_tag`), and one with a Tab, CR or NL is `E987` (`tagfunc_cmd_kind`, 9.2.0848); it may not change the tag stack (`E986` from
 `settagstack()`, `E1299` when the window closes, `tfu_in_use`).
 
 ## The tag stack

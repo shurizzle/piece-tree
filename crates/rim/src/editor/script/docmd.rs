@@ -340,7 +340,7 @@ pub(in crate::editor) struct State {
     /// The command that ran ends its line (an `:unlet` whose lvalue failed): no command after it.
     pub drop_next: bool,
     /// Keys a command put into the typeahead (`:put .`), typed once the outermost command line is done.
-    pub stuffed: Vec<Vec<crate::keys::KeyEvent>>,
+    pub stuffed: Vec<(Option<&'static str>, Vec<crate::keys::KeyEvent>)>,
     /// Keys `feedkeys()` queued without the 'x' flag, run by the next call that has it.
     pub feedq: Vec<(crate::keys::KeyEvent, bool, bool)>,
     /// The register, count and flags `do_one_cmd` read for the command that runs (`eap->regname`, the count, `eap->flags`).
@@ -608,9 +608,9 @@ impl Editor {
     fn get_list_line(&mut self, c: usize) -> Option<String> {
         let (list, next) = &self.scripts.list_cookies[c];
         let n = next.get();
-        // `usize::MAX`: the last item was taken (`li` is NULL), what is added later is not read.
-        let item = list.borrow().get(n).cloned().filter(|_| n != usize::MAX)?;
-        next.set(if n + 1 < list.borrow().len() { n + 1 } else { usize::MAX });
+        // A command may have changed the List: the item is found by its index (9.2.1443).
+        let item = list.borrow().get(n).cloned()?;
+        next.set(n + 1);
         self.str_chk(&item)
     }
 
@@ -1254,7 +1254,7 @@ impl Editor {
                 break 'doend;
             }
             // `EX_MODIFY`: a buffer that is not 'modifiable' takes none of these.
-            if !self.buf.opts.modifiable && matches!(long, "append" | "center" | "change" | "copy" | "delete" | "insert" | "join" | "left" | "move" | "put" | "read" | "retab" | "right" | "sort" | "t" | "diffpatch") {
+            if !skip && !self.buf.opts.modifiable && matches!(long, "append" | "center" | "change" | "copy" | "delete" | "insert" | "join" | "left" | "move" | "put" | "read" | "retab" | "right" | "sort" | "t" | "diffpatch") {
                 errormsg = Some("E21: Cannot make changes, 'modifiable' is off".into());
                 break 'doend;
             }
@@ -1323,6 +1323,10 @@ impl Editor {
                 }
                 "loadkeymap" if !skip => {
                     self.ex_loadkeymap();
+                    Ok(())
+                }
+                "append" | "insert" | "change" if skip => {
+                    self.ex_append_skip(bare, &mut next);
                     Ok(())
                 }
                 "append" | "insert" | "change" if !skip => {
@@ -1591,7 +1595,7 @@ impl Editor {
                     self.menu_emsg(r);
                     Ok(())
                 }
-                "let" if skip => {
+                "let" | "const" if skip => {
                     if let Some(h) = cmdline::heredoc_arg(bare) {
                         let cmdline = self.scripts.cmdlinep.clone();
                         if self.heredoc_is_typed(h) {

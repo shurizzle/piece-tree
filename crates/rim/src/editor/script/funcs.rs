@@ -3571,8 +3571,8 @@ pub(super) fn f_execute(e: &mut Editor, a: &[Value]) -> Value {
     }
     match &a[0] {
         Value::List(l) => {
-            let next = std::rc::Rc::new(std::cell::Cell::new(if l.borrow().is_empty() { usize::MAX } else { 0 }));
-            e.scripts.for_watch.push((dumpster::unsync::Gc::as_ptr(l) as usize, std::rc::Rc::downgrade(&next)));
+            // `listline_T`: an index, not a watched item, so a removed item moves the next ones back under it.
+            let next = std::rc::Rc::new(std::cell::Cell::new(0));
             e.scripts.list_cookies.push((l.clone(), next));
             e.scripts.next_base = Some(super::docmd::ReaderBase::List(e.scripts.list_cookies.len() - 1));
             e.do_cmdline(None, false, true, true);

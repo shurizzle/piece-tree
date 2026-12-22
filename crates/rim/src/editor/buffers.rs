@@ -957,6 +957,10 @@ impl Editor {
             let here = self.mark_at(self.offset());
             self.buf.marks.insert('"', here);
         }
+        // `close_buffer` (9.2.0581): a window leaving a quickfix buffer loses 'winfixheight'.
+        if self.buf.opts.buftype == "quickfix" {
+            self.win.opts.winfixheight = false;
+        }
         if self.buf_nwindows() == 1 {
             self.buf_win_leave(prev, action);
             // `set_curbuf`: the buffer is entered unless the autocommands deleted it, entered it already or aborted.

@@ -59,14 +59,28 @@ def normalize(out):
     return out
 
 
-def run_case(nvim, script, typed=False, splices=False):
+# Corpora whose case file has a fixed path, the one rim's harness gives it too (`FIXED_CASE_PATH` of golden.rs): their cases
+# match patterns against the name of the script, which must not depend on a random temporary directory.
+FIXED_CASE_PATH = {"testing"}
+
+
+def case_file(d, corpus, i):
+    if corpus in FIXED_CASE_PATH:
+        c = pathlib.Path("/tmp").resolve() / "rim-case" / corpus / str(i)
+        c.mkdir(parents=True, exist_ok=True)
+        return c / "case.vim"
+    return d / "case.vim"
+
+
+def run_case(nvim, script, typed=False, splices=False, corpus="", i=0):
     with tempfile.TemporaryDirectory() as d:
         d = pathlib.Path(d).resolve()
+        case = case_file(d, corpus, i)
         if splices:
             # `on_bytes` is what the folds of Neovim hear of an edit: a case prints the splices that follow its `"attach` line.
             attach = "lua _G.sp = {} vim.api.nvim_buf_attach(0, false, {on_bytes = function(_, _, _, sr, sc, sb, orow, oc, ob, nr, nc, nb) table.insert(_G.sp, table.concat({sr, sc, sb, orow, oc, ob, nr, nc, nb}, ' ')) end})"
             script = script.replace('"attach', attach)
-        (d / "case.vim").write_text(script + "\n")
+        case.write_text(script + "\n")
         # One `-c` per command: an error aborts the rest of a command line, and `silent!` would
         # change how errors are reported (their source is repeated every time).
         if typed:
@@ -83,7 +97,7 @@ def run_case(nvim, script, typed=False, splices=False):
                     groups.append([l])
             body = ["call feedkeys(':' . '{}' . \"\\r\", '{}')".format("' . \"\\r\" . '".join(x.replace("'", "''") for x in g), flags) for g in groups]
         else:
-            body = ["source {c}".format(c=d / "case.vim")]
+            body = ["source {c}".format(c=case)]
         cmds = [
             # A file, not a variable: `redir => g:out` would be a global of the script.
             "redir! > {o}".format(o=d / "out.txt"),
@@ -100,7 +114,7 @@ def run_case(nvim, script, typed=False, splices=False):
         except subprocess.TimeoutExpired:
             return HANG
         out = (d / "out.txt").read_bytes().decode(errors="replace")  # not read_text: it turns \r into \n
-        return normalize(out.replace(str(d / "case.vim"), "{file}"))
+        return normalize(out.replace(str(case), "{file}"))
 
 
 def main():
@@ -130,7 +144,8 @@ def main():
             scripts = [pre + x.replace("set ft=lua", "set ft=lua | lua vim.treesitter.start()") for x in scripts]
         # Each case runs in its own directory and Neovim process: all the cores work.
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
-            outs = list(pool.map(lambda s: run_case(nvim, s, typed, f.name.startswith("splices")), scripts))
+            corpus = f.name[: -len(".vim")]
+            outs = list(pool.map(lambda a: run_case(nvim, a[1], typed, f.name.startswith("splices"), corpus, a[0]), enumerate(scripts)))
         (f.parent / (f.name[: -len(".vim")] + ".golden")).write_text(f"{version}\n" + f"\n{SEP}\n".join(outs))
         print(f"{f.name}: {len(outs)} cases")
 
