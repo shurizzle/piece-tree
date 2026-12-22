@@ -1114,6 +1114,11 @@ pub struct Editor {
     global_opts: Options,
 }
 
+/// Whether a line ends with a blank.
+fn at_head_has_blanks(l: &str) -> bool {
+    l.ends_with([' ', '\t'])
+}
+
 impl Editor {
     pub fn new(doc: Document, path: PathBuf) -> Self {
         Self::with_path(doc, Some(path))
@@ -4283,13 +4288,14 @@ impl Editor {
     fn open_line(&mut self, below: bool) {
         // `open_line`: the indent is made again (`set_indent`) with tabs and spaces as 'expandtab' says, not copied.
         let line = self.buf.doc.text().line(self.win.line).into_owned();
+        let ai = self.buf.opts.autoindent;
         let raw = self.indent_of(self.win.line);
-        let newindent = self.buf.opts.indent_width(&raw);
+        let newindent = if ai { self.buf.opts.indent_width(&raw) } else { 0 };
         let do_comments = self.has_format_option('o');
         let cino = self.cino();
         let do_cindent = self.cindent_on() && self.in_cinkeys(if below { 0x101 } else { 0x102 }, b' ', true, &cino);
         let after_code = self.buf.opts.cindent && do_cindent && below && !self.has_format_option('/');
-        let (prefix, _, _) = self.comment_prefix(self.win.line, &line, line.len(), newindent, do_comments, !below, false, after_code);
+        let (prefix, leader_len, _) = self.comment_prefix(self.win.line, &line, line.len(), newindent, do_comments, !below, false, after_code);
         let indent = prefix;
         let lines_before = self.line_count();
         self.swap_batch += 1;
@@ -4318,8 +4324,8 @@ impl Editor {
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
         self.insert_at(graphemes::count(&indent));
-        // `open_line`: `did_ai` with 'autoindent', whatever the indent.
-        self.auto_indent = Some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader.
+        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
         self.can_cindent = true;
         if do_cindent {
             self.do_c_expr_indent();
@@ -4789,7 +4795,9 @@ impl Editor {
             ('c', Kind::Linewise) => {
                 // Autoindent: the first line keeps its indent.
                 // (`op_delete` of a change keeps the indent as it is: `beginline(BL_WHITE)` and `truncate_line`.)
-                let indent = self.indent_of(a.0);
+                // (Without 'autoindent' the cursor goes to column 0 and the whole line goes.)
+                let ai = self.buf.opts.autoindent;
+                let indent = if ai { self.indent_of(a.0) } else { String::new() };
                 // `op_delete` of a change: the lines after the first are deleted, then the first is saved.
                 if b.0 > a.0 {
                     self.u_savedel(a.0 + 2, b.0 - a.0);
@@ -4841,8 +4849,8 @@ impl Editor {
                 self.set_dot(off);
                 self.win.line = a.0;
                 self.insert_at(graphemes::count(&indent));
-                // `open_line`: `did_ai` with 'autoindent', whatever the indent.
-                self.auto_indent = Some(a.0);
+                // `op_delete`: `did_ai` with 'autoindent', whatever the indent.
+                self.auto_indent = ai.then_some(a.0);
             }
             _ => {
                 if op != 'y' {
@@ -6909,13 +6917,17 @@ impl Editor {
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let raw: String = graphemes::iter(&line).take(self.win.col).take_while(|g| matches!(*g, " " | "\t")).collect();
         // `open_line` makes the indent again (`set_indent`) as 'expandtab' says, it does not copy it.
-        let mut newindent = if raw.is_empty() { 0 } else { self.buf.opts.indent_width(&raw) };
+        let ai = self.buf.opts.autoindent;
+        let mut newindent = if raw.is_empty() || !ai { 0 } else { self.buf.opts.indent_width(&raw) };
         // for ^^D command in insert mode: the indent it took away
         if let Some(w) = self.old_indent.take()
             && newindent == 0
+            && ai
         {
             newindent = w;
         }
+        // `open_line`: after an auto indent nothing was typed on the line (`did_ai`), so the blanks it ends with go.
+        let trunc_line = self.auto_indent == Some(self.win.line) && self.replacing.is_none();
         self.clear_auto_indent();
         let split = graphemes::byte_of(&line, self.win.col.min(graphemes::count(&line)));
         let saved = &line[..split];
@@ -6924,7 +6936,7 @@ impl Editor {
         let line_white = self.linewhite(self.win.line as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent && !self.has_format_option('/');
-        let (prefix, _, _) = self.comment_prefix(self.win.line, saved, split, newindent, do_comments, false, true, after_code);
+        let (prefix, leader_len, _) = self.comment_prefix(self.win.line, saved, split, newindent, do_comments, false, true, after_code);
         // Strange Vi behaviour: In Replace mode, typing a NL will not delete the character under the cursor.  Only push a NUL on the
         // replace stack, nothing to put back when the NL is deleted.  `open_line`: then the blanks it deletes after the cursor,
         // preceded by a NUL.
@@ -6940,10 +6952,16 @@ impl Editor {
         self.insert(&format!("\n{prefix}"));
         self.ins_no_break = false;
         self.marks_split = false;
-        // `open_line` with 'autoindent' (always on in rim): the blanks the text moved to the new line starts with go.
+        if trunc_line && at_head_has_blanks(&self.buf.doc.text().line(self.win.line - 1)) {
+            let head = self.win.line - 1;
+            let text = self.buf.doc.text().line(head).into_owned();
+            let start = self.buf.doc.text().line_to_offset(head);
+            self.edit_delete(start + text.trim_end_matches([' ', '\t']).len()..start + text.len());
+        }
+        // `open_line` with 'autoindent': the blanks the text moved to the new line starts with go.
         let (at, rest) = (self.win.line, self.buf.doc.text().line(self.win.line).into_owned());
         let from = graphemes::byte_of(&rest, self.win.col.min(graphemes::count(&rest)));
-        let blanks = rest.as_bytes()[from..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
+        let blanks = if ai { rest.as_bytes()[from..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count() } else { 0 };
         if replace {
             self.replace_push(&rest.as_bytes()[from..from + blanks]);
             // for each character of the new indent and comment leader, there must be a NUL on the replace stack
@@ -6962,8 +6980,8 @@ impl Editor {
         }
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
-        // `open_line`: `did_ai` with 'autoindent', whatever the indent.
-        self.auto_indent = Some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader.
+        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
         self.can_cindent = true;
         if do_cindent {
             self.do_c_expr_indent();

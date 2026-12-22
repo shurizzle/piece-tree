@@ -7,12 +7,12 @@ use crate::editor::Editor;
 impl Editor {
     /// `ex_change`: the lines of the range go, then `:insert` takes their place.
     pub(super) fn ex_change(&mut self, line1: usize, line2: usize, forceit: bool, arg: &str, next: &mut Option<String>) {
-        // `append_indent` of the first line comes from the first line of the range, before it goes (autoindent is on, `!` switches it off).
+        // `append_indent` of the first line comes from the first line of the range, before it goes ('!' toggles 'autoindent').
         // The lines that go are saved first (`u_save` fails when they are past the end: nothing is done then).
         if line2 >= line1 && line2 <= self.line_count() {
             self.u_save(line1 - 1, line2 + 1);
         }
-        let first_indent = (!forceit && line1 >= 1 && line1 <= self.line_count()).then(|| self.indent_cols(line1));
+        let first_indent = ((self.buf.opts.autoindent != forceit) && line1 >= 1 && line1 <= self.line_count()).then(|| self.indent_cols(line1));
         if !self.buf.ml_empty() {
             // `ml_delete` until the range is gone or the buffer is empty.
             let last = line2.min(self.line_count());
@@ -74,7 +74,7 @@ impl Editor {
 
     fn append_begin(&mut self, long: &str, line2: usize, forceit: bool, change_indent: Option<usize>) -> AppendState {
         // Autoindent is on in Neovim, the `!` flag toggles it.
-        let ai = !forceit;
+        let ai = self.buf.opts.autoindent != forceit;
         let mut lnum = line2;
         if long != "append" {
             lnum = lnum.saturating_sub(1);
@@ -158,6 +158,11 @@ impl Editor {
         }
         let end = if line2 < lnum { lnum } else { start };
         for (mark, l) in [('[', start), (']', end)] {
+            // Line 0 (`:change` of the whole buffer) leaves the mark unset.
+            if l == 0 {
+                self.buf.marks.remove(&mark);
+                continue;
+            }
             let l = l.clamp(1, count) - 1;
             let off = self.buf.doc.text().line_to_offset(l);
             self.put_off(mark, off);

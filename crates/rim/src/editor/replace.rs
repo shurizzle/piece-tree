@@ -214,12 +214,13 @@ impl Editor {
     /// `open_line` in Virtual Replace mode: a line break replaces the rest of the line (it goes on the stack) and goes on replacing the
     /// next line, whose start the indent is typed over; below the lines there were when it started a line is added.
     pub(super) fn vreplace_newline(&mut self) {
-        // ('autoindent' is always on in rim: the indent of the line up to the cursor, made again as 'expandtab' says, before an indent
-        // nothing was typed after goes.)
+        // (The indent of the line up to the cursor, made again as 'expandtab' says, with 'autoindent'; before an indent nothing was
+        // typed after goes.)
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
         let raw: String = line[..at].chars().take_while(|&c| c == ' ' || c == '\t').collect();
-        let newindent = if raw.is_empty() { 0 } else { self.buf.opts.indent_width(&raw) };
+        let ai = self.buf.opts.autoindent;
+        let newindent = if raw.is_empty() || !ai { 0 } else { self.buf.opts.indent_width(&raw) };
         self.clear_auto_indent();
         let l = self.win.line;
         let line = self.buf.doc.text().line(l).into_owned();
@@ -229,7 +230,7 @@ impl Editor {
         let line_white = self.linewhite(l as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent;
-        let (prefix, _, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true, after_code);
+        let (prefix, leader_len, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true, after_code);
         // a NL replaces the rest of the line, and starts replacing the next line, so push all of the characters left on the line onto
         // the replace stack.  Call twice because BS over NL expects it.
         self.replace_push_nul();
@@ -266,8 +267,8 @@ impl Editor {
             self.replace_char(c);
         }
         self.u_clearline();
-        // `open_line`: `did_ai` with 'autoindent', whatever the indent.
-        self.auto_indent = Some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader.
+        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
     }
 
     /// `gchar_cursor`: the char under the cursor, none at the end of the line.
@@ -321,8 +322,7 @@ impl Editor {
         } else {
             let mut mincol = 0;
             // keep indent
-            // ('autoindent' is always on in rim.)
-            if mode == Bs::Line {
+            if mode == Bs::Line && (self.buf.opts.autoindent || self.cindent_on()) {
                 let first = self.first_non_blank(self.win.line);
                 if first < self.win.col {
                     mincol = first;

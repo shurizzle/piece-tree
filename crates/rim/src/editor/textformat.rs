@@ -108,10 +108,12 @@ impl Editor {
         let mut do_comments = flags & FMT_DO_COM != 0;
         let mut old_indent = self.old_indent.unwrap_or(0) as i64;
         let mut redraw = false;
+        // Without 'autoindent' a blank under the cursor must not be deleted: Neovim swaps it for an 'x' while it breaks the line.
+        let x_cursor = !self.buf.opts.autoindent && self.replacing != Some(Replace::Virtual) && char_at(&self.buf.doc.text().line(self.win.line), self.win.col).is_some_and(is_white);
 
         while !self.interrupted {
             let line = self.buf.doc.text().line(self.win.line).into_owned();
-            let cur = char_at(&line, self.win.col);
+            let cur = if x_cursor { Some('x') } else { char_at(&line, self.win.col) };
             let ch = if c != '\0' { c } else { cur.unwrap_or('\0') };
             let virtcol = self.nolist_virtcol() + if ch == '\0' { 0 } else { cell_w(ch) };
             if virtcol <= textwidth {
@@ -156,7 +158,13 @@ impl Editor {
                     break;
                 }
                 let line = self.buf.doc.text().line(self.win.line).into_owned();
-                let cc = if self.win.col == startcol && c != '\0' { c } else { char_at(&line, self.win.col).unwrap_or('\0') };
+                let cc = if self.win.col == startcol && c != '\0' {
+                    c
+                } else if x_cursor && self.win.col == startcol {
+                    'x'
+                } else {
+                    char_at(&line, self.win.col).unwrap_or('\0')
+                };
                 if is_white(cc) {
                     let end_col = self.win.col;
                     let mut wcc = 0;
@@ -392,15 +400,16 @@ impl Editor {
         let split = graphemes::byte_of(&line, self.win.col);
         let rest = line[split..].to_string();
         let saved_indent = self.indent_of(line_no);
-        let mut newindent = self.buf.opts.indent_width(&saved_indent);
-        if newindent == 0 && !com_list && second_line_indent > 0 {
+        let ai = self.buf.opts.autoindent;
+        let mut newindent = if ai { self.buf.opts.indent_width(&saved_indent) } else { 0 };
+        if ai && newindent == 0 && !com_list && second_line_indent > 0 {
             newindent = second_line_indent as usize;
         }
         let cino = self.cino();
         let line_white = self.linewhite(line_no as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent;
-        let (prefix, _, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true, after_code);
+        let (prefix, leader_len, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true, after_code);
         // A line break replaces the rest of the line: push it twice (BS over NL expects that) and the rest of the line.
         self.replace_push_nul();
         self.replace_push_nul();
@@ -444,7 +453,8 @@ impl Editor {
             self.replace_char(c);
         }
         self.u_clearline();
-        self.auto_indent = Some(self.win.line);
+        // `did_ai` also when a comment leader came ("so truncating blanks works with comments").
+        self.auto_indent = (self.buf.opts.autoindent || leader_len > 0).then_some(self.win.line);
         (prefix, self.win.col, false)
     }
 
@@ -621,7 +631,10 @@ impl Editor {
                             }
                             let leader_s: String = lc.iter().collect();
                             let leading: String = leader_s.chars().take_while(|c| is_white(*c)).collect();
-                            newindent_override = Some(self.buf.opts.indent_width(&leading));
+                            // Recompute the indent, it may have changed (only with 'autoindent').
+                            if self.buf.opts.autoindent {
+                                newindent_override = Some(self.buf.opts.indent_width(&leading));
+                            }
                         }
                         leader_text = lc.iter().collect();
                         // Add the indent offset, then trim trailing spaces for it.
@@ -651,7 +664,7 @@ impl Editor {
             }
         }
         let saved = adjusted.as_deref().unwrap_or(saved0);
-        if comment_end.is_some_and(|p| saved.as_bytes().get(p..p + 2) == Some(b"*/")) {
+        if self.buf.opts.autoindent && comment_end.is_some_and(|p| saved.as_bytes().get(p..p + 2) == Some(b"*/")) {
             // We finished a C comment: line up with the line that started it.
             let text = self.buf.doc.text();
             let end_off = text.line_to_offset(line_no) + comment_end.unwrap_or(0);
@@ -694,8 +707,9 @@ impl Editor {
         let skipped = rest_start - split;
         let p_extra = &line[rest_start..];
         let saved_indent = self.indent_of(line_no);
-        let mut newindent = self.buf.opts.indent_width(&saved_indent);
-        if newindent == 0 && !com_list && second_line_indent > 0 {
+        let ai = self.buf.opts.autoindent;
+        let mut newindent = if ai { self.buf.opts.indent_width(&saved_indent) } else { 0 };
+        if ai && newindent == 0 && !com_list && second_line_indent > 0 {
             newindent = second_line_indent as usize;
         }
         let saved = &line[..split.min(line.len())];

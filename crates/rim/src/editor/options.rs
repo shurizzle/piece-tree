@@ -255,6 +255,8 @@ pub(super) struct Options {
     pub indentexpr_insecure: bool,
     /// `'indentkeys'` (buffer): the keys that reindent a line in Insert mode.
     pub indentkeys: String,
+    /// `'autoindent'` (buffer): a new line starts with the indent of the line it comes from.
+    pub autoindent: bool,
     /// `'cindent'`, `'cinkeys'`, `'cinoptions'`, `'cinwords'`, `'cinscopedecls'` (buffer): the C indenting options.
     pub cindent: bool,
     pub cinkeys: String,
@@ -646,6 +648,7 @@ impl Default for Options {
             indentexpr: String::new(),
             indentexpr_insecure: false,
             indentkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
+            autoindent: true,
             cindent: false,
             cinkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
             cinoptions: String::new(),
@@ -986,6 +989,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("equalprg", Some("ep"), false),
     ("indentexpr", Some("inde"), false),
     ("indentkeys", Some("indk"), false),
+    ("autoindent", Some("ai"), true),
     ("cindent", Some("cin"), true),
     ("cinkeys", Some("cink"), false),
     ("cinoptions", Some("cino"), false),
@@ -1680,6 +1684,7 @@ impl Options {
             "breakindent" => Some(&mut self.breakindent),
             "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
+            "autoindent" => Some(&mut self.autoindent),
             "cindent" => Some(&mut self.cindent),
             "infercase" => Some(&mut self.infercase),
             "smarttab" => Some(&mut self.smarttab),
@@ -1917,6 +1922,7 @@ impl Options {
             "equalprg" => format!("equalprg={}", self.equalprg),
             "indentexpr" => format!("indentexpr={}", self.indentexpr),
             "indentkeys" => format!("indentkeys={}", self.indentkeys),
+            "autoindent" => on(self.autoindent, name),
             "cindent" => on(self.cindent, name),
             "cinkeys" => format!("cinkeys={}", self.cinkeys),
             "cinoptions" => format!("cinoptions={}", self.cinoptions),
@@ -2958,7 +2964,7 @@ fn has_local_value(name: &str) -> bool {
         name,
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "swapfile" | "statusline" | "winbar" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
+            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "swapfile" | "statusline" | "winbar" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "autoindent" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
             | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }
