@@ -1,0 +1,255 @@
+NVIM v0.12.7
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+
+unix 1 0 0 1
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 1 0 1
+"---
+
+
+unix 1 1 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+"a" 2L, 4B
+unix 1 0 0 2
+"---
+
+
+"a" [noeol] 2L, 3B
+unix 0 0 0 2
+"---
+
+
+"a" 0L, 0B
+unix 1 0 0 1
+"---
+
+
+"a" 1L, 1B
+unix 1 0 0 1
+"---
+
+
+"a" [noeol] 1L, 1B
+unix 0 0 0 1
+"---
+
+
+"a" 2L, 4B
+unix 1 0 0 2
+"---
+
+
+"a" [noeol] 2L, 3B
+unix 0 0 0 2
+"---
+
+
+"a" 1L, 2B
+unix 1 0 0 1
+"---
+
+
+"a" [readonly] 1L, 2B
+unix 1 1 0 1
+"---
+
+
+"a" [RO] 1L, 2B
+unix 1 1 0 1
+"---
+
+
+"a" [readonly][noeol] 1L, 1B
+unix 0 1 0 1
+"---
+
+
+"a" [readonly] 1L, 2B
+unix 1 1 0 1
+"---
+
+
+"a" 1L, 2B
+unix 1 0 0 1
+"---
+
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+
+"a" [dos] 1L, 3B
+dos 1 0 0 1
+"---
+
+
+"a" [dos] 1L, 2B
+dos 1 0 0 1
+"---
+
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+
+"a" [readonly][dos] 2L, 6B
+dos 1 1 0 2
+"---
+
+"a" [dos] 2L, 6B
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+"a" [dos] 2L, 6B
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+"a" 2L, 4B
+
+"a" 3L, 6B
+unix 1 0 0 3
+"---
+
+
+"a" 1L, 2B
+unix 1 0 0 1
+
+"b" [dos] 1L, 3B
+dos 1 0 0 1
+
+
+"a" 1 line --100%--
+unix 1 0 0 1
+"---
+
+
+"a" 1L, 2B
+unix 1 0 0 1
+
+"b" [dos] 1L, 3B
+dos 1 0 0 1
+"---
+
+
+"b" [dos] 1L, 3B
+dos 1 0 0 1
+
+"a" 1L, 2B
+unix 1 0 0 1
+"---
+
+
+"a" 1L, 2B
+unix 1 0 1 2
+"---
+
+
+"a" [dos] 2L, 6B
+unix 1 0 1 3
+"---
+
+
+"a" [dos] 2L, 6B
+unix 1 0 1 3
+"---
+
+"---
+
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+
+
+"a" 2 lines --50%--
+dos 1 0 0 2
+"---
+
+
+unix 1 0 0 1
+
+"a" [dos] 2L, 6B
+dos 1 0 0 2
+"---
+
+"---
+
+
+unix 1 0 0 1
+"---
+
+
+"a" 1L, 2B
+unix 1 0 0 1
+"---
+
+
+"a" 1L, 2B
+unix 1 0 0 1

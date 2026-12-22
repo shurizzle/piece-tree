@@ -734,18 +734,30 @@ impl Editor {
 
     /// `readfile`'s `filemess(.., "is a directory")` for the buffer just read.
     pub(super) fn dir_message(&mut self) {
-        // `if (!silent)`: 'shortmess' `F` (the default) keeps it quiet.
+        // `if (!silent)`: 'shortmess' `F` (the default) keeps it quiet. `filemess` writes to the screen: a redirection does not get it.
         if !self.buf.opts.shortmess('F') && self.buf.path.as_deref().is_some_and(|p| p.is_dir()) {
             let name = self.buf_short_name();
-            self.info(format!("\"{name}\" is a directory"));
+            self.show_echo(format!("\"{name}\" is a directory"));
         }
+    }
+
+    /// `readfile` of a file that does not exist: `[New]`, or `[New DIRECTORY]` when its directory is not there either (`filemess`, which
+    /// a redirection does not get).
+    pub(super) fn new_file_message(&mut self) {
+        let (Some(path), Some(name)) = (self.buf.path.clone(), self.buf.path_name()) else { return };
+        if self.buf.opts.shortmess('F') || path.exists() {
+            return;
+        }
+        let dir_exists = path.parent().is_none_or(|d| d.as_os_str().is_empty() || d.exists());
+        self.show_echo(format!("\"{name}\" {}", if dir_exists { "[New]" } else { "[New DIRECTORY]" }));
     }
 
     /// The file messages of `readfile` for a file that was read (`filemess` first, then the name with the flags and the count
     /// replacing it): none with 'shortmess' `F`.
-    // shortcut: no `[New]`, `[dos]`/`[mac]`, `[converted]` and the other flags of the message, when more of `readfile` gets ported
-    fn read_file_messages(&mut self, path: &std::path::Path, endofline: bool, had_bytes: bool) {
-        if self.buf.opts.shortmess('F') || self.scripts.msg_silent != 0 {
+    // shortcut: no `[fifo]`, `[CR missing]`, `[long lines split]`, `[converted]`, `[ILLEGAL BYTE in line N]` and the other flags, and 'fileformats'
+    // is not an option (the format is the one `LineEnding::detect` finds), when more of `readfile` gets ported
+    pub(super) fn read_file_messages(&mut self, path: &std::path::Path, endofline: bool, had_bytes: bool) {
+        if self.buf.opts.shortmess('F') {
             return;
         }
         let Some(name) = self.buf.path_name() else { return };
@@ -754,7 +766,7 @@ impl Editor {
         self.filemess_busy(&name, format!("\"{name}\""));
         let mut text = format!("\"{name}\" ");
         let mut c = false;
-        if self.buf.opts.readonly {
+        if self.buf.opts.readonly || self.scripts.view_cmd {
             text.push_str(if self.buf.opts.shortmess('r') { "[RO]" } else { "[readonly]" });
             c = true;
         }
@@ -762,6 +774,13 @@ impl Editor {
             text.push_str("[noeol]");
             c = true;
         }
+        // `msg_add_fileformat`
+        match self.buf.doc.eol() {
+            piece_tree::LineEnding::CrLf => text.push_str("[dos]"),
+            piece_tree::LineEnding::Cr => text.push_str("[mac]"),
+            piece_tree::LineEnding::Lf => {}
+        }
+        c |= self.buf.doc.eol() != piece_tree::LineEnding::Lf;
         let sp = if c { " " } else { "" };
         if self.buf.opts.shortmess('l') {
             text.push_str(&format!("{sp}{lines}L, {bytes}B"));
@@ -769,7 +788,9 @@ impl Editor {
             let plural = |n: u64, w: &str| format!("{n} {w}{}", if n == 1 { "" } else { "s" });
             text.push_str(&format!("{sp}{}, {}", plural(lines as u64, "line"), plural(bytes, "byte")));
         }
-        self.capture_msg("\r", true);
+        if self.scripts.msg_silent == 0 {
+            self.capture_msg("\r", true);
+        }
         self.info(text);
     }
 
@@ -800,6 +821,9 @@ impl Editor {
                     self.read_file_messages(&p, eol, had_bytes);
                 }
                 self.dir_message();
+                if !nofileread {
+                    self.new_file_message();
+                }
             }
             Some(Err(_)) => {
                 self.buf.load(Document::new(""), true, false);
@@ -1262,6 +1286,9 @@ impl Editor {
             let eol = self.buf.opts.endofline;
             self.read_file_messages(&p, eol, had_bytes);
         }
+        if !read_cmd && !denied && !path_exists {
+            self.new_file_message();
+        }
         if self.swap_enabled {
             if self.scripts.cmod_noswapfile {
                 self.buf.opts.swapfile = false;
@@ -1288,10 +1315,6 @@ impl Editor {
         }
         self.dir_message();
         self.check_modelines();
-        // `readfile` gives the file info unless `'shortmess'` has `F` (Neovim's default has it).
-        if !self.buf.opts.shortmess('F') {
-            self.info(self.file_info());
-        }
         self.read_post();
         self.enter_after_read();
         self.handle_swap_exists(Some(prev));

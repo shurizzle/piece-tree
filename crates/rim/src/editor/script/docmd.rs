@@ -290,6 +290,8 @@ pub(in crate::editor) struct State {
     pub cmod_filter: Option<(regex::Regex, bool)>,
     /// `CMOD_BROWSE` (`:browse`) of the command being run.
     pub cmod_browse: bool,
+    /// `:view` and `:sview` are running: `readonlymode`, so a file read is 'readonly' (its message has it).
+    pub view_cmd: bool,
     /// `CMOD_NOSWAPFILE`: no swap file for the buffers this command opens (`ml_open`).
     pub cmod_noswapfile: bool,
     /// `sandbox`: `:sandbox`, or a function defined in it, is running: what could do harm is refused (`E48`).

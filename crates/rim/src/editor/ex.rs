@@ -1066,6 +1066,7 @@ impl Editor {
         // `:view` of the buffer it has reads it again: `readfile` with `readonlymode` sets 'readonly'.
         let view_reload = view && n == "edit" && (a.is_empty() || self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))));
         let before = self.buf.id;
+        self.scripts.view_cmd = view;
         if self.cmdwin.is_some() && CMDWIN_REFUSES.iter().any(|(short, long)| abbr(n, short, long)) {
             self.error(super::cmdwin::E11);
             return true;
@@ -1467,6 +1468,7 @@ impl Editor {
             }
             _ => Err(format!("E492: Not an editor command: {}", line.trim())),
         };
+        self.scripts.view_cmd = false;
         // A buffer visited before does not get 'readonly' from the reading: `:view` wants it, unless another window shows it.
         if view && res.is_ok() && ((view_reload && self.buf.id == before) || self.win_list_all_tabs_showing(self.buf.id) == 1) {
             self.buf.opts.readonly = true;
@@ -2951,7 +2953,14 @@ impl Editor {
         if self.scripts.msg_silent == 0 {
             self.capture_msg("\r", true);
         }
-        self.info(format!("\"{name}\"{} {lines}L, {bytes}B", if noeol { " [noeol]" } else { "" }));
+        // `msg_add_fileformat`
+        let ff = match doc.eol() {
+            piece_tree::LineEnding::CrLf => "[dos]",
+            piece_tree::LineEnding::Cr => "[mac]",
+            piece_tree::LineEnding::Lf => "",
+        };
+        let sp = if noeol || !ff.is_empty() { " " } else { "" };
+        self.info(format!("\"{name}\" {}{ff}{sp}{lines}L, {bytes}B", if noeol { "[noeol]" } else { "" }));
         self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
         Ok(())
     }

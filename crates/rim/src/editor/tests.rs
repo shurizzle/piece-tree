@@ -6035,11 +6035,10 @@ fn file_info_is_given_unless_shortmess_has_f() {
     assert_eq!(e.msg(), "");
     script(&mut e, &[&format!("r {}", a.display())]);
     assert!(e.msg().ends_with("a.txt\" 2L, 8B"), "{}", e.msg());
-    // Without it the file info of `:e` comes back (rim's own text).
+    // Without it `:e` gives the message of `readfile`.
     e.command("set shortmess-=F");
     script(&mut e, &[&format!("e {}", b.display())]);
-    // rim's own text for `:e`; the count is the buffer's now, like Neovim's `2L`.
-    assert!(e.msg().contains("b.txt\"") && e.msg().ends_with("2 lines --50%--"), "{}", e.msg());
+    assert!(e.msg().contains("b.txt\"") && e.msg().ends_with("2L, 8B"), "{}", e.msg());
     script(&mut e, &[&format!("r {}", a.display())]);
     assert!(e.msg().ends_with("2L, 8B"), "{}", e.msg());
     fs::remove_dir_all(&dir).unwrap();

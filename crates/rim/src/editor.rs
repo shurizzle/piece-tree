@@ -8260,9 +8260,14 @@ impl Editor {
                     self.read_pre();
                 }
                 self.do_modelines();
-                // `:e`/`:e!` give the file info unless `'shortmess'` has `F`, as opening does.
-                if !read_cmd && !self.buf.opts.shortmess('F') {
-                    self.info(self.file_info());
+                // `readfile`: the file messages, unless `'shortmess'` has `F`, as opening does.
+                if !read_cmd && !nofileread {
+                    if path.is_file() {
+                        let eol = self.buf.opts.endofline;
+                        self.read_file_messages(&path, eol, had_bytes);
+                    }
+                    self.dir_message();
+                    self.new_file_message();
                 }
                 if !read_cmd {
                     self.read_post();
