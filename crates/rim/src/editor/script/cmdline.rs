@@ -413,6 +413,7 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("diffs", "diffsplit", EXTRA | XFILE | NOSPC | TRLBAR),
     c("difft", "diffthis", TRLBAR),
     c("sig", "sign", NEEDARG | RANGE | EXTRA),
+    c("mks", "mksession", BANG | XFILE | NOSPC | TRLBAR),
     c("mkvie", "mkview", BANG | XFILE | NOSPC | TRLBAR),
     c("lo", "loadview", XFILE | NOSPC | TRLBAR),
     c("loadk", "loadkeymap", 0),

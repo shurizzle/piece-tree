@@ -107,10 +107,10 @@ impl Editor {
     /// `close_windows(buf, keep_curwin)`: every window that shows `buf` goes, until one is left.
     pub(super) fn close_windows(&mut self, buf: usize, keep_curwin: bool) {
         loop {
-            let ids = self.window_ids();
-            if ids.len() <= 1 {
-                break;
-            }
+            // Start from `lastwin` to close floating windows with the same buffer first; the only window of the layout stays
+            // (`one_window`).
+            let layout = self.window_ids();
+            let ids: Vec<usize> = self.win_list().into_iter().filter(|&w| !(layout.len() == 1 && w == layout[0])).collect();
             let shows = |e: &Editor, w: usize| if w == e.win.id { e.win.buf == buf } else { e.windows.iter().find(|x| x.id == w).is_some_and(|x| x.buf == buf) };
             let Some(&target) = ids.iter().rev().find(|&&w| shows(self, w) && (!keep_curwin || w != self.win.id)) else { break };
             if self.win_close(target, false).is_err() {

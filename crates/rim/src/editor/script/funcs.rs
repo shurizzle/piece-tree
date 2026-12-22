@@ -2539,7 +2539,7 @@ fn f_bufnr(e: &mut Editor, a: &[Value]) -> Value {
     int(found.map_or(-1, |id| id as i64))
 }
 
-/// `winlayout()`: `['leaf', id]`, or `['row'|'col', [layouts...]]` for the windows of the (only) tab page.
+/// `winlayout()`: `['leaf', id]`, or `['row'|'col', [layouts...]]` for the windows of a tab page.
 fn f_winlayout(e: &mut Editor, a: &[Value]) -> Value {
     fn walk(s: &super::super::windows::Split) -> Value {
         use super::super::windows::Split;
@@ -2550,11 +2550,15 @@ fn f_winlayout(e: &mut Editor, a: &[Value]) -> Value {
         };
         Value::list(vec![Value::Str(kind.into()), Value::list(kids.iter().map(|c| walk(&c.node)).collect())])
     }
-    // A tab page number: only the first (and the current) one exists.
+    // `f_winlayout`: tab page `n` (0: the current one); none gives `[]`.
     if let Some(v) = a.first() {
         let n = e.nr(v);
-        if n != 0 && n != 1 {
-            return Value::list(Vec::new());
+        if n != 0 {
+            return match usize::try_from(n - 1).ok().filter(|&i| i < e.tabs.len()) {
+                Some(i) if i != e.cur_tab => walk(&e.tabs[i].split),
+                Some(_) => walk(&e.split),
+                None => Value::list(Vec::new()),
+            };
         }
     }
     walk(&e.split)

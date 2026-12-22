@@ -1,7 +1,8 @@
 //! `:mkview` and `:loadview` (`ex_mkrc`, `ex_loadview`, `put_view`, `get_view_file`, `ses_arglist`, `ses_escape_fname` of
 //! `ex_session.c`, `put_folds` of `fold.c`, `makefoldset`, `put_set` of `option.c`, `put_escstr` of `mapping.c`).
 //!
-//! `:mksession`, `:mkexrc` and `:mkvimrc` are not here.
+//! `:mksession` (`makeopens`, `ses_win_rec`, `ses_winsizes`, `store_session_globals`) and 'sessionoptions' are here too; `:mkexrc` and
+//! `:mkvimrc` are not.
 
 use std::fs;
 use std::path::Path;
@@ -11,9 +12,39 @@ use super::script::funcs::os_strerror;
 use super::options::long;
 use super::short_name;
 use super::viewopts::VIEW_OPTIONS;
+use super::script::Value;
+use super::windows::Split;
 use super::Editor;
 
 type Res<T> = Result<T, String>;
+
+/// The flags `put_view` and `makeopens` take: the list ('viewoptions' for `:mkview`, 'sessionoptions' for `:mksession`) and `did_lcd`
+/// (`:lcd` or `:tcd` was written, the short names are not right after it).
+pub(super) struct Ses {
+    session: bool,
+    flags: String,
+    did_lcd: bool,
+}
+
+impl Ses {
+    fn has(&self, w: &str) -> bool {
+        self.flags.split(',').any(|f| f == w)
+    }
+}
+
+/// What `makeopens` keeps from one tab page to the next.
+struct Opens {
+    edited_win: Option<usize>,
+    cur_arg_idx: i64,
+    next_arg_idx: i64,
+    restore_size: bool,
+    restore_height_width: bool,
+}
+
+/// `bt_nofilename`: 'buftype' `nofile`, `acwrite`, `terminal`, `prompt`.
+fn nofilename(b: &super::buffers::Buffer) -> bool {
+    matches!(b.opts.buftype.as_str(), "nofile" | "acwrite" | "terminal" | "prompt")
+}
 
 /// `put_escstr(fd, s, 2)`: a value written for `:set`; a blank, `"` and `\` get a backslash, a control char, a byte over `~` (also
 /// each byte of a multibyte char, `mb_unescape` only knows the escaped `K_SPECIAL` bytes) and `|` get `Ctrl-V`.
@@ -166,33 +197,55 @@ impl Editor {
         self.fname_escape(&short)
     }
 
-    /// `put_view`: the commands that restore the view of the current window. `viewoptions` is the list of 'viewoptions'.
-    fn put_view(&mut self, add_edit: bool) -> Res<Vec<u8>> {
-        let vop = self.global_opts.viewoptions.clone();
-        let has = |w: &str| vop.split(',').any(|f| f == w);
-        let mut out: Vec<u8> = Vec::new();
-        let mut do_cursor = has("cursor");
+    /// `ses_get_fname`: the short name when the directory is known at the time the session is sourced, else the full one.
+    fn ses_get_fname(&self, ses: &Ses, b: &super::buffers::Buffer) -> String {
+        let Some(path) = b.path.as_ref().map(|p| p.display().to_string()) else { return String::new() };
+        // Don't do this for ":mkview", nor after ":lcd" (the current directory is not known then). 'autochdir' is never set.
+        if ses.session && (ses.has("curdir") || ses.has("sesdir")) && !ses.did_lcd { b.path_name().unwrap_or(path) } else { path }
+    }
 
-        // The argument list: the global one, or a local one written out (`ses_arglist`, with full names for a view).
+    /// `ses_arglist`: the commands that restore an argument list.
+    fn ses_arglist(&self, out: &mut Vec<u8>, cmd: &str, names: &[String], full: bool) {
+        out.extend_from_slice(format!("{cmd}\n%argdel\n").as_bytes());
+        for n in names {
+            let n = if full { super::script::full_name(n, false) } else { n.clone() };
+            out.extend_from_slice(format!("$argadd {}\n", self.ses_escape_fname(&n)).as_bytes());
+        }
+    }
+
+    /// `put_view`: the commands that restore the view of the current window (`:mkview`, and each window of `:mksession`). `ses` has
+    /// the flags ('viewoptions' or 'sessionoptions'), `tab_localdir`: the tab page has a local directory, `current_arg_idx`: the
+    /// argument index of the window before (-1: unknown).
+    fn put_view(&mut self, ses: &mut Ses, add_edit: bool, tab_localdir: bool, current_arg_idx: i64) -> Res<Vec<u8>> {
+        let mut out: Vec<u8> = Vec::new();
+        // Always restore the cursor position for ":mksession", for ":mkview" only when 'viewoptions' has "cursor".
+        let mut do_cursor = ses.session || ses.has("cursor");
+
+        // The argument list: the global one, or a local one written out.
         if self.win.alist == 0 {
             out.extend_from_slice(b"argglobal\n");
         } else {
-            out.extend_from_slice(b"arglocal\n%argdel\n");
             let names: Vec<String> = self.alist().iter().map(|a| self.alist_name(a)).collect();
-            for n in names {
-                let full = super::script::full_name(&n, false);
-                out.extend_from_slice(format!("$argadd {}\n", self.ses_escape_fname(&full)).as_bytes());
-            }
+            let full = !ses.session || !ses.has("curdir") || tab_localdir || self.win.localdir.is_some();
+            self.ses_arglist(&mut out, "arglocal", &names, full);
         }
 
-        // Edit the file.
-        if add_edit {
-            let path = self.buf.path.as_ref().map(|p| p.display().to_string());
-            let fname_esc = path.as_deref().map(|p| self.ses_escape_fname(p)).unwrap_or_default();
+        // Only when part of a session: restore the argument index. Some arguments may have been deleted, check it is valid.
+        let did_next = ses.session && self.win.arg_idx as i64 != current_arg_idx && self.win.arg_idx < self.alist().len();
+        if did_next {
+            out.extend_from_slice(format!("{}argu\n", self.win.arg_idx + 1).as_bytes());
+        }
+
+        // Edit the file. Skip this when ":next" already did it.
+        if add_edit && (!did_next || self.win.arg_idx_invalid) {
+            let has_path = self.buf.path.is_some();
+            let fname_esc = self.ses_escape_fname(&self.ses_get_fname(ses, &self.buf));
             if self.buf.opts.buftype == "help" {
                 // A help buffer needs some options: a new empty buffer with 'buftype' help, then `:help` reuses it.
-                out.extend_from_slice(b"enew | setl bt=help\nhelp \n");
-            } else if path.is_some() && !self.buf_nofilename() {
+                let t = self.win.tagstackidx;
+                let curtag = if 0 < t && t <= self.win.tagstack.len() { self.win.tagstack[t - 1].tagname.clone() } else { String::new() };
+                out.extend_from_slice(format!("enew | setl bt=help\nhelp {curtag}\n").as_bytes());
+            } else if has_path && (!self.buf_nofilename() || self.buf.opts.buftype == "terminal") {
                 out.extend_from_slice(
                     format!(
                         "if bufexists(fnamemodify(\"{fname_esc}\", \":p\")) | buffer {fname_esc} | else | edit {fname_esc} | endif\nif &buftype ==# 'terminal'\n  silent file {fname_esc}\nendif\n"
@@ -202,22 +255,34 @@ impl Editor {
             } else {
                 // No file in this buffer, just make it empty.
                 out.extend_from_slice(b"enew\n");
-                if path.is_some() {
+                if has_path {
                     out.extend_from_slice(format!("file {fname_esc}\n").as_bytes());
                 }
                 do_cursor = false;
             }
         }
 
+        // The alternate file, when the buffer is listed.
+        if ses.session
+            && let Some(alt) = self.win.alt.and_then(|a| self.buffer(a))
+            && alt.path.is_some()
+            && alt.listed
+            && !(alt.opts.buftype == "terminal" && !ses.has("terminal"))
+        {
+            out.extend_from_slice(format!("balt {}\n", self.ses_escape_fname(&self.ses_get_fname(ses, alt))).as_bytes());
+        }
+
         // Local options. Some folding options are always stored when "folds" is included, otherwise the folds would not be restored.
-        if has("options") || has("localoptions") {
+        // shortcut: no local mappings and abbreviations (`makemap`), and 'options' writes the local values only, as 'localoptions'
+        // does, when `:mkexrc`/`makemap` get ported
+        if ses.has("options") || ses.has("localoptions") {
             out.extend(self.make_set());
-        } else if has("folds") {
+        } else if ses.has("folds") {
             out.extend(self.make_fold_set());
         }
 
         // Save the folds when 'buftype' is empty and for help files.
-        if has("folds") && self.buf.path.is_some() && (self.buf.opts.buftype.is_empty() || self.buf.opts.buftype == "help") {
+        if ses.has("folds") && self.buf.path.is_some() && (self.buf.opts.buftype.is_empty() || self.buf.opts.buftype == "help") {
             out.extend_from_slice(self.put_folds().as_bytes());
         }
 
@@ -226,11 +291,12 @@ impl Editor {
             self.put_cursor(&mut out);
         }
 
-        // The local directory when 'viewoptions' has "curdir".
-        if has("curdir")
-            && let Some(dir) = self.win.localdir.clone()
+        // The local directory, when the flags are not the view ones or "curdir" is in them.
+        if let Some(dir) = self.win.localdir.clone()
+            && (ses.session || ses.has("curdir"))
         {
             out.extend_from_slice(format!("lcd {}\n", self.ses_escape_fname(&dir)).as_bytes());
+            ses.did_lcd = true;
         }
         Ok(out)
     }
@@ -275,9 +341,9 @@ impl Editor {
         }
     }
 
-    /// `bt_nofilename`: 'buftype' `nofile`, `quickfix`, `terminal`, `prompt`.
+    /// `bt_nofilename`.
     fn buf_nofilename(&self) -> bool {
-        matches!(self.buf.opts.buftype.as_str(), "nofile" | "quickfix" | "terminal" | "prompt")
+        nofilename(&self.buf)
     }
 
     /// `get_view_file`: the view file of the current buffer, in 'viewdir'. `c` is the first char of the argument (none: the name ends at
@@ -314,15 +380,27 @@ impl Editor {
 
     /// `:mkview [nr | file]` (`ex_mkrc`).
     pub(super) fn mkview_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
+        self.mkrc(false, bang, arg)
+    }
+
+    /// `:mksession[!] [file]` (`ex_mkrc`).
+    pub(super) fn mksession_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
+        self.mkrc(true, bang, arg)
+    }
+
+    /// `ex_mkrc` for `:mkview` and `:mksession`.
+    fn mkrc(&mut self, session: bool, bang: bool, arg: &str) -> Res<()> {
         let mut using_vdir = false;
         let mut bang = bang;
-        let fname = if arg.is_empty() || (arg.len() == 1 && arg.as_bytes()[0].is_ascii_digit()) {
+        let fname = if !session && (arg.is_empty() || (arg.len() == 1 && arg.as_bytes()[0].is_ascii_digit())) {
             // ":mkview" or ":mkview 9": the file name is made with 'viewdir'.
             bang = true;
             using_vdir = true;
             self.view_file(arg.chars().next())?
-        } else {
+        } else if !arg.is_empty() {
             arg.to_string()
+        } else {
+            "Session.vim".to_string()
         };
 
         // When using 'viewdir' the directory may have to be created.
@@ -342,9 +420,49 @@ impl Editor {
             return Err(format!("E189: \"{fname}\" exists (add ! to override)"));
         }
 
+        let mut ses = Ses { session, flags: if session { self.global_opts.sessionoptions.clone() } else { self.global_opts.viewoptions.clone() }, did_lcd: false };
         let mut out: Vec<u8> = Vec::new();
+        if session {
+            out.extend_from_slice(b"let SessionLoad = 1\n");
+            // shortcut: no global options and mappings (`makeset` with `OPT_GLOBAL`, `makemap`) for "options" in 'sessionoptions', when
+            // `:mkexrc` gets ported
+        }
         out.extend_from_slice(b"let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1\n");
-        out.extend(self.put_view(!using_vdir)?);
+        let mut failed = false;
+        if session {
+            // Change to the directory the names are made for: the session file's one or the global one.
+            let dirnow = super::buffers::cwd().unwrap_or_default();
+            let globaldir = self.globaldir.clone();
+            let target = if dirnow.is_empty() {
+                None
+            } else if ses.has("sesdir") {
+                // `vim_chdirfile`: the directory of the file (none for a name without one).
+                let dir = &fname[..fname.rfind('/').map_or(0, |i| i + 1)];
+                (!dir.is_empty()).then(|| dir.to_string())
+            } else if ses.has("curdir") {
+                globaldir
+            } else {
+                None
+            };
+            let moved = target.is_some_and(|t| std::env::set_current_dir(t).is_ok());
+            if moved {
+                super::buffers::forget_cwd();
+                self.shorten_fnames();
+            }
+            match self.make_opens(&mut ses, &dirnow) {
+                Ok(o) => out.extend(o),
+                Err(_) => failed = true,
+            }
+            if moved {
+                if std::env::set_current_dir(&dirnow).is_err() {
+                    self.error("E459: Cannot go back to previous directory");
+                }
+                super::buffers::forget_cwd();
+                self.shorten_fnames();
+            }
+        } else {
+            out.extend(self.put_view(&mut ses, !using_vdir, false, -1)?);
+        }
         out.extend_from_slice(b"let &g:so = s:so_save | let &g:siso = s:siso_save\n");
         if self.global_opts.hlsearch {
             out.extend_from_slice(b"set hlsearch\n");
@@ -352,9 +470,18 @@ impl Editor {
         if self.no_hlsearch() {
             out.extend_from_slice(b"nohlsearch\n");
         }
-        out.extend_from_slice(b"doautoall SessionLoadPost\n\" vim: set ft=vim :\n");
+        out.extend_from_slice(b"doautoall SessionLoadPost\n");
+        if session {
+            out.extend_from_slice(b"unlet SessionLoad\n");
+        }
+        out.extend_from_slice(b"\" vim: set ft=vim :\n");
 
-        let written = fs::write(path, out).is_ok();
+        let written = !failed && fs::write(path, out).is_ok();
+        if written && session {
+            // A successful session write: `v:this_session`.
+            let full = super::script::full_name(&fname, false);
+            self.set_vv("this_session", &full);
+        }
         // `ex_mkrc` ends with `SessionWritePost`, also after a write that failed.
         let buf = self.buf.id;
         self.apply_autocmds(super::script::auevents::EVENT_SESSIONWRITEPOST, None, None, false, Some(buf));
@@ -362,6 +489,349 @@ impl Editor {
             return Err(format!("E190: Cannot open \"{fname}\" for writing"));
         }
         Ok(())
+    }
+
+    /// `ses_do_win`: window `id` is stored in the session.
+    fn ses_do_win(&self, ses: &Ses, id: usize) -> bool {
+        let Some(w) = self.window_by_id(id) else { return false };
+        // Skip floating windows to avoid issues when restoring the session.
+        if w.float.is_some() {
+            return false;
+        }
+        let Some(b) = self.buffer(w.buf) else { return false };
+        let bt = b.opts.buftype.as_str();
+        if b.path.is_none() || (bt != "terminal" && matches!(bt, "nofile" | "acwrite" | "prompt")) {
+            return ses.has("blank");
+        }
+        if bt == "help" {
+            return ses.has("help");
+        }
+        if bt == "terminal" {
+            return ses.has("terminal");
+        }
+        true
+    }
+
+    /// `ses_do_frame`: the frame has a window stored in the session.
+    fn ses_do_frame(&self, ses: &Ses, fr: &Split) -> bool {
+        match fr {
+            Split::Win(id) => self.ses_do_win(ses, *id),
+            Split::Row(v) | Split::Col(v) => v.iter().any(|c| self.ses_do_frame(ses, &c.node)),
+        }
+    }
+
+    /// `ses_win_rec`: the commands that create the windows of frame `fr`, split horizontally and vertically. After them the last
+    /// window of the frame is the current one.
+    fn ses_win_rec(&self, ses: &Ses, out: &mut Vec<u8>, fr: &Split) {
+        let (kids, col) = match fr {
+            Split::Win(_) => return,
+            Split::Row(v) => (v, false),
+            Split::Col(v) => (v, true),
+        };
+        let live: Vec<&Split> = kids.iter().map(|c| &c.node).filter(|n| self.ses_do_frame(ses, n)).collect();
+        let count = live.len().saturating_sub(1);
+        for _ in 0..count {
+            // Make the window as big as possible so that there is lots of room to split.
+            out.extend_from_slice(format!("wincmd _ | wincmd |\n{}", if col { "split\n" } else { "vsplit\n" }).as_bytes());
+        }
+        if count > 0 {
+            out.extend_from_slice(format!("{count}wincmd {}\n", if col { 'k' } else { 'h' }).as_bytes());
+        }
+        for (i, n) in live.iter().enumerate() {
+            self.ses_win_rec(ses, out, n);
+            if i + 1 < live.len() {
+                out.extend_from_slice(b"wincmd w\n");
+            }
+        }
+    }
+
+    /// `ses_winsizes`: the commands that restore the sizes of the windows, or just make them equal.
+    fn ses_winsizes(&self, ses: &Ses, out: &mut Vec<u8>, restore_size: bool, wins: &[usize]) {
+        if restore_size && ses.has("winsize") {
+            let (rows, cols) = (self.term_rows as i64, self.cols as i64);
+            let top = self.win_area(self.screen).h as i64;
+            let mut n = 0;
+            for &wp in wins {
+                if !self.ses_do_win(ses, wp) {
+                    continue;
+                }
+                n += 1;
+                let Some((_, _, width, height)) = self.win_box(wp) else { continue };
+                // `w_height` has the window bar.
+                let height = height + self.above_of(wp).max(0) as usize;
+                // Restore the height when not full height.
+                if (height as i64 + self.below_of(wp) as i64) < top {
+                    out.extend_from_slice(format!("exe '{n}resize ' . ((&lines * {height} + {}) / {rows})\n", rows / 2).as_bytes());
+                }
+                // Restore the width when not full width.
+                if (width as i64) < cols {
+                    out.extend_from_slice(format!("exe 'vert {n}resize ' . ((&columns * {width} + {}) / {cols})\n", cols / 2).as_bytes());
+                }
+            }
+        } else {
+            // Just equalize the window sizes.
+            out.extend_from_slice(b"wincmd =\n");
+        }
+    }
+
+    /// `makeopens`: the commands that restore the buffers, windows and tab pages of the session.
+    fn make_opens(&mut self, ses: &mut Ses, dirnow: &str) -> Res<Vec<u8>> {
+        let mut out: Vec<u8> = Vec::new();
+        let only_save_windows = !ses.has("buffers");
+        let tabpages = ses.has("tabpages");
+
+        // Begin by setting v:this_session, and then the other variables a session keeps.
+        out.extend_from_slice(b"let v:this_session=expand(\"<sfile>:p\")\ndoautoall SessionLoadPre\n");
+        if ses.has("globals") {
+            out.extend(self.store_session_globals());
+        }
+
+        // Close all windows and tabs but one.
+        out.extend_from_slice(b"silent only\n");
+        if tabpages {
+            out.extend_from_slice(b"silent tabonly\n");
+        }
+
+        // Now a :cd command to the session directory or the current directory.
+        if ses.has("sesdir") {
+            out.extend_from_slice(b"exe \"cd \" . escape(expand(\"<sfile>:p:h\"), ' ')\n");
+        } else if ses.has("curdir") {
+            let dir = self.globaldir.clone().unwrap_or_else(|| dirnow.to_string());
+            out.extend_from_slice(format!("cd {}\n", self.ses_escape_fname(&dir)).as_bytes());
+        }
+
+        // If there is an empty, unnamed buffer it is wiped out later: remember the buffer number.
+        out.extend_from_slice(b"if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''\n  let s:wipebuf = bufnr('%')\nendif\n");
+        // Save 'shortmess' if not storing options.
+        if !ses.has("options") {
+            out.extend_from_slice(b"let s:shortmess_save = &shortmess\n");
+        }
+        out.extend_from_slice(b"set shortmess+=aoO\n");
+
+        // Now save the current files, the current buffer first. Put all buffers into the buffer list, very early to keep their order.
+        for b in self.all_buffers() {
+            let help = b.opts.buftype == "help";
+            let terminal = b.opts.buftype == "terminal";
+            if !(only_save_windows && self.win_list_all_tabs_showing(b.id) == 0)
+                && !(help && !ses.has("help"))
+                && !(terminal && !ses.has("terminal"))
+                && b.path.is_some()
+                && b.listed
+            {
+                let lnum = b.wininfo.first().map_or(1, |w| w.lnum);
+                out.extend_from_slice(format!("badd +{lnum} {}\n", self.ses_escape_fname(&self.ses_get_fname(ses, b))).as_bytes());
+            }
+        }
+
+        // The global argument list.
+        let names: Vec<String> = self.arglist.iter().map(|a| self.alist_name(a)).collect();
+        self.ses_arglist(&mut out, "argglobal", &names, !ses.has("curdir"));
+
+        if ses.has("resize") {
+            // Note: after the restore it is still checked that it worked.
+            out.extend_from_slice(format!("set lines={} columns={}\n", self.term_rows, self.cols).as_bytes());
+        }
+
+        // With two or more tab pages and 'showtabline' 1 the tab pages line shows when the next tab is made, which resizes the windows
+        // of the first tab: set 'showtabline' to 2 meanwhile.
+        let restore_stal = self.global_opts.showtabline == 1 && self.tabs.len() > 1;
+        if restore_stal {
+            out.extend_from_slice(b"set stal=2\n");
+        }
+
+        if tabpages {
+            // Make the tab pages first so later local options are not copied to the new tabs. `bufhidden=wipe` removes the empty
+            // placeholder buffers once they are not needed.
+            for i in 0..self.tabs.len() {
+                if i + 1 < self.tabs.len() {
+                    out.extend_from_slice(b"tabnew +setlocal\\ bufhidden=wipe\n");
+                }
+            }
+            if self.tabs.len() > 1 {
+                out.extend_from_slice(b"tabrewind\n");
+            }
+        }
+
+        // Assume "tabpages" is in 'sessionoptions': if not only the current tab page is done.
+        let orig = (self.cur_tab, self.win.id);
+        let mut st = Opens { edited_win: None, cur_arg_idx: 0, next_arg_idx: 0, restore_size: true, restore_height_width: false };
+        let tabs: Vec<usize> = if tabpages { (0..self.tabs.len()).collect() } else { vec![self.cur_tab] };
+        for i in tabs {
+            let first = *self.tab_leaves(i).first().expect("a window");
+            let mut body = |e: &mut Self| e.ses_tab(ses, i, tabpages && i != 0, orig, &mut st);
+            let part = if i == self.cur_tab { body(self) } else { self.with_tab_window(i, first, body) }?;
+            out.extend(part);
+        }
+
+        if tabpages {
+            out.extend_from_slice(format!("tabnext {}\n", orig.0 + 1).as_bytes());
+        }
+        if restore_stal {
+            out.extend_from_slice(b"set stal=1\n");
+        }
+
+        // Wipe out an empty unnamed buffer the session started in.
+        out.extend_from_slice(
+            b"if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'\n  silent exe 'bwipe ' . s:wipebuf\nendif\nunlet! s:wipebuf\n",
+        );
+        // Re-apply 'winheight' and 'winwidth'.
+        out.extend_from_slice(format!("set winheight={} winwidth={}\n", self.global_opts.winheight, self.global_opts.winwidth).as_bytes());
+        // Restore 'shortmess'.
+        if ses.has("options") {
+            out.extend_from_slice(format!("set shortmess={}\n", self.global_opts.shortmess).as_bytes());
+        } else {
+            out.extend_from_slice(b"let &shortmess = s:shortmess_save\n");
+        }
+        if st.restore_height_width {
+            out.extend_from_slice(b"let &winminheight = s:save_winminheight\nlet &winminwidth = s:save_winminwidth\n");
+        }
+        // Lastly, execute the x.vim file if it exists.
+        out.extend_from_slice(b"let s:sx = expand(\"<sfile>:p:r\").\"x.vim\"\nif filereadable(s:sx)\n  exe \"source \" . fnameescape(s:sx)\nendif\n");
+        Ok(out)
+    }
+
+    /// The windows of the layout of tab page `i`.
+    fn tab_leaves(&self, i: usize) -> Vec<usize> {
+        let mut ids = Vec::new();
+        if i == self.cur_tab { self.split.leaves(&mut ids) } else { self.tabs[i].split.leaves(&mut ids) }
+        ids
+    }
+
+    /// The body of the loop over the tab pages of `makeopens`, with tab page `i` current. `need_tabnext`: a `:tabnext` goes before
+    /// the first command that needs the tab page; `orig` is the current tab page and window of the editor.
+    fn ses_tab(&mut self, ses: &mut Ses, i: usize, mut need_tabnext: bool, orig: (usize, usize), st: &mut Opens) -> Res<Vec<u8>> {
+        let mut out: Vec<u8> = Vec::new();
+        let _ = i;
+        let wins = self.win_list();
+
+        // Before creating the window layout, try loading one file. If this is aborted there is no number of useless windows.
+        for &wp in &wins {
+            let b = self.buffer(self.win_buf(wp)).expect("a buffer");
+            if self.ses_do_win(ses, wp) && b.path.is_some() && b.opts.buftype != "help" && !nofilename(b) {
+                if need_tabnext {
+                    out.extend_from_slice(b"tabnext\n");
+                }
+                need_tabnext = false;
+                out.extend_from_slice(format!("edit {}\n", self.ses_escape_fname(&self.ses_get_fname(ses, b))).as_bytes());
+                if !self.window_by_id(wp).is_some_and(|w| w.arg_idx_invalid) {
+                    st.edited_win = Some(wp);
+                }
+                break;
+            }
+        }
+        // If no file got edited create an empty tab page.
+        if need_tabnext {
+            out.extend_from_slice(b"tabnext\n");
+        }
+
+        if !matches!(self.split, Split::Win(_)) {
+            // Save the current window layout.
+            out.extend_from_slice(b"let s:save_splitbelow = &splitbelow\nlet s:save_splitright = &splitright\nset splitbelow splitright\n");
+            let split = self.split.clone();
+            self.ses_win_rec(ses, &mut out, &split);
+            out.extend_from_slice(b"let &splitbelow = s:save_splitbelow\nlet &splitright = s:save_splitright\n");
+        }
+
+        // Check if the window sizes can be restored (no windows omitted). Remember the number of the current window after restoring.
+        let (mut nr, mut cnr) = (0, 1);
+        for &wp in &wins {
+            if self.ses_do_win(ses, wp) {
+                nr += 1;
+            } else if !self.is_float(wp) {
+                st.restore_size = false;
+            }
+            if orig.0 == self.cur_tab && orig.1 == wp {
+                cnr = nr;
+            }
+        }
+
+        if wins.len() > 1 {
+            // Go to the first window.
+            out.extend_from_slice(b"wincmd t\n");
+            // If more than one window, see if the sizes can be restored: first set 'winheight' and 'winwidth' to 1 to avoid the windows
+            // being resized when moving between windows. 'winminheight' and 'winminwidth' too, or it fails with a big 'winheight'.
+            if !st.restore_height_width {
+                out.extend_from_slice(b"let s:save_winminheight = &winminheight\nlet s:save_winminwidth = &winminwidth\n");
+            }
+            out.extend_from_slice(b"set winminheight=0\nset winheight=1\nset winminwidth=0\nset winwidth=1\n");
+            st.restore_height_width = true;
+        }
+        if nr > 1 {
+            self.ses_winsizes(ses, &mut out, st.restore_size, &wins);
+        }
+
+        // Restore the tab-local working directory, before the windows so that the window-local one can override it.
+        if ses.has("curdir")
+            && let Some(dir) = self.tp_localdir.clone()
+        {
+            out.extend_from_slice(format!("tcd {}\n", self.ses_escape_fname(&dir)).as_bytes());
+            ses.did_lcd = true;
+        }
+
+        // Restore the view of the windows (options, file, cursor, etc.).
+        let tab_localdir = self.tp_localdir.is_some();
+        for &wp in &wins {
+            if !self.ses_do_win(ses, wp) {
+                continue;
+            }
+            let (add_edit, cur_arg_idx) = (Some(wp) != st.edited_win, st.cur_arg_idx);
+            out.extend(self.with_window(wp, |e| e.put_view(ses, add_edit, tab_localdir, cur_arg_idx))?);
+            if nr > 1 {
+                out.extend_from_slice(b"wincmd w\n");
+            }
+            st.next_arg_idx = self.window_by_id(wp).map_or(0, |w| w.arg_idx as i64);
+        }
+
+        // The argument index in the first tab page is zero, it has to be set in each window. For further tab pages it is the window
+        // where `:tabedit` is done.
+        st.cur_arg_idx = st.next_arg_idx;
+
+        // Restore the cursor to the current window if it is not the first one.
+        if cnr > 1 {
+            out.extend_from_slice(format!("{cnr}wincmd w\n").as_bytes());
+        }
+        // Restore the window sizes again after jumping around, because the current window has a minimum size while others may not.
+        if nr > 1 {
+            self.ses_winsizes(ses, &mut out, st.restore_size, &wins);
+        }
+        Ok(out)
+    }
+
+    /// `store_session_globals`: `let` commands for the global variables with an upper case first letter and a lower case one later.
+    fn store_session_globals(&mut self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut names: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
+        names.sort();
+        for name in names {
+            let b = name.as_bytes();
+            if !(b[0].is_ascii_uppercase() && b[1..].iter().any(u8::is_ascii_lowercase)) {
+                continue;
+            }
+            let Some(v) = self.vars.borrow().get(&name).cloned() else { continue };
+            match v {
+                Value::Int(_) | Value::Str(_) => {
+                    // Escape special characters with a backslash, a LF and a CR become `\n` and `\r`.
+                    let s = self.tv_str(&v);
+                    let mut p = String::new();
+                    for c in s.chars() {
+                        match c {
+                            '\\' | '"' => p.extend(['\\', c]),
+                            '\n' => p.push_str("\\n"),
+                            '\r' => p.push_str("\\r"),
+                            _ => p.push(c),
+                        }
+                    }
+                    let q = if matches!(v, Value::Str(_)) { '"' } else { ' ' };
+                    out.extend_from_slice(format!("let {name} = {q}{p}{q}\n").as_bytes());
+                }
+                Value::Float(f) => {
+                    let (sign, f) = if f < 0.0 { ('-', -f) } else { (' ', f) };
+                    out.extend_from_slice(format!("let {name} = {sign}{f:.6}\n").as_bytes());
+                }
+                _ => {}
+            }
+        }
+        out
     }
 
     /// `no_hlsearch`: `:nohlsearch` ran and no pattern was stored since (`save_re_pat`) nor 'hlsearch' set.

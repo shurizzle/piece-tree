@@ -2852,11 +2852,16 @@ impl Editor {
     /// Changes the height (`width` false) or width of the current window; the neighbours give or take the difference. A given
     /// height or width leaves out the status row, like Neovim's.
     pub(super) fn resize_window(&mut self, width: bool, how: Resize) {
+        self.resize_window_of(self.win.id, width, how);
+    }
+
+    /// `ex_resize` of window `id` (`:{N}resize`).
+    pub(super) fn resize_window_of(&mut self, id: usize, width: bool, how: Resize) {
         if !self.screen_drawn {
             return;
         }
         let rects = self.win_rects();
-        let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) else { return };
+        let Some(&(_, r)) = rects.iter().find(|(w, _)| *w == id) else { return };
         let status = usize::from(!width && true);
         let cur = if width { r.w } else { r.h - status };
         let size = match how {
@@ -2865,7 +2870,7 @@ impl Editor {
             Resize::Max => 9999,
             Resize::Fill => self.term_rows.saturating_sub(self.min_set_ch),
         };
-        self.win_set_size(self.win.id, width, size);
+        self.win_set_size(id, width, size);
     }
 
     /// The current window gets at least `winheight` rows and `winwidth` columns when others can give

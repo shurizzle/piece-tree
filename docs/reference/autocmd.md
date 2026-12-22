@@ -44,7 +44,7 @@ and nesting stops at 10 (`E218`).
 | `SourcePre`, `SourcePost`, `SourceCmd` | `:source` and every other `do_source` (the init file, color schemes) |
 | `FocusGained`, `FocusLost` | the terminal's focus reports |
 | `ColorSchemePre`, `ColorScheme` | `:colorscheme` (`ColorScheme` only when a scheme was found) |
-| `SessionWritePost` | `:mkview` (also when the file could not be written) |
+| `SessionWritePost` | `:mkview`, `:mksession` (also when the file could not be written) |
 | `MenuPopup` | the pop-up menu of the right button, after what Neovim's default autocommand does |
 | `BufNew`, `BufAdd` | every `buflist_new`: `:e`, `:enew`, `:new`, `:badd`, `bufadd()`, the argument list, the alternate name of `:w`/`:file`/`:saveas` |
 | `BufLeave`, `BufEnter`, `BufWinLeave`, `BufWinEnter`, `BufHidden` | switching buffers (`:e`, `:b`, `:bd` of the current one...), splitting, closing and entering windows; `BufWinLeave`/`BufHidden` (and `BufUnload`/`BufDelete` of a buffer that goes) run before the window shows the new buffer |

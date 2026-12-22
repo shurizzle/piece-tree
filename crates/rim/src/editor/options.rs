@@ -495,6 +495,8 @@ pub(super) struct Options {
     /// `'shadafile'` (global): overrides the ShaDa file name; empty uses 'shada', `NONE` disables it.
     pub shadafile: String,
     pub viewoptions: String,
+    /// 'sessionoptions' (global): what `:mksession` saves.
+    pub sessionoptions: String,
     pub wildignore: String,
     pub wildignorecase: bool,
     /// 'cdpath': the directories `:cd` looks for a relative name in (global).
@@ -827,6 +829,7 @@ impl Default for Options {
             shada: "!,'100,<50,s10,h,r/tmp/,r/private/".to_string(),
             shadafile: String::new(),
             viewoptions: "folds,cursor,curdir".into(),
+            sessionoptions: "blank,buffers,curdir,folds,help,tabpages,winsize,terminal".into(),
             wildignore: String::new(),
             wildignorecase: false,
             cdpath: default_cdpath(),
@@ -1128,6 +1131,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("shada", Some("sd"), false),
     ("shadafile", Some("sdf"), false),
     ("viewoptions", Some("vop"), false),
+    ("sessionoptions", Some("ssop"), false),
     ("wildignore", Some("wig"), false),
     ("cdpath", Some("cd"), false),
     ("wildignorecase", Some("wic"), true),
@@ -1335,6 +1339,7 @@ impl Options {
         to.scrollopt = self.scrollopt.clone();
         (to.diffopt, to.diffexpr, to.patchexpr) = (self.diffopt.clone(), self.diffexpr.clone(), self.patchexpr.clone());
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
+        to.sessionoptions = self.sessionoptions.clone();
         to.undodir = self.undodir.clone();
         (to.directory, to.shada, to.shadafile) = (self.directory.clone(), self.shada.clone(), self.shadafile.clone());
         (to.wildignore, to.wildignorecase, to.cdpath) = (self.wildignore.clone(), self.wildignorecase, self.cdpath.clone());
@@ -1890,6 +1895,7 @@ impl Options {
             "shada" => format!("shada={}", self.shada),
             "shadafile" => format!("shadafile={}", self.shadafile),
             "viewoptions" => format!("viewoptions={}", self.viewoptions),
+            "sessionoptions" => format!("sessionoptions={}", self.sessionoptions),
             "shell" => format!("shell={}", self.shell),
             "runtimepath" => format!("runtimepath={}", self.runtimepath),
             "verbosefile" => format!("verbosefile={}", self.verbosefile),
@@ -2251,6 +2257,11 @@ impl Options {
             "shadafile" => self.shadafile = value.to_string(),
             // `did_set_str_generic` with the values of 'sessionoptions'.
             "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).then(|| value.to_string()).ok_or_else(invalid)?,
+            // `did_set_sessionoptions`: "sesdir" and "curdir" together are refused.
+            "sessionoptions" => {
+                let ok = opt_strings_flags(value, SESSION_VALUES, true) && !(value.split(',').any(|f| f == "curdir") && value.split(',').any(|f| f == "sesdir"));
+                self.sessionoptions = ok.then(|| value.to_string()).ok_or_else(invalid)?
+            }
             "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             "scrollopt" => self.scrollopt = opt_strings_flags(value, &["ver", "hor", "jump"], true).then(|| value.to_string()).ok_or_else(invalid)?,
             // `did_set_diffopt`: `diffopt_changed` refuses what it cannot parse (it is applied by `Editor::diffopt_changed`).
@@ -3232,7 +3243,7 @@ fn meta(name: &str) -> Meta {
         "undodir" | "directory" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "shadafile" => Meta { expand: true, ..m },
-        "viewoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "viewoptions" | "sessionoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
         "path" | "cdpath" => Meta { comma: true, nodup: true, expand: true, ..m },
         "tags" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
         "errorformat" | "grepformat" => Meta { comma: true, onecomma: true, nodup: true, ..m },

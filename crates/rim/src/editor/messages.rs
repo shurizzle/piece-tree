@@ -773,7 +773,7 @@ impl Editor {
             return;
         }
         // `msg_start`, then `msg_putchar('\r')` when a message left the line.
-        let cr = if self.msgs.redir_col != 0 { "\r" } else { "" };
+        let cr = if self.msgs.redir_col != 0 && !self.msgs.silent { "\r" } else { "" };
         self.capture_msg(cr, false);
         self.capture_msg(&format!("\"{name}\" "), false);
         let keep = self.buf.opts.msg_history;

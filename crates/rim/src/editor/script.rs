@@ -170,7 +170,8 @@ fn scope_of_in(name: &str, in_func: bool) -> (Scope, &str) {
 impl Editor {
     /// `scope_of_in` for the code that runs now.
     fn scope_of<'a>(&self, name: &'a str) -> (Scope, &'a str) {
-        scope_of_in(name, !self.scripts.calls.is_empty())
+        // A file sourced from a function, and autocommands, run without its variables (`save_funccal`).
+        scope_of_in(name, !self.scripts.calls.is_empty() && self.scripts.stack.last().is_some_and(|f| f.kind == docmd::FrameKind::Func))
     }
 
     /// The dictionary of a scope: shared, so that `g:` is the variables themselves.

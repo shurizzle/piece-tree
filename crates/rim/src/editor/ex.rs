@@ -1207,7 +1207,7 @@ impl Editor {
             _ if abbr(n, "defe", "defer") => self.call_cmd(r, a, true),
             _ if abbr(n, "redi", "redir") => self.redir_cmd(bang, a),
             _ if abbr(n, "dig", "digraphs") => self.digraphs_cmd(a, bang),
-            _ if abbr(n, "res", "resize") => self.resize_cmd(self.scripts.cmod_split & script::cmdline::WSP_VERT != 0, a),
+            _ if abbr(n, "res", "resize") => self.resize_cmd(self.scripts.cmod_split & script::cmdline::WSP_VERT != 0, a, r),
             // `ex_edit`: `:enew` is always another buffer.
             _ if abbr(n, "ene", "enew") && !self.check_can_set_curbuf(bang) => Ok(()),
             _ if abbr(n, "ene", "enew") => {
@@ -1265,6 +1265,7 @@ impl Editor {
             }
             _ if abbr(n, "syn", "syntax") => self.syntax_cmd(a),
             _ if abbr(n, "hi", "highlight") => self.highlight_cmd(a, bang),
+            _ if abbr(n, "mks", "mksession") => self.mksession_cmd(bang, a),
             _ if abbr(n, "mkvie", "mkview") => self.mkview_cmd(bang, a),
             _ if abbr(n, "sig", "sign") => self.sign_cmd(arg),
             _ if abbr(n, "lo", "loadview") => self.loadview_cmd(a),
@@ -1646,7 +1647,7 @@ impl Editor {
     }
 
     /// `:res[ize] [+-]N`: rows of the current window; none: as many as possible.
-    fn resize_cmd(&mut self, width: bool, arg: &str) -> Result<(), String> {
+    fn resize_cmd(&mut self, width: bool, arg: &str, r: Option<&LineRange>) -> Result<(), String> {
         // `ex_resize` reads the size with `atol`: a sign, the digits after it, the rest ignored (`:res x` is 0).
         let s = arg.trim_start();
         let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
@@ -1657,7 +1658,12 @@ impl Editor {
             Some(b'-') => Resize::By(-n),
             _ => Resize::To(n as usize),
         };
-        self.resize_window(width, how);
+        // With a number the window is that one of the list (`firstwin` on: the last when there are fewer).
+        let id = self.window_arg(r).map(|n| {
+            let ids = self.win_list();
+            ids[n.saturating_sub(1).min(ids.len() - 1)]
+        });
+        self.resize_window_of(id.unwrap_or(self.win.id), width, how);
         Ok(())
     }
 

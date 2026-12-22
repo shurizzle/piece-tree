@@ -741,6 +741,38 @@ impl Editor {
         }
     }
 
+    /// The file messages of `readfile` for a file that was read (`filemess` first, then the name with the flags and the count
+    /// replacing it): none with 'shortmess' `F`.
+    // shortcut: no `[New]`, `[dos]`/`[mac]`, `[converted]` and the other flags of the message, when more of `readfile` gets ported
+    fn read_file_messages(&mut self, path: &std::path::Path, endofline: bool, had_bytes: bool) {
+        if self.buf.opts.shortmess('F') || self.scripts.msg_silent != 0 {
+            return;
+        }
+        let Some(name) = self.buf.path_name() else { return };
+        let bytes = std::fs::metadata(path).map_or(0, |m| m.len());
+        let lines = if had_bytes { self.buf.doc.text().line_count() } else { 0 };
+        self.filemess_busy(&name, format!("\"{name}\""));
+        let mut text = format!("\"{name}\" ");
+        let mut c = false;
+        if self.buf.opts.readonly {
+            text.push_str(if self.buf.opts.shortmess('r') { "[RO]" } else { "[readonly]" });
+            c = true;
+        }
+        if !endofline && had_bytes {
+            text.push_str("[noeol]");
+            c = true;
+        }
+        let sp = if c { " " } else { "" };
+        if self.buf.opts.shortmess('l') {
+            text.push_str(&format!("{sp}{lines}L, {bytes}B"));
+        } else {
+            let plural = |n: u64, w: &str| format!("{n} {w}{}", if n == 1 { "" } else { "s" });
+            text.push_str(&format!("{sp}{}, {}", plural(lines as u64, "line"), plural(bytes, "byte")));
+        }
+        self.capture_msg("\r", true);
+        self.info(text);
+    }
+
     pub(super) fn load_current(&mut self) {
         if !self.buf.unloaded {
             return;
@@ -762,6 +794,10 @@ impl Editor {
                 // `readfile` with `BF_CHECK_RO`: a file this process may not write makes the buffer 'readonly'.
                 if !nofileread && self.buf.path.as_deref().is_some_and(|p| p.is_file() && super::script::sysfuncs::file_readonly(p)) {
                     self.buf.opts.readonly = true;
+                }
+                if !nofileread && let Some(p) = self.buf.path.clone().filter(|p| p.is_file()) {
+                    let eol = self.buf.opts.endofline;
+                    self.read_file_messages(&p, eol, had_bytes);
                 }
                 self.dir_message();
             }
@@ -1221,6 +1257,10 @@ impl Editor {
         }
         if file_ro {
             self.buf.opts.readonly = true;
+        }
+        if !read_cmd && !denied && path_exists && let Some(p) = self.buf.path.clone().filter(|p| p.is_file()) {
+            let eol = self.buf.opts.endofline;
+            self.read_file_messages(&p, eol, had_bytes);
         }
         if self.swap_enabled {
             if self.scripts.cmod_noswapfile {
