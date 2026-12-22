@@ -946,6 +946,9 @@ pub struct Editor {
     /// `composite.open` and `composite.origin` of `input_cmdatom.c`: the user action in progress and the buffer, cursor and
     /// `b:changedtick` at its start; undo puts the cursor back there (`atom_origin_pos`).
     atom: Option<cmdatom::Origin>,
+    /// `filetype_expand_what`: which words `:filetype` completes, set by `set_context_in_filetype_cmd` (0 all, 1 `plugin`, 2 `indent`,
+    /// 3 `on`/`off`).
+    pub(in crate::editor) filetype_expand_what: std::cell::Cell<u8>,
     /// How deep `key_exec` is nested: a command at 0 is a toplevel frame (`CmdFrame.parent == NULL`).
     atom_depth: usize,
     /// The register the last macro was recorded in (`reg_recorded()`).
@@ -1414,6 +1417,7 @@ impl Editor {
             rest: Default::default(),
             rest_mapped: false,
             atom: None,
+            filetype_expand_what: std::cell::Cell::new(0),
             atom_depth: 0,
             last_recorded: None,
             reg_executing: None,
@@ -4753,6 +4757,7 @@ impl Editor {
         if op == 'd' && self.buf.doc.text().is_empty() && self.buf.undo.empty {
             return;
         }
+        let buf_is_empty = op == 'd' && kind == Kind::Linewise && self.buf.doc.text().is_empty();
         // `op_delete` does nothing for an empty region (`d{` on the first line).
         let virtual_candidate = matches!(op, 'd' | 'c') && kind != Kind::Linewise && virtual_op
             && (sa > 0 || ea > 0 || self.char_at(a) == '\t' || (kind == Kind::Inclusive && self.char_at(b) == '\t'));
@@ -4809,10 +4814,12 @@ impl Editor {
                 // The last line has no `\n` after it: take the one before.
                 let Range { start, end } = range;
                 let range = if end < self.buf.doc.text().len() { start..end + 1 } else { start.saturating_sub(1)..end };
-                // `del_lines`.
-                self.u_savedel(a.0 + 1, b.0 - a.0 + 1);
-                self.line_del = Some((a.0, b.0 - a.0 + 1));
-                self.edit_delete(range);
+                // `del_lines` leaves the one empty line of a buffer as it is (`buf_is_empty`, 0.13): no undo step, no change.
+                if !buf_is_empty {
+                    self.u_savedel(a.0 + 1, b.0 - a.0 + 1);
+                    self.line_del = Some((a.0, b.0 - a.0 + 1));
+                    self.edit_delete(range);
+                }
                 // `op_delete`: "`U` is not possible after `dd`".
                 self.u_clearline();
                 self.win.line = a.0.min(self.line_count() - 1);
@@ -4993,7 +5000,7 @@ impl Editor {
                 self.put_mark(']', a.0, a.1);
             }
             // `del_lines` or `do_join` made the last change: the line after the start of a delete over line breaks.
-            if (kind == Kind::Linewise && op == 'd') || (kind != Kind::Linewise && b.0 > a.0) {
+            if (kind == Kind::Linewise && op == 'd' && !buf_is_empty) || (kind != Kind::Linewise && b.0 > a.0) {
                 self.put_mark('.', if kind == Kind::Linewise { a.0 } else { a.0 + 1 }, 0);
                 self.dot_set = true;
             }
@@ -5010,7 +5017,7 @@ impl Editor {
             // `op_delete` ends with the report of the lines it took away. Taking them all leaves
             // "--No lines in buffer--" to be shown at the next redraw, which keeps the report back
             // (`keep_msg`): it is no message of the command, a `:redir` does not get it.
-            self.ml_empty = op != 'c' && kind == Kind::Linewise && (b.0 - a.0 + 1) as i64 == old_lines;
+            self.ml_empty = op != 'c' && kind == Kind::Linewise && (b.0 - a.0 + 1) as i64 == old_lines && !buf_is_empty;
             // `del_lines` of the last line: `ml_delete` leaves the buffer `ML_EMPTY`.
             if self.ml_empty {
                 self.buf.undo.empty = true;

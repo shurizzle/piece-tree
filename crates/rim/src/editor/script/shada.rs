@@ -1701,27 +1701,38 @@ impl Editor {
             }
         }
         if !nomerge {
-            let mut t = format!("{fname}.tmp.a");
-            let existing_perm = fs::metadata(&fname).map(|m| m.permissions().mode()).unwrap_or(0o600);
-            perm = (existing_perm & 0o777) | 0o600;
-            loop {
-                match OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW).mode(perm).open(&t) {
+            perm = {
+                let existing_perm = fs::metadata(&fname).map(|m| m.permissions().mode()).unwrap_or(0o600);
+                (existing_perm & 0o777) | 0o600
+            };
+            let open = |t: &str| OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW).mode(perm).open(t);
+            // `shada_open_tmp`: the first free `.tmp.X`; when all exist, the oldest one (by mtime seconds) is removed and taken (0.13).
+            let mut oldest: Option<(String, i64)> = None;
+            for c in b'a'..=b'z' {
+                let t = format!("{fname}.tmp.{}", c as char);
+                match open(&t) {
                     Ok(f) => {
-                        writer = Some(f);
-                        tempname = Some(t);
+                        (writer, tempname) = (Some(f), Some(t));
                         break;
                     }
                     Err(e) if matches!(e.raw_os_error(), Some(libc::EEXIST) | Some(libc::ELOOP)) => {
-                        let mut b = t.into_bytes();
-                        if b.last() == Some(&b'z') {
-                            self.error(format!("E138: All {fname}.tmp.X files exist, cannot write ShaDa file!"));
-                            return false;
+                        if let Ok(m) = fs::symlink_metadata(&t)
+                            && oldest.as_ref().is_none_or(|(_, o)| m.mtime() < *o)
+                        {
+                            oldest = Some((t, m.mtime()));
                         }
-                        *b.last_mut().unwrap() += 1;
-                        t = String::from_utf8(b).expect("ascii");
                     }
                     Err(e) => {
                         self.error(format!("E886: System error while opening temporary ShaDa file {t} for writing: {}", os_err(&e)));
+                        return false;
+                    }
+                }
+            }
+            if writer.is_none() {
+                match oldest.filter(|(t, _)| fs::remove_file(t).is_ok()).and_then(|(t, _)| open(&t).ok().map(|f| (f, t))) {
+                    Some((f, t)) => (writer, tempname) = (Some(f), Some(t)),
+                    None => {
+                        self.error(format!("E138: All {fname}.tmp.X files exist, cannot write ShaDa file!"));
                         return false;
                     }
                 }

@@ -218,6 +218,9 @@ pub(super) struct Options {
     pub complete: String,
     /// `'infercase'` (buffer): a match takes the case of what was typed.
     pub infercase: bool,
+    /// `'follow'` (buffer): multicursor follow-mode; rim has no multicursor, the value is only kept.
+    // shortcut: 'follow' is stored but does nothing, give it its behavior (`did_set_follow`, mcursor.c) when rim has multicursor
+    pub follow: bool,
     /// `'suffixesadd'` (buffer): the suffixes tried on a name `findfile()` does not find.
     pub suffixesadd: String,
     /// `'iskeyword'` (buffer, with a global value as 'tabstop'): the chars a word is made of, and its table (`b_chartab`).
@@ -711,6 +714,7 @@ impl Default for Options {
             tfu_cb: OptCb::default(),
             complete: ".,w,b,u,t".into(),
             infercase: false,
+            follow: false,
             suffixesadd: String::new(),
             iskeyword: super::wordclass::ISKEYWORD.into(),
             kw: super::wordclass::Chartab::default(),
@@ -1043,6 +1047,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("showfulltag", Some("sft"), true),
     ("tagfunc", Some("tfu"), false),
     ("infercase", Some("inf"), true),
+    ("follow", None, true),
     ("suffixesadd", Some("sua"), false),
     ("splitbelow", Some("sb"), true),
     ("splitright", Some("spr"), true),
@@ -1677,6 +1682,7 @@ impl Options {
             "autoindent" => Some(&mut self.autoindent),
             "cindent" => Some(&mut self.cindent),
             "infercase" => Some(&mut self.infercase),
+            "follow" => Some(&mut self.follow),
             "smarttab" => Some(&mut self.smarttab),
             "startofline" => Some(&mut self.startofline),
             "hidden" => Some(&mut self.hidden),
@@ -1782,6 +1788,7 @@ impl Options {
             "foldclose" => format!("foldclose={}", self.foldclose),
             "expandtab" => on(self.expandtab, name),
             "infercase" => on(self.infercase, name),
+            "follow" => on(self.follow, name),
             "smarttab" => on(self.smarttab, name),
             "startofline" => on(self.startofline, name),
             "hidden" => on(self.hidden, name),
@@ -2986,7 +2993,7 @@ fn has_local_value(name: &str) -> bool {
         "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "winpinned" | "scrolloffpad" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
             | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
             | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "swapfile" | "statusline" | "winbar" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "autoindent" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
-            | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
+            | "follow" | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
     )
 }
 

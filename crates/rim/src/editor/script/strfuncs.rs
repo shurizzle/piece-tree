@@ -561,6 +561,8 @@ pub(super) fn f_indexof(e: &mut Editor, a: &[Value]) -> Value {
             }
         }
         Value::List(l) => {
+            // `VAR_FIXED` while the expression runs (9.2.1361): it cannot change the List.
+            let prev_lock = std::mem::replace(&mut l.borrow_mut().lock, super::value::Lock::Fixed);
             let len = l.borrow().len();
             // `tv_list_uidx`: a negative index counts from the end; out of range finds nothing.
             let first = if startidx < 0 { startidx + len as i64 } else { startidx };
@@ -580,6 +582,7 @@ pub(super) fn f_indexof(e: &mut Editor, a: &[Value]) -> Value {
                 }
                 idx += 1;
             }
+            l.borrow_mut().lock = prev_lock;
         }
         _ => {}
     }

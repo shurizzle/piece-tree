@@ -1985,6 +1985,14 @@ fn do_sort_uniq(e: &mut Editor, a: &[Value], sort: bool) -> Value {
     if !parse_sort_uniq_args(e, a, &mut info) {
         return a[0].clone();
     }
+    // `VAR_FIXED` while it sorts (9.2.1336): a compare function cannot change the List.
+    let prev_lock = std::mem::replace(&mut l.borrow_mut().lock, Lock::Fixed);
+    sort_uniq_items(e, l, &mut info, sort);
+    l.borrow_mut().lock = prev_lock;
+    a[0].clone()
+}
+
+fn sort_uniq_items(e: &mut Editor, l: &List, info: &mut SortInfo, sort: bool) {
     // The items move with their locks, as Neovim relinks the listitems.
     let all = l.borrow().items.clone();
     let items: Vec<Value> = all.iter().map(|i| i.tv.clone()).collect();
@@ -1993,10 +2001,10 @@ fn do_sort_uniq(e: &mut Editor, a: &[Value], sort: bool) -> Value {
         // Neovim sorts with the C library's `qsort`; the order of its comparisons decides how many messages a failing
         // comparison gives, so the one of macOS is ported (`bsd_qsort`).
         let keyed = info.func.is_none() && info.callback.is_none() && (info.numbers || info.float || info.numeric);
-        let (inum, fnum) = if keyed { sort_compute_keys(e, &info, &items) } else { (Vec::new(), Vec::new()) };
+        let (inum, fnum) = if keyed { sort_compute_keys(e, info, &items) } else { (Vec::new(), Vec::new()) };
         bsd_qsort(&mut idx, &mut |x, y| {
             let r = if !keyed {
-                item_compare(e, &mut info, &items[x], &items[y])
+                item_compare(e, info, &items[x], &items[y])
             } else if info.numbers {
                 inum[x].cmp(&inum[y])
             } else {
@@ -2025,7 +2033,7 @@ fn do_sort_uniq(e: &mut Editor, a: &[Value], sort: bool) -> Value {
         for (i, x) in items.iter().enumerate().skip(1) {
             let prev = out.last().expect("one item").tv.clone();
             // A failed call counts as different (`ITEM_COMPARE_FAIL`): the item stays.
-            let same = item_compare(e, &mut info, &prev, x) == Ordering::Equal && !info.failed;
+            let same = item_compare(e, info, &prev, x) == Ordering::Equal && !info.failed;
             if !same {
                 out.push(all[i].clone());
             } else {
@@ -2043,7 +2051,6 @@ fn do_sort_uniq(e: &mut Editor, a: &[Value], sort: bool) -> Value {
             e.list_changed(l, r - n, 1, false);
         }
     }
-    a[0].clone()
 }
 
 // ---- strings -------------------------------------------------------------------------------------
@@ -3342,8 +3349,9 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
             let items = if blocked { Vec::new() } else { items };
             // The Dictionary is locked while the expression runs.
             let prev_lock = d.borrow().lock;
-            if prev_lock == Lock::Unlocked && !blocked {
-                d.borrow_mut().lock = Lock::Locked;
+            // `VAR_FIXED` (9.2.1337), so that `:unlockvar` cannot undo it.
+            if !blocked {
+                d.borrow_mut().lock = Lock::Fixed;
             }
             for (k, v) in items {
                 if kind == FilterMap::Map {
@@ -3437,8 +3445,9 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
             let blocked = kind == FilterMap::Filter && list_locked(e, l, &what);
             // The List is locked while the expression runs.
             let prev_lock = l.borrow().lock;
-            if prev_lock == Lock::Unlocked && !blocked {
-                l.borrow_mut().lock = Lock::Locked;
+            // `VAR_FIXED` (9.2.1337), so that `:unlockvar` cannot undo it.
+            if !blocked {
+                l.borrow_mut().lock = Lock::Fixed;
             }
             while !blocked && pos < l.borrow().len() {
                 if kind == FilterMap::Map

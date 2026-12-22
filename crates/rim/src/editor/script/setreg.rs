@@ -128,16 +128,16 @@ pub(super) fn f_setreg(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `valid_yank_reg(name, true)`.
 fn valid_for_writing(c: char) -> bool {
-    c.is_ascii_alphanumeric() || matches!(c, '#' | '"' | '-' | '_' | '*' | '+')
+    c.is_ascii_alphanumeric() || matches!(c, '"' | '-' | '_' | '*' | '+')
 }
 
 /// `write_reg_contents_lst`.
 fn write_lines(e: &mut Editor, name: char, lines: Vec<String>, append: bool, yank: YType) {
-    if matches!(name, '/' | '=') {
+    if matches!(name, '/' | '=' | '#') {
         match lines.as_slice() {
             [] => write_str(e, name, String::new(), append, yank),
             [one] => write_str(e, name, one.clone(), append, yank),
-            _ => e.error("E883: Search pattern and expression register may not contain two or more lines"),
+            _ => e.error(format!("E883: Register '{name}' cannot contain multiple lines")),
         }
         return;
     }
@@ -154,6 +154,8 @@ fn write_lines(e: &mut Editor, name: char, lines: Vec<String>, append: bool, yan
 fn write_str(e: &mut Editor, name: char, text: String, append: bool, yank: YType) {
     match name {
         '/' => e.write_reg_contents('/', text),
+        // An empty text clears the alternate file.
+        '#' if text.is_empty() => e.win.alt = None,
         '#' => {
             // The alternate file: a buffer number, or a name.
             let found = match text.chars().next() {

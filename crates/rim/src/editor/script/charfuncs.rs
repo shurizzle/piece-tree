@@ -12,15 +12,16 @@ fn string(s: impl AsRef<str>) -> Value {
     Value::Str(s.as_ref().into())
 }
 
-/// How `getchar()` waits: `expr` absent: for ever; 0: it takes what there is; 1: it looks at what there is and leaves it. The second
+/// How `getchar()` waits: `expr` absent or -1: for ever; 0: it takes what there is; any other: it looks at what there is and leaves it. The second
 /// argument is a Dictionary of options (`cursor`, `number`, `simplify`), which `getchar` checks before it reads a key.
 fn wait_of(e: &mut Editor, a: &[Value], number: bool) -> Option<(Option<Duration>, bool)> {
     let wait = match a.first() {
         None => (None, false),
         Some(v) => match e.nr_chk(v)? {
+            -1 => (None, false),
             0 => (Some(Duration::ZERO), false),
-            1 => (Some(Duration::ZERO), true),
-            _ => (None, false),
+            // 0.13 `tv_get_bool_chk`: any other Number peeks.
+            _ => (Some(Duration::ZERO), true),
         },
     };
     match a.get(1) {

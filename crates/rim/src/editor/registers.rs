@@ -237,12 +237,13 @@ impl Registers {
             RegSource::Lines(_) => false,
         };
         let yt = if yt == YType::Unknown { if str_list || ends_nl { YType::Line } else { YType::Char } } else { yt };
+        // 0.13 `mb_string2cells`: the width of the `strtrans()` text (`^M` is 2 cells).
         let mut maxlen = 0usize;
         match &src {
             RegSource::Lines(l) => {
                 for x in l {
                     if matches!(yt, YType::Block(_)) {
-                        maxlen = maxlen.max(super::graphemes::count_cells(x));
+                        maxlen = maxlen.max(super::graphemes::count_cells(&super::messages::trans(x, false)));
                     }
                     lines.push(x.clone());
                 }
@@ -270,7 +271,7 @@ impl Registers {
                     let line_end = t[start.min(end)..].find('\n').map_or(end, |i| start.min(end) + i);
                     let line = &t[start.min(end)..line_end];
                     if matches!(yt, YType::Block(_)) {
-                        maxlen = maxlen.max(super::graphemes::count_cells(line));
+                        maxlen = maxlen.max(super::graphemes::count_cells(&super::messages::trans(line, false)));
                     }
                     if first {
                         if let Some(last) = lines.last_mut() {
@@ -514,8 +515,7 @@ impl super::Editor {
         if let Some(t) = self.buf.path_name().filter(|t| asked('%') && !self.message_filtered(t)) {
             dis(&mut rows, "  c  \"%   ", &t);
         }
-        // (The alternate file is listed for `%` too: `ex_display` looks for `%` there.)
-        if let Some(t) = self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path_name()).filter(|t| asked('%') && !self.message_filtered(t)) {
+        if let Some(t) = self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path_name()).filter(|t| asked('#') && !self.message_filtered(t)) {
             dis(&mut rows, "  c  \"#   ", &t);
         }
         if let Some(t) = self.last_search.as_ref().map(|s| s.pat.clone()).filter(|t| asked('/') && !self.message_filtered(t)) {

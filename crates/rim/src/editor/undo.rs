@@ -16,6 +16,9 @@ use piece_tree::Text;
 use super::buffers::{Mark, ULine};
 use super::{Editor, VKind};
 
+
+/// `uh_cursor.lnum == 0`: a change made with no meaningful cursor (another buffer, in the autocommand window).
+pub(super) const NO_CURSOR: usize = usize::MAX;
 /// A Visual selection as `Editor::visual_pos` gives it: kind, anchor and cursor as line and byte column.
 pub(super) type VisualPos = (VKind, (usize, usize), (usize, usize));
 
@@ -42,7 +45,7 @@ pub(super) struct Header {
     pub seq: usize,
     /// `uh_time`, seconds since the epoch.
     pub time: i64,
-    /// `uh_cursor`: line and column (0-based) when the first line was saved.
+    /// `uh_cursor`: line and column (0-based) when the first line was saved; line `NO_CURSOR` when there was none.
     pub cursor: (usize, usize),
     /// `uh_namedm`: marks `a`-`z` as (name, line, column), 0-based, when the change began; after an undo the ones before it.
     pub namedm: Vec<(char, usize, usize)>,
@@ -464,7 +467,8 @@ impl UndoTree {
     /// `undo`: the step goes back, which puts the cursor where it was before the change (#5989).
     pub fn swap(&mut self, seq: usize, mut text: Text, cursor_line: usize, text_empty: bool, undo: bool) -> Moved {
         let h = &mut self.headers[seq];
-        let (uh_line, uh_col) = (h.cursor.0 as i64 + 1, h.cursor.1);
+        // `NO_CURSOR` is line 0.
+        let (uh_line, uh_col) = (if h.cursor.0 == NO_CURSOR { 0 } else { h.cursor.0 as i64 + 1 }, h.cursor.1);
         let mut lc = text.line_count();
         let (mut old, mut new) = (0, 0);
         let mut cur = cursor_line as i64 + 1;
@@ -478,7 +482,7 @@ impl UndoTree {
             let oldsize = bot.saturating_sub(e.top + 1);
             let newsize = e.size;
             // The cursor: where the change began if that is in this entry, else the first line that differs.
-            if uh_line >= top && uh_line <= top + newsize as i64 + 1 {
+            if uh_line >= 1 && uh_line >= top && uh_line <= top + newsize as i64 + 1 {
                 cur = uh_line;
                 newlnum = -1;
             } else if top < newlnum {
@@ -531,7 +535,7 @@ impl UndoTree {
         if uh_line + 1 == line && line > 1 {
             line -= 1;
         }
-        if undo && uh_line <= lc.max(1) as i64 {
+        if undo && uh_line >= 1 && uh_line <= lc.max(1) as i64 {
             line = uh_line;
         }
         let col = if uh_line == line { Col::Header(uh_col) } else { Col::Wanted };
@@ -681,8 +685,9 @@ impl Editor {
             }
             self.buf.did_warn = true;
         }
-        // `uh_cursor = atom_origin_pos(buf)`: the cursor before the action, else where the change is made.
-        let cursor = self.atom_origin_pos().or(cursor).unwrap_or((self.win.line, self.win.col));
+        // `uh_cursor = atom_origin_pos(buf)`: the cursor before the action, else where the change is made; in the autocommand window
+        // (`is_ctx_win`) there is no meaningful cursor: line 0 (`usize::MAX` here, `NO_CURSOR`).
+        let cursor = self.atom_origin_pos().or(cursor).unwrap_or(if self.in_aucmd_win() { (NO_CURSOR, 0) } else { (self.win.line, self.win.col) });
         self.buf.undo.levels = self.buf.opts.undolevels;
         let ver = self.buf.doc.seq();
         if self.buf.undo.save((top, bot, newbot), lc, cursor, src, ver) {

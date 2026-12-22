@@ -3209,16 +3209,14 @@ impl Editor {
         self.u_savedel(a + 1, n);
         self.delete_lines(a, b);
         self.u_clearline();
-        // `'[` is the first new line and `']` the last, a line above `'[` when the command wrote nothing (none above line 1).
-        self.set_op_marks_bytes((a, 0), (a + read.saturating_sub(1), 0));
-        if read == 0 {
-            match a.checked_sub(1) {
-                Some(l) => self.set_op_marks_bytes((a, 0), (l, 0)),
-                None => {
-                    self.buf.marks.remove(&']');
-                }
-            }
-        }
+        // `'[` is the first new line and `']` the last; with no output both are clamped to a valid line (0.13).
+        let (first, last) = if read == 0 {
+            let l = a.min(self.line_count() - 1);
+            (l, l)
+        } else {
+            (a, a + read - 1)
+        };
+        self.set_op_marks_bytes((first, 0), (last, 0));
         self.first_line(a);
         if n > self.buf.opts.report {
             self.info(format!("{n} lines filtered"));

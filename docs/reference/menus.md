@@ -2,7 +2,7 @@
 
 Menus are a port of Neovim's `menu.c` (`crates/rim/src/editor/menu.rs`) and of the terminal pop-up of `popupmenu.c` and `do_popup` of `mouse.c`
 (`crates/rim/src/editor/popup.rs`). There is no menu bar, toolbar or winbar to show them: what they are for is the `PopUp` menu of the right
-mouse button, and what scripts read with `menu_get()` and `menu_info()`.
+mouse button, and what scripts read with `menu_get()` and `menu_info()` (the `mappings` of `menu_get()` are keyed by the whole mode name, `tl` for the terminal and `t` for the tips, 0.13).
 
 ## The commands
 

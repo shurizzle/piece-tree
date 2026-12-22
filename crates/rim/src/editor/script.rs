@@ -1174,7 +1174,7 @@ impl Editor {
                 return Ok(());
             }
             let mut chars = rest.chars();
-            let Some(reg) = chars.next().filter(|c| (c.is_ascii_alphanumeric() || matches!(c, '#' | '"' | '-' | '*' | '+')) && *c != '_') else {
+            let Some(reg) = chars.next().filter(|c| (c.is_ascii_alphanumeric() || matches!(c, '"' | '-' | '*' | '+')) && *c != '_') else {
                 return Err(format!("E475: Invalid argument: {arg}"));
             };
             let tail = chars.as_str();

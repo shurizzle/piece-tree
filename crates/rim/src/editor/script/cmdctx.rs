@@ -273,6 +273,31 @@ impl Editor {
         }
         match kind {
             "expression" | "function" => return Ok(self.expression_context(long, s, at)),
+            // `set_context_in_filetype_cmd`: `plugin` and `indent` followed by a blank narrow the words that are left.
+            "filetypecmd" => {
+                let (mut q, mut val) = (at + s[at..].len() - s[at..].trim_start_matches([' ', '\t']).len(), 0u8);
+                if q < s.len() {
+                    loop {
+                        let t = &s[q..];
+                        let bit = if t.starts_with("plugin") { 1 } else if t.starts_with("indent") { 2 } else { 0 };
+                        if bit == 0 || !t[6..].starts_with([' ', '\t']) {
+                            break;
+                        }
+                        val |= bit;
+                        q += 6 + t[6..].len() - t[6..].trim_start_matches([' ', '\t']).len();
+                    }
+                } else {
+                    q = at;
+                }
+                // Both given: `on`/`off`; `plugin`: `indent`; `indent`: `plugin`.
+                self.filetype_expand_what.set(match val {
+                    3 => 3,
+                    1 => 2,
+                    2 => 1,
+                    _ => 0,
+                });
+                return Ok(Ctx { kind, start: q });
+            }
             "var" if matches!(long, "let" | "const") => return Ok(self.expression_context(long, s, at)),
             "var" if long == "unlet" => {
                 let from = s[at..].rfind(' ').map_or(at, |i| at + i + 1);

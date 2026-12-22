@@ -53,8 +53,8 @@ fn get_recursive(m: &Menu, modes: u32) -> Option<Value> {
             i.insert("enabled".into(), int(i64::from(m.enabled & (1 << bit) != 0)));
             i.insert("noremap".into(), int(i64::from(m.noremap[bit] == Remap::None)));
             i.insert("sid".into(), int(i64::from(m.noremap[bit] == Remap::Script)));
-            // `tv_dict_add_dict(commands, menu_mode_chars[bit], 1, ...)`: one char of the name, so the terminal and the tips are both `t`, the first stays.
-            commands.entry(MODE_CHARS[bit][..1].into()).or_insert_with(|| Value::dict(i));
+            // `tv_dict_add_dict(commands, menu_mode_chars[bit], strlen(..), ...)`: the whole name (0.13), `tl` for the terminal, `t` for the tips.
+            commands.entry(MODE_CHARS[bit].into()).or_insert_with(|| Value::dict(i));
         }
         d.insert("mappings".into(), Value::dict(commands));
     } else {

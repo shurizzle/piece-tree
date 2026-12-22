@@ -1209,8 +1209,8 @@ pub(in crate::editor) fn parse_prefix(argt: u32, arg: &str, reading: bool) -> Re
     if argt & REGSTR != 0 && first.is_some() && !(argt & COUNT != 0 && first.is_some_and(|b| b.is_ascii_digit())) {
         // `valid_yank_reg(.., writing)`: the commands with a register write to it.
         let c = a.chars().next().unwrap_or('\0');
-        // `:put` reads the register: `valid_yank_reg(.., false)` also takes `/`, `.`, `%`, `:` and `=`.
-        if c.is_ascii_alphanumeric() || "#\"-_*+".contains(c) || (reading && "/.%:=".contains(c)) {
+        // `:put` reads the register: `valid_yank_reg(.., false)` also takes `/`, `#`, `.`, `%`, `:` and `=` (`#` is read-only since 0.13).
+        if c.is_ascii_alphanumeric() || "\"-_*+".contains(c) || (reading && "/#.%:=".contains(c)) {
             p.reg = Some(c);
             a = &a[c.len_utf8()..];
             // `=`: the rest of the line is the expression, as it is.
