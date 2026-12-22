@@ -3967,8 +3967,8 @@ impl Editor {
             "lhistory" => self.ll_resize_stack(self.win.id, self.win.opts.fold.lhistory as usize),
             "quickfixtextfunc" => {
                 let v = self.global_opts.quickfixtextfunc.clone();
-                match self.option_set_callback_func(&v) {
-                    Ok(cb) => self.qf.qftf_cb = cb,
+                match self.option_set_callback_value(&v) {
+                    Ok((text, cb)) => (self.global_opts.quickfixtextfunc, self.qf.qftf_cb) = (text, cb),
                     Err(()) => return false,
                 }
             }

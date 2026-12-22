@@ -1778,6 +1778,29 @@ impl Editor {
         if local.is_empty() { self.global_opts.path.clone() } else { local.clone() }
     }
 
+    /// 0.13 `opt_to_callback` of an "expr" option (`did_set_optexpr` before it): a value that starts with `s:` or `<SID>` is
+    /// stored with the `<SNR>` of the script that sets it (`get_scriptlocal_funcname`).
+    pub(super) fn optexpr_sid(&mut self, v: &str) -> Option<String> {
+        let rest = v.strip_prefix("s:").or_else(|| v.strip_prefix("<SID>"))?;
+        if self.scripts.cur == 0 {
+            self.error("E81: Using <SID> not in a script context".to_string());
+            return None;
+        }
+        Some(format!("<SNR>{}_{rest}", self.scripts.cur))
+    }
+
+    /// `optexpr_sid` of the "expr" options among the ones `:set` just set.
+    fn did_set_optexpr(&mut self, names: &[&'static str]) {
+        for n in ["charconvert", "diffexpr", "foldexpr", "foldtext", "formatexpr", "includeexpr", "indentexpr", "patchexpr"] {
+            if names.contains(&n)
+                && let Some(script::Value::Str(v)) = self.buf.opts.lookup(n)
+                && let Some(new) = self.optexpr_sid(&v)
+            {
+                let _ = self.buf.opts.set_text(n, &new);
+            }
+        }
+    }
+
     /// The global value of an option (`&g:name`).
     pub(super) fn global_option(&mut self, name: &str) -> Option<script::Value> {
         let mut g = self.global_opts.clone();
@@ -1835,6 +1858,7 @@ impl Editor {
         // The options that were set: the last one named failed when there is an error.
         // (An option that was refused is not in it: `Options::set_value`.)
         let mut set_names = self.buf.opts.touched.clone();
+        self.did_set_optexpr(&set_names);
         // `tabstop_set` gives its message before the one of the option.
         if let Some(m) = self.buf.opts.first_error.take() {
             // `syn_add_group`: `msg_source(HLF_W)` before its error, also when the error is thrown.

@@ -94,7 +94,8 @@ fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32], kw
     if haystack.len() > MATCH_MAX_LEN || n > m {
         return f64::NEG_INFINITY;
     }
-    if n == m {
+    // After truncation to MATCH_MAX_LEN n == m can also happen for unequal strings, so check before taking the shortcut.
+    if n == m && lower_needle == lower_haystack {
         for (i, p) in positions.iter_mut().enumerate().take(n) {
             *p = i as u32;
         }
@@ -156,12 +157,14 @@ fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32], kw: &w
     let mut num = 0usize;
     for w in words {
         let needle = chars(w);
-        if !has_match(&needle, &hay) {
+        // match_positions() always writes pat_chars entries, so bail if they won't fit.
+        let pat_chars = needle.len().min(positions.len());
+        if num > positions.len() - pat_chars || !has_match(&needle, &hay) {
             return None;
         }
         let f = match_positions(&needle, &hay, &mut positions[num..], kw);
         let score = if f == f64::NEG_INFINITY {
-            i32::MIN + 1
+            return None;
         } else if f == f64::INFINITY {
             i32::MAX
         } else if f < 0.0 {
@@ -176,8 +179,8 @@ fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32], kw: &w
         } else {
             out + score
         };
-        num += needle.len();
-        if num >= MATCH_MAX_LEN {
+        num += pat_chars;
+        if num >= positions.len() {
             break;
         }
     }
@@ -283,6 +286,8 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
         matchseq = seq;
     }
     let items: Vec<Value> = l.borrow().iter().cloned().collect();
+    // The "text_cb" callback must not change the List.  VAR_FIXED, so that :unlockvar can't undo it.
+    let prev_lock = std::mem::replace(&mut l.borrow_mut().lock, super::value::Lock::Fixed);
     let mut found: Vec<Item> = Vec::new();
     let mut positions = vec![0u32; MATCH_MAX_LEN];
     for item in items {
@@ -308,6 +313,7 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
         let n = chars(&pat).into_iter().filter(|c| matchseq || !matches!(c, ' ' | '\t')).count().min(MATCH_MAX_LEN);
         found.push(Item { idx: found.len(), item, score, positions: positions[..n].to_vec(), text, startpos: positions[0] });
     }
+    l.borrow_mut().lock = prev_lock;
     // `fuzzy_match_item_compare`: the best score first; at the same score an exact match at the first position, then the
     // order of the List.
     found.sort_by(|x, y| {

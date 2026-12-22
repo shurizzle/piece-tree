@@ -169,6 +169,8 @@ pub(super) struct Match {
     /// `cp_score`: the score of a fuzzy match, or how far from the cursor line a match of 'completeopt' `nearest` is; None is
     /// `FUZZY_SCORE_NONE`.
     score: Option<i32>,
+    /// `cp_order`: the place in the list when it was first scored (none: not scored yet); equal fuzzy scores keep it.
+    order: Option<i32>,
 }
 
 /// What the text before the cursor asks for (`compl_pattern`): `\<\k\k`, `\<{c}\k` and `\<{prefix}`.
@@ -1082,16 +1084,8 @@ impl Editor {
         } else {
         // Since completion sources may provide matches with varying start positions, insert only the portion of the match that
         // corresponds to the intended replacement range.
-        let src = self.compl.list[self.compl.shown].src;
-        if let Some(sc) = (src >= 0).then(|| self.compl.sources.get(src as usize).map(|x| x.startcol)).flatten()
-            && sc >= 0
-            && (sc as usize) < self.compl.col
-        {
-            let skip = self.compl.col - sc as usize;
-            if skip <= s.len() && s.is_char_boundary(skip) {
-                s = s[skip..].to_string();
-            }
-        }
+        let skip = self.ins_compl_skip(self.compl.shown);
+        s = s[skip..].to_string();
         }
         if len < s.len() {
             self.ins_compl_insert_bytes(&s[len..]);
@@ -1513,7 +1507,7 @@ impl Editor {
 
     /// `ins_compl_check_keys`: every `frequency` calls while the matches are looked for (not under `:normal` or `feedkeys()` with `x`,
     /// unless it is `complete_check()`: `in_func`), a key that waits is looked at: a Ctrl+N or Ctrl+P (or a key of the menu) is taken and
-    /// shows the next match, any other key that was typed (but `Ctrl+R`) interrupts the search; with no key, the time of the source of
+    /// shows the next match, any other key that was typed (but `Ctrl+R`), or any key for `complete_check()` but under `@r`, interrupts the search; with no key, the time of the source of
     /// 'complete' is checked. A match asked for by a key (`compl_pending`) is inserted now, before the other matches are found.
     pub(super) fn ins_compl_check_keys(&mut self, frequency: i32, in_func: bool) {
         // Don't check when reading keys from a script, :normal or feedkeys(). That would break the test scripts.
@@ -1545,8 +1539,10 @@ impl Editor {
                 let (count, insert) = (self.ins_compl_key2count(ev), !matches!(ev.code, KeyCode::Up | KeyCode::Down));
                 self.ins_compl_next(false, count, insert);
             }
-            // Don't interrupt completion when the character wasn't typed, e.g., when doing @q to replay keys.
-            Some((ev, true)) if !ev.is_some_and(|ev| ctrl_key(ev, 'r')) => self.compl.interrupted = true,
+            // Typed keys that get mapped lose KeyTyped. Still let complete_check() interrupt, except during @r replay.
+            Some((ev, typed)) if !ev.is_some_and(|ev| ctrl_key(ev, 'r')) && (typed || (in_func && self.reg_executing.is_none())) => {
+                self.compl.interrupted = true
+            }
             Some(_) => {}
             None => {
                 let c = &self.compl;
@@ -1593,6 +1589,14 @@ impl Editor {
         if self.au.has_event(auevents::EVENT_PROGRESS) {
             self.apply_autocmds(auevents::EVENT_PROGRESS, Some("nvim"), None, true, None);
         }
+    }
+
+    /// `msg_progress(NULL, "nvim.completion", "success", ...)`: the `Progress` event, then an empty message (`msg_start`).
+    fn compl_progress_end(&mut self) {
+        if self.au.has_event(auevents::EVENT_PROGRESS) {
+            self.apply_autocmds(auevents::EVENT_PROGRESS, Some("nvim"), None, true, None);
+        }
+        self.capture_msg("", false);
     }
 
     /// `compl_source_start_timer`: the time of the next source of 'complete' starts now.
@@ -1888,6 +1892,17 @@ impl Editor {
         self.ins_compl_add(&orig, flags, fwd, None)
     }
 
+    /// `ins_compl_skip`: how many bytes of match `i` are already in front of `compl_col` (its source of 'complete' starts before it).
+    fn ins_compl_skip(&self, i: usize) -> usize {
+        let m = &self.compl.list[i];
+        let Some(sc) = (m.src >= 0).then(|| self.compl.sources.get(m.src as usize).map(|x| x.startcol)).flatten() else { return 0 };
+        if sc < 0 || sc as usize >= self.compl.col {
+            return 0;
+        }
+        let skip = self.compl.col - sc as usize;
+        if skip <= m.str.len() && m.str.is_char_boundary(skip) { skip } else { 0 }
+    }
+
     /// `ins_compl_fixRedoBufForLeader`: what `.` repeats is the text that is there now: a Backspace for each char of the original
     /// text that changed and the rest of `ptr`, or of the leader.
     fn ins_compl_fix_redo_buf_for_leader(&mut self, ptr: Option<&str>) {
@@ -2178,9 +2193,12 @@ impl Editor {
                         if looped_around && cur.0 == circly_end.0 {
                             return None;
                         }
-                    } else if let Some(sc) = self.fuzzy_score(&line, pat) {
-                        *pos = (cur.0 as usize, cur.1);
-                        return Some((line, sc));
+                    } else {
+                        let p = line.trim_start_matches([' ', '\t']);
+                        if let Some(sc) = self.fuzzy_score(p, pat) {
+                            *pos = (cur.0 as usize, cur.1);
+                            return Some((p.to_string(), sc));
+                        }
                     }
                 }
             }
@@ -2744,8 +2762,14 @@ impl Editor {
         if c.list.len() < 3 {
             return;
         }
-        // The node that contains the leader stays: the first one forward, the last one backward.
-        let range = if c.shows_fwd { 1..c.list.len() } else { 0..c.list.len() - 1 };
+        // The entry with the original text stays in place: the first one, or the last one for backward completion.
+        let range = if c.orig_at(0) {
+            1..c.list.len()
+        } else if c.orig_at(c.list.len() - 1) {
+            0..c.list.len() - 1
+        } else {
+            return;
+        };
         let mut order: Vec<usize> = range.clone().collect();
         let n = order.len();
         let mut size = 1;
@@ -2789,7 +2813,10 @@ impl Editor {
         if !use_leader && self.compl.orig.is_empty() {
             return;
         }
+        let mut next = 0;
         for i in 0..self.compl.list.len() {
+            let order = *self.compl.list[i].order.get_or_insert(next);
+            next = next.max(order + 1);
             let pat = if use_leader { self.leader_for(i).unwrap_or_default() } else { self.compl.orig.clone() };
             self.compl.list[i].score = self.fuzzy_score(&self.compl.list[i].str.clone(), &pat);
         }
@@ -2800,7 +2827,7 @@ impl Editor {
         let f = self.cot();
         self.set_fuzzy_score();
         if f & COT_NOSORT == 0 {
-            self.sort_compl_match_list(|a, b| b.score.cmp(&a.score));
+            self.sort_compl_match_list(|a, b| b.score.cmp(&a.score).then(a.order.cmp(&b.order)));
             // Reset the shown item since sorting reorders items
             if f & (COT_NOINSERT | COT_NOSELECT) == COT_NOINSERT {
                 let c = &mut self.compl;
@@ -3362,6 +3389,10 @@ impl Editor {
         if !self.buf.opts.shortmess('c') && !self.compl.autocomplete {
             self.ins_compl_show_statusmsg();
         }
+        if !self.buf.opts.shortmess('C') && !self.compl.autocomplete {
+            // End the "Scanning..." progress-msg. ins_compl_show_statusmsg() already reported the result.
+            self.compl_progress_end();
+        }
         // Wait for the autocompletion delay to expire: a key that comes first restarts the search.
         let c = &self.compl;
         let no_matches_found = c.is_first(c.next(0)) || c.list.len() == 1;
@@ -3560,7 +3591,7 @@ impl Editor {
     /// `ins_compl_set_original_text`: the first match, the original text, is `s`.
     fn ins_compl_set_original_text(&mut self, s: &str) {
         let c = &mut self.compl;
-        // The CP_ORIGINAL_TEXT flag is either at the first item or might possibly be at the last item for backward completion.
+        // `find_original_text_match`: the first item, or the last one for backward completion.
         if let Some(i) = [0, c.list.len().saturating_sub(1)].into_iter().find(|&i| !c.list.is_empty() && c.orig_at(i)) {
             c.list[i].str = s.to_string();
         }
@@ -3574,6 +3605,7 @@ impl Editor {
         let leader = self.compl.leader.clone().unwrap_or_default();
         self.ins_compl_insert_bytes(leader.get(len..).unwrap_or(""));
         self.compl.used_match = false;
+        let saved_view = (self.win.wrow, self.win.left);
         if self.compl.started {
             self.ins_compl_set_original_text(&leader);
             if self.is_cpt_func_refresh_always() {
@@ -3591,14 +3623,17 @@ impl Editor {
                 self.compl.autocomplete = false;
             }
             let key = KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL);
-            if !self.ins_complete(key, true) {
+            if !self.ins_complete(key, false) {
                 self.compl.cont_status = 0;
             }
             self.compl.restarting = false;
         }
         self.compl.enter_selects = !self.compl.used_match && self.compl.selected != -1;
-        // Show the popup menu with a different set of matches.
-        self.ins_compl_show_pum();
+        // Show the popup menu with a different set of matches.  With 'autocompletedelay' the menu is already visible here, so update it
+        // immediately rather than re-arming the delay, like a zero delay does.
+        if !self.compl.interrupted {
+            self.show_pum(saved_view);
+        }
         // Don't let Enter select the original text when there is no popup menu.
         if self.compl.array.is_none() {
             self.compl.enter_selects = false;
@@ -3868,7 +3903,7 @@ impl Editor {
         // memory that was used, and make sure we can redo the insert.
         if !self.compl.list.is_empty() || self.compl.leader.is_some() || ctrl_e {
             // When using the longest match, edited the match or used CTRL-E then don't use the current match.
-            let ptr = (!self.compl.list.is_empty() && self.compl.used_match && !ctrl_e).then(|| self.compl.list[self.compl.curr].str.clone());
+            let ptr = (!self.compl.list.is_empty() && self.compl.used_match && !ctrl_e).then(|| self.compl.list[self.compl.curr].str[self.ins_compl_skip(self.compl.curr)..].to_string());
             self.ins_compl_fix_redo_buf_for_leader(ptr.as_deref());
         }
         let want_cindent = self.can_cindent && self.cindent_on();
@@ -4062,6 +4097,22 @@ impl Editor {
         }
     }
 
+    /// The value a "func" option ('completefunc', 'tagfunc'...) is stored as (0.13 `do_set_option_value` + `set_option_varp`): the
+    /// value is parsed once to check it (a lambda made then is dropped) and once more to store it, and reads back from its Funcref
+    /// (`opt_from_callback`): a function name as the name (`s:` as `<SNR>`), a partial or a lambda as `string()` of it.
+    pub(super) fn option_set_callback_value(&mut self, val: &str) -> Result<(String, Option<Value>), ()> {
+        if !val.is_empty() {
+            self.option_set_callback_func(val)?;
+        }
+        let cb = self.option_set_callback_func(val)?;
+        let text = match &cb {
+            None => String::new(),
+            Some(Value::Func(n) | Value::Str(n)) => n.to_string(),
+            Some(v) => v.literal(),
+        };
+        Ok((text, cb))
+    }
+
     /// The values of 'completefunc' and 'omnifunc', local and global, before a `:set`.
     pub(super) fn compl_funcs_save(&self) -> [String; 12] {
         let (b, g) = (&self.buf.opts, &self.global_opts);
@@ -4105,14 +4156,21 @@ impl Editor {
                 continue;
             }
             let val = slot3(if scope == Scope::Global { &mut self.global_opts } else { &mut self.buf.opts }, which).0.clone();
-            let Ok(cb) = self.option_set_callback_func(&val) else { return false };
-            let cb = super::options::OptCb(cb);
-            let set = |o: &mut super::options::Options| *slot3(o, which).1 = cb.clone();
-            if scope != Scope::Global {
-                set(&mut self.buf.opts);
-            }
-            if scope != Scope::Local {
-                set(&mut self.global_opts);
+            let Ok((text, cb)) = self.option_set_callback_value(&val) else { return false };
+            let o = if scope == Scope::Global { &mut self.global_opts } else { &mut self.buf.opts };
+            *slot3(o, which).0 = text.clone();
+            *slot3(o, which).1 = super::options::OptCb(cb);
+            if scope == Scope::Both {
+                // `set_option_varp` of the global value parses what the local one reads back: no second lambda.
+                let Ok(cb) = self.option_set_callback_func(&text) else { return false };
+                // `function('<lambda>2')` makes a Funcref in Neovim, read back as its name.
+                let text = match &cb {
+                    Some(Value::Func(n) | Value::Str(n)) => n.to_string(),
+                    Some(Value::Partial(p)) if p.args.is_empty() && p.dict.is_none() && text.starts_with("function(") => p.name.to_string(),
+                    _ => text,
+                };
+                *slot3(&mut self.global_opts, which).0 = text;
+                *slot3(&mut self.global_opts, which).1 = super::options::OptCb(cb);
             }
         }
         // `did_set_thesaurusfunc`, `did_set_findfunc`: `:setlocal` makes the buffer's Funcref, `:set` and `:setglobal` the global one
@@ -4128,16 +4186,23 @@ impl Editor {
                 (false, false) => g.thesaurusfunc.clone(),
                 (false, true) => g.findfunc.clone(),
             };
-            let cb = self.option_set_callback_func(&val);
+            let cb = self.option_set_callback_value(&val);
             fn slot(o: &mut super::options::Options, ffu: bool) -> &mut super::options::OptCb {
                 if ffu { &mut o.ffu_cb } else { &mut o.tsrfu_cb }
             }
-            // when using :set, free the local callback (also when the value is wrong)
+            // An invalid value leaves the old callbacks intact (0.13 checks it before storing); `:set` frees the local one.
+            let Ok((text, cb)) = cb else { return false };
             if scope == Scope::Both {
                 *slot(&mut self.buf.opts, ffu) = super::options::OptCb::default();
             }
-            let Ok(cb) = cb else { return false };
             let cb = super::options::OptCb(cb);
+            let (b, g) = (&mut self.buf.opts, &mut self.global_opts);
+            *match (scope == Scope::Local, ffu) {
+                (true, false) => &mut b.local_thesaurusfunc,
+                (true, true) => &mut b.local_findfunc,
+                (false, false) => &mut g.thesaurusfunc,
+                (false, true) => &mut g.findfunc,
+            } = text;
             if scope == Scope::Local {
                 *slot(&mut self.buf.opts, ffu) = cb;
             } else {
@@ -4400,8 +4465,8 @@ impl Editor {
         let cot = self.cot();
         let (longest, no_insert, no_select) = (cot & COT_LONGEST != 0, cot & COT_NOINSERT != 0, cot & COT_NOSELECT != 0);
         // If already doing completions stop it.
-        if self.compl.mode != Cx::Normal {
-            self.ins_compl_prep(KeyEvent::from(KeyCode::Char(' ')));
+        if self.compl.started || self.compl.mode != Cx::Normal {
+            self.ins_compl_prep(KeyEvent::from(KeyCode::Char('\0')));
         }
         self.ins_compl_clear();
         self.ins_compl_free();

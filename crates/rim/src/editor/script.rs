@@ -681,6 +681,11 @@ impl Editor {
                     return Ok(Some("E48: Not allowed in sandbox".into()));
                 }
                 let old_funcs = self.compl_funcs_save();
+                if matches!(super::options::long(name), Some("charconvert" | "diffexpr" | "foldexpr" | "foldtext" | "formatexpr" | "includeexpr" | "indentexpr" | "patchexpr"))
+                    && let Some(new) = self.optexpr_sid(&s)
+                {
+                    s = new;
+                }
                 let r = self.buf.opts.set_text(name, &s).err().map(String::from);
                 // The global-local options ('path'...): `&l:path` gives the buffer its own value, `&path` clears it (`&g:path` keeps
                 // it: the buffer's options come back after it).
