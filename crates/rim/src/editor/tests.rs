@@ -811,9 +811,10 @@ fn frame_scrolls_vertically() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn frame_highlights_the_visual_selection() {
-    assert_eq!(snapshot("abcd", "lvl", 20, 2).0[0], "1 a[b]cd");
-    assert_eq!(snapshot("ab\ncd", "lvj", 20, 3).0[..2], ["1 a[b]", "2 [c]d"]);
-    assert_eq!(snapshot("a\n\nb", "jV", 20, 4).0[..3], ["1 a", "2", "1 b"]);
+    // 0.13 (9.2.1114): the char under the cursor is in the area too.
+    assert_eq!(snapshot("abcd", "lvl", 20, 2).0[0], "1 a[bc]d");
+    assert_eq!(snapshot("ab\ncd", "lvj", 20, 3).0[..2], ["1 a[b]", "2 [cd]"]);
+    assert_eq!(snapshot("a\n\nb", "jV", 20, 4).0[..3], ["1 a", "2 [ ]", "1 b"]);
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -880,7 +881,7 @@ fn grapheme_clusters_are_one_column() {
     assert_eq!((rows[0].as_str(), cursor), ("1  \u{301}x", (3, 0)));
     // Search highlights and Visual cover whole clusters.
     assert_eq!(snapshot(&line, "/\u{301}\n", 80, 2).0[0], format!("1 a{{{acute}}}{family}{flag}b"));
-    assert_eq!(snapshot(&line, "lvl", 20, 2).0[0], format!("1 a[{acute}]{family}{flag}b"));
+    assert_eq!(snapshot(&line, "lvl", 20, 2).0[0], format!("1 a[{acute}{family}]{flag}b"));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -888,9 +889,10 @@ fn grapheme_clusters_are_one_column() {
 fn options_list_case_hlsearch_and_scrolloff() {
     // list: a tab is `>` then spaces (the default 'listchars' has no `eol`); a selected line end is a reversed blank.
     assert_eq!(snapshot("a\tb\nc", ":set list nonu nornu\n", 20, 3).0[..2], ["a>  b", "c"]);
-    assert_eq!(snapshot("ab\nc", ":set list nonu nornu\nV", 20, 3).0[0], "a[b]");
+    assert_eq!(snapshot("ab\nc", ":set list nonu nornu\nV", 20, 3).0[0], "[ab]");
     assert_eq!(snapshot("a\tb\nc", ":set list lcs=eol:$,tab:>- nonu nornu\n", 20, 3).0[..2], ["a>--b$", "c$"]);
-    assert_eq!(snapshot("ab\nc", ":set list lcs=eol:$ nonu nornu\nV", 20, 3).0[0], "a[b][$]");
+    // (Checked against Neovim 0.13: `a` and `b` have one attribute, the `$` another.)
+    assert_eq!(snapshot("ab\nc", ":set list lcs=eol:$ nonu nornu\nV", 20, 3).0[0], "[ab][$]");
     // ignorecase, smartcase: `/`, `n`, `:s`, `:g`, `*`.
     assert_eq!(pos(&run("x Ab ab", ":set ic\n/ab\n")), (0, 2));
     assert_eq!(pos(&run("x ab Ab", ":set ic scs\n/Ab\n")), (0, 5));
@@ -1181,7 +1183,7 @@ fn frame_wraps_long_lines() {
     let (rows, cursor, _) = snapshot("abc日本", "", 6, 3);
     assert_eq!((rows[..2].to_vec(), cursor), (["1 abc>", "  日本"].map(String::from).to_vec(), (2, 0)));
     // Selected line break stays on the last row; an empty line is one row; the cursor line pads one row.
-    assert_eq!(snapshot("abcde\nf", "V", 6, 4).0[..3], ["1 a[bcd]", "  [e]", "1 f"]);
+    assert_eq!(snapshot("abcde\nf", "V", 6, 4).0[..3], ["1 [abcd]", "  [e]", "1 f"]);
     assert_eq!(snapshot("\nf", "", 6, 3).0[..2], ["1", "1 f"]);
     // Scrolls by screen rows: the cursor line must fit.
     let (rows, cursor, _) = snapshot("a\nbcdefgh\nk", "G", 6, 4);
@@ -1335,13 +1337,13 @@ fn wrapped_rows_with_visual_mode_tabs_wide_chars_and_cursorline() {
     // gj extends a Visual selection by rows, drawn on every row it covers.
     let mut e = w("abcdefghij", "vgj");
     assert_eq!(pos(&e), (0, 4));
-    assert_eq!(screen(&e.frame(6, 8))[..3], ["1 [abcd]", "  efgh", "  ij"]);
+    assert_eq!(screen(&e.frame(6, 8))[..3], ["1 [abcd]", "  [e]fgh", "  ij"]);
     // Operators with gj: exclusive, so `ygjP` pastes the rows' chars before the cursor row's column.
     assert_eq!(text(&w("abcdefghij", "ygjP")), "abcdabcdefghij");
     assert_eq!(text(&w("日本語日本語", "lcgjX")), "日X日本語");
     // Block selection with wrap: the columns on every line, `$` to the end of each line.
     let mut e = w("abcdefghij\nklmnopqrst", "\x16jl");
-    assert_eq!(screen(&e.frame(6, 8))[..6], ["1 [ab]cd", "  efgh", "  ij", "2 [k]lmn", "  opqr", "  st"]);
+    assert_eq!(screen(&e.frame(6, 8))[..6], ["1 [ab]cd", "  efgh", "  ij", "2 [kl]mn", "  opqr", "  st"]);
     let mut e = w("abcdefghij\nklmno", "\x16j$");
     assert_eq!(screen(&e.frame(6, 8))[..5], ["1 [abcd]", "  [efgh]", "  [ij]", "2 [klmn]", "  [o]"]);
     // The cursorline background is set on every span of the text of every row of the cursor line (not the number column), and on no other.
@@ -1582,7 +1584,10 @@ fn hlsearch_and_incsearch() {
     let e = run(s, "w/b\x7f\x7f");
     assert_eq!((pos(&e), &e.mode), ((0, 4), &Mode::Normal));
     // The selection draws over matches; whole-word matches for `*`.
-    assert_eq!(screen(&run("ab ab", "/b\nv").frame(80, 2))[0], "1 a{!b} a{b}");
+    let f = run("ab ab", "/b\nv").frame(80, 2);
+    // 0.13 (9.2.1114): the cursor char is in the area, drawn over the `CurSearch` match.
+    assert_eq!(screen(&f)[0], "1 ab a{b}");
+    assert!(matches!(f.rows[0][2].style, Style::DecorVisual(_, _, super::render::Under::CurSearch)), "{:?}", f.rows[0][2].style);
     assert_eq!(screen(&run("ab abc ab", "*").frame(80, 2))[0], "1 {ab} abc {!ab}");
 }
 
@@ -1992,7 +1997,7 @@ fn visual_block_in_screen_columns() {
     assert_eq!(text(&run("a\tb\nabcdefgh", "j5l\x16kIX\x1b")), "a\tbX\nabcdeXfgh");
     // The column wanted is cell 1: on 日 (cells 0-1) in the second line (checked against Neovim).
     assert_eq!(text(&run("ab\n日本", "l\x16jAX\x1b")), "abX\n日X本");
-    assert_eq!(snapshot("日本語\nabcdef", ":set nonu nornu\nl\x16j", 20, 3).0[..2], ["日[本]語", "abc[d]ef"]);
+    assert_eq!(snapshot("日本語\nabcdef", ":set nonu nornu\nl\x16j", 20, 3).0[..2], ["日[本]語", "ab[cd]ef"]);
     // A block pastes at the cursor's screen column, padding short lines.
     assert_eq!(text(&run("ab\ncd\n\tx\ny", "\x16jly2jlP")), "ab\ncd\n\tabx\ny   cd");
     // Visual r over a block of wide chars.
@@ -2046,7 +2051,7 @@ fn visual_block_other_operators_and_render() {
     assert_eq!(text(&run("a\nb", "\x16jJ")), "a b");
     let mut e = run("abc\ndef", "l\x16jl");
     let rows = screen(&e.frame(20, 3));
-    assert_eq!(rows[..2], ["1 a[bc]", "2 d[e]f"]);
+    assert_eq!(rows[..2], ["1 a[bc]", "2 d[ef]"]);
     assert!(rows[2].starts_with("-- VISUAL BLOCK --"));
     assert_eq!(run("a", "\x16v").mode, Mode::Visual(VKind::Char));
     assert_eq!(run("a", "v\x16").mode, Mode::Visual(VKind::Block));
@@ -3540,9 +3545,10 @@ fn laststatus_showmode_and_showcmd() {
     e.frame(30, 8);
     feed(&mut e, ":sp\n");
     let rows = screen(&e.frame(30, 8));
-    // Recorded with Neovim (`lines=8 ls=1`, `:sp`): the new window has 3 rows, the old one 2.
+    // Recorded with Neovim (`lines=8 ls=1`, `:sp`): the new window has 3 rows, the old one 2; the 0.13 default 'statusline' has one
+    // space between the name and the ruler.
     // The window got a status row: the line typed is cleared from the column the shown command had before (`msg_clr_eos_force`).
-    assert!(rows[3].starts_with("</rim-test") && rows[7] == ":s", "{rows:?}");
+    assert!(rows[3].starts_with("<t/rim-test") && rows[7] == ":s", "{rows:?}");
     feed(&mut e, ":set ls=0\n");
     // 'laststatus' 0: only the window at the bottom has no status row (`last_status_rec`).
     let rows = screen(&e.frame(30, 8));
@@ -8216,7 +8222,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
                 syntax.get(i).copied().flatten().map_or(Style::Plain, |(a, b)| Style::Code(a, b))
             }
         };
-        let runs = |i: usize| style_run(i, &sel, None, &matches, &syntax, None, false);
+        let runs = |i: usize| style_run(i, &sel, &matches, &syntax, None, false);
         let by_clusters = row_spans(&line, &line, 0, vcol0, style_at, &|_, _, st| st, None, left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         let by_runs = row_spans(&line, &line, 0, vcol0, style_at, &|_, _, st| st, Some(&runs), left, width, tabs, graphemes::Wrap::NONE, last, None, false, None);
         assert_eq!(by_runs, by_clusters, "{line:?} vcol0 {vcol0} left {left} width {width} last {last} sel {sel:?} matches {matches:?} syntax {syntax:?}");
@@ -9471,16 +9477,15 @@ fn a_failed_command_gives_a_bell_unless_belloff_says_not() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
-fn the_char_under_a_block_cursor_is_not_highlighted_in_visual_mode() {
+fn the_char_under_the_cursor_is_highlighted_in_visual_mode() {
     let styled = |e: &mut Editor| -> String {
         let f = e.frame(20, 5);
         f.rows[0].iter().map(|s| format!("{}{:?}", s.text.trim_end(), s.style)).collect::<Vec<_>>().join("|")
     };
     let mut e = ed("abcdef\n");
     feed(&mut e, ":set nonu nornu\nvll");
-    // `ab` is selected, `c` is the cursor (a steady block in Visual mode).
-    assert!(styled(&mut e).starts_with("abReverse|cdefPlain"), "{}", styled(&mut e));
-    // The cursor is a bar (a blinking or another shape is not a steady block): the char is highlighted.
+    // `abc` is selected, `c` is the cursor: 0.13 (9.2.1114) highlights it whatever the shape of the cursor (no `noinvcur`).
+    assert!(styled(&mut e).starts_with("abcReverse|defPlain"), "{}", styled(&mut e));
     feed(&mut e, "\x1b:set gcr=a:ver25\nvll");
     assert!(styled(&mut e).starts_with("abPlain|cdeReverse"), "{}", styled(&mut e));
 }
@@ -11207,6 +11212,23 @@ fn tabline_with_few_colors_has_separators() {
     e.command("tabnew two");
     let row: String = e.tabline_spans(40).iter().map(|s| s.text.as_str()).collect();
     assert_eq!(row, format!(" one | two {}X", "_".repeat(28)));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn default_tabline_labels_combine_with_tablinefill() {
+    // Neovim 0.13 `highlight_spec.lua` "can override Tabline": the labels are `TabLine`/`TabLineSel` over `TabLineFill` (reverse), so
+    // a `TabLineSel` of `ErrorMsg` keeps the reverse of the fill (that test's `TabLineFill` is reverse).
+    let mut e = ed("");
+    e.command("hi TabLineFill cterm=reverse gui=reverse");
+    e.command("tabnew");
+    e.command("set winhl=TabLine:Background1,TabLineSel:ErrorMsg");
+    let spans = e.tabline_spans(20);
+    let hl = |s: &super::render::Style| match *s {
+        super::render::Style::Syntax(a) | super::render::Style::Dual(a, _) | super::render::Style::Code(a, _) | super::render::Style::Tag(a, _, _) => a,
+        ref o => panic!("{o:?}"),
+    };
+    assert!(spans.iter().all(|s| hl(&s.style).attrs.has(super::highlight::Attrs::REVERSE)), "{:?}", spans.iter().map(|s| (&s.text, s.style)).collect::<Vec<_>>());
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

@@ -116,7 +116,10 @@ impl Editor {
         let global = |e: &Self, name: &str| -> Attr { (e.hl_groups.style(name, env).unwrap_or_default(), e.hl_groups.style(name, env_alt).unwrap_or_default()) };
         // `win_hl_attr(wp, hlf)`: the group as 'winhighlight' of the window makes it.
         let of_win = |e: &Self, whl: &super::render::WinHl, name: &str| -> Attr { whl.group(name).unwrap_or_else(|| global(e, name)) };
-        let (attr_nosel, attr_fill) = (global(self, "TabLine"), global(self, "TabLineFill"));
+        // `hl_combine_attr(attr_fill, ..)`: the labels are drawn over `TabLineFill`, as the groups of a 'tabline' are (0.13).
+        let over_fill = |fill: Attr, a: Attr| -> Attr { (fill.0.combine(a.0), fill.1.combine(a.1)) };
+        let attr_fill = global(self, "TabLineFill");
+        let attr_nosel = over_fill(attr_fill, global(self, "TabLine"));
         // `t_colors < 8`: the labels are told apart by `|` and the rest is `_`.
         let use_sep_chars = self.tty_caps().max_colors < 8;
         let cols_i = cols as i64;
@@ -132,14 +135,14 @@ impl Editor {
             let cwp = if i == self.cur_tab { self.win.id } else { self.tabs[i].curwin };
             let whl = self.win_hl(cwp, false);
             if i == self.cur_tab {
-                attr = of_win(self, &whl, "TabLineSel");
+                attr = over_fill(attr_fill, of_win(self, &whl, "TabLineSel"));
             }
             if use_sep_chars && col > 0 {
                 cells.put(col as usize, "|", attr);
                 col += 1;
             }
             if i != self.cur_tab {
-                attr = of_win(self, &whl, "TabLine");
+                attr = over_fill(attr_fill, of_win(self, &whl, "TabLine"));
             }
             cells.put(col as usize, " ", attr);
             col += 1;

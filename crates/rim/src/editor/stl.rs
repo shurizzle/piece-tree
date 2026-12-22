@@ -95,16 +95,20 @@ pub(super) fn check_stl_option(s: &str) -> Option<String> {
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Kind {
     Normal,
-    Empty,
+    NormalEmpty,
     Group,
     Separate,
     Highlight,
     HighlightCombining,
+    /// `%#(`: `minwid` is the index of the highlight in effect at the start of the scope, -1 for none.
+    HighlightScope,
     HighlightSign,
     HighlightFold,
     TabPage,
     ClickFunc,
     Trunc,
+    /// Where the result of a `%{%...%}` was put back into the format.
+    Expression,
     /// A `%=` or `%<` of a group that ended: the groups around it and the top level do not use it.
     Disabled,
 }
@@ -362,6 +366,120 @@ fn fmt_num(num: i64, width: i32, zero: bool, hex: bool) -> String {
         format!("{digits:0>w$}")
     } else {
         format!("{digits:>w$}")
+    }
+}
+
+/// The Lua items of the default 'statusline' as Vimscript, rim having no Lua; any other expression as it is.
+pub(super) fn lua_item(expr: &str) -> &str {
+    match expr.trim() {
+        // `vim._core.util.remote_host()`: the host name in an SSH session, on the bottom-left (or global) status line.
+        "v:lua.require('vim._core.util').remote_host()" => {
+            "exists('$SSH_CONNECTION') && (&laststatus == 3 || (winnr('j') == winnr() && winnr('h') == winnr())) ? hostname() : ''"
+        }
+        // `term_exitcode()` reads a terminal buffer, `vim.ui` and `vim.diagnostic` are not loaded: all empty.
+        "v:lua.require('vim._core.util').term_exitcode()"
+        | "luaeval('(package.loaded[''vim.ui''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''' ')"
+        | "luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count(0)) and vim.diagnostic.status() .. '' '') or '''' ')" => "''",
+        _ => expr,
+    }
+}
+
+/// `StlPadding`: where `stl_expand` puts the fill when there is no `%=`.
+#[derive(Clone, Copy, PartialEq)]
+enum Padding {
+    None,
+    Left,
+    Right,
+}
+
+/// `stl_truncate`: cuts `out[start_p..]` (`width` cells, over `maxwid`) at its first `%<` among `items[startitem..curitem]`, else at
+/// its first item, else at its start; when that is not enough the end goes and a `>` ends it. Fills up to `minwid` after.
+#[allow(clippy::too_many_arguments)]
+fn stl_truncate(width: &mut i64, minwid: i64, maxwid: i64, fill: &[u8], items: &mut [Item], startitem: usize, curitem: &mut usize, start_p: usize, out: &mut Vec<u8>) {
+    let minwid = minwid.min(maxwid);
+    let mut item_idx = startitem;
+    let mut trunc_p = start_p;
+    if startitem != *curitem {
+        trunc_p = items[startitem].start;
+        if let Some(i) = (startitem..*curitem).find(|&i| items[i].kind == Kind::Trunc) {
+            trunc_p = items[i].start;
+            item_idx = i;
+        }
+    }
+    if *width - cells_of(&out[trunc_p.min(out.len())..]) as i64 >= maxwid {
+        // The truncation point is past what fits: the end goes.
+        trunc_p = start_p;
+        *width = 0;
+        while trunc_p < out.len() {
+            let (c, n) = first_cluster(&out[trunc_p..]);
+            if *width + c as i64 >= maxwid {
+                break;
+            }
+            *width += c as i64;
+            trunc_p += n;
+        }
+        if let Some(i) = (startitem..*curitem).find(|&i| items[i].start > trunc_p) {
+            *curitem = i;
+        }
+        out.truncate(trunc_p);
+        out.push(b'>');
+    } else {
+        let mut trunc_len = 0usize;
+        while *width >= maxwid && trunc_p + trunc_len < out.len() {
+            let (c, n) = first_cluster(&out[trunc_p + trunc_len..]);
+            *width -= c as i64;
+            trunc_len += n;
+        }
+        let trunc_end = trunc_p + trunc_len;
+        out.splice(trunc_p..trunc_end, *b"<");
+        // The `<` is not counted in what the items move back.
+        let item_offset = trunc_len.saturating_sub(1);
+        for it in &mut items[item_idx..*curitem] {
+            if it.start >= trunc_end {
+                it.start -= item_offset;
+            } else {
+                it.start = trunc_p;
+            }
+        }
+    }
+    // Fill up for half a double-wide character.
+    loop {
+        *width += 1;
+        if *width >= minwid {
+            break;
+        }
+        out.extend(fill);
+    }
+}
+
+/// `stl_expand`: widens `out[start_p..]` to `target` cells at the `%=` among `items[startitem..curitem]` (evenly, the last one taking
+/// the rest), else by `padding`; no more than `remaining` bytes are added.
+#[allow(clippy::too_many_arguments)]
+fn stl_expand(width: &mut i64, target: i64, padding: Padding, remaining: usize, fill: &[u8], items: &mut [Item], startitem: usize, curitem: usize, start_p: usize, out: &mut Vec<u8>) {
+    let added_cells = (target - *width).min((remaining / fill.len()) as i64).max(0) as usize;
+    let added_bytes = added_cells * fill.len();
+    let mut num_separators = items[startitem..curitem].iter().filter(|it| it.kind == Kind::Separate).count();
+    if let Some(standard_spaces) = added_cells.checked_div(num_separators) {
+        let final_spaces = added_cells - standard_spaces * (num_separators - 1);
+        let mut cumulated = 0usize;
+        for it in &mut items[startitem..curitem] {
+            it.start += cumulated;
+            if it.kind == Kind::Separate {
+                num_separators -= 1;
+                let cells = if num_separators > 0 { standard_spaces } else { final_spaces };
+                cumulated += cells * fill.len();
+                out.splice(it.start..it.start, fill.repeat(cells));
+            }
+        }
+        *width += added_cells as i64;
+    } else if padding == Padding::Right {
+        // (`width` is not counted up here, nor on the left, as in Neovim: no caller reads it after.)
+        out.extend(fill.repeat(added_cells));
+    } else if padding == Padding::Left {
+        out.splice(start_p..start_p, fill.repeat(added_cells));
+        for it in &mut items[startitem..curitem] {
+            it.start += added_bytes;
+        }
     }
 }
 
@@ -840,6 +958,8 @@ impl Editor {
         let (mut groupdepth, mut evaldepth) = (0usize, 0usize);
         let mut prevchar_isflag = true;
         let mut prevchar_isitem = false;
+        // The index of the last `%#name#`, `%*` or `%#)` item, -1 for none.
+        let mut curr_hl_pos: i32 = -1;
         let mut fp = 0usize;
 
         macro_rules! slot {
@@ -904,6 +1024,10 @@ impl Editor {
                 }
                 groupdepth -= 1;
                 let g = groupitems[groupdepth];
+                if items[g].kind != Kind::Group {
+                    // `%{%...%}` can break the syntax: a `%)` may close a highlight scope.
+                    continue;
+                }
                 let t = items[g].start;
                 let mut group_len = cells_of(&out[t..]) as i64;
                 if curitem > g + 1 && items[g].minwid == 0 {
@@ -931,7 +1055,7 @@ impl Editor {
                         group_len = 0;
                         for n in g + 1..curitem {
                             if matches!(items[n].kind, Kind::Highlight | Kind::HighlightCombining) {
-                                items[n].kind = Kind::Empty;
+                                items[n].kind = Kind::Disabled;
                             }
                             if items[n].kind == Kind::TabPage {
                                 items[n].start = out.len();
@@ -939,73 +1063,15 @@ impl Editor {
                         }
                     }
                 }
-                let mut minwid = items[g].minwid;
-                if group_len > i64::from(items[g].maxwid) && items[g].kind != Kind::HighlightFold {
-                    // Too long: the start of the text goes, `<` takes its place.
-                    let maxwid = i64::from(items[g].maxwid);
-                    let mut n = 0usize;
-                    while group_len >= maxwid {
-                        let (c, l) = first_cluster(&out[t + n..]);
-                        group_len -= c as i64;
-                        n += l;
-                    }
-                    out[t] = b'<';
-                    let tail: Vec<u8> = out[t + n..].to_vec();
-                    out.truncate(t + 1);
-                    out.extend(tail);
-                    minwid = minwid.min(maxwid as i32);
-                    loop {
-                        group_len += 1;
-                        if group_len >= i64::from(minwid) {
-                            break;
-                        }
-                        out.extend(&fill);
-                    }
-                    for idx in g + 1..curitem {
-                        items[idx].start = items[idx].start.saturating_sub(n - 1).max(t);
-                    }
-                } else if i64::from(minwid.abs()) > group_len {
-                    // `stl_expand`: first at the `%=` of the group, evenly, the last one taking the rest.
-                    let seps: Vec<usize> = (g + 1..curitem).filter(|&i| items[i].kind == Kind::Separate).collect();
-                    if !seps.is_empty() {
-                        let added = (i64::from(minwid.abs()) - group_len).min((out_end.saturating_sub(out.len()) / fill.len()) as i64) as usize;
-                        let standard = added / seps.len();
-                        let last = added - standard * (seps.len() - 1);
-                        for (l, &si) in seps.iter().enumerate() {
-                            let dislocation = (if l == seps.len() - 1 { last } else { standard }) * fill.len();
-                            let start = items[si].start;
-                            out.splice(start..start, fill.iter().copied().cycle().take(dislocation));
-                            for it in &mut items[si + 1..curitem] {
-                                it.start += dislocation;
-                            }
-                        }
-                    } else if minwid < 0 {
-                        let minwid = -minwid;
-                        loop {
-                            let more = group_len < i64::from(minwid) && out.len() + fill.len() <= out_end;
-                            group_len += 1;
-                            if !more {
-                                break;
-                            }
-                            out.extend(&fill);
-                        }
-                    } else {
-                        let mut added_cells = i64::from(minwid) - group_len;
-                        let mut added_bytes = added_cells * fill.len() as i64;
-                        if out.len() as i64 + added_bytes > out_end as i64 {
-                            added_cells = (out_end - out.len()) as i64 / fill.len() as i64;
-                            added_bytes = added_cells * fill.len() as i64;
-                        }
-                        let tail: Vec<u8> = out[t..].to_vec();
-                        out.truncate(t);
-                        for _ in 0..added_cells {
-                            out.extend(&fill);
-                        }
-                        out.extend(tail);
-                        for n in g + 1..curitem {
-                            items[n].start += added_bytes as usize;
-                        }
-                    }
+                let maxwid = i64::from(items[g].maxwid);
+                let minwid = i64::from(items[g].minwid);
+                let padding = if minwid < 0 { Padding::Right } else { Padding::Left };
+                let minwid = minwid.abs();
+                // (A 'statuscolumn' fold item is never a group here: only `Group` items get this far.)
+                if group_len > maxwid {
+                    stl_truncate(&mut group_len, minwid, maxwid, &fill, &mut items, g + 1, &mut curitem, t, &mut out);
+                } else if minwid > group_len {
+                    stl_expand(&mut group_len, minwid, padding, out_end.saturating_sub(out.len()), &fill, &mut items, g + 1, curitem, t, &mut out);
                 }
                 // Deactivate separation/truncation markers for wrapping item groups and top-level.
                 for it in &mut items[g + 1..curitem] {
@@ -1033,6 +1099,7 @@ impl Editor {
             }
             // User highlight groups.
             if at(fp, &usefmt) == b'*' {
+                curr_hl_pos = curitem as i32;
                 let it = slot!(curitem);
                 it.kind = Kind::Highlight;
                 it.start = out.len();
@@ -1086,9 +1153,13 @@ impl Editor {
                 fp += 1;
                 if at(fp, &usefmt).is_ascii_digit() {
                     maxwid = getdigits(&usefmt, &mut fp, 50);
+                    if maxwid <= 0 {
+                        // An overflow or an explicit zero.
+                        maxwid = 50;
+                    }
                 }
             }
-            minwid = minwid.min(50) * if left_align { -1 } else { 1 };
+            minwid *= if left_align { -1 } else { 1 };
             // The start of a group.
             if at(fp, &usefmt) == b'(' {
                 groupitems.truncate(groupdepth);
@@ -1106,6 +1177,60 @@ impl Editor {
             if at(fp, &usefmt) == b'}' && evaldepth > 0 {
                 fp += 1;
                 evaldepth -= 1;
+                if groupdepth > 0 {
+                    // A result without normal items is one normal item, so that the group around it is not hidden. A `%{%` met
+                    // before any normal item starts this block: a nested one would have been made normal unless it had some.
+                    let normal_items = (0..curitem).rev().take_while(|&i| items[i].kind != Kind::Expression).any(|i| matches!(items[i].kind, Kind::Normal | Kind::NormalEmpty));
+                    if !normal_items {
+                        let it = slot!(curitem);
+                        it.kind = Kind::Normal;
+                        it.start = out.len();
+                        curitem += 1;
+                    }
+                }
+                continue;
+            }
+            // A highlight scope: `%#(` remembers the highlight, `%#)` puts it back.
+            if at(fp, &usefmt) == b'#' && at(fp + 1, &usefmt) == b'(' {
+                fp += 2;
+                groupitems.truncate(groupdepth);
+                groupitems.push(curitem);
+                groupdepth += 1;
+                let it = slot!(curitem);
+                it.kind = Kind::HighlightScope;
+                it.start = out.len();
+                it.minwid = curr_hl_pos;
+                curitem += 1;
+                continue;
+            }
+            if at(fp, &usefmt) == b'#' && at(fp + 1, &usefmt) == b')' {
+                fp += 2;
+                if groupdepth < 1 {
+                    continue;
+                }
+                groupdepth -= 1;
+                let scope_start = groupitems[groupdepth];
+                if items[scope_start].kind != Kind::HighlightScope {
+                    continue;
+                }
+                let hl_pos = items[scope_start].minwid;
+                curr_hl_pos = curitem as i32;
+                let minwid = if hl_pos == -1 { 0 } else { items[hl_pos as usize].minwid };
+                let it = slot!(curitem);
+                it.kind = Kind::Highlight;
+                it.start = out.len();
+                it.minwid = minwid;
+                curitem += 1;
+                for i in if hl_pos == -1 { 0 } else { hl_pos as usize + 1 }..scope_start {
+                    if items[i].kind == Kind::HighlightCombining {
+                        let minwid = items[i].minwid;
+                        let it = slot!(curitem);
+                        it.kind = Kind::HighlightCombining;
+                        it.start = out.len();
+                        it.minwid = minwid;
+                        curitem += 1;
+                    }
+                }
                 continue;
             }
             if at(fp, &usefmt) == 0 {
@@ -1139,7 +1264,8 @@ impl Editor {
                 b'{' => {
                     let block_start = fp - 1;
                     let reevaluate = at(fp, &usefmt) == b'%';
-                    itemisflag = true;
+                    // `%0{}` keeps the result as it is.
+                    itemisflag = !zeropad;
                     if reevaluate {
                         fp += 1;
                     }
@@ -1160,6 +1286,7 @@ impl Editor {
                         s = self.eval_stl_expr(&expr);
                         // A result that is a number is a number item.
                         if let Some(v) = &s
+                            && !zeropad
                             && !v.is_empty() && v.bytes().all(|c| c.is_ascii_digit()) {
                                 // `atoi`: the low 32 bits of what `strtol` gives (`LONG_MAX` when it does not fit).
                                 num = i64::from(v.parse::<i64>().map_or(-1, |n| n as i32));
@@ -1176,6 +1303,10 @@ impl Editor {
                                 usefmt = new_fmt;
                                 fp = block_start;
                                 evaldepth += 1;
+                                let it = slot!(curitem);
+                                it.kind = Kind::Expression;
+                                it.start = out.len();
+                                curitem += 1;
                                 continue;
                             }
                     }
@@ -1233,7 +1364,11 @@ impl Editor {
                         s = Some(t);
                     }
                 }
-                b'k' => fillable = false,
+                b'k' => {
+                    fillable = false;
+                    // `get_keymap_str` with `<%s>` into `TMPLEN` bytes: nothing when it does not fit.
+                    s = self.keymap_label().map(|p| format!("<{p}>")).filter(|t| t.len() < 70);
+                }
                 b'N' => num = 0,
                 b'n' => num = self.buf.id as i64,
                 b'O' | b'o' => {
@@ -1307,6 +1442,9 @@ impl Editor {
                     if at(fp, &usefmt) == opt_ch {
                         let name = String::from_utf8_lossy(&usefmt[t..fp]).into_owned();
                         let id = self.hl_groups.name2id_pub(&name) as i32;
+                        if opt_ch == b'#' {
+                            curr_hl_pos = curitem as i32;
+                        }
                         let it = slot!(curitem);
                         it.kind = if opt_ch == b'$' { Kind::HighlightCombining } else { Kind::Highlight };
                         it.start = out.len();
@@ -1452,10 +1590,12 @@ impl Editor {
                     let exp = fmt_num(i64::from(n_exp), 0, false, hex);
                     out.extend(format!("{prefix}{first}>{exp}").as_bytes());
                 } else {
-                    out.extend(format!("{prefix}{}", fmt_num(num, mw, zeropad, hex)).as_bytes());
+                    // `vim_snprintf_safelen`: what does not fit in the buffer is left out.
+                    let text = format!("{prefix}{}", fmt_num(num, mw.clamp(-(OUTLEN as i32), OUTLEN as i32), zeropad, hex));
+                    out.extend(&text.as_bytes()[..text.len().min(out_end - out.len())]);
                 }
             } else {
-                slot!(curitem).kind = Kind::Empty;
+                slot!(curitem).kind = Kind::NormalEmpty;
             }
             if num >= 0 || (!itemisflag && s.as_deref().is_some_and(|t| !t.is_empty())) {
                 prevchar_isflag = false;
@@ -1469,99 +1609,16 @@ impl Editor {
             }
         }
 
-        let outputlen = out.len();
-        let mut itemcnt = curitem;
-        let mut width = cells_of(&out);
-        if maxwidth > 0 && width > maxwidth && (stcp.is_none() || width > MAX_STCWIDTH) {
+        let mut width = cells_of(&out) as i64;
+        if maxwidth > 0 && width > maxwidth as i64 && (stcp.is_none() || width > MAX_STCWIDTH as i64) {
             // The result is too long: it is truncated at a `%<` item, or at the start.
-            let mut item_idx = 0usize;
-            let mut trunc_p;
-            if itemcnt == 0 {
-                trunc_p = 0;
-            } else {
-                trunc_p = items[0].start;
-                for i in 0..itemcnt {
-                    if items[i].kind == Kind::Trunc {
-                        trunc_p = items[i].start;
-                        item_idx = i;
-                        break;
-                    }
-                }
-            }
-            if width - cells_of(&out[trunc_p..]) >= maxwidth {
-                // The truncation point is past the end the text can have: the end goes.
-                trunc_p = 0;
-                width = 0;
-                loop {
-                    let (c, n) = first_cluster(&out[trunc_p..]);
-                    width += c;
-                    if width >= maxwidth {
-                        break;
-                    }
-                    trunc_p += n;
-                }
-                for i in 0..itemcnt {
-                    if items[i].start > trunc_p {
-                        itemcnt = i;
-                        break;
-                    }
-                }
-                out.truncate(trunc_p);
-                out.push(b'>');
-            } else {
-                let mut trunc_len = 0usize;
-                while width >= maxwidth {
-                    let (c, n) = first_cluster(&out[trunc_p + trunc_len..]);
-                    width -= c;
-                    trunc_len += n;
-                }
-                let trunc_end = trunc_p + trunc_len;
-                let tail: Vec<u8> = out[trunc_end..].to_vec();
-                out.truncate(trunc_p);
-                out.push(b'<');
-                out.extend(tail);
-                let item_offset = trunc_len - 1;
-                for i in item_idx..itemcnt {
-                    if items[i].start >= trunc_end {
-                        items[i].start -= item_offset;
-                    } else {
-                        items[i].start = trunc_p;
-                    }
-                }
-                if width + 1 < maxwidth {
-                    // Nothing to advance: the end of the text is where the fill goes.
-                }
-                loop {
-                    width += 1;
-                    if width >= maxwidth {
-                        break;
-                    }
-                    out.extend(&fill);
-                }
-            }
-            width = maxwidth;
-        } else if width < maxwidth && outputlen + (maxwidth - width) * fill.len() + 1 < OUTLEN {
+            stl_truncate(&mut width, 0, maxwidth as i64, &fill, &mut items, 0, &mut curitem, 0, &mut out);
+        } else if width < maxwidth as i64 {
             // Room left: the `%=` items take it.
-            let seps: Vec<usize> = (0..itemcnt).filter(|&i| items[i].kind == Kind::Separate).collect();
-            if !seps.is_empty() {
-                let standard_spaces = (maxwidth - width) / seps.len();
-                let final_spaces = (maxwidth - width) - standard_spaces * (seps.len() - 1);
-                for (l, &si) in seps.iter().enumerate() {
-                    let dislocation = (if l == seps.len() - 1 { final_spaces } else { standard_spaces }) * fill.len();
-                    let start = items[si].start;
-                    let mut ins = Vec::with_capacity(dislocation);
-                    while ins.len() < dislocation {
-                        ins.extend(&fill);
-                    }
-                    ins.truncate(dislocation);
-                    out.splice(start..start, ins);
-                    for it in &mut items[si + 1..itemcnt] {
-                        it.start += dislocation;
-                    }
-                }
-                width = maxwidth;
-            }
+            stl_expand(&mut width, maxwidth as i64, Padding::None, out_end.saturating_sub(out.len()), &fill, &mut items, 0, curitem, 0, &mut out);
         }
+        let width = width as usize;
+        let itemcnt = curitem;
 
         let mut hl = Vec::new();
         for it in &items[..itemcnt] {
@@ -1626,7 +1683,7 @@ impl Editor {
         let (cur_win, cur_buf) = self.actual_cur.unwrap_or((self.win.id, self.buf.id));
         self.set_global_var("actual_curbuf", super::script::Value::Str(cur_buf.to_string().into()));
         self.set_global_var("actual_curwin", super::script::Value::Str(cur_win.to_string().into()));
-        let r = self.eval(expr);
+        let r = self.eval(lua_item(expr));
         self.unset_global_var("actual_curbuf");
         self.unset_global_var("actual_curwin");
         match r {

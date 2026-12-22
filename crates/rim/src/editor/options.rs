@@ -3983,9 +3983,20 @@ enum Op {
     Remove,
 }
 
-/// The default of 'statusline' (`options.lua`) without its three Lua items (`term_exitcode()`, `vim.ui.progress_status()`,
-/// `vim.diagnostic.status()`), which give an empty string without the plugins that set them.
-pub const DEFAULT_STATUSLINE: &str = "%<%f %h%w%m%r %=%{% &showcmdloc == 'statusline' ? '%-10.S ' : '' %}%{% exists('b:keymap_name') ? '<'..b:keymap_name..'> ' : '' %}%{% &busy > 0 ? '◐ ' : '' %}%{% &ruler ? &rulerformat : '' %}";
+/// The default of 'statusline' (`options.lua`). Its Lua items are worked out in Vimscript by `stl::lua_item`.
+pub const DEFAULT_STATUSLINE: &str = concat!(
+    "%(%#(%#StatusLineRemote# @%.30(%{ v:lua.require('vim._core.util').remote_host() }%<%) %#) %)",
+    "%<",
+    "%f",
+    "%( %h%w%m%r%{ v:lua.require('vim._core.util').term_exitcode() }%)",
+    "%= ",
+    "%(%-10S %)",
+    "%{ &busy > 0 ? '\u{25d0}\u{202f}' : '' }",
+    "%(%{ luaeval('(package.loaded[''vim.ui''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''' ')} %)",
+    "%{% luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count(0)) and vim.diagnostic.status() .. '' '') or '''' ') %}",
+    "%(%k %)",
+    "%{% &ruler ? &rulerformat : '' %}",
+);
 
 /// The default 'rulerformat' (`options.lua`): what the ruler of C drew before Neovim 0.13.
 pub const DEFAULT_RULERFORMAT: &str = "%18(%l,%c%V%= %P%)%<";

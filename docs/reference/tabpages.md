@@ -53,7 +53,7 @@ with `%T`, `%X`, `%@func@`; an error clears the option), 'tabpagemax', 'tabclose
 `tabline_spans` is `draw_tabline`: a label per tab page (`TabLineSel` for the current one, `TabLine` for the others, as the
 'winhighlight' of the tab page's current window makes them), the number of windows in `Title` over it when there are several,
 `+` when a buffer of the tab page is changed, the buffer name with its directories shortened (`shorten_dir`), cut from the front
-to fit; `TabLineFill` for the rest and an `X` at the end when there are several tab pages; the pending keys with 'showcmdloc'
+to fit; `TabLine`/`TabLineSel` of the labels combined over `TabLineFill` (0.13), `TabLineFill` for the rest and an `X` at the end when there are several tab pages; the pending keys with 'showcmdloc'
 `tabline`; `|` and `_` on a terminal with fewer than 8 colors. The click definitions of each cell are in `tab_click_defs`.
 
 The mouse (`do_mouse`): a click on a label goes to its tab page (to the next one past the labels), a double click opens a new tab

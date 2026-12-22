@@ -649,18 +649,6 @@ impl Editor {
         }
     }
 
-    /// `cursor_is_block_during_visual`: the cursor of Visual mode is a steady block, so the char under it is not highlighted: the cursor
-    /// shows it (`noinvcur` of `drawline.c`). The cluster of the cursor line that has no highlight.
-    fn selection_hole(&self, line: usize) -> Option<usize> {
-        let Mode::Visual(_) = self.mode else { return None };
-        if line != self.win.line {
-            return None;
-        }
-        let idx = if self.sel_exclusive() { super::cursor::VE } else { super::cursor::V };
-        let block = self.buf.opts.cursor_shapes.as_ref().is_none_or(|t| t[idx].shape == 1 && t[idx].blinkon == 0);
-        block.then_some(self.win.col)
-    }
-
     /// Pattern whose every match is highlighted: the one being typed (incsearch, with 'hlsearch'), else the last search (hlsearch).
     pub(super) fn highlight(&self) -> Option<Rc<piece_tree::Regex>> {
         match &self.mode {
@@ -1704,8 +1692,12 @@ impl Editor {
             let sel = if active { self.selection(n) } else { 0..0 };
             // The match `:s///c` asks about is the area (`highlight_match`).
             let confirm = matches!(self.mode, Mode::Confirm);
-            let hole = if active { self.selection_hole(n) } else { None };
-            let hole_cell = hole.map(|_| self.cursor_vcols().2);
+            // (0.13, 9.2.1114: the cell of the cursor is in the area too, there is no `noinvcur`.)
+            let visual = matches!(self.mode, Mode::Visual(_));
+            // In 'virtualedit' the end of a charwise area on its last line can be past the end of the line (`tocol != MAXCOL`): the
+            // cell of the line break is in it too.
+            let eol_ve = active && matches!(self.mode, Mode::Visual(VKind::Char)) && self.virtual_active() && n == self.anchor.0.max(self.win.line);
+            let cursor_cell = (active && visual && n == self.win.line).then(|| self.cursor_vcols().2);
             let matches = matches.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
             let ext_here = ext_lines.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
             let styles_rc = syntax.get(n - self.win.top);
@@ -1767,12 +1759,12 @@ impl Editor {
                 if (x0, x1) == MATCH_END {
                     return if matches.get(matches.partition_point(|(r, _)| r.end <= i)).is_some_and(|(r, _)| r.start <= i && r.end == i + 1) { Style::NonTextEdge } else { Style::Plain };
                 }
-                // The cell the cursor is drawn on is not highlighted (`noinvcur`): of a char that is drawn as several cells (`^A`, a Tab), that one.
-                // (A query with no cell, `usize::MAX`, is the cell past the end of the line: the cursor hides it where it is.)
-                let not_hole = if x0 == usize::MAX { hole_cell != Some(i) } else { !hole_cell.is_some_and(|c| c >= x0 && c < x1.max(x0 + 1)) };
                 // A charwise area whose cursor is in virtual space inside a Tab stops at the cell the cursor is on.
-                let char_end = char_ve_line != Some(n) || x0 == usize::MAX || x0 <= hole_cell.unwrap_or(usize::MAX);
-                if (sel.contains(&i) && not_hole && char_end) || (not_hole && char_end && cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
+                let char_end = char_ve_line != Some(n) || x0 == usize::MAX || x0 <= cursor_cell.unwrap_or(usize::MAX);
+                // The cell past the end of the line (a query with no cell, `usize::MAX`) is in the area only where the area starts
+                // ("Invert at least one char" of `win_line`: `wlv.vcol == wlv.fromcol`).
+                let eol_ok = x0 != usize::MAX || !visual || sel.start == i || eol_ve;
+                if char_end && eol_ok && (sel.contains(&i) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
                     // The colors of a window match under the area are in its cells too (`hl_combine_attr(search_attr, area_attr)`).
                     area_over(confirm, syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s), line_at(x0))
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
@@ -2009,7 +2001,7 @@ impl Editor {
                     let lctx = lcs_parsed.as_ref().map(|l| ListCtx::new(l, s, r.row_byte(k.min(r.len().saturating_sub(1))), !wrap));
                     let conceal_row = conc_line.filter(|c| !c.is_empty()).map(|segs| ConcealRow { segs, first: start, level: conceal_level, lcs: conceal_lcs });
                     let by_runs = |i: usize| {
-                        let (style, end) = style_run(start + i, &sel, hole, matches, syntax, line_at(lo), confirm);
+                        let (style, end) = style_run(start + i, &sel, matches, syntax, line_at(lo), confirm);
                         // (A run of a diff line ends where its group changes.)
                         let (style, end) = match (&dhl, &diff_colors) {
                             (Some(d), Some(c)) => {
@@ -2169,24 +2161,7 @@ impl Editor {
                             let lo = c.start.max(row_v + used);
                             let hi = c.end.min(row_v + row_w);
                             if lo < hi {
-                                let mut text = String::new();
-                                for v in lo..hi {
-                                    if hole_cell == Some(v) {
-                                        if !text.is_empty() {
-                                            let st = area_over(false, None, None, line_at(lo));
-                                            spans.push(Span { style: st, text: mem::take(&mut text) });
-                                        }
-                                        spans.push(Span { style: Style::Plain, text: " ".into() });
-                                    } else {
-                                        if text.is_empty() {
-                                            // (The color of the line at the first cell of this run.)
-                                            text.push(' ');
-                                            let _ = v;
-                                        } else {
-                                            text.push(' ');
-                                        }
-                                    }
-                                }
+                                let text = " ".repeat(hi - lo);
                                 if !text.is_empty() {
                                     // The style of each run may differ with 'cursorline': one span per cell would be simpler but heavy;
                                     // the run here is one screen row of blanks of one line.
@@ -2198,15 +2173,16 @@ impl Editor {
                         }
                     }
                     // A charwise Visual area whose cursor is past the end of its line draws the blank virtual cells up to the cursor
-                    // (`drawline.c` the NUL branch with `wlv.vcol < wlv.tocol`); the cursor cell itself is outside.
+                    // (`drawline.c` the NUL branch with `wlv.vcol < wlv.tocol`); the cursor cell too unless 'selection' is exclusive.
+                    let past = usize::from(!self.sel_exclusive());
                     if active && matches!(self.mode, Mode::Visual(VKind::Char)) && !self.select && last && n == self.win.line
-                        && self.anchor <= (self.win.line, self.win.col) && self.win.col >= self.line_chars(n) && self.win.coladd > 1
+                        && self.anchor <= (self.win.line, self.win.col) && self.win.col >= self.line_chars(n) && self.win.coladd + past > 1
                     {
                         let len = self.line_chars(n);
                         let (row_v, row_w) = if wrap { (ww.row_start(k.min(r.len().saturating_sub(1))), ww.row_width(k)) } else { (self.win.left, text_w) };
                         let used: usize = spans[gut..].iter().map(|sp| str_width(&sp.text)).sum();
                         let lo = (len + 1).max(row_v + used);
-                        let hi = (len + self.win.coladd).min(row_v + row_w);
+                        let hi = (len + self.win.coladd + past).min(row_v + row_w);
                         if lo < hi {
                             let st = area_over(false, None, None, line_at(lo));
                             let n_sp = hi - lo;
@@ -4094,9 +4070,8 @@ pub(super) fn area_over(confirm: bool, syn: Option<SynColor>, m: Option<Style>, 
 
 /// The style of cluster `i` of a line (the selection over search matches over the syntax) and where its run ends, past which it may
 /// change: the same as `style_at` of `window_rows_once` without a Visual block, a run at a time.
-pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], line: Option<LineAttr>, confirm: bool) -> (Style, usize) {
-    // The cluster of the cursor (`hole`) is not in the selection.
-    if sel.contains(&i) && hole != Some(i) {
+pub(super) fn style_run(i: usize, sel: &Range<usize>, matches: &[(Range<usize>, Style)], syntax: &[Option<SynColor>], line: Option<LineAttr>, confirm: bool) -> (Style, usize) {
+    if sel.contains(&i) {
         // The colors of a window match under the area are in its cells too; the run ends where the match starts or ends.
         let color = syntax.get(i).copied().flatten();
         let (style, limit) = match matches.get(matches.partition_point(|(r, _)| r.end <= i)) {
@@ -4106,14 +4081,10 @@ pub(super) fn style_run(i: usize, sel: &Range<usize>, hole: Option<usize>, match
         };
         // (The run ends where the syntax changes too.)
         let same = syntax.get(i..).map_or(usize::MAX, |rest| rest.iter().take_while(|c| **c == color).count().max(1));
-        let end = hole.filter(|h| *h > i && sel.contains(h)).unwrap_or(sel.end);
-        return (style, end.min(limit).min(i.saturating_add(same)));
+        return (style, sel.end.min(limit).min(i.saturating_add(same)));
     }
     // The selection starts ahead.
     let mut end = if i < sel.start && sel.start < sel.end { sel.start } else { usize::MAX };
-    if hole == Some(i) {
-        end = i + 1;
-    }
     let at = matches.partition_point(|(r, _)| r.end <= i);
     match matches.get(at) {
         Some((r, s)) if r.start <= i => {
