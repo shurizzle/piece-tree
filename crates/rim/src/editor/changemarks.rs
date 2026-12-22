@@ -944,6 +944,8 @@ fn show_one_mark(
         return;
     }
     if !*did_title {
+        // 0.13 lists the marks from Lua (`vim._core.marks`): `nvim_echo` of a first chunk `"\nmark line.."`, an empty row before the title.
+        rows.push(super::messages::MsgBuf::default());
         let mut t = super::messages::MsgBuf::default();
         t.puts_hl("mark line  col file/text", "Title");
         rows.push(t);

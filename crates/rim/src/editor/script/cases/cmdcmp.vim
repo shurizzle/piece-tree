@@ -6790,7 +6790,7 @@ function! Cap()
   return ''
 endfunction
 cnoremap <expr> <F2> Cap()
-for l in ['', 'e', 'e foo', 'ec ''a', 'ec "a', 'ec a|ec b', 'set ft=', 'set ts=', 'set sw=4 ts=8 ', 'let g:x = ', 'let &l', 'if ', 'redir @', 'w >> x', 'r !l', '!ls x', 'hi Normal guifg=', 'sign define x texthl=Err', 'au BufRead,Bu', 'h ab', 'b x', 'e ~/', 'e $HO', 'e a\ b']
+for l in ['', 'e', 'e foo', 'ec ''a', 'ec "a', 'ec a|ec b', 'set ft=', 'set ts=', 'set sw=4 ts=8 ', 'let g:x = ', 'let &l', 'if ', 'redir @', 'w >> x', 'r !l', '!ls x', 'hi Normal guifg=', 'sign define x texthl=Err', 'au BufRead,Bu', 'h ab', 'b x', 'e ~/', 'e $HO', 'e a\ b', 'filet ', 'filetype plugin ', 'filetype indent ', 'filetype plugin indent ', 'filetype indent plugin o', 'filetype  plugin  ', 'filetype plugin', 'filetype pluginx ', 'filetype detect ']
   silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
 endfor
 for r in g:r

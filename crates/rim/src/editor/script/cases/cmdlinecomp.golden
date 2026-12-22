@@ -233,3 +233,16 @@ NVIM v0.13.0
 'set fdm=m' ['manual', 'marker']
 'set mousescroll=v' ['ver:']
 'set sloc=l' ['last']
+"---
+
+'filetype ' ['detect', 'indent', 'off', 'on', 'plugin']
+'filet ' ['detect', 'indent', 'off', 'on', 'plugin']
+'filetype plugin ' ['indent', 'off', 'on']
+'filetype indent ' ['off', 'on', 'plugin']
+'filetype plugin indent ' ['off', 'on']
+'filetype indent plugin o' ['off', 'on']
+'filetype  plugin  i' ['indent']
+'filetype plugin' ['plugin']
+'filetype pluginx ' []
+'filetype detect ' []
+'filetype o' ['off', 'on']

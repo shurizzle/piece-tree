@@ -13046,7 +13046,7 @@ fn function_listing_walks_the_hash_table_order_of_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn marks_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:marks` keeps its command line as the first row, pauses at
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:marks` starts with an empty row (its first chunk is `"\nmark.."`), pauses at
     // `-- More --` while writing the newline before the next mark (`show_one_mark` checks `got_int` right after
     // `msg_putchar('\n')`), and the redirection has that newline alone; the line text of a mark of the current buffer is in
     // `Directory`, the name of another file plain.
@@ -13091,7 +13091,7 @@ fn marks_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     assert_eq!(
         snaps.borrow()[0],
         [
-            ":marks",
+            "",
             "mark line  col file/text",
             " '      1    0 hello world",
             " a      1    0 hello world",
@@ -13103,7 +13103,7 @@ fn marks_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     e.command("redir END");
     assert_eq!(
         e.eval_text("x").unwrap(),
-        "\n\nmark line  col file/text\n '      1    0 hello world\n a      1    0 hello world\n b      2    2 second line\n"
+        "\n\n\nmark line  col file/text\n '      1    0 hello world\n a      1    0 hello world\n b      2    2 second line\n"
     );
     assert_eq!(e.msg(), "");
     drop(e);
@@ -13403,25 +13403,25 @@ fn marks_filters_args_and_names_as_neovim() {
     };
     assert_eq!(
         redir(&mut e, "marks aB"),
-        "\nmark line  col file/text\n a      1    0 hello world\n B      2    1 other.txt"
+        "\n\nmark line  col file/text\n a      1    0 hello world\n B      2    1 other.txt"
     );
-    assert_eq!(redir(&mut e, "marks z"), "\nmark line  col file/text\n z      9    0 -invalid-");
+    assert_eq!(redir(&mut e, "marks z"), "\n\nmark line  col file/text\n z      9    0 -invalid-");
     assert!(e.command("marks qq"));
     assert_eq!(e.msg(), "E283: No marks matching \"qq\"");
     // `:filter` drops the `No marks set` message too (`info_whole`).
     assert_eq!(redir(&mut e, "filter /zzz/ marks"), "");
     // Visual marks: the pair is sorted (`<' before `>`), and a `'>` alone stands for `<' as `mark_get_visual` gives it.
     e.command("call setpos(\"'>\", [0, 2, 1, 0])");
-    assert_eq!(redir(&mut e, "marks <>"), "\nmark line  col file/text\n <      2    0 second line");
+    assert_eq!(redir(&mut e, "marks <>"), "\n\nmark line  col file/text\n <      2    0 second line");
     e.command("call setpos(\"'<\", [0, 3, 0, 0])");
     assert_eq!(
         redir(&mut e, "marks <>"),
-        "\nmark line  col file/text\n <      2    0 second line\n >      3    0 third^Iline"
+        "\n\nmark line  col file/text\n <      2    0 second line\n >      3    0 third^Iline"
     );
     // A `:filter` matching only a line of the current buffer filters the other marks out.
     assert_eq!(
         redir(&mut e, "filter /hello/ marks aB"),
-        "\nmark line  col file/text\n a      1    0 hello world"
+        "\n\nmark line  col file/text\n a      1    0 hello world"
     );
     drop(e);
     std::env::set_current_dir(&old).unwrap();

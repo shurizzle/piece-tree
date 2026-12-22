@@ -22,7 +22,7 @@ EXTRA = [
 OUT2 = ROOT / "crates/rim/src/editor/script/cases/cmdcmp.vim"
 # The shapes typed at a real `:` prompt, for `getcmdcompltype()` and `getcmdcomplpat()`.
 TYPED = ["{c} ", "{c} x", "{c} x ", "{c} x y", "{c}! x", "{c} +1 x", "{c} $H", "1,3{c} x", "{c} x|e y", "{c} x|", "{c} g:a", "{c} &l", "{c} x=y", "{c} /x/ e"]
-TYPED_EXTRA = ["", "e", "e foo", "ec 'a", "ec \"a", "ec a|ec b", "set ft=", "set ts=", "set sw=4 ts=8 ", "let g:x = ", "let &l", "if ", "redir @", "w >> x", "r !l", "!ls x", "hi Normal guifg=", "sign define x texthl=Err", "au BufRead,Bu", "h ab", "b x", "e ~/", "e $HO", "e a\\ b"]
+TYPED_EXTRA = ["", "e", "e foo", "ec 'a", "ec \"a", "ec a|ec b", "set ft=", "set ts=", "set sw=4 ts=8 ", "let g:x = ", "let &l", "if ", "redir @", "w >> x", "r !l", "!ls x", "hi Normal guifg=", "sign define x texthl=Err", "au BufRead,Bu", "h ab", "b x", "e ~/", "e $HO", "e a\\ b", "filet ", "filetype plugin ", "filetype indent ", "filetype plugin indent ", "filetype indent plugin o", "filetype  plugin  ", "filetype plugin", "filetype pluginx ", "filetype detect "]
 
 
 USER = """command -nargs=* -complete=file CF echo 1
