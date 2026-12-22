@@ -986,8 +986,9 @@ pub struct Editor {
     insert_was_virtual: bool,
     /// `orig_line_count`: the lines of the buffer when Virtual Replace mode started; below them a line break adds a line.
     orig_line_count: usize,
-    /// `Ctrl+V` started a new insertion after a cursor key: it is not part of it.
-    lit_after_arrow: bool,
+    /// `Ctrl+V` started a new insertion after a cursor key: it is not part of it (`last_insert`); of what `.` repeats only after a
+    /// jump (`kInsJump`, the value).
+    lit_after_arrow: Option<bool>,
     /// `old_indent`: the indent `^ Ctrl+D` took away, which the next line without indent gets (`second_line_indent`).
     old_indent: Option<usize>,
     /// `vr_lines_changed`: the lines from `Insstart` on that Virtual Replace mode saved for undo.
@@ -1438,7 +1439,7 @@ impl Editor {
             insert_was_virtual: false,
             orig_line_count: 0,
             vr_lines_changed: 1,
-            lit_after_arrow: false,
+            lit_after_arrow: None,
             old_indent: None,
             inserted_space: false,
             flush_typeahead: false,
@@ -4364,6 +4365,13 @@ impl Editor {
         if self.auto_indent.take() != Some(self.win.line) || self.arrow_used {
             return;
         }
+        // Don't strip if non-whitespace follows: setline() from a <Cmd> mapping or CursorHoldI autocmd may have inserted content.
+        let strip_col = if self.gchar_cursor().is_none() { self.win.col.saturating_sub(1) } else { self.win.col };
+        let line = self.buf.doc.text().line(self.win.line);
+        if !line[graphemes::byte_of(&line, strip_col)..].bytes().all(|b| b == b' ' || b == b'\t') {
+            return;
+        }
+        drop(line);
         let mut deleted = false;
         let prev_col = self.win.col;
         let cc = loop {
@@ -5381,9 +5389,12 @@ impl Editor {
                 }
                 let s = text.repeat(n);
                 let mut off = self.offset();
+                // `do_put`: the cursor (and `'[`) goes past the char only when the first line of the register is not empty.
+                let op_start = off;
                 if after {
                     off += self.cluster_len((self.win.line, self.win.col));
                 }
+                let op_start = if text.starts_with('\n') { op_start } else { off };
                 self.edit_insert(off, &s);
                 // `do_put` moves the cursor past the char before it reports the change, so the change is before the cursor.
                 self.changed_cline_bef_curs();
@@ -5410,7 +5421,7 @@ impl Editor {
                 } else {
                     self.buf.doc.text().floor_char_boundary(off + s.len() - 1)
                 };
-                self.set_op_marks(off, last);
+                self.set_op_marks(op_start, last);
                 self.set_dot(off);
                 Some(off + s.len())
             }
@@ -6348,8 +6359,9 @@ impl Editor {
         // `ins_ctrl_g` makes no change: what follows it does (`Ctrl+G u` breaks the undo, the next change saves the line).
         let no_save = bs_denied || (ctrl && matches!(key.code, KeyCode::Char('g' | 'o'))) || key.code == KeyCode::Insert;
         if !moves && !no_save && self.arrow_used && key.code != KeyCode::Escape && !(ctrl && key.code == KeyCode::Char('c')) {
-            // (`ins_ctrl_v` puts `Ctrl+V` in the redo buffer before `insert_special` starts the new insertion: it is not in it.)
-            self.lit_after_arrow = ctrl && matches!(key.code, KeyCode::Char('v' | 'q'));
+            // (`ins_ctrl_v` puts `Ctrl+V` in the redo buffer before `insert_special` starts the new insertion: it is not in it; after
+            // a captured cursor key (not `kInsJump`) the redo buffer goes on and keeps it.)
+            self.lit_after_arrow = (ctrl && matches!(key.code, KeyCode::Char('v' | 'q'))).then_some(self.arrow_jump);
             self.stop_arrow();
         }
         // `stop_arrow`: the line is saved for undo before the first change, and again after a cursor key.
@@ -6815,12 +6827,14 @@ impl Editor {
             _ => return,
         };
         // `ins_ctrl_v` after a cursor key: the `Ctrl+V` went into the redo buffer before `stop_arrow` reset it, `.` has the char alone.
-        if p == 'v' && mem::take(&mut self.lit_after_arrow) {
+        if p == 'v'
+            && let Some(jump) = self.lit_after_arrow.take()
+        {
             let is_lit = |k: &KeyEvent| k.modifiers.contains(KeyModifiers::CONTROL) && matches!(k.code, KeyCode::Char('v' | 'q'));
             if self.insert_keys.len() >= 2 && is_lit(&self.insert_keys[self.insert_keys.len() - 2]) {
                 self.insert_keys.remove(self.insert_keys.len() - 2);
             }
-            if !self.replaying && self.rec.len() >= 2 && is_lit(&self.rec[self.rec.len() - 2]) {
+            if jump && !self.replaying && self.rec.len() >= 2 && is_lit(&self.rec[self.rec.len() - 2]) {
                 self.rec.remove(self.rec.len() - 2);
             }
         }
@@ -6854,7 +6868,8 @@ impl Editor {
         if let Some(c) = lit.finish() {
             // `ins_ctrl_v`: what is inserted (and the `.` register) has the `Ctrl+V` and the char it made, not the digits.
             let is_lit = |k: &KeyEvent| k.modifiers.contains(KeyModifiers::CONTROL) && matches!(k.code, KeyCode::Char('v' | 'q'));
-            let keep = usize::from(!mem::take(&mut self.lit_after_arrow));
+            let after = self.lit_after_arrow.take();
+            let keep = usize::from(after.is_none());
             if let Some(p) = self.insert_keys.iter().rposition(is_lit) {
                 let end = if step == literal::Push::Full { None } else { self.insert_keys.pop() };
                 self.insert_keys.truncate(p + keep);
@@ -6866,7 +6881,7 @@ impl Editor {
                 && let Some(p) = self.rec.iter().rposition(is_lit)
             {
                 let end = if step == literal::Push::Full { None } else { self.rec.pop() };
-                self.rec.truncate(p + keep);
+                self.rec.truncate(p + usize::from(after != Some(true)));
                 self.rec.push(KeyCode::Char(c).into());
                 self.rec.extend(end);
             }
