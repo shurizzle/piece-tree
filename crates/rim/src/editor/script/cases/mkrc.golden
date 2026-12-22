@@ -1,0 +1,5957 @@
+NVIM v0.12.7
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+version 6.0
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+Vim(mkexrc):E189: ".exrc" exists (add ! to override)
+"---
+
+version 6.0
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+Vim(mkvimrc):E189: ".nvimrc" exists (add ! to override)
+"---
+
+Vim(mkexrc):E17: "sub" is a directory
+Vim(mkvimrc):E190: Cannot open "nodir/x.vim" for writing
+"---
+
+1
+"---
+
+written
+written
+"---
+
+1
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+set tabstop=4
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set expandtab
+set shiftwidth=2
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set ignorecase
+set smartcase
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+set textwidth=70
+set wrapmargin=3
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set scrolloff=5
+set sidescrolloff=3
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set fillchars=vert:?|
+set listchars=tab:>-,trail:.
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set shell=/bin/zsh
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+set tags=./tags,tags,~/tags
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set path=.,,,/usr/include
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set comments=b:#,fb:??????
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+set tags=a\\b\"c
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set matchpairs=(:),{:},[:],<:>
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+set wildchar=5
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+set wildcharm=<Tab>
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set mouse=a
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set cindent
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set cmdheight=2
+set laststatus=3
+set showtabline=2
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set formatoptions=cqjn
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+set tabstop=4
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=4
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+set tabstop=4
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+badd +0 b.txt
+argglobal
+%argdel
+edit b.txt
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+split
+1wincmd k
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+set number
+setlocal number
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=4
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 11)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+argglobal
+if bufexists(fnamemodify("a.txt", ":p")) | buffer a.txt | else | edit a.txt | endif
+if &buftype ==# 'terminal'
+  silent file a.txt
+endif
+balt b.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+set number
+setlocal number
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=4
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 10)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let &winminheight = s:save_winminheight
+let &winminwidth = s:save_winminwidth
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=3
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+badd +0 b.txt
+argglobal
+%argdel
+edit b.txt
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+split
+1wincmd k
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+set number
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 11)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+argglobal
+if bufexists(fnamemodify("a.txt", ":p")) | buffer a.txt | else | edit a.txt | endif
+if &buftype ==# 'terminal'
+  silent file a.txt
+endif
+balt b.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+set number
+setlocal number
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 10)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let &winminheight = s:save_winminheight
+let &winminwidth = s:save_winminwidth
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal number
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal nowrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+set nowrap
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+set foldmethod=indent
+setlocal foldmethod=indent
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal path=/a/b,c
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+let s:shortmess_save = &shortmess
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal number
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+let &shortmess = s:shortmess_save
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+let s:shortmess_save = &shortmess
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal number
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+let &shortmess = s:shortmess_save
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+let s:shortmess_save = &shortmess
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+let &shortmess = s:shortmess_save
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+xmap c d
+smap e f
+omap g h
+tmap o p
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+imap i j
+cmap k l
+lmap m n
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+noremap a b
+nnoremap c d
+xnoremap e f
+snoremap g h
+onoremap i j
+tnoremap q r
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+inoremap k l
+cnoremap m n
+lnoremap o p
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+vmap a b
+vnoremap c d
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+map! e f
+noremap! g h
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+vmap a b
+omap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+xmap a b
+omap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+smap a b
+omap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+vmap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+omap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+xmap a b
+omap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+vmap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+smap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+omap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap a b
+xmap a b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+omap a o
+nmap a n
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+imap a b
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+cmap a b
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map c d
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map <nowait> a b
+map <silent> c d
+map <expr> e 'f'
+map <nowait> <silent> <expr> g 'h'
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map ?? f
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a b
+map <C-E> f
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a <Nop>
+map b <Nop>
+map c\ d e
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+map ?  b
+map ? a ? b
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a?  b
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a ? 
+map b ? c
+map c ?<d
+map d ?|e
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+map ?<x y
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a ?<b>
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map ?? q
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map <C-A> q
+map <M-a> z
+map <C-Left> y
+map <S-F2> x
+map <F1> :echo?
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map ?? i
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+map ?? j
+nmap ???? ??d
+map ?? q
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map <BS> h
+map <Del> x
+map <Home> 0
+map <Up> k
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map ?? ??
+map <NL> y
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map <C-J> z
+map <C-@> x
+map <Nul> x
+map <C-A> ??
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map <ScrollWheelUp> z
+map <2-LeftMouse> y
+map <LeftMouse> x
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map z <Plug>(x)
+map <Plug>(x) y
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map <SNR>1_x y
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+map ? ?
+map ? ?x
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a ?
+map <M-?> x
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map abc d
+map ab c
+map a b
+map b e
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a c
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map ?? c
+map \x y
+map a b
+map <C-A> c
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map <expr> a '"b'
+map <expr> c getline('.')
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map a :echo 'x y'?
+map b :s/a/b/?
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+map "a b
+map \\ x
+map c \
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+abbr teh the
+set noswapfile
+" vim: set ft=vim :
+"---
+
+noreabbr zz ww
+cabbr xx yy
+iabbr teh the
+set noswapfile
+" vim: set ft=vim :
+"---
+
+abbr <expr> now strftime('x')
+set noswapfile
+" vim: set ft=vim :
+"---
+
+inoreabbr <silent> c d
+set noswapfile
+" vim: set ft=vim :
+"---
+
+abbr c ??x
+abbr b ?
+let s:cpo_save=&cpo
+set cpo&vim
+abbr a <Nop>
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set noswapfile
+" vim: set ft=vim :
+"---
+
+set noswapfile
+" vim: set ft=vim :
+"---
+
+iabbr a b
+set noswapfile
+" vim: set ft=vim :
+"---
+
+abbr e f
+abbr c d
+abbr a b
+set noswapfile
+" vim: set ft=vim :
+"---
+
+version 6.0
+map a b
+abbr c d
+set noswapfile
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map c d
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+map <buffer> a b
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+nmap <buffer> <silent> a b
+imap <buffer> <expr> c 'd'
+iabbr <buffer> e f
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+badd +0 b.txt
+argglobal
+%argdel
+edit b.txt
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+split
+1wincmd k
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+argglobal
+balt a.txt
+map <buffer> c d
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 11)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+argglobal
+if bufexists(fnamemodify("a.txt", ":p")) | buffer a.txt | else | edit a.txt | endif
+if &buftype ==# 'terminal'
+  silent file a.txt
+endif
+balt b.txt
+map <buffer> a b
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 10)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let &winminheight = s:save_winminheight
+let &winminwidth = s:save_winminwidth
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+let s:shortmess_save = &shortmess
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+map <buffer> a b
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+let &shortmess = s:shortmess_save
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+let s:shortmess_save = &shortmess
+set shortmess+=aoO
+badd +0 a.txt
+badd +0 b.txt
+argglobal
+%argdel
+edit b.txt
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+split
+1wincmd k
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+argglobal
+balt a.txt
+map <buffer> c d
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 11)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+argglobal
+if bufexists(fnamemodify("a.txt", ":p")) | buffer a.txt | else | edit a.txt | endif
+if &buftype ==# 'terminal'
+  silent file a.txt
+endif
+balt b.txt
+map <buffer> a b
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 5) / 10)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+wincmd w
+exe '1resize ' . ((&lines * 11 + 12) / 24)
+exe '2resize ' . ((&lines * 10 + 12) / 24)
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+let &shortmess = s:shortmess_save
+let &winminheight = s:save_winminheight
+let &winminwidth = s:save_winminwidth
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+let s:shortmess_save = &shortmess
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+let &shortmess = s:shortmess_save
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+map <buffer> ?? ??
+let s:cpo_save=&cpo
+set cpo&vim
+map <buffer> <F1> <Nop>
+map <buffer> <C-A> ??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+let s:cpo_save=&cpo
+set cpo&vim
+inoremap <C-W> ??u??
+inoremap <C-U> ??u??
+nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
+nmap ???? ??d
+nnoremap & :&&?
+xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
+xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
+nnoremap Y y$
+map a b
+map c d
+nmap <C-W><C-D> ??d
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
+inoremap ?? ??u??
+inoremap ?? ??u??
+let &cpo=s:cpo_save
+unlet s:cpo_save
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+map a b
+abbr c d
+set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+silent tabonly
+cd CWD
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 a.txt
+argglobal
+%argdel
+edit a.txt
+argglobal
+balt a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+tabnext 1
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let SessionLoad = 1
+map a b
+set sessionoptions=options
+set noswapfile
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+let v:this_session=expand("<sfile>:p")
+doautoall SessionLoadPre
+silent only
+if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
+  let s:wipebuf = bufnr('%')
+endif
+set shortmess+=aoO
+badd +0 CWD/a.txt
+argglobal
+%argdel
+edit CWD/a.txt
+argglobal
+balt CWD/a.txt
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
+  silent exe 'bwipe ' . s:wipebuf
+endif
+unlet! s:wipebuf
+set winheight=1 winwidth=20
+set shortmess=ltToOCF
+let s:sx = expand("<sfile>:p:r")."x.vim"
+if filereadable(s:sx)
+  exe "source " . fnameescape(s:sx)
+endif
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+unlet SessionLoad
+" vim: set ft=vim :
+"---
+
+let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
+argglobal
+if bufexists(fnamemodify("CWD/a.txt", ":p")) | buffer CWD/a.txt | else | edit CWD/a.txt | endif
+if &buftype ==# 'terminal'
+  silent file CWD/a.txt
+endif
+map <buffer> a b
+setlocal keymap=
+setlocal noarabic
+setlocal autoindent
+setlocal nobinary
+setlocal nobreakindent
+setlocal breakindentopt=
+setlocal bufhidden=
+setlocal buflisted
+setlocal buftype=
+setlocal busy=0
+setlocal nocindent
+setlocal cinkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal cinoptions=
+setlocal cinscopedecls=public,protected,private
+setlocal cinwords=if,else,while,do,for,switch
+setlocal colorcolumn=
+setlocal comments=s1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:??????
+setlocal commentstring=
+setlocal complete=.,w,b,u,t
+setlocal completefunc=
+setlocal completeslash=
+setlocal concealcursor=
+setlocal conceallevel=0
+setlocal nocopyindent
+setlocal nocursorbind
+setlocal nocursorcolumn
+setlocal nocursorline
+setlocal cursorlineopt=both
+setlocal nodiff
+setlocal eventignorewin=
+setlocal noexpandtab
+if &filetype != ''
+setlocal filetype=
+endif
+setlocal fixendofline
+setlocal foldcolumn=0
+setlocal foldenable
+setlocal foldexpr=0
+setlocal foldignore=#
+setlocal foldlevel=0
+setlocal foldmarker={{{,}}}
+setlocal foldmethod=manual
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldtext=foldtext()
+setlocal formatexpr=
+setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
+setlocal formatoptions=tcqj
+setlocal iminsert=0
+setlocal imsearch=-1
+setlocal includeexpr=
+setlocal indentexpr=
+setlocal indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
+setlocal noinfercase
+setlocal iskeyword=@,48-57,_,192-255
+setlocal lhistory=10
+setlocal nolinebreak
+setlocal nolisp
+setlocal lispoptions=
+setlocal nolist
+setlocal matchpairs=(:),{:},[:]
+setlocal modeline
+setlocal modifiable
+setlocal nrformats=bin,hex
+setlocal nonumber
+setlocal numberwidth=4
+setlocal omnifunc=
+setlocal nopreserveindent
+setlocal nopreviewwindow
+setlocal quoteescape=\\
+setlocal noreadonly
+setlocal norelativenumber
+setlocal norightleft
+setlocal rightleftcmd=search
+setlocal scrollback=-1
+setlocal noscrollbind
+setlocal shiftwidth=8
+setlocal signcolumn=auto
+setlocal nosmartindent
+setlocal nosmoothscroll
+setlocal softtabstop=0
+setlocal nospell
+setlocal spellcapcheck=[.?!]\\_[\\])'\"\\t\ ]\\+
+setlocal spellfile=
+setlocal spelllang=en
+setlocal spelloptions=
+setlocal statuscolumn=
+setlocal suffixesadd=
+setlocal noswapfile
+setlocal synmaxcol=3000
+if &syntax != ''
+setlocal syntax=
+endif
+setlocal tabstop=8
+setlocal tagfunc=
+setlocal textwidth=0
+setlocal noundofile
+setlocal varsofttabstop=
+setlocal vartabstop=
+setlocal winblend=0
+setlocal nowinfixbuf
+setlocal nowinfixheight
+setlocal nowinfixwidth
+setlocal winhighlight=
+setlocal wrap
+setlocal wrapmargin=0
+silent! normal! zE
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 11) / 22)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 1
+normal! 0
+let &g:so = s:so_save | let &g:siso = s:siso_save
+set hlsearch
+doautoall SessionLoadPost
+" vim: set ft=vim :
+"---
+
+b 
+i  c             d
+"---
+
+3
+"---
+
+<C-B>x y
+aABceFs_

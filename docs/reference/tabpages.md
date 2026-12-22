@@ -81,4 +81,4 @@ number of files, `-p0` too) limited by `'tabpagemax'`; each tab page loads the f
 argument list (`edit_buffers`), the files past the tab pages stay hidden and unloaded, and the extra
 tab pages get empty listed buffers numbered after the argument buffers.
 
-Not ported: `:help` (rim has none), `:mksession`.
+Not ported: `:help` (rim has none).

@@ -2,16 +2,19 @@
 //! `ex_session.c`, `put_folds` of `fold.c`, `makefoldset`, `put_set` of `option.c`, `put_escstr` of `mapping.c`).
 //!
 //! `:mksession` (`makeopens`, `ses_win_rec`, `ses_winsizes`, `store_session_globals`) and 'sessionoptions' are here too; `:mkexrc` and
-//! `:mkvimrc` are not.
+//! `:mkvimrc` (`makemap`, `makeset` with `OPT_GLOBAL`) too.
 
 use std::fs;
 use std::path::Path;
 
 use super::fold::{Fold, FD_CLOSED, FD_LEVEL};
 use super::script::funcs::os_strerror;
-use super::options::long;
+use super::options::{is_window_local, long, meta};
+use super::mapping::Remap;
 use super::short_name;
 use super::viewopts::VIEW_OPTIONS;
+use super::mapping::{MKey, MapTable, CMDLINE, INSERT, K_SNR, LANGMAP, NORMAL, OP_PENDING, SELECT, TERMINAL, VISUAL};
+use super::script::{special_key_name_mods, K_ZERO};
 use super::script::Value;
 use super::windows::Split;
 use super::Editor;
@@ -32,6 +35,15 @@ impl Ses {
     }
 }
 
+/// What `ex_mkrc` writes.
+#[derive(Clone, Copy, PartialEq)]
+enum Mk {
+    View,
+    Session,
+    Exrc,
+    Vimrc,
+}
+
 /// What `makeopens` keeps from one tab page to the next.
 struct Opens {
     edited_win: Option<usize>,
@@ -49,18 +61,112 @@ fn nofilename(b: &super::buffers::Buffer) -> bool {
 /// `put_escstr(fd, s, 2)`: a value written for `:set`; a blank, `"` and `\` get a backslash, a control char, a byte over `~` (also
 /// each byte of a multibyte char, `mb_unescape` only knows the escaped `K_SPECIAL` bytes) and `|` get `Ctrl-V`.
 fn put_escstr(out: &mut Vec<u8>, s: &str) {
-    for &c in s.as_bytes() {
-        if c == b'\n' {
-            out.extend_from_slice(b"\\\x16\n");
+    for ch in s.chars() {
+        // `mb_unescape` gives back a whole multibyte char, unless one of its bytes is `K_SPECIAL` (0x80): then every byte is escaped.
+        let mut b = [0; 4];
+        let bytes = ch.encode_utf8(&mut b).as_bytes();
+        if bytes.len() > 1 && !bytes.contains(&0x80) {
+            out.extend_from_slice(bytes);
             continue;
         }
-        if c == b' ' || c == b'\t' || c == b'"' || c == b'\\' {
-            out.push(b'\\');
-        } else if !(b' '..=b'~').contains(&c) || c == b'|' {
-            out.push(0x16);
+        for &c in bytes {
+            put_escstr_byte(out, c);
         }
-        out.push(c);
     }
+}
+
+fn put_escstr_byte(out: &mut Vec<u8>, c: u8) {
+    if c == b'\n' {
+        out.extend_from_slice(b"\\\x16\n");
+        return;
+    }
+    if c == b' ' || c == b'\t' || c == b'"' || c == b'\\' {
+        out.push(b'\\');
+    } else if !(b' '..=b'~').contains(&c) || c == b'|' {
+        out.push(0x16);
+    }
+    out.push(c);
+}
+
+/// `put_escstr(fd, s, what)` for the keys of a mapping (`what` 0: left side, 1: right side): a key of its own or with modifiers by
+/// its name, `<NL>` for a line break, `Ctrl-V` before a control char, `|`, `<`, a blank that would be lost. A multibyte char is
+/// written as it is (its `K_SPECIAL` byte is escaped in a mapping, so `mb_unescape` always finds it whole).
+fn put_map_escstr(out: &mut Vec<u8>, keys: &[MKey], what: u8) {
+    if keys.is_empty() && what == 1 {
+        out.extend_from_slice(b"<Nop>");
+        return;
+    }
+    for (i, k) in keys.iter().enumerate() {
+        if k.code < 0 || k.mods != 0 {
+            out.extend_from_slice(special_key_name_mods(k.code, k.mods).as_bytes());
+            continue;
+        }
+        let c = char::from_u32(k.code as u32).unwrap_or('\u{fffd}');
+        if c == '\n' {
+            out.extend_from_slice(b"<NL>");
+        } else if !c.is_ascii() {
+            out.extend_from_slice(c.to_string().as_bytes());
+        } else {
+            let b = c as u8;
+            if !(b' '..=b'~').contains(&b) || b == b'|' || (what == 0 && b == b' ') || (what == 1 && i == 0 && b == b' ') || b == b'<' {
+                out.push(0x16);
+            }
+            out.push(b);
+        }
+    }
+}
+
+/// The modes of `makemap` for a mapping: the commands letters (`n`, `x`...) it takes, and whether it is `:map!`. `None`: `E228`.
+fn map_mode_chars(mode: u16) -> Option<(&'static str, bool)> {
+    const N: u16 = NORMAL;
+    const V: u16 = VISUAL;
+    const S: u16 = SELECT;
+    const O: u16 = OP_PENDING;
+    Some(match mode {
+        m if m == N | V | S | O => ("", false),
+        N => ("n", false),
+        V => ("x", false),
+        S => ("s", false),
+        O => ("o", false),
+        m if m == N | V => ("nx", false),
+        m if m == N | S => ("ns", false),
+        m if m == N | O => ("no", false),
+        m if m == V | S => ("v", false),
+        m if m == V | O => ("xo", false),
+        m if m == S | O => ("so", false),
+        m if m == N | V | S => ("nv", false),
+        m if m == N | V | O => ("nxo", false),
+        m if m == N | S | O => ("nso", false),
+        m if m == V | S | O => ("vo", false),
+        m if m == CMDLINE | INSERT => ("", true),
+        CMDLINE => ("c", false),
+        INSERT => ("i", false),
+        LANGMAP => ("l", false),
+        TERMINAL => ("t", false),
+        _ => return None,
+    })
+}
+
+/// `home_replace` of a list: `~` for the home directory at the start of each name of a comma or blank separated list.
+fn home_replace_list(src: &str, home: &str) -> String {
+    let mut out = String::new();
+    let mut rest = src.trim_start_matches([' ', '\t']);
+    while !rest.is_empty() {
+        if !home.is_empty()
+            && let Some(r) = rest.strip_prefix(home)
+            && (r.is_empty() || r.starts_with(['/', ',', ' ']))
+        {
+            out.push('~');
+            rest = r;
+        }
+        let end = rest.find([',', ' ']).unwrap_or(rest.len());
+        out.push_str(&rest[..end]);
+        rest = &rest[end..];
+        let sep = rest.len() - rest.trim_start_matches([',', ' ']).len();
+        out.push_str(&rest[..sep]);
+        rest = &rest[sep..];
+    }
+    out
 }
 
 /// `put_set` of a string option.
@@ -125,14 +231,159 @@ impl Editor {
         out
     }
 
-    /// `makeset` with `OPT_LOCAL` and `local_only`: the local value of every buffer-local and window-local option, in Neovim's order.
-    /// The options rim has are written from their values; the others as Neovim writes them for a fresh buffer (`viewopts.rs`).
+    /// `put_set`: the `:set` command that gives an option the value `shown` (`name=value`, `name` or `noname`, as `show` gives it).
+    /// A value that expands names has `~` for the home directory, and a long list is written one `+=` part at a time.
+    fn put_set(&self, out: &mut Vec<u8>, cmd: &str, shown: &str) {
+        let Some((name, value)) = shown.split_once('=') else {
+            out.extend_from_slice(format!("{cmd} {shown}\n").as_bytes());
+            return;
+        };
+        out.extend_from_slice(format!("{cmd} {name}=").as_bytes());
+        let m = meta(name);
+        // `wc_use_keyname`: 'wildchar' and 'wildcharm' are keys, written by name when they have one.
+        if matches!(name, "wildchar" | "wildcharm") && !super::script::key_has_name(self.global_opts.num_value(name)) {
+            out.extend_from_slice(self.global_opts.num_value(name).to_string().as_bytes());
+            out.push(b'\n');
+            return;
+        }
+        if !m.expand {
+            put_escstr(out, value);
+            out.push(b'\n');
+            return;
+        }
+        let value = home_replace_list(value, &std::env::var("HOME").unwrap_or_default());
+        // `MAXPATHL`: a longer list is built part by part, so each one can be expanded when it is read back.
+        if value.len() + 1 >= 4096 && m.comma && value.contains(',') {
+            out.push(b'\n');
+            let mut rest = value.as_str();
+            while !rest.is_empty() {
+                // `copy_option_part`: up to a comma, `\,` is a comma in the part.
+                let (mut part, mut i) = (String::new(), 0);
+                let b = rest.as_bytes();
+                while i < b.len() && b[i] != b',' {
+                    if b[i] == b'\\' && b.get(i + 1) == Some(&b',') {
+                        i += 1;
+                    }
+                    let ch = rest[i..].chars().next().unwrap_or(' ');
+                    part.push(ch);
+                    i += ch.len_utf8();
+                }
+                if i < b.len() {
+                    i += 1;
+                }
+                while b.get(i) == Some(&b' ') {
+                    i += 1;
+                }
+                rest = &rest[i..];
+                out.extend_from_slice(format!("{cmd} {name}+=").as_bytes());
+                put_escstr(out, &part);
+                out.push(b'\n');
+            }
+            return;
+        }
+        put_escstr(out, &value);
+        out.push(b'\n');
+    }
+
+    /// `makeset` with `OPT_GLOBAL`: the global value of every option that is not at its default, and the fresh value of the
+    /// buffer-local ones, in Neovim's order (`keymap` and `paste` first, then by name). The window-local options are not here.
+    fn make_set_global(&self, skiprtp: bool) -> Vec<u8> {
+        // `kOptFlagNoMkrc` and `kOptFlagNoGlob`: never written, or never in a vimrc (they belong to the buffer).
+        const NEVER: &[&str] = &[
+            "bomb", "channel", "columns", "endoffile", "endofline", "fileencoding", "fileformat", "lines", "modified", "scroll", "titleold", "ttyfast",
+            "bufhidden", "buflisted", "buftype", "busy", "diff", "filetype", "modifiable", "previewwindow", "readonly", "syntax",
+        ];
+        let default = super::options::Options::default();
+        let mut names: Vec<&str> = super::options::NAMES.iter().map(|n| n.0).collect();
+        names.sort_unstable();
+        let mut out = Vec::new();
+        for pri in [true, false] {
+            for &n in &names {
+                if NEVER.contains(&n) || is_window_local(n) || pri != matches!(n, "keymap" | "paste") || (skiprtp && matches!(n, "runtimepath" | "packpath")) {
+                    continue;
+                }
+                let shown = self.global_opts.show(n);
+                if shown != default.show(n) {
+                    self.put_set(&mut out, "set", &shown);
+                }
+            }
+        }
+        out
+    }
+
+    /// `makemap`: the commands that make the mappings and abbreviations of the editor or of the current buffer (`local`), the ones
+    /// that are `<script>` or have a `<SID>` left out. `None` is `E228`.
+    fn make_map(&self, local: bool) -> Option<Vec<u8>> {
+        let (maps, abbrs): (&MapTable, &MapTable) = if local { (&self.buf.maps, &self.buf.abbrs) } else { (&self.maps, &self.abbrs) };
+        let mut out = Vec::new();
+        let mut did_cpo = false;
+        // `K_SPECIAL`, a line break or nothing at all make `<>` forms, which need 'cpo' at its Vim default.
+        let special = |keys: &[MKey]| keys.iter().any(|k| k.code < 0 || k.mods != 0 || k.code == 10 || char::from_u32(k.code as u32).is_some_and(|c| c.len_utf8() > 1 && c.to_string().as_bytes().contains(&0x80)));
+        for (abbr, table) in [(false, maps), (true, abbrs)] {
+            for mp in table.iter_all() {
+                if mp.noremap == Remap::Script || mp.rhs.iter().any(|k| k.code == K_SNR) {
+                    continue;
+                }
+                // rim also keeps a twin for a key with a code of its own (`<C-Left>` is typed as `K_C_LEFT`); Neovim has one only for
+                // `<C-A>` and the like, which have a char (or `<Nul>`) for left side.
+                if mp.simplified && mp.lhs.iter().any(|k| k.code < 0 && k.code != K_ZERO) {
+                    continue;
+                }
+                let (letters, bang) = map_mode_chars(mp.mode)?;
+                let cmd = if abbr { "abbr" } else if bang { "map!" } else { "map" };
+                for c1 in if letters.is_empty() { vec![None] } else { letters.chars().map(Some).collect() } {
+                    if !did_cpo && (mp.rhs.is_empty() || special(&mp.rhs) || special(&mp.lhs)) {
+                        did_cpo = true;
+                        out.extend_from_slice(b"let s:cpo_save=&cpo\nset cpo&vim\n");
+                    }
+                    if let Some(c) = c1 {
+                        out.push(c as u8);
+                    }
+                    if mp.noremap != Remap::Yes {
+                        out.extend_from_slice(b"nore");
+                    }
+                    out.extend_from_slice(cmd.as_bytes());
+                    if local {
+                        out.extend_from_slice(b" <buffer>");
+                    }
+                    for (on, flag) in [(mp.nowait, " <nowait>"), (mp.silent, " <silent>"), (mp.expr, " <expr>")] {
+                        if on {
+                            out.extend_from_slice(flag.as_bytes());
+                        }
+                    }
+                    out.push(b' ');
+                    put_map_escstr(&mut out, &mp.lhs, 0);
+                    out.push(b' ');
+                    put_map_escstr(&mut out, &mp.rhs, 1);
+                    out.push(b'\n');
+                }
+            }
+        }
+        if did_cpo {
+            out.extend_from_slice(b"let &cpo=s:cpo_save\nunlet s:cpo_save\n");
+        }
+        Some(out)
+    }
+
+    /// `makeset` with `OPT_LOCAL`: the local value of every buffer-local and window-local option, in Neovim's order. With `local_only`
+    /// (`:mkview`, or a session without "options") nothing else is written; otherwise a window-local option whose fresh value is
+    /// not the default is set to it first. The options rim has are written from their values; the others as Neovim writes them for
+    /// a fresh buffer (`viewopts.rs`).
     // shortcut: an option rim does not have is written with its default, and global-local options only for 'scrolloff', 'sidescrolloff'
     // and 'fillchars' (the others have no local value here), when rim has those options
-    fn make_set(&mut self) -> Vec<u8> {
+    fn make_set(&mut self, local_only: bool) -> Vec<u8> {
         self.opts_in();
+        let mut fresh = self.global_opts.clone();
+        self.win.all_opts.store(&mut fresh, &self.global_opts);
+        let default = super::options::Options::default();
         let mut out = Vec::new();
-        for &(name, default) in VIEW_OPTIONS {
+        for &(name, dflt) in VIEW_OPTIONS {
+            if !local_only && is_window_local(name) && let Some(l) = long(name) {
+                let shown = fresh.show(l);
+                if shown != default.show(l) {
+                    self.put_set(&mut out, "set", &shown);
+                }
+            }
             // A global-local option is written only when its local value is set.
             let local = match name {
                 "scrolloff" => Some(self.win.opts.scrolloff.map(|n| n.to_string())),
@@ -144,31 +395,26 @@ impl Editor {
                 n if super::options::GLOBAL_LOCAL.contains(&n) => Some(self.buf.opts.gl_local(n).filter(|p| !p.is_empty()).map(str::to_string)),
                 _ => None,
             };
-            if default.is_empty() {
+            if dflt.is_empty() {
                 if let Some(Some(v)) = local {
-                    out.extend_from_slice(format!("setlocal {name}=").as_bytes());
-                    put_escstr(&mut out, &v);
-                    out.push(b'\n');
+                    self.put_set(&mut out, "setlocal", &format!("{name}={v}"));
                 }
                 continue;
             }
             let Some(long) = long(name) else {
-                out.extend_from_slice(default);
+                out.extend_from_slice(dflt);
                 continue;
             };
             let shown = self.buf.opts.show(long);
-            let (cmd_name, value) = shown.split_once('=').map_or((shown.as_str(), None), |(n, v)| (n, Some(v)));
-            match value {
-                None => out.extend_from_slice(format!("setlocal {cmd_name}\n").as_bytes()),
-                Some(v) => {
+            match shown.split_once('=') {
+                None => self.put_set(&mut out, "setlocal", &shown),
+                Some((_, v)) => {
                     // 'filetype' and 'syntax' are set again only when the value is not right already (that reloads the files).
                     let wrap = matches!(name, "filetype" | "syntax");
                     if wrap {
                         out.extend_from_slice(format!("if &{name} != '{v}'\n").as_bytes());
                     }
-                    out.extend_from_slice(format!("setlocal {name}=").as_bytes());
-                    put_escstr(&mut out, v);
-                    out.push(b'\n');
+                    self.put_set(&mut out, "setlocal", &shown);
                     if wrap {
                         out.extend_from_slice(b"endif\n");
                     }
@@ -273,10 +519,10 @@ impl Editor {
         }
 
         // Local options. Some folding options are always stored when "folds" is included, otherwise the folds would not be restored.
-        // shortcut: no local mappings and abbreviations (`makemap`), and 'options' writes the local values only, as 'localoptions'
-        // does, when `:mkexrc`/`makemap` get ported
         if ses.has("options") || ses.has("localoptions") {
-            out.extend(self.make_set());
+            // The local mappings and abbreviations.
+            out.extend(self.make_map(true).ok_or("E228: makemap: Illegal mode")?);
+            out.extend(self.make_set(!ses.session || !ses.has("options")));
         } else if ses.has("folds") {
             out.extend(self.make_fold_set());
         }
@@ -380,19 +626,31 @@ impl Editor {
 
     /// `:mkview [nr | file]` (`ex_mkrc`).
     pub(super) fn mkview_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
-        self.mkrc(false, bang, arg)
+        self.mkrc(Mk::View, bang, arg)
     }
 
     /// `:mksession[!] [file]` (`ex_mkrc`).
     pub(super) fn mksession_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
-        self.mkrc(true, bang, arg)
+        self.mkrc(Mk::Session, bang, arg)
     }
 
-    /// `ex_mkrc` for `:mkview` and `:mksession`.
-    fn mkrc(&mut self, session: bool, bang: bool, arg: &str) -> Res<()> {
+    /// `:mkexrc[!] [file]`.
+    pub(super) fn mkexrc_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
+        self.mkrc(Mk::Exrc, bang, arg)
+    }
+
+    /// `:mkvimrc[!] [file]`.
+    pub(super) fn mkvimrc_cmd(&mut self, bang: bool, arg: &str) -> Res<()> {
+        self.mkrc(Mk::Vimrc, bang, arg)
+    }
+
+    /// `ex_mkrc`.
+    fn mkrc(&mut self, kind: Mk, bang: bool, arg: &str) -> Res<()> {
+        let session = kind == Mk::Session;
+        let view_session = session || kind == Mk::View;
         let mut using_vdir = false;
         let mut bang = bang;
-        let fname = if !session && (arg.is_empty() || (arg.len() == 1 && arg.as_bytes()[0].is_ascii_digit())) {
+        let fname = if kind == Mk::View && (arg.is_empty() || (arg.len() == 1 && arg.as_bytes()[0].is_ascii_digit())) {
             // ":mkview" or ":mkview 9": the file name is made with 'viewdir'.
             bang = true;
             using_vdir = true;
@@ -400,7 +658,12 @@ impl Editor {
         } else if !arg.is_empty() {
             arg.to_string()
         } else {
-            "Session.vim".to_string()
+            match kind {
+                Mk::Vimrc => ".nvimrc",
+                Mk::Exrc => ".exrc",
+                _ => "Session.vim",
+            }
+            .to_string()
         };
 
         // When using 'viewdir' the directory may have to be created.
@@ -420,59 +683,72 @@ impl Editor {
             return Err(format!("E189: \"{fname}\" exists (add ! to override)"));
         }
 
-        let mut ses = Ses { session, flags: if session { self.global_opts.sessionoptions.clone() } else { self.global_opts.viewoptions.clone() }, did_lcd: false };
+        let mut ses = Ses { session, flags: if !view_session { String::new() } else if session { self.global_opts.sessionoptions.clone() } else { self.global_opts.viewoptions.clone() }, did_lcd: false };
         let mut out: Vec<u8> = Vec::new();
+        let mut failed = false;
+        if kind == Mk::Vimrc {
+            out.extend_from_slice(b"version 6.0\n");
+        }
         if session {
             out.extend_from_slice(b"let SessionLoad = 1\n");
-            // shortcut: no global options and mappings (`makeset` with `OPT_GLOBAL`, `makemap`) for "options" in 'sessionoptions', when
-            // `:mkexrc` gets ported
         }
-        out.extend_from_slice(b"let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1\n");
-        let mut failed = false;
-        if session {
-            // Change to the directory the names are made for: the session file's one or the global one.
-            let dirnow = super::buffers::cwd().unwrap_or_default();
-            let globaldir = self.globaldir.clone();
-            let target = if dirnow.is_empty() {
-                None
-            } else if ses.has("sesdir") {
-                // `vim_chdirfile`: the directory of the file (none for a name without one).
-                let dir = &fname[..fname.rfind('/').map_or(0, |i| i + 1)];
-                (!dir.is_empty()).then(|| dir.to_string())
-            } else if ses.has("curdir") {
-                globaldir
-            } else {
-                None
-            };
-            let moved = target.is_some_and(|t| std::env::set_current_dir(t).is_ok());
-            if moved {
-                super::buffers::forget_cwd();
-                self.shorten_fnames();
-            }
-            match self.make_opens(&mut ses, &dirnow) {
-                Ok(o) => out.extend(o),
-                Err(_) => failed = true,
-            }
-            if moved {
-                if std::env::set_current_dir(&dirnow).is_err() {
-                    self.error("E459: Cannot go back to previous directory");
+        // The global mappings and options, in a vimrc and at the start of a session with "options".
+        if !view_session || (session && ses.has("options")) {
+            match self.make_map(false) {
+                Some(m) => {
+                    out.extend(m);
+                    out.extend(self.make_set_global(session && ses.has("skiprtp")));
                 }
-                super::buffers::forget_cwd();
-                self.shorten_fnames();
+                None => failed = true,
             }
-        } else {
-            out.extend(self.put_view(&mut ses, !using_vdir, false, -1)?);
         }
-        out.extend_from_slice(b"let &g:so = s:so_save | let &g:siso = s:siso_save\n");
-        if self.global_opts.hlsearch {
-            out.extend_from_slice(b"set hlsearch\n");
-        }
-        if self.no_hlsearch() {
-            out.extend_from_slice(b"nohlsearch\n");
-        }
-        out.extend_from_slice(b"doautoall SessionLoadPost\n");
-        if session {
-            out.extend_from_slice(b"unlet SessionLoad\n");
+        if !failed && view_session {
+            out.extend_from_slice(b"let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1\n");
+            if session {
+                // Change to the directory the names are made for: the session file's one or the global one.
+                let dirnow = super::buffers::cwd().unwrap_or_default();
+                let globaldir = self.globaldir.clone();
+                let target = if dirnow.is_empty() {
+                    None
+                } else if ses.has("sesdir") {
+                    // `vim_chdirfile`: the directory of the file (none for a name without one).
+                    let dir = &fname[..fname.rfind('/').map_or(0, |i| i + 1)];
+                    (!dir.is_empty()).then(|| dir.to_string())
+                } else if ses.has("curdir") {
+                    globaldir
+                } else {
+                    None
+                };
+                let moved = target.is_some_and(|t| std::env::set_current_dir(t).is_ok());
+                if moved {
+                    super::buffers::forget_cwd();
+                    self.shorten_fnames();
+                }
+                match self.make_opens(&mut ses, &dirnow) {
+                    Ok(o) => out.extend(o),
+                    Err(_) => failed = true,
+                }
+                if moved {
+                    if std::env::set_current_dir(&dirnow).is_err() {
+                        self.error("E459: Cannot go back to previous directory");
+                    }
+                    super::buffers::forget_cwd();
+                    self.shorten_fnames();
+                }
+            } else {
+                out.extend(self.put_view(&mut ses, !using_vdir, false, -1)?);
+            }
+            out.extend_from_slice(b"let &g:so = s:so_save | let &g:siso = s:siso_save\n");
+            if self.global_opts.hlsearch {
+                out.extend_from_slice(b"set hlsearch\n");
+            }
+            if self.no_hlsearch() {
+                out.extend_from_slice(b"nohlsearch\n");
+            }
+            out.extend_from_slice(b"doautoall SessionLoadPost\n");
+            if session {
+                out.extend_from_slice(b"unlet SessionLoad\n");
+            }
         }
         out.extend_from_slice(b"\" vim: set ft=vim :\n");
 

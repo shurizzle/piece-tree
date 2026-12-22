@@ -178,7 +178,7 @@ pub(in crate::editor) fn parse_key_name(src: &str, simplify: bool) -> Result<Opt
 
 /// `K_S_TAB` and `K_ZERO`.
 pub(in crate::editor) const K_S_TAB: i32 = -17003;
-const K_ZERO: i32 = -22783;
+pub(in crate::editor) const K_ZERO: i32 = -22783;
 
 /// The codes of the keys that have one of their own (`K_UP`...), sorted: the position of a key in them is its place in a string.
 pub(in crate::editor) fn special_codes() -> Vec<i32> {

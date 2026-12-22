@@ -216,6 +216,10 @@ impl MapTable {
     fn define(&mut self, mode: u16, new: MapBlock, unique: bool) -> Result<(), ()> {
         let h = self.slot(mode, new.lhs[0]);
         let list = self.list_mut(h);
+        // The twin of a simplified left side never replaces a mapping that was made by hand, nor is it refused for it.
+        if new.simplified && list.iter().any(|mp| mp.mode & mode != 0 && mp.lhs == new.lhs && !mp.simplified) {
+            return Ok(());
+        }
         let mut did_it = false;
         let mut i = list.len();
         while i > 0 {
@@ -249,11 +253,16 @@ impl MapTable {
     /// The part of `do_map` for `:unmap`: the keys are a left side, or else a right side (`:unmap b` takes away `:map a b`);
     /// false when nothing had them.
     fn remove(&mut self, mode: u16, keys: &[MKey], by_rhs: bool) -> bool {
+        self.remove_kind(mode, keys, by_rhs, false)
+    }
+
+    /// `remove`; `twin` takes away only a simplified one (the round of `do_map` for the simplified keys does not unmap the others).
+    fn remove_kind(&mut self, mode: u16, keys: &[MKey], by_rhs: bool, twin: bool) -> bool {
         let mut did_it = false;
         let h = self.slot(mode, keys[0]);
         if let Some(list) = self.lists.get_mut(h) {
             for mp in list.iter_mut() {
-                if mp.mode & mode != 0 && mp.lhs == keys {
+                if mp.mode & mode != 0 && mp.lhs == keys && (!twin || mp.simplified) {
                     mp.mode &= !mode;
                     did_it = true;
                 }
@@ -485,7 +494,7 @@ impl Editor {
         }
         let rflags = Repl { do_lt: true, from_part: true, special, no_simplify: true };
         let (lhs, did_simplify) = self.replace_termcodes(lhs_text, rflags)?;
-        let alt = if did_simplify { Some(self.replace_termcodes(lhs_text, Repl { no_simplify: false, ..rflags })?.0) } else { None };
+        let alt = if did_simplify { Some(self.replace_termcodes(lhs_text, Repl { no_simplify: false, ..rflags })?.0).filter(|a| *a != lhs) } else { None };
         if lhs.iter().map(|k| k.byte_len()).sum::<usize>() > MAXMAPLEN {
             return Err("E474: Invalid argument".into());
         }
@@ -514,7 +523,7 @@ impl Editor {
             let mut table = local_table(self);
             let mut did_it = table.remove(mode, &lhs, true);
             if let Some(alt) = &alt {
-                did_it |= table.remove(mode, alt, false);
+                did_it |= table.remove_kind(mode, alt, false, true);
             }
             put_back(self, table);
             return if did_it { Ok(()) } else { Err(if abbr { "E24: No such abbreviation" } else { "E31: No such mapping" }.into()) };
@@ -536,11 +545,13 @@ impl Editor {
             return Err(format!("E22{}: Global {what} already exists for {}", if abbr { 5 } else { 4 }, display_keys(&lhs, false)).replace("E224: Global mapping", "E225: Global mapping").replace("E225: Global abbreviation", "E224: Global abbreviation"));
         }
         let mut table = local_table(self);
-        let mut res = table.define(mode, new.clone(), unique);
-        if res.is_ok()
-            && let Some(alt) = alt
-        {
-            res = table.define(mode, MapBlock { lhs: alt, simplified: true, alt: None, ..new }, unique);
+        // The simplified twin first (the first round of `do_map`), so the left side as typed is the newer.
+        let mut res = Ok(());
+        if let Some(alt) = alt {
+            res = table.define(mode, MapBlock { lhs: alt, simplified: true, alt: None, ..new.clone() }, unique);
+        }
+        if res.is_ok() {
+            res = table.define(mode, new, unique);
         }
         put_back(self, table);
         res.map_err(|()| if abbr { format!("E226: Abbreviation already exists for {}", display_keys(&lhs, false)) } else { format!("E227: Mapping already exists for {}", display_keys(&lhs, false)) })
@@ -691,13 +702,14 @@ impl Editor {
         };
         table.remove(mode, &keys, false);
         if let Some(a) = &alt_keys {
-            table.remove(mode, a, false);
+            table.remove_kind(mode, a, false, true);
         }
-        let mut res = table.define(mode, new.clone(), false);
-        if res.is_ok()
-            && let Some(a) = alt_keys
-        {
-            res = table.define(mode, MapBlock { lhs: a, simplified: true, alt: None, ..new }, false);
+        let mut res = Ok(());
+        if let Some(a) = alt_keys {
+            res = table.define(mode, MapBlock { lhs: a, simplified: true, alt: None, ..new.clone() }, false);
+        }
+        if res.is_ok() {
+            res = table.define(mode, new, false);
         }
         match (abbr, local) {
             (false, true) => self.buf.maps = table,
@@ -713,19 +725,22 @@ impl Editor {
 /// right side, where they are told of.)
 const DEFAULT_MAPS: &[(u16, &str, &str, &str, &str)] = &[
     (NORMAL, "", "Y", "y$", ":help Y-default"),
-    (NORMAL, "", "&", ":&&<CR>", ":help &-default"),
     (NORMAL, "", "<C-L>", "<Cmd>nohlsearch|diffupdate|normal! <C-L><CR>", ":help CTRL-L-default"),
-    (INSERT, "", "<C-W>", "<C-G>u<C-W>", ":help i_CTRL-W-default"),
     (INSERT, "", "<C-U>", "<C-G>u<C-U>", ":help i_CTRL-U-default"),
-    (VISUAL, "<expr>", "@", "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'", ":help v_@-default"),
-    (VISUAL, "<expr>", "Q", "mode() ==# 'V' ? ':normal! @<C-R>=reg_recorded()<CR><CR>' : 'Q'", ":help v_Q-default"),
+    (INSERT, "", "<C-W>", "<C-G>u<C-W>", ":help i_CTRL-W-default"),
+    (NORMAL, "", "&", ":&&<CR>", ":help &-default"),
+    (VISUAL, "<silent> <expr>", "Q", "mode() ==# 'V' ? ':normal! @<C-R>=reg_recorded()<CR><CR>' : 'Q'", ":help v_Q-default"),
+    (VISUAL, "<silent> <expr>", "@", "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'", ":help v_@-default"),
+    // `<C-W>d` (the diagnostic float) is Lua, which rim has not; this one maps to it with `remap`.
+    (NORMAL, "", "<C-W><C-D>", "<C-W>d", ":help CTRL-W_d-default"),
 ];
 
 impl Editor {
     /// Makes the default mappings: noremap, no script, the text that says where they are told of.
     pub(super) fn install_default_maps(&mut self) {
         for &(mode, flags, lhs, rhs, desc) in DEFAULT_MAPS {
-            self.do_map(MapKind::Noremap, format!("{flags} {lhs} {rhs}").trim_start(), mode, false);
+            let kind = if lhs == "<C-W><C-D>" { MapKind::Map } else { MapKind::Noremap };
+            self.do_map(kind, format!("{flags} {lhs} {rhs}").trim_start(), mode, false);
             for list in &mut self.maps.lists {
                 for mp in list.iter_mut().filter(|mp| mp.mode == mode && mp.orig_rhs == rhs) {
                     mp.desc = Some(desc.into());

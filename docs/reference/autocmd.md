@@ -79,7 +79,7 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
 
 - Events of what rim does not have never fire: `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
   terminal, no jobs), `SpellFileMissing`, `SwapExists` (no swap
-  file), `DiffUpdated`, `SessionLoad*` (no `:mksession`), `Progress`
+  file), `DiffUpdated`, `SessionLoad*`, `Progress`
   (no `nvim_echo()`), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
   queries come before the init file. `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,
   `GUIFailed`, `EncodingChanged`, `FileEncoding`, `RemoteReply` never fire in Neovim either.

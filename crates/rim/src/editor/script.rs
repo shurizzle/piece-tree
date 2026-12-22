@@ -122,7 +122,7 @@ pub(in crate::editor) fn cmdline_argt(name: &str) -> u32 {
 #[cfg(test)]
 pub(in crate::editor) use docmd::expand_env;
 pub(in crate::editor) use docmd::expand_env_opt;
-pub(in crate::editor) use keycodes::{ALT, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name, simplify_key, special_codes, special_key_name, special_key_name_mods, table_name, unsimplify_key};
+pub(in crate::editor) use keycodes::{ALT, K_ZERO, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name, simplify_key, special_codes, special_key_name, special_key_name_mods, table_name, unsimplify_key};
 pub(in crate::editor) use funcs::bsd_qsort;
 pub(in crate::editor) use strfuncs::simplify_filename;
 pub(in crate::editor) use inputfuncs::prompt_line;

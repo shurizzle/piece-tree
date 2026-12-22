@@ -1266,6 +1266,8 @@ impl Editor {
             _ if abbr(n, "syn", "syntax") => self.syntax_cmd(a),
             _ if abbr(n, "hi", "highlight") => self.highlight_cmd(a, bang),
             _ if abbr(n, "mks", "mksession") => self.mksession_cmd(bang, a),
+            _ if abbr(n, "mk", "mkexrc") => self.mkexrc_cmd(bang, a),
+            _ if abbr(n, "mkv", "mkvimrc") => self.mkvimrc_cmd(bang, a),
             _ if abbr(n, "mkvie", "mkview") => self.mkview_cmd(bang, a),
             _ if abbr(n, "sig", "sign") => self.sign_cmd(arg),
             _ if abbr(n, "lo", "loadview") => self.loadview_cmd(a),
@@ -1448,6 +1450,8 @@ impl Editor {
             }
             _ if abbr(n, "sav", "saveas") => self.save_as(bang, a),
             _ if abbr(n, "ret", "retab") => self.retab(r, bang, a),
+            // Ignore a ":version 9.99".
+            _ if abbr(n, "ve", "version") && !a.is_empty() => Ok(()),
             _ if abbr(n, "ve", "version") => {
                 self.info(format!("rim {}", env!("CARGO_PKG_VERSION")));
                 Ok(())

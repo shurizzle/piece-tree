@@ -1391,7 +1391,7 @@ impl Options {
     }
 
     /// The value of a Number option.
-    fn num_value(&self, name: &str) -> i64 {
+    pub(super) fn num_value(&self, name: &str) -> i64 {
         match name {
             "wildchar" => self.wildchar,
             "wildcharm" => self.wildcharm,
@@ -3213,9 +3213,9 @@ impl Selection {
 
 /// What `options.lua` says about the value of a string option, for `stropt_get_newval`.
 #[derive(Clone, Copy, Default)]
-struct Meta {
+pub(super) struct Meta {
     /// `P_COMMA`: a comma separated list; `P_ONECOMMA`: one that cannot have two commas in a row (implies `comma`).
-    comma: bool,
+    pub(super) comma: bool,
     onecomma: bool,
     /// `P_COLON`: items of the form `key:value`.
     colon: bool,
@@ -3224,11 +3224,11 @@ struct Meta {
     /// `P_FLAGLIST`: a list of one-character flags.
     flaglist: bool,
     /// `P_EXPAND`: environment variables and `~` are expanded.
-    expand: bool,
+    pub(super) expand: bool,
 }
 
 /// The `list = ..`, `deny_duplicates` and `expand` of an option in `options.lua`.
-fn meta(name: &str) -> Meta {
+pub(super) fn meta(name: &str) -> Meta {
     let m = Meta::default();
     match name {
         "vartabstop" | "varsofttabstop" | "mousescroll" => Meta { comma: true, ..m },
