@@ -409,6 +409,9 @@ pub(super) struct Tabs<'a> {
     pub eol: bool,
     /// The inline virtual text of the line (`virt_text_pos` `inline`), sorted by byte: the cells it adds to the char at its byte.
     pub inl: &'a [Inl],
+    /// The extmark-conceal of the line under 'wrap', sorted by byte (`CharsizeArg.extconceal`): the cells it hides are not displayed vcols, and
+    /// the vcols of `Cells` are displayed ones.
+    pub conc: &'a [super::conceal::ExtSpan],
 }
 
 /// Inline virtual text at byte `byte` of a line: `left` cells of marks with `right_gravity` false and `right` of the ones with it
@@ -432,7 +435,7 @@ impl Tabs<'_> {
     /// Stops every `ts` columns.
     #[cfg(test)]
     pub fn every(ts: usize) -> Tabs<'static> {
-        Tabs { ts, vts: &[], ctrl: false, eol: false, inl: &[] }
+        Tabs { ts, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] }
     }
 
     /// `tabstop_padding`: the cells a Tab takes at virtual column `vcol`, up to the next stop.
@@ -767,6 +770,9 @@ pub(super) struct Cell {
     pub vright: usize,
     /// The cells of the char itself, without the inline text before it, 'showbreak' and the filler (what the char is drawn on, at the end).
     pub own: usize,
+    /// The cells 'linebreak' adds after it (`CharSize.tail`), and the ones of the char extmark-conceal hides (`CharSize.hidden`, not in `cells`).
+    pub tail: usize,
+    pub hidden: isize,
 }
 
 impl Cell {
@@ -800,6 +806,8 @@ pub(super) struct Cells<'a> {
     vcol: usize,
     tabs: Tabs<'a>,
     w: Wrap,
+    /// `CharsizeArg.extconceal_off`: the cells extmark-conceal hid so far (`vcol` plus it is the raw vcol, where a Tab has its stop).
+    off: isize,
 }
 
 /// The cells of `s` from byte `from` (a cluster boundary) at virtual column `vcol`; `w` is the wrap width
@@ -807,10 +815,27 @@ pub(super) struct Cells<'a> {
 /// it), so a caller that stops early does not scan the rest of a long line.
 pub(super) fn cells<'a>(s: &'a str, from: usize, vcol: usize, tabs: Tabs<'a>, w: Wrap, limit: usize) -> Cells<'a> {
     let w = w.resolve(s, tabs);
-    Cells { s, spans: Spans { s, i: from, limit: s.ceil_char_boundary(limit.min(s.len())) }, run: 0..0, vcol, tabs, w }
+    Cells { s, spans: Spans { s, i: from, limit: s.ceil_char_boundary(limit.min(s.len())) }, run: 0..0, vcol, tabs, w, off: 0 }
+}
+
+/// `cells` that goes on from a layout stopped at byte `from` with `off` cells hidden by extmark-conceal before it.
+pub(super) fn cells_off<'a>(s: &'a str, from: usize, vcol: usize, off: isize, tabs: Tabs<'a>, w: Wrap, limit: usize) -> Cells<'a> {
+    let mut c = cells(s, from, vcol, tabs, w, limit);
+    c.off = off;
+    c
 }
 
 impl Cells<'_> {
+    /// `CharsizeArg.extconceal_off` after the clusters given so far.
+    pub fn off(&self) -> isize {
+        self.off
+    }
+
+    /// The raw vcol (the hidden cells counted) where a Tab gets its tab stop.
+    fn raw_vcol(&self) -> usize {
+        self.vcol.saturating_add_signed(self.off)
+    }
+
     /// The cluster `a..e` of `cells` cells (and `filler` of them the `>` of a wide char at the end of a row) at the current column,
     /// with what 'showbreak' adds (`Wrap::sbr_extra`).
     #[inline]
@@ -823,37 +848,70 @@ impl Cells<'_> {
         let own = if virt > 0 && self.s.as_bytes().get(a) == Some(&b'\t') && !self.tabs.ctrl {
             // (The cells of 'showbreak' of the rows the inline text goes over are in the column the Tab starts at.)
             let (s0, m0) = self.w.sbr_extra(self.vcol, virt);
-            self.tabs.pad(self.vcol + s0 + virt + m0)
+            self.tabs.pad(self.raw_vcol() + s0 + virt + m0)
         } else {
             cells - filler
         };
+        // The cells extmark-conceal hides of the char (`CharSize.hidden`), and the char 'linebreak' looks at: a replacement, not its source.
+        let (mut own, mut filler, mut lbr_char, mut hidden) = (own, filler, if e == a + 1 { u32::from(self.s.as_bytes()[a]) } else { 0 }, 0);
+        if !self.tabs.conc.is_empty() {
+            let span = super::conceal::ext_span_at(self.tabs.conc, a);
+            let tab = self.s.as_bytes()[a] == b'\t' && !self.tabs.ctrl;
+            hidden = super::conceal::ext_hidden(self.tabs.conc, a, own, tab, self.tabs.ts, &mut self.off);
+            own = own.saturating_add_signed(-hidden);
+            if let Some(sp) = span {
+                let repl = sp.repl.filter(|_| sp.start == a);
+                lbr_char = repl.map_or(0, u32::from);
+                filler = usize::from(repl.is_some_and(|c| cell_width(c, self.tabs.ts) == 2) && self.w.at_border(self.vcol + virt));
+            }
+        }
         let cells = own + virt + filler;
-        let (shift, mid) = self.w.sbr_extra(self.vcol, cells);
-        let mut total = cells + shift + mid;
-        if self.w.lbr != 0 && e == a + 1 {
-            total = self.linebreak(a, total).unwrap_or(total);
+        // When "size" is 0, no new screen line is started.
+        let (shift, mid) = if cells == 0 { (0, 0) } else { self.w.sbr_extra(self.vcol, cells) };
+        let before_lbr = cells + shift + mid;
+        let mut total = before_lbr;
+        if self.w.lbr != 0 && lbr_char != 0 && lbr_char < 128 && self.w.is_break(lbr_char as u8) {
+            total = self.linebreak_from(a, e, self.vcol, total, hidden, own.saturating_add_signed(hidden) + virt).unwrap_or(total);
         }
         // (A wide char with its `>` has the 'showbreak' of the rows it goes over in `head`; `getvcol` counts only the first one when the char
         // does not fit a row after 'showbreak' either, hence a difference that is negative.)
         // (`virt_text_cursor_off`: the cursor is after the inline text of the left gravity, and in Normal mode after the other too.)
         let extra = |voff: usize| if filler > 0 { self.w.sbr_cursor_extra(self.vcol, cells, filler + voff) as isize - mid as isize } else { self.w.sbr_cursor_extra(self.vcol, cells, voff) as isize };
         let (chead, chead_ins) = (extra(vleft + vright), extra(vleft));
-        let c = Cell { a, e, vcol: self.vcol, cells: total, head: if virt > 0 { shift } else { filler + shift + if filler > 0 { mid } else { 0 } }, filler, chead, chead_ins, vleft, vright, own };
+        let c = Cell { a, e, vcol: self.vcol, cells: total, head: if virt > 0 { shift } else { filler + shift + if filler > 0 { mid } else { 0 } }, filler, chead, chead_ins, vleft, vright, own, tail: total - before_lbr, hidden };
         self.vcol += c.cells;
         c
     }
 
-    /// The `'linebreak'` part of `charsize_regular`: a char of 'breakat' that is followed by one that is not (and is not in the blanks the
-    /// line starts with) takes the cells up to the end of the row when the word after it does not fit in the rest of the row.
-    fn linebreak(&self, a: usize, total: usize) -> Option<usize> {
-        self.linebreak_from(a, self.vcol, total)
-    }
-
-    /// The `need_lbr` part of `charsize_regular` for the char at byte `a`, at virtual column `vcol0`, with `total` cells so far.
-    fn linebreak_from(&self, a: usize, vcol0: usize, total: usize) -> Option<usize> {
+    /// The `need_lbr` part of `charsize_regular` for the char at bytes `a..e`, at displayed vcol `vcol0`, with `total` cells so far, `hidden` of
+    /// them hidden by extmark-conceal and `body` its raw cells: a char of 'breakat' that is followed by one that is not (and is not in the
+    /// blanks the line starts with) takes the cells up to the end of the row when the word after it does not fit in the rest of the row.
+    fn linebreak_from(&self, a: usize, e: usize, vcol0: usize, total: usize, hidden: isize, body: usize) -> Option<usize> {
         let w = self.w;
-        let b = self.s.as_bytes();
-        if w.is_none() || w.first == 0 || !w.is_break(b[a]) || w.is_break(b.get(a + 1).copied().unwrap_or(0)) {
+        let (b, conc) = (self.s.as_bytes(), self.tabs.conc);
+        if w.is_none() || w.first == 0 {
+            return None;
+        }
+        // A byte hidden by extmark-conceal never reaches the screen, so the run of 'breakat' chars ends at the next displayed byte.
+        let disp_byte = |p: usize| match super::conceal::ext_span_at(conc, p) {
+            None => b[p],
+            Some(sp) => sp.repl.filter(|_| sp.start == p).map_or(0, |c| c.encode_utf8(&mut [0; 4]).as_bytes()[0]),
+        };
+        let mut p = e;
+        let next_c = loop {
+            if p >= b.len() {
+                break 0;
+            }
+            if conc.is_empty() {
+                break b[p];
+            }
+            let c = disp_byte(p);
+            if c != 0 {
+                break c;
+            }
+            p = next(self.s, p);
+        };
+        if w.is_break(next_c) {
             return None;
         }
         // 'linebreak' is only needed when not in leading whitespace.
@@ -871,18 +929,63 @@ impl Cells<'_> {
                 colmax += ((vcol + col_adj - colmax) / n + 1) * n - col_adj;
             }
         }
-        let (mut vcol2, mut pos) = (vcol, a);
+        // `win_chartabsize` of the char at `p`: the cells it has (a Tab its padding), nothing of 'showbreak' or 'linebreak'.
+        let chartabsize = |ch: char, vcol: i64| -> i64 {
+            (if ch == '\t' && !self.tabs.ctrl { self.tabs.pad(vcol.max(0) as usize) } else if ch == '\t' { 2 } else { cell_width(ch, self.tabs.ts) }) as i64
+        };
+        // Cells hidden since the previous Tab (see `CharSize.hidden`); measure from raw vcols once extmark-conceal separates them from displayed vcols.
+        let mut lbr_off = self.off as i64;
+        let mut use_raw = lbr_off != 0;
+        // (`self.off` has the cells of this char already.)
+        let mut raw_vcol2 = self.raw_vcol() as i64 - hidden as i64 + body as i64;
+        let (mut vcol2, mut prev_break, mut pos) = (vcol, true, a);
         loop {
-            let ps = b[pos];
             pos += self.s[pos..].chars().next().map_or(1, char::len_utf8);
-            let c = b.get(pos).copied().unwrap_or(0);
-            if !(c != 0 && (w.is_break(c) || vcol2 == vcol || !w.is_break(ps))) {
+            let &c0 = b.get(pos)?;
+            let ch = self.s[pos..].chars().next().unwrap_or('\0');
+            let mut c = u32::from(c0);
+            let (vl, vr) = self.tabs.virt_at(pos);
+            let virt = (vl + vr) as i64;
+            let tab = ch == '\t' && !self.tabs.ctrl;
+            // Size at the raw vcol (where Tabs get their tab stops), and the size this walk counts.
+            let raw_w = if conc.is_empty() { 0 } else if tab { self.tabs.pad((raw_vcol2 + virt) as usize) as i64 } else { chartabsize(ch, raw_vcol2) };
+            let mut wd = if use_raw { raw_w } else { chartabsize(ch, vcol2 + virt) };
+            let span = super::conceal::ext_span_at(conc, pos);
+            let mut lh = match span {
+                None => 0,
+                Some(sp) => match sp.repl.filter(|_| sp.start == pos) {
+                    Some(r) => wd - cell_width(r, self.tabs.ts) as i64,
+                    None => wd,
+                },
+            };
+            // From the first hidden cell on, size at raw vcols, so a later Tab counts what it absorbs.
+            if !use_raw && lh != 0 {
+                use_raw = true;
+                if tab {
+                    lh += raw_w - wd;
+                    wd = raw_w;
+                }
+            }
+            if use_raw && tab && span.is_none() {
+                lh = (-lbr_off).min(wd - 1);
+            }
+            lbr_off += lh;
+            raw_vcol2 += raw_w + virt;
+            // A fully hidden char takes no cell: it neither ends nor widens the word.
+            if wd == lh && virt == 0 {
+                continue;
+            }
+            // A replacement, not its source, decides whether this is a break char.
+            if let Some(r) = span.and_then(|sp| sp.repl.filter(|_| sp.start == pos)) {
+                c = u32::from(r);
+            }
+            let is_break = c < 128 && w.is_break(c as u8);
+            // The word ends where the next one starts, after break chars.
+            if !is_break && prev_break && vcol2 != vcol {
                 return None;
             }
-            // `win_chartabsize` of the char: the cells it has (a Tab its padding), nothing of 'showbreak' or 'linebreak'.
-            let ch = self.s[pos..].chars().next().unwrap_or('\0');
-            let cells = if ch == '\t' && !self.tabs.ctrl { self.tabs.pad(vcol2 as usize) } else if ch == '\t' { 2 } else { cell_width(ch, self.tabs.ts) };
-            vcol2 += cells as i64;
+            prev_break = is_break;
+            vcol2 += wd + virt - lh;
             if vcol2 >= colmax {
                 return Some((colmax - vcol + col_adj).max(0) as usize);
             }
@@ -898,7 +1001,7 @@ impl Iterator for Cells<'_> {
         if self.run.start >= self.run.end {
             let (a, e, _, run) = self.spans.next()?;
             if !run {
-                let (cells, filler) = size(&self.s[a..e], self.vcol, self.tabs, self.w);
+                let (cells, filler) = if self.off != 0 && self.s.as_bytes()[a] == b'\t' { (self.tabs.pad(self.raw_vcol()), 0) } else { size(&self.s[a..e], self.vcol, self.tabs, self.w) };
                 return Some(self.place(a, e, cells, filler));
             }
             self.run = a..e;
@@ -906,7 +1009,7 @@ impl Iterator for Cells<'_> {
         let a = self.run.start;
         let ch = self.s[a..].chars().next().expect("a char");
         let e = a + ch.len_utf8();
-        let (cells, filler) = if ch == '\t' { (self.tabs.pad(self.vcol), 0) } else { fit(cell_width(ch, self.tabs.ts).max(1), self.vcol, self.w) };
+        let (cells, filler) = if ch == '\t' { (self.tabs.pad(self.raw_vcol()), 0) } else { fit(cell_width(ch, self.tabs.ts).max(1), self.vcol, self.w) };
         self.run.start = e;
         Some(self.place(a, e, cells, filler))
     }
@@ -934,10 +1037,21 @@ pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, us
 pub(super) fn cell_range_inl(s: &str, col: usize, tabs: Tabs, w: Wrap, normal: bool) -> (usize, usize, usize, usize, bool) {
     // Printable ASCII up to the char after `col` (which a mark or a variation selector would join to it): a cell per byte, in one vectorized
     // pass where `spans` lays the run out and counts its chars (the cursor of each key typed at the end of a long line).
-    if tabs.inl.is_empty() && w.plain() && printable_ascii(&s.as_bytes()[..s.len().min(col.saturating_add(2))]) {
+    if tabs.inl.is_empty() && tabs.conc.is_empty() && w.plain() && printable_ascii(&s.as_bytes()[..s.len().min(col.saturating_add(2))]) {
         return if col < s.len() { (col, col + 1, 0, 0, false) } else { (s.len(), s.len() + 1, 0, 0, true) };
     }
     let (mut vcol, mut left) = (0, col);
+    // (Extmark-conceal carries the hidden cells from the start of the line: one pass.)
+    if !tabs.conc.is_empty() {
+        for c in cells(s, 0, 0, tabs, w, usize::MAX) {
+            if left == 0 {
+                return (if normal { c.cursor_start() } else { c.cursor_start_ins() }, c.end(), c.vleft, c.vright, false);
+            }
+            (vcol, left) = (c.end(), left - 1);
+        }
+        let (vl, vr) = tabs.virt_at(s.len());
+        return (vcol, vcol + 1 + vl + vr, vl, vr, true);
+    }
     for (a, e, n, run) in spans(s) {
         let r = &s[a..e];
         // ASCII without a Tab: a cell per char, nothing to look at.
@@ -1564,12 +1678,12 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn tab_stops_of_a_list_and_every_ts() {
-        let t = Tabs { ts: 8, vts: &[4, 8], ctrl: false, eol: false, inl: &[] };
+        let t = Tabs { ts: 8, vts: &[4, 8], ctrl: false, eol: false, inl: &[], conc: &[] };
         // `tabstop_padding`: the list, then its last value over and over.
         let pads: Vec<usize> = [0, 3, 4, 11, 12, 13, 20].iter().map(|&c| t.pad(c)).collect();
         assert_eq!(pads, [4, 1, 8, 1, 8, 7, 8]);
         assert_eq!((Tabs::every(4).pad(0), Tabs::every(4).pad(3), Tabs::every(4).pad(4)), (4, 1, 4));
-        assert_eq!(Tabs { ts: 4, vts: &[3], ctrl: false, eol: false, inl: &[] }.pad(7), 2);
+        assert_eq!(Tabs { ts: 4, vts: &[3], ctrl: false, eol: false, inl: &[], conc: &[] }.pad(7), 2);
         // `tabstop_fromto` is the greedy fill with `pad`.
         let mut seed = 0x1234_5678_9abc_def0u64;
         let mut next = |n: u64| {
@@ -1578,7 +1692,7 @@ mod tests {
         };
         for _ in 0..3000 {
             let stops: Vec<usize> = (0..next(4)).map(|_| 1 + next(9)).collect();
-            let tabs = Tabs { ts: 1 + next(9), vts: &stops, ctrl: false, eol: false, inl: &[] };
+            let tabs = Tabs { ts: 1 + next(9), vts: &stops, ctrl: false, eol: false, inl: &[], conc: &[] };
             let (start, end) = (next(40), 0);
             let end = start + next(60) + end;
             let (mut col, mut want) = (start, 0);

@@ -3768,7 +3768,7 @@ impl Editor {
         // The widths are those of the stops now; the new text is made for the stops asked for, or those now when none were.
         let (ts, old_vts) = (self.buf.opts.tabstop, self.buf.opts.vts_array.clone());
         let new_vts = if given.is_empty() { old_vts.clone() } else { given.clone() };
-        let (old, new) = (Tabs { ts, vts: &old_vts, ctrl: false, eol: false, inl: &[] }, Tabs { ts, vts: &new_vts, ctrl: false, eol: false, inl: &[] });
+        let (old, new) = (Tabs { ts, vts: &old_vts, ctrl: false, eol: false, inl: &[], conc: &[] }, Tabs { ts, vts: &new_vts, ctrl: false, eol: false, inl: &[], conc: &[] });
         let mut first = None;
         let snap = self.buf.doc.text().clone();
         for (l, line) in super::lines_between(&snap, a, b) {
@@ -3917,18 +3917,18 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     #[test]
     fn retab_lines() {
-        assert_eq!(retab_line("\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "    x");
-        assert_eq!(retab_line("\t\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "\tx");
-        assert_eq!(retab_line("ab\t x\t", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "ab\t x\t");
-        assert_eq!(retab_line("\t\tx", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "\tx");
-        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "        x  y");
-        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, true, false, false).0, "\t\tx  y");
-        assert_eq!(retab_line("x ", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, true, false, false).0, "x ");
+        assert_eq!(retab_line("\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "    x");
+        assert_eq!(retab_line("\t\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "\tx");
+        assert_eq!(retab_line("ab\t x\t", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "ab\t x\t");
+        assert_eq!(retab_line("\t\tx", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "\tx");
+        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "        x  y");
+        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, true, false, false).0, "\t\tx  y");
+        assert_eq!(retab_line("x ", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, true, false, false).0, "x ");
         // Wide chars and clusters count their screen cells: `日` takes 2, `e` + U+0301 one.
-        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, false, false).0, "日  x");
-        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, false, true, false).0, "日  x");
-        assert_eq!(retab_line("e\u{301}\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[] }, false, true, false).0, "e\u{301}   x");
-        assert_eq!(retab_line("日本語  x", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[] }, true, false, false).0, "日本語\tx");
+        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "日  x");
+        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, true, false).0, "日  x");
+        assert_eq!(retab_line("e\u{301}\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, true, false).0, "e\u{301}   x");
+        assert_eq!(retab_line("日本語  x", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, true, false, false).0, "日本語\tx");
     }
 
     /// `LineMarks::map` against mapping every line through every edit.

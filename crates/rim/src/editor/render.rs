@@ -936,8 +936,8 @@ impl Editor {
     /// Runs `f` on line `n` and its rows. The rows of the cursor line and of huge lines are kept between
     /// calls, so only what an edit changed is laid out again; `f` must not ask for rows again.
     pub(super) fn with_rows<R>(&self, n: usize, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
-        let inl = self.inline_of(n);
-        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
+        let (inl, conc) = (self.inline_of(n), self.extconceal_spans(n));
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, conc: &conc, ..self.buf.opts.tabs() });
         let text = self.buf.doc.text();
         if !w.is_none()
             && let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs)
@@ -949,8 +949,8 @@ impl Editor {
 
     /// `with_rows` for a line that is read already and has no cached rows.
     fn rows_of<R>(&self, n: usize, line: std::borrow::Cow<'_, str>, f: impl FnOnce(&str, &mut Rows) -> R) -> R {
-        let inl = self.inline_of(n);
-        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
+        let (inl, conc) = (self.inline_of(n), self.extconceal_spans(n));
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, conc: &conc, ..self.buf.opts.tabs() });
         if !w.is_none() && (n == self.win.line || line.len() >= LONG_LINE) {
             let mut layouts = self.win.layout.borrow_mut();
             let (line, rows) = layouts.sync(&line, self.buf.doc.text(), n, w, tabs);
@@ -979,6 +979,8 @@ impl Editor {
         // with no inline text is one row (the first row is `text_w` wide). `comp_botline` counts every line of the window from the top at
         // each key, and laying each out, then the options of the layout and the look in the cache for each, cost a held `j` twice its time
         // (`feel_check`). Shorter than the first row, not as long: the `eol` of 'list' takes a cell.
+        // shortcut: extmark-conceal is not looked at here (it only takes cells away), a replacement wider than its source could add a row, upgrade
+        // when a case has one
         let read = (n != self.win.line && n != self.win.top && !self.win.layout.borrow().holds(n)).then(|| text.line(n));
         if let Some(line) = &read
             && inl.is_empty()
@@ -987,7 +989,8 @@ impl Editor {
         {
             return cap.min(1);
         }
-        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() });
+        let conc = self.extconceal_spans(n);
+        let (w, tabs) = (self.wrap_w(), graphemes::Tabs { inl: &inl, conc: &conc, ..self.buf.opts.tabs() });
         // The rows of this version of the line are kept already (the cursor line when it did not change): nothing is read.
         if read.is_none()
             && let Some((line, rows)) = self.win.layout.borrow_mut().cached(text, n, w, tabs)
@@ -1006,7 +1009,7 @@ impl Editor {
             let (start, end) = (text.line_to_offset(n), text.line_end(n));
             // A cursor line of printable ASCII (`ascii_head`, kept across the keys typed) has a cell a byte, and the `eol` of 'list' one more:
             // its rows follow from its length, without reading it.
-            if n == self.win.line && inl.is_empty() && w.plain() && end - start <= self.ascii_head().1 {
+            if n == self.win.line && inl.is_empty() && conc.is_empty() && w.plain() && end - start <= self.ascii_head().1 {
                 let cells = end - start + usize::from(tabs.eol);
                 return (if cells == 0 { 1 } else { w.row_of(cells - 1) + 1 }).min(cap);
             }
@@ -1114,7 +1117,8 @@ impl Editor {
 
     /// Screen row of the cursor inside its line and its cell column inside that row.
     pub(super) fn cursor_row(&self) -> (usize, usize) {
-        let (.., cur) = self.cursor_vcols();
+        // (The rows are laid out by displayed vcols: `cursor_disp_vcol`.)
+        let cur = self.cursor_disp_vcol(self.cursor_vcols());
         let w = self.wrap_w();
         self.with_rows(self.win.line, |line, rows| {
             let k = rows.row_of(line, cur);
@@ -1295,7 +1299,7 @@ impl Editor {
             }
             _ => 0..0,
         };
-        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: self.buf.opts.tabs().eol, inl: &[] };
+        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: self.buf.opts.tabs().eol, inl: &[], conc: &[] };
         let (kc, cx) = self.cursor_row();
         let ww = self.wrap_w();
         let sbr_shown = self.sbr_text();
@@ -1884,11 +1888,13 @@ impl Editor {
                     (flow.len().min(want + 1) != r.len().min(want + 1)).then_some(flow)
                 });
                 // Hidden text ('conceallevel'): the rows are the ones `win_line` draws with its `boguscols` (see `conceal.rs`).
-                let want_vcol = if n == self.win.line { self.cursor_vcols().2 } else { usize::MAX };
+                // (A line extmark-conceal reflows is drawn by displayed vcols.)
+                let want_vcol = if n == self.win.line { self.cursor_disp_vcol(self.cursor_vcols()) } else { usize::MAX };
+                let ext = self.extconceal_spans(n);
                 let cflow = conc_line
                     .filter(|c| !c.is_empty() && skip == 0 && if wrap { ww.first == ww.rest } else { true })
                     .map(|segs| {
-                        let params = conceal::FlowParams { list_tab: self.win.opts.list, nowrap_lbr: !wrap && self.win.opts.linebreak, w: if wrap { ww.rest } else { text_w }, wrap, sbr: if wrap { &sbr_shown } else { "" }, bri: if wrap { (ww.bri_cells, ww.bri.is_some_and(|b| b.sbr)) } else { (0, false) }, tabs, lbr: if wrap { ww.lbr } else { 0 }, leftcol: if wrap { 0 } else { self.win.left }, eol: lcs_parsed.as_ref().is_some_and(|l| l.eol.is_some()), want_vcol, max_rows: want + 1 };
+                        let params = conceal::FlowParams { list_tab: self.win.opts.list, nowrap_lbr: !wrap && self.win.opts.linebreak, w: if wrap { ww.rest } else { text_w }, wrap, sbr: if wrap { &sbr_shown } else { "" }, bri: if wrap { (ww.bri_cells, ww.bri.is_some_and(|b| b.sbr)) } else { (0, false) }, tabs, lbr: if wrap { ww.lbr } else { 0 }, leftcol: if wrap { 0 } else { self.win.left }, eol: lcs_parsed.as_ref().is_some_and(|l| l.eol.is_some()), want_vcol, max_rows: want + 1, ext: &ext, ww };
                         conceal::conceal_flow(s, &params, &ConcealRow { segs, first: 0, level: conceal_level, lcs: conceal_lcs })
                     });
                 if cflow.is_some() || conc_line.is_some_and(|c| !c.is_empty()) {
@@ -4564,12 +4570,12 @@ fn restyle_cells(spans: &[Span], x0: usize, f: impl Fn(usize, Style) -> Style) -
 
 /// The byte range of the cluster number `i` of `s`.
 fn cluster_at(s: &str, i: usize) -> Option<Range<usize>> {
-    graphemes::cells(s, 0, 0, graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] }, graphemes::Wrap::NONE, usize::MAX).nth(i).map(|c| c.a..c.e)
+    graphemes::cells(s, 0, 0, graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] }, graphemes::Wrap::NONE, usize::MAX).nth(i).map(|c| c.a..c.e)
 }
 
 /// The byte of the cluster number `i` of `s` (the clusters `graphemes::cells` gives), None past the end.
 fn items_tab_start(s: &str, i: usize) -> Option<usize> {
-    graphemes::cells(s, 0, 0, graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] }, graphemes::Wrap::NONE, usize::MAX).nth(i).map(|c| c.a)
+    graphemes::cells(s, 0, 0, graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] }, graphemes::Wrap::NONE, usize::MAX).nth(i).map(|c| c.a)
 }
 
 /// The cluster ranges per line of `lines` that the window match `m` (`matchadd()`, `:match`) covers.

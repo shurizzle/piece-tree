@@ -1194,7 +1194,7 @@ impl Editor {
             return;
         }
         let off = self.gutter() as isize;
-        let mut col = self.cursor_vcols().2 as isize + off;
+        let mut col = self.cursor_disp_vcol(self.cursor_vcols()) as isize + off;
         let (view_width, width) = (self.win.text_w as isize + off, self.widths().1);
         if self.win.opts.wrap && col >= view_width && width > 0 {
             col -= ((col - view_width) / width + 1) * width;
@@ -1401,7 +1401,8 @@ impl Editor {
             let left = self.win.left as isize;
             (left, left, left)
         } else {
-            (start as isize, cursor as isize, end as isize - 1)
+            // `cursor_disp_vcol`: the cells extmark-conceal hides before the cursor are not on the screen.
+            (start as isize, self.cursor_disp_vcol((start, end, cursor)) as isize, end as isize - 1)
         };
         let gutter = self.gutter() as isize;
         let width1 = self.win.text_w as isize;
@@ -1959,7 +1960,9 @@ impl Editor {
                     // `getvcol`: the cells of the char, the cursor on the last one of a Tab; past the end the NUL, one cell.
                     let text = e.buf.doc.text().line(lnum as usize - 1);
                     let inl = e.inline_of(lnum as usize - 1);
-                    let (tabs, w) = (graphemes::Tabs { inl: &inl, ..e.buf.opts.tabs() }, e.wrap_w());
+                    // `GETVCOL_DISP`: the cells extmark-conceal hides are not displayed vcols.
+                    let conc = e.extconceal_spans(lnum as usize - 1);
+                    let (tabs, w) = (graphemes::Tabs { inl: &inl, conc: &conc, ..e.buf.opts.tabs() }, e.wrap_w());
                     let mut end = 0;
                     let mut found = None;
                     for c in graphemes::cells(&text, 0, 0, tabs, w, usize::MAX) {
@@ -1971,7 +1974,8 @@ impl Editor {
                     }
                     (scol, ccol, ecol) = match found {
                         Some(c) => {
-                            let tab = text[c.a..].starts_with('\t') && !e.win.opts.list;
+                            // (The cursor sits at the end of a Tab, unless extmark-conceal hides or replaces it.)
+                            let tab = text[c.a..].starts_with('\t') && !e.win.opts.list && super::conceal::ext_span_at(&conc, c.a).is_none();
                             // (`virt_text_cursor_off`: in Normal mode the cursor is after the inline text of a char.)
                             (c.cursor_start() as i64, if tab { c.end() as i64 - 1 } else { (c.cursor_start() + c.vleft + c.vright) as i64 }, c.end() as i64 - 1)
                         }
@@ -1980,6 +1984,8 @@ impl Editor {
                             (end as i64, end as i64, (end + vl + vr) as i64)
                         }
                     };
+                    // A char fully hidden by extmark-conceal ends where it starts.
+                    ecol = ecol.max(scol);
                     let vw = r.w as i64;
                     let mut x = scol + off;
                     let width = vw - off + e.col_off2() as i64;

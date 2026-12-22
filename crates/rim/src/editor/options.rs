@@ -1556,7 +1556,7 @@ impl Options {
 
     /// The stops 'softtabstop' and 'varsofttabstop' make.
     pub fn sts_tabs(&self) -> super::graphemes::Tabs<'_> {
-        super::graphemes::Tabs { ts: self.sts_value(), vts: &self.vsts_array, ctrl: false, eol: false, inl: &[] }
+        super::graphemes::Tabs { ts: self.sts_value(), vts: &self.vsts_array, ctrl: false, eol: false, inl: &[], conc: &[] }
     }
 
     /// Whether 'display' has the flag `f`.
@@ -1568,12 +1568,12 @@ impl Options {
     pub fn tabs(&self) -> super::graphemes::Tabs<'_> {
         let lcs = if self.list { parse_listchars(&self.listchars).ok() } else { None };
         let (ctrl, eol) = lcs.map_or((false, false), |l| (l.tab.is_none(), l.eol.is_some()));
-        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl, eol, inl: &[] }
+        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl, eol, inl: &[], conc: &[] }
     }
 
     /// The tab stops of the buffer for what is typed and computed from the indent: they do not depend on 'list'.
     pub fn tabs_plain(&self) -> super::graphemes::Tabs<'_> {
-        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl: false, eol: false, inl: &[] }
+        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl: false, eol: false, inl: &[], conc: &[] }
     }
 
     /// `indent_size_ts`: the cells of `blanks` (spaces and Tabs) from the start of a line.

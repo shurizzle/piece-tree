@@ -230,7 +230,7 @@ mod tests {
     }
 
     fn rows(s: &str, w: usize, sbr: &str, ts: usize) -> Vec<String> {
-        let tabs = Tabs { ts, vts: &[], ctrl: false, eol: false, inl: &[] };
+        let tabs = Tabs { ts, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] };
         flow_rows(s, w, sbr, tabs, mask(), 12)
     }
 
@@ -245,7 +245,7 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe layout logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     fn a_wide_char_that_does_not_fit_leaves_a_filler() {
         // Without 'linebreak'.
-        let r = flow_rows("alpha-\u{65e5}\u{672c}ab\tgamma ", 7, "XX", Tabs { ts: 3, vts: &[], ctrl: false, eol: false, inl: &[] }, 0, 12);
+        let r = flow_rows("alpha-\u{65e5}\u{672c}ab\tgamma ", 7, "XX", Tabs { ts: 3, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] }, 0, 12);
         assert_eq!(r[0], format!("alpha-{}", FILLER));
         assert_eq!(r[1], "XX\u{65e5}\u{672c}a");
     }

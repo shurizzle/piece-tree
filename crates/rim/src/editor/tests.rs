@@ -8202,7 +8202,7 @@ fn ascii_rows_by_runs_equal_rows_by_clusters() {
         (seed % n as u64) as usize
     };
     let style = |k: usize| (hl::Style { fg: Some(hl::Color::Ansi(k as u8)), ..Default::default() }, hl::Style { bg: Some(hl::Color::Ansi(k as u8)), ..Default::default() });
-    let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] };
+    let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] };
     for _ in 0..20_000 {
         let len = next(60);
         let line: String = (0..len).map(|_| char::from(0x20 + next(0x5f) as u8)).collect();

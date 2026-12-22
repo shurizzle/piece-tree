@@ -946,7 +946,7 @@ impl Editor {
         self.u_save(self.win.line, (self.win.line + lines + 2).min(self.line_count() + 1));
         // Owned: the text is edited while the stops are used.
         let vts = self.buf.opts.vts_array.clone();
-        let tabs = Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: false, inl: &[] };
+        let tabs = Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: false, inl: &[], conc: &[] };
         let w = self.block_wrap();
         let (cl, cc) = (self.win.line, self.win.col);
         let first = self.buf.doc.text().line(cl).into_owned();

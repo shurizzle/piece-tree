@@ -10,6 +10,7 @@ use piece_tree::Text;
 
 use std::rc::Rc;
 
+use super::conceal::ExtSpan;
 use super::graphemes::{self, Inl, Tabs, Wrap};
 
 /// Where a row of a line starts: the first cluster with a cell in it.
@@ -37,6 +38,9 @@ pub(super) struct Rows {
     eol: bool,
     /// The inline virtual text of the line.
     inl: Vec<Inl>,
+    /// The extmark-conceal of the line, and the cells it hid before `b` (`CharsizeArg.extconceal_off`).
+    conc: Vec<ExtSpan>,
+    off: isize,
     /// The first is the start of the line.
     starts: Vec<RowStart>,
     /// Layout state: next byte and cluster to place, its virtual column, and the size of the next window of the
@@ -51,7 +55,7 @@ pub(super) struct Rows {
 impl Rows {
     pub fn new(w: Wrap, tabs: Tabs) -> Self {
         // Without a width limit a line is one row and there is nothing to lay out.
-        Self { w, ts: tabs.ts, vts: tabs.vts.into(), ctrl: tabs.ctrl, eol: tabs.eol, inl: tabs.inl.to_vec(), starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w.is_none() }
+        Self { w, ts: tabs.ts, vts: tabs.vts.into(), ctrl: tabs.ctrl, eol: tabs.eol, inl: tabs.inl.to_vec(), conc: tabs.conc.to_vec(), off: 0, starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w.is_none() }
     }
 
     /// Rows found so far (all of them once `done`).
@@ -70,7 +74,8 @@ impl Rows {
     pub fn extend(&mut self, line: &str, stop: impl Fn(&[RowStart]) -> bool) {
         let (w, vts, bytes) = (self.w, Rc::clone(&self.vts), line.as_bytes());
         let inl = std::mem::take(&mut self.inl);
-        let tabs = Tabs { ts: self.ts, vts: &vts, ctrl: self.ctrl, eol: self.eol, inl: &inl };
+        let conc = std::mem::take(&mut self.conc);
+        let tabs = Tabs { ts: self.ts, vts: &vts, ctrl: self.ctrl, eol: self.eol, inl: &inl, conc: &conc };
         let (mut b, mut i, mut x, mut window) = (self.b, self.i, self.x, self.window);
         while !self.done {
             if stop(&self.starts) {
@@ -98,7 +103,7 @@ impl Rows {
             let mut end = b + 1;
             let room = room.min(64);
             let chunk = &bytes[b..b + room];
-            if inl.is_empty() && w.plain() && chunk.iter().all(|b| (0x20..0x7f).contains(b)) {
+            if inl.is_empty() && conc.is_empty() && w.plain() && chunk.iter().all(|b| (0x20..0x7f).contains(b)) {
                 // The last byte may start a cluster with a non-ASCII char after it (`e` + U+0301).
                 let room = if bytes.get(b + room).is_none_or(u8::is_ascii) { room } else { room - 1 };
                 if room > 0 {
@@ -113,19 +118,26 @@ impl Rows {
             end = end.max((b + window).min(bytes.len()));
             window = (window * 2).min(4096);
             // Whole clusters: the last one may end past `end`.
-            for c in graphemes::cells(line, b, x, tabs, w, end) {
+            let mut cs = graphemes::cells_off(line, b, x, self.off, tabs, w, end);
+            while let Some(c) = cs.next() {
                 if c.a >= end {
                     break;
+                }
+                // A char extmark-conceal hides all of takes no cell: no row starts at it.
+                if c.cells == 0 {
+                    (b, i, self.off) = (c.e, i + 1, cs.off());
+                    continue;
                 }
                 let (r0, r1) = (w.row_of(c.vcol), w.row_of(c.end() - 1));
                 for m in self.starts.len()..=r1 {
                     self.starts.push(RowStart { col: i, b: c.a, vcol: c.vcol, prev_end: if r0 < m { c.e } else { c.a } });
                 }
-                (b, x, i) = (c.e, c.end(), i + 1);
+                (b, x, i, self.off) = (c.e, c.end(), i + 1, cs.off());
             }
         }
         (self.b, self.i, self.x, self.window) = (b, i, x, window);
         self.inl = inl;
+        self.conc = conc;
     }
 
     /// Lays out until the text of rows `0..=k` is known (or the line ended).
@@ -187,7 +199,7 @@ impl Layout {
     /// The cached rows, when they already describe line `n` of `text` at width `w`.
     pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
         let hit = self.at.as_ref().is_some_and(|(t, l)| *l == n && t.ptr_eq(text));
-        let rows = self.rows.as_mut().filter(|r| hit && r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl)?;
+        let rows = self.rows.as_mut().filter(|r| hit && r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl && *r.conc == *tabs.conc)?;
         Some((&self.line, rows))
     }
 
@@ -196,9 +208,10 @@ impl Layout {
     /// with its rows.
     pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> (&str, &mut Rows) {
         let rows = match self.rows.take() {
-            Some(mut r) if r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl => {
+            Some(mut r) if r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl && *r.conc == *tabs.conc => {
                 // With 'linebreak' the cells of a blank depend on the word after it: an edit changes rows before it.
-                if self.line != line && w.lbr != 0 {
+                // So do the spans of extmark-conceal, which hold bytes of the line.
+                if self.line != line && (w.lbr != 0 || !r.conc.is_empty()) {
                     line.clone_into(&mut self.line);
                     r = Rows::new(w, tabs);
                 } else if self.line != line {

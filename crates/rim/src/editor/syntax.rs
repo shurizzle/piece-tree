@@ -142,7 +142,12 @@ pub(super) struct Syntax {
     frame: RefCell<Option<LineColors>>,
     /// The cache of the fold levels (`folds.rs`), once a window asks for them.
     fold: Option<folds::FoldInfo>,
+    /// The last answer of `conceals`, for the parse, the text and the range it was asked for: the layout asks for the conceal of a line at
+    /// each key.
+    conc: RefCell<Option<ConcCache>>,
 }
+
+type ConcCache = (usize, Text, Range<usize>, Vec<(Range<usize>, Option<char>, String)>);
 
 /// The locals of one parse: the queried chunks, and the references resolved for the ranges of bytes drawn (scrolling resolves the new ones
 /// only; each window of the buffer has its own).
@@ -200,7 +205,7 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, halted: false, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), layer_chunks: RefCell::default(), frame: RefCell::new(None), fold: None }
+        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, halted: false, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), layer_chunks: RefCell::default(), frame: RefCell::new(None), fold: None, conc: RefCell::new(None) }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`. This is the edit the text diff gives, the one that
@@ -489,6 +494,13 @@ impl Syntax {
     /// The ranges the queries conceal over `range` (`(#set! conceal "x")`): the char of each, and the order they apply in (later wins).
     pub fn conceals(&self, text: &Text, range: Range<usize>) -> Vec<(Range<usize>, Option<char>, String)> {
         let Some(tree) = &self.tree else { return Vec::new() };
+        if let Some((v, t, r, out)) = &*self.conc.borrow()
+            && *v == self.version
+            && t.ptr_eq(text)
+            && *r == range
+        {
+            return out.clone();
+        }
         let mut all: Vec<(Range<usize>, Option<char>, usize, String)> = query::conceals(&self.lang, tree, text, range.clone());
         for l in &self.layers {
             let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else { continue };
@@ -498,7 +510,9 @@ impl Syntax {
             }
         }
         all.sort_by_key(|(r, _, p, _)| (*p, r.start));
-        all.into_iter().map(|(r, c, _, n)| (r, c, n)).collect()
+        let out: Vec<_> = all.into_iter().map(|(r, c, _, n)| (r, c, n)).collect();
+        *self.conc.borrow_mut() = Some((self.version, text.clone(), range, out.clone()));
+        out
     }
 
     /// Styles per cluster of each of `lines` (empty for a line not highlighted), each line kept while the text, the highlight groups and

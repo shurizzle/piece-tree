@@ -30,6 +30,9 @@ pub(super) struct ConcSeg {
     pub hl: usize,
 }
 
+/// The cells of a line the decorations conceal (cluster column), with the char and group of the one that starts there.
+type Decor = std::collections::BTreeMap<usize, Option<(Option<char>, usize)>>;
+
 /// What a row needs to be drawn concealed.
 pub(super) struct ConcealRow<'a> {
     pub segs: &'a [ConcSeg],
@@ -107,37 +110,9 @@ impl Editor {
             return Vec::new();
         }
         let conceal_id = self.hl_groups.name2id_pub("Conceal");
-        // What the decorations conceal (`decor_state`): the queries of the grammar (`(#set! conceal "x")`) and the marks of `nvim_buf_set_extmark()`
-        // with `conceal`, the one of the higher priority later. Each cell they cover is concealed; the cell a range starts at has its char.
-        let mut queried: Vec<(Range<usize>, Option<char>, usize)> = self.buf.syntax.as_ref().map(|s| s.conceals(text, text.line_to_offset(visible.start)..text.line_end(visible.end - 1))).unwrap_or_default().into_iter().map(|(r, c, name)| (r, c, Some(self.hl_groups.capture_group(&name)).filter(|&g| g > 0).map_or(0, |g| g | TS_GROUP))).collect();
-        let mut marks: Vec<&super::script::extmarkapi::Extmark> = self.buf.extmarks.iter().filter(|m| m.conceal.is_some() && m.end.is_some() && !m.invalid).collect();
-        marks.sort_by_key(|m| (m.priority, m.ord[0]));
-        for m in marks {
-            let (Some(ch), Some(end)) = (m.conceal, m.end) else { continue };
-            let at = |(row, col): (usize, usize)| if row >= text.line_count() { text.len() } else { (text.line_to_offset(row) + col).min(text.line_end(row)) };
-            let (a, b) = (at((m.row, m.col)), at(end));
-            if a < b {
-                queried.push((a..b, ch, m.hl));
-            }
-        }
-        if queried.is_empty() && (conceal_id == 0 || !self.win.matches.iter().any(|m| m.hlg_id == conceal_id)) {
+        let (decor, any) = self.decor_conceal_cells(text, visible.clone());
+        if !any && (conceal_id == 0 || !self.win.matches.iter().any(|m| m.hlg_id == conceal_id)) {
             return Vec::new();
-        }
-        // The cell of each line the decorations conceal, and the char and group of the one that starts there.
-        type Decor = std::collections::BTreeMap<usize, Option<(Option<char>, usize)>>;
-        let mut decor: Vec<Decor> = vec![Decor::new(); visible.len()];
-        for (r, ch, hl) in &queried {
-            // (Only the first line of a range shows the replacement.)
-            let start_line = text.offset_to_line(r.start);
-            for (i, ranges) in search::visible_ranges(text, [r.clone()], visible.clone()).iter().enumerate() {
-                for range in ranges {
-                    for col in range.clone() {
-                        let starts = visible.start + i == start_line && col == range.start;
-                        // (`decor_redraw_col`: the last range that covers the cell decides, it starts there or it does not.)
-                        decor[i].insert(col, starts.then(|| (ch.filter(|&c| c != '\0'), *hl)));
-                    }
-                }
-            }
         }
         type Run = Option<(usize, Option<char>, usize)>;
         let mut lines: Vec<Vec<(Range<usize>, Run)>> = vec![Vec::new(); visible.len()];
@@ -210,6 +185,140 @@ impl Editor {
             })
             .collect()
     }
+
+    /// The cells of each line of `visible` (cluster columns) that the decorations conceal (`decor_state`), and the char and group of the one
+    /// that starts there; whether there are any such decorations at all.
+    fn decor_conceal_cells(&self, text: &Text, visible: Range<usize>) -> (Vec<Decor>, bool) {
+        // What the decorations conceal (`decor_state`): the queries of the grammar (`(#set! conceal "x")`) and the marks of `nvim_buf_set_extmark()`
+        // with `conceal`, the one of the higher priority later. Each cell they cover is concealed; the cell a range starts at has its char.
+        let mut queried: Vec<(Range<usize>, Option<char>, usize)> = self.buf.syntax.as_ref().map(|s| s.conceals(text, text.line_to_offset(visible.start)..text.line_end(visible.end - 1))).unwrap_or_default().into_iter().map(|(r, c, name)| (r, c, Some(self.hl_groups.capture_group(&name)).filter(|&g| g > 0).map_or(0, |g| g | TS_GROUP))).collect();
+        let mut marks: Vec<&super::script::extmarkapi::Extmark> = self.buf.extmarks.iter().filter(|m| m.conceal.is_some() && m.end.is_some() && !m.invalid).collect();
+        marks.sort_by_key(|m| (m.priority, m.ord[0]));
+        for m in marks {
+            let (Some(ch), Some(end)) = (m.conceal, m.end) else { continue };
+            let at = |(row, col): (usize, usize)| if row >= text.line_count() { text.len() } else { (text.line_to_offset(row) + col).min(text.line_end(row)) };
+            let (a, b) = (at((m.row, m.col)), at(end));
+            if a < b {
+                queried.push((a..b, ch, m.hl));
+            }
+        }
+        let mut decor: Vec<Decor> = vec![Decor::new(); visible.len()];
+        for (r, ch, hl) in &queried {
+            // (Only the first line of a range shows the replacement.)
+            let start_line = text.offset_to_line(r.start);
+            for (i, ranges) in search::visible_ranges(text, [r.clone()], visible.clone()).iter().enumerate() {
+                for range in ranges {
+                    for col in range.clone() {
+                        let starts = visible.start + i == start_line && col == range.start;
+                        // (`decor_redraw_col`: the last range that covers the cell decides, it starts there or it does not.)
+                        decor[i].insert(col, starts.then(|| (ch.filter(|&c| c != '\0'), *hl)));
+                    }
+                }
+            }
+        }
+        (decor, !queried.is_empty())
+    }
+}
+
+/// A run of bytes of a line that extmark-conceal hides (`ConcealSpan` of `plines.c`): the conceal of marks and of the queries of the grammar,
+/// the ones that reflow with 'wrap' (the matches of the window do not).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct ExtSpan {
+    pub start: usize,
+    /// The byte after the run.
+    pub end: usize,
+    /// Shown at `start` (`conceal_replacement`), None when the run is all hidden.
+    pub repl: Option<char>,
+}
+
+/// `conceal_span_at`: the span that holds byte `b`.
+pub(super) fn ext_span_at(spans: &[ExtSpan], b: usize) -> Option<&ExtSpan> {
+    let at = spans.partition_point(|s| s.end <= b);
+    spans.get(at).filter(|s| s.start <= b)
+}
+
+/// `CharSize.hidden` of the cluster at byte `b` (its own cells `own`, `tab` for a Tab drawn with tab stops): the cells extmark-conceal hides of
+/// it, added to `off` (`CharsizeArg.extconceal_off`). A Tab that is not concealed undoes the cells hidden since the previous one, to keep its
+/// tab stop, but keeps one cell.
+pub(super) fn ext_hidden(spans: &[ExtSpan], b: usize, own: usize, tab: bool, ts: usize, off: &mut isize) -> isize {
+    let hidden = match ext_span_at(spans, b) {
+        Some(sp) => match sp.repl.filter(|_| sp.start == b) {
+            Some(c) => own as isize - render::cell_width(c, ts) as isize,
+            None => own as isize,
+        },
+        None if tab => (-*off).min(own as isize - 1),
+        None => 0,
+    };
+    *off += hidden;
+    hidden
+}
+
+impl Editor {
+    /// `line_has_extconceal`: extmark-conceal may hide cells of `line` (0-based) in the window: 'wrap' and 'conceallevel' are on and
+    /// 'concealcursor' does not reveal the line (`conceal_cursor_reveals_line`).
+    pub(super) fn line_has_extconceal(&self, line: usize) -> bool {
+        self.win.opts.wrap && self.win.opts.conceallevel > 0 && line < self.buf.doc.text().line_count() && self.conceal_line_on(line, true)
+    }
+
+    /// `conceal_spans_collect` of `line` when `line_has_extconceal`, else nothing.
+    pub(super) fn extconceal_spans(&self, line: usize) -> Vec<ExtSpan> {
+        if !self.line_has_extconceal(line) || (self.buf.syntax.is_none() && !self.buf.extmarks.iter().any(|m| m.conceal.is_some())) {
+            return Vec::new();
+        }
+        let text = self.buf.doc.text().clone();
+        let (decor, _) = self.decor_conceal_cells(&text, line..line + 1);
+        let Some(d) = decor.into_iter().next().filter(|d| !d.is_empty()) else { return Vec::new() };
+        let s = text.line(line);
+        let (level, lcs) = (self.win.opts.conceallevel, super::options::parse_listchars(&self.buf.opts.listchars).ok().and_then(|l| l.conceal));
+        let mut out: Vec<ExtSpan> = Vec::new();
+        // (The cells of `d` are cluster columns: walked to bytes once, in order; the one past the last cluster is the end of the line.)
+        let (mut i, mut b) = (0, 0);
+        for (col, start) in d {
+            while i < col && b < s.len() {
+                (i, b) = (i + 1, graphemes::next(&s, b));
+            }
+            if i < col {
+                break;
+            }
+            let e = if b < s.len() { graphemes::next(&s, b) } else { b + 1 };
+            match start {
+                // `conceal_replacement`.
+                Some((ch, _)) => {
+                    let repl = if level == 3 || (ch.is_none() && level != 1) { None } else { Some(ch.or(lcs).unwrap_or(' ')) };
+                    out.push(ExtSpan { start: b, end: e, repl });
+                }
+                // A continuation (no replacement of its own) extends the previous span.
+                None => match out.last_mut() {
+                    Some(l) if l.end == b => l.end = e,
+                    _ => out.push(ExtSpan { start: b, end: e, repl: None }),
+                },
+            }
+        }
+        out
+    }
+
+    /// `getvcol` with `GETVCOL_DISP` of the cursor: its cell as it is displayed, the cells extmark-conceal hides before it left out
+    /// (`cursor_disp_vcol`); `raw` is what `cursor_vcols` gives.
+    pub(super) fn cursor_disp_vcol(&self, raw: (usize, usize, usize)) -> usize {
+        let (l, col) = (self.win.line, self.win.col);
+        let spans = self.extconceal_spans(l);
+        if spans.is_empty() {
+            return raw.2;
+        }
+        let line = self.buf.doc.text().line(l);
+        let inl = self.inline_of(l);
+        let tabs = graphemes::Tabs { inl: &inl, conc: &spans, ..self.buf.opts.tabs() };
+        let normal = matches!(self.mode, Mode::Normal | Mode::Visual(_));
+        let (a, e, vl, vr, on_nul) = graphemes::cell_range_inl(&line, col, tabs, self.wrap_w(), normal);
+        if self.virtual_active() {
+            return a + (raw.2 - raw.0);
+        }
+        let b = graphemes::byte_of(&line, col);
+        // The cursor sits at the end of a Tab, unless extmark-conceal hides or replaces the Tab.
+        let tab_end = raw.2 + 1 == raw.1 && raw.2 > raw.0 && line[b..].starts_with('\t') && ext_span_at(&spans, b).is_none();
+        let off = if !on_nul || !normal { vl } else { 0 } + if !on_nul && normal { vr } else { 0 };
+        if tab_end { e - 1 } else { a + off }
+    }
 }
 
 impl Editor {
@@ -223,7 +332,7 @@ impl Editor {
         let segs = self.conceal_segments(&text, line..line + 1);
         let segs = segs.first().filter(|s| !s.is_empty())?;
         let vts = self.buf.opts.vts_array.clone();
-        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: self.buf.opts.tabs().eol, inl: &[] };
+        let tabs = graphemes::Tabs { ts: self.buf.opts.tabstop, vts: &vts, ctrl: self.buf.opts.tabs().ctrl, eol: self.buf.opts.tabs().eol, inl: &[], conc: &[] };
         let (wrap, ww) = (self.win.opts.wrap, self.wrap_w());
         if wrap && ww.first != ww.rest {
             return None;
@@ -231,7 +340,8 @@ impl Editor {
         let s = text.line(line);
         let lcs = super::options::parse_listchars(&self.buf.opts.listchars).ok().and_then(|l| l.conceal);
         let sbr = self.sbr_text();
-        let params = FlowParams { list_tab: self.win.opts.list, nowrap_lbr: !wrap && self.win.opts.linebreak, w: if wrap { ww.rest } else { self.win.text_w }, wrap, sbr: if wrap { &sbr } else { "" }, bri: if wrap { (ww.bri_cells, ww.bri.is_some_and(|b| b.sbr)) } else { (0, false) }, tabs, lbr: if wrap { ww.lbr } else { 0 }, leftcol: if wrap { 0 } else { self.win.left }, eol: super::options::parse_listchars(&self.buf.opts.listchars).is_ok_and(|l| l.eol.is_some()) && self.win.opts.list, want_vcol: usize::MAX, max_rows: k + 2 };
+        let ext = self.extconceal_spans(line);
+        let params = FlowParams { list_tab: self.win.opts.list, nowrap_lbr: !wrap && self.win.opts.linebreak, w: if wrap { ww.rest } else { self.win.text_w }, wrap, sbr: if wrap { &sbr } else { "" }, bri: if wrap { (ww.bri_cells, ww.bri.is_some_and(|b| b.sbr)) } else { (0, false) }, tabs, lbr: if wrap { ww.lbr } else { 0 }, leftcol: if wrap { 0 } else { self.win.left }, eol: super::options::parse_listchars(&self.buf.opts.listchars).is_ok_and(|l| l.eol.is_some()) && self.win.opts.list, want_vcol: usize::MAX, max_rows: k + 2, ext: &ext, ww };
         let flow = conceal_flow(&s, &params, &ConcealRow { segs, first: 0, level: self.win.opts.conceallevel, lcs });
         let mut x = 0;
         for it in flow.rows.get(k)? {
@@ -316,6 +426,10 @@ pub(super) struct FlowParams<'a> {
     /// `w_virtcol` of the cursor, `usize::MAX` for a line that has none.
     pub want_vcol: usize,
     pub max_rows: usize,
+    /// The extmark-conceal of the line (`extconceal_spans`): with 'wrap' it reflows, the cells it hides are not drawn and do not count
+    /// (`conceal_reflow` of `win_line`); the window matches keep their `boguscols`. `ww` is the layout it is sized with.
+    pub ext: &'a [ExtSpan],
+    pub ww: graphemes::Wrap,
 }
 
 /// `win_line` for a line with hidden text, cell by cell: hidden cells keep `col` going (`boguscols`) so that the row breaks where it would
@@ -331,6 +445,10 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
     let mut out = ConcFlow::default();
     let (mut cur, mut col, mut vcol, mut bog, mut off_co, mut vcol_sbr) = (Vec::<Item>::new(), 0usize, 0usize, 0usize, 0usize, usize::MAX);
     let (mut i, mut guard) = (0usize, 0usize);
+    // `extconceal_off` (the cells extmark-conceal hid, for the tab stops), and the sizes of `charsize_regular` with it (the 'linebreak' tails).
+    let mut eoff = 0isize;
+    let lay: Vec<graphemes::Cell> = if wrap && !p.ext.is_empty() { graphemes::cells(s, 0, 0, graphemes::Tabs { conc: p.ext, ..tabs }, p.ww, usize::MAX).collect() } else { Vec::new() };
+    let lay_tail = |i: usize| lay.get(i).map_or(0, |c| c.tail);
     // A wide replacement is two cells wide whatever the char it stands for.
     let wide_repl = |r: char| graphemes::width(r.encode_utf8(&mut [0; 4]), tabs.ts) > 1;
     // 'nowrap' scrolled: `win_line` walks the cells left of `w_leftcol` first, and starts at the char the edge cuts with `skip_cells` of it left.
@@ -436,16 +554,52 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
         // (`^A` is two ASCII cells: a row may end between them, only a multibyte char is moved whole.)
         let wide = cells == 2 && !g.starts_with(|c: char| c.is_ascii_control());
         // A char the left edge of a 'nowrap' window cuts is drawn as it is even when it is hidden (`skip_cells` is not 0 where it would hide it).
+        let ext = if wrap { ext_span_at(p.ext, a).copied() } else { None };
+        // `conceal_reflow`: the replacement takes its own cells, the cells it stands for and the hidden ones go to `extconceal_off`.
+        if let Some(sp) = ext {
+            let own = if tab { tabs.pad(vcol.saturating_add_signed(eoff)) } else { cells.max(1) };
+            match sp.repl.filter(|_| sp.start == a) {
+                Some(r) => {
+                    let rw = graphemes::width(r.encode_utf8(&mut [0; 4]), tabs.ts).max(1);
+                    // A wide replacement that does not fit the last cell is a `>` there and is drawn at the start of the next row.
+                    if rw == 2 && col + 1 >= w {
+                        at_cursor!();
+                        edge_filler!();
+                        continue;
+                    }
+                    at_cursor!();
+                    eoff += own as isize - rw as isize;
+                    store!(Item::Repl(i, r), rw);
+                    vcol += rw;
+                    // 'linebreak' after it: blanks to the end of the row.
+                    for _ in 0..lay_tail(i) {
+                        if col >= w {
+                            new_row!();
+                        }
+                        store!(Item::TabCell(i, 0, 0), 1);
+                        vcol += 1;
+                    }
+                }
+                None => {
+                    at_cursor!();
+                    eoff += own as isize;
+                }
+            }
+            i += 1;
+            continue;
+        }
         let hidden = row.conceal(i).filter(|h| skip == 0 || h.is_some());
-        let lbr_here = z.lbr_here(i);
+        // (Where extmark-conceal is on the line, 'linebreak' is sized by `charsize_regular` with it.)
+        let lbr_here = if lay.is_empty() { z.lbr_here(i) } else { lay_tail(i) > 0 };
         if tab {
             let adjusted = if sbr_text_w > 0 && vcol == vcol_sbr { vcol - sbr_text_w } else { vcol };
-            let natural_pad = tabs.pad(adjusted);
+            // (Tab stops count the cells hidden by extmark-conceal.)
+            let natural_pad = tabs.pad(adjusted.saturating_add_signed(eoff));
             let mut n_extra = natural_pad - 1;
             if lbr_here {
-                n_extra = z.csize(i, vcol).saturating_sub(1);
+                n_extra = if lay.is_empty() { z.csize(i, vcol).saturating_sub(1) } else { natural_pad + lay_tail(i) - 1 };
                 if n_extra + col > w {
-                    n_extra = tabs.pad(vcol) - 1;
+                    n_extra = tabs.pad(vcol.saturating_add_signed(eoff)) - 1;
                 }
             }
             // The cells of the Tab that are the `tab` of 'listchars' (`n_attr` of `win_line`): all of them, but where 'linebreak' made the Tab longer than
@@ -470,6 +624,12 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
                 col -= bog;
             }
             bog = 0;
+            // `tab_absorb_extconceal`: the Tab takes the cells extmark-conceal hid before it, keeping one of its own.
+            if eoff != 0 {
+                let ne = n_extra as isize + eoff;
+                eoff = ne.min(0);
+                n_extra = ne.max(0) as usize;
+            }
             // A wide replacement that does not fit the last cell is a `>` there and starts the next row. (`win_line` checks the char of the buffer, not the
             // replacement: Neovim stores it over the edge, where it is lost. A bug that rim does not copy.)
             if matches!(hidden, Some(Some(r)) if wide_repl(r) && col + 2 > w) {
@@ -525,7 +685,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
         // (The chars of a hidden run after the first have `skip_cells` 1 there.)
         at_cursor!(usize::from(hidden.is_some() && i > 0 && row.conceal(i - 1).is_some()));
         let multi = !wide && cells > 1;
-        let n_extra = if lbr_here { z.csize(i, vcol).saturating_sub(1) } else if multi { cells - 1 } else { 0 };
+        let n_extra = if lbr_here && !lay.is_empty() { cells + lay_tail(i) - 1 } else if lbr_here { z.csize(i, vcol).saturating_sub(1) } else if multi { cells - 1 } else { 0 };
         match hidden {
             None if multi => {
                 // The cells of `^A` go one at a time: the row may end between them.
@@ -612,10 +772,10 @@ mod tests {
 
     /// The rows as text, for a line whose clusters in `hidden` are hidden (each one a run of its own).
     fn rows(s: &str, w: usize, level: usize, hidden: impl Fn(char) -> Option<Option<char>>) -> Vec<String> {
-        let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] };
+        let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] };
         let segs: Vec<ConcSeg> = s.chars().enumerate().filter_map(|(i, c)| hidden(c).map(|ch| ConcSeg { range: i..i + 1, start: i, ch: ch.filter(|&c| c != '\0'), hl: 0 })).collect();
         let row = ConcealRow { segs: &segs, first: 0, level, lcs: None };
-        conceal_flow(s, &FlowParams { list_tab: false, nowrap_lbr: false, w, wrap: true, sbr: "", bri: (0, false), tabs, lbr: 0, leftcol: 0, eol: false, want_vcol: usize::MAX, max_rows: 20 }, &row)
+        conceal_flow(s, &FlowParams { list_tab: false, nowrap_lbr: false, w, wrap: true, sbr: "", bri: (0, false), tabs, lbr: 0, leftcol: 0, eol: false, want_vcol: usize::MAX, max_rows: 20, ext: &[], ww: graphemes::Wrap::NONE }, &row)
             .rows
             .iter()
             .map(|r| {
@@ -660,7 +820,7 @@ mod tests {
     #[test]
     #[cfg_attr(miri, ignore = "safe layout logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     fn a_replacement_stands_for_the_first_cell_only() {
-        let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] };
+        let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] };
         let segs = [ConcSeg { range: 1..4, start: 1, ch: Some('+'), hl: 0 }];
         let row = ConcealRow { segs: &segs, first: 0, level: 2, lcs: None };
         assert_eq!(row.conceal(0), None);
@@ -678,11 +838,11 @@ mod tests {
     #[test]
     #[cfg_attr(miri, ignore = "safe layout logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
     fn the_cursor_is_where_the_drawing_reaches_its_column() {
-        let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[] };
+        let tabs = graphemes::Tabs { ts: 8, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] };
         let segs = [ConcSeg { range: 0..3, start: 0, ch: None, hl: 0 }];
         let row = ConcealRow { segs: &segs, first: 0, level: 3, lcs: None };
         // Three cells hidden: the cursor on the fourth char is in the first cell.
-        assert_eq!(conceal_flow("abcdef", &FlowParams { list_tab: false, nowrap_lbr: false, w: 10, wrap: true, sbr: "", bri: (0, false), tabs, lbr: 0, leftcol: 0, eol: false, want_vcol: 3, max_rows: 5 }, &row).cursor, Some((0, 0)));
-        assert_eq!(conceal_flow("abcdef", &FlowParams { list_tab: false, nowrap_lbr: false, w: 10, wrap: true, sbr: "", bri: (0, false), tabs, lbr: 0, leftcol: 0, eol: false, want_vcol: 5, max_rows: 5 }, &row).cursor, Some((0, 2)));
+        assert_eq!(conceal_flow("abcdef", &FlowParams { list_tab: false, nowrap_lbr: false, w: 10, wrap: true, sbr: "", bri: (0, false), tabs, lbr: 0, leftcol: 0, eol: false, want_vcol: 3, max_rows: 5, ext: &[], ww: graphemes::Wrap::NONE }, &row).cursor, Some((0, 0)));
+        assert_eq!(conceal_flow("abcdef", &FlowParams { list_tab: false, nowrap_lbr: false, w: 10, wrap: true, sbr: "", bri: (0, false), tabs, lbr: 0, leftcol: 0, eol: false, want_vcol: 5, max_rows: 5, ext: &[], ww: graphemes::Wrap::NONE }, &row).cursor, Some((0, 2)));
     }
 }
