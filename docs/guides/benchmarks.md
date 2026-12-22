@@ -1406,3 +1406,19 @@ The colors of the highlighter kept by priority (`Syntax::highlight_bands`, `Line
 
 - Kept: Rust and Markdown inside the noise (the runs of one build spread over ±3%); the marks 27% faster (`line_marks`: the marks of each visible line found once, where the frame went over every mark of the buffer for each line, twice).
 - The steps that got there, each measured: the first version kept a band per tree and per priority, the bands of the injected layers as long as the whole range (8 MB a layer for 256 KiB): Markdown +5%, the marks +7%. Then the bands of a layer were kept from where they start (`SpanBands`), and the lines of each band found once (`band_lines`; the first try scanned every band for every line): Markdown still +5%. The bands of one priority are one for a line (a mark is never between them): Markdown even. One band over the whole line is read as it is and `LineBands` is `None` for the main tree at priority 100: Rust +1% (noise). A layer of the priority of a band of the main tree is combined into it (`highlight_bands`), as the layers were before.
+
+## rim: conceal-aware 'wrap' (Neovim 0.13 reflow of extmark-conceal)
+
+`ONLY=long python3 -I tools/feel_check.py <now> <before>`: "before" is `9b7bf98` (before the reflow) built `--release` in a worktree, "now" the working tree on `9526f4a` plus the fixes of the `linebreak`/`showbreak` Tab at a row start; M1 Pro, one run of the script (its min of runs), nothing else running.
+
+| case | now | before |
+|---|---|---|
+| wrap 2MB line: type 300 at start | 143 ms | 125 ms |
+| wrap 2MB line: type 40, one at a time | 40 ms | 51 ms |
+| wrap 2MB line: x at start, 40 one by one | 16 ms | 17 ms |
+| wrap 2MB line: $ 0 x40 | 2 ms | 2 ms |
+| wrap 50KB x200: x at start x100 | 39 ms | 38 ms |
+| wrap 50KB x200: j x150 | 45 ms | 49 ms |
+| wrap 50KB x200: ^E x300 | 84 ms | 83 ms |
+
+Kept. Without 'conceallevel' (these cases) the new code costs `line_has_extconceal` (two option reads) per line laid out and one branch per cluster in `Cells::place`. Two typing cases moved in opposite directions, by 14% and 22%; with no profile, the 14% on "type 300 at start" is taken as noise. The tree-sitter conceal of a line is cached per parse (`Syntax::conceals`); a line with extmark-conceal skips the ASCII fast paths of `Rows` and rebuilds its rows at each edit. The cross-library tables were not re-run: the library is untouched.

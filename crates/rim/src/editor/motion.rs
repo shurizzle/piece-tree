@@ -188,7 +188,8 @@ impl Editor {
         let (w1, w2) = (wide(self.wrap_w().first), wide(self.wrap_w().rest));
         let last = self.line_count() - 1;
         let mut line = self.win.line;
-        let mut linelen = self.linetabsize(line) as isize;
+        // (Lines and columns are displayed ones: extmark-conceal under 'wrap' hides cells.)
+        let mut linelen = self.linetabsize_disp(line) as isize;
         let atend = self.win.want_col == usize::MAX;
         let neg = self.win.want_neg;
         let mut cs = if atend {
@@ -196,11 +197,11 @@ impl Editor {
         } else if neg.0 < 0 && !self.win.want_set && self.win.want_col == 0 && (neg.1, neg.2) == (line, self.win.col) {
             neg.0
         } else {
-            self.win.want_col.min(isize::MAX as usize) as isize
+            self.vcol2disp_vcol(line, self.win.want_col).min(isize::MAX as usize) as isize
         };
         let rows_to = |linelen: isize| if linelen > w1 { ((linelen - w1 - 1) / w2 + 1) * w2 + w1 } else { w1 };
         if atend {
-            let vcol = self.cursor_vcols().2 as isize;
+            let vcol = self.cursor_disp_vcol(self.cursor_vcols()) as isize;
             cs = w1 - 1;
             if vcol > cs {
                 cs += ((vcol - cs - 1) / w2 + 1) * w2;
@@ -220,7 +221,7 @@ impl Editor {
                         break;
                     }
                     line = self.cursor_up_inner(line, 1, skip_conceal);
-                    linelen = self.linetabsize(line) as isize;
+                    linelen = self.linetabsize_disp(line) as isize;
                     if linelen > w1 {
                         cs += ((linelen - w1 - 1) / w2 + 1) * w2;
                     }
@@ -238,7 +239,7 @@ impl Editor {
                 if cs >= w1 {
                     cs -= w2;
                 }
-                linelen = self.linetabsize(line) as isize;
+                linelen = self.linetabsize_disp(line) as isize;
             }
         }
         // shortcut: the column wanted is kept as a count of cells, not negative, so a clipped column 0 is stored as 0 (Neovim keeps
@@ -250,12 +251,12 @@ impl Editor {
             let (c, a, _) = self.coladvance2(line, false, true, usize::MAX);
             (c, a)
         } else {
-            self.coladvance_pos(line, cs)
+            self.coladvance_pos(line, self.disp_vcol2vcol(line, cs))
         };
         self.pending_coladd = Some(add);
         if col > 0 && self.win.opts.wrap {
             // A char split at the end of the last row: advance a row, do not stay in it or move two.
-            let mut virtcol = self.vcols_at((line, col)).2;
+            let mut virtcol = self.disp_vcol_at(line, col, self.vcols_at((line, col)));
             // The cells of 'showbreak' in front of the char are not its column (`vim_strsize(get_showbreak_value())`).
             if virtcol > w1 {
                 virtcol = virtcol.saturating_sub(self.sbr_text().chars().map(|c| graphemes::width(c.encode_utf8(&mut [0; 4]), 8)).sum::<usize>());
@@ -270,7 +271,8 @@ impl Editor {
             }
         }
         // Stick in the last column.
-        self.win.want_col = if atend { usize::MAX } else { cs };
+        // (Or keep the raw column wanted for `j`/`k`.)
+        self.win.want_col = if atend { usize::MAX } else { self.disp_vcol2vcol(line, cs) };
         self.win.want_neg = (negative, line, col);
         ((line, col), ok)
     }

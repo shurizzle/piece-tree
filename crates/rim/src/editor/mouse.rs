@@ -779,6 +779,8 @@ impl Editor {
     /// `vcol2col`: the byte of the char whose cells hold virtual column `vcol` of line `lnum` (the inline text before it is part of
     /// its cells), and the cells into it as `coladd`; past the end the NUL.
     fn mouse_col_at(&self, lnum: usize, vcol: usize) -> (usize, usize) {
+        // (The pointer is on a displayed vcol: `disp_vcol2vcol` of `mouse_comp_pos`.)
+        let vcol = self.disp_vcol2vcol(lnum, vcol);
         let text = self.buf.doc.text().line(lnum);
         let inl = self.inline_of(lnum);
         let tabs = graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() };

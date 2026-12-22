@@ -706,11 +706,6 @@ impl Wrap {
         if k == 0 { self.first } else { self.rest }
     }
 
-    /// Whether `vcol` is the first cell of a row after the first.
-    pub fn at_row_start(self, vcol: usize) -> bool {
-        !self.is_none() && vcol >= self.first && (vcol - self.first).is_multiple_of(self.rest)
-    }
-
     /// Whether `vcol` is the last cell of a row (`in_win_border`).
     pub fn at_border(self, vcol: usize) -> bool {
         if self.is_none() || vcol + 1 < self.first {

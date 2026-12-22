@@ -297,10 +297,90 @@ impl Editor {
         out
     }
 
+    /// `extconceal_vcol_map`: `target` on line `l` mapped between raw and displayed vcols (`to_disp`: raw to displayed). `cell`: `target` is a
+    /// cell (it stays in its char), else the boundary before it.
+    fn extconceal_vcol_map(&self, l: usize, target: usize, to_disp: bool, cell: bool) -> usize {
+        if target < usize::from(!cell) {
+            return target;
+        }
+        let spans = self.extconceal_spans(l);
+        if spans.is_empty() {
+            return target;
+        }
+        let line = self.buf.doc.text().line(l);
+        let inl = self.inline_of(l);
+        let (tabs, w) = (graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w());
+        let raws = graphemes::cells(&line, 0, 0, tabs, w, usize::MAX);
+        let disps = graphemes::cells(&line, 0, 0, graphemes::Tabs { conc: &spans, ..tabs }, w, usize::MAX);
+        // Positions of `target`'s kind in `from`, of the other kind in `to`.
+        let (mut from, mut to) = (0usize, 0usize);
+        for (r, c) in raws.zip(disps) {
+            if to_disp && from >= target {
+                break;
+            }
+            let (from_w, to_w) = if to_disp { (r.cells, c.cells) } else { (c.cells, r.cells) };
+            // The whole char comes before `target`.
+            if target - from >= from_w {
+                (from, to) = (from + from_w, to + to_w);
+                continue;
+            }
+            // A Tab undoes hidden cells at its start (see `CharSize.hidden`): its cells are aligned at the end.
+            let tab_end = line.as_bytes()[c.a] == b'\t' && !tabs.ctrl && ext_span_at(&spans, c.a).is_none();
+            // Within the char, part by part: wrap prefix, its own cells, 'linebreak' tail.
+            let raw_parts = [r.cells - r.tail - r.own, r.own, r.tail];
+            let disp_parts = [c.cells - c.tail - c.own, c.own, c.tail];
+            let (fp, tp) = if to_disp { (raw_parts, disp_parts) } else { (disp_parts, raw_parts) };
+            let to_start = to;
+            let mut rem = target - from;
+            for k in 0..3 {
+                if rem < fp[k] {
+                    to += if k == 1 && tab_end { (rem + tp[k]).saturating_sub(fp[k]) } else { rem.min(tp[k]) };
+                    break;
+                }
+                rem -= fp[k];
+                to += tp[k];
+            }
+            if cell && to_w > 0 {
+                // Like :syntax conceal, a replacement stands for the last cell of its source.
+                to = if !to_disp && c.hidden > 0 { to_start + to_w - 1 } else { to.min(to_start + to_w - 1) };
+            }
+            from = target;
+            break;
+        }
+        // Past the end of the line, positions map one to one.
+        to + target - from
+    }
+
+    /// `disp_vcol2vcol`: the raw vcol of the displayed cell `v` of line `l`; `usize::MAX` stays.
+    pub(super) fn disp_vcol2vcol(&self, l: usize, v: usize) -> usize {
+        if v == usize::MAX { v } else { self.extconceal_vcol_map(l, v, false, true) }
+    }
+
+    /// `vcol2disp_vcol`: the displayed vcol of the raw cell `v` of line `l`.
+    pub(super) fn vcol2disp_vcol(&self, l: usize, v: usize) -> usize {
+        if v == usize::MAX { v } else { self.extconceal_vcol_map(l, v, true, true) }
+    }
+
+    /// `linetabsize_disp`: `linetabsize` without the cells extmark-conceal hides.
+    pub(super) fn linetabsize_disp(&self, l: usize) -> usize {
+        let spans = self.extconceal_spans(l);
+        if spans.is_empty() {
+            return self.linetabsize(l);
+        }
+        let s = self.buf.doc.text().line(l);
+        let inl = self.inline_of(l);
+        let end = graphemes::cells(&s, 0, 0, graphemes::Tabs { inl: &inl, conc: &spans, ..self.buf.opts.tabs() }, self.wrap_w(), usize::MAX).last().map_or(0, |c| c.end());
+        end + inl.iter().filter(|i| i.byte >= s.len()).map(|i| i.left + i.right).sum::<usize>()
+    }
+
     /// `getvcol` with `GETVCOL_DISP` of the cursor: its cell as it is displayed, the cells extmark-conceal hides before it left out
     /// (`cursor_disp_vcol`); `raw` is what `cursor_vcols` gives.
     pub(super) fn cursor_disp_vcol(&self, raw: (usize, usize, usize)) -> usize {
-        let (l, col) = (self.win.line, self.win.col);
+        self.disp_vcol_at(self.win.line, self.win.col, raw)
+    }
+
+    /// The same for the position `(l, col)` whose raw vcols are `raw` (`vcols_at`).
+    pub(super) fn disp_vcol_at(&self, l: usize, col: usize, raw: (usize, usize, usize)) -> usize {
         let spans = self.extconceal_spans(l);
         if spans.is_empty() {
             return raw.2;
@@ -592,7 +672,8 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
         // (Where extmark-conceal is on the line, 'linebreak' is sized by `charsize_regular` with it.)
         let lbr_here = if lay.is_empty() { z.lbr_here(i) } else { lay_tail(i) > 0 };
         if tab {
-            let adjusted = if sbr_text_w > 0 && vcol == vcol_sbr { vcol - sbr_text_w } else { vcol };
+            // A Tab at the start of a row is sized before the row's 'showbreak' and 'breakindent' (`prefix_vcol`).
+            let adjusted = if sbr_w > 0 && vcol == vcol_sbr { vcol - sbr_w } else { vcol };
             // (Tab stops count the cells hidden by extmark-conceal.)
             let natural_pad = tabs.pad(adjusted.saturating_add_signed(eoff));
             let mut n_extra = natural_pad - 1;

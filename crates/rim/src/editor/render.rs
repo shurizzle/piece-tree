@@ -4318,13 +4318,7 @@ pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, styl
             more = true;
             break;
         }
-        if virt == 0 && c.a < whole.len() && whole.as_bytes()[c.a] == b'\t' && !tabs.ctrl && c.head > 0 && c.filler == 0 && wrap.at_row_start(c.vcol) {
-            // (The vcol is after the 'showbreak' text when the Tab comes right after it.)
-            let after_sbr = !wrap.bri.is_some_and(|b| b.sbr);
-            let drawn = tabs.pad(c.start().saturating_sub(if after_sbr { wrap.sbr } else { 0 }));
-            let counted = tabs.pad(c.vcol);
-            cw = (cw + drawn).saturating_sub(counted);
-        }
+        // (A Tab at the start of a row is drawn sized before the row's 'showbreak' and 'breakindent', as `charsize_regular` counts it.)
         // (What is left of a 'nowrap' window is skipped before anything is hidden: its cells do not move the text after them.)
         if let Some(cc) = conceal.filter(|_| c.end() > left_edge) {
             let natural = (c.cells - c.head) as isize;

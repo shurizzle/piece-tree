@@ -1986,17 +1986,22 @@ impl Editor {
                     };
                     // A char fully hidden by extmark-conceal ends where it starts.
                     ecol = ecol.max(scol);
+                    // The cursor's row: inline virtual text or a Tab may start the char on a row above, or left of the window. Then `x` is the
+                    // row's first cell.
                     let vw = r.w as i64;
-                    let mut x = scol + off;
+                    let mut x = ccol + off;
                     let width = vw - off + e.col_off2() as i64;
+                    let mut row_vcol = e.win.left as i64;
                     if e.win.opts.wrap && x >= vw && width > 0 {
                         let rowoff = (x - vw) / width + 1;
                         x -= rowoff * width;
                         row += rowoff;
+                        row_vcol += rowoff * width - e.col_off2() as i64;
                     }
                     x -= e.win.left as i64;
+                    scol = scol.max(row_vcol);
                     if x >= 0 && x < vw && row >= 0 && row < float_h.unwrap_or(e.win.rows) as i64 {
-                        coloff = x - scol + r.x as i64 + 1;
+                        coloff = x - ccol + r.x as i64 + 1;
                         row += r.y as i64 + 1;
                     } else {
                         (scol, ccol, ecol, row) = (0, 0, 0, 0);
