@@ -255,6 +255,8 @@ impl Editor {
         let old_next = self.buf.doc.text().line(l + 1).into_owned();
         self.edit_replace(start..start + old_next.len(), &prefix);
         self.win.col = graphemes::count(&prefix);
+        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader; `fixthisline` sets it too.
+        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
         if do_cindent {
             let saved = self.replacing.take();
             self.do_c_expr_indent();
@@ -267,8 +269,6 @@ impl Editor {
             self.replace_char(c);
         }
         self.u_clearline();
-        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader.
-        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
     }
 
     /// `gchar_cursor`: the char under the cursor, none at the end of the line.

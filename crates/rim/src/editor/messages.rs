@@ -202,6 +202,8 @@ pub(super) struct Messages {
     /// The column the cursor is at when a typed command line starts running (after its text), and the column a
     /// redirection is at: `:redir` pads to the first when output starts without a new line (`:echon`).
     pub start_col: usize,
+    /// `start_col` of a command line typed while a script runs (`feedkeys()`): the column `msg_source` keeps (`msg_scroll`).
+    pub hdr_col: usize,
     pub redir_col: usize,
     /// `msg_col` left by a message written under `:silent` (`redir_write` sets it to `redir_col`): the next message pads to it.
     pub silent_col: usize,
@@ -482,16 +484,25 @@ impl Messages {
             if !(self.ch0 && !self.wrote) {
                 sink.push('\n');
             }
+            // A typed command line (headless) leaves the column after its text. The `Error in`/`line N:` header of `msg_source` is
+            // written with `msg_scroll`, which keeps the column, and `redir_write` pads it to that column.
+            let after_cmdline = self.hdr_col > 0 && self.redir_col == 0 && (text.starts_with("Error in ") || text.starts_with("line "));
             self.redir_col = 0;
+            if after_cmdline {
+                sink.push_str(&" ".repeat(self.hdr_col));
+                pads += self.hdr_col;
+                self.redir_col = self.hdr_col;
+            }
             // `msg_start` only writes the newline: under `:silent` that also moves `msg_col` (to 0), when an error switched
             // the messages on it is where the silent message before left it.
-            if !self.silent && !text.starts_with(['\n', '\r']) {
+            if !self.silent && !after_cmdline && !text.starts_with(['\n', '\r']) {
                 sink.push_str(&" ".repeat(self.silent_col));
                 self.redir_col = self.silent_col;
                 pads += self.silent_col;
             }
         }
         self.start_col = 0;
+        self.hdr_col = 0;
         self.wrote |= !text.is_empty();
         if self.listing && self.silent {
             // The blanks after the one that follows the name.

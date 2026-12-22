@@ -780,6 +780,9 @@ impl Editor {
         // the column is left after the text of the line.
         if self.headless {
             self.msgs.start_col = 1 + super::graphemes::iter(cmd).map(|g| super::graphemes::width(g, 1)).sum::<usize>();
+            // (Typed by `feedkeys()` under `:silent` from a script: `exec_normal` without `:normal`; without `:silent` the line is drawn and the
+            // column is back at 0 for the message.)
+            self.msgs.hdr_col = if self.scripts.msg_silent == 0 || self.scripts.stack.is_empty() || self.exec_normal == 0 || self.ex_normal > 0 { 0 } else { self.msgs.start_col };
         } else {
             self.capture_msg("", false);
             self.msgs.start_col = 0;
@@ -789,6 +792,7 @@ impl Editor {
         if !self.command(cmd) {
             self.quit = true;
         }
+        self.msgs.hdr_col = 0;
         if scrolled && self.msgs.seq != seq && !self.msgs.text().is_empty() {
             self.msgs.wait = Some(self.msgs.seq);
         }

@@ -4851,6 +4851,12 @@ impl Editor {
                 self.insert_at(graphemes::count(&indent));
                 // `op_delete`: `did_ai` with 'autoindent', whatever the indent.
                 self.auto_indent = ai.then_some(a.0);
+                // `op_change` of a line-wise change: `fix_indent`.
+                if self.cindent_on() {
+                    self.do_c_expr_indent();
+                    // `edit()` starts after `fix_indent`: `Insstart` is where the reindent left the cursor.
+                    self.set_ins_start(Some((self.win.line, self.win.col)));
+                }
             }
             _ => {
                 if op != 'y' {
@@ -5284,8 +5290,8 @@ impl Editor {
     fn paste(&mut self, after: bool, n: usize) -> Option<usize> {
         // `nv_put`: `prep_redo_cmd` comes before `do_put`, so `.` repeats a put that found nothing to put as well.
         self.redo_force = true;
-        let reg = self.paste_source()?;
-        let r = self.paste_reg(reg, after, n);
+        // (`nv_put_opt` formats after `do_put` even when the register was empty.)
+        let r = self.paste_source().and_then(|reg| self.paste_reg(reg, after, n));
         self.auto_format(false, true);
         r
     }
@@ -6849,11 +6855,21 @@ impl Editor {
         let (line, col) = (self.win.line, self.win.col);
         let kw = self.buf.opts.kw;
         if col == 0 {
+            // `ins_bs`: deleting the line break of the line Insert started in moves `Insstart` to the end of the line above.
+            if self.ins_start.is_some_and(|(l, _)| l == line) && line > 0 {
+                self.u_save_lines(line - 1, line);
+                let above = line - 1;
+                self.set_ins_start(Some((above, self.line_chars(above))));
+            }
             let end = self.offset();
             self.move_left();
             let start = self.offset();
-            return self.edit_delete(start..end);
+            self.edit_delete(start..end);
+            self.auto_indent = None;
+            return;
         }
+        // `ins_bs`: `call_fix_indent` when Ctrl+U keeps the indent.
+        let mut call_fix_indent = false;
         let to = if word {
             let mut it = self.bwd((line, col - 1)).take_while(|&((l, _), _)| l == line).peekable();
             let mut to = col;
@@ -6872,8 +6888,10 @@ impl Editor {
             }
             to
         } else {
+            // `ins_bs`: 'autoindent' or C indenting keeps the indent (`mincol`).
             let indent = self.first_non_blank(line);
-            if col > indent { indent } else { 0 }
+            call_fix_indent = col > indent && (self.buf.opts.autoindent || self.cindent_on());
+            if call_fix_indent { indent } else { 0 }
         };
         // `ins_bs`: the loop stops where Insert began (`Insstart_orig`) when it gets there from the right.
         // (The loop stops where the byte of the cursor is the one of `Insstart_orig`: a byte inside a char is never stopped at.)
@@ -6888,6 +6906,13 @@ impl Editor {
         let (start, end) = (self.offset_of((line, to)), self.offset());
         self.edit_delete(start..end);
         self.set_col(to);
+        if self.line_byte(line, to) <= 1 {
+            self.auto_indent = None;
+        }
+        // `fix_indent` ('lisp' is not an option of rim).
+        if call_fix_indent && self.cindent_on() {
+            self.do_c_expr_indent();
+        }
         self.ins_bs_lower_orig();
     }
 

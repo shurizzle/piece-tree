@@ -7,6 +7,8 @@ use crate::editor::Editor;
 impl Editor {
     /// `ex_change`: the lines of the range go, then `:insert` takes their place.
     pub(super) fn ex_change(&mut self, line1: usize, line2: usize, forceit: bool, arg: &str, next: &mut Option<String>) {
+        // (The cursor's column is read before the lines go.)
+        self.update_curswant();
         // `append_indent` of the first line comes from the first line of the range, before it goes ('!' toggles 'autoindent').
         // The lines that go are saved first (`u_save` fails when they are past the end: nothing is done then).
         if line2 >= line1 && line2 <= self.line_count() {
@@ -73,8 +75,10 @@ impl Editor {
     }
 
     fn append_begin(&mut self, long: &str, line2: usize, forceit: bool, change_indent: Option<usize>) -> AppendState {
-        // Autoindent is on in Neovim, the `!` flag toggles it.
+        // The `!` flag toggles 'autoindent'.
         let ai = self.buf.opts.autoindent != forceit;
+        // `beginline(BL_SOL)` at the end uses the column the cursor wanted when the command started (a Tab counts to its last cell).
+        self.update_curswant();
         let mut lnum = line2;
         if long != "append" {
             lnum = lnum.saturating_sub(1);

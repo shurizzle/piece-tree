@@ -1365,7 +1365,15 @@ impl Editor {
                     }
                     lnum -= 1;
                     self.win.line = lnum as usize;
+                    // `do_join(..., setmark = false)`: `'[` and `']` stay.
+                    let marks = (self.buf.marks.get(&'[').copied(), self.buf.marks.get(&']').copied());
                     self.join(1, true);
+                    for (k, m) in [('[', marks.0), (']', marks.1)] {
+                        match m {
+                            Some(m) => self.buf.marks.insert(k, m),
+                            None => self.buf.marks.remove(&k),
+                        };
+                    }
                     first_par_line = false;
                     force_format = self.str_cells(&self.buf.doc.text().line(self.win.line), 0) > max_len;
                 }
