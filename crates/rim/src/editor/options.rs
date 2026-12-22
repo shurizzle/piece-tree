@@ -1189,7 +1189,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
 ];
 
 /// Every flag of `'shortmess'` (`SHM_ALL`).
-const SHM_ALL: &str = "rmlwaWtToOsAIcCqFSnfxi";
+const SHM_ALL: &str = "rmlwaWtToOsAIcCqFSunfxi";
 
 /// Long name of an option given by its long or vim short name.
 pub(super) fn long(name: &str) -> Option<&'static str> {

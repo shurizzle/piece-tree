@@ -1081,7 +1081,9 @@ impl Editor {
                         t.curhead = t.oldhead;
                         self.beep_flush();
                         if i == 0 {
-                            self.info("Already at oldest change");
+                            if !self.buf.opts.shortmess('u') {
+                                self.info("Already at oldest change");
+                            }
                             return;
                         }
                         break;
@@ -1093,7 +1095,9 @@ impl Editor {
                     None => {
                         self.beep_flush();
                         if i == 0 {
-                            self.info("Already at newest change");
+                            if !self.buf.opts.shortmess('u') {
+                                self.info("Already at newest change");
+                            }
                             return;
                         }
                         break;
@@ -1118,7 +1122,7 @@ impl Editor {
     fn u_undo_end(&mut self, mut did_undo: bool, absolute: bool, quiet: bool) {
         self.fdo_open("undo");
         // (`messaging()`: not with 'cmdheight' 0.)
-        if quiet || self.scripts.global_busy || self.buf.opts.cmdheight == 0 {
+        if quiet || self.scripts.global_busy || self.buf.opts.cmdheight == 0 || self.buf.opts.shortmess('u') {
             return;
         }
         let mut new = self.u_newcount;
@@ -1278,7 +1282,9 @@ impl Editor {
                     return;
                 }
                 if closest == closest_start {
-                    self.info(if step < 0 { "Already at oldest change" } else { "Already at newest change" });
+                    if !self.buf.opts.shortmess('u') {
+                        self.info(if step < 0 { "Already at oldest change" } else { "Already at newest change" });
+                    }
                     return;
                 }
                 target = closest_seq;

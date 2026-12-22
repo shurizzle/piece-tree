@@ -578,7 +578,7 @@ impl Editor {
         };
         let non_suf = if files.len() > 1 { files.iter().take(2).filter(|f| self.match_suffix(f)).count() } else { 1 };
         if non_suf != 1 {
-            self.error("E77: Too many file names");
+            self.error("E77: Too many file names (glob not allowed)");
             return None;
         }
         Some(files[0].clone())

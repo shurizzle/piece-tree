@@ -71,7 +71,7 @@ impl Editor {
                 v.extend(self.ucmd_names());
                 g(v, false, true)
             }
-            "filetypecmd" => g(s(&["indent", "plugin", "on", "off"]), true, true),
+            "filetypecmd" => g(s(&["detect", "indent", "plugin", "on", "off"]), true, true),
             "mapclear" => g(s(&["<buffer>"]), true, true),
             "messages" => g(s(&["clear"]), true, true),
             "history" => g(s(&[":", "=", "@", ">", "?", "/", "cmd", "search", "expr", "input", "debug", "all"]), true, true),

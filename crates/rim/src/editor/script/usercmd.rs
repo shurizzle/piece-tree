@@ -50,6 +50,8 @@ pub(in crate::editor) struct Ucmd {
     pub compl: Option<&'static str>,
     pub compl_arg: Option<String>,
     pub addr: AddrType,
+    /// `uc_desc`: the description of an API command, none when empty.
+    desc: Option<String>,
     /// `uc_script_ctx`: the script, which run of it, and the line it was defined on.
     sid: usize,
     seq: usize,
@@ -126,6 +128,8 @@ struct Attrs {
     compl: Option<&'static str>,
     compl_arg: Option<String>,
     addr: AddrType,
+    /// The `desc` of `nvim_create_user_command()` (`uc_desc`), none when empty.
+    desc: Option<String>,
 }
 
 /// `uc_scan_attr`: one attribute, `attr` without its `-`; `full` is the attribute and the rest of the line.
@@ -493,7 +497,7 @@ impl Editor {
     }
 
     fn ex_command_inner(&mut self, arg: &str, forceit: bool) -> Result<(), String> {
-        let mut a = Attrs { argt: 0, def: -1, buffer: false, compl: None, compl_arg: None, addr: AddrType::None };
+        let mut a = Attrs { argt: 0, def: -1, buffer: false, compl: None, compl_arg: None, addr: AddrType::None, desc: None };
         let has_attr = arg.starts_with('-');
         let mut p = arg;
         while let Some(rest) = p.strip_prefix('-') {
@@ -537,7 +541,7 @@ impl Editor {
             .collect();
         let (sid, lnum) = self.current_sctx();
         let seq = self.scripts.cur_seq;
-        let uc = Ucmd { name: name.to_string(), rep, argt: a.argt, def: a.def, compl: a.compl, compl_arg: a.compl_arg, addr: a.addr, sid, seq, lnum };
+        let uc = Ucmd { name: name.to_string(), rep, argt: a.argt, def: a.def, compl: a.compl, compl_arg: a.compl_arg, addr: a.addr, desc: a.desc, sid, seq, lnum };
         let id = buf.unwrap_or(self.buf.id);
         let gap = if a.buffer { &mut self.buffer_mut(id).expect("the caller found the buffer").ucmds } else { &mut self.ucmds };
         match gap.binary_search_by(|u| u.name.as_str().cmp(name)) {
@@ -790,7 +794,7 @@ impl Editor {
         if get("range").is_some() && get("count").is_some() {
             return Err("Cannot use both 'range' and 'count'".into());
         }
-        let mut a = Attrs { argt: 0, def: -1, buffer: buf.is_some(), compl: None, compl_arg: None, addr: AddrType::None };
+        let mut a = Attrs { argt: 0, def: -1, buffer: buf.is_some(), compl: None, compl_arg: None, addr: AddrType::None, desc: None };
         match get("nargs") {
             Some(Value::Int(0)) | None => {}
             Some(Value::Int(1)) => a.argt |= EXTRA | NOSPC | NEEDARG,
@@ -841,6 +845,11 @@ impl Editor {
             }
         }
         let force = get("force").map_or(Ok(true), |v| api_bool("force", &v))?;
+        match get("desc") {
+            None => {}
+            Some(Value::Str(s)) => a.desc = (!s.is_empty()).then(|| s.to_string()),
+            Some(v) => return Err(format!("Invalid 'desc': expected String, got {}", api_type(&v))),
+        }
         match get("complete") {
             None => {}
             Some(Value::Str(s)) => match parse_compl_arg(&s, &s, &mut a.argt) {
@@ -893,6 +902,7 @@ impl Editor {
             let items = [
                 ("name", s(&uc.name)),
                 ("definition", s(&uc.rep)),
+                ("desc", s(uc.desc.as_deref().unwrap_or(""))),
                 ("script_id", Value::Int(uc.sid as i64)),
                 ("bang", Value::Bool(a & BANG != 0)),
                 ("bar", Value::Bool(a & TRLBAR != 0)),

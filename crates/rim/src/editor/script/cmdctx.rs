@@ -31,6 +31,17 @@ pub(super) fn intern(s: String) -> &'static str {
     })
 }
 
+/// The commands of Neovim's `ex_cmds.lua` (v0.13.0) that take one file name (`EX_XFILE | EX_NOSPC`), sorted: a blank does not
+/// start another argument (`set_context_for_wildcard_arg`).
+const FILE1_CMDS: &[&str] = &[
+    "badd", "balt", "bcd", "bchdir", "caddfile", "cd", "cfile", "cgetfile", "chdir", "connect", "diffpatch", "diffsplit", "edit",
+    "ex", "exit", "file", "find", "laddfile", "lcd", "lchdir", "lfile", "lgetfile", "loadview", "luafile", "mkexrc", "mksession",
+    "mkview", "mkvimrc", "mzfile", "new", "packadd", "pedit", "perlfile", "py3file", "pyfile", "pyxfile", "read", "recover",
+    "rshada", "rubyfile", "rundo", "rviminfo", "saveas", "sfind", "source", "split", "sview", "tabedit", "tabfind", "tabnew",
+    "tcd", "tchdir", "tclfile", "trust", "update", "view", "visual", "vnew", "vsplit", "wNext", "wnext", "wprevious", "wq",
+    "wqall", "write", "wshada", "wundo", "wviminfo", "xit",
+];
+
 /// `skip_range`: the range at the start of `s`, as far as it goes (patterns and marks included).
 fn skip_range(s: &str, mut p: usize) -> Option<usize> {
     let b = s.as_bytes();
@@ -172,6 +183,11 @@ impl Editor {
             }
         }
         let filter = matches!(long, "read" | "write" | "update") && s[at..].starts_with('!');
+        // `:w >> file` appends: the file name comes after the `>>` (`set_one_cmd_context`).
+        if matches!(long, "write" | "update") && s[at..].starts_with('>') {
+            at += if s[at..].starts_with(">>") { 2 } else { 1 };
+            at = s.len() - s[at..].trim_start_matches([' ', '\t']).len();
+        }
         // `|` starts the next command, `"` a comment (not in `:read !cmd`, where they belong to the shell, nor in an expression, which
         // has its own rules).
         if !filter && !matches!(row[0], "expression" | "function" | "var") && (row[7] == "command" || row[8].is_empty() && !row[0].is_empty()) {
@@ -197,16 +213,18 @@ impl Editor {
             return r;
         }
         // The blanks that end an argument (not escaped).
+        // `set_context_for_wildcard_arg`: a blank is part of the one name of an `EX_NOSPC` command, unless it filters (`:r!` too).
+        let nospc = !filter && !(long == "read" && bang) && FILE1_CMDS.binary_search(&long).is_ok();
         let (mut tokens, mut last, mut i) = (0, at, at);
         while i < b.len() {
             match b[i] {
                 b'\\' if i + 1 < b.len() => i += 2,
-                b' ' | b'\t' => {
+                b' ' | b'\t' if !nospc => {
                     tokens += 1;
                     i += 1;
                     last = i;
                 }
-                b'|' if matches!(row[0], "shellcmd" | "file") => {
+                b'|' if nospc || matches!(row[0], "shellcmd" | "file") => {
                     tokens += 1;
                     i += 1;
                     last = i;
@@ -265,6 +283,8 @@ impl Editor {
                 kind = "environment";
                 start += 1;
             }
+            // `:connect` is `EX_XFILE`: the `$` is skipped before `set_context_by_cmdname` sets `EXPAND_CONNECT` (no name).
+            "" if long == "connect" && s[start..].starts_with('$') && !s[start..].contains('/') => start += 1,
             // `set_context_by_cmdname`: 'findfunc' lists the files of `:find` (`EXPAND_FINDFUNC`, a kind without a name).
             "file_in_path" if matches!(long, "find" | "sfind" | "tabfind") && !self.get_findfunc().0.is_empty() => kind = "findfunc",
             _ => {}

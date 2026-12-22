@@ -7,7 +7,7 @@ use super::script::filesearch::{FNAME_EXP, FNAME_HYP, FNAME_INCL, FNAME_MESS, FN
 use super::{Editor, Mode, graphemes};
 
 impl Editor {
-    /// `eval_includeexpr`: 'includeexpr' with `v:fname` set to `name`, as `eval_to_string_safe` gives it (in the sandbox when the option
+    /// `eval_includeexpr`: 'includeexpr' with `v:fname` set to `name`, as `eval_expr_option_tv` gives it (in the sandbox when the option
     /// was set from a modeline or in the sandbox); none after an error.
     fn eval_includeexpr(&mut self, name: &str) -> Option<String> {
         self.vim_vars.borrow_mut().insert("fname".into(), Value::Str(name.into()));
@@ -27,8 +27,7 @@ impl Editor {
         self.scripts.calls = saved_calls;
         self.vim_vars.borrow_mut().insert("fname".into(), Value::Str("".into()));
         match r {
-            // `typval2string` without `join_list`: a List or a Dictionary is its `string()`, the rest `tv_get_string`.
-            Ok(v @ (Value::List(_) | Value::Dict(_))) => Some(v.encode(super::script::value::Enc::String).0),
+            // `eval_expr_option_tv` and `tv_get_string`: a List or a Dictionary is `E730`/`E731` and an empty name.
             Ok(v) => Some(self.to_string(&v).unwrap_or_else(|m| {
                 self.error(m);
                 String::new()
