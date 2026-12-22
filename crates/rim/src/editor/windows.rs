@@ -312,14 +312,11 @@ fn lengths(total: usize, keeps: &[Option<usize>], asks: &[Option<usize>], min: u
     out
 }
 
-/// What `Split::halve` needs to know of the rows: the status row of the windows, the text rows of the new window and, when
-/// `win_split_ins` leaves the old one a number of its own, the text rows of the old one.
+/// What `Split::halve` needs to know of the rows: the status row of the new window and its text rows.
 #[derive(Clone, Copy)]
 pub struct Halve {
     pub new_below: usize,
-    pub old_below: usize,
     pub new_text: usize,
-    pub old_text: Option<usize>,
 }
 
 impl Split {
@@ -585,7 +582,7 @@ impl Split {
     /// After `insert(at, new, row)` without `equalalways`: the new window takes half of what `at`
     /// had (`rects` is the layout before), the other windows keep their size.
     pub fn halve(&mut self, at: usize, new: usize, rects: &[(usize, Rect)], row: bool, rows: Halve) -> bool {
-        let Halve { new_below, old_below, new_text, old_text } = rows;
+        let Halve { new_below, new_text } = rows;
         let is_row = matches!(self, Split::Row(_));
         let (Split::Row(v) | Split::Col(v)) = self else { return false };
         if is_row == row
@@ -601,8 +598,7 @@ impl Split {
                 (n, old.saturating_sub(n + 1).max(1))
             } else {
                 let n = new_text.max(1) + new_below;
-                // `old_text`: the rows `win_split_ins` leaves the old window (its status row is the one after them).
-                (n, old_text.map_or_else(|| old.saturating_sub(n), |t| t.max(1) + old_below))
+                (n, old.saturating_sub(n))
             };
             ext[i] = n;
             ext[j] = o;
@@ -1989,10 +1985,6 @@ impl Editor {
         let before = self.win_rects();
         let before_frames = self.frame_rects();
         let before_status = true;
-        // `win_split_ins`: a single window with a fixed height that gets its status row loses it from `oldwin_height` twice (the
-        // `win_setheight_win` above counted it already): a row of the screen stays unused.
-        let old_text = (!row && need_status == 1 && self.fixed_size(self.win.id).0.is_some())
-            .then(|| before_frames.iter().find(|(id, _)| *id == self.win.id).map(|(_, r)| r.h).unwrap_or(0).saturating_sub(2).saturating_sub(new_size0 + 1));
         // `win_split_ins`: the cursor keeps its place in the old window, by its old height, and the new window takes that place.
         if !did_set_fraction {
             self.set_fraction(self.win.rows);
@@ -2026,8 +2018,8 @@ impl Editor {
         } else {
             // `win_split_ins`: the new window takes half of the old one; the sizes are made equal when a window next to it is
             // bigger than one of the halves (or when they do not fit), `win_equal(wp, true, dir)`.
-            let (new_below, old_below) = (self.below_of(wid) as usize, self.below_of(self.win.id) as usize);
-            self.split.halve(self.win.id, wid, &before_frames, row, Halve { new_below, old_below, new_text: new_size0, old_text });
+            let new_below = self.below_of(wid) as usize;
+            self.split.halve(self.win.id, wid, &before_frames, row, Halve { new_below, new_text: new_size0 });
             if needs_equal {
                 let provisional = self.win_rects();
                 // `vertical ? (dir == 'v' ? 'b' : 'h') : (dir == 'h' ? 'b' : 'v')`.
@@ -2896,8 +2888,8 @@ impl Editor {
 
 
     /// `close_others(message, forceit)` (`:only`, `Ctrl+W o`): every other window goes, except one whose buffer is changed and
-    /// would be lost (not hidden, in no other window, no `!`).
-    pub(super) fn only_window(&mut self, forceit: bool, message: bool) {
+    /// would be lost (not hidden, in no other window, no `!`). A 'winpinned' window stays unless `ignore_pinned` (`:tabclose`).
+    pub(super) fn only_window(&mut self, forceit: bool, message: bool, ignore_pinned: bool) {
         // `close_others` from a floating window: nothing, said outside autocommands.
         if self.in_aucmd_win() || self.win.float.is_some() {
             if message && !self.au.busy {
@@ -2912,7 +2904,7 @@ impl Editor {
             return;
         }
         for id in self.win_list() {
-            if id == self.win.id || self.window_by_id(id).is_none() {
+            if id == self.win.id || self.window_by_id(id).is_none_or(|w| w.opts.winpinned && !ignore_pinned) {
                 continue;
             }
             let Some(buf) = self.windows.iter().find(|w| w.id == id).map(|w| w.buf) else { continue };
@@ -2938,7 +2930,8 @@ impl Editor {
             let free = !self.buffer(buf).is_some_and(|b| self.buf_hide_of(b)) && !changed;
             let _ = self.win_close(id, free);
         }
-        if message && self.win_list().len() > 1 {
+        // Only when a window that is not pinned is left.
+        if message && self.win_list().len() > 1 && self.win_list().into_iter().any(|id| id != self.win.id && self.window_by_id(id).is_some_and(|w| !w.opts.winpinned)) {
             self.error("E445: Other window contains changes");
         }
     }

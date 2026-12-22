@@ -962,6 +962,8 @@ impl Editor {
             Some(Value::Int(self.win.opts.scrolloff.map_or(-1, |n| n as i64)))
         } else if scope_local && crate::editor::options::long(name) == Some("sidescrolloff") {
             Some(Value::Int(self.win.opts.sidescrolloff.map_or(-1, |n| n as i64)))
+        } else if scope_local && crate::editor::options::long(name) == Some("scrolloffpad") {
+            Some(Value::Int(self.win.opts.scrolloffpad.map_or(-1, |n| n as i64)))
         } else if scope_local && crate::editor::options::long(name) == Some("fillchars") {
             Some(Value::Str(self.win.opts.fillchars.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("listchars") {

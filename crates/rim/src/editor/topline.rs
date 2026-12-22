@@ -42,6 +42,8 @@ pub(super) const VALID_BOTLINE_AP: u8 = 128;
 pub(super) struct View {
     pub valid: u8,
     cursor: (usize, usize, usize),
+    /// `w_topline_cursor_lnum`: the cursor line `VALID_TOPLINE` was set for; the flag is only right while the cursor stays in it.
+    topline_cursor: usize,
     skip: isize,
     left: usize,
     text: Option<Text>,
@@ -65,7 +67,7 @@ pub(super) struct View {
 /// `win_alloc` and `win_init_empty`: a window not drawn yet has its bottom line at 2.
 impl Default for View {
     fn default() -> Self {
-        Self { valid: 0, cursor: (0, 0, 0), skip: 0, left: 0, text: None, botline: 2, empty_rows: 0, filler_rows: 0, cline_row: 0, cline_height: 0, virtcol: 0, wl: Vec::new(), wl_text: None, wl_log: 0 }
+        Self { valid: 0, cursor: (0, 0, 0), topline_cursor: 0, skip: 0, left: 0, text: None, botline: 2, empty_rows: 0, filler_rows: 0, cline_row: 0, cline_height: 0, virtcol: 0, wl: Vec::new(), wl_text: None, wl_log: 0 }
     }
 }
 
@@ -94,6 +96,16 @@ impl Editor {
     /// `get_scrolloff_value`: the local `'scrolloff'`, else the global one; not cut to half the window as `scrolloff()` does.
     pub(super) fn so_value(&self) -> isize {
         if self.showing_match { 0 } else { self.win.opts.scrolloff.unwrap_or(self.global_opts.scrolloff) as isize }
+    }
+
+    /// `use_scrolloffpad`: 'scrolloffpad' (a flag: above 0 is on) adds to 'scrolloff' in the automatic scrolling for the cursor.
+    fn use_scrolloffpad(&self) -> bool {
+        self.so_value() > 0 && self.win.opts.scrolloffpad.unwrap_or(self.global_opts.scrolloffpad) > 0
+    }
+
+    /// `scrolloffpad_eof_pressure`: there are fewer lines of the buffer below `lnum` than the `so` lines of context asked for.
+    fn scrolloffpad_eof_pressure(&self, lnum: isize, so: isize) -> bool {
+        self.use_scrolloffpad() && so > 0 && lnum > self.nlines() - so
     }
 
     pub(super) fn nlines(&self) -> isize {
@@ -225,6 +237,12 @@ impl Editor {
         }
     }
 
+    /// `set_topline_valid`: the view is right for the cursor line as it is now; a cursor check that comes later keeps it.
+    pub(super) fn set_topline_valid(&mut self) {
+        self.win.view.topline_cursor = self.win.line;
+        self.win.view.valid |= VALID_TOPLINE;
+    }
+
     /// `check_cursor_moved`: the flags that the cursor line, column or the skipped part of the top line has outdated are cleared.
     pub(super) fn check_cursor_moved(&mut self) {
         let cur = (self.win.line, self.win.col, self.win.coladd);
@@ -238,7 +256,7 @@ impl Editor {
             return;
         }
         if cur.0 != v.cursor.0 {
-            v.valid &= !(VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CHEIGHT | VALID_CROW | VALID_TOPLINE);
+            v.valid &= !(VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CHEIGHT | VALID_CROW);
             if toggled {
                 v.valid &= !(VALID_BOTLINE | VALID_BOTLINE_AP);
                 // `redraw_later(wp, UPD_NOT_VALID)`: `w_lines_valid` is 0.
@@ -398,6 +416,10 @@ impl Editor {
     /// `update_topline`: moves the top line so that the cursor is in the window with `'scrolloff'` lines around it.
     pub(super) fn update_topline(&mut self) {
         self.check_cursor_moved();
+        // The cursor checks keep `w_valid_cursor`: the view is pending while the cursor is not in the line it was made for.
+        if self.win.line != self.win.view.topline_cursor {
+            self.win.view.valid &= !VALID_TOPLINE;
+        }
         if self.win.view.valid & VALID_TOPLINE != 0 {
             return;
         }
@@ -412,6 +434,7 @@ impl Editor {
         let (nl, h, so) = (self.nlines(), self.view_height(), self.so_value());
         let (old_top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
         let mut check_botline = false;
+        let eof_pressure = self.scrolloffpad_eof_pressure(cur, so);
         if nl == 1 && self.buf.doc.text().line(0).is_empty() {
             // `buf_is_empty`
             (self.win.top, self.win.top_sub) = (0, 0);
@@ -459,10 +482,13 @@ impl Editor {
                 } else {
                     old_top + so - cur
                 };
-                if n >= halfheight {
+                let min_scroll = self.scrolljump_value();
+                if eof_pressure {
+                    self.scroll_cursor_halfway(true, true);
+                } else if n >= halfheight && min_scroll < halfheight {
                     self.scroll_cursor_halfway(false, false);
                 } else {
-                    self.scroll_cursor_top(self.scrolljump_value(), false);
+                    self.scroll_cursor_top(min_scroll, false);
                     check_botline = true;
                 }
             } else {
@@ -481,11 +507,11 @@ impl Editor {
                 self.validate_botline();
             }
             let (botline, empty) = (self.win.view.botline, self.win.view.empty_rows);
-            if botline <= nl {
+            if botline <= nl || self.use_scrolloffpad() {
                 if cur < botline {
                     if cur >= botline - so || self.win_lines_concealed() {
                         // Cursor a few lines above botline: are there 'scrolloff' rows below it?
-                        let mut n = empty + self.win.view.filler_rows;
+                        let mut n = if eof_pressure { 0 } else { empty } + self.win.view.filler_rows;
                         let mut loff = LineOff { lnum: cur, fill: 0, height: 0 };
                         // In a fold go to its last line.
                         if let Some((_, last)) = self.has_folding(cur as i64) {
@@ -498,7 +524,7 @@ impl Editor {
                             }
                             self.botline_forw(&mut loff);
                         }
-                        if n >= so {
+                        if n >= so && !eof_pressure {
                             check_botline = false;
                         }
                     } else {
@@ -527,14 +553,18 @@ impl Editor {
                         cur - botline + 1 + so
                     };
                     if n <= h + 1 {
-                        self.scroll_cursor_bot(self.scrolljump_value(), false);
+                        if eof_pressure {
+                            self.scroll_cursor_halfway(true, true);
+                        } else {
+                            self.scroll_cursor_bot(self.scrolljump_value(), false);
+                        }
                     } else {
-                        self.scroll_cursor_halfway(false, false);
+                        self.scroll_cursor_halfway(eof_pressure, eof_pressure);
                     }
                 }
             }
         }
-        self.win.view.valid |= VALID_TOPLINE;
+        self.set_topline_valid();
         // `do_ecmd` takes `w_scbind_pos` once the top line of the buffer entered is known.
         if self.win.scbind_pos == super::bind::SCBIND_AT_TOP {
             self.win.scbind_pos = self.plines_m_win_fill(1, self.win.top as i64 + 1);
@@ -605,13 +635,21 @@ impl Editor {
                 self.win.topfill = (self.win.topfill - (extra - so) as i64).max(0);
             }
             self.check_topfill(false);
-            if t != old_top || (t == cur && self.skipcol() >= self.cursor_vcols().2 as isize) {
+            if t != old_top {
                 self.win.top_sub = 0;
+            } else if t == cur {
+                let cursor_col = self.cursor_vcols().2 as isize;
+                if self.skipcol() >= cursor_col {
+                    // Skip up to the screen line the cursor is in, so that the position in the line is kept.
+                    let (width1, width2) = self.widths();
+                    let plines_off = if width2 > 0 && cursor_col >= width1 { (cursor_col - width1) / width2 + 1 } else { 0 };
+                    self.win.top_sub = self.skipcol_from_plines(plines_off as usize);
+                }
             }
             if t != old_top || self.win.top_sub != old_sub || self.win.topfill != old_fill {
                 self.clear_valid(VALID_WROW | VALID_CROW | VALID_BOTLINE | VALID_BOTLINE_AP);
             }
-            self.win.view.valid |= VALID_TOPLINE;
+            self.set_topline_valid();
         }
     }
 
@@ -744,7 +782,8 @@ impl Editor {
             if i < scrolled { 9999 } else { n }
         };
         if line_count >= h && line_count > min_scroll {
-            self.scroll_cursor_halfway(false, true);
+            let eof_pressure = self.scrolloffpad_eof_pressure(cln, so);
+            self.scroll_cursor_halfway(eof_pressure, true);
         } else if line_count > 0 {
             self.scrollup(if self.sms_on() { scrolled } else { line_count }, true);
         }
@@ -753,7 +792,7 @@ impl Editor {
             let v = &mut self.win.view;
             (v.botline, v.empty_rows, v.valid) = (old_botline, old_empty, old_valid);
         }
-        self.win.view.valid |= VALID_TOPLINE;
+        self.set_topline_valid();
         // The cursor is still in view after the skipped part changed for `zb`.
         if set_topbot {
             self.cursor_correct_sms();
@@ -1022,7 +1061,7 @@ impl Editor {
             // `'scrolloff'` context for the cursor. `VALID_TOPLINE` is set, otherwise the screen jumps back at the end of the file.
             self.cursor_correct();
             self.check_cursor_moved();
-            self.win.view.valid |= VALID_TOPLINE;
+            self.set_topline_valid();
             // Moved back to where we were: at least move the cursor, or it is stuck at one position.
             while self.win.top == prev_top && self.win.top_sub == prev_sub && self.win.topfill == prev_fill {
                 if up {
@@ -1033,7 +1072,7 @@ impl Editor {
                     break;
                 }
                 self.check_cursor_moved();
-                self.win.view.valid |= VALID_TOPLINE;
+                self.set_topline_valid();
             }
         }
         self.cursor_correct_sms();
@@ -1062,6 +1101,7 @@ impl Editor {
             want_height = (h - used) / 2;
             used = 0;
         }
+        let (mut above, mut below) = (0, 0);
         while topline > 1 {
             if do_sms {
                 self.topline_back_full(&mut loff);
@@ -1086,7 +1126,7 @@ impl Editor {
                 continue;
             }
             // Depending on `prefer_above` a line is added above or below first; this loops twice to avoid repeating the code.
-            let (mut done, mut above, mut below) = (false, 0, 0);
+            let mut done = false;
             for round in 1..=2 {
                 let add_below = if prefer_above { round == 2 && below < above } else { round == 1 && below <= above };
                 if add_below {
@@ -1136,7 +1176,7 @@ impl Editor {
         self.win.topfill = topfill as i64;
         self.check_topfill(false);
         self.clear_valid(VALID_WROW | VALID_CROW | VALID_BOTLINE | VALID_BOTLINE_AP);
-        self.win.view.valid |= VALID_TOPLINE;
+        self.set_topline_valid();
     }
 
     /// `validate_cursor`: `w_wrow` and `w_wcol` are worked out when they are not valid. The top line must be valid.
@@ -1551,7 +1591,7 @@ impl Editor {
             }
         }
         self.check_cursor_moved();
-        self.win.view.valid |= VALID_TOPLINE;
+        self.set_topline_valid();
     }
 
     /// The line `nv_scroll` (`H`, `M`, `L` with `count`, from 1) moves to, from 0; `correct` is false with an operator pending.

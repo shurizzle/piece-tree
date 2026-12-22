@@ -387,6 +387,7 @@ impl Editor {
             let local = match name {
                 "scrolloff" => Some(self.win.opts.scrolloff.map(|n| n.to_string())),
                 "sidescrolloff" => Some(self.win.opts.sidescrolloff.map(|n| n.to_string())),
+                "scrolloffpad" => Some(self.win.opts.scrolloffpad.map(|n| n.to_string())),
                 "fillchars" => Some(Some(self.win.opts.fillchars.clone()).filter(|f| !f.is_empty())),
                 "listchars" => Some(Some(self.win.opts.listchars.clone()).filter(|f| !f.is_empty())),
                 "statusline" => Some(Some(self.win.opts.statusline.clone()).filter(|f| !f.is_empty())),

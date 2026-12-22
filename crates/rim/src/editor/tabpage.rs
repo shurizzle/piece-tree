@@ -726,6 +726,7 @@ impl Editor {
         }
         let old_curbuf = self.buf.id;
         let prev = self.tabs[self.cur_tab].handle;
+        let save_lastused = self.lastused_tab;
         // Leave autocommands run, the enter ones below.
         let alt = self.alt_tabpage();
         self.goto_tabpage_tp(alt, false, true);
@@ -735,6 +736,12 @@ impl Editor {
             && self.tab_win_list(i).first() == Some(&id)
         {
             self.win_close_othertab(id, free_buf, i);
+        }
+        // Entering the other tab page made the closed one the last used: the one before comes back when it is still there.
+        if let Some(h) = save_lastused
+            && self.tab_by_handle(h).is_some_and(|i| i != self.cur_tab)
+        {
+            self.lastused_tab = Some(h);
         }
         self.au_buf(EVENT_WINENTER, self.buf.id);
         self.au_buf(EVENT_TABENTER, self.buf.id);
@@ -1067,7 +1074,7 @@ impl Editor {
             }
         }
         if self.win_list().len() > 1 {
-            self.only_window(forceit, true);
+            self.only_window(forceit, true, true);
         }
         if self.win_list().len() == 1 {
             let id = self.win.id;

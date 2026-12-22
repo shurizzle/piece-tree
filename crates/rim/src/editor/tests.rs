@@ -7153,20 +7153,20 @@ fn wrap_rows_and_borders() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
-fn a_fixed_height_window_split_with_laststatus_1_leaves_a_row_unused() {
+fn a_fixed_height_window_split_with_laststatus_1_uses_every_row() {
     let mut e = ed("a\nb");
     feed(&mut e, ":set laststatus=1 winfixheight\n");
     e.frame(80, 24);
     feed(&mut e, ":new\n");
     e.frame(80, 24);
-    // Recorded with Neovim (`lines=24 ls=1`, `:set wfh`, `:new`): 11 and 9 text rows, the status rows, and a row left over.
+    // Recorded with Neovim 0.13.0 (`lines=24 ls=1`, `:set wfh`, `:new`): 11 and 10 text rows and the status rows; 0.12 left a row
+    // over (`oldwin_height` lost the status row twice).
     let text = |e: &Editor| e.win_rects().iter().map(|(_, r)| r.h - 1).collect::<Vec<_>>();
     let heights: Vec<usize> = text(&e);
-    assert_eq!(heights, [11, 9]);
-    // Closing the new window keeps the row unused: the window is 22 rows high and the top frame 23.
+    assert_eq!(heights, [11, 10]);
     feed(&mut e, ":close\n");
     e.frame(80, 24);
-    assert_eq!(text(&e), [22]);
+    assert_eq!(text(&e), [23]);
     // A height that is not the one of the top frame is made of its rows (`frame_new_height` with `set_ch`): the command line gets one.
     feed(&mut e, ":resize 22\n");
     e.frame(80, 24);
@@ -14164,4 +14164,49 @@ fn undolist_pages_as_neovim() {
     assert_eq!(shots[0], first);
     let rows: Vec<String> = (1..=4).map(row).collect();
     assert_eq!(redir, format!("\n\nnumber changes  when               saved\n{}\n", rows.join("\n")));
+}
+
+/// 'winpinned' and 'scrolloffpad' as Neovim 0.13.0 has them (recorded with `nvim --clean --headless`).
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn winpinned_windows_survive_fclose_and_only() {
+    let mut e = ed("1\n2\n3\n4\n5\n6\n7\n8\n9\n10");
+    let _ = e.frame(80, 24);
+    script(&mut e, &[
+        "normal! 2G",
+        "let g:c = {'relative':'editor','row':1,'col':1,'width':5,'height':2}",
+        "let ws = map(range(4), {_, i -> nvim_open_win(0, 0, extend(copy(g:c), {'zindex': 10+i}))})",
+        "call setwinvar(ws[1], '&winpinned', 1)",
+    ]);
+    let wins = "echo string(map(nvim_tabpage_list_wins(0), 'index(ws, v:val)'))";
+    // Without a range the count is the cursor line: the two highest floats close, the pinned one is passed over.
+    assert_eq!(script(&mut e, &["fclose", wins]), "[-1, 1, 0]");
+    assert_eq!(script(&mut e, &["fclose!", wins]), "[-1, 1]");
+    assert_eq!(script(&mut e, &["call setwinvar(ws[1], '&wp', 0)", "fclose", wins]), "[-1]");
+    // `:only` keeps a pinned window and says nothing about it.
+    assert_eq!(script(&mut e, &["sp | vsp", "let w = win_getid()", "wincmd j", "call setwinvar(w, '&wp', 1)", "let v:errmsg = ''", "only", "echo winnr('$') (win_getid() != w) v:errmsg"]), "2 1 ");
+    assert_eq!(script(&mut e, &["echo execute('setlocal so?') execute('setlocal sop?')"]), "\n  scrolloff=-1 \n  scrolloffpad=-1");
+    assert_eq!(script(&mut e, &["echo &l:wp &g:sop &l:sop"]), "0 0 -1");
+    assert_eq!(script(&mut e, &["setlocal sop=3", "echo &l:sop &g:sop"]), "3 0");
+    assert_eq!(script(&mut e, &["setlocal sop=-2"]), "E474: Invalid argument: sop=-2");
+}
+
+/// `:setlocal` lists the unset window values of 'scrolloff', 'sidescrolloff' and 'scrolloffpad' as -1 (Neovim 0.13.0, 80 columns).
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn setlocal_lists_unset_window_scrolloffs() {
+    let mut e = ed("a");
+    let _ = e.frame(80, 24);
+    let lines = |e: &mut Editor, c: &str| script(e, &[&format!("let g:l = split(execute('{c}'), \"\\n\")"), "echo join(filter(g:l, 'v:val =~ \"scrolloff\"'), '|')"]);
+    // (The other items of rim's listing are not compared here: the editor of the tests has its own options.)
+    let local = lines(&mut e, "setlocal");
+    for item in ["scrolloff=-1 ", "scrolloffpad=-1 ", "sidescrolloff=-1"] {
+        assert!(local.contains(item), "{item} in {local}");
+    }
+    script(&mut e, &["setlocal so=2"]);
+    assert!(lines(&mut e, "setlocal").contains("scrolloff=2 "));
+    let all = lines(&mut e, "setlocal all");
+    for item in ["scrolloff=2 ", "scrolloffpad=-1 ", "sidescrolloff=-1"] {
+        assert!(all.contains(item), "{item} in {all}");
+    }
 }

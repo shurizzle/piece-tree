@@ -591,6 +591,7 @@ impl Editor {
         }
         let scrolloff = super::options::long(name) == Some("scrolloff");
         let sidescrolloff = super::options::long(name) == Some("sidescrolloff");
+        let scrolloffpad = super::options::long(name) == Some("scrolloffpad");
         let Some(kind) = self.buf.opts.kind(name) else { return Err(format!("E355: Unknown option: {name}")) };
         let old_ul = self.buf.opts.undolevels;
         let op = (op != '=').then_some(op);
@@ -647,7 +648,7 @@ impl Editor {
                     }
                     self.buf.opts.set_flag(name, n != 0);
                     self.ff_out();
-                    self.win_out(self.opt_local, scrolloff, sidescrolloff);
+                    self.win_out(self.opt_local, scrolloff, sidescrolloff, scrolloffpad);
                     self.on_global(|g| g.set_flag(name, n != 0));
                     self.share_global();
                     if super::options::long(name) == Some("scrollbind") {
@@ -657,7 +658,7 @@ impl Editor {
                 } else {
                     self.on_global(|g| { let _ = g.set_number(name, n); });
                     let r = self.buf.opts.set_number(name, n).err().map(String::from);
-                    self.win_out(self.opt_local, scrolloff, sidescrolloff);
+                    self.win_out(self.opt_local, scrolloff, sidescrolloff, scrolloffpad);
                     self.share_global();
                     if r.is_none() && super::options::long(name) == Some("undolevels") {
                         self.did_set_undolevels(old_ul);
@@ -687,7 +688,7 @@ impl Editor {
                 if r.is_none() && let Some((v, l)) = super::options::long(name).and_then(|n| self.buf.opts.gl_pair(n)) {
                     *l = if local { v.clone() } else { String::new() };
                 }
-                self.win_out(self.opt_local, false, false);
+                self.win_out(self.opt_local, false, false, false);
                 // `tabstop_set` gives its message before the one of the option.
                 if let Some(m) = self.buf.opts.first_error.take() {
                     // `syn_add_group`: `msg_source(HLF_W)` before its error.

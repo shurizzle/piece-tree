@@ -389,7 +389,7 @@ impl Editor {
     /// After an option was set: the window takes the scratch fields back. `:set` (not `local`, a modeline) writes the
     /// window's global values too, and a `scrolloff` it names clears the local one (the global value is set by
     /// `on_global`); a modeline gives the window its own `scrolloff` and leaves the global one.
-    pub(super) fn win_out(&mut self, local: bool, scrolloff: bool, sidescrolloff: bool) {
+    pub(super) fn win_out(&mut self, local: bool, scrolloff: bool, sidescrolloff: bool, scrolloffpad: bool) {
         let named = self.buf.opts.touched.clone();
         // `did_set_hlsearch`: setting or resetting 'hlsearch' turns the highlighting on again.
         if named.contains(&"hlsearch") {
@@ -430,12 +430,16 @@ impl Editor {
         }
         self.did_set_background();
         let mut new = WinOpts::load(&self.buf.opts, self.win.opts.scrolloff, self.win.opts.sidescrolloff);
+        new.scrolloffpad = self.win.opts.scrolloffpad;
         new.diff_save = self.win.opts.diff_save.clone();
         if scrolloff {
             new.scrolloff = local.then_some(self.buf.opts.scrolloff);
         }
         if sidescrolloff {
             new.sidescrolloff = local.then_some(self.buf.opts.sidescrolloff);
+        }
+        if scrolloffpad {
+            new.scrolloffpad = local.then_some(self.buf.opts.scrolloffpad);
         }
         // 'showbreak' is global-local as well.
         new.showbreak = self.win.opts.showbreak.clone();
@@ -1163,6 +1167,14 @@ impl Editor {
                     (None, _) => Err("E471: Argument required".into()),
                 }
             }
+            _ if abbr(n, "fc", "fclose") => {
+                // `ex_fclose`: the count is `line1`, the cursor line without a range (`ADDR_OTHER` defaults only `line2`).
+                let count = match r.map(|r| &r.first.base) {
+                    Some(Base::Line(n)) => *n,
+                    _ => self.win.line + 1,
+                };
+                self.win_float_remove(bang, count)
+            }
             _ if abbr(n, "hid", "hide") => {
                 let wnr = self.window_arg(r);
                 self.ex_hide(wnr);
@@ -1179,7 +1191,7 @@ impl Editor {
                         self.win_enter(id);
                     }
                 }
-                self.only_window(bang, true);
+                self.only_window(bang, true, false);
                 Ok(())
             }
             "let" => self.let_cmd(a, false),
@@ -1795,11 +1807,12 @@ impl Editor {
         self.opts_in();
         // `validate_option_value`: the unset value (-1) of a global-local option is always allowed for the local value; it drops the
         // local one. A word that is exactly that is taken out of the arguments.
-        let (mut unset_so, mut unset_siso) = (false, false);
+        let (mut unset_so, mut unset_siso, mut unset_sop) = (false, false, false);
         let args = if local {
             let words: Vec<&str> = arg.split(' ').filter(|w| match *w {
                 "so=-1" | "scrolloff=-1" => { unset_so = true; false }
                 "siso=-1" | "sidescrolloff=-1" => { unset_siso = true; false }
+                "sop=-1" | "scrolloffpad=-1" => { unset_sop = true; false }
                 _ => true,
             }).collect();
             words.join(" ")
@@ -1857,12 +1870,15 @@ impl Editor {
                 }
             }
         }
-        self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"));
+        self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"), super::options::Options::names(&args, "scrolloffpad"));
         if unset_so {
             self.win.opts.scrolloff = None;
         }
         if unset_siso {
             self.win.opts.sidescrolloff = None;
+        }
+        if unset_sop {
+            self.win.opts.scrolloffpad = None;
         }
         // `changed_window_setting`: the virtual column worked out for the cursor is not right when what a Tab or a char takes changed.
         if ["tabstop", "vartabstop", "list", "wrap", "listchars", "showbreak"].iter().any(|n| super::options::Options::names(&args, n)) {

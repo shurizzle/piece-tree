@@ -1283,4 +1283,24 @@ impl Editor {
         }
         if ok { Ok(()) } else { Err(format!("Failed to switch to buffer {b}")) }
     }
+
+    /// `win_float_remove` (`:fclose`): the floats, the highest first, close until `count` did (all of them with `bang`); a hidden or a
+    /// 'winpinned' one stays.
+    pub(super) fn win_float_remove(&mut self, bang: bool, count: usize) -> Result<(), String> {
+        let mut wins: Vec<(usize, i64)> = self.floats.iter().rev().filter_map(|&id| self.window_by_id(id).filter(|w| !w.config.hide && !w.opts.winpinned).map(|w| (id, w.config.zindex))).collect();
+        wins.sort_by_key(|&(_, z)| std::cmp::Reverse(z));
+        let mut count = count;
+        for (id, _) in wins {
+            if self.win_list().contains(&id) {
+                self.win_close(id, false)?;
+            }
+            if !bang {
+                count = count.saturating_sub(1);
+                if count == 0 {
+                    break;
+                }
+            }
+        }
+        Ok(())
+    }
 }

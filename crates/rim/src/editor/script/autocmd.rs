@@ -2210,9 +2210,9 @@ impl Editor {
 }
 
 /// The global-local options (`scope = { 'global', 'buf' }` or `{ 'global', 'win' }` in `options.lua`).
-const GLOBAL_LOCAL: [&str; 33] = [
+const GLOBAL_LOCAL: [&str; 34] = [
     "autocomplete", "autoread", "backupcopy", "completeopt", "define", "dictionary", "diffanchors", "equalprg", "errorformat", "fillchars", "findfunc",
-    "formatprg", "fsync", "grepformat", "grepprg", "include", "keywordprg", "lispwords", "listchars", "makeencoding", "makeprg", "path", "scrolloff",
+    "formatprg", "fsync", "grepformat", "grepprg", "include", "keywordprg", "lispwords", "listchars", "makeencoding", "makeprg", "path", "scrolloff", "scrolloffpad",
     "showbreak", "sidescrolloff", "statusline", "tagcase", "tags", "thesaurus", "thesaurusfunc", "undolevels", "virtualedit", "winbar",
 ];
 

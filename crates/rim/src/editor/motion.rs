@@ -945,11 +945,6 @@ impl Editor {
         let add = self.pending_coladd.take();
         let old_add = self.win.coladd;
         self.win.line = to.0;
-        // `nv_pipe` and `nv_scroll` go through `beginline`, which ends with `adjust_skipcol`.
-        if key == '|' {
-            self.win.col = 0;
-            self.adjust_skipcol();
-        }
         let col = to.1.min(self.line_chars(to.0).saturating_sub(1));
         match key {
             // `coladvance` already allows the position past the end where the mode does (Visual).
@@ -1000,10 +995,11 @@ impl Editor {
             self.win.coladd = a;
         }
         self.fdo_motion(key, from);
-        // `oneright`, `oneleft`, `beginline`, `bck_word`, `bckend_word` and `nv_screengo` end with `adjust_skipcol`.
+        // `oneright`, `oneleft`, `beginline`, `bck_word`, `bckend_word`, `nv_pipe` and `nv_screengo` end with `adjust_skipcol`
+        // (`nv_pipe` for the column it ends in, not column zero).
         // `bckend_word` leaves early (no `adjust_skipcol`) at the start of the file or an `eol` stop.
         let early = std::mem::take(&mut self.ge_early) && matches!(key, G_END_BACK | G_END_BACK_BIG);
-        if !early && matches!(key, G_HOME | G_CARET | G_MID | G_MIDDLE | ' ' | '\x08' | 'h' | 'l' | 'b' | 'B' | '0' | '^' | '_' | '+' | '-' | '\r' | 'H' | 'M' | 'L' | 'G' | 'g' | G_END_BACK | G_END_BACK_BIG | G_DOWN | G_UP) {
+        if !early && matches!(key, G_HOME | G_CARET | G_MID | G_MIDDLE | ' ' | '\x08' | 'h' | 'l' | 'b' | 'B' | '0' | '^' | '_' | '+' | '-' | '\r' | 'H' | 'M' | 'L' | 'G' | 'g' | G_END_BACK | G_END_BACK_BIG | G_DOWN | G_UP | '|') {
             self.adjust_skipcol();
         }
     }

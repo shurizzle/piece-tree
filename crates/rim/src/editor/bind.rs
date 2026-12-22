@@ -17,8 +17,10 @@ pub(super) struct BindState {
     old_leftcol: usize,
     /// `did_syncbind`: a `:syncbind` was just used, the next check only takes the positions.
     pub did_syncbind: bool,
-    /// `prev_curwin`, `prev_cursor` of `do_check_cursorbind`.
+    /// `prev_curwin`, `prev_curbuf`, `prev_changedtick`, `prev_cursor` of `do_check_cursorbind`.
     prev_curwin: Option<usize>,
+    prev_curbuf: usize,
+    prev_changedtick: u64,
     prev_cursor: (usize, usize, usize),
 }
 
@@ -158,10 +160,12 @@ impl Editor {
     /// `do_check_cursorbind`: the 'cursorbind' windows of the tab page put their cursor on the line and column of the current one.
     pub(super) fn do_check_cursorbind(&mut self) {
         let pos = (self.win.line, self.win.col, self.win.coladd);
-        if self.bind.prev_curwin == Some(self.win.id) && self.bind.prev_cursor == pos {
+        // After a change the corresponding line in a diff may be different.
+        let tick = self.buf.changedtick;
+        if self.bind.prev_curwin == Some(self.win.id) && self.bind.prev_curbuf == self.buf.id && self.bind.prev_changedtick == tick && self.bind.prev_cursor == pos {
             return;
         }
-        (self.bind.prev_curwin, self.bind.prev_cursor) = (Some(self.win.id), pos);
+        (self.bind.prev_curwin, self.bind.prev_curbuf, self.bind.prev_changedtick, self.bind.prev_cursor) = (Some(self.win.id), self.buf.id, tick, pos);
         let (line, old_curbuf) = (self.win.line, self.buf.id);
         let col = self.line_byte(line, self.win.col);
         let coladd = self.win.coladd;
@@ -212,6 +216,9 @@ impl Editor {
                 // Only scroll when 'scrollbind' hasn't done this.
                 if !e.win.opts.scrollbind {
                     e.update_topline();
+                } else {
+                    // A later view query must not scroll an already bound view.
+                    e.set_topline_valid();
                 }
             });
         }

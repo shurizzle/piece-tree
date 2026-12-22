@@ -843,12 +843,14 @@ impl Frame {
         let parent = self.at(parent_path);
         let (gone_w, gone_h) = (parent.kids[i].w, parent.kids[i].h);
         let n = parent.kids.len();
+        // A frame with a fixed size keeps it when it can (9.2.1174); the width asks `frame_fixed_height` too, as Neovim does.
+        let wf = !parent.kids[to].fixed_height(cx);
         if parent.row {
             let nw = parent.kids[to].w + gone_w;
-            parent.kids[to].new_width(cx, nw, to == i + 1, false, right && to + 1 == n);
+            parent.kids[to].new_width(cx, nw, to == i + 1, wf, right && to + 1 == n);
         } else {
             let nh = parent.kids[to].h + gone_h;
-            parent.kids[to].new_height(cx, nh, to == i + 1, false);
+            parent.kids[to].new_height(cx, nh, to == i + 1, wf);
         }
         parent.kids.remove(i);
         if parent.row {
