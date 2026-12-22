@@ -548,10 +548,12 @@ impl Editor {
         if dst == self.cur_tab || (nr > 0 && dst + 1 == self.cur_tab) {
             return;
         }
+        let old_nr = self.cur_tab + 1;
         let t = self.tabs.remove(self.cur_tab);
         let at = if nr <= 0 { 0 } else if dst < self.cur_tab { dst + 1 } else { dst };
         self.tabs.insert(at, t);
         self.cur_tab = at;
+        self.tabmoved_au(old_nr, at + 1);
     }
 
     /// `win_new_tabpage(after, filename, true)`: a new tab page after tab page `after` (0: the current one, 1: first) with one window

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 Error in {file}:
 line    3:
@@ -16,16 +16,14 @@ E474: Invalid argument: vts=,4
 
 Error in {file}:
 line    3:
-E475: Invalid argument: 4,
-E474: Invalid argument: vts=4,
+E475: Invalid argument: 4,: vts=4,
 '4,8' '
   vartabstop=4,8'
 "---
 
 Error in {file}:
 line    3:
-E487: Argument must be positive
-E474: Invalid argument: vts=0,4
+E487: Argument must be positive: vts=0,4
 '4,8' '
   vartabstop=4,8'
 "---
@@ -50,16 +48,14 @@ E474: Invalid argument: vts=x
 
 Error in {file}:
 line    3:
-E475: Invalid argument: 99999
-E474: Invalid argument: vts=99999
+E475: Invalid argument: 99999: vts=99999
 '4,8' '
   vartabstop=4,8'
 "---
 
 Error in {file}:
 line    3:
-E475: Invalid argument: 10000
-E474: Invalid argument: vts=10000
+E475: Invalid argument: 10000: vts=10000
 '4,8' '
   vartabstop=4,8'
 "---
@@ -116,24 +112,21 @@ E474: Invalid argument: vts=4,+8
 
 Error in {file}:
 line    3:
-E475: Invalid argument: 1,
-E474: Invalid argument: vts=1,
+E475: Invalid argument: 1,: vts=1,
 '4,8' '
   vartabstop=4,8'
 "---
 
 Error in {file}:
 line    3:
-E487: Argument must be positive
-E474: Invalid argument: vts=00
+E487: Argument must be positive: vts=00
 '4,8' '
   vartabstop=4,8'
 "---
 
 Error in {file}:
 line    3:
-E487: Argument must be positive
-E474: Invalid argument: vts=0,0
+E487: Argument must be positive: vts=0,0
 '4,8' '
   vartabstop=4,8'
 "---
@@ -147,16 +140,14 @@ E474: Invalid argument: vts=,
 
 Error in {file}:
 line    3:
-E487: Argument must be positive
-E474: Invalid argument: vts=4,0
+E487: Argument must be positive: vts=4,0
 '4,8' '
   vartabstop=4,8'
 "---
 
 Error in {file}:
 line    3:
-E475: Invalid argument: 2147483648
-E474: Invalid argument: vts=2147483648
+E475: Invalid argument: 2147483648: vts=2147483648
 '4,8' '
   vartabstop=4,8'
 "---
@@ -190,14 +181,12 @@ E474: Invalid argument
 Error in {file}:
 line    2:
 E475: Invalid argument: 4,
-E474: Invalid argument
 '4,8'
 "---
 
 Error in {file}:
 line    2:
 E487: Argument must be positive
-E474: Invalid argument
 '4,8'
 "---
 
@@ -219,14 +208,12 @@ E474: Invalid argument
 Error in {file}:
 line    2:
 E475: Invalid argument: 99999
-E474: Invalid argument
 '4,8'
 "---
 
 Error in {file}:
 line    2:
 E475: Invalid argument: 10000
-E474: Invalid argument
 '4,8'
 "---
 
@@ -278,21 +265,18 @@ E474: Invalid argument
 Error in {file}:
 line    2:
 E475: Invalid argument: 1,
-E474: Invalid argument
 '4,8'
 "---
 
 Error in {file}:
 line    2:
 E487: Argument must be positive
-E474: Invalid argument
 '4,8'
 "---
 
 Error in {file}:
 line    2:
 E487: Argument must be positive
-E474: Invalid argument
 '4,8'
 "---
 
@@ -305,14 +289,12 @@ E474: Invalid argument
 Error in {file}:
 line    2:
 E487: Argument must be positive
-E474: Invalid argument
 '4,8'
 "---
 
 Error in {file}:
 line    2:
 E475: Invalid argument: 2147483648
-E474: Invalid argument
 '4,8'
 "---
 
@@ -598,7 +580,7 @@ E474: Invalid argument: vts=x
 3 4,8
 "---
 
-Vim(set):E475: Invalid argument: 4,
+Vim(set):E475: Invalid argument: 4,: vts=4,
 "---
 
 Vim(set):E474: Invalid argument: vts=4,,

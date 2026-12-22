@@ -777,16 +777,16 @@ impl Editor {
         self.scripts.cmod_filter = filter;
     }
 
-    /// `filemess(buf, name, "")` as a write begins: a redirection gets the line the screen overwrites (after a break), the screen
-    /// shows `screen`.
-    pub(super) fn filemess_busy(&mut self, name: &str, screen: String) {
+    /// `filemess(buf, name, "")` as a read or a write begins: a redirection gets the line the screen overwrites, the screen shows
+    /// `screen`. A write's `msg_with_id` starts a line of its own; a read's `msg_outtrans` goes on the one `msg_start` began.
+    pub(super) fn filemess_busy(&mut self, name: &str, screen: String, read: bool) {
         if self.scripts.msg_silent != 0 {
             return;
         }
         // `msg_start`, then `msg_putchar('\r')` when a message left the line.
         let cr = if self.msgs.redir_col != 0 && !self.msgs.silent { "\r" } else { "" };
         self.capture_msg(cr, false);
-        self.capture_msg(&format!("\"{name}\" "), false);
+        self.capture_msg(&format!("\"{name}\" "), read);
         let keep = self.buf.opts.msg_history;
         self.msgs.show(Level::Info, screen, keep);
         self.more_pause();

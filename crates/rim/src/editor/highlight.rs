@@ -1444,22 +1444,22 @@ mod tests {
     #[test]
     fn group_numbers_are_neovims() {
         let mut h = Highlights::default();
-        // `hlID()` of Neovim v0.12.6 started with `-u NONE`.
-        assert_eq!([h.check_group("Normal"), h.check_group("Folded"), h.check_group("Search"), h.check_group("Comment"), h.check_group("@variable"), h.check_group("Visual")], [90, 28, 8, 153, 154, 24]);
-        assert_eq!((h.group_name(1), h.group_name(399), h.group_name(0), h.group_name(-1)), (Some("SpecialKey"), None, None, None));
+        // `hlID()` of Neovim v0.13.0 started with `-u NONE`.
+        assert_eq!([h.check_group("Normal"), h.check_group("Folded"), h.check_group("Search"), h.check_group("Comment"), h.check_group("@variable"), h.check_group("Visual")], [97, 28, 8, 125, 162, 24]);
+        assert_eq!((h.group_name(1), h.group_name(407), h.group_name(0), h.group_name(-1)), (Some("SpecialKey"), None, None, None));
         // The case does not matter, the first spelling stays.
         assert_eq!(h.check_group("folded"), 28);
         // A new group takes the next number, and is cleared.
-        assert_eq!(h.check_group("Mine"), 399);
-        assert_eq!(h.check_group("MINE"), 399);
-        assert_eq!(h.group_name(399), Some("Mine"));
+        assert_eq!(h.check_group("Mine"), 407);
+        assert_eq!(h.check_group("MINE"), 407);
+        assert_eq!(h.group_name(407), Some("Mine"));
         assert_eq!(cmd(&mut h, "Mine"), Ok("\nMine           xxx cleared".into()));
         // A name with a character it cannot have, or too long, makes nothing.
         assert_eq!((h.check_group("a b"), h.check_group("a;b"), h.check_group(&"x".repeat(201))), (0, 0, 0));
-        assert_eq!(h.check_group("x-y.z@"), 400);
+        assert_eq!(h.check_group("x-y.z@"), 408);
         // `@a.b.c` makes `@a.b` and `@a` first.
-        assert_eq!(h.check_group("@s.t.u"), 403);
-        assert_eq!((h.group_name(401), h.group_name(402)), (Some("@s"), Some("@s.t")));
+        assert_eq!(h.check_group("@s.t.u"), 411);
+        assert_eq!((h.group_name(409), h.group_name(410)), (Some("@s"), Some("@s.t")));
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

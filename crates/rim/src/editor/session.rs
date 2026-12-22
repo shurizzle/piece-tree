@@ -14,7 +14,7 @@ use super::mapping::Remap;
 use super::short_name;
 use super::viewopts::VIEW_OPTIONS;
 use super::mapping::{MKey, MapTable, CMDLINE, INSERT, K_SNR, LANGMAP, NORMAL, OP_PENDING, SELECT, TERMINAL, VISUAL};
-use super::script::{special_key_name_mods, K_ZERO};
+use super::script::special_key_name_mods;
 use super::script::Value;
 use super::windows::Split;
 use super::Editor;
@@ -324,9 +324,8 @@ impl Editor {
                 if mp.noremap == Remap::Script || mp.rhs.iter().any(|k| k.code == K_SNR) {
                     continue;
                 }
-                // rim also keeps a twin for a key with a code of its own (`<C-Left>` is typed as `K_C_LEFT`); Neovim has one only for
-                // `<C-A>` and the like, which have a char (or `<Nul>`) for left side.
-                if mp.simplified && mp.lhs.iter().any(|k| k.code < 0 && k.code != K_ZERO) {
+                // simplified map blocks are not created explicitly
+                if mp.simplified {
                     continue;
                 }
                 let (letters, bang) = map_mode_chars(mp.mode)?;
@@ -683,6 +682,10 @@ impl Editor {
             return Err(format!("E189: \"{fname}\" exists (add ! to override)"));
         }
 
+        if session {
+            let buf = self.buf.id;
+            self.apply_autocmds(super::script::auevents::EVENT_SESSIONWRITEPRE, None, None, false, Some(buf));
+        }
         let mut ses = Ses { session, flags: if !view_session { String::new() } else if session { self.global_opts.sessionoptions.clone() } else { self.global_opts.viewoptions.clone() }, did_lcd: false };
         let mut out: Vec<u8> = Vec::new();
         let mut failed = false;
@@ -745,9 +748,9 @@ impl Editor {
             if self.no_hlsearch() {
                 out.extend_from_slice(b"nohlsearch\n");
             }
-            out.extend_from_slice(b"doautoall SessionLoadPost\n");
+            // (Since Neovim 0.13 only `:mksession` fires `SessionLoadPost`.)
             if session {
-                out.extend_from_slice(b"unlet SessionLoad\n");
+                out.extend_from_slice(b"doautoall SessionLoadPost\nunlet SessionLoad\n");
             }
         }
         out.extend_from_slice(b"\" vim: set ft=vim :\n");
@@ -758,9 +761,11 @@ impl Editor {
             let full = super::script::full_name(&fname, false);
             self.set_vv("this_session", &full);
         }
-        // `ex_mkrc` ends with `SessionWritePost`, also after a write that failed.
-        let buf = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_SESSIONWRITEPOST, None, None, false, Some(buf));
+        // `ex_mkrc` of `:mksession` ends with `SessionWritePost`, also after a write that failed.
+        if session {
+            let buf = self.buf.id;
+            self.apply_autocmds(super::script::auevents::EVENT_SESSIONWRITEPOST, None, None, false, Some(buf));
+        }
         if !written {
             return Err(format!("E190: Cannot open \"{fname}\" for writing"));
         }
@@ -980,6 +985,19 @@ impl Editor {
         let _ = i;
         let wins = self.win_list();
 
+        // Restore the tab-local working directory before the windows and buffers, so that the win-local / buf-local dir can override
+        // the tab-local dir.
+        if ses.has("curdir")
+            && let Some(dir) = self.tp_localdir.clone()
+        {
+            if need_tabnext {
+                out.extend_from_slice(b"tabnext\n");
+            }
+            need_tabnext = false;
+            out.extend_from_slice(format!("tcd {}\n", self.ses_escape_fname(&dir)).as_bytes());
+            ses.did_lcd = true;
+        }
+
         // Before creating the window layout, try loading one file. If this is aborted there is no number of useless windows.
         for &wp in &wins {
             let b = self.buffer(self.win_buf(wp)).expect("a buffer");
@@ -1009,6 +1027,8 @@ impl Editor {
         }
 
         // Check if the window sizes can be restored (no windows omitted). Remember the number of the current window after restoring.
+        // (Since Neovim 0.13 this is per tab page.)
+        st.restore_size = true;
         let (mut nr, mut cnr) = (0, 1);
         for &wp in &wins {
             if self.ses_do_win(ses, wp) {
@@ -1034,14 +1054,6 @@ impl Editor {
         }
         if nr > 1 {
             self.ses_winsizes(ses, &mut out, st.restore_size, &wins);
-        }
-
-        // Restore the tab-local working directory, before the windows so that the window-local one can override it.
-        if ses.has("curdir")
-            && let Some(dir) = self.tp_localdir.clone()
-        {
-            out.extend_from_slice(format!("tcd {}\n", self.ses_escape_fname(&dir)).as_bytes());
-            ses.did_lcd = true;
         }
 
         // Restore the view of the windows (options, file, cursor, etc.).

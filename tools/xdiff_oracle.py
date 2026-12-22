@@ -4,7 +4,7 @@
 
     python3 -I tools/xdiff_oracle.py crates/rim/src/editor/xdiff.cases [seed]
 
-`NVIM=<path>` names the build (0.12.7). A case is a line of tab-separated fields: the xdiff flags,
+`NVIM=<path>` names the build (0.13.0). A case is a line of tab-separated fields: the xdiff flags,
 the alphabet of lines (hex, comma-separated), the lines of `a` and `b` as letters of the alphabet
 (the char `chr(0x30 + i)` is line `i`; a trailing `.` drops the last newline), and the hunks as
 `start_a,count_a,start_b,count_b` joined by `;`, or `ERR` when `xdl_diff` fails.

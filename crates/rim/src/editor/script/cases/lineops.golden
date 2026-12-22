@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 ['		two', '  indented x', '   ', '  indented x'] 1/1/7 [0, 0][0, 0]'''' n
 ['		two', '  indented x', '   ', '  indented x'] 2/3/2 [0, 0][0, 0]'''' n
@@ -10824,7 +10824,7 @@ end.
 
 ['    x y z', '		    two', '	deep  text here', '      ', '    end.', '      indented x', '  ', 'foo bar'] 1/1/0 [1, 1][6, 16]'''' n
 ['    x y z', '		    two', '	deep  text here', '      ', '    end.', '      indented x', '  ', 'foo bar'] 2/1/0 [1, 1][6, 16]'''' n
-['    x y z', '		    two', '	deep  text here', '      ', '    end.', '      indented x', '  ', 'foo bar'] 2/1/0 [1, 1][6, 16]'''' n
+['    x y z', '		    two', '	deep  text here', '      ', '    end.', '      indented x', '  ', 'foo bar'] 2/1/7 [1, 1][6, 16]'''' n
 ['    x y z', '		    two', '	deep  text here', '      ', '    end.', '      indented x', '  ', 'foo bar'] 2/7/20 [1, 1][6, 16]'''' n
 ['	deep  text here', '      ', '    end.', '      indented x', '  ', 'foo bar'] 1/14/20 [1, 5][1, 5]'    x y z
 		    two
@@ -15680,15 +15680,15 @@ end.
 	Tab line
 	Tab line
 ''' n
-['		two', '    deep  text here', '    deep  text here', '    deep  text here', '', '	Tab line', '	Tab line'] 7/1/0 [5, 1][7, 2147483647]'
+['		two', '    deep  text here', '    deep  text here', '    deep  text here', '', '	Tab line', '	Tab line'] 7/1/7 [5, 1][7, 2147483647]'
 	Tab line
 	Tab line
 ''' n
-['		two', '    deep  text here', '    deep  text here', '    deep  text here', '', '	Tab line', '	Tab line'] 7/1/0 [5, 1][7, 2147483647]'
+['		two', '    deep  text here', '    deep  text here', '    deep  text here', '', '	Tab line', '	Tab line'] 7/1/7 [5, 1][7, 2147483647]'
 	Tab line
 	Tab line
 ''' n
-['		two', '    deep  text here', '    deep  text here', '    deep  text here', '', '	Tab line', '	Tab line'] 3/1/0 [5, 1][7, 2147483647]'
+['		two', '    deep  text here', '    deep  text here', '    deep  text here', '', '	Tab line', '	Tab line'] 3/8/7 [5, 1][7, 2147483647]'
 	Tab line
 	Tab line
 ''' n
@@ -30346,10 +30346,10 @@ x y z''' n
 
 [' y z', '', '	Tab line', 'a', '		two', '  indented x'] 1/1/0 [1, 1][1, 1]'x''' n
 [' y z', '', '	Tab line', 'a', '		two', '  indented x'] 1/1/0 [1, 1][1, 1]'x''' n
-['y z', '', '	Tab line', 'a', '		two', '  indented x'] 1/1/0 [1, 1][1, 1]' ''' n
-['y z', '', '    Tab line', 'a', '		two', '  indented x'] 1/1/0 [1, 1][3, 12]' ''' n
-['y z', '', '    Tab line', 'a', '		two', '  indented x'] 3/5/4 [1, 1][3, 12]' ''' n
-['y z', '', '    Tab line', 'a', '		two', '  indented x'] 3/8/7 [1, 1][3, 12]' ''' n
+[' z', '', '	Tab line', 'a', '		two', '  indented x'] 1/1/0 [1, 1][1, 1]' y''' n
+['z', '', '    Tab line', 'a', '		two', '  indented x'] 1/1/0 [1, 1][3, 12]' y''' n
+['z', '', '    Tab line', 'a', '		two', '  indented x'] 3/5/4 [1, 1][3, 12]' y''' n
+['z', '', '    Tab line', 'a', '		two', '  indented x'] 3/8/7 [1, 1][3, 12]' y''' n
 "---
 
 ['a', '  indented x', 'foo bar', 'end.', '    deep  text here'] 1/1/0 [0, 0][0, 0]'''' n
@@ -44336,7 +44336,7 @@ foo bar
 ''  INDENTED X
     DEEP  TEXT HERE
 ' n
-['', '', '		two', '	Tab line', 'a'] 1/1/2 [1, 3][1, 1]'  INDENTED X
+['', '', '		two', '	Tab line', 'a'] 1/1/0 [1, 3][1, 1]'  INDENTED X
     DEEP  TEXT HERE
 ''  INDENTED X
     DEEP  TEXT HERE
@@ -65028,7 +65028,7 @@ END.
 "---
 
 ['	Tab line', '	Tab line', 'x y z', '  ', '  ', 'a', '	Tab line', '	Tab line', '   '] 6/1/7 [0, 0][0, 0]'''' n
-['	Tab line', '	Tab line', 'x y z', '  ', '  ', 'a', '	Tab line', '	Tab line', '   '] 6/1/7 [0, 0][0, 0]'''' n
+['	Tab line', '	Tab line', 'x y z', '  ', '  ', 'a', '	Tab line', '	Tab line', '   '] 6/1/0 [0, 0][0, 0]'''' n
 ['	Tab line', '	Tab line', 'x y z', '  ', '  ', 'a', '	Tab line', '	Tab line', '   '] 3/1/0 [0, 0][0, 0]'''' n
 "---
 
@@ -73421,7 +73421,7 @@ end.
 "---
 
 ['foo bar', 'a', 'a', '	Tab line'] 4/1/0 [0, 0][0, 0]'''' n
-['foo bar', 'a', 'a', '	Tab line'] 4/1/0 [0, 0][0, 0]'''' n
+['foo bar', 'a', 'a', '	Tab line'] 4/1/7 [0, 0][0, 0]'''' n
 ['foo bar', 'a', 'a', '	tab line'] 4/1/7 [4, 1][4, 9]'''' n
 ['foo bar', 'a', 'a', '	tab line'] 4/1/7 [4, 1][4, 9]'''' n
 ['foo bar', 'a', 'a', '	tab line'] 4/1/7 [4, 1][4, 9]'''' n
@@ -78851,14 +78851,26 @@ a
 a
     deep  text here
 ' n
-[''] 1/1/0 [1, 1][1, 1]'
-''
+[''] 1/1/0 [1, 3][1, 1]'  indented x
+a
+    deep  text here
+''  indented x
+a
+    deep  text here
 ' n
-[''] 1/1/0 [1, 1][1, 1]'
-''
+[''] 1/1/0 [1, 3][1, 1]'  indented x
+a
+    deep  text here
+''  indented x
+a
+    deep  text here
 ' n
-[''] 1/1/0 [1, 1][1, 1]'
-''
+[''] 1/1/0 [1, 3][1, 1]'  indented x
+a
+    deep  text here
+''  indented x
+a
+    deep  text here
 ' n
 "---
 
@@ -83739,11 +83751,15 @@ foo bar
 ''		two
     deep  text here
 ' n
-['', '		two', 'a', 'foo bar', ''] 5/1/0 [5, 1][5, 1]'a
-''a
+['', '		two', 'a', 'foo bar', 'a'] 5/1/0 [1, 3][1, 1]'		two
+    deep  text here
+''		two
+    deep  text here
 ' n
-['', '		two', 'a', 'foo bar', ''] 5/1/0 [5, 1][5, 1]'a
-''a
+['', '		two', 'a', 'foo bar', 'a'] 5/1/0 [1, 3][1, 1]'		two
+    deep  text here
+''		two
+    deep  text here
 ' n
 "---
 
@@ -89611,11 +89627,19 @@ Vim(normal):E353: Nothing in register "
    
     deep  text here
 ' n
-[''] 1/1/0 [1, 1][1, 1]'
-''
+[''] 1/1/3 [1, 4][1, 1]'   
+   
+    deep  text here
+''   
+   
+    deep  text here
 ' n
-[''] 1/1/0 [1, 1][1, 1]'
-''
+[''] 1/1/0 [1, 4][1, 1]'   
+   
+    deep  text here
+''   
+   
+    deep  text here
 ' n
 "---
 
@@ -92845,7 +92869,7 @@ a
 ['    deep  text here', '    deep  text here', '	Tab line', '', 'a', 'a', '    deep  text here'] 5/1/0 [0, 0][0, 0]'''' n
 ['    deep  text here', '    deep  text here', '	tab line', '', 'a', 'a', '    deep  text here'] 1/5/4 [1, 1][5, 1]'''' n
 ['    deep  text here', '    deep  text here', '	tab line', '', 'a', 'a', '    deep  text here'] 5/1/4 [1, 1][5, 1]'''' n
-['    deep  text here', '    deep  text here', '	tab line', '', 'a', 'a', '    deep  text here'] 5/1/4 [1, 1][5, 1]'''' n
+['    deep  text here', '    deep  text here', '	tab line', '', 'a', 'a', '    deep  text here'] 5/1/0 [1, 1][5, 1]'''' n
 ['    deep  text here', '    deep  text here', '	tab line', '', 'A', 'A', '    deep  text here'] 5/1/0 [5, 1][6, 1]'''' n
 "---
 
@@ -101181,9 +101205,9 @@ x y z
 "---
 
 ['	Tab line', 'a', '   '] 2/1/7 [0, 0][0, 0]'''' n
-['	Tab line', 'a', '   '] 2/1/7 [0, 0][0, 0]'''' n
+['	Tab line', 'a', '   '] 2/1/0 [0, 0][0, 0]'''' n
 Vim(normal):E353: Nothing in register "
-['	Tab line', 'a', '   '] 2/1/7 [2, 1][2, 1]'''' n
+['	Tab line', 'a', '   '] 2/1/0 [2, 1][2, 1]'''' n
 ['	Tab line', 'a', '   '] 3/3/2 [2, 1][2, 1]'''' n
 ['	Tab line', 'a', '   '] 3/3/2 [2, 1][2, 1]'''' n
 "---
@@ -102343,9 +102367,9 @@ x y z
 "---
 
 ['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 6/1/0 [0, 0][0, 0]'''' n
-['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 6/1/0 [0, 0][0, 0]'''' n
-['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 1/4/3 [0, 0][0, 0]'''' n
-['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 1/4/3 [0, 0][0, 0]'''' n
+['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 6/1/7 [0, 0][0, 0]'''' n
+['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 1/11/10 [0, 0][0, 0]'''' n
+['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 1/11/10 [0, 0][0, 0]'''' n
 ['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 6/3/16 [0, 0][0, 0]'''' n
 ['  indented x', 'end.', '	Tab line', 'x y z', '   ', '		two', '  ', ''] 6/3/16 [6, 1][8, 1]'''' n
 "---
@@ -119235,10 +119259,10 @@ Vim(normal):E490: No fold found
 
 ['', '		two', '  ', 'a', '		two'] 5/1/0 [0, 0][0, 0]'''' n
 ['', '		two', '  ', 'a', '		two'] 5/1/0 [0, 0][0, 0]'''' n
-['', '		two', '  ', 'a', '		two'] 5/1/0 [0, 0][0, 0]'''' n
-['', '		two', '  ', 'a', '		two'] 5/1/0 [0, 0][0, 0]'''' n
-['', '		two', '  ', 'a', '		two'] 5/1/0 [0, 0][0, 0]'''' n
-['', '		two', '  ', 'a', '		two'] 5/1/0 [0, 0][0, 0]'''' v
+['', '		two', '  ', 'a', '		two'] 5/1/7 [0, 0][0, 0]'''' n
+['', '		two', '  ', 'a', '		two'] 5/1/7 [0, 0][0, 0]'''' n
+['', '		two', '  ', 'a', '		two'] 5/1/7 [0, 0][0, 0]'''' n
+['', '		two', '  ', 'a', '		two'] 5/1/7 [0, 0][0, 0]'''' v
 ['', '		two', '  ', 'a', '		two'] 5/1/7 [0, 0][0, 0]'''' n
 "---
 
@@ -131853,7 +131877,7 @@ x y z
 ['foo bar', 'A', 'X Y Z', '  INDENTED X', 'A', '	    TWO'] 6/8/14 [6, 3][6, 8]'''' n
 ['foo bar', 'A', 'X Y Z', '  INDENTED X', 'A', '	    TWO'] 6/8/14 [6, 3][6, 8]'''' n
 ['foo bar', 'A', 'X Y Z', '  INDENTED X', 'A', '	    TWO'] 5/1/14 [6, 3][6, 8]'''' n
-['foo bar', 'A', 'X Y Z', '  INDENTED X', 'A', '	    TWO'] 5/1/14 [6, 3][6, 8]'''' n
+['foo bar', 'A', 'X Y Z', '  INDENTED X', 'A', '	    TWO'] 5/1/0 [6, 3][6, 8]'''' n
 ['foo bar', 'A', 'X Y Z', '  INDENTED X', 'A', '	    TWO'] 4/3/2 [6, 3][6, 8]'''' n
 "---
 
@@ -137159,7 +137183,7 @@ a
 ['	    Tab line', '    deep  text here', '   ', 'a', '    deep  text here'] 1/2/8 [1, 1][1, 13]'''' n
 ['	    Tab line', '    deep  text here', '   ', 'a', '    deep  text here'] 3/3/8 [1, 1][1, 13]'''' n
 ['	    Tab line', '    deep  text here', '   ', 'a', '    deep  text here'] 4/1/0 [1, 1][1, 13]'''' n
-['	    Tab line', '    deep  text here', '   ', '    a', '    deep  text here'] 4/5/4 [4, 1][4, 5]'''' n
+['	    Tab line', '    deep  text here', '   ', '    a', '    deep  text here'] 4/1/0 [4, 1][4, 5]'''' n
 ['	    Tab line', '    deep  text here', '   ', '    a', '    deep  text here'] 1/6/12 [4, 1][4, 5]'''' n
 ['	    Tab line', '    deep  text here', '   ', '    a', '    deep  text here'] 3/3/12 [4, 1][4, 5]'''' n
 ['	    Tab line', '    deep  text here', '   ', '    a', '    deep  text here'] 5/5/4 [4, 1][4, 5]'''' n
@@ -137240,15 +137264,15 @@ end.
   
   indented x
 ''' n
-['      indented x', '  ', '      indented x', '  indented x', 'end.', '', '    deep  text here'] 3/3/2 [3, 3][3, 16]'  indented x
+['      indented x', '  ', '      indented x', '  indented x', 'end.', '', '    deep  text here'] 3/3/2 [3, 1][3, 16]'  indented x
   
   indented x
 ''' n
-['      indented x', '  ', '      indented x', '  indented x', 'end.', '', '    deep  text here'] 3/3/2 [3, 3][3, 16]'  indented x
+['      indented x', '  ', '      indented x', '  indented x', 'end.', '', '    deep  text here'] 3/3/2 [3, 1][3, 16]'  indented x
   
   indented x
 ''' n
-['      indented x', '  ', '      indented x', '  indented x', 'end.', '', '    deep  text here'] 5/1/0 [3, 3][3, 16]'  indented x
+['      indented x', '  ', '      indented x', '  indented x', 'end.', '', '    deep  text here'] 5/1/0 [3, 1][3, 16]'  indented x
   
   indented x
 ''' n

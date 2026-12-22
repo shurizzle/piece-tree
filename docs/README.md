@@ -31,7 +31,7 @@ One topic per file. Fetch only what the task needs.
 | [reference/syntax.md](reference/syntax.md) | You touch tree-sitter highlighting or the `f`/`c`/`a` text objects: built-in grammars, runtime layout, `tools/grammars.sh`, capture colors, locals, injections, edit sync |
 | [reference/limitations.md](reference/limitations.md) | Known shortcuts, risks and the roadmap |
 | [guides/testing.md](guides/testing.md) | You add or change tests, check coverage, or run Miri |
-| [guides/porting-neovim.md](guides/porting-neovim.md) | You port or check a Neovim behaviour in `rim`: the oracle (Neovim 0.12.7), the method (random corpora, pty oracles, emitters of `win_line`), where the layout code is, which seeds were checked, what is not a port (Neovim bugs `rim` does not copy are in `reference/limitations.md`) |
+| [guides/porting-neovim.md](guides/porting-neovim.md) | You port or check a Neovim behaviour in `rim`: the oracle (Neovim 0.13.0), the method (random corpora, pty oracles, emitters of `win_line`), where the layout code is, which seeds were checked, what is not a port (Neovim bugs `rim` does not copy are in `reference/limitations.md`) |
 | [guides/benchmarks.md](guides/benchmarks.md) | You change performance-sensitive code or need the numbers |
 | [guides/rendering.md](guides/rendering.md) | You touch how `rim` draws: `frame`/`draw`, `redraw.rs`, `screen.rs`, the TUI port, skipped rows, the gutter scroll, `settle`; how to measure it and what was tried |
 | [guides/comparison-tables.md](guides/comparison-tables.md) | You want the full cross-library tables (every row, four libraries, both allocators, three corpora) of the last run |

@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 2 2 1 [[1, 1, ['']], [1, 1, ['']]] 1  [2, 1] [[21, 80, [2, 1]]]
 
@@ -832,12 +832,12 @@ Tab page 3
 >   b.x
 "---
 
-1 2 0 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
+1 2 2 [[1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [1, 1] [[21, 80, [2, 1]]]
 
 Tab page 1
 >   a.x
 Tab page 2
-    b.x
+#   b.x
 "---
 
 2 2 0 [[1, 1, ['']], [1, 1, ['b.x']]] 1 b.x [2, 1] [[21, 80, [2, 1]]]
@@ -848,12 +848,12 @@ Tab page 2
 >   b.x
 "---
 
-1 2 0 [[1, 1, ['']], [1, 1, ['b.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
+1 2 2 [[1, 1, ['']], [1, 1, ['b.x']]] 1  [1, 1] [[21, 80, [2, 1]]]
 
 Tab page 1
 >   [No Name]
 Tab page 2
-    b.x
+#   b.x
 "---
 
 2 3 0 [[1, 1, ['']], [1, 1, ['a.x']], [1, 1, ['b.x']]] 1 a.x [2, 1] [[21, 80, [2, 1]]]
@@ -1680,7 +1680,7 @@ Tab page 1
 
 Error in {file}:
 line    2:
-E474: Invalid argument: tabclose=x
+E474: Invalid value 'x', expected one of: left, uselast: tabclose=x
 1 1 0 [[1, 1, ['']]] 1  [1, 1] [[22, 80, [1, 1]]]
 
 Tab page 1
@@ -1761,7 +1761,7 @@ Tab page 2
  TabLeave  1 1 
  WinNew  2 1 
  WinEnter  2 1 
- TabNew  2 1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4ei27n8u
+ TabNew  2 1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpex6at72a
  TabEnter  2 1 
  BufLeave  2 1 
  BufEnter  2 1 
@@ -2228,7 +2228,7 @@ Tab page 2
  TabLeave  1 1 
  WinNew  2 1 
  WinEnter  2 1 
- TabNew  2 1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6uitxgct
+ TabNew  2 1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvm3yj34x
  TabEnter  2 1 
  BufLeave  2 1 
  BufEnter  2 1 

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 4 more lines
 4 fewer lines; before #1  0 seconds ago
@@ -67,7 +67,7 @@ E486: Pattern not found: [ex]
 5 more lines
 1 change; before #2  0 seconds ago
 
-['four fivxZx | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")', 'sixx | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")', 'seven eight ninex | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")', 'tenx | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")']
+['xZour fivex | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")', 'sixx | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")', 'seven eight ninex | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")', 'tenx | call feedkeys("2u", "xt") | call feedkeys("xp", "xt")']
 "---
 
 4 more lines
@@ -225,7 +225,7 @@ Already at newest change
 ['Q four fiveQ two three six', 'x', 'seven eight nine', 'ten']
 "---
 
-1 line less; before #2  0 seconds ago
+1 line less; before #2  1 second ago
 ['a b cx', 'xx', 'yx', 'd e f']
 "---
 
@@ -567,7 +567,7 @@ Already at newest change
 6 changes; before #2  0 seconds ago
 Already at newest change
 Already at newest change
-['onE two thre', 'four five', 'six', 'seven eight nine', 'ten']
+['two thrEe', 'four five', 'six', 'seven eight nine', 'ten']
 "---
 
 
@@ -755,7 +755,7 @@ E353: Nothing in register "
 4 more lines
 
 3 changes; before #7  0 seconds ago
-['', 'xx', 'xxyyyyx', '', 'abc abc abc']
+['', 'xx', 'xxyxyx', '', 'abc abc abc']
 "---
 
 4 more lines
@@ -932,7 +932,7 @@ Already at newest change
 4 more lines
 
 1 change; before #6  0 seconds ago
-['yxx | call feedkeys("Ox\<Esc>", "xt")', 'xx | call feedkeys("Ox\<Esc>", "xt")', 'yx | call feedkeys("Ox\<Esc>", "xt")', 'xx | call feedkeys("Ox\<Esc>", "xt")', 'x | call feedkeys("Ox\<Esc>", "xt")', 'abc abc abcx | call feedkeys("Ox\<Esc>", "xt")', '', 'x', '', 'xxxabc abc abC']
+['yxx | call feedkeys("Ox\<Esc>", "xt")', 'xx | call feedkeys("Ox\<Esc>", "xt")', 'yx | call feedkeys("Ox\<Esc>", "xt")', 'xx | call feedkeys("Ox\<Esc>", "xt")', 'x | call feedkeys("Ox\<Esc>", "xt")', 'abc abc abcx | call feedkeys("Ox\<Esc>", "xt")', '', 'x', '', 'xxXabc abc abc']
 "---
 
 4 more lines
@@ -1684,7 +1684,7 @@ Already at newest change
 
 4 more lines
 Already at newest change
-2 fewer lines; before #3  0 seconds ago
+2 fewer lines; before #3  1 second ago
 
 ['', 'x', 'x', '', 'abc abc abc']
 "---

@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 '/a/b/c.txt' ':h' '/a/b'
 '/a/b/c.txt' ':h:h' '/a'

@@ -1,8 +1,7 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 ['BufUnload f.txt f.txt', 'BufReadPre f.txt f.txt', 'BufReadPost f.txt f.txt', 'BufEnter f.txt f.txt', 'BufWinEnter f.txt f.txt'] ['a', 'b']
-
-"r.txt" 
+"r.txt" 
 "r.txt" 2L, 6B
 ['BufNew r.txt r.txt', 'FileReadPre r.txt r.txt', 'FileReadPost r.txt r.txt'] ['a', 'r1', 'r2', 'b']
 "---

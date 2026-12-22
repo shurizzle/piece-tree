@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 [['E', ':', ':', {'cmdlevel': 1, 'cmdtype': ':'}, ':', '', 'c'], ['LP', ':', 13, 'let g:x = 1'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13, 'let g:x = 1', 'c']] 1
 "---
@@ -19,7 +19,8 @@ none
 none [{'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}]
 "---
 
-[['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['WE', ':', ':', 2, 'nofile', 'n'], ['WL', ':', 2, ':'], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['E', '/', {'cmdlevel': 1, 'cmdtype': '/'}], ['WE', '/', '/', 2, 'nofile', 'n'], ['WL', '/', 2, '/'], ['L', '/', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': '/'}, 27], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['WE', ':', ':', 2, 'nofile', 'n'], ['WL', ':', 2, ':'], ['L', ':', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3]] 4
+Type  :qa  and press <Enter> to exit Nvim
+[['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['WE', ':', ':', 2, 'nofile', 'n'], ['WL', ':', 2, ''], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], ['WE', '/', '/', 2, 'nofile', 'n'], ['WL', '/', 2, ''], ['E', '/', {'cmdlevel': 1, 'cmdtype': '/'}], ['L', '/', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': '/'}, 3], ['WE', ':', ':', 2, 'nofile', 'n'], ['WL', ':', 2, ''], ['E', ':', {'cmdlevel': 1, 'cmdtype': ':'}], ['L', ':', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3]] 4
 "---
 
 

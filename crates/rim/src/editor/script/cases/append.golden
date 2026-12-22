@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 ['a', 'b'] 2 1
 "---
@@ -294,9 +294,6 @@ E492: Not an editor command: after
 ['  a', '  z'] 2 1
 "---
 
-Error in {file}:
-line    5:
-E488: Trailing characters: {i}: a{i}
 ['a{i}', 'a{i}'] 2 1
 "---
 

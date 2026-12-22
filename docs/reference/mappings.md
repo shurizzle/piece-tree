@@ -38,7 +38,7 @@
 
 ## Defaults
 
-Neovim's mappings that are no Lua are there at the start, as any other (`:mapclear` takes them away): `Y`, `&` (`:&&<CR>`), `<C-L>`, `<C-W>` and `<C-U>` in Insert mode, and `@` and `Q` in Visual mode (a macro on each line of a linewise selection: `<expr>` mappings that call `getcharstr()` and `reg_recorded()`), with their `desc`. The Lua ones are not there.
+Neovim's mappings that are no Lua are there at the start, as any other (`:mapclear` takes them away): `Y`, `&` (`:&&<CR>`), `<C-L>` (it also clears the `nvim.multicursor` namespace, as in Neovim 0.13), `<C-W>` and `<C-U>` in Insert mode, and `@` in Visual mode (a macro on each line of a linewise selection: an `<expr>` mapping that calls `getcharstr()`), with their `desc`; Neovim 0.13 dropped the Visual `Q` one. `:mkexrc` leaves out the twins of simplified keys (`m_simplified`). The Lua ones are not there.
 
 ## Options
 

@@ -408,8 +408,8 @@ pub(in crate::editor) fn f_nvim_create_augroup(e: &mut Editor, a: &[Value]) -> V
 }
 
 /// `TRY_WRAP` of `augroup_del`: its error becomes the error of the call.
-fn del_augroup(e: &mut Editor, name: Option<String>) -> Value {
-    match e.augroup_del_mode(name.as_deref(), false) {
+fn del_augroup(e: &mut Editor, name: Option<String>, id_for_error: i32) -> Value {
+    match e.augroup_del_mode(name.as_deref(), id_for_error, false) {
         Ok(()) => Value::None,
         Err(m) => api_err(e, format!("Vim:{m}")),
     }
@@ -418,14 +418,18 @@ fn del_augroup(e: &mut Editor, name: Option<String>) -> Value {
 /// `nvim_del_augroup_by_id({id})`.
 pub(in crate::editor) fn f_nvim_del_augroup_by_id(e: &mut Editor, a: &[Value]) -> Value {
     let Value::Int(id) = a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_del_augroup_by_id, expecting Integer") };
-    let name = i32::try_from(id).ok().filter(|&g| g != 0).and_then(|g| e.au.augroup_name(g)).map(String::from);
-    del_augroup(e, name)
+    // `augroup_del_by_id`: the id is an `int`.
+    let id = id as i32;
+    let Some(name) = (id > 0).then(|| e.au.augroup_name(id)).flatten().map(String::from) else {
+        return api_err(e, format!("Vim:E367: No such group id: {id}"));
+    };
+    del_augroup(e, Some(name), id)
 }
 
 /// `nvim_del_augroup_by_name({name})`.
 pub(in crate::editor) fn f_nvim_del_augroup_by_name(e: &mut Editor, a: &[Value]) -> Value {
     let Value::Str(name) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_del_augroup_by_name, expecting String") };
-    del_augroup(e, Some(name.to_string()))
+    del_augroup(e, Some(name.to_string()), -1)
 }
 
 /// `nvim_exec_autocmds({event}, {opts})`.

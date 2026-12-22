@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 0
 1
@@ -28,12 +28,12 @@ G  User
     P3        echo "desc" [some desc]
 [['buflocal', v:false], ['command', 'echo "base"'], ['event', 'User'], ['once', v:false], ['pattern', 'Base']]
 [['buflocal', v:false], ['callback', '<vim function: Foo>'], ['command', ''], ['event', 'User'], ['once', v:false], ['pattern', 'X']]
-[['buflocal', v:false], ['callback', '<vim function: Bar>'], ['command', ''], ['desc', 'dd'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'X']]
-[['buflocal', v:false], ['callback', '<vim function: Bar>'], ['command', ''], ['desc', 'dd'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'Y']]
+[['buflocal', v:false], ['callback', '<vim function: Bar>'], ['command', ''], ['desc', 'dd'], ['event', 'User'], ['group', 7], ['group_name', 'G'], ['once', v:false], ['pattern', 'X']]
+[['buflocal', v:false], ['callback', '<vim function: Bar>'], ['command', ''], ['desc', 'dd'], ['event', 'User'], ['group', 7], ['group_name', 'G'], ['once', v:false], ['pattern', 'Y']]
 [['buflocal', v:false], ['command', 'echo "cmd" expand("<amatch>")'], ['event', 'User'], ['once', v:true], ['pattern', '*']]
-[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'P1']]
-[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'P2']]
-[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 5], ['group_name', 'G'], ['once', v:false], ['pattern', 'P3']]
+[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 7], ['group_name', 'G'], ['once', v:false], ['pattern', 'P1']]
+[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 7], ['group_name', 'G'], ['once', v:false], ['pattern', 'P2']]
+[['buflocal', v:false], ['command', 'echo "desc"'], ['desc', 'some desc'], ['event', 'User'], ['group', 7], ['group_name', 'G'], ['once', v:false], ['pattern', 'P3']]
 Foo [] X 1
 Bar
 cmd X
@@ -101,7 +101,7 @@ User P3
 1
 []
 Vim(call):E5555: API call: Vim:E367: No such group: "H"
-Vim(call):E5555: API call: Vim:E367: No such group: "[NULL]"
+Vim(call):E5555: API call: Vim:E367: No such group id: 99999
 Vim(call):E5555: API call: Invalid key: 'bad'
 0
 E E E

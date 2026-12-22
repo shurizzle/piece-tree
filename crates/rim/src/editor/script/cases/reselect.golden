@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 1 line yanked
 ['  foo bar foo', 'tab\there\tx', 'alpha beta gamma delta', '日本語 text ünï'] [0, 4, 1, 0, 1]
@@ -28,7 +28,7 @@ v [0, 6, 1, 0] [0, 6, 2, 0, 2]
 "---
 
 ['tab\there\tx', '  foo bar foo', '', 'last foo line here', 'alpha beta gamma delta', 'X text ünï', 'Xghijklmnopqrstuvwxyz', 'X'] [0, 6, 1, 0, 1]
-^V [0, 7, 9, 0] [0, 8, 2, 0, 19]
+^V [0, 7, 9, 0] [0, 8, 2, 0, 26]
 ['tab\there\tx', '  foo bar foo', '', 'last foo line here', 'alpha beta gamma delta', 'X text ünï', 'Xghijklmnopqrstuvwxyz', 'X'] [0, 8, 1, 0, 1]
 "---
 
@@ -69,7 +69,7 @@ block of 1 line yanked
 
 2 lines changed
 ['alpha beta gamma delta', 'tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', 'x'] [0, 3, 1, 0, 1]
-^V [0, 1, 10, 0] [0, 4, 2, 0, 10]
+^V [0, 1, 10, 0] [0, 4, 2, 0, 18]
 block of 4 lines yanked
 ['alpha beta gamma delta', 'tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', 'x'] [0, 1, 2, 0, 2]
 "---
@@ -143,7 +143,7 @@ V [0, 6, 1, 0] [0, 6, 1, 0, 1]
 
 3 lines >ed 1 time
 ['tab\there\tx', 'alpha beta gamma delta', 'x', '  foo bar foo', '	abcdefghijklmnopqrstuvwxyz', '	last foo line here', ''] [0, 5, 1, 0, 8]
-^V [0, 4, 6, 0] [0, 7, 1, 0, 10]
+^V [0, 4, 6, 0] [0, 7, 1, 0, 15]
 ['tab\there\tx', 'alpha beta gamma delta', 'x', '  foo bar foo', '	abcdefghijklmnopqrstuvwxyz', '	last foo line here', ''] [0, 7, 1, 0, 1]
 "---
 
@@ -237,7 +237,7 @@ v [0, 2, 5, 0] [0, 2, 18, 0, 18]
 
 3 lines >ed 1 time
 ['tab\there\tx', '', 'abcdefghijklmnopqrstuvwxyz', '日	  本語 text ünï', '	  foo bar foo', 'al	  pha beta gamma delta', 'x'] [0, 4, 4, 0, 8]
-^V [0, 6, 5, 0] [0, 7, 2, 0, 3]
+^V [0, 6, 5, 0] [0, 7, 2, 0, 11]
 ['tab\there\tx', '', 'abcdefghijklmnopqrstuvwxyz', '日	  本語 text ünï', '	  foo bar foo', 'al	  pha beta gamma delta', 'x'] [0, 7, 1, 0, 1]
 "---
 
@@ -435,7 +435,7 @@ block of 1 line yanked
 
 1 line changed
 ['', '日本語 text ünï', 'x', '  foo bar foo', 'abcdefghijklmnopqrstuvwxyz', 'alpha beta gamma delta', 'tab\THERE\tx'] [0, 7, 4, 0, 4]
-^V [0, 2, 7, 0] [0, 3, 2, 0, 12]
+^V [0, 2, 7, 0] [0, 3, 2, 0, 16]
 block of 2 lines yanked
 ['', '日本語 text ünï', 'x', '  foo bar foo', 'abcdefghijklmnopqrstuvwxyz', 'alpha beta gamma delta', 'tab\THERE\tx'] [0, 2, 1, 0, 1]
 ^V [0, 2, 1, 0] [0, 5, 10, 0, 10]
@@ -487,7 +487,7 @@ v [0, 8, 10, 0] [0, 8, 10, 0, 10]
 ['alpha beta gamma delta', '', '  foo bar foo', '日本語 text ünï', 'xX', 'aXefghijklmnopqrstuvwxyz'] [0, 5, 2, 0, 2]
 ^V [0, 2, 1, 0] [0, 3, 3, 0, 3]
 ['alpha beta gamma delta', '', '  foo bar foo', '日本語 text ünï', 'xX', 'aXefghijklmnopqrstuvwxyz'] [0, 4, 4, 0, 3]
-^V [0, 4, 4, 0] [0, 5, 3, 0, 3]
+^V [0, 4, 4, 0] [0, 5, 3, 0, 5]
 ['alpha beta gamma delta', '', '  foo bar foo', '日本語 text ünï', 'xX', 'aXefghijklmnopqrstuvwxyz'] [0, 6, 2, 0, 2]
 "---
 
@@ -656,7 +656,7 @@ V [0, 3, 1, 0] [0, 3, 1, 0, 1]
 
 3 lines changed
 ['x', 'tab\there\tx', 'alpha beta gamma delta', '', 'abcdefghijklmnopqrstuvwxyz', 'last foo line here', '日本語 text ünï'] [0, 3, 4, 0, 4]
-^V [0, 2, 4, 0] [0, 4, 1, 0, 2]
+^V [0, 2, 4, 0] [0, 4, 1, 0, 5]
 ['x', 'tab\there\tx', 'alpha beta gamma delta', '', 'abcdefghijklmnopqrstuvwxyz', 'last foo line here', '日本語 text ünï'] [0, 5, 1, 0, 1]
 ^V [0, 5, 1, 0] [0, 7, 1, 0, 2]
 ['x', 'tab\there\tx', 'alpha beta gamma delta', '', 'cdefghijklmnopqrstuvwxyz', 'st foo line here', '本語 text ünï'] [0, 5, 1, 0, 1]
@@ -854,7 +854,7 @@ V [0, 2, 1, 0] [0, 4, 1, 0, 1]
 "---
 
 ['Xo bar foo', 'Xefghijklmnopqrstuvwxyz', 'X'] [0, 1, 1, 0, 1]
-^V [0, 1, 7, 0] [0, 3, 2, 0, 5]
+^V [0, 1, 7, 0] [0, 3, 2, 0, 10]
 block of 3 lines yanked
 ['Xo bar foo', 'Xefghijklmnopqrstuvwxyz', 'X'] [0, 1, 2, 0, 2]
 ^V [0, 1, 2, 0] [0, 3, 2, 0, 19]
@@ -864,7 +864,7 @@ block of 3 lines yanked
 
 block of 2 lines yanked
 ['alpha beta gamma delta', 'x', 'last foo line here', 'tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', '  foo bar foo', '日本語 text ünï', ''] [0, 2, 1, 0, 1]
-^V [0, 5, 3, 0] [0, 8, 1, 0, 10]
+^V [0, 5, 3, 0] [0, 8, 1, 0, 12]
 ['alpha beta gamma delta', 'x', 'last foo line here', 'tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', '  foo bar foo', '日本語 text ünï', ''] [0, 8, 1, 0, 1]
 ^V [0, 8, 1, 0] [0, 8, 1, 0, 10]
 ['alpha beta gamma delta', 'x', 'last foo line here', 'tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', '  foo bar foo', '日本語 text ünï', ''] [0, 8, 1, 0, 1]
@@ -1040,7 +1040,7 @@ block of 2 lines yanked
 
 1 line changed
 ['tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', ''] [0, 3, 1, 0, 1]
-^V [0, 2, 6, 0] [0, 3, 1, 0, 3]
+^V [0, 2, 6, 0] [0, 3, 1, 0, 8]
 ['tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', ''] [0, 3, 1, 0, 1]
 ^V [0, 3, 1, 0] [0, 3, 1, 0, 3]
 block of 1 line yanked
@@ -1244,7 +1244,7 @@ V [0, 3, 7, 0] [0, 3, 7, 0, 7]
 ['alpha beta gamma delta', 'x', '日本語 text ünï', 'abcdefghijklmnopqrstuvwxyz', '  foo bar foo'] [0, 3, 1, 0, 1]
 ^V [0, 1, 8, 0] [0, 3, 21, 0, 19]
 ['alpha beta gamma delta', 'x', '日本語 text ünï', 'abcdefghijklmnopqrstuvwxyz', '  foo bar foo'] [0, 4, 15, 0, 15]
-^V [0, 4, 15, 0] [0, 5, 14, 0, 21]
+^V [0, 4, 15, 0] [0, 5, 14, 0, 22]
 ['alpha beta gamma delta', 'x', '日本語 text ünï', 'abcdefghijklmnopqrstuvwxyz', '  foo bar foo'] [0, 5, 13, 0, 13]
 "---
 
@@ -1287,7 +1287,7 @@ V [0, 7, 1, 0] [0, 7, 1, 0, 1]
 
 3 lines changed
 ['x', '日本語 text ünï', 'tab\there\tx', '', '  foo bar foo'] [0, 3, 5, 0, 5]
-^V [0, 2, 7, 0] [0, 4, 1, 0, 1]
+^V [0, 2, 7, 0] [0, 4, 1, 0, 5]
 ['x', '日本語 text ünï', 'tab\there\tx', '', '  foo bar foo'] [0, 4, 1, 0, 1]
 "---
 
@@ -1389,7 +1389,7 @@ block of 1 line yanked
 "---
 
 ['text ünï', '', 'x'] [0, 1, 1, 0, 1]
-^V [0, 1, 3, 0] [0, 3, 2, 0, 22]
+^V [0, 1, 3, 0] [0, 3, 2, 0, 23]
 block of 3 lines yanked
 ['text ünï', '', 'x'] [0, 1, 2, 0, 2]
 "---
@@ -1496,7 +1496,7 @@ block of 1 line yanked
 ['last foo line here', '日本語 text ünï', '  foo bar foo'] [0, 1, 3, 0, 3]
 ^V [0, 2, 10, 0] [0, 3, 13, 0, 13]
 ['last foo line here', '日本語ünï', '  foo o'] [0, 2, 10, 0, 7]
-^V [0, 2, 10, 0] [0, 3, 8, 0, 11]
+^V [0, 2, 10, 0] [0, 3, 8, 0, 13]
 ['last foo line here', '日本語ünï', '  foo o'] [0, 3, 7, 0, 7]
 "---
 
@@ -1511,7 +1511,7 @@ V [0, 1, 1, 0] [0, 1, 1, 0, 1]
 
 block of 1 line yanked
 ['日本語 text ünï', 'tab\there\tx', 'x', 'last foo line here', '  foo bar foo'] [0, 5, 6, 0, 6]
-^V [0, 2, 7, 0] [0, 3, 2, 0, 11]
+^V [0, 2, 7, 0] [0, 3, 2, 0, 16]
 block of 2 lines yanked
 ['日本語 text ünï', 'tab\there\tx', 'x', 'last foo line here', '  foo bar foo'] [0, 2, 2, 0, 2]
 ^V [0, 2, 2, 0] [0, 5, 13, 0, 13]
@@ -1527,7 +1527,7 @@ v [0, 2, 1, 0] [0, 2, 1, 0, 1]
 
 3 lines changed
 ['alpha beta gamma delta', '  foo bar foo', '日本語 text ünï', 'x'] [0, 1, 5, 0, 5]
-^V [0, 1, 7, 0] [0, 4, 2, 0, 7]
+^V [0, 1, 7, 0] [0, 4, 2, 0, 12]
 ['alpha beta gamma delta', '  foo bar foo', '日本語 text ünï', 'x'] [0, 4, 1, 0, 1]
 "---
 
@@ -1545,7 +1545,7 @@ V [0, 2, 1, 0] [0, 5, 1, 0, 1]
 
 block of 1 line yanked
 ['last foo line here', '日本語 text ünï', '', 'abcdefghijklmnopqrstuvwxyz', 'x', '  foo bar foo'] [0, 2, 4, 0, 3]
-^V [0, 4, 4, 0] [0, 5, 2, 0, 13]
+^V [0, 4, 4, 0] [0, 5, 2, 0, 15]
 ['last foo line here', '日本語 text ünï', '', 'abcdefghijklmnopqrstuvwxyz', 'x', '  foo bar foo'] [0, 5, 1, 0, 1]
 "---
 
@@ -1865,7 +1865,7 @@ V [0, 5, 7, 0] [0, 6, 1, 0, 1]
 
 1 line changed
 ['tab\there\tx', '日本語 text ünï', 'abcdefghijklmnopqrstuvwxyz', 'x'] [0, 1, 3, 0, 3]
-^V [0, 3, 9, 0] [0, 4, 2, 0, 15]
+^V [0, 3, 9, 0] [0, 4, 2, 0, 22]
 ['tab\there\tx', '日本語 text ünï', 'abcdefghijklmnopqrstuvwxyz', 'x'] [0, 4, 1, 0, 1]
 ^V [0, 4, 1, 0] [0, 4, 2, 0, 7]
 ['tab\there\tx', '日本語 text ünï', 'abcdefghijklmnopqrstuvwxyz', ''] [0, 4, 1, 0, 1]
@@ -2005,7 +2005,7 @@ V [0, 6, 1, 0] [0, 7, 1, 0, 1]
 
 1 line changed
 ['abcdefghijklmnopqrstuvwxyz', '  foo bar foo', 'tab\there\tx', 'X'] [0, 4, 1, 0, 1]
-^V [0, 2, 4, 0] [0, 4, 2, 0, 5]
+^V [0, 2, 4, 0] [0, 4, 2, 0, 7]
 block of 3 lines yanked
 ['abcdefghijklmnopqrstuvwxyz', '  foo bar foo', 'tab\there\tx', 'X'] [0, 2, 2, 0, 2]
 ^V [0, 2, 2, 0] [0, 4, 2, 0, 8]
@@ -2116,7 +2116,7 @@ v [0, 6, 1, 0] [0, 7, 1, 0, 8]
 "---
 
 ['', '  foo bar foo', 'Xcdefghijklmnopqrstuvwxyz', 'X'] [0, 3, 1, 0, 1]
-^V [0, 2, 9, 0] [0, 4, 2, 0, 5]
+^V [0, 2, 9, 0] [0, 4, 2, 0, 12]
 block of 3 lines yanked
 ['', '  foo bar foo', 'Xcdefghijklmnopqrstuvwxyz', 'X'] [0, 2, 2, 0, 2]
 "---
@@ -2135,7 +2135,7 @@ v [0, 4, 8, 0] [0, 4, 1, 0, 1]
 
 3 lines changed
 ['tab\there\tx', '', 'abcdefghijklmnopqrstuvwxyz', 'alpha beta gamma delta', 'x', 'last foo line here', '日本語 text ünï', '  foo bar foo'] [0, 5, 1, 0, 1]
-^V [0, 3, 5, 0] [0, 5, 2, 0, 7]
+^V [0, 3, 5, 0] [0, 5, 2, 0, 10]
 ['tab\there\tx', '', 'abcdefghijklmnopqrstuvwxyz', 'alpha beta gamma delta', 'x', 'last foo line here', '日本語 text ünï', '  foo bar foo'] [0, 5, 1, 0, 1]
 ^V [0, 5, 1, 0] [0, 8, 14, 0, 18]
 block of 4 lines yanked
@@ -2169,7 +2169,7 @@ v [0, 1, 1, 0] [0, 1, 1, 0, 1]
 
 2 lines changed
 ['abcdefghijklmnopqrstuvwxyz', 'tab\there\tx', ''] [0, 2, 1, 0, 1]
-^V [0, 1, 7, 0] [0, 3, 1, 0, 3]
+^V [0, 1, 7, 0] [0, 3, 1, 0, 9]
 ['abcdefghijklmnopqrstuvwxyz', 'tab\there\tx', ''] [0, 3, 1, 0, 1]
 "---
 
@@ -2208,7 +2208,7 @@ block of 2 lines yanked
 ['  foo bar foo', 'last foo line here', 'alpha beta gamma delta', 'x'] [0, 1, 6, 0, 6]
 ^V [0, 1, 7, 0] [0, 3, 7, 0, 7]
 ['  foo bar foo', 'last foo line here', 'alpha beta gamma delta', 'x'] [0, 3, 7, 0, 7]
-^V [0, 3, 7, 0] [0, 4, 2, 0, 3]
+^V [0, 3, 7, 0] [0, 4, 2, 0, 8]
 block of 2 lines yanked
 ['  foo bar foo', 'last foo line here', 'alpha beta gamma delta', 'x'] [0, 3, 2, 0, 2]
 "---
@@ -2238,12 +2238,12 @@ block of 2 lines yanked
 
 1 line changed
 ['  foo bar foo', '', 'abcdefghijklmnopqrstuvwxyz', '日本語 text ünï', 'X'] [0, 5, 1, 0, 1]
-^V [0, 3, 3, 0] [0, 5, 2, 0, 4]
+^V [0, 3, 3, 0] [0, 5, 2, 0, 5]
 ['  foo bar foo', '', 'abcdefghijklmnopqrstuvwxyz', '日本語 text ünï', 'X'] [0, 5, 1, 0, 1]
 "---
 
 ['last foo line here', '  foo bar foo', 'abcdefghijklmnopqrstuvwxyz', 'X', 'Xab\there\tx', 'alpha beta gamma delta', '日本語 text ünï', ''] [0, 4, 1, 0, 1]
-^V [0, 5, 3, 0] [0, 8, 1, 0, 3]
+^V [0, 5, 3, 0] [0, 8, 1, 0, 5]
 ['last foo line here', '  foo bar foo', 'abcdefghijklmnopqrstuvwxyz', 'X', 'Xab\there\tx', 'alpha beta gamma delta', '日本語 text ünï', ''] [0, 8, 1, 0, 1]
 ^V [0, 8, 1, 0] [0, 8, 1, 0, 4]
 ['last foo line here', '  foo bar foo', 'abcdefghijklmnopqrstuvwxyz', 'X', 'Xab\there\tx', 'alpha beta gamma delta', '日本語 text ünï', ''] [0, 8, 1, 0, 1]
@@ -2275,16 +2275,16 @@ block of 3 lines yanked
 
 1 line changed
 ['  fOO Bar foo', 'last foo line here', 'x'] [0, 1, 4, 0, 4]
-^V [0, 2, 9, 0] [0, 3, 2, 0, 9]
+^V [0, 2, 9, 0] [0, 3, 2, 0, 16]
 ['  fOO Bar foo', 'last foo line here', 'x'] [0, 3, 1, 0, 1]
 "---
 
 block of 2 lines yanked
 ['last foo line here', '日本語 text ünï', 'alpha beta gamma delta', 'x', 'tab\there\tx', '  foo bar foo', ''] [0, 4, 1, 0, 1]
-^V [0, 1, 6, 0] [0, 4, 2, 0, 5]
+^V [0, 1, 6, 0] [0, 4, 2, 0, 9]
 block of 4 lines yanked
 ['last foo line here', '日本語 text ünï', 'alpha beta gamma delta', 'x', 'tab\there\tx', '  foo bar foo', ''] [0, 1, 2, 0, 2]
-^V [0, 1, 2, 0] [0, 7, 1, 0, 10]
+^V [0, 1, 2, 0] [0, 7, 1, 0, 11]
 ['st foo line here', '本語 text ünï', 'pha beta gamma delta', '', 'b\there\tx', 'foo bar foo', ''] [0, 1, 1, 0, 1]
 "---
 
@@ -2443,7 +2443,7 @@ V [0, 3, 1, 0] [0, 3, 1, 0, 1]
 ['alpha beta gamma delta', 'x', 'abcdefghijklmnopqrstuvwxyz', 'last foo line here', '  f	   oo bar foo', '日	本語 text ünï', ''] [0, 5, 4, 0, 8]
 ^V [0, 3, 5, 0] [0, 4, 8, 0, 8]
 ['alpha beta gamma delta', 'x', 'abcdefghijklmnopqrstuvwxyz', 'last foo line here', '  f	   oo bar foo', '日	本語 text ünï', ''] [0, 4, 8, 0, 8]
-^V [0, 4, 8, 0] [0, 7, 1, 0, 12]
+^V [0, 4, 8, 0] [0, 7, 1, 0, 19]
 block of 4 lines yanked
 ['alpha beta gamma delta', 'x', 'abcdefghijklmnopqrstuvwxyz', 'last foo line here', '  f	   oo bar foo', '日	本語 text ünï', ''] [0, 4, 1, 0, 1]
 "---
@@ -2705,7 +2705,7 @@ V [0, 1, 1, 0] [0, 2, 1, 0, 1]
 ['  foo bar foo', '日本語 text ünï', '', 'lAST foo line here', 'tAB\There\tx', 'abcdefghijklmnopqrstuvwxyz', 'x'] [0, 4, 2, 0, 2]
 ^V [0, 1, 3, 0] [0, 4, 10, 0, 10]
 ['  foo bar foo', '日本語 text ünï', '', 'lAST foo line here', 'tAB\There\tx', 'abcdefghijklmnopqrstuvwxyz', 'x'] [0, 4, 10, 0, 10]
-^V [0, 4, 10, 0] [0, 7, 2, 0, 13]
+^V [0, 4, 10, 0] [0, 7, 2, 0, 21]
 ['  foo bar foo', '日本語 text ünï', '', 'line here', 'ttx', 'aklmnopqrstuvwxyz', 'x'] [0, 4, 2, 0, 2]
 "---
 
@@ -2799,7 +2799,7 @@ block of 2 lines yanked
 ['x', 'tab\there\tx', '日本語 text ünï', '', 'la	  st foo line here', 'ab	  cdefghijklmnopqrstuvwxyz'] [0, 5, 3, 0, 8]
 ^V [0, 2, 7, 0] [0, 3, 11, 0, 8]
 ['x', 'tab\there\tx', '日本語 text ünï', '', 'la	  st foo line here', 'ab	  cdefghijklmnopqrstuvwxyz'] [0, 3, 11, 0, 8]
-^V [0, 3, 11, 0] [0, 4, 1, 0, 2]
+^V [0, 3, 11, 0] [0, 4, 1, 0, 9]
 ['x', 'tab\there\tx', 'ext ünï', '', 'la	  st foo line here', 'ab	  cdefghijklmnopqrstuvwxyz'] [0, 3, 1, 0, 1]
 "---
 
@@ -2824,7 +2824,7 @@ V [0, 1, 1, 0] [0, 2, 1, 0, 1]
 
 3 lines changed
 ['tab\there\tx', 'abcdefghijklmnopqrstuvwxyz', ''] [0, 1, 1, 0, 1]
-^V [0, 1, 6, 0] [0, 3, 1, 0, 21]
+^V [0, 1, 6, 0] [0, 3, 1, 0, 26]
 ['ere\tx', 'ghijklmnopqrstuvwxyz', ''] [0, 1, 1, 0, 1]
 "---
 

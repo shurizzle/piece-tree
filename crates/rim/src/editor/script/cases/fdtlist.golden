@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 ['', '+--  2 lines: two', '+--  1 line: three', '+--  2 lines: four', '+--  1 line: five', '']
 ['', '', '', '', '', '']

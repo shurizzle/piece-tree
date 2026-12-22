@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 --- Autocommands ---
 User
@@ -57,7 +57,7 @@ User
     nested    echo 1
 "---
 
-nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  nvim.tty  nvim.tty.attach  
 --- Autocommands ---
 G1  User
     X         echo 'g1'
@@ -65,7 +65,7 @@ G2  User
     X         echo 'g2'
 User
     X         echo 'default'
-nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G1  G2  
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  nvim.tty  nvim.tty.attach  G1  G2  
 --- Autocommands ---
 G1  User
     X         echo 'g1'
@@ -79,7 +79,7 @@ G2  User
 User
     X         echo 'default'
 W19: Deleting augroup that is still in use
-nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G1  --Deleted--  
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  nvim.tty  nvim.tty.attach  G1  --Deleted--  
 --- Autocommands ---
 --Deleted--  User
     X         echo 'g2'
@@ -87,7 +87,7 @@ User
     X         echo 'default'
 g2
 default
-nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G1  G2  
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  nvim.tty  nvim.tty.attach  G1  G2  
 --- Autocommands ---
 --Deleted--  User
     X         echo 'g2'
@@ -100,7 +100,7 @@ line   25:
 E936: Cannot delete the current group
 line   27:
 E471: Argument required
-nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  G2  G3  
+nvim.popupmenu  nvim.terminal  nvim.cmdwin  nvim.swapfile  nvim.tty  nvim.tty.attach  G2  G3  
 "---
 
 once
@@ -145,7 +145,7 @@ m
 
 Error in {file}:
 line    3:
-E680: <buffer=99>: invalid buffer number 
+E680: <buffer=99>: invalid buffer number
 --- Autocommands ---
 User
     <buffer=1>

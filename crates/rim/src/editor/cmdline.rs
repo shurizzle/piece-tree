@@ -1162,19 +1162,14 @@ impl Editor {
             return;
         }
         // `//` (and `:s//`) is the last pattern; a delimiter at the end of a search line is not searched for.
-        let re = if b.get(p.skip) == Some(&(p.delim as u8)) {
+        // `parse_search_pattern_offset` with `SEARCH_OPT`: the pattern ends at the delimiter, an offset may follow.
+        let (pat, off) = search::split_typed(&p.text[p.skip..], p.delim);
+        let offset = search::Offset::parse(off);
+        let re = if pat.is_empty() {
             let Some(s) = &self.last_search else { return };
             s.re.clone()
         } else {
-            let mut pat = p.text[p.skip..p.skip + p.len].to_string();
-            if pat.len() > 2 && pat.ends_with(p.firstc) {
-                pat.pop();
-                if pat.ends_with('\\') {
-                    pat.pop();
-                    pat.push(p.firstc);
-                }
-            }
-            match self.new_search(&pat) {
+            match self.new_search(pat) {
                 Ok(s) => s.re,
                 Err(_) => return self.vim_beep("error"),
             }
@@ -1212,6 +1207,22 @@ impl Editor {
         };
         let t = self.pos_of(m.start);
         let mut start = match_start;
+        // The offset moves where the search of Enter starts from the match that was shown.
+        let (end, mut off) = match offset {
+            search::Offset::Start(n) => (false, n),
+            search::Offset::End(n) => (true, n),
+            search::Offset::None | search::Offset::Lines(_) => (false, 0),
+        };
+        if end {
+            start = match_end.unwrap_or(match_start);
+            self.decl(&mut start);
+        }
+        while off > 0 && self.incl(&mut start) != -1 {
+            off -= 1;
+        }
+        while off < 0 && self.decl(&mut start) != -1 {
+            off += 1;
+        }
         if !next && p.firstc != '?' {
             start = t;
             self.decl(&mut start);

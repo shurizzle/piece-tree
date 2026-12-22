@@ -1465,7 +1465,8 @@ impl Editor {
         }
         let had = !text.is_empty();
         self.buf.install(doc, true, had);
-        self.buf.modified = modified;
+        // `changed_internal()` of `ml_recover`.
+        self.buf.set_modified(modified);
         if modified {
             self.buf.changedtick += 1;
         }

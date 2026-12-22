@@ -4,7 +4,7 @@ groups and `%T`/`%X`, 'showtabline', 'winhighlight' of the windows the labels ar
 
 Usage: python3 -I tools/tabline_oracle.py crates/rim/src/editor/tabline.cases
 Each case is sourced in a fresh `nvim --embed` with a UI attached (`tools/nvim_ui.py`, 24x80) and rows 1 to 23 are recorded, as
-`tools/float_oracle.py` does; the test `tabline_draws_as_neovim_does` sources the same script in rim. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+`tools/float_oracle.py` does; the test `tabline_draws_as_neovim_does` sources the same script in rim. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys
 from concurrent.futures import ThreadPoolExecutor

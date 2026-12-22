@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 [['ic', 0, ['fbr', 'foobar', 'fizzbuzz'], '', 0, 0, 'fbr', 4]] ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'fbr'] 5 3
 ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'fbr', 'ZZr']
@@ -592,7 +592,7 @@ NVIM v0.12.7
 ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'foobar', 'Zoobar']
 "---
 
-[['ic', 0, ['fbr', 'foobar', 'fizzbuzz'], '', 0, 1, 'fb', 3], ['ic', 0, ['fbr', 'foobar', 'fizzbuzz'], '', 0, 0, 'fbo', 4]] ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'fbo'] 5 3
+[['ic', 0, ['fbr', 'foobar', 'fizzbuzz'], '', 0, 1, 'fb', 3], ['ic', 2, ['foobar', 'fizzbuzz', 'fbr'], '', 0, 0, 'fbo', 4]] ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'fbo'] 5 3
 ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'fbo', 'ZZo']
 "---
 
@@ -4707,7 +4707,7 @@ Back at original
 ['日本語 日本酒 にほん', '日酒', '', 'ZZ', '']
 "---
 
-[['ic', 0, ['alpha', 'almond', 'altogether'], '', 0, 1, 'alpha', 6], ['ic', 0, ['alpha', 'almond', 'altogether'], '', 0, 1, 'alph', 5], ['ic', 0, ['alpha', 'almond', 'altogether'], '', 0, 1, 'alp', 4], ['ic', -1, ['alpha', 'almond', 'altogether'], '', 0, 1, 'alp', 4], ['ic', 0, ['alpha', 'almond', 'altogether'], '', 0, 1, 'alpha', 6]] ['alpha', '', '', '', '', '', '', '', '', 'almond', 'x', 'alpha', 'x', 'altogether'] 12 5
+[['ic', 0, ['alpha', 'almond', 'altogether'], '', 0, 1, 'alpha', 6], ['ic', 0, ['alpha', 'altogether', 'almond'], '', 0, 1, 'alph', 5], ['ic', 0, ['alpha', 'altogether', 'almond'], '', 0, 1, 'alp', 4], ['ic', -1, ['alpha', 'altogether', 'almond'], '', 0, 1, 'alp', 4], ['ic', 0, ['alpha', 'altogether', 'almond'], '', 0, 1, 'alpha', 6]] ['alpha', '', '', '', '', '', '', '', '', 'almond', 'x', 'alpha', 'x', 'altogether'] 12 5
 ['alpha', '', '', '', '', '', '', '', '', 'almond', 'x', 'alpha', 'x', 'altogether', 'ZZpha']
 "---
 
@@ -4876,7 +4876,7 @@ Pattern not found
 ['foobar fizzbuzz fuzzy', 'far food fbr', '', 'xfoo foxtrot', 'fbr', '', '', 'ZZr', '', '']
 "---
 
-[['ic', 0, ['fooBAR', 'foobar'], '', 0, 1, 'fb', 3], ['ic', 0, ['fooBAR', 'foobar'], '', 0, 0, 'fbo', 4], ['ic', 0, ['fooBAR', 'foobar'], '', 0, 0, 'fbox', 5], ['i', -1, [], '', 0, 0, '', 1], ['i', -1, [], '', 0, 0, '', 1]] ['FooBar fooBAR Fizz', 'fbox', ''] 3 1
+[['ic', 0, ['fooBAR', 'foobar'], '', 0, 1, 'fb', 3], ['ic', 1, ['foobar', 'fooBAR'], '', 0, 0, 'fbo', 4], ['ic', 1, ['foobar', 'fooBAR'], '', 0, 0, 'fbox', 5], ['i', -1, [], '', 0, 0, '', 1], ['i', -1, [], '', 0, 0, '', 1]] ['FooBar fooBAR Fizz', 'fbox', ''] 3 1
 ['FooBar fooBAR Fizz', 'fbox', '', 'ZZox', '']
 "---
 
@@ -5000,8 +5000,8 @@ match 2 of 3
 ['日本語 日本酒 にほん', '日酒ox ', 'ZZox ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 match in file fz/words
@@ -5046,7 +5046,7 @@ The only match
 ['first', 'fobs', 'ZZs']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
@@ -5255,8 +5255,8 @@ match in file fz/words
 ['first', 'xy ', 'ZZ ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6]] ['  foo bar baz', 'fiddle bar', '  fob', '  fob'] 4 5
-['  foo bar baz', 'fiddle bar', '  fob', '  fob', '  fob']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fob'] 4 3
+['  foo bar baz', 'fiddle bar', '  fob', 'fob', 'Zob']
 "---
 
 match in file fz/words
@@ -5268,8 +5268,8 @@ match in file fz/words
 ['first', 'fz/foobar', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  ', 3]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', ''] 5 1
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '', '  foo bar baz', '']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, '', 1]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', ''] 5 1
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', '', 'Ziddle bar', '']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, [], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
@@ -5305,8 +5305,8 @@ Pattern not found
 ['first', 'xx f', 'Z']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['i', -1, [], '', 0, 0, '  fob	', 7]] ['  foo bar baz', 'fiddle bar', '  fob', '  fob	'] 4 6
-['  foo bar baz', 'fiddle bar', '  fob', '  fob	', '  fob	']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['i', -1, [], '', 0, 0, 'fob	', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fob	'] 4 4
+['  foo bar baz', 'fiddle bar', '  fob', 'fob	', 'Zob	']
 "---
 
 [['ic', -1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'xx ', 4], ['ic', 4, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'xx xfoxob', 10], ['i', -1, [], '', 0, 0, 'xx xfoxobx', 11]] ['first', 'xx xfoxobx'] 2 10
@@ -5340,8 +5340,8 @@ match 2 of 3
 ['first', 'fz/sub/', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbf', 4], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbf ', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbf '] 4 4
-['  foo bar baz', 'fiddle bar', '  fob', 'fbf ', 'ZZf ']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fbb', 4], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fbb ', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbb '] 4 4
+['  foo bar baz', 'fiddle bar', '  fob', 'fbb ', 'ZZb ']
 "---
 
 [['ic', 0, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'ffoobar', 8], ['ic', 1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'ffooxbar', 9], ['i', -1, [], '', 0, 0, '', 1]] ['first', 'ffooxbar', ''] 3 1
@@ -5433,8 +5433,8 @@ match in file fz/words
 ['first', 'fz/foobar.txt', '', 'ZZ.txt', '']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 [['ic', 0, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'foobar', 7], ['ic', -1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'fo', 3], ['ic', 0, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'foobar', 7], ['ic', 1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'fooxbar', 8]] ['first', 'fooxbar'] 2 7
@@ -5451,7 +5451,7 @@ match in file fz/words
 ['first', 'o', 'o']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', -1, ['fiddle bar', '  fob', '  foo bar baz'], '', 0, 1, 'f', 2]] ['  foo bar baz', 'fiddle bar', '  fob', 'f'] 4 1
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', -1, ['fob', 'fiddle bar', 'foo bar baz'], '', 0, 1, 'f', 2]] ['  foo bar baz', 'fiddle bar', '  fob', 'f'] 4 1
 ['  foo bar baz', 'fiddle bar', '  fob', 'f', 'Z']
 "---
 
@@ -5622,8 +5622,8 @@ match in file fz/words
 ['first', 'ffooxbar', 'fooxbar']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  foo bar ba', 13]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar ba'] 4 12
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar ba', '  foo bar ba']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle ba', 10]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle ba'] 4 9
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle ba', 'Ziddle ba']
 "---
 
 match 1 of 5
@@ -5651,16 +5651,16 @@ Pattern not found
 ['first', 'fbso', 'ZZo']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, [], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fb	', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb	'] 4 3
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb	', 'ZZ	']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle baro', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro'] 4 11
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro', 'Ziddle baro']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar bazo', 13]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar bazo'] 4 12
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar bazo', 'Zoo bar bazo']
 "---
 
 match in file fz/words
@@ -5669,8 +5669,8 @@ match in file fz/words
 ['first', 'fbx', 'ZZx']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 [['ic', 0, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], 'obar', 1, 1, 'ffoobar', 4], ['ic', -1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 1, 'ffo', 4], ['ic', 0, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], 'obar', 1, 1, 'ffoobar', 4]] ['first', 'ffo'] 2 3
@@ -5707,18 +5707,18 @@ match in file fz/words
 ['  foo bar baz', 'fiddle bar', '  fob', 'fbf', 'ZZf']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 match 1 of 3
 Back at original
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbf', 4], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbfd', 5], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbfd', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbfd'] 4 4
-['  foo bar baz', 'fiddle bar', '  fob', 'fbfd', 'ZZfd']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fbb', 4], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fbb ', 5], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fbb ', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbb '] 4 4
+['  foo bar baz', 'fiddle bar', '  fob', 'fbb ', 'ZZb ']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fz/sub/f', 9], ['ic', -1, ['fz/sub/foo'], '', 0, 1, 'fz/sub/f', 9], ['ic', 0, ['fz/sub/foo'], 'oo', 1, 1, 'fz/sub/foo', 9], ['i', -1, [], '', 0, 0, '', 1]] ['first', 'fz/sub/f', ''] 3 1
@@ -5758,8 +5758,8 @@ match 1 of 5
 ['first', 'xx foobaro', 'Zoobaro']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fz/foobar', 10], ['ic', 0, ['fz/foobar.txt'], '', 0, 0, 'fz/foobar.txt', 14], ['ic', -1, ['fz/foobar.txt'], '', 0, 0, 'fz/foobar', 10], ['i', -1, [], '', 0, 0, 'fz/foobaro', 11]] ['first', 'fz/foobaro'] 2 10
@@ -5800,8 +5800,8 @@ match 2 of 5
 ['first', 'xx fooxbar', 'Zooxbar']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 0, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 1, '  foo bar ba', 13]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar ba'] 4 12
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar ba', '  foo bar ba']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 0, ['fiddle bar', 'foo bar baz', 'fob'], '', 0, 1, 'fiddle ba', 10]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle ba'] 4 9
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle ba', 'Ziddle ba']
 "---
 
 match in file fz/words
@@ -5818,8 +5818,8 @@ Back at original
 ['first', 'fz/fb', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 2, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, '  fob', 6], ['i', -1, [], '', 0, 0, '  fob', 6]] ['  foo bar baz', 'fiddle bar', '  fob', '  fob'] 4 5
-['  foo bar baz', 'fiddle bar', '  fob', '  fob', '  fob']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['i', -1, [], '', 0, 0, 'fobo', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fobo'] 4 4
+['  foo bar baz', 'fiddle bar', '  fob', 'fobo', 'Zobo']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fbx', 'foobar', 'fabulous'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fbo', 4]] ['first', 'fbo'] 2 3
@@ -5841,7 +5841,7 @@ match 1 of 3
 match 2 of 3
 match 1 of 3
 Back at original
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
@@ -5926,8 +5926,8 @@ The only match
 ['first', 'barfoo', 'barfoo']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 match in file fz/words
@@ -5942,7 +5942,7 @@ Back at original
 ['first', 'fb', '', 'ZZ', '']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['i', -1, [], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['i', -1, [], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
@@ -5960,7 +5960,7 @@ Back at original
 
 match 1 of 3
 match 2 of 3
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle baro', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro'] 4 11
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle baro', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro'] 4 11
 ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro', 'Ziddle baro']
 "---
 
@@ -5990,8 +5990,8 @@ match 1 of 5
 ['first', 'xx foobar', 'Zoobar']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['i', -1, [], '', 0, 0, '  fobx', 7]] ['  foo bar baz', 'fiddle bar', '  fob', '  fobx'] 4 6
-['  foo bar baz', 'fiddle bar', '  fob', '  fobx', '  fobx']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['i', -1, [], '', 0, 0, 'fobx', 5]] ['  foo bar baz', 'fiddle bar', '  fob', 'fobx'] 4 4
+['  foo bar baz', 'fiddle bar', '  fob', 'fobx', 'Zobx']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fz/foobar', 10], ['ic', 0, ['fz/foobar.txt'], '', 0, 0, 'fz/foobar.txt', 14], ['ic', -1, ['fz/foobar.txt'], '', 0, 0, 'fz/foobar', 10]] ['first', 'fz/foobar'] 2 9
@@ -6023,8 +6023,8 @@ match in file fz/words
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbf', 4], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbfd', 5], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbfdo', 6]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbfdo'] 4 5
-['  foo bar baz', 'fiddle bar', '  fob', 'fbfdo', 'ZZfdo']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fbb', 4], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fbb ', 5], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fbb o', 6]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbb o'] 4 5
+['  foo bar baz', 'fiddle bar', '  fob', 'fbb o', 'ZZb o']
 "---
 
 [['ic', -1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 1, 'fo', 3], ['ic', 4, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], 'oxob', 1, 1, 'xfoxob', 3], ['i', -1, [], '', 0, 0, '', 1]] ['first', 'xf', ''] 3 1
@@ -6036,7 +6036,7 @@ match in file fz/words
 ['first', 'foo', 'ZZo']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fbx', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbx'] 4 3
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fbx', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbx'] 4 3
 ['  foo bar baz', 'fiddle bar', '  fob', 'fbx', 'ZZx']
 "---
 
@@ -6059,8 +6059,8 @@ match in file fz/words
 ['  foo bar baz', 'fiddle bar', '  fob', 'fbf', 'ZZf']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fbs', 4], ['ic', -1, [], '', 0, 0, 'fbs', 4], ['ic', -1, [], '', 0, 0, 'fbs', 4], ['i', -1, [], '', 0, 0, 'fbsx', 5]] ['first', 'fbsx'] 2 4
@@ -6143,8 +6143,8 @@ Pattern not found
 match 1 of 3
 match 2 of 3
 match 3 of 3
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 Pattern not found
@@ -6194,11 +6194,11 @@ match 1 of 5
 ['first', 'fz/sub/^L', 'ZZsub/^L']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fb	', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb	'] 4 3
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fb	', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb	'] 4 3
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb	', 'ZZ	']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
 ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
@@ -6207,7 +6207,7 @@ match in file fz/words
 ['first', 'foobar^L', 'ZZobar^L']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fbf', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbf'] 4 3
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['i', -1, [], '', 0, 0, 'fbf', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbf'] 4 3
 ['  foo bar baz', 'fiddle bar', '  fob', 'fbf', 'ZZf']
 "---
 
@@ -6231,8 +6231,8 @@ match in file fz/words
 ['first', 'fabulous', '', 'abulous', '']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fiddle bar', 11], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6]] ['  foo bar baz', 'fiddle bar', '  fob', '  fob'] 4 5
-['  foo bar baz', 'fiddle bar', '  fob', '  fob', '  fob']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'foo bar baz', 12], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fob'] 4 3
+['  foo bar baz', 'fiddle bar', '  fob', 'fob', 'Zob']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fz/xz', 6], ['ic', 0, ['fz/xyzfoo'], '', 0, 0, 'fz/xz', 6], ['i', -1, [], '', 0, 0, 'fz/xz ', 7]] ['first', 'fz/xz '] 2 6
@@ -6253,8 +6253,8 @@ match in file fz/words
 ['first', 'xfooy', 'xfooy']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fbs', 4], ['ic', -1, [], '', 0, 0, 'fbs', 4], ['ic', -1, [], '', 0, 0, 'fbs', 4], ['ic', -1, [], '', 0, 0, 'fbs', 4]] ['first', 'fbs'] 2 3
@@ -6312,8 +6312,8 @@ The only match
 ['first', '', '', '', '']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  foo bar bazo', 15]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar bazo'] 4 14
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar bazo', '  foo bar bazo']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle baro', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro', 'Ziddle baro']
 "---
 
 The only match
@@ -6322,8 +6322,8 @@ Back at original
 ['first', 'fz/foobar', '', 'ZZ', '']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle ba', 10]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle ba'] 4 9
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle ba', 'Ziddle ba']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar ba', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar ba'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar ba', 'Zoo bar ba']
 "---
 
 match in file fz/words
@@ -6370,8 +6370,8 @@ Pattern not found
 ['  foo bar baz', 'fiddle bar', '  fob', 'fbx', 'ZZx']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 match 1 of 5
@@ -6384,7 +6384,7 @@ Back at original
 ['first', 'fob', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
@@ -6456,12 +6456,12 @@ match in file fz/words
 ['first', 'fo', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle barx', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle barx'] 4 11
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle barx', 'Ziddle barx']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar bazx', 13]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar bazx'] 4 12
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar bazx', 'Zoo bar bazx']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fz/foobar', 10], ['ic', -1, ['fz/foobar.txt'], '', 0, 0, 'fz/foobar', 10], ['i', -1, [], '', 0, 0, 'fz/foobar', 10]] ['first', 'fz/foobar'] 2 9
@@ -6497,7 +6497,7 @@ match in file fz/words
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['i', -1, [], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['i', -1, [], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
@@ -6565,7 +6565,7 @@ match 2 of 5
 ['first', 'fz/fb', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
@@ -6611,8 +6611,8 @@ match in file fz/words
 ['first', 'fooba', 'Zooba']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fbf', 4], ['i', -1, [], '', 0, 0, '', 1]] ['  foo bar baz', 'fiddle bar', '  fob', 'fbf', ''] 5 1
-['  foo bar baz', 'fiddle bar', '  fob', 'fbf', '', 'ZZf', '']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fbb', 4], ['i', -1, [], '', 0, 0, 'foo bar baz', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz', 'Zoo bar baz']
 "---
 
 [['ic', -1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'f', 2], ['ic', 4, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'fxfoxob', 8], ['i', -1, [], '', 0, 0, 'fxfoxob	', 9]] ['first', 'fxfoxob	'] 2 8
@@ -6637,8 +6637,8 @@ match in file fz/words
 ['first', 'foobar', 'ZZobar']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  foo bar baz', 14]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz'] 4 13
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz', '  foo bar baz']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar', 11]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar'] 4 10
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar', 'Ziddle bar']
 "---
 
 Back at original
@@ -6652,16 +6652,16 @@ The only match
 ['  foo bar baz', 'fiddle bar', '  fob', 'fbf', 'ZZf']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 2, ['  foo bar baz', 'fiddle bar', '  fob'], '', 0, 0, '  fob', 6]] ['  foo bar baz', 'fiddle bar', '  fob', '  fob'] 4 5
-['  foo bar baz', 'fiddle bar', '  fob', '  fob', '  fob']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fob'] 4 3
+['  foo bar baz', 'fiddle bar', '  fob', 'fob', 'Zob']
 "---
 
 [['ic', -1, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'xx ', 4], ['ic', 4, ['foobar', 'fooxbar', 'barfoo', 'fob', 'xfoxob'], '', 0, 0, 'xx xfoxob', 10], ['i', -1, [], '', 0, 0, 'xx xfoxob ', 11]] ['first', 'xx xfoxob '] 2 10
 ['first', 'xx xfoxob ', 'xfoxob ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  foo bar baz	', 15]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz	'] 4 14
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar baz	', '  foo bar baz	']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar	', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar	'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar	', 'Ziddle bar	']
 "---
 
 match 1 of 5
@@ -6727,8 +6727,8 @@ Pattern not found
 ['first', 'fbarfoo ', 'barfoo ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6]] ['  foo bar baz', 'fiddle bar', '  fob', '  fob'] 4 5
-['  foo bar baz', 'fiddle bar', '  fob', '  fob', '  fob']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4]] ['  foo bar baz', 'fiddle bar', '  fob', 'fob'] 4 3
+['  foo bar baz', 'fiddle bar', '  fob', 'fob', 'Zob']
 "---
 
 Back at original
@@ -6756,8 +6756,8 @@ Back at original
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['i', -1, [], '', 0, 0, '  foo bar bazo', 15]] ['  foo bar baz', 'fiddle bar', '  fob', '  foo bar bazo'] 4 14
-['  foo bar baz', 'fiddle bar', '  fob', '  foo bar bazo', '  foo bar bazo']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle baro', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro'] 4 11
+['  foo bar baz', 'fiddle bar', '  fob', 'fiddle baro', 'Ziddle baro']
 "---
 
 [['ix', -1, [], '', 0, 0, 'fz/fo', 6], ['ic', 0, ['fz/foobar.txt', 'fz/xyzfoo', 'fz/words'], '', 0, 0, 'fz/fo', 6], ['ic', -1, ['fz/foobar.txt', 'fz/xyzfoo', 'fz/words'], '', 0, 0, 'fz/fo', 6], ['i', -1, [], '', 0, 0, 'fz/f', 5]] ['first', 'fz/f'] 2 4
@@ -6788,13 +6788,13 @@ Back at original
 ['first', 'barfoo', 'barfoo']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fiddle bar', 11], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 1, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'foo bar baz', 12], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 1, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
 match 1 of 5
 match 2 of 5
-[['ix', -1, [], '', 0, 0, 'fz/', 4], ['ic', 0, ['fz/sub/', 'fz/words', 'fz/fbar.c', 'fz/xyzfoo', 'fz/foobar.txt'], '', 0, 1, 'fz/sub/', 8], ['ic', 1, ['fz/sub/', 'fz/words', 'fz/fbar.c', 'fz/xyzfoo', 'fz/foobar.txt'], '', 0, 1, 'fz/words', 9], ['ic', 0, ['fz/words', 'fz/sub/', 'fz/fbar.c', 'fz/xyzfoo', 'fz/foobar.txt'], '', 0, 1, 'fz/word', 8]] ['first', 'fz/word'] 2 7
+[['ix', -1, [], '', 0, 0, 'fz/', 4], ['ic', 0, ['fz/sub/', 'fz/words', 'fz/fbar.c', 'fz/xyzfoo', 'fz/foobar.txt'], '', 0, 1, 'fz/sub/', 8], ['ic', 1, ['fz/sub/', 'fz/words', 'fz/fbar.c', 'fz/xyzfoo', 'fz/foobar.txt'], '', 0, 1, 'fz/words', 9], ['ic', 0, ['fz/words', 'fz/fbar.c', 'fz/foobar.txt', 'fz/sub/', 'fz/xyzfoo'], '', 0, 1, 'fz/word', 8]] ['first', 'fz/word'] 2 7
 ['first', 'fz/word', 'ZZword']
 "---
 
@@ -6841,12 +6841,12 @@ match 2 of 5
 ['first', 'fz/', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', -1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', -1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fb', 3]] ['  foo bar baz', 'fiddle bar', '  fob', 'fb'] 4 2
 ['  foo bar baz', 'fiddle bar', '  fob', 'fb', 'ZZ']
 "---
 
-[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  fob', 6], ['ic', 1, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, '  foo bar baz', 14], ['ic', 0, ['fiddle bar', '  foo bar baz', '  fob'], '', 0, 0, 'fiddle bar', 11], ['i', -1, [], '', 0, 0, 'fiddle bar	', 12]] ['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar	'] 4 11
-['  foo bar baz', 'fiddle bar', '  fob', 'fiddle bar	', 'Ziddle bar	']
+[['ix', -1, [], '', 0, 0, 'fb', 3], ['ic', 2, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fob', 4], ['ic', 1, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'fiddle bar', 11], ['ic', 0, ['foo bar baz', 'fiddle bar', 'fob'], '', 0, 0, 'foo bar baz', 12], ['i', -1, [], '', 0, 0, 'foo bar baz	', 13]] ['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz	'] 4 12
+['  foo bar baz', 'fiddle bar', '  fob', 'foo bar baz	', 'Zoo bar baz	']
 "---
 
 Pattern not found

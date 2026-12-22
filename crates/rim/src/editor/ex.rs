@@ -2934,7 +2934,7 @@ impl Editor {
         };
         // `ex_read` calls `readfile` with `silent` false: the file messages do not look at 'shortmess'.
         let name = super::short_name(&sfname, &std::env::var("HOME").unwrap_or_default());
-        self.filemess_busy(&name, format!("\"{name}\""));
+        self.filemess_busy(&name, format!("\"{name}\""), true);
         if content.is_empty() {
             self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
             return Ok(());
@@ -3632,7 +3632,7 @@ impl Editor {
         let empty = self.buf.ml_empty();
         let new = !path.exists();
         let name = if own { self.buf.path_name().unwrap_or_default() } else { super::buffers::shorten_fname(&path) };
-        self.filemess_busy(&name, format!("\"{name}\""));
+        self.filemess_busy(&name, format!("\"{name}\""), false);
         let res = if append { append_to(&path, &part, eol, final_eol, empty) } else { write_atomic(&path, &part, eol, final_eol, empty) };
         let bytes = res.map_err(|e| format!("Save failed: {e}"))?;
         // If written to the current file, update the timestamp (`ml_timestamp`); an append clears `BF_NEW` only.

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 4 1 ['one', '  two three', '   four', '', 'seven', 'eight', 'nine', 'ten'] 'five six
 ' 'A' 'five six
@@ -2318,7 +2318,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2331,7 +2331,10 @@ E20: Mark not set
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', 'five six', '   four', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 5 3 ['one', '  two three', '   four', '', 'five six', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -2375,7 +2378,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2388,7 +2391,10 @@ E20: Mark not set
 4 3 ['one', '   four', 'five six', '  two three', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-2 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 5 3 ['one', '   four', 'five six', '', '  two three', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -2444,7 +2450,7 @@ E134: Cannot move a range of lines into itself
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2459,7 +2465,7 @@ E20: Mark not set
 
 Error in {file}:
 line   15:
-E134: Cannot move a range of lines into itself
+E488: Trailing characters: ,3
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2595,7 +2601,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2608,7 +2614,10 @@ E20: Mark not set
 4 3 ['  two three', '   four', 'five six', 'one', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-2 3 ['  two three', 'one', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 5 3 ['  two three', '   four', 'five six', '', 'one', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -2664,7 +2673,7 @@ E134: Cannot move a range of lines into itself
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2680,7 +2689,10 @@ E134: Cannot move a range of lines into itself
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-5 1 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 5 1 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -2724,7 +2736,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2737,7 +2749,10 @@ E20: Mark not set
 5 3 ['one', '  two three', '   four', 'five six', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', 'five six', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 6 3 ['one', '  two three', '   four', 'five six', '', 'five six', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -2781,7 +2796,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2794,7 +2809,10 @@ E20: Mark not set
 5 3 ['one', '  two three', '   four', 'five six', '  two three', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 6 3 ['one', '  two three', '   four', 'five six', '', '  two three', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -2846,7 +2864,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -2860,8 +2878,10 @@ E20: Mark not set
 7 3 ['one', '  two three', '   four', 'five six', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 more lines
-5 3 ['one', '  two three', '  two three', '   four', 'five six', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 3 more lines
@@ -2996,7 +3016,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3009,7 +3029,10 @@ E20: Mark not set
 5 3 ['one', '  two three', '   four', 'five six', 'one', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', 'one', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 6 3 ['one', '  two three', '   four', 'five six', '', 'one', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -3061,7 +3084,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3075,8 +3098,10 @@ E20: Mark not set
 7 1 ['one', '  two three', '   four', 'five six', '   four', 'five six', '', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 more lines
-5 1 ['one', '  two three', '   four', 'five six', '', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 3 more lines
@@ -3121,7 +3146,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3134,7 +3159,10 @@ E20: Mark not set
 5 3 ['one', '  two three', '   four', 'five six', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', 'five six', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 6 3 ['one', '  two three', '   four', 'five six', '', 'five six', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -3178,7 +3206,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3191,7 +3219,10 @@ E20: Mark not set
 5 3 ['one', '  two three', '   four', 'five six', '  two three', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 6 3 ['one', '  two three', '   four', 'five six', '', '  two three', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -3243,7 +3274,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3257,8 +3288,10 @@ E20: Mark not set
 7 3 ['one', '  two three', '   four', 'five six', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 more lines
-5 3 ['one', '  two three', '  two three', '   four', 'five six', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 3 more lines
@@ -3393,7 +3426,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3406,7 +3439,10 @@ E20: Mark not set
 5 3 ['one', '  two three', '   four', 'five six', 'one', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 3 ['one', '  two three', 'one', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 6 3 ['one', '  two three', '   four', 'five six', '', 'one', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
@@ -3458,7 +3494,7 @@ E16: Invalid range
 
 Error in {file}:
 line   15:
-E16: Invalid range
+E488: Trailing characters: x
 4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
@@ -3472,8 +3508,10 @@ E20: Mark not set
 7 1 ['one', '  two three', '   four', 'five six', '   four', 'five six', '', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
-3 more lines
-5 1 ['one', '  two three', '   four', 'five six', '', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
+Error in {file}:
+line   15:
+E488: Trailing characters: ,3
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 3 more lines
@@ -4124,10 +4162,10 @@ five six
 ' ''
 "---
 
-4 1 ['one', '  two three', '   four', '', 'seven', 'eight', 'nine', 'ten'] 'five six
-' 'A' 'five six
-' 'five six
-'
+Error in {file}:
+line   15:
+E488: Trailing characters: #: d #
+4 3 ['one', '  two three', '   four', 'five six', '', 'seven', 'eight', 'nine', 'ten'] '' 'A' '' ''
 "---
 
 >       five six

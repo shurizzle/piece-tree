@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     thread::{self, JoinHandle},
 };
@@ -15,6 +15,9 @@ use std::{
 use piece_tree::{Document, LineEnding};
 
 use super::{Editor, ex, undo::UndoTree, graphemes::LineIndex, filetype, options::{Options, WinOpts}, read_doc};
+
+/// The order of the turns of 'modified' over all the buffers (the order of Neovim's queue of deferred events).
+static MODIFIED_TURN: AtomicU64 = AtomicU64::new(0);
 
 /// Long lines whose cluster index a buffer keeps.
 pub(super) const INDEXES: usize = 4;
@@ -131,8 +134,9 @@ pub(super) struct Buffer {
     pub modified: bool,
     /// `b_modified_was_set`: `:set modified` was the last word on the flag (a `prompt` buffer counts as changed only then).
     pub modified_was_set: bool,
-    /// `b_changed_invalid`: `changed()` or `unchanged()` turned the flag since `BufModifiedSet` last fired.
-    pub changed_invalid: bool,
+    /// The turns of the flag `changed_internal()` and `unchanged()` made, each with its place among those of every buffer, for the
+    /// `OptionSet modified` they queue (`aucmd_defer_modified`; `Editor::queue_modified_turns`).
+    pub modified_turns: Vec<(u64, bool)>,
     /// The text was not read: `BufReadCmd` reads it (`read_pre`).
     pub read_cmd: bool,
     /// `b_ro_locked`: `FileChangedRO` runs, another buffer may not be edited (`E788`).
@@ -241,7 +245,7 @@ impl Buffer {
             ucmds: Vec::new(),
             modified: false,
             modified_was_set: false,
-            changed_invalid: false,
+            modified_turns: Vec::new(),
             read_cmd: false,
             ro_locked: 0,
             last_changedtick: 2,
@@ -319,7 +323,8 @@ impl Buffer {
     /// `buf_freeall` + `buf_clear_file`: the text and the undo information go, the name, the marks and what each window had stay.
     pub fn unload(&mut self) {
         self.doc = Document::new("");
-        self.modified = false;
+        // `buf_clear_file`: `unchanged()`.
+        self.set_modified(false);
         self.start_eol = self.doc.eol();
         (self.opts.endofline, self.start_endofline) = (true, true);
         (self.empty_at_open, self.chunks) = (true, false);
@@ -343,7 +348,8 @@ impl Buffer {
         // A file of one line break has one empty line, not `ML_EMPTY`.
         self.undo = UndoTree::new(doc.text().is_empty() && !had_bytes);
         self.doc = doc;
-        self.modified = false;
+        // `unchanged()` of `open_buffer` and `buf_reload`.
+        self.set_modified(false);
         (self.opts.endofline, self.empty_at_open, self.chunks) = (endofline, !had_bytes, had_bytes);
         self.save_file_ff();
         self.modelines_pending = self.path.is_some();
@@ -384,9 +390,11 @@ impl Buffer {
         !self.unloaded && (self.doc.eol() != self.start_eol || ((self.opts.binary || !self.opts.fixendofline) && self.opts.endofline != self.start_endofline))
     }
 
-    /// `changed_internal()` and `unchanged()`: the flag, and `b_changed_invalid` when it turns (`BufModifiedSet`).
+    /// `changed_internal()` and `unchanged()`: the flag, and the turn for `OptionSet modified` when it turns.
     pub fn set_modified(&mut self, on: bool) {
-        self.changed_invalid |= self.modified != on;
+        if self.modified != on {
+            self.modified_turns.push((MODIFIED_TURN.fetch_add(1, Ordering::Relaxed), on));
+        }
         self.modified = on;
     }
 
@@ -763,7 +771,7 @@ impl Editor {
         let Some(name) = self.buf.path_name() else { return };
         let bytes = std::fs::metadata(path).map_or(0, |m| m.len());
         let lines = if had_bytes { self.buf.doc.text().line_count() } else { 0 };
-        self.filemess_busy(&name, format!("\"{name}\""));
+        self.filemess_busy(&name, format!("\"{name}\""), true);
         let mut text = format!("\"{name}\" ");
         let mut c = false;
         if self.buf.opts.readonly || self.scripts.view_cmd {
@@ -1820,7 +1828,7 @@ impl Editor {
             })
         };
         // A write is a command of its own in Neovim (`msg_scroll`): its message is never cut.
-        self.filemess_busy(&sfname, writing_msg(&path));
+        self.filemess_busy(&sfname, writing_msg(&path), false);
         let seq = self.msgs.seq;
         self.saves.push(Saving { buf: id, path, name, eol, silent: self.scripts.msg_silent > 0, new, noeol, lines, handle, done, seq });
         // `u_update_save_nr`: the change this text ends with is the one of this write (`:earlier 1f`).

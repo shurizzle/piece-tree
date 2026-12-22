@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 -1
 "---
@@ -770,7 +770,7 @@ E6100: "config " is not a valid stdpath
 ''
 "---
 
-1
+0
 "---
 
 /x/y
@@ -1055,7 +1055,7 @@ E472: Command failed
 Error in {file}:
 line    2:
 E475: Invalid value for argument scope: x
-'/tmp/tmpn00mxir2' 1
+'/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpu4xfzvna' 1
 "---
 
 1 1
@@ -1092,7 +1092,7 @@ E186: No previous directory
 ['pre global 0', 'global /d', 'pre global 0', 'global /d']
 "---
 
-'/tmp/tmpa41s8cih'
+'/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4gs3zp4o'
 0
 "---
 
@@ -1143,7 +1143,7 @@ E5000: Cannot find tab number.
 
 Error in {file}:
 line    1:
-E5001: Higher scope cannot be -1 if lower scope is >= 0.
+E5001: Argument cannot be -1 if preceding argument is >= 0.
 0
 "---
 

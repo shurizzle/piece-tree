@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 1 1 1 3 1 1 1 1
 ['X', 'beta', 'gamma']
@@ -11,7 +11,7 @@ NVIM v0.12.6
 2 2 1 3 1 1 1 1
 ['X', 'beta', 'gamma']
 1 change; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+1 2 ['alpha', 'beta', 'gamma']
 1 change; after #1  0 seconds ago
 1 1
 "---
@@ -19,7 +19,7 @@ NVIM v0.12.6
 3 5 1 3 1 1 1 1
 ['X', 'beta', 'gamma']
 1 change; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+1 5 ['alpha', 'beta', 'gamma']
 1 change; after #1  0 seconds ago
 1 1
 "---
@@ -113,7 +113,7 @@ Already at oldest change
 3 2 1 3 1 1 1 1
 ['X', 'alpha', 'beta', 'gamma']
 1 line less; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+1 2 ['alpha', 'beta', 'gamma']
 1 more line; after #1  0 seconds ago
 1 1
 "---
@@ -121,7 +121,7 @@ Already at oldest change
 4 5 1 3 1 1 1 1
 ['X', 'alpha', 'beta', 'gamma']
 1 line less; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+1 5 ['alpha', 'beta', 'gamma']
 1 more line; after #1  0 seconds ago
 1 1
 "---
@@ -133,31 +133,31 @@ Already at oldest change
 
 3 1 ['X', 'alpha', 'beta', 'gamma']
 1 line less; before #1  0 seconds ago
-1
+2
 "---
 
 1 1 1 3 2 1 1 1
 ['alpha', 'x', 'y', 'beta', 'gamma']
 2 fewer lines; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+2 1 ['alpha', 'beta', 'gamma']
 2 more lines; after #1  0 seconds ago
-1 1
+2 1
 "---
 
 4 2 1 3 2 1 1 1
 ['alpha', 'x', 'y', 'beta', 'gamma']
 2 fewer lines; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+2 2 ['alpha', 'beta', 'gamma']
 2 more lines; after #1  0 seconds ago
-1 1
+2 1
 "---
 
 5 5 1 3 2 1 1 1
 ['alpha', 'x', 'y', 'beta', 'gamma']
 2 fewer lines; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+2 4 ['alpha', 'beta', 'gamma']
 2 more lines; after #1  0 seconds ago
-1 1
+2 1
 "---
 
 5
@@ -215,17 +215,17 @@ Already at oldest change
 1 2 1 3 1 1 1 1
 ['beta', 'gamma']
 1 more line; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+1 2 ['alpha', 'beta', 'gamma']
 1 line less; after #1  0 seconds ago
-1 1
+1 2
 "---
 
 2 5 1 3 1 1 1 1
 ['beta', 'gamma']
 1 more line; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+1 5 ['alpha', 'beta', 'gamma']
 1 line less; after #1  0 seconds ago
-1 1
+1 4
 "---
 
 2
@@ -241,7 +241,7 @@ Already at oldest change
 1 1 1 3 2 1 1 1
 ['alpha']
 2 more lines; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+2 1 ['alpha', 'beta', 'gamma']
 2 fewer lines; after #1  0 seconds ago
 1 1
 "---
@@ -249,7 +249,7 @@ Already at oldest change
 1 1 1 3 2 1 1 1
 ['alpha']
 2 more lines; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+2 1 ['alpha', 'beta', 'gamma']
 2 fewer lines; after #1  0 seconds ago
 1 1
 "---
@@ -257,7 +257,7 @@ Already at oldest change
 1 1 1 3 2 1 1 1
 ['alpha']
 2 more lines; before #1  0 seconds ago
-1 1 ['alpha', 'beta', 'gamma']
+2 1 ['alpha', 'beta', 'gamma']
 2 fewer lines; after #1  0 seconds ago
 1 1
 "---

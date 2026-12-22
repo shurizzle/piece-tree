@@ -898,6 +898,8 @@ pub struct Editor {
     last_change: Option<LastChange>,
     /// `.` is replaying: nothing is recorded.
     replaying: bool,
+    /// `KeyStuffed`: the keys come from the stuff buffer (a count repeating the insert, like `start_redo_ins`).
+    key_stuffed: bool,
     /// Keys typed in the current insert session, replayed for a count (`3ix<Esc>`);
     /// the flag opens a new line before each repeat (`3o`).
     insert_keys: Vec<KeyEvent>,
@@ -1216,8 +1218,9 @@ impl Editor {
             quitmore: 0,
  sign_defs: Vec::new(),
  namespaces: Vec::new(),
- ext_ns: vec![("nvim.terminal.prompt".into(), 2), ("nvim.terminal.exitmsg".into(), 1)],
- ext_next_ns: 3,
+ // `mc_init()` (`mcursor.c`) creates "nvim.multicursor" first, then `defaults.lua` the terminal ones.
+ ext_ns: vec![("nvim.terminal.prompt".into(), 3), ("nvim.terminal.exitmsg".into(), 2), ("nvim.multicursor".into(), 1)],
+ ext_next_ns: 4,
  sign_add_seq: 0,
  actual_cur: None,
  stc_redraw: false,
@@ -1378,6 +1381,7 @@ impl Editor {
             rec_cmd: None,
             last_change: None,
             replaying: false,
+            key_stuffed: false,
             insert_keys: Vec::new(),
             compl: insexpand::Compl::new(),
             pum: pum::Pum::default(),
@@ -4247,7 +4251,8 @@ impl Editor {
 
     /// `do_insert_char_pre`: `InsertCharPre` with `v:char`; what it was changed to, None when it was not (or no autocommand ran).
     fn do_insert_char_pre(&mut self, c: char) -> Option<String> {
-        if !self.au.has_event(script::auevents::EVENT_INSERTCHARPRE) {
+        // Stuffed text (`.`, a count) was transformed when typed: like abbreviations it is not transformed again.
+        if self.replaying || self.key_stuffed || !self.au.has_event(script::auevents::EVENT_INSERTCHARPRE) {
             return None;
         }
         let ch = c.to_string();
@@ -7193,6 +7198,7 @@ impl Editor {
             }
             // Each repeat is typed ahead as one run: `'.` is where the last one began.
             self.ins_batch = false;
+            self.key_stuffed = true;
             for (i, &k) in keys.iter().enumerate() {
                 if last {
                     self.update_topline_cursor();
@@ -7200,6 +7206,7 @@ impl Editor {
                 self.peek_key = keys.get(i + 1).copied();
                 self.insert_key(k);
             }
+            self.key_stuffed = false;
             self.peek_key = None;
             if last {
                 self.update_topline_cursor();

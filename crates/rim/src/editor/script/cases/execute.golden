@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 
 1
@@ -593,7 +593,6 @@ E492: Not an editor command: foo
 "---
 
 '
-2
 3'
 ['echo 2', 'echo 3']
 "---

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/8n'delta  epsilon
 'V3,13,15
@@ -5679,10 +5679,10 @@ eta 'v3,84,4
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n''v2,12,10,00,0
 ['', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'alpha beta (gamma)
 'v1,11,11,11,1
-['', '  zeta eta theta', 'iota', 'kappa lambda']2/1n'delta  epsilon
-'v2,12,11,11,1
-['  zeta eta theta', 'iota', 'kappa lambda']1/1n'
-'v1,11,11,11,1
+['', 'alpha beta (gamma)', '  zeta eta theta', 'iota', 'kappa lambda']2/1n'delta  epsilon
+'v2,13,12,13,1
+['', ' zeta eta theta', 'iota', 'kappa lambda']2/1n'alpha beta (gamma)
+ 'v2,12,12,12,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/1n''0,00,00,00,0
@@ -5691,14 +5691,14 @@ eta 'v3,84,4
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']5/2n'alpha beta (gamma)
 'V1,11,190,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '', 'alpha beta (gamma)', '', 'kappa lambda', 'mu']6/1n'iota'v6,16,186,16,18
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '', 'alpha  (gamma)', '', 'kappa lambda', 'mu']6/7n'beta'v6,76,76,16,18
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '', 'alpha iota (gamma)', '', 'kappa lambda', 'mu']6/10n'beta'v6,76,106,76,10
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']1/7n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']1/7n'beta (gamma)'v1,71,180,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']1/18n'beta (gamma)'v1,71,180,00,0
 ['alpha beta (gammabeta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']1/29n'beta (gamma)'v1,181,291,181,29
-['alpha beta (gammabeta (gamma)', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n'beta (gamma)'v2,12,11,181,29
+['alpha beta (gammabeta (gamma)', 'beta (gamma)delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/12n'beta (gamma)'v2,12,122,12,12
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']3/1n''0,00,00,00,0
@@ -5715,8 +5715,8 @@ d
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/7n'beta ('v1,71,120,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/8n'beta ('v1,71,120,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta beta (']4/13n'beta ('v4,84,134,84,13
-['alpha beta (gamma)', '', 'delta  epsilon', '']4/1n'beta ('v4,14,14,84,13
-['alpha beta (gamma)', '', 'delta  epsilon', '']4/1n'beta ('v4,14,14,84,13
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta beta beta beta (']4/23n'beta ('v4,184,234,184,23
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta beta beta beta (']4/23n'beta ('v4,184,234,184,23
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']2/1n''0,00,00,00,0
@@ -5770,8 +5770,8 @@ nu xi
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']2/1n''v2,11,180,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']8/4n''v2,11,180,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu ', 'omicron']8/3n'xi'v8,38,38,38,3
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nuomicron']8/3n' 
-'v8,38,38,38,3
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nuxixiomicron']8/6n' 
+'v8,38,68,38,6
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/1n''0,00,00,00,0
@@ -5804,7 +5804,7 @@ delta  epsilon
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'mu', 'nu xi']6/2n'kappa lambda
 'V6,16,16,16,3
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'mu']6/1n'nu xi
-'V7,17,16,16,3
+'V7,17,17,17,2147483647
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']4/1n''0,00,00,00,0
@@ -5851,8 +5851,8 @@ kappa lambda
 ['alpha beta (gamma)', 'lambda', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'lambda'v2,12,62,12,7
 ['alpha beta (gamma)', 'lambda', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'lambda
 'V2,12,72,12,7
-['alpha beta (gamma)', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'lambda
-'V2,12,12,12,15
+['alpha beta (gamma)', 'lambda', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'lambda
+'V2,12,62,12,7
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/7n''0,00,00,00,0
@@ -5863,7 +5863,7 @@ kappa lambda
 
 'V1,12,10,00,0
 ['alpha beta ', 'alpha beta (gamma)', '', 'gamma)', '', 'delta  epsilon', '  zeta eta theta']2/1n'('v2,13,12,13,1
-['alpha beta ', 'alpha eta (gamma)', '', 'gamma)', '', 'delta  epsilon', '  zeta eta theta']2/7n'b'v2,72,72,13,1
+['alpha beta ', 'alpha ( (gamma)', '', 'gamma)', '', 'delta  epsilon', '  zeta eta theta']2/7n'beta'v2,72,72,72,7
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']3/14n''0,00,00,00,0
@@ -5879,10 +5879,10 @@ iota
   zeta eta theta
 iota
 'V5,17,45,17,4
-['alpha beta (gamma)', '', 'delta  epsilon', '', 'ota', 'ota']5/1n'delta  epsilon
+['alpha beta (gamma)', '', 'delta  epsilon', '', '', '', 'delta  epsilon', '  zeta eta theta', 'iota', ' zeta eta theta', 'iota', ' zeta eta theta', 'iota', 'ota']7/1n'delta  epsilon
   zeta eta theta
 iota
-'V5,15,15,15,4
+'V7,19,47,19,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n''0,00,00,00,0
@@ -5925,8 +5925,8 @@ delta  'v2,13,70,00,0
 delta  'v2,13,70,00,0
 ['alpha beta (gamma)', '', 'delta  delta  epsilon', '  zeta eta theta', 'iota']2/1n'
 'v2,13,72,13,7
-['alpha beta (gamma)', 'delta  delta  epsilon', '  zeta eta theta', 'iota']2/1n'
-'v2,12,12,12,7
+['alpha beta (gamma)', '', 'delta  delta  epsilon', '  zeta eta theta', 'iota']2/1n'
+'v2,13,12,13,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']3/1n''0,00,00,00,0
@@ -5944,9 +5944,10 @@ mu
 'V3,17,30,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']5/1n'zeta eta theta
 'v5,19,25,19,2
-['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'psilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']5/1n'delta  e'v5,15,15,19,2
-['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']5/1n'  zeta eta theta
-'v5,15,15,17,2
+['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'delta  zeta eta theta', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']5/8n'epsilon
+'v5,86,15,86,1
+['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'delta  zeta eta theta', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']5/8n'epsilon
+'v5,86,15,86,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']3/1n''0,00,00,00,0
@@ -5974,8 +5975,8 @@ mu
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']7/2n'u'v7,27,20,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']2/1n'u'v7,27,20,00,0
 ['alpha beta (gamma)', 'u', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']2/1n'u'v2,12,12,12,2
-['alpha beta (gamma)', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']2/1n'u'v2,12,12,12,5
-['alpha beta (gamma)', 'omicron']2/1n'u'v2,12,12,12,8
+['alpha beta (gamma)', 'u', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']2/1n'u'v2,12,12,12,2
+['alpha beta (gamma)', 'u', 'mu', 'nu xi', 'omicron']2/1n'u'v2,12,12,12,2
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/8n''0,00,00,00,0
@@ -6003,8 +6004,8 @@ mu
   zeta 'v3,144,70,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', 'n', '  zeta  theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/1n'n
   zeta 'v4,15,74,15,7
-['alpha beta (gamma)', '', 'delta  epsilon', 'n', 'eta', 'iota', 'kappa lambda', 'mu', 'nu xi']5/1n'n
-  zeta 'v5,15,14,15,7
+['alpha beta (gamma)', '', 'delta  epsilon', 'n', 'n', '  zeta ', 'iota', 'kappa lambda', 'mu', 'nu xi']5/1n'n
+  zeta 'v5,16,75,16,7
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']6/12n''0,00,00,00,0
@@ -6027,9 +6028,9 @@ mu
 ['delta  epsilon', '  zeta eta theta', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']1/1n'delta  epsilon
   zeta eta theta
 'V1,12,171,12,17
-['iota', 'kappa lambda', 'mu', 'nu xi']1/1n'delta  epsilon
+['delta  epsilon', '  zeta eta theta', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']1/1n'delta  epsilon
   zeta eta theta
-'V1,11,11,11,5
+'V1,12,161,12,17
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']3/1n''0,00,00,00,0
@@ -6037,15 +6038,17 @@ mu
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']6/2n'delta'v3,13,50,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kdelta', 'nu xi']6/6n'appa lambda
 mu'v6,26,66,26,6
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kdelta', ' xi']7/1n'nu'v7,17,16,26,6
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kdelta', 'i']7/1n' x'v7,17,16,26,6
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kdelta', 'nu xi']7/1n'appa lambda
+mu'v6,26,67,17,1
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kdelta', 'nu xi']7/1n'appa lambda
+mu'v6,26,67,17,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/3n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/3n'zeta'v4,34,60,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/4n'zeta'v4,34,60,00,0
 ['alpzeta', 'delta  epsilon', '  zeta eta theta']1/7n'zeta'v1,41,71,41,7
-['alpzeta', 'epsilon', '  zeta eta theta']2/1n'zeta'v2,12,11,41,7
+['alpzeta', 'delta zeta  zeta eta theta']2/10n'zeta'v2,72,102,72,10
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']8/4n''0,00,00,00,0
@@ -6054,8 +6057,8 @@ mu'v6,26,66,26,6
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'xi', 'nu xi']5/1n'xi'v5,15,25,15,3
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'nu xi']5/5n'xi
 'V5,15,15,15,6
-['alpha beta (gamma)', '', 'delta  epsilon']3/5n'  zeta eta theta
-'V4,54,54,14,2147483647
+['alpha beta (gamma)', '', 'delta  epsilon']3/14n'  zeta eta theta
+'V4,14,14,14,2147483647
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/7n''0,00,00,00,0
@@ -6135,9 +6138,9 @@ delta  'v2,13,70,00,0
 delta  'v2,13,70,00,0
 ['alpha beta (gamma)', '', 'delta  ', 'delta  ', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n'
 delta  epsilon'v2,14,72,14,7
-['alpha beta (gamma)', 'delta  ', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n'
+['alpha beta (gamma)', '', 'delta  epsilon', 'delta  epsilon  ', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n'
 delta  
-'v2,12,12,12,7
+delta'v2,14,142,14,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']3/1n''0,00,00,00,0
@@ -6146,8 +6149,8 @@ delta
 ['alpha beta (gamma)', '', 'delta  epsilon', 'iota']3/1n'delta  epsilon'v3,13,143,13,15
 ['alpha beta (gamma)', '', 'delta  epsilon', 'iota']3/1n'delta  epsilon
 'V3,13,143,13,15
-['alpha beta (gamma)', '', 'iota']3/1n'delta  epsilon
-'V3,13,13,13,5
+['alpha beta (gamma)', '', 'delta  epsilon', 'iota']3/1n'delta  epsilon
+'V3,13,143,13,15
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/14n''0,00,00,00,0
@@ -6168,8 +6171,8 @@ delta  epsilon'v6,16,16,16,14
 'V1,11,190,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '', 'alpha beta (gamma)', 'iota']5/1n'alpha beta (gamma)
 'V5,15,185,15,18
-['alpha beta (gamma)', '', 'delta  epsilon', '', 'alpha beta (gamma)', '']6/1n'alpha beta (gamma)
-'V6,16,15,15,18
+['alpha beta (gamma)', '', 'delta  epsilon', '', 'alpha beta (gamma)', '', 'alpha beta (gamma)', '']7/1n'alpha beta (gamma)
+'V7,17,187,17,18
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']2/1n''0,00,00,00,0
@@ -6182,9 +6185,9 @@ delta  epsilon
 ['alpha beta (gamma)', '', '', 'delta  epsilon']3/1n'
 delta  epsilon
 'V3,14,143,14,15
-['alpha beta (gamma)', '', '']3/1n'
+['alpha beta (gamma)', '', '', 'delta  epsilon']4/1n'
 delta  epsilon
-'V4,14,13,14,2147483647
+'V3,14,144,14,15
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/16n''0,00,00,00,0
@@ -6196,9 +6199,10 @@ iota
 'V4,15,50,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  ', '  zeta eta theta', 'iota', 'iota', 'kappa lambda', 'mu', 'nu xi']5/3n'zeta eta theta
 'v5,16,45,16,4
-['alpha beta (gamma)', '', 'delta  epsilon', '  ', '  zeta eta theta', 'a', 'iota', 'kappa lambda', 'mu', 'nu xi']6/1n'iot'v6,16,15,16,4
-['alpha beta (gamma)', '', 'delta  epsilon', '  ', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']6/1n'a
-'v6,16,15,16,4
+['alpha beta (gamma)', '', 'delta  epsilon', '  ', '  zeta eta theta', 'iozeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']6/3n'ta
+'v6,37,16,37,1
+['alpha beta (gamma)', '', 'delta  epsilon', '  ', '  zeta eta theta', 'iota', 'iota', 'kappa lambda', 'mu', 'nu xi']6/3n'zeta eta theta
+'v6,37,16,37,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']9/7n''0,00,00,00,0
@@ -6217,7 +6221,7 @@ omicron
 omicron
 'V8,19,80,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omic', 'nu xi', 'omicron', 'nu xi', 'omicron', 'on']10/1n'r'v10,113,710,113,7
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omic', 'nu i', 'omicron', 'nu xi', 'omicron', 'on']10/4n'x'v10,410,410,113,7
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omic', 'nu rri', 'omicron', 'nu xi', 'omicron', 'on']10/5n'x'v10,410,510,410,5
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/1n''0,00,00,00,0
@@ -6230,12 +6234,12 @@ omicron
 ['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'delta  epsilon', '  zeta eta theta', ' eta theta', 'iota', 'kappa lambda']5/1n'delta  epsilon
   zeta eta theta
 'V5,16,165,16,16
-['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'a  epsilon', '  zeta eta theta', ' eta theta', 'iota', 'kappa lambda']5/1n'delta  epsilon
+['alpha beta (gamma)', '', 'delta  epsilon', '  ', '', 'delta  epsilon', '  zeta eta theta', '  epsilon', '  zeta eta theta', ' eta theta', 'iota', 'kappa lambda']6/1n'delta  epsilon
   zeta eta theta
-'V5,15,15,16,16
-['alpha beta (gamma)', '', 'delta  epsilon', '  ', 'a  epsilon', 'ta eta theta', ' eta theta', 'iota', 'kappa lambda']6/1n'delta  epsilon
+'V6,17,166,17,16
+['alpha beta (gamma)', '', 'delta  epsilon', '  ', '', 'delta  epsilon', '', 'delta  epsilon', '  zeta eta theta', 'zeta eta theta', '  epsilon', '  zeta eta theta', ' eta theta', 'iota', 'kappa lambda']8/1n'delta  epsilon
   zeta eta theta
-'V6,16,15,16,16
+'V8,19,168,19,16
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n''0,00,00,00,0
@@ -6244,8 +6248,8 @@ omicron
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']6/2n'
 'V2,12,10,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapp', '', '', ' lambda', 'mu']7/1n'a'v7,18,17,18,1
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapp', '', ' lambda', 'mu']8/1n'
-'v8,18,17,18,1
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapp', '', 'aa lambda', 'mu']8/2n'
+'v8,18,28,18,2
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n''0,00,00,00,0
@@ -6260,8 +6264,8 @@ Vim(normal):E353: Nothing in register "
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']6/1n'kappa'v6,16,50,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']5/4n'kappa'v6,16,50,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iotkappakappa lambda', 'mu', 'nu xi']5/8n'kappa'v5,45,85,45,8
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'kappa lambda', 'mu', 'nu xi']5/1n'kappa'v5,15,15,45,8
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'kapmbda', 'mu', 'nu xi']5/4n'pa la'v5,45,45,45,8
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iotkappkappamu', 'nu xi']5/12n'kappa'v5,85,125,85,12
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iotkappmu', 'nu xi']5/8n'kappa'v5,85,85,85,12
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']3/8n''0,00,00,00,0
@@ -6277,7 +6281,7 @@ d'v2,14,72,14,7
 ['alpha beta (gamma)', 'kappa lambda', 'mu']2/1n'elta  epsilon
   zeta eta theta
 iota
-'v2,12,12,12,7
+'v2,12,12,12,5
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/18n''0,00,00,00,0
@@ -6305,8 +6309,8 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']7/1n'mu'v7,17,20,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']6/1n'mu'v7,17,20,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapmua lambda', 'mu']6/5n'mu'v6,46,56,46,5
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapm lambda', 'mu']6/5n'mu'v6,56,56,46,5
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapmambda', 'mu']6/5n'mu'v6,56,56,46,5
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapmmmua lambda', 'mu']6/7n'mu'v6,66,76,66,7
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kapmmmmmua lambda', 'mu']6/9n'mu'v6,86,96,86,9
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/7n''0,00,00,00,0
@@ -6330,9 +6334,9 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', ' ', 'delta  epsilon', '  zeta eta theta', 'ta']5/1n'delta  epsilon
   zeta eta theta
 'V5,16,165,16,16
-['alpha beta (gamma)', '', 'delta  epsilon', ' ', 'delta  epsilon', '']6/1n'delta  epsilon
+['alpha beta (gamma)', '', 'delta  epsilon', ' ', 'delta  epsilon', '', 'delta  epsilon', '  zeta eta theta', 'a']7/1n'delta  epsilon
   zeta eta theta
-'V6,16,15,16,16
+'V7,18,167,18,16
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/1n''0,00,00,00,0
@@ -6345,9 +6349,9 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa ', '  zeta eta theta', 'iota', '', 'nu xi']7/3n'  zeta eta theta
 iota
 'V7,18,47,18,4
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa ', '  ta', '', 'nu xi']7/3n'  zeta eta theta
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa ', '  ', '  zeta eta theta', 'iota', ' theta', 'iota', '', 'nu xi']8/3n'  zeta eta theta
 iota
-'V7,37,37,17,6
+'V8,19,48,19,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']3/8n''0,00,00,00,0
@@ -6368,9 +6372,10 @@ iota
   zeta eta theta
 iota
 'V3,13,23,13,3
-['alpha beta (gamma)', '', 'mu']3/1n'kappa lambda
-mu
-'V4,14,13,13,3
+['alpha beta (gamma)', '', 'mu', 'kappa lambda', 'mu']5/1n'delta  epsilon
+  zeta eta theta
+iota
+'V3,13,24,15,3
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']8/5n''0,00,00,00,0
@@ -6386,9 +6391,9 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/1n'd'v3,13,10,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/7n'd'v3,13,10,00,0
 ['d', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'd'v1,11,11,11,2
-['delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'd'v1,11,11,11,15
-['delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'delta  epsilon
-'V1,11,151,11,15
+['d', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'd'v1,11,11,11,2
+['d', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'd
+'V1,11,21,11,2
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/3n''0,00,00,00,0
@@ -6409,10 +6414,10 @@ Vim(normal):E353: Nothing in register "
 'V1,11,190,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', 'alpha beta (gamma)', 'iota', 'kappa lambda']4/1n'  zeta eta theta
 'V4,14,184,14,19
-['alpha beta (gamma)', '', 'delta  epsilon', 'alpha beta (gamma)', 'kappa lambda']5/1n'iota
-'V5,15,14,14,19
-['alpha beta (gamma)', '', 'delta  epsilon', 'kappa lambda']4/1n'alpha beta (gamma)
-'V4,14,14,14,13
+['alpha beta (gamma)', '', 'delta  epsilon', 'alpha beta (gamma)', '  zeta eta theta', 'kappa lambda']5/3n'iota
+'V5,15,165,15,17
+['alpha beta (gamma)', '', 'delta  epsilon', 'alpha beta (gamma)', 'kappa lambda']5/1n'  zeta eta theta
+'V5,15,15,15,13
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/3n''0,00,00,00,0
@@ -6421,10 +6426,10 @@ Vim(normal):E353: Nothing in register "
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']3/4n'  zeta eta theta
 'V4,14,170,00,0
 ['alpha beta (gamma)', '', 'del', '  zeta eta theta', '', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/3n'ta  epsilon'v4,14,164,14,16
-['alpha beta (gamma)', '', 'del', '  zeta eta theta', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']5/1n'
-'v5,15,14,14,16
-['alpha beta (gamma)', '', 'del', '  zeta eta theta', '  zeta eta theta', 'kappa lambda', 'mu']6/1n'iota
-'v6,16,14,14,16
+['alpha beta (gamma)', '', 'del', '  zeta eta theta', 'ta  epsilon theta', 'iota', 'kappa lambda', 'mu']5/11n'
+  zeta eta'v5,15,115,15,11
+['alpha beta (gamma)', '', 'del', '  zeta eta theta', 'ta  epsilon theta', 'iot', '  zeta eta', 'mu']6/3n'a
+kappa lambda'v6,37,106,37,10
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/1n''0,00,00,00,0
@@ -6468,7 +6473,7 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/2n'k'v6,16,10,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', ' kta', 'kappa lambda', 'mu']4/2n'k'v4,24,24,24,2
 ['alpha beta (gamma)', '', 'delta  epsilon', ' kta', 'kappa lambda', 'mu']4/2n'k'v4,24,24,24,2
-['alpha beta (gamma)', '', 'delta  epsilon', ' ']4/1n'k'v4,24,24,24,2
+['alpha beta (gamma)', '', 'delta  epsilon', ' k']4/2n'k'v4,24,24,24,2
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/16n''0,00,00,00,0
@@ -6515,15 +6520,15 @@ delta  'v2,13,70,00,0
 delta  
 'V6,16,16,16,3
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'mu']6/1n'nu xi
-'V7,17,16,16,3
+'V7,17,17,17,2147483647
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']3/14n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']3/8n'epsilon'v3,83,140,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/12n'epsilon'v3,83,140,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta epsiloniota', 'kappa lambda', 'mu']4/18n'epsilon'v4,124,184,124,18
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta epsiloniota', 'mu']5/1n'epsilon'v5,15,14,124,18
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta epsiloniota', 'm']5/1n'epsilon'v5,25,24,124,18
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta epsiloniota', 'epsilonmu']5/7n'epsilon'v5,15,75,15,7
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta epsiloniota', 'epsilonmepsilon']5/15n'epsilon'v5,95,155,95,15
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/3n''0,00,00,00,0
@@ -6536,17 +6541,17 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta ', '  zeta eta theta', 'iota', ' theta', 'iota', 'kappa lambda', 'mu']5/3n'  zeta eta theta
 iota
 'V5,16,45,16,4
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta ', '  a eta theta', 'iota', ' theta', 'iota', 'kappa lambda', 'mu']5/3n'  zeta eta theta
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta ', '  ', '  zeta eta theta', 'iota', ' eta theta', 'iota', ' theta', 'iota', 'kappa lambda', 'mu']6/3n'  zeta eta theta
 iota
-'V5,35,35,16,4
+'V6,17,46,17,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']5/4n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']5/1n'iota'v5,15,40,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/2n'iota'v5,15,40,00,0
 ['alphiota beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/8n'iota'v1,51,81,51,8
-['alphiotbeta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/8n'iota'v1,81,81,51,8
-['alpheta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/5n'iotb'v1,51,51,51,8
+['alphiotiotiota beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/14n'iota'v1,111,141,111,14
+['alphiotiot beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/11n'iota'v1,111,111,111,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']2/1n''0,00,00,00,0
@@ -6555,7 +6560,7 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']4/1n'
 'V2,12,10,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  z', '', 'ta eta theta', 'iota']5/1n'e'v5,15,15,15,1
-['alpha beta (gamma)', '', 'delta  epsilon', '  z', 'ta eta theta', 'iota']5/1n'
+['alpha beta (gamma)', '', 'delta  epsilon', '  z', 'eta eta theta', 'iota']5/1n'
 'v5,15,15,15,1
 "---
 
@@ -6564,15 +6569,15 @@ iota
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']3/1n'i'v5,15,10,00,0
 ['alpha beta (gamma)', '', 'delia  epsilon', '  zeta eta theta', 'iota']3/4n'i'v3,43,43,43,4
 ['alpha beta (gamma)', '', 'dela  epsilon', '  zeta eta theta', 'iota']3/4n'i'v3,43,43,43,4
-['alpha beta (gamma)', '', 'dela  epsilon', '  zta eta theta', 'iota']4/4n'e'v4,44,43,43,4
+['alpha beta (gamma)', '', 'dela  epsilon', '  zta eta theta', 'iota']4/4n'e'v4,44,44,44,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/16n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/16n'a'v4,164,160,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/1n'a'v4,164,160,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', 'aazeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/2n'  'v4,14,24,14,2
-['alpha beta (gamma)', '', 'delta  epsilon', 'aa eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/2n'et'v4,24,24,14,2
-['alpha beta (gamma)', '', 'delta  epsilon', 'et eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/2n'aa'v4,14,24,14,2
+['alpha beta (gamma)', '', 'delta  epsilon', 'aazetaaazetaeta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/12n'     'v4,14,124,14,12
+['alpha beta (gamma)', '', 'delta  epsilon', '     eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/5n'aazetaaazeta'v4,14,54,14,5
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']4/16n''0,00,00,00,0
@@ -6582,10 +6587,10 @@ iota'v4,165,40,00,0
 iota'v4,165,40,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'a', 'iota']9/1n'a
 iota'v9,110,49,110,4
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'a', '']10/1n'a
-iota'v10,110,19,110,4
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'a', '']10/1n'a
-iota'v10,110,19,110,4
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'a', 'a', 'iota']10/1n'a
+iota'v10,111,410,111,4
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'a', 'a', 'a', 'iota']11/1n'a
+iota'v11,112,411,112,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']6/7n''0,00,00,00,0
@@ -6594,8 +6599,8 @@ iota'v10,110,19,110,4
 ['lambda', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/1n'lambda'v1,11,61,11,7
 ['lambda', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/1n'lambda
 'V1,11,61,11,7
-['', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/1n'lambda
-'V1,11,11,11,1
+['lambda', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/1n'lambda
+'V1,11,61,11,7
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']6/7n''0,00,00,00,0
@@ -6603,8 +6608,8 @@ iota'v10,110,19,110,4
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']6/8n'lambda'v6,76,120,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'lambda', 'mu', 'nu xi', 'omicron']6/1n'kappa lambda
 'V6,16,66,16,7
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'lambda', 'nu xi', 'omicron']7/1n'mu
-'V7,17,16,16,7
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'lambda', 'kappa lambda', 'nu xi', 'omicron']7/1n'mu
+'V7,17,127,17,13
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n''0,00,00,00,0
@@ -6617,12 +6622,12 @@ delta  epsilon
 ['alpha beta (gamma)', '', 'delta  epsilon', '', 'delta  epsilon', 'iota', 'kappa lambda', 'mu', 'nu xi']4/1n'
 delta  epsilon
 'V4,15,144,15,15
-['alpha beta (gamma)', '', 'delta  epsilon', 'iota', 'kappa lambda', 'mu', 'nu xi']4/1n'
+['alpha beta (gamma)', '', 'delta  epsilon', '', 'delta  epsilon', 'delta  epsilon', 'delta  epsilon', 'iota', 'kappa lambda', 'mu', 'nu xi']4/1n'
 delta  epsilon
-'V4,14,14,14,5
-['alpha beta (gamma)', '', 'delta  epsilon', 'iota', 'mu', 'nu xi']5/1n'
+'V4,15,144,15,15
+['alpha beta (gamma)', '', 'delta  epsilon', '', '', 'delta  epsilon', 'delta  epsilon', 'delta  epsilon', 'iota', 'kappa lambda', 'mu', 'nu xi']5/1n'
 delta  epsilon
-'V5,15,14,14,5
+'V5,16,145,16,15
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/3n''0,00,00,00,0
@@ -6670,8 +6675,8 @@ delta  epsilon'v5,15,15,15,14
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/18n')'v1,181,180,00,0
 ['alpha beta (gamma))', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/19n')
 'v1,181,191,181,19
-['alpha beta (gamma))', 'delta  epsilo  zeta eta theta', 'iota', 'kappa lambda']2/14n'n
-'v2,142,141,181,19
+['alpha beta (gamma))', 'delta  epsilo)', ')', '  zeta eta theta', 'iota', 'kappa lambda']2/14n'n
+'v2,144,12,144,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']1/1n''0,00,00,00,0
@@ -6684,12 +6689,12 @@ delta  epsilon'v5,15,15,15,14
 ['alpha beta (gamma)', '', 'del', 'alpha beta (gamma)', '', 'a  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/1n'alpha beta (gamma)
 
 'V4,15,14,15,1
-['alpha beta (gamma)', '', 'del', 'alpha eta (gamma)', '', 'a  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/7n'alpha beta (gamma)
+['alpha beta (gamma)', '', 'del', 'alpha ', 'alpha beta (gamma)', '', 'eta (gamma)', '', 'a  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']5/1n'alpha beta (gamma)
 
-'V4,74,74,15,1
-['alpha beta (gamma)', '', 'del', 'alpha a (gamma)', '', 'a  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/7n'alpha beta (gamma)
+'V5,16,15,16,1
+['alpha beta (gamma)', '', 'del', 'alpha ', '', '', 'alpha beta (gamma)', '', 'lpha beta (gamma)', '', 'lpha beta (gamma)', '', 'eta (gamma)', '', 'a  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']7/1n'alpha beta (gamma)
 
-'V4,74,74,15,1
+'V7,18,17,18,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n''0,00,00,00,0
@@ -6706,10 +6711,10 @@ delta  epsilon'v5,15,15,15,14
 'V3,13,150,00,0
 ['alpha beta (gamma)', '', 'delta  ', 'delta  epsilon', 'delta  epsilon', ' eta theta']4/1n'epsilon
   zeta'v4,15,144,15,14
-['alpha beta (gamma)', '', 'delta  ', ' epsilon', ' eta theta']4/1n'delta  epsilon
-delta 'v4,14,14,14,14
-['alpha beta (gamma)', '', 'delta  ', 'delta  epsilon', 'delta  eta theta']4/1n' epsilon
-'v4,15,64,15,6
+['alpha beta (gamma)', '', 'delta  ', 'epsilon', '  zetaepsilon', '  zeta', 'delta  epsilon', ' eta theta']4/1n'delta  epsilon'v4,16,64,16,6
+['alpha beta (gamma)', '', 'delta  ', 'delta  epsilon', 'delta  epsilon', ' eta theta']4/14n'epsilon
+  zetaepsilon
+  zeta'v4,14,144,14,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/1n''0,00,00,00,0
@@ -6719,8 +6724,8 @@ delta 'v4,14,14,14,14
 'V3,13,150,00,0
 ['alpha beta (gamma', 'delta  epsilon', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']2/1n'delta  epsilon
 'V2,12,142,12,14
-['alpha beta (gamma', 'kappa lambda']2/1n'delta  epsilon
-'V2,12,12,12,14
+['alpha beta (gamma', '', '', 'delta  epsilon', 'lta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']4/1n'delta  epsilon
+'V4,14,144,14,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']7/2n''0,00,00,00,0
@@ -6774,15 +6779,15 @@ epsilon
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/3n'zeta eta 'v4,34,110,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']6/1n'zeta eta 'v4,34,110,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'zeta eta zeta eta ', 'mu']6/18n'kappa lambda'v6,16,186,16,18
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'zeta eta zeta eta ', 'm']7/1n'u'v7,27,26,16,18
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'zeta eta zeta eta ', 'mu']7/2n'kappa lambda'v6,16,187,27,3
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/8n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/8n'e'v3,83,80,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']2/1n'e'v3,83,80,00,0
 ['alpha beta (gamma)', 'e', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']2/1n'e'v2,12,12,12,2
-['alpha beta (gamma)', 'e', '  zeta eta theta', 'iota', 'kappa lambda']3/1n'e'v3,13,12,12,2
-['alpha beta (gamma)', 'e', '  zeta eta theta', 'kappa lambda']4/1n'e'v4,14,12,12,2
+['alpha beta (gamma)', 'e', 'e', '  zeta eta theta', 'iota', 'kappa lambda']3/1n'e'v3,13,13,13,2
+['alpha beta (gamma)', 'e', 'e', 'e', 'iota', 'kappa lambda']4/1n'e'v4,14,14,14,2
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/16n''0,00,00,00,0
@@ -6805,17 +6810,17 @@ epsilon
 'V1,12,10,00,0
 ['alpha beta (gamma)', '', 'alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']3/1n'
 'v3,14,13,14,1
-['alpha beta (gamma)', '', 'alpha beta (gamma)', 'delta  epsilon', '  zeta eta theta']4/1n'
-'v4,14,13,14,1
-['alpha beta (gamma)', '', 'alpha beta (gamma)', '  zeta eta theta']4/1n'delta  epsilon
-'v4,14,13,14,1
+['alpha beta (gamma)', '', 'alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n'
+'v4,15,14,15,1
+['alpha beta (gamma)', '', 'alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n'
+'v4,15,14,15,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']5/4n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']5/4n'a'v5,45,40,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']1/7n'a'v5,45,40,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']1/10n'a'v1,101,101,101,10
-['alpha bet(gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']1/10n'a'v1,101,101,101,10
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']1/10n'a'v1,101,101,101,10
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']1/1n''0,00,00,00,0
@@ -6827,8 +6832,8 @@ epsilon
 'v5,16,185,16,18
 ['alpha beta (gamma)', '', 'delta  epsilon', '', 'alpha beta (gamma)', 'alpha beta (gamma)', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']5/1n'alpha beta (gamma)
 alpha beta (gamma)'v5,16,185,16,18
-['alpha beta (gamma)', '', 'delta  epsilon', '', 'alpha beta (gamma)', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']6/1n'alpha beta (gamma)
-'v6,16,15,16,18
+['alpha beta (gamma)', '', 'delta  epsilon', '', 'alpha beta (gamma)', 'alpha beta (gamma)', 'alpha beta (gamma)alpha beta (gamma)', 'alpha beta (gamma)iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']6/1n'alpha beta (gamma)
+'v6,18,186,18,18
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']2/1n''0,00,00,00,0
@@ -6855,14 +6860,14 @@ alpha beta (gamma)'v5,16,185,16,18
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']6/12n'a'v6,126,120,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/3n'a'v6,126,120,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  ata eta theta', 'iota', 'kappa lambda', 'mu']4/3n'ze'v4,34,34,34,3
-['alpha beta (gamma)', '', 'delta  epsilon', '  ata eta theta', 'io', 'kappa lambda', 'mu']5/2n'ta'v5,35,34,34,3
+['alpha beta (gamma)', '', 'delta  epsilon', '  ata eta theta', 'ioze', 'kappa lambda', 'mu']5/4n'ta'v5,35,45,35,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']4/16n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']4/12n'theta'v4,124,160,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/14n'theta'v4,124,160,00,0
 ['alpha beta (gamma)', '', 'delta  epsilotheta  zeta eta theta', 'iota', 'kappa lambda']3/18n'theta'v3,143,183,143,18
-['alpha beta (gamma)', '', 'delta  epsilotheta  ta eta theta', 'iota', 'kappa lambda']3/21n'theta'v3,213,213,143,18
+['alpha beta (gamma)', '', 'delta  epsilotheta  thetata eta theta', 'iota', 'kappa lambda']3/25n'theta'v3,213,253,213,25
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n''0,00,00,00,0
@@ -6871,8 +6876,7 @@ alpha beta (gamma)'v5,16,185,16,18
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']7/1n'
 'V2,12,10,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', '', '', '', '']8/1n'mu'v8,19,18,19,1
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', '', '']8/1n'
-'v8,18,18,18,1
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', '', '', '', '']8/1n'mu'v8,19,18,18,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']1/1n''0,00,00,00,0
@@ -6924,7 +6928,7 @@ delta  epsilon
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']2/1n''v2,12,10,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']3/1n''v2,12,10,00,0
 ['alpha beta (gamma)', '', 'lta  epsilon', '  zeta eta theta', 'iota']3/1n''v3,13,13,13,1
-['alpha beta (gamma)', '', 'lta  epsilon', 'zeta eta theta', 'iota']4/1n''v4,14,13,13,1
+['alpha beta (gamma)', '', 'lta  epsilon', 'zeta eta theta', 'iota']4/1n''v4,14,14,14,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']5/1n''0,00,00,00,0
@@ -6933,8 +6937,8 @@ delta  epsilon
 ['alpha beta (gamma)', '', 'delta  epsilon', 'iota']4/1n'iota'v4,14,44,14,5
 ['alpha beta (gamma)', '', 'delta  epsilon', 'iota']4/1n'iota
 'V4,14,54,14,5
-['alpha beta (gamma)', '']2/1n'iota
-'V3,13,13,13,2147483647
+['alpha beta (gamma)', '', 'delta  epsilon', 'iota']4/1n'iota
+'V4,14,54,14,5
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n''0,00,00,00,0
@@ -7012,12 +7016,12 @@ nu xi
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'mu', 'nu xi']5/1n'iota
 kappa lambda
 'V5,116,55,116,6
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'mu', 'nu xi']5/1n'iota
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'delta  epsilon', '  zeta eta theta', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'iota', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'mu', 'nu xi']5/1n'iota
 kappa lambda
-'V5,15,15,112,6
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'mu', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'mu', 'nu xi']6/1n'nu xi
+'V5,18,165,18,17
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'delta  epsilon', 'iota', 'kappa lambda', 'iota', 'kappa lambda', '  zeta eta theta', 'iota', 'kappa lambda', 'iota', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'mu', 'nu xi']6/1n'  zeta eta theta
 delta  epsilon
-'V6,16,15,110,6
+'V6,19,126,19,13
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']4/16n''0,00,00,00,0
@@ -7092,20 +7096,20 @@ kappa lambda
 mu
 nu xi
 'V2,17,52,17,6
-['alpha beta (gamma)', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n'delta  epsilon
+['alpha beta (gamma)', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']2/1n'delta  epsilon
   zeta eta theta
 iota
 kappa lambda
 mu
 nu xi
-'V2,12,12,16,6
-['alpha beta (gamma)', '  zeta eta theta', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']3/1n'delta  epsilon
+'V2,17,52,17,6
+['alpha beta (gamma)', 'delta  epsilon', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'iota', 'kappa lambda', 'mu', 'nu xi', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']3/1n'delta  epsilon
   zeta eta theta
 iota
 kappa lambda
 mu
 nu xi
-'V3,13,12,15,6
+'V3,18,53,18,6
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']6/7n''0,00,00,00,0
@@ -7139,9 +7143,9 @@ kappa lambda'v7,17,17,17,12
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'iota'v5,15,40,00,0
 ['alpha beta (gamma)', 'iota', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'
 'V2,12,42,12,5
-['alpha beta (gamma)', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'iota
-'V2,12,12,12,15
-['alpha beta (gamma)', 'iota', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'delta  epsilon
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'iota
+'V2,12,12,12,1
+['alpha beta (gamma)', 'iota', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']2/1n'
 'V2,12,42,12,5
 "---
 
@@ -7154,7 +7158,7 @@ kappa lambda'v7,17,17,17,12
 'v6,17,186,17,18
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iot', 'alpha beta (gamma)', 'alpha beta (gamma)', 'kappa lambda']6/1n'alpha beta (gamma)
 alpha beta (gamma)'v6,17,186,17,18
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iot', 'a beta (gamma)', 'alpha beta (gamma)', 'kappa lambda']6/1n'ph'v6,16,16,17,18
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iot', 'alalpha beta (gamma)', 'alpha beta (gamma)alpha beta (gamma)', 'alpha beta (gamma)pha beta (gamma)', 'alpha beta (gamma)', 'kappa lambda']6/4n'al'v6,16,46,16,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']2/1n''0,00,00,00,0
@@ -7172,15 +7176,15 @@ delta  'v2,13,72,13,7
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']4/12n'theta'v4,124,160,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']1/13n'theta'v4,124,160,00,0
 ['theta', '  zeta eta theta', 'iota', 'kappa lambda']1/1n'theta'v1,11,51,11,6
-['theta']1/3n'theta'v2,32,31,11,6
-['']1/1n'theta'v1,31,31,11,1
+['theta', 'theta']2/1n'theta'v2,12,52,12,6
+['theta', 'theta']2/1n'theta'v2,12,52,12,6
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/7n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/7n'beta'v1,71,100,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/16n'beta'v1,71,100,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', 'beta']4/1n'beta'v4,14,44,14,5
-['alpha beta (gamma)', '', 'delta  epsilon']3/1n'beta'v4,14,14,14,2147483647
+['alpha beta (gamma)', '', 'delta  epsilon', 'beta']4/1n'beta'v4,14,44,14,5
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']1/7n''0,00,00,00,0
@@ -7195,8 +7199,8 @@ delta  'v2,13,72,13,7
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']3/8n'epsilon'v3,83,140,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n'epsilon'v3,83,140,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', 'epsilonzeta eta theta']4/7n'epsilon'v4,14,74,14,7
-['alpha beta (gamma)', '', 'delta  epsilon', 'epsiloa eta theta']4/7n'epsilon'v4,74,74,14,7
-['alpha beta (gamma)', '', 'delta  epsilon', 'epsiloa theta']4/7n'epsilon'v4,74,74,14,7
+['alpha beta (gamma)', '', 'delta  epsilon', 'epsiloepsiloepsilonta eta theta']4/19n'epsilon'v4,134,194,134,19
+['alpha beta (gamma)', '', 'delta  epsilon', 'epsiloepsiloepsiloepsiloepsilon eta theta']4/31n'epsilon'v4,254,314,254,31
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']2/1n''0,00,00,00,0
@@ -7204,8 +7208,8 @@ delta  'v2,13,72,13,7
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']2/1n''v2,11,180,00,0
 ['alpha beta (gamma)', 'elta  epsilon', '  zeta eta theta', 'iota']2/1n'
 d'v2,12,12,12,1
-['alpha beta (gamma)', 'elta  epsilon', 'ota']3/1n'  zeta eta theta
-i'v3,13,12,12,1
+['alpha beta (gamma)', 'elta  epsilon', '', 'd', 'dota']3/1n'  zeta eta theta
+i'v3,15,13,15,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']6/7n''0,00,00,00,0
@@ -7225,7 +7229,7 @@ delta  'v2,13,72,13,7
 ['alpha beta (gamma)', 'delta  epsilon', '  zeta eta theta']2/1n'
 delta  'v2,12,12,12,7
 ['alpha beta (gamma)', 'delta  ']2/7n'epsilon
-  zeta eta theta'v2,82,82,12,7
+  zeta eta theta'v2,82,82,82,24
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']7/2n''0,00,00,00,0
@@ -7233,7 +7237,8 @@ delta  'v2,12,12,12,7
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']4/1n''0,00,00,00,0
 Vim(normal):E353: Nothing in register "
 ['alpha beta (gamma)', '', 'delta  epsilon', 'zeta eta theta', 'iota', 'kappa lambda', 'mu']4/1n''4,14,14,14,1
-['alpha beta (gamma)', '', 'delta  epsilon', 'zeta a theta', 'iota', 'kappa lambda', 'mu']4/6n''4,64,64,14,1
+Vim(normal):E353: Nothing in register "
+['alpha beta (gamma)', '', 'delta  epsilon', 'zeta  theta', 'iota', 'kappa lambda', 'mu']4/6n''4,64,64,64,6
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']2/1n''0,00,00,00,0
@@ -7244,10 +7249,11 @@ Vim(normal):E353: Nothing in register "
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '']5/1n'iota
 kappa lambda
 'V5,15,15,15,1
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n'
-'V5,15,15,15,2147483647
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']4/1n'
-'V5,15,15,15,2147483647
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '']5/1n'iota
+kappa lambda
+'V5,15,15,15,1
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '']5/1n'
+'V5,15,15,15,1
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/1n''0,00,00,00,0
@@ -7267,10 +7273,10 @@ kappa lambda
 'V3,13,150,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', 'delta  epsilon']4/1n'delta  epsilon
 'V4,14,144,14,15
-['alpha beta (gamma)', '', 'delta  epsilon']3/8n'delta  epsilon
-'V4,84,84,14,2147483647
-['alpha beta (gamma)', '']2/1n'delta  epsilon
-'V3,83,83,13,2147483647
+['alpha beta (gamma)', '', 'delta  epsilon', 'delta  epsilon']4/1n'delta  epsilon
+'V4,14,144,14,15
+['alpha beta (gamma)', '', 'delta  epsilon', 'delta  epsilon']4/1n'delta  epsilon
+'V4,14,144,14,15
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/1n''0,00,00,00,0
@@ -7326,8 +7332,9 @@ mu'v4,14,74,14,7
 'V3,13,150,00,0
 ['alpha beta (gamma)', '', 'delta  epsilo', 'delta  epsilon', '  zeta eta theta']4/1n'n
 'v4,14,144,14,14
-['alpha beta (gamma)', '', 'delta  epsilo', 'delta  silon', '  zeta eta theta']4/8n'ep'v4,84,84,14,14
-['alpha beta (gamma)', '', 'delta  epsilo', 'delta  lon', '  zeta eta theta']4/8n'si'v4,84,84,14,14
+['alpha beta (gamma)', '', 'delta  epsilo', 'delta  n', 'silon', '  zeta eta theta']4/8n'ep'v4,85,14,85,1
+['alpha beta (gamma)', '', 'delta  epsilo', 'delta  epsilon', '  zeta eta theta']4/9n'n
+'v4,84,94,84,9
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta']3/14n''0,00,00,00,0
@@ -7346,7 +7353,8 @@ mu'v4,14,74,14,7
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota']4/16n'delta  epsilon'v3,13,140,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta thetdelta  epsilon']4/29n'a
 iota'v4,164,294,164,29
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta thetdelta  epsil']4/27n'o'v4,284,284,164,29
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta thetdelta  epsilon']4/29n'a
+iota'v4,164,294,294,29
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']9/1n''0,00,00,00,0
@@ -7425,21 +7433,21 @@ mu
 delta  epsilon
   zeta eta theta
 'V2,111,22,111,3
-['alpha beta (gamma)', 'kappa lambda', 'mu', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']2/8n'delta  epsilon
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '', 'delta  epsilon', '  zeta eta theta', 'kappa lambda', 'mu', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']2/1n'delta  epsilon
   zeta eta theta
 iota
-'V2,82,82,18,3
-['alpha beta (gamma)', 'mu', 'iota', 'kappa lambda', 'mu']2/2n'  zeta eta theta
+'V2,17,162,17,17
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', '', 'delta  epsilon', '  zeta eta theta', 'delta  epsilon', '  zeta eta theta', 'iota', '', 'delta  epsilon', '  zeta eta theta', 'kappa lambda', 'mu', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'iota', 'kappa lambda', 'mu']2/1n'delta  epsilon
+  zeta eta theta
 iota
-kappa lambda
-'V2,82,82,12,3
+'V2,17,162,17,17
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']4/3n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']4/3n'zeta eta 'v4,34,110,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']6/1n'zeta eta 'v4,34,110,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'zeta eta ', 'nu xi', 'omicron']6/1n'zeta eta 'v6,16,96,16,10
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'omicron']6/6n'zeta eta 'v6,66,66,16,8
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'zeta eta ', 'omicron']6/1n'zeta eta 'v6,16,96,16,10
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi']6/1n''0,00,00,00,0
@@ -7461,12 +7469,11 @@ delta  epsilon
 ['alpha beta (gamma)', '', '', '', 'delta  epsilon', '', '  zeta eta theta']4/1n'
 delta  epsilon
 'V4,15,144,15,14
-['alpha beta (gamma)', '', '', '', '', '', '  zeta eta theta']5/1n'
+['alpha beta (gamma)', '', '', '', '', '', 'delta  epsilon', '', '', '  zeta eta theta']6/1n'
 delta  epsilon
-'V5,15,14,15,14
-['alpha beta (gamma)', '', '', '', '  zeta eta theta']4/1n'
-
-'v4,14,14,14,1
+'V6,17,146,17,14
+['alpha beta (gamma)', '', '', '', '', '', '', '', '  zeta eta theta']6/1n'
+delta  epsilon'v6,16,16,16,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']2/1n''0,00,00,00,0
@@ -7479,16 +7486,16 @@ delta  epsilon
 ['', '', 'delta  epsilon', 'pha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']2/1n'
 delta  epsilon
 'V2,13,142,13,14
-['', '', 'lta  epsilon', 'pha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']3/1n'
+['', '', '', '', 'delta  epsilon', 'lta  epsilon', 'pha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda']4/1n'
 delta  epsilon
-'V3,13,12,13,14
+'V4,15,144,15,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']5/4n''0,00,00,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']5/1n'iota'v5,15,40,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/8n'iota'v5,15,40,00,0
 ['alpha beta (gamma)', '', 'delta  iotasilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']3/11n'ep'v3,83,113,83,11
-['alpha beta (gamma)', '', 'delta  iotasilon', '  ta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']4/3n'ze'v4,34,33,83,11
+['alpha beta (gamma)', '', 'delta  iotasilon', '  epta eta theta', 'iota', 'kappa lambda', 'mu', 'nu xi', 'omicron']4/4n'ze'v4,34,44,34,4
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']6/7n''0,00,00,00,0
@@ -7506,8 +7513,8 @@ delta  epsilon
 'V3,13,150,00,0
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta thet', 'delta  epsilon', 'iota', 'kappa lambda']5/1n'delta  epsilon
 'V5,15,145,15,14
-['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta thet', 'delta  epsilon', 'ta', 'kappa lambda']6/1n'delta  epsilon
-'V6,16,15,15,14
+['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta thet', 'delta  epsilon', '', 'delta  epsilon', 'ta', 'kappa lambda']7/1n'delta  epsilon
+'V7,17,147,17,14
 "---
 
 ['alpha beta (gamma)', '', 'delta  epsilon', '  zeta eta theta', 'iota', 'kappa lambda', 'mu']7/2n''0,00,00,00,0

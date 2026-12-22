@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 messages  ['clear']
 messages c ['clear']
@@ -24,11 +24,11 @@ mapclear ? ['<buffer>']
 mapclear x []
 mapclear s\l []
 mapclear - []
-filetypecmd  ['indent', 'off', 'on', 'plugin']
+filetypecmd  ['detect', 'indent', 'off', 'on', 'plugin']
 filetypecmd c []
 filetypecmd C []
 filetypecmd a* []
-filetypecmd ? ['indent', 'off', 'on', 'plugin']
+filetypecmd ? ['detect', 'indent', 'off', 'on', 'plugin']
 filetypecmd x []
 filetypecmd s\l []
 filetypecmd - []
@@ -66,17 +66,17 @@ sign s\l []
 sign - []
 "---
 
-['END', 'Foo', 'bar', 'nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal']
+['END', 'Foo', 'bar', 'nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal', 'nvim.tty', 'nvim.tty.attach']
 ['Foo']
 ['bar']
 ['nvim.cmdwin']
-['--Deleted--', 'END', 'Foo', 'nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal']
+['--Deleted--', 'END', 'Foo', 'nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal', 'nvim.tty', 'nvim.tty.attach']
 "---
 
-['BufAdd', 'BufCreate', 'BufDelete', 'BufEnter', 'BufFilePost', 'BufFilePre', 'BufHidden', 'BufLeave', 'BufModifiedSet', 'BufNew', 'BufNewFile', 'BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre', 'BufUnload', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
+['BufAdd', 'BufCreate', 'BufDelete', 'BufEnter', 'BufFilePost', 'BufFilePre', 'BufHidden', 'BufLeave', 'BufNew', 'BufNewFile', 'BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre', 'BufUnload', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
 ['BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
 ['BufFilePre', 'BufReadPre', 'BufWritePre', 'CmdlineLeavePre', 'ColorSchemePre', 'CompleteDonePre']
-145
+150
 ['FileAppendCmd', 'FileAppendPost', 'FileAppendPre', 'FileChangedRO', 'FileChangedShell', 'FileChangedShellPost', 'FileEncoding', 'FileReadCmd', 'FileReadPost', 'FileReadPre', 'FileType', 'FileWriteCmd', 'FileWritePost', 'FileWritePre', 'FilterReadPost', 'FilterReadPre', 'FilterWritePost', 'FilterWritePre', 'FocusGained', 'FocusLost', 'FuncUndefined']
 "---
 
@@ -138,9 +138,9 @@ E117: Unknown function: Nosuch
 "---
 
 []
-['ex', 'execute', 'exit', 'exusage']
+['ex', 'execute', 'exit', 'exmode', 'exusage']
 []
-['ex', 'execute', 'exit', 'exusage']
+['ex', 'execute', 'exit', 'exmode', 'exusage']
 "---
 
 []

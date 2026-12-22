@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 [] 
 
@@ -14952,27 +14952,22 @@ nomodified 0
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , hide, unload, delete, wipe: bufhidden=bad'] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden:bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , hide, unload, delete, wipe: bufhidden:bad'] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , hide, unload, delete, wipe: bufhidden+=bad'] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=bad'] 
-
-  bufhidden= ''
-"---
-
-[] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , hide, unload, delete, wipe: bufhidden^=bad'] 
 
   bufhidden= ''
 "---
@@ -15002,22 +14997,27 @@ nomodified 0
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden=h'] 
+[] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden:h'] 
+['Vim(set):E474: Invalid value ''h'', expected one of: , hide, unload, delete, wipe: bufhidden=h'] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=h'] 
+['Vim(set):E474: Invalid value ''h'', expected one of: , hide, unload, delete, wipe: bufhidden:h'] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=h'] 
+['Vim(set):E474: Invalid value ''h'', expected one of: , hide, unload, delete, wipe: bufhidden+=h'] 
+
+  bufhidden= ''
+"---
+
+['Vim(set):E474: Invalid value ''h'', expected one of: , hide, unload, delete, wipe: bufhidden^=h'] 
 
   bufhidden= ''
 "---
@@ -15066,7 +15066,7 @@ nomodified 0
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden =x'] 
+['Vim(set):E474: Invalid value ''x'', expected one of: , hide, unload, delete, wipe: bufhidden =x'] 
 
   bufhidden= ''
 "---
@@ -15111,97 +15111,97 @@ nomodified 0
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden=a '] 
+['Vim(set):E474: Invalid value ''a'', expected one of: , hide, unload, delete, wipe: bufhidden=a '] 
 
   bufhidden= ''
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=hide '] 
+['Vim(set):E474: Invalid value ''hidehide'', expected one of: , hide, unload, delete, wipe: bufhidden+=hide '] 
 
   bufhidden=hide 'hide'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=hide'] 
+['Vim(set):E474: Invalid value ''hidehide'', expected one of: , hide, unload, delete, wipe: bufhidden^=hide'] 
 
   bufhidden=hide 'hide'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=wipe '] 
+['Vim(set):E474: Invalid value ''hidewipe'', expected one of: , hide, unload, delete, wipe: bufhidden+=wipe '] 
 
   bufhidden=hide 'hide'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=wipe'] 
+['Vim(set):E474: Invalid value ''wipehide'', expected one of: , hide, unload, delete, wipe: bufhidden^=wipe'] 
 
   bufhidden=hide 'hide'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=unload '] 
+['Vim(set):E474: Invalid value ''hideunload'', expected one of: , hide, unload, delete, wipe: bufhidden+=unload '] 
 
   bufhidden=hide 'hide'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=unload'] 
+['Vim(set):E474: Invalid value ''unloadhide'', expected one of: , hide, unload, delete, wipe: bufhidden^=unload'] 
 
   bufhidden=hide 'hide'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=hide '] 
+['Vim(set):E474: Invalid value ''wipehide'', expected one of: , hide, unload, delete, wipe: bufhidden+=hide '] 
 
   bufhidden=wipe 'wipe'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=hide'] 
+['Vim(set):E474: Invalid value ''hidewipe'', expected one of: , hide, unload, delete, wipe: bufhidden^=hide'] 
 
   bufhidden=wipe 'wipe'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=wipe '] 
+['Vim(set):E474: Invalid value ''wipewipe'', expected one of: , hide, unload, delete, wipe: bufhidden+=wipe '] 
 
   bufhidden=wipe 'wipe'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=wipe'] 
+['Vim(set):E474: Invalid value ''wipewipe'', expected one of: , hide, unload, delete, wipe: bufhidden^=wipe'] 
 
   bufhidden=wipe 'wipe'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=unload '] 
+['Vim(set):E474: Invalid value ''wipeunload'', expected one of: , hide, unload, delete, wipe: bufhidden+=unload '] 
 
   bufhidden=wipe 'wipe'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=unload'] 
+['Vim(set):E474: Invalid value ''unloadwipe'', expected one of: , hide, unload, delete, wipe: bufhidden^=unload'] 
 
   bufhidden=wipe 'wipe'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=hide '] 
+['Vim(set):E474: Invalid value ''unloadhide'', expected one of: , hide, unload, delete, wipe: bufhidden+=hide '] 
 
   bufhidden=unload 'unload'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=hide'] 
+['Vim(set):E474: Invalid value ''hideunload'', expected one of: , hide, unload, delete, wipe: bufhidden^=hide'] 
 
   bufhidden=unload 'unload'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=wipe '] 
+['Vim(set):E474: Invalid value ''unloadwipe'', expected one of: , hide, unload, delete, wipe: bufhidden+=wipe '] 
 
   bufhidden=unload 'unload'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=wipe'] 
+['Vim(set):E474: Invalid value ''wipeunload'', expected one of: , hide, unload, delete, wipe: bufhidden^=wipe'] 
 
   bufhidden=unload 'unload'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden+=unload '] 
+['Vim(set):E474: Invalid value ''unloadunload'', expected one of: , hide, unload, delete, wipe: bufhidden+=unload '] 
 
   bufhidden=unload 'unload'
 "---
 
-['Vim(set):E474: Invalid argument: bufhidden^=unload'] 
+['Vim(set):E474: Invalid value ''unloadunload'', expected one of: , hide, unload, delete, wipe: bufhidden^=unload'] 
 
   bufhidden=unload 'unload'
 "---
@@ -15281,22 +15281,22 @@ nomodified 0
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype=bad'] 
 
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype:bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype:bad'] 
 
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype+=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype+=bad'] 
 
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype^=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype^=bad'] 
 
   buftype= ''
 "---
@@ -15345,7 +15345,7 @@ nomodified 0
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype =x'] 
+['Vim(set):E474: Invalid value ''x'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype =x'] 
 
   buftype= ''
 "---
@@ -15390,22 +15390,17 @@ nomodified 0
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype=a '] 
+['Vim(set):E474: Invalid value ''a'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype=a '] 
 
   buftype= ''
 "---
 
-['Vim(set):E474: Invalid argument: buftype+=nofile '] 
+['Vim(set):E474: Invalid value ''nofilenofile'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype+=nofile '] 
 
   buftype=nofile 'nofile'
 "---
 
-['Vim(set):E474: Invalid argument: buftype^=nofile'] 
-
-  buftype=nofile 'nofile'
-"---
-
-[] 
+['Vim(set):E474: Invalid value ''nofilenofile'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype^=nofile'] 
 
   buftype=nofile 'nofile'
 "---
@@ -15415,22 +15410,17 @@ nomodified 0
   buftype=nofile 'nofile'
 "---
 
-['Vim(set):E474: Invalid argument: buftype+=help '] 
+[] 
 
   buftype=nofile 'nofile'
 "---
 
-['Vim(set):E474: Invalid argument: buftype^=help'] 
+['Vim(set):E474: Invalid value ''nofilehelp'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype+=help '] 
 
   buftype=nofile 'nofile'
 "---
 
-[] 
-
-  buftype= ''
-"---
-
-[] 
+['Vim(set):E474: Invalid value ''helpnofile'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype^=help'] 
 
   buftype=nofile 'nofile'
 "---
@@ -15438,6 +15428,11 @@ nomodified 0
 [] 
 
   buftype= ''
+"---
+
+[] 
+
+  buftype=nofile 'nofile'
 "---
 
 [] 
@@ -15452,15 +15447,20 @@ nomodified 0
 
 [] 
 
+  buftype= ''
+"---
+
+[] 
+
   buftype=help 'help'
 "---
 
-['Vim(set):E474: Invalid argument: buftype+=nofile '] 
+['Vim(set):E474: Invalid value ''helpnofile'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype+=nofile '] 
 
   buftype=help 'help'
 "---
 
-['Vim(set):E474: Invalid argument: buftype^=nofile'] 
+['Vim(set):E474: Invalid value ''nofilehelp'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype^=nofile'] 
 
   buftype=help 'help'
 "---
@@ -15475,12 +15475,12 @@ nomodified 0
   buftype=help 'help'
 "---
 
-['Vim(set):E474: Invalid argument: buftype+=help '] 
+['Vim(set):E474: Invalid value ''helphelp'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype+=help '] 
 
   buftype=help 'help'
 "---
 
-['Vim(set):E474: Invalid argument: buftype^=help'] 
+['Vim(set):E474: Invalid value ''helphelp'', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: buftype^=help'] 
 
   buftype=help 'help'
 "---
@@ -16622,22 +16622,22 @@ nomodified 0
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
 
-['Vim(set):E474: Invalid argument: wildoptions=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: fuzzy, tagfile, pum, exacttext: wildoptions=bad'] 
 
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
 
-['Vim(set):E474: Invalid argument: wildoptions:bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: fuzzy, tagfile, pum, exacttext: wildoptions:bad'] 
 
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
 
-['Vim(set):E474: Invalid argument: wildoptions+=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: fuzzy, tagfile, pum, exacttext: wildoptions+=bad'] 
 
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
 
-['Vim(set):E474: Invalid argument: wildoptions^=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: fuzzy, tagfile, pum, exacttext: wildoptions^=bad'] 
 
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
@@ -16761,7 +16761,7 @@ nomodified 0
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
 
-['Vim(set):E474: Invalid argument: wildoptions =x'] 
+['Vim(set):E474: Invalid value ''x'', expected one of: fuzzy, tagfile, pum, exacttext: wildoptions =x'] 
 
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
@@ -16806,7 +16806,7 @@ nomodified 0
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
 
-['Vim(set):E474: Invalid argument: wildoptions=a '] 
+['Vim(set):E474: Invalid value ''a'', expected one of: fuzzy, tagfile, pum, exacttext: wildoptions=a '] 
 
   wildoptions=pum,tagfile 'pum,tagfile'
 "---
@@ -16976,22 +16976,22 @@ nomodified 0
   jumpoptions= ''
 "---
 
-['Vim(set):E474: Invalid argument: jumpoptions=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: stack, view, clean: jumpoptions=bad'] 
 
   jumpoptions=clean 'clean'
 "---
 
-['Vim(set):E474: Invalid argument: jumpoptions:bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: stack, view, clean: jumpoptions:bad'] 
 
   jumpoptions=clean 'clean'
 "---
 
-['Vim(set):E474: Invalid argument: jumpoptions+=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: stack, view, clean: jumpoptions+=bad'] 
 
   jumpoptions=clean 'clean'
 "---
 
-['Vim(set):E474: Invalid argument: jumpoptions^=bad'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: stack, view, clean: jumpoptions^=bad'] 
 
   jumpoptions=clean 'clean'
 "---
@@ -17090,7 +17090,7 @@ nomodified 0
   jumpoptions=clean 'clean'
 "---
 
-['Vim(set):E474: Invalid argument: jumpoptions =x'] 
+['Vim(set):E474: Invalid value ''x'', expected one of: stack, view, clean: jumpoptions =x'] 
 
   jumpoptions=clean 'clean'
 "---
@@ -17135,7 +17135,7 @@ nomodified 0
   jumpoptions=clean 'clean'
 "---
 
-['Vim(set):E474: Invalid argument: jumpoptions=a '] 
+['Vim(set):E474: Invalid value ''a'', expected one of: stack, view, clean: jumpoptions=a '] 
 
   jumpoptions=clean 'clean'
 "---
@@ -18227,14 +18227,14 @@ nomodified 0
   mousescroll=ver:1 'ver:1'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:3,hor:6,ver:1 'ver:3,hor:6,ver:1'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:1,ver:3,hor:6 'ver:1,ver:3,hor:6'
 "---
 
 [] 
@@ -18252,14 +18252,14 @@ nomodified 0
   mousescroll=hor:2 'hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=hor:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:3,hor:6,hor:2 'ver:3,hor:6,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=hor:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=hor:2,ver:3,hor:6 'hor:2,ver:3,hor:6'
 "---
 
 [] 
@@ -18277,14 +18277,14 @@ nomodified 0
   mousescroll=ver:1,hor:2 'ver:1,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1,hor:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:3,hor:6,ver:1,hor:2 'ver:3,hor:6,ver:1,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1,hor:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:1,hor:2,ver:3,hor:6 'ver:1,hor:2,ver:3,hor:6'
 "---
 
 [] 
@@ -18292,22 +18292,22 @@ nomodified 0
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll=bad'] 
+['Vim(set):E474: Unknown item ''bad'': mousescroll=bad'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll:bad'] 
+['Vim(set):E474: Unknown item ''bad'': mousescroll:bad'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=bad'] 
+['Vim(set):E474: Unknown item ''bad'': mousescroll+=bad'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=bad'] 
+['Vim(set):E474: Unknown item ''bad'': mousescroll^=bad'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
@@ -18327,14 +18327,14 @@ nomodified 0
   mousescroll=ver:0 'ver:0'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:0'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:3,hor:6,ver:0 'ver:3,hor:6,ver:0'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:0'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:0,ver:3,hor:6 'ver:0,ver:3,hor:6'
 "---
 
 [] 
@@ -18342,22 +18342,22 @@ nomodified 0
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll=ver:'] 
+['Vim(set):E474: ''ver'' requires a number: mousescroll=ver:'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll:ver:'] 
+['Vim(set):E474: ''ver'' requires a number: mousescroll:ver:'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:'] 
+['Vim(set):E474: ''ver'' requires a number: mousescroll+=ver:'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:'] 
+['Vim(set):E474: ''ver'' requires a number: mousescroll^=ver:'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
@@ -18392,24 +18392,24 @@ nomodified 0
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll=ver:1,ver:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:1,ver:2 'ver:1,ver:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll:ver:1,ver:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:1,ver:2 'ver:1,ver:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1,ver:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:3,hor:6,ver:1,ver:2 'ver:3,hor:6,ver:1,ver:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1,ver:2'] 
+[] 
 
-  mousescroll=ver:3,hor:6 'ver:3,hor:6'
+  mousescroll=ver:1,ver:2,ver:3,hor:6 'ver:1,ver:2,ver:3,hor:6'
 "---
 
 [] 
@@ -18456,7 +18456,7 @@ nomodified 0
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll =x'] 
+['Vim(set):E474: Unknown item ''x'': mousescroll =x'] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
@@ -18501,19 +18501,19 @@ nomodified 0
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll=a '] 
+['Vim(set):E474: Unknown item ''a'': mousescroll=a '] 
 
   mousescroll=ver:3,hor:6 'ver:3,hor:6'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1 '] 
+[] 
 
   mousescroll=ver:1 'ver:1'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1'] 
+[] 
 
-  mousescroll=ver:1 'ver:1'
+  mousescroll=ver:1,ver:1 'ver:1,ver:1'
 "---
 
 [] 
@@ -18526,14 +18526,14 @@ nomodified 0
   mousescroll=hor:2,ver:1 'hor:2,ver:1'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1,hor:2 '] 
+[] 
 
   mousescroll=ver:1 'ver:1'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1,hor:2'] 
+[] 
 
-  mousescroll=ver:1 'ver:1'
+  mousescroll=ver:1,hor:2,ver:1 'ver:1,hor:2,ver:1'
 "---
 
 [] 
@@ -18546,54 +18546,54 @@ nomodified 0
   mousescroll=ver:1,hor:2 'ver:1,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=hor:2 '] 
+[] 
 
   mousescroll=hor:2 'hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=hor:2'] 
+[] 
+
+  mousescroll=hor:2,hor:2 'hor:2,hor:2'
+"---
+
+[] 
 
   mousescroll=hor:2 'hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1,hor:2 '] 
+[] 
 
-  mousescroll=hor:2 'hor:2'
+  mousescroll=ver:1,hor:2,hor:2 'ver:1,hor:2,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1,hor:2'] 
+[] 
 
-  mousescroll=hor:2 'hor:2'
+  mousescroll=hor:2,ver:1 'hor:2,ver:1'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1 '] 
+[] 
+
+  mousescroll=ver:1,ver:1,hor:2 'ver:1,ver:1,hor:2'
+"---
+
+[] 
 
   mousescroll=ver:1,hor:2 'ver:1,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1'] 
+[] 
+
+  mousescroll=hor:2,ver:1,hor:2 'hor:2,ver:1,hor:2'
+"---
+
+[] 
 
   mousescroll=ver:1,hor:2 'ver:1,hor:2'
 "---
 
-['Vim(set):E474: Invalid argument: mousescroll+=hor:2 '] 
+[] 
 
-  mousescroll=ver:1,hor:2 'ver:1,hor:2'
-"---
-
-['Vim(set):E474: Invalid argument: mousescroll^=hor:2'] 
-
-  mousescroll=ver:1,hor:2 'ver:1,hor:2'
-"---
-
-['Vim(set):E474: Invalid argument: mousescroll+=ver:1,hor:2 '] 
-
-  mousescroll=ver:1,hor:2 'ver:1,hor:2'
-"---
-
-['Vim(set):E474: Invalid argument: mousescroll^=ver:1,hor:2'] 
-
-  mousescroll=ver:1,hor:2 'ver:1,hor:2'
+  mousescroll=ver:1,hor:2,ver:1,hor:2 'ver:1,hor:2,ver:1,hor:2'
 "---
 
 [] 
@@ -18935,17 +18935,17 @@ nomodified 0
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background+=dark'] 
+['Vim(set):E474: Invalid value ''darkdark'', expected one of: light, dark: background+=dark'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background^=dark'] 
+['Vim(set):E474: Invalid value ''darkdark'', expected one of: light, dark: background^=dark'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background-=dark'] 
+['Vim(set):E474: Invalid value '''', expected one of: light, dark: background-=dark'] 
 
   background=dark 'dark'
 "---
@@ -18960,37 +18960,12 @@ nomodified 0
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background+=light'] 
+['Vim(set):E474: Invalid value ''darklight'', expected one of: light, dark: background+=light'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background^=light'] 
-
-  background=dark 'dark'
-"---
-
-[] 
-
-  background=dark 'dark'
-"---
-
-['Vim(set):E474: Invalid argument: background=bad'] 
-
-  background=dark 'dark'
-"---
-
-['Vim(set):E474: Invalid argument: background:bad'] 
-
-  background=dark 'dark'
-"---
-
-['Vim(set):E474: Invalid argument: background+=bad'] 
-
-  background=dark 'dark'
-"---
-
-['Vim(set):E474: Invalid argument: background^=bad'] 
+['Vim(set):E474: Invalid value ''lightdark'', expected one of: light, dark: background^=light'] 
 
   background=dark 'dark'
 "---
@@ -19000,12 +18975,37 @@ nomodified 0
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background='] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background:'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background:bad'] 
+
+  background=dark 'dark'
+"---
+
+['Vim(set):E474: Invalid value ''darkbad'', expected one of: light, dark: background+=bad'] 
+
+  background=dark 'dark'
+"---
+
+['Vim(set):E474: Invalid value ''baddark'', expected one of: light, dark: background^=bad'] 
+
+  background=dark 'dark'
+"---
+
+[] 
+
+  background=dark 'dark'
+"---
+
+['Vim(set):E474: Invalid value '''', expected one of: light, dark: background='] 
+
+  background=dark 'dark'
+"---
+
+['Vim(set):E474: Invalid value '''', expected one of: light, dark: background:'] 
 
   background=dark 'dark'
 "---
@@ -19064,17 +19064,17 @@ nomodified 0
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background =x'] 
+['Vim(set):E474: Invalid value ''x'', expected one of: light, dark: background =x'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background= '] 
+['Vim(set):E474: Invalid value '''', expected one of: light, dark: background= '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background = '] 
+['Vim(set):E474: Invalid value '''', expected one of: light, dark: background = '] 
 
   background=dark 'dark'
 "---
@@ -19109,97 +19109,97 @@ nomodified 0
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background=a '] 
+['Vim(set):E474: Invalid value ''a'', expected one of: light, dark: background=a '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background+=dark '] 
+['Vim(set):E474: Invalid value ''darkdark'', expected one of: light, dark: background+=dark '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background^=dark'] 
+['Vim(set):E474: Invalid value ''darkdark'', expected one of: light, dark: background^=dark'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background+=light '] 
+['Vim(set):E474: Invalid value ''darklight'', expected one of: light, dark: background+=light '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background^=light'] 
+['Vim(set):E474: Invalid value ''lightdark'', expected one of: light, dark: background^=light'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background+=bad '] 
+['Vim(set):E474: Invalid value ''darkbad'', expected one of: light, dark: background+=bad '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background^=bad'] 
+['Vim(set):E474: Invalid value ''baddark'', expected one of: light, dark: background^=bad'] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background+=dark '] 
+['Vim(set):E474: Invalid value ''lightdark'', expected one of: light, dark: background+=dark '] 
 
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background^=dark'] 
+['Vim(set):E474: Invalid value ''darklight'', expected one of: light, dark: background^=dark'] 
 
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background+=light '] 
+['Vim(set):E474: Invalid value ''lightlight'', expected one of: light, dark: background+=light '] 
 
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background^=light'] 
+['Vim(set):E474: Invalid value ''lightlight'', expected one of: light, dark: background^=light'] 
 
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background+=bad '] 
+['Vim(set):E474: Invalid value ''lightbad'', expected one of: light, dark: background+=bad '] 
 
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background^=bad'] 
+['Vim(set):E474: Invalid value ''badlight'', expected one of: light, dark: background^=bad'] 
 
   background=light 'light'
 "---
 
-['Vim(set):E474: Invalid argument: background=bad '] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background=bad '] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background=bad '] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background=bad '] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background=bad '] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad '] 
 
   background=dark 'dark'
 "---
 
-['Vim(set):E474: Invalid argument: background=bad '] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: light, dark: background=bad '] 
 
   background=dark 'dark'
 "---
@@ -19543,17 +19543,17 @@ nomodified 0
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=unix'] 
+['Vim(set):E474: Invalid value ''unixunix'', expected one of: unix, dos, mac: fileformat+=unix'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=unix'] 
+['Vim(set):E474: Invalid value ''unixunix'', expected one of: unix, dos, mac: fileformat^=unix'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat-=unix'] 
+['Vim(set):E474: Invalid value '''', expected one of: unix, dos, mac: fileformat-=unix'] 
 
   fileformat=unix 'unix'
 "---
@@ -19568,12 +19568,12 @@ nomodified 0
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=dos'] 
+['Vim(set):E474: Invalid value ''unixdos'', expected one of: unix, dos, mac: fileformat+=dos'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=dos'] 
+['Vim(set):E474: Invalid value ''dosunix'', expected one of: unix, dos, mac: fileformat^=dos'] 
 
   fileformat=unix 'unix'
 "---
@@ -19593,37 +19593,12 @@ nomodified 0
   fileformat=mac 'mac'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=mac'] 
+['Vim(set):E474: Invalid value ''unixmac'', expected one of: unix, dos, mac: fileformat+=mac'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=mac'] 
-
-  fileformat=unix 'unix'
-"---
-
-[] 
-
-  fileformat=unix 'unix'
-"---
-
-['Vim(set):E474: Invalid argument: fileformat=bad'] 
-
-  fileformat=unix 'unix'
-"---
-
-['Vim(set):E474: Invalid argument: fileformat:bad'] 
-
-  fileformat=unix 'unix'
-"---
-
-['Vim(set):E474: Invalid argument: fileformat+=bad'] 
-
-  fileformat=unix 'unix'
-"---
-
-['Vim(set):E474: Invalid argument: fileformat^=bad'] 
+['Vim(set):E474: Invalid value ''macunix'', expected one of: unix, dos, mac: fileformat^=mac'] 
 
   fileformat=unix 'unix'
 "---
@@ -19633,12 +19608,37 @@ nomodified 0
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat='] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: unix, dos, mac: fileformat=bad'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat:'] 
+['Vim(set):E474: Invalid value ''bad'', expected one of: unix, dos, mac: fileformat:bad'] 
+
+  fileformat=unix 'unix'
+"---
+
+['Vim(set):E474: Invalid value ''unixbad'', expected one of: unix, dos, mac: fileformat+=bad'] 
+
+  fileformat=unix 'unix'
+"---
+
+['Vim(set):E474: Invalid value ''badunix'', expected one of: unix, dos, mac: fileformat^=bad'] 
+
+  fileformat=unix 'unix'
+"---
+
+[] 
+
+  fileformat=unix 'unix'
+"---
+
+['Vim(set):E474: Invalid value '''', expected one of: unix, dos, mac: fileformat='] 
+
+  fileformat=unix 'unix'
+"---
+
+['Vim(set):E474: Invalid value '''', expected one of: unix, dos, mac: fileformat:'] 
 
   fileformat=unix 'unix'
 "---
@@ -19697,17 +19697,17 @@ nomodified 0
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat =x'] 
+['Vim(set):E474: Invalid value ''x'', expected one of: unix, dos, mac: fileformat =x'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat= '] 
+['Vim(set):E474: Invalid value '''', expected one of: unix, dos, mac: fileformat= '] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat = '] 
+['Vim(set):E474: Invalid value '''', expected one of: unix, dos, mac: fileformat = '] 
 
   fileformat=unix 'unix'
 "---
@@ -19742,97 +19742,97 @@ nomodified 0
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat=a '] 
+['Vim(set):E474: Invalid value ''a'', expected one of: unix, dos, mac: fileformat=a '] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=unix '] 
+['Vim(set):E474: Invalid value ''unixunix'', expected one of: unix, dos, mac: fileformat+=unix '] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=unix'] 
+['Vim(set):E474: Invalid value ''unixunix'', expected one of: unix, dos, mac: fileformat^=unix'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=dos '] 
+['Vim(set):E474: Invalid value ''unixdos'', expected one of: unix, dos, mac: fileformat+=dos '] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=dos'] 
+['Vim(set):E474: Invalid value ''dosunix'', expected one of: unix, dos, mac: fileformat^=dos'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=mac '] 
+['Vim(set):E474: Invalid value ''unixmac'', expected one of: unix, dos, mac: fileformat+=mac '] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=mac'] 
+['Vim(set):E474: Invalid value ''macunix'', expected one of: unix, dos, mac: fileformat^=mac'] 
 
   fileformat=unix 'unix'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=unix '] 
+['Vim(set):E474: Invalid value ''dosunix'', expected one of: unix, dos, mac: fileformat+=unix '] 
 
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=unix'] 
+['Vim(set):E474: Invalid value ''unixdos'', expected one of: unix, dos, mac: fileformat^=unix'] 
 
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=dos '] 
+['Vim(set):E474: Invalid value ''dosdos'', expected one of: unix, dos, mac: fileformat+=dos '] 
 
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=dos'] 
+['Vim(set):E474: Invalid value ''dosdos'', expected one of: unix, dos, mac: fileformat^=dos'] 
 
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=mac '] 
+['Vim(set):E474: Invalid value ''dosmac'', expected one of: unix, dos, mac: fileformat+=mac '] 
 
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=mac'] 
+['Vim(set):E474: Invalid value ''macdos'', expected one of: unix, dos, mac: fileformat^=mac'] 
 
   fileformat=dos 'dos'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=unix '] 
+['Vim(set):E474: Invalid value ''macunix'', expected one of: unix, dos, mac: fileformat+=unix '] 
 
   fileformat=mac 'mac'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=unix'] 
+['Vim(set):E474: Invalid value ''unixmac'', expected one of: unix, dos, mac: fileformat^=unix'] 
 
   fileformat=mac 'mac'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=dos '] 
+['Vim(set):E474: Invalid value ''macdos'', expected one of: unix, dos, mac: fileformat+=dos '] 
 
   fileformat=mac 'mac'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=dos'] 
+['Vim(set):E474: Invalid value ''dosmac'', expected one of: unix, dos, mac: fileformat^=dos'] 
 
   fileformat=mac 'mac'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat+=mac '] 
+['Vim(set):E474: Invalid value ''macmac'', expected one of: unix, dos, mac: fileformat+=mac '] 
 
   fileformat=mac 'mac'
 "---
 
-['Vim(set):E474: Invalid argument: fileformat^=mac'] 
+['Vim(set):E474: Invalid value ''macmac'', expected one of: unix, dos, mac: fileformat^=mac'] 
 
   fileformat=mac 'mac'
 "---
@@ -19962,22 +19962,22 @@ nomodified 0
   vartabstop= ''
 "---
 
-['Vim(set):E475: Invalid argument: 8,4,'] 
+['Vim(set):E475: Invalid argument: 8,4,: vartabstop=8,4,'] 
 
   vartabstop= ''
 "---
 
-['Vim(set):E475: Invalid argument: 8,4,'] 
+['Vim(set):E475: Invalid argument: 8,4,: vartabstop:8,4,'] 
 
   vartabstop= ''
 "---
 
-['Vim(set):E475: Invalid argument: 8,4,'] 
+['Vim(set):E475: Invalid argument: 8,4,: vartabstop+=8,4,'] 
 
   vartabstop= ''
 "---
 
-['Vim(set):E475: Invalid argument: 8,4,'] 
+['Vim(set):E475: Invalid argument: 8,4,: vartabstop^=8,4,'] 
 
   vartabstop= ''
 "---
@@ -20086,12 +20086,12 @@ nomodified 0
   vartabstop=4,8,4,8 '4,8,4,8'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: vartabstop+=0 '] 
 
   vartabstop=4,8 '4,8'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: vartabstop^=0'] 
 
   vartabstop=4,8 '4,8'
 "---
@@ -20106,22 +20106,22 @@ nomodified 0
   vartabstop=4,8 '4,8'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: vartabstop+=4,8 '] 
 
   vartabstop=0 '0'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: vartabstop^=4,8'] 
 
   vartabstop=0 '0'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: vartabstop+=0 '] 
 
   vartabstop=0 '0'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: vartabstop^=0'] 
 
   vartabstop=0 '0'
 "---
@@ -20390,12 +20390,12 @@ nomodified 0
   varsofttabstop=4,8,4,8 '4,8,4,8'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: varsofttabstop+=0 '] 
 
   varsofttabstop=4,8 '4,8'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: varsofttabstop^=0'] 
 
   varsofttabstop=4,8 '4,8'
 "---
@@ -20410,22 +20410,22 @@ nomodified 0
   varsofttabstop=4,8 '4,8'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: varsofttabstop+=4,8 '] 
 
   varsofttabstop=0 '0'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: varsofttabstop^=4,8'] 
 
   varsofttabstop=0 '0'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: varsofttabstop+=0 '] 
 
   varsofttabstop=0 '0'
 "---
 
-['Vim(set):E487: Argument must be positive'] 
+['Vim(set):E487: Argument must be positive: varsofttabstop^=0'] 
 
   varsofttabstop=0 '0'
 "---
@@ -20545,22 +20545,22 @@ nomodified 0
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
 
-['Vim(set):E474: Invalid argument: messagesopt=bad'] 
+['Vim(set):E474: Unknown item ''bad'': messagesopt=bad'] 
 
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
 
-['Vim(set):E474: Invalid argument: messagesopt:bad'] 
+['Vim(set):E474: Unknown item ''bad'': messagesopt:bad'] 
 
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
 
-['Vim(set):E474: Invalid argument: messagesopt+=bad'] 
+['Vim(set):E474: Unknown item ''bad'': messagesopt+=bad'] 
 
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
 
-['Vim(set):E474: Invalid argument: messagesopt^=bad'] 
+['Vim(set):E474: Unknown item ''bad'': messagesopt^=bad'] 
 
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
@@ -20709,7 +20709,7 @@ nomodified 0
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
 
-['Vim(set):E474: Invalid argument: messagesopt =x'] 
+['Vim(set):E474: Unknown item ''x'': messagesopt =x'] 
 
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
@@ -20754,7 +20754,7 @@ nomodified 0
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
 
-['Vim(set):E474: Invalid argument: messagesopt=a '] 
+['Vim(set):E474: Unknown item ''a'': messagesopt=a '] 
 
   messagesopt=hit-enter,history:500,progress:c 'hit-enter,history:500,progress:c'
 "---
@@ -25107,7 +25107,7 @@ noexpandtab
   redrawtime=2000
   inccommand=split
 ''
-Vim(set):E474: Invalid argument: icm=foo
+Vim(set):E474: Invalid value 'foo', expected one of: nosplit, split, : icm=foo
 50
 nosplit nosplit
 "---

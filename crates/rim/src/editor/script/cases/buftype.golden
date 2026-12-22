@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 
  1
@@ -2160,15 +2160,15 @@ E474: Invalid argument: bt=terminal
 
 "---
 
-E474: Invalid argument: bt=x
+E474: Invalid value 'x', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: bt=x
 
 "---
 
-E474: Invalid argument: bt=n
+E474: Invalid value 'n', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: bt=n
 
 "---
 
-E474: Invalid argument: bt=nofil
+E474: Invalid value 'nofil', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: bt=nofil
 
 "---
 
@@ -2184,4 +2184,4 @@ nowrite
 help
 "---
 
-E474: Invalid argument: bt=help,nofile
+E474: Invalid value 'help', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: bt=help,nofile

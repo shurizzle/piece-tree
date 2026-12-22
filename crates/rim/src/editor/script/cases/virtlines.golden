@@ -1,16 +1,16 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 1
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Visual']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb'], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 24]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb'], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Visual']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb'], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 24]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb'], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
@@ -22,26 +22,26 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 2, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 2, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 1
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['abc']], [[' ', 'NonText'], ['日本', 'Directory'], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['abc']], [[' ', 4], ['日本', 5], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['abc']], [[' ', 'NonText'], ['日本', 'Directory'], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['abc']], [[' ', 4], ['日本', 5], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Search'], ['é', 'Comment'], ['日本', 'NonText']], [['→→', 'Comment'], ['→→', 'Error']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 8], ['é', 153], ['日本', 4]], [['→→', 153], ['→→', 253]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Search'], ['é', 'Comment'], ['日本', 'NonText']], [['→→', 'Comment'], ['→→', 'Error']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 8], ['é', 125], ['日本', 4]], [['→→', 125], ['→→', 261]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'Todo']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 195]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'Todo']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 203]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -52,13 +52,13 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V'], ['abc', 'Directory']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V'], ['abc', 5]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V'], ['abc', 'Directory']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V'], ['abc', 5]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -67,51 +67,51 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
-1
-2
-[[2, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Search'], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 0, {'ns_id': 3, 'right_gravity': v:true}]]
-[[2, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 8], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-"---
-
 1
 2
+[[2, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Search'], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 0, {'ns_id': 4, 'right_gravity': v:true}]]
+[[2, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 8], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+"---
+
+1
+2
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[2, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['abc']], [['XY', 'Directory'], ['abc']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 'Visual'], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
-[[2, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['abc']], [['XY', 5], ['abc']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 24], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[2, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['abc']], [['XY', 'Directory'], ['abc']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 'Visual'], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[2, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['abc']], [['XY', 5], ['abc']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 24], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
-[[1, 0, 2, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 'Comment'], [' ']], [['XY', 'Directory']], [[' ', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 2, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 153], [' ']], [['XY', 5]], [[' ', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 'Comment'], [' ']], [['XY', 'Directory']], [[' ', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 125], [' ']], [['XY', 5]], [[' ', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
 1
-[[1, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 'Comment'], ['é']], [['a\tb', 'Comment'], ['XY'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 153], ['é']], [['a\tb', 153], ['XY'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 'Comment'], ['é']], [['a\tb', 'Comment'], ['XY'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 125], ['é']], [['a\tb', 125], ['XY'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
 2
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['é', 'Directory'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['é', 5], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['é', 'Directory'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['é', 5], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 'NonText'], ['→→', 'Error']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 4], ['→→', 253]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 'NonText'], ['→→', 'Error']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['a\tb', 4], ['→→', 261]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -128,8 +128,8 @@ Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integ
 "---
 
 1
-[[1, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Directory'], ['XY', 'Search'], ['日本', 'Directory']], [['abc'], ['XY', 'Visual']], [['é'], ['abc', 'Visual'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 5], ['XY', 8], ['日本', 5]], [['abc'], ['XY', 24]], [['é'], ['abc', 24], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Directory'], ['XY', 'Search'], ['日本', 'Directory']], [['abc'], ['XY', 'Visual']], [['é'], ['abc', 'Visual'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 5], ['XY', 8], ['日本', 5]], [['abc'], ['XY', 24]], [['é'], ['abc', 24], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integer
@@ -138,20 +138,20 @@ Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integ
 "---
 
 1
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'Visual'], [' '], ['→→']], [[' ', 'Search'], ['é'], ['V', 'Visual']], [['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 24], [' '], ['→→']], [[' ', 8], ['é'], ['V', 24]], [['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'Visual'], [' '], ['→→']], [[' ', 'Search'], ['é'], ['V', 'Visual']], [['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 24], [' '], ['→→']], [[' ', 8], ['é'], ['V', 24]], [['é']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integer
 1
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Comment'], ['é', 'Comment'], ['XY', 'Visual']], [['é', 'Comment'], ['V']], [['V'], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 153], ['é', 153], ['XY', 24]], [['é', 153], ['V']], [['V'], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Comment'], ['é', 'Comment'], ['XY', 'Visual']], [['é', 'Comment'], ['V']], [['V'], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 125], ['é', 125], ['XY', 24]], [['é', 125], ['V']], [['V'], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
-[[1, 1, 4, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 4, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -161,14 +161,14 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 1
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Search']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 8]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Search']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 8]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Directory'], ['V'], ['→→', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 5], ['V'], ['→→', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Directory'], ['V'], ['→→', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 5], ['V'], ['→→', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got String
@@ -179,91 +179,91 @@ Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got String
 1
 2
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
-[[2, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 3, {'ns_id': 3, 'right_gravity': v:true}]]
-[[2, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 3, {'ns_id': 4, 'right_gravity': v:true}]]
+[[2, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 3, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 'Todo'], [' ', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 195], [' ', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 'Todo'], [' ', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本', 203], [' ', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['XY']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本']], [['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['XY']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本']], [['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['XY']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本']], [['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['XY']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['日本']], [['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
-[[1, 1, 2, {'ns_id': 3, 'right_gravity': v:true}], [2, 1, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], ['XY', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], ['XY', 153], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 2, {'ns_id': 4, 'right_gravity': v:true}], [2, 1, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], ['XY', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], ['XY', 125], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[2, 1, 4, {'ns_id': 3, 'right_gravity': v:true}], [1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Visual'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Directory'], [' ']], [['V', 'Search'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], ['a\tb', 'Visual']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 24], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 5], [' ']], [['V', 8], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253], ['a\tb', 24]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 4, {'ns_id': 4, 'right_gravity': v:true}], [1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Visual'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Directory'], [' ']], [['V', 'Search'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], ['a\tb', 'Visual']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 24], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 5], [' ']], [['V', 8], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261], ['a\tb', 24]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [[' '], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 2, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Todo'], ['abc', 'Error']], [['a\tb']], [['long virtual line here', 'Directory'], ['V', 'NonText'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [[' '], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 2, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 195], ['abc', 253]], [['a\tb']], [['long virtual line here', 5], ['V', 4], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 153]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [[' '], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 2, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Todo'], ['abc', 'Error']], [['a\tb']], [['long virtual line here', 'Directory'], ['V', 'NonText'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [[' '], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 2, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 203], ['abc', 261]], [['a\tb']], [['long virtual line here', 5], ['V', 4], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 125]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 1, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [[' ', 'Visual'], ['日本'], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
-[[1, 1, 1, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [[' ', 24], ['日本'], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [[' ', 'Visual'], ['日本'], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [[' ', 24], ['日本'], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 2
-[[1, 0, 2, {'ns_id': 3, 'right_gravity': v:true}], [2, 0, 5, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['XY'], [' ', 'Directory']], [['a\tb'], ['abc']], [['日本', 'Todo'], ['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 0, 5, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['XY'], [' ', 5]], [['a\tb'], ['abc']], [['日本', 195], ['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 2, {'ns_id': 4, 'right_gravity': v:true}], [2, 0, 5, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['XY'], [' ', 'Directory']], [['a\tb'], ['abc']], [['日本', 'Todo'], ['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 5, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['XY'], [' ', 5]], [['a\tb'], ['abc']], [['日本', 203], ['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integer
-[[2, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Search']], [['long virtual line here'], ['日本', 'NonText'], ['abc']], [['XY', 'Directory'], ['a\tb', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 'Directory']], [['XY', 'NonText'], ['a\tb', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[2, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 8]], [['long virtual line here'], ['日本', 4], ['abc']], [['XY', 5], ['a\tb', 153], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 5]], [['XY', 4], ['a\tb', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Search']], [['long virtual line here'], ['日本', 'NonText'], ['abc']], [['XY', 'Directory'], ['a\tb', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 'Directory']], [['XY', 'NonText'], ['a\tb', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 8]], [['long virtual line here'], ['日本', 4], ['abc']], [['XY', 5], ['a\tb', 125], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 5]], [['XY', 4], ['a\tb', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
-[[1, 1, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é'], ['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 1, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é'], ['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 195], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é'], ['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é'], ['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 203], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
-[[1, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 1
 2
 3
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Directory'], ['V', 'NonText']], [['V', 'Comment'], ['a\tb', 'Visual']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 0, 3, {'ns_id': 3, 'right_gravity': v:true}], [1, 0, 5, {'ns_id': 3, 'right_gravity': v:true}]]
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 5], ['V', 4]], [['V', 153], ['a\tb', 24]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Directory'], ['V', 'NonText']], [['V', 'Comment'], ['a\tb', 'Visual']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 0, 3, {'ns_id': 4, 'right_gravity': v:true}], [1, 0, 5, {'ns_id': 4, 'right_gravity': v:true}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 5], ['V', 4]], [['V', 125], ['a\tb', 24]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'chunk': expected Array, got String
@@ -280,26 +280,26 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'NonText'], ['a\tb', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 4], ['a\tb', 153]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'NonText'], ['a\tb', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 4], ['a\tb', 125]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[1, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Comment'], ['XY', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [2, 3, 4, {'ns_id': 3, 'right_gravity': v:true}]]
-[[1, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 153], ['XY', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Comment'], ['XY', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [2, 3, 4, {'ns_id': 4, 'right_gravity': v:true}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 125], ['XY', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'chunk': expected Array, got String
-[[1, 3, 1, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [['XY', 'Visual'], ['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 1, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [['XY', 24], ['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 1, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [['XY', 'Visual'], ['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 1, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é']], [['XY', 24], ['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
-[[1, 0, 1, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 0, 1, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
@@ -311,21 +311,21 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo']], [['a\tb'], ['XY'], ['XY', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 195]], [['a\tb'], ['XY'], ['XY', 153]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo']], [['a\tb'], ['XY'], ['XY', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 203]], [['a\tb'], ['XY'], ['XY', 125]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
-[[1, 0, 3, {'ns_id': 3, 'right_gravity': v:true}], [2, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'Visual']], [['long virtual line here', 'Error'], ['V', 'NonText']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[2, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 24]], [['long virtual line here', 253], ['V', 4]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 3, {'ns_id': 4, 'right_gravity': v:true}], [2, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'Visual']], [['long virtual line here', 'Error'], ['V', 'NonText']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 24]], [['long virtual line here', 261], ['V', 4]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 2, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 2, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
@@ -336,7 +336,7 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
@@ -347,21 +347,21 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
-[[1, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['→→', 'NonText'], ['long virtual line here', 'Error']], [['é'], ['XY', 'Todo'], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['→→', 4], ['long virtual line here', 253]], [['é'], ['XY', 195], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['→→', 'NonText'], ['long virtual line here', 'Error']], [['é'], ['XY', 'Todo'], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['→→', 4], ['long virtual line here', 261]], [['é'], ['XY', 203], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 3
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['long virtual line here'], ['XY']], [['é', 'Search']], [['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']], [['long virtual line here', 'Error'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Comment'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['long virtual line here'], ['XY']], [['é', 8]], [['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']], [['long virtual line here', 253], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 153], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['long virtual line here'], ['XY']], [['é', 'Search']], [['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']], [['long virtual line here', 'Error'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Comment'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['long virtual line here'], ['XY']], [['é', 8]], [['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']], [['long virtual line here', 261], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 125], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
-[[1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -372,32 +372,32 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [['é', 'Directory'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[2, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [['é', 5], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [['é', 'Directory'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [['é', 5], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 3, 0, {'ns_id': 3, 'right_gravity': v:true}], [1, 4, 0, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 3, 0, {'ns_id': 4, 'right_gravity': v:true}], [1, 4, 0, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 0, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 'Comment']], [['abc', 'NonText']], [['XY'], ['日本', 'Directory'], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 153]], [['abc', 4]], [['XY'], ['日本', 5], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 0, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 'Comment']], [['abc', 'NonText']], [['XY'], ['日本', 'Directory'], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 125]], [['abc', 4]], [['XY'], ['日本', 5], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['→→'], ['abc', 'NonText']], [['é'], ['a\tb']], [['XY'], ['é'], ['XY', 'NonText']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['→→'], ['abc', 4]], [['é'], ['a\tb']], [['XY'], ['é'], ['XY', 4]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['→→'], ['abc', 'NonText']], [['é'], ['a\tb']], [['XY'], ['é'], ['XY', 'NonText']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['→→'], ['abc', 4]], [['é'], ['a\tb']], [['XY'], ['é'], ['XY', 4]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
@@ -407,31 +407,31 @@ Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
 
 1
 2
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [2, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [2, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
-[[1, 2, 0, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'NonText'], ['XY'], ['V', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 4], ['XY'], ['V', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'NonText'], ['XY'], ['V', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 4], ['XY'], ['V', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Directory']], [['XY'], ['long virtual line here'], ['日本']], [['日本'], ['a\tb', 'Todo'], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 5]], [['XY'], ['long virtual line here'], ['日本']], [['日本'], ['a\tb', 195], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Directory']], [['XY'], ['long virtual line here'], ['日本']], [['日本'], ['a\tb', 'Todo'], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 5]], [['XY'], ['long virtual line here'], ['日本']], [['日本'], ['a\tb', 203], ['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Todo'], ['a\tb', 'Search'], ['a\tb', 'Directory']], [[' '], ['→→', 'Visual']], [['V', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Search'], ['XY', 'Todo']], [['a\tb']], [['V', 'Todo'], ['日本', 'Comment']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 1, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 195], ['a\tb', 8], ['a\tb', 5]], [[' '], ['→→', 24]], [['V', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 8], ['XY', 195]], [['a\tb']], [['V', 195], ['日本', 153]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Todo'], ['a\tb', 'Search'], ['a\tb', 'Directory']], [[' '], ['→→', 'Visual']], [['V', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Search'], ['XY', 'Todo']], [['a\tb']], [['V', 'Todo'], ['日本', 'Comment']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 203], ['a\tb', 8], ['a\tb', 5]], [[' '], ['→→', 24]], [['V', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 8], ['XY', 203]], [['a\tb']], [['V', 203], ['日本', 125]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 3, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Directory'], [' ', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 5], [' ', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Directory'], [' ', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 5], [' ', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -443,8 +443,8 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
-[[1, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['a\tb'], ['V']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 'Todo'], ['日本']], [['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['a\tb'], ['V']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 195], ['日本']], [['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['a\tb'], ['V']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 'Todo'], ['日本']], [['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é'], ['a\tb'], ['V']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 203], ['日本']], [['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -455,21 +455,21 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
 3
-[[3, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']], [['→→', 'Directory'], [' ', 'Comment'], ['→→', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [2, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 'NonText'], ['abc']], [[' ', 'NonText'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[3, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']], [['→→', 5], [' ', 153], ['→→', 153]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 4], ['abc']], [[' ', 4], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[3, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']], [['→→', 'Directory'], [' ', 'Comment'], ['→→', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [2, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 'NonText'], ['abc']], [[' ', 'NonText'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[3, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→']], [['→→', 5], [' ', 125], ['→→', 125]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], ['日本', 4], ['abc']], [[' ', 4], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -479,57 +479,57 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integer
 1
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Search'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['é', 'Error']], [['é'], ['→→'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 8], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['é', 253]], [['é'], ['→→'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Search'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['é', 'Error']], [['é'], ['→→'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 8], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['é', 261]], [['é'], ['→→'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[2, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 0, 3, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Error'], ['V', 'NonText'], ['abc']], [['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
-[[1, 0, 3, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 253], ['V', 4], ['abc']], [['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[1, 0, 3, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Error'], ['V', 'NonText'], ['abc']], [['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
+[[1, 0, 3, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 261], ['V', 4], ['abc']], [['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 1
 2
-[[2, 0, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [['XY', 'Directory'], ['→→', 'Error'], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
-[[2, 0, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [['XY', 5], ['→→', 253], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [['XY', 'Directory'], ['→→', 'Error'], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
+[[2, 0, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [['XY', 5], ['→→', 261], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['é', 'NonText']], [[' ']], [['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 'Todo']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Search'], ['V', 'Search'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']], [['V', 'NonText'], ['XY', 'Error'], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['é', 4]], [[' ']], [['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 195]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 8], ['V', 8], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253]], [['V', 4], ['XY', 253], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['é', 'NonText']], [[' ']], [['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 'Todo']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Search'], ['V', 'Search'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error']], [['V', 'NonText'], ['XY', 'Error'], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['é', 4]], [[' ']], [['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['V', 203]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 8], ['V', 8], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261]], [['V', 4], ['XY', 261], ['日本']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
-[[1, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'NonText'], ['XY', 'Visual']], [['日本', 'Todo']], [['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['V'], ['long virtual line here', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
-[[1, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 4], ['XY', 24]], [['日本', 195]], [['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['V'], ['long virtual line here', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
+[[1, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'NonText'], ['XY', 'Visual']], [['日本', 'Todo']], [['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['V'], ['long virtual line here', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
+[[1, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 4], ['XY', 24]], [['日本', 203]], [['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['V'], ['long virtual line here', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 1
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'NonText'], [' '], ['日本', 'Comment']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 4], [' '], ['日本', 153]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'NonText'], [' '], ['日本', 'Comment']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 4], [' '], ['日本', 125]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 1
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Error']], [['→→', 'NonText'], ['long virtual line here', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], [' ', 'Search']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 253]], [['→→', 4], ['long virtual line here', 153], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], [' ', 8]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Error']], [['→→', 'NonText'], ['long virtual line here', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], [' ', 'Search']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 261]], [['→→', 4], ['long virtual line here', 125], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['日本'], [' ', 8]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[1, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Error'], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['日本'], ['long virtual line here', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [2, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 253], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['日本'], ['long virtual line here', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
+[[1, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Error'], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['日本'], ['long virtual line here', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [2, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 261], ['é']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['日本'], ['long virtual line here', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -545,15 +545,15 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
-[[1, 0, 2, {'ns_id': 3, 'right_gravity': v:true}], [2, 3, 2, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 0, 2, {'ns_id': 4, 'right_gravity': v:true}], [2, 3, 2, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got String
 1
-[[1, 3, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é', 'Directory'], ['é']], [[' '], ['é'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é', 5], ['é']], [[' '], ['é'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é', 'Directory'], ['é']], [[' '], ['é'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['é', 5], ['é']], [[' '], ['é'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -571,15 +571,15 @@ Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 0, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['a\tb', 'Error']], [['V'], ['é'], ['long virtual line here', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 0, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['a\tb', 253]], [['V'], ['é'], ['long virtual line here', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['a\tb', 'Error']], [['V'], ['é'], ['long virtual line here', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['a\tb', 261]], [['V'], ['é'], ['long virtual line here', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[2, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 3, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 3, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 3, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [1, 3, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
@@ -589,15 +589,15 @@ Vim(return):E5555: API call: Invalid 'chunk': expected Array, got String
 "---
 
 1
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Error'], ['abc'], ['long virtual line here', 'Error']], [['→→', 'Directory']], [['日本', 'NonText'], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 253], ['abc'], ['long virtual line here', 253]], [['→→', 5]], [['日本', 4], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Error'], ['abc'], ['long virtual line here', 'Error']], [['→→', 'Directory']], [['日本', 'NonText'], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 261], ['abc'], ['long virtual line here', 261]], [['→→', 5]], [['日本', 4], ['→→']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
-[[1, 3, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], [' ', 'Comment']], [[' ']], [['V', 'Comment'], ['日本'], ['日本', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V', 'Comment']], [[' ', 'Visual'], ['long virtual line here', 'Directory'], ['XY']], [['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253], [' ', 153]], [[' ']], [['V', 153], ['日本'], ['日本', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V', 153]], [[' ', 24], ['long virtual line here', 5], ['XY']], [['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], [' ', 'Comment']], [[' ']], [['V', 'Comment'], ['日本'], ['日本', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V', 'Comment']], [[' ', 'Visual'], ['long virtual line here', 'Directory'], ['XY']], [['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261], [' ', 125]], [[' ']], [['V', 125], ['日本'], ['日本', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V', 125]], [[' ', 24], ['long virtual line here', 5], ['XY']], [['abc']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -618,38 +618,38 @@ Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got String
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc'], ['日本']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], ['abc'], ['XY', 'Comment']], [[' '], ['é', 'Error'], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc'], ['日本']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253], ['abc'], ['XY', 153]], [[' '], ['é', 253], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc'], ['日本']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], ['abc'], ['XY', 'Comment']], [[' '], ['é', 'Error'], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc'], ['日本']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261], ['abc'], ['XY', 125]], [[' '], ['é', 261], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['日本', 'Todo'], ['XY', 'Error']], [['long virtual line here'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['日本', 195], ['XY', 253]], [['long virtual line here'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['日本', 'Todo'], ['XY', 'Error']], [['long virtual line here'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['日本', 203], ['XY', 261]], [['long virtual line here'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
-[[1, 0, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [2, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY', 'Error'], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [2, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY', 253], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [2, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY', 'Error'], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [2, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['XY', 261], ['日本']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Comment'], ['XY', 'Comment'], ['V', 'Directory']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 'NonText'], ['日本', 'Todo']], [['é', 'Directory'], ['é', 'Comment'], ['日本', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 1, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 153], ['XY', 153], ['V', 5]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 4], ['日本', 195]], [['é', 5], ['é', 153], ['日本', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Comment'], ['XY', 'Comment'], ['V', 'Directory']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 'NonText'], ['日本', 'Todo']], [['é', 'Directory'], ['é', 'Comment'], ['日本', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 125], ['XY', 125], ['V', 5]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 4], ['日本', 203]], [['é', 5], ['é', 125], ['日本', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
-[[1, 0, 3, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 0, 3, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 1
-[[1, 2, 0, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Search'], ['abc'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [[' ', 'Error'], ['→→', 'Todo'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 8], ['abc'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [[' ', 253], ['→→', 195], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'Search'], ['abc'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [[' ', 'Error'], ['→→', 'Todo'], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 8], ['abc'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [[' ', 261], ['→→', 203], ['long virtual line here']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
@@ -660,12 +660,12 @@ Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'chunk': expected Array, got String
-[[1, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 1
-[[1, 2, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 2, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
@@ -677,32 +677,32 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 1
 2
-[[2, 1, 3, {'ns_id': 3, 'right_gravity': v:true}], [1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Directory'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 5], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 3, {'ns_id': 4, 'right_gravity': v:true}], [1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Directory'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 5], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 'NonText'], ['→→', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 4], ['→→', 153]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 'NonText'], ['→→', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], ['V', 4], ['→→', 125]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
 1
 2
 3
-[[3, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'Error'], ['é']], [['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'NonText'], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[3, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 253], ['é']], [['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 4], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[3, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'Error'], ['é']], [['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'NonText'], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[3, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' '], [' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll'}], [1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 261], ['é']], [['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 4], ['V']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 0, 4, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 0, 4, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
@@ -714,13 +714,13 @@ Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 0, 5, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Error']], [['a\tb'], ['日本', 'Todo']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 5, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 253]], [['a\tb'], ['日本', 195]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 5, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Error']], [['a\tb'], ['日本', 'Todo']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 5, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[[' ', 261]], [['a\tb'], ['日本', 203]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 0, 0, {'ns_id': 3, 'right_gravity': v:true}], [1, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[2, 0, 0, {'ns_id': 4, 'right_gravity': v:true}], [1, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
@@ -732,21 +732,21 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 2, {'ns_id': 3, 'right_gravity': v:true}], [2, 1, 5, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['V', 'Search'], ['é', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[2, 1, 5, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['V', 8], ['é', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 2, {'ns_id': 4, 'right_gravity': v:true}], [2, 1, 5, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['V', 'Search'], ['é', 'NonText']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 1, 5, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['V', 8], ['é', 4]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['long virtual line here']], [[' '], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['→→', 'Visual'], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['long virtual line here']], [[' '], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['→→', 24], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['long virtual line here']], [[' '], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['→→', 'Visual'], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['long virtual line here']], [[' '], ['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']], [['→→', 24], ['→→']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [[' '], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ', 'Todo'], ['XY']], [['V', 'Todo'], ['a\tb']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[2, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [[' '], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ', 195], ['XY']], [['V', 195], ['a\tb']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [[' '], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ', 'Todo'], ['XY']], [['V', 'Todo'], ['a\tb']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V']], [[' '], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 0, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ', 203], ['XY']], [['V', 203], ['a\tb']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -757,20 +757,20 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 1
 2
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 1, 3, {'ns_id': 3, 'right_gravity': v:true}]]
-[[1, 1, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 1, 3, {'ns_id': 4, 'right_gravity': v:true}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 1
-[[1, 3, 3, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], [' ']], [[' '], ['XY', 'Visual']], [['a\tb', 'Visual']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 3, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], [' ']], [[' '], ['XY', 24]], [['a\tb', 24]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 3, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], [' ']], [[' '], ['XY', 'Visual']], [['a\tb', 'Visual']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 3, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], [' ']], [[' '], ['XY', 24]], [['a\tb', 24]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['日本'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['日本'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['日本'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY'], ['日本'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
@@ -779,70 +779,70 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 "---
 
 1
-[[1, 4, 0, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 4, 0, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 1
-[[1, 1, 1, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 1, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 []
 "---
 
 1
 2
 3
-[[1, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [3, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Error'], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[3, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 253], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}], [3, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Error'], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[3, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY', 261], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 3, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V'], ['V']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
-[[1, 1, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'Comment']], [['日本', 'Error'], ['abc'], ['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 153]], [['日本', 253], ['abc'], ['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 'Comment']], [['日本', 'Error'], ['abc'], ['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['V', 125]], [['日本', 261], ['abc'], ['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[1, 0, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['→→']], [['é', 'Directory'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 'Visual']], [[' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['V', 'NonText']], [['é', 'Search'], ['long virtual line here', 'Visual'], ['V', 'NonText']], [['long virtual line here', 'Comment'], ['XY', 'Error'], ['a\tb', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 0, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['→→']], [['é', 5], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 24]], [[' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['V', 4]], [['é', 8], ['long virtual line here', 24], ['V', 4]], [['long virtual line here', 153], ['XY', 253], ['a\tb', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['→→']], [['é', 'Directory'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 'Visual']], [[' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['V', 'NonText']], [['é', 'Search'], ['long virtual line here', 'Visual'], ['V', 'NonText']], [['long virtual line here', 'Comment'], ['XY', 'Error'], ['a\tb', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 0, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here'], ['→→']], [['é', 5], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['long virtual line here', 24]], [[' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['V', 4]], [['é', 8], ['long virtual line here', 24], ['V', 4]], [['long virtual line here', 125], ['XY', 261], ['a\tb', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [[' ']], [['V'], ['日本', 'Todo'], ['a\tb', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [[' ']], [['V'], ['日本', 195], ['a\tb', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [[' ']], [['V'], ['日本', 'Todo'], ['a\tb', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']], [[' ']], [['V'], ['日本', 203], ['a\tb', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 5, {'ns_id': 3, 'right_gravity': v:true}]]
+[[1, 1, 5, {'ns_id': 4, 'right_gravity': v:true}]]
 []
 "---
 
 1
 2
-[[2, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo']], [[' '], ['XY']], [['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here', 'Comment'], ['日本']], [['XY']], [['é', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 195]], [[' '], ['XY']], [['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here', 153], ['日本']], [['XY']], [['é', 153], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo']], [[' '], ['XY']], [['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here', 'Comment'], ['日本']], [['XY']], [['é', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 203]], [[' '], ['XY']], [['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['long virtual line here', 125], ['日本']], [['XY']], [['é', 125], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 0, 3, {'ns_id': 3, 'right_gravity': v:true}], [1, 0, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['XY', 'NonText']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [['XY', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 4, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 153], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['XY', 4]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [['XY', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 3, {'ns_id': 4, 'right_gravity': v:true}], [1, 0, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Search'], ['XY', 'NonText']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [['XY', 'Search']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 4, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 125], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 8], ['XY', 4]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [['XY', 8]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[1, 3, 3, {'ns_id': 3, 'right_gravity': v:true}], [2, 3, 4, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[[' '], ['→→', 'NonText'], ['abc', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 3, 4, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[[' '], ['→→', 4], ['abc', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 3, {'ns_id': 4, 'right_gravity': v:true}], [2, 3, 4, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[[' '], ['→→', 'NonText'], ['abc', 'Directory']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 3, 4, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[[' '], ['→→', 4], ['abc', 5]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got String
@@ -854,125 +854,125 @@ Vim(return):E5555: API call: Invalid 'col': out of range
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Todo'], ['long virtual line here', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [['→→'], ['→→']], [['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 195], ['long virtual line here', 153], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [['→→'], ['→→']], [['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Todo'], ['long virtual line here', 'Comment'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Visual']], [['→→'], ['→→']], [['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 203], ['long virtual line here', 125], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 24]], [['→→'], ['→→']], [['XY']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 1, 0, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['a\tb', 'Comment']], [['a\tb'], ['V'], ['日本', 'NonText']], [[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 0, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['a\tb', 153]], [['a\tb'], ['V'], ['日本', 4]], [[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 0, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['a\tb', 'Comment']], [['a\tb'], ['V'], ['日本', 'NonText']], [[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 0, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [1, 3, 3, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['a\tb', 125]], [['a\tb'], ['V'], ['日本', 4]], [[' ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 1
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got String
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 'NonText'], ['abc'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 4], ['abc'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 'NonText'], ['abc'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 4], ['abc'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integer
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc', 'Search']], [['日本'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc', 8]], [['日本'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc', 'Search']], [['日本'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb'], ['abc', 8]], [['日本'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'NonText']], [['V'], ['a\tb', 'Directory'], ['abc']], [['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 4]], [['V'], ['a\tb', 5], ['abc']], [['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 'NonText']], [['V'], ['a\tb', 'Directory'], ['abc']], [['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→', 4]], [['V'], ['a\tb', 5], ['abc']], [['long virtual line here']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
-[[2, 0, 3, {'ns_id': 3, 'right_gravity': v:true}], [1, 1, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 3, {'ns_id': 4, 'right_gravity': v:true}], [1, 1, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Comment'], ['a\tb']], [['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], ['→→']], [['abc'], ['a\tb', 'Todo']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 153], ['a\tb']], [['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 253], ['→→']], [['abc'], ['a\tb', 195]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 'Comment'], ['a\tb']], [['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Error'], ['→→']], [['abc'], ['a\tb', 'Todo']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[[' ', 125], ['a\tb']], [['long virtual line here'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 261], ['→→']], [['abc'], ['a\tb', 203]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Todo']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb', 'Error'], ['V']], [['a\tb', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'NonText']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 195]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb', 253], ['V']], [['a\tb', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 4, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 4]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 'Todo']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb', 'Error'], ['V']], [['a\tb', 'Directory']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'NonText']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['é', 203]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['a\tb', 261], ['V']], [['a\tb', 5]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [2, 4, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['→→'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ', 4]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 2
-[[1, 0, 4, {'ns_id': 3, 'right_gravity': v:true}], [2, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 1, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 153]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 4, {'ns_id': 4, 'right_gravity': v:true}], [2, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 'Comment']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 1, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc', 125]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'virt_lines_overflow': 'bad'
 2
-[[2, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Error'], ['日本'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V']], [['→→'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 0, 5, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 253], ['日本'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V']], [['→→'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Error'], ['日本'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V']], [['→→'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 5, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 261], ['日本'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['日本'], ['V']], [['→→'], ['abc']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_lines': expected Array, got Dict
 1
 2
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 2, {'ns_id': 3, 'right_gravity': v:true}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 2, {'ns_id': 4, 'right_gravity': v:true}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 2, 0, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Error'], ['abc', 'Directory']], [['abc'], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 2, 0, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['XY', 253], ['abc', 5]], [['abc'], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['XY', 'Error'], ['abc', 'Directory']], [['abc'], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 2, 0, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['XY', 261], ['abc', 5]], [['abc'], ['é']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 2
-[[1, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 3, 'right_gravity': v:true}]]
-[[1, 3, 1, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [2, 3, 4, {'ns_id': 4, 'right_gravity': v:true}]]
+[[1, 3, 1, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['XY']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'virt_text_line': expected Array, got Integer
 1
-[[1, 1, 4, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['→→', 'Comment']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 4, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['→→', 153]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['→→', 'Comment']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 4, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ'], ['→→', 125]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 1, 2, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'NonText']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 1, 2, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 4]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 'NonText']], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 1, 2, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['long virtual line here', 4]], [['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[2, 0, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['long virtual line here'], ['a\tb', 'Search'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'NonText'], ['é'], ['long virtual line here']], [['XY', 'Comment'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[2, 0, 4, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['long virtual line here'], ['a\tb', 8], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 4], ['é'], ['long virtual line here']], [['XY', 153], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['long virtual line here'], ['a\tb', 'Search'], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'NonText'], ['é'], ['long virtual line here']], [['XY', 'Comment'], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[2, 0, 4, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['abc'], [' ']], [['long virtual line here'], ['a\tb', 8], [' ']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}], [1, 3, 2, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 4], ['é'], ['long virtual line here']], [['XY', 125], ['a\tb']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 Vim(return):E5555: API call: Invalid 'col': out of range
 Vim(return):E5555: API call: Invalid 'col': out of range
-[[1, 3, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['abc', 'Visual']], [['long virtual line here', 'Visual']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 3, 2, {'ns_id': 3, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['abc', 24]], [['long virtual line here', 24]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['abc', 'Visual']], [['long virtual line here', 'Visual']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 3, 2, {'ns_id': 4, 'priority': 100, 'right_gravity': v:true, 'virt_lines': [[['V'], ['abc', 24]], [['long virtual line here', 24]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 Vim(return):E5555: API call: Invalid 'col': out of range
 1
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
-[[1, 0, 0, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 195]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 'Todo']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
+[[1, 0, 0, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['ZZZZZZZZZZZZZZZZZZZZZZZZ', 203]]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'trunc'}]]
 "---
 
 1
 2
 3
-[[2, 0, 1, {'ns_id': 3, 'right_gravity': v:true}], [1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']], [['→→', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 2, 0, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Todo'], ['XY', 'Visual']], [['abc']], [['a\tb'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
-[[1, 1, 3, {'ns_id': 3, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']], [['→→', 253]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 2, 0, {'ns_id': 3, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 195], ['XY', 24]], [['abc']], [['a\tb'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[2, 0, 1, {'ns_id': 4, 'right_gravity': v:true}], [1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']], [['→→', 'Error']]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 2, 0, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 'Todo'], ['XY', 'Visual']], [['abc']], [['a\tb'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
+[[1, 1, 3, {'ns_id': 4, 'priority': 4096, 'right_gravity': v:true, 'virt_lines': [[['XY']], [['→→', 261]]], 'virt_lines_above': v:false, 'virt_lines_leftcol': v:true, 'virt_lines_overflow': 'trunc'}], [3, 2, 0, {'ns_id': 4, 'priority': 1, 'right_gravity': v:true, 'virt_lines': [[['a\tb', 203], ['XY', 24]], [['abc']], [['a\tb'], ['ZZZZZZZZZZZZZZZZZZZZZZZZ']]], 'virt_lines_above': v:true, 'virt_lines_leftcol': v:false, 'virt_lines_overflow': 'scroll', 'virt_text': [['t']], 'virt_text_hide': v:false, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false}]]
 "---
 
 

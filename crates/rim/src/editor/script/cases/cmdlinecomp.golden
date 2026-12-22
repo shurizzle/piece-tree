@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 'au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
 'autocmd! BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
@@ -9,7 +9,7 @@ NVIM v0.12.7
 'verbose au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
 '1,3au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
 'e | au BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
-'au Buf' ['BufAdd', 'BufCreate', 'BufDelete', 'BufEnter', 'BufFilePost', 'BufFilePre', 'BufHidden', 'BufLeave', 'BufModifiedSet', 'BufNew', 'BufNewFile', 'BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre', 'BufUnload', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
+'au Buf' ['BufAdd', 'BufCreate', 'BufDelete', 'BufEnter', 'BufFilePost', 'BufFilePre', 'BufHidden', 'BufLeave', 'BufNew', 'BufNewFile', 'BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre', 'BufUnload', 'BufWinEnter', 'BufWinLeave', 'BufWipeout', 'BufWrite', 'BufWriteCmd', 'BufWritePost', 'BufWritePre']
 'au User' ['User']
 'au * Buf' []
 "---
@@ -72,7 +72,7 @@ NVIM v0.12.7
 'e ./a' ['./aa', './ab.txt']
 'e ./d' ['./dd/']
 'e dd/' []
-'e a b' ['b1']
+'e a b' []
 'e a\ b' []
 'e \ ' []
 'sav a' ['aa', 'ab.txt']
@@ -89,7 +89,7 @@ NVIM v0.12.7
 'CM e ech' []
 'CH Nor' ['Normal', 'NormalFloat', 'NormalNC']
 'CE BufR' ['BufRead', 'BufReadCmd', 'BufReadPost', 'BufReadPre']
-'CG nv' ['nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal']
+'CG nv' ['nvim.cmdwin', 'nvim.popupmenu', 'nvim.swapfile', 'nvim.terminal', 'nvim.tty', 'nvim.tty.attach']
 'CF a|e a' ['aa']
 'CF a | e a' ['aa']
 'CO nu' 1
@@ -201,8 +201,8 @@ NVIM v0.12.7
 'set wop=pum,' ['fuzzy', 'tagfile', 'pum', 'exacttext']
 'set cpo=aB' ['A', 'b', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F', 'i', 'I', 'J', 'K', 'l', 'L', 'm', 'M', 'n', 'o', 'O', 'p', 'P', 'q', 'r', 'R', 's', 'S', 't', 'u', 'v', 'W', 'x', 'X', 'y', 'Z', '$', '!', '%', '+', '>', ';', '~', '_']
 'set cpo=a,' ['A', 'b', 'B', 'c', 'C', 'd', 'D', 'e', 'E', 'f', 'F', 'i', 'I', 'J', 'K', 'l', 'L', 'm', 'M', 'n', 'o', 'O', 'p', 'P', 'q', 'r', 'R', 's', 'S', 't', 'u', 'v', 'W', 'x', 'X', 'y', 'Z', '$', '!', '%', '+', '>', ';', '~', '_']
-'set shm=tT' ['r', 'm', 'l', 'w', 'a', 'W', 'o', 'O', 's', 'A', 'I', 'c', 'C', 'q', 'F', 'S', 'n', 'f', 'x', 'i']
-'set shm=t' ['r', 'm', 'l', 'w', 'a', 'W', 'T', 'o', 'O', 's', 'A', 'I', 'c', 'C', 'q', 'F', 'S', 'n', 'f', 'x', 'i']
+'set shm=tT' ['r', 'm', 'l', 'w', 'a', 'W', 'o', 'O', 's', 'A', 'I', 'c', 'C', 'q', 'F', 'S', 'u', 'n', 'f', 'x', 'i']
+'set shm=t' ['r', 'm', 'l', 'w', 'a', 'W', 'T', 'o', 'O', 's', 'A', 'I', 'c', 'C', 'q', 'F', 'S', 'u', 'n', 'f', 'x', 'i']
 'set ww=b,s,' ['h', 'l', '<', '>', '[', ']', '~']
 'set ww=b,' ['s', 'h', 'l', '<', '>', '[', ']', '~']
 'set ww=x' ['b', 's', 'h', 'l', '<', '>', '[', ']', '~']

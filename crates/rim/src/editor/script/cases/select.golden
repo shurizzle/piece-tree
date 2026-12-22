@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 s s 3 4 [3, 4]  ['alpha beta gamma', 'second line here', 'third'] '' 
 s s 3 4 [3, 4]  ['alpha beta gamma', 'second line here', 'third'] '' 

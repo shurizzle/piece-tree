@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 b.x 1 1 1 1 ['b.x'] n 0
 [['a.x', 1], ['a.x', 2]]
@@ -172,7 +172,8 @@ a.x 14 1 1 1 ['a.x'] n 0
 
 Error in {file}:
 line    5:
-E447: Can't find file "['xs.x']" in path
+E730: Using a List as a String
+E447: Can't find file "" in path
 a.x 14 1 1 1 ['a.x'] n 0
 [['a.x', 1]]
 "---
@@ -321,7 +322,7 @@ b.x 1 1 1 2 ['b.x', 'a.x'] n 0
 
 Error in {file}:
 line    2:
-E474: Invalid argument: swb=nosuch
+E474: Invalid value 'nosuch', expected one of: useopen, usetab, split, newtab, vsplit, uselast: swb=nosuch
  1 1 1 1 [''] n 0
 []
 "---
@@ -531,7 +532,7 @@ E345: Can't find file "x" in path
 []
 "---
 
-{a,c->[a]}
+function('<lambda>2')
 b.x 1 1 1 1 ['b.x'] n 0
 []
 "---
@@ -557,7 +558,7 @@ b.x 1 1 1 1 ['b.x'] n 0
 []
 "---
 
-function('FF')
+FF
 b.x 1 1 1 1 ['b.x'] n 0
 []
 "---
@@ -801,7 +802,7 @@ E1514: 'findfunc' did not return a List type
 []
 "---
 
-['a\ b1', 'a\ b2'] ['b1', 'b2']
+['a\ b1', 'a\ b2'] ['a b1', 'a b2']
  1 1 1 1 [''] n 0
 []
 "---

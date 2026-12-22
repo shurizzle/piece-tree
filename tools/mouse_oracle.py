@@ -4,7 +4,7 @@
 Usage: python3 -I tools/mouse_oracle.py crates/rim/src/editor/mouse.cases
 Each case is run in a fresh `nvim` in a pty (24x80, `TERM=xterm-256color`) that gets SGR mouse reports (press, drag, release; the terminal
 tells the clicks apart by time, so they are sent at once); then `mode()`, `getpos('v')` and `getpos('.')` are read through a `<Cmd>` mapping
-on F5. The test `clicks_and_drags_select_as_neovim_does` replays the same events. Needs `nvim` 0.12.6.
+on F5. The test `clicks_and_drags_select_as_neovim_does` replays the same events. Needs `nvim` 0.13.0.
 """
 import os, re, pty, sys, time, select, json, random, tempfile
 TEXT = ["foo(bar, baz) + qux[1]", "  if (a && b) {", "  x = y->z + 12;", "end", "日本語 text ünï ok", ""]

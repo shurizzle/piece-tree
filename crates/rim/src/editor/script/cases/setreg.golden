@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 0
 ['abc', 'v', ['abc']] ['', '']
@@ -595,7 +595,7 @@ E116: Invalid arguments for function getreg
 "---
 
 0
-['x', '^V2', ['x']] ['', '']
+['x', '^V3', ['x']] ['', '']
 "---
 
 Error in {file}:
@@ -606,11 +606,11 @@ E116: Invalid arguments for function getreg
 "---
 
 0
-['x', '^V2', ['x']] ['', '']
+['x', '^V3', ['x']] ['', '']
 "---
 
 0
-['x', '^V2', ['x']] ['', '']
+['x', '^V3', ['x']] ['', '']
 "---
 
 0
@@ -1692,7 +1692,7 @@ b
 
 Error in {file}:
 line    1:
-E883: Search pattern and expression register may not contain two or more lines
+E883: Register '/' cannot contain multiple lines
 0
 "---
 
@@ -1704,7 +1704,7 @@ E883: Search pattern and expression register may not contain two or more lines
 
 Error in {file}:
 line    1:
-E883: Search pattern and expression register may not contain two or more lines
+E883: Register '=' cannot contain multiple lines
 0
 "---
 
@@ -1738,6 +1738,9 @@ E94: No matching buffer for a^@b
 0
 "---
 
+Error in {file}:
+line    1:
+E883: Register '#' cannot contain multiple lines
 0
 "---
 
@@ -3540,7 +3543,7 @@ foo
 
 Error in {file}:
 line    1:
-E883: Search pattern and expression register may not contain two or more lines
+E883: Register '/' cannot contain multiple lines
 
 "---
 
@@ -3555,7 +3558,7 @@ foo foo
 
 Error in {file}:
 line    1:
-E883: Search pattern and expression register may not contain two or more lines
+E883: Register '=' cannot contain multiple lines
 "---
 
 x.y
@@ -3613,8 +3616,8 @@ Type Name Content
   c  ".   hello
 Type Name Content
   c  "%   another
-  c  "#   other
 Type Name Content
+  c  "#   other
 Type Name Content
   c  "/   ba.
 Type Name Content

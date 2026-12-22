@@ -8,7 +8,7 @@ Usage: python3 -I tools/autocompl_oracle.py crates/rim/src/editor/autocompl.case
 `pum_visible`, `preinserted_text`), the line, the column and the mode row. The test `autocomplete_does_what_neovim_does` runs the same
 keys in rim. One case per line, four fields separated by a Tab: the options, the lines, the keys (a list, `¦`) and the states written
 (`string()` of the List); `\\`, Tab, newline and the control chars are escaped (`\\t`, `\\n`, `\\xNN`). A case is kept when two runs
-agree. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+agree. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys, json, pty, random, select, signal, tempfile, time
 from concurrent.futures import ThreadPoolExecutor

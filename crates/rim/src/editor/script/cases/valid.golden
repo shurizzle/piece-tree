@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 hello world
 "---
@@ -1057,11 +1057,7 @@ E727: Start past end
 
 [2]
 "---
-
-Error in {file}:
-line    1:
-E727: Start past end
-0
+<hang: Neovim did not end within 30 s>
 "---
 
 ['30', 'b1', '12', 'A3', '24', 'a5', '106', '17']

@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 all  all
 onemore onemore all
@@ -9,7 +9,7 @@ NONE  NONE
 
 Error in {file}:
 line    6:
-E474: Invalid argument: ve=bl
+E474: Invalid value 'bl', expected one of: block, insert, all, onemore, none, NONE: ve=bl
 
 "---
 
@@ -19,7 +19,7 @@ block,all
 all,
 Error in {file}:
 line   14:
-E474: Invalid argument: ve=,all
+E474: Invalid value '', expected one of: block, insert, all, onemore, none, NONE: ve=,all
 all,
 "---
 
@@ -3826,7 +3826,7 @@ E348: No string under cursor
 "---
 
 ['ab']
-'日'
+' <97><a5>'
 [1, 2, 2, 0, 2, 2, 1, 0, 1, 'all', '']
 "---
 
@@ -3952,7 +3952,7 @@ E348: No string under cursor
 
 ['ab']
 '日'
-[1, 2, 2, 0, 2, 2, 1, 0, 1, 'onemore', '']
+[1, 2, 2, 1, 2, 2, 1, 1, 1, 'onemore', '']
 "---
 
 ['a日b']

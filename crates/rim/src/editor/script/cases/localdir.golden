@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 R R R R R R 0 0 0 0 0
 "---
@@ -88,13 +88,13 @@ E5000: Cannot find tab number.
 
 Error in {file}:
 line    4:
-E5001: Higher scope cannot be -1 if lower scope is >= 0.
+E5001: Argument cannot be -1 if preceding argument is >= 0.
 
 "---
 
 Error in {file}:
 line    4:
-E5001: Higher scope cannot be -1 if lower scope is >= 0.
+E5001: Argument cannot be -1 if preceding argument is >= 0.
 0
 "---
 
@@ -238,14 +238,14 @@ E472: Command failed
 R R R R R R 0 0 0 0 0
 "---
 
-[global] /tmp/tmp98tgi08r
-[window] /tmp/tmp98tgi08r/a
-[tabpage] /tmp/tmp98tgi08r/a
+[global] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt4ob65bw
+[window] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt4ob65bw/a
+[tabpage] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt4ob65bw/a
 Error in {file}:
 line   11:
 E344: Can't find directory "c" in cdpath
 E472: Command failed
-[tabpage] /tmp/tmp98tgi08r/a
+[tabpage] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt4ob65bw/a
 "---
 
 pre window a v:false
@@ -277,7 +277,7 @@ R/c R/c R/c R R R 1 1 0 0 0
 "---
 
 
-R/a R R R R R 0 0 0 0 0
+R R R R R R 0 0 0 0 0
 R/a R/a R/a R R R 1 1 0 0 0
 "---
 
@@ -285,7 +285,7 @@ R/a
 R/a/x.txt x.txt
 "---
 
-/tmp/tmpiy8cf3zg/x.txt
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpfstj8yx_/x.txt
 x.txt
 "---
 

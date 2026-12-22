@@ -1,19 +1,14 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -25,16 +20,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -45,16 +35,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -67,16 +52,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -91,8 +71,6 @@ Vim(mkvimrc):E190: Cannot open "nodir/x.vim" for writing
 1
 "---
 
-written
-written
 "---
 
 1
@@ -102,16 +80,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -123,16 +96,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set expandtab
@@ -145,16 +113,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -165,16 +128,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -185,16 +143,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set ignorecase
@@ -207,16 +160,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -229,16 +177,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set scrolloff=5
@@ -251,16 +194,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set fillchars=vert:?|
@@ -273,16 +211,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set shell=/bin/zsh
@@ -294,16 +227,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -315,16 +243,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set path=.,,,/usr/include
@@ -336,16 +259,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set comments=b:#,fb:??????
@@ -357,16 +275,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -378,16 +291,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set matchpairs=(:),{:},[:],<:>
@@ -399,16 +307,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -420,16 +323,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -441,16 +339,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set mouse=a
@@ -462,16 +355,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -482,16 +370,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -502,16 +385,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set cindent
@@ -524,16 +402,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options
@@ -599,6 +472,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -658,6 +532,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -691,16 +566,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -766,6 +636,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -825,6 +696,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -857,16 +729,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set cmdheight=2
@@ -880,16 +747,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set formatoptions=cqjn
@@ -901,16 +763,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -921,16 +778,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -942,16 +794,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -1018,6 +865,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1077,6 +925,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1110,16 +959,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -1205,6 +1049,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1265,6 +1110,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1327,6 +1173,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1387,6 +1234,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1425,16 +1273,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -1500,6 +1343,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1559,6 +1403,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1592,16 +1437,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -1686,6 +1526,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1746,6 +1587,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1808,6 +1650,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1868,6 +1711,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1906,16 +1750,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -1981,6 +1820,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2040,6 +1880,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -2073,16 +1914,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -2148,6 +1984,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2207,6 +2044,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal nowrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -2240,16 +2078,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -2315,6 +2148,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2374,6 +2208,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 set nowrap
 setlocal wrap
 setlocal wrapmargin=0
@@ -2408,16 +2243,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -2484,6 +2314,7 @@ setlocal foldmethod=indent
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2543,6 +2374,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let s:l = 1 - ((0 * winheight(0) + 11) / 22)
@@ -2574,16 +2406,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -2649,6 +2476,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2709,6 +2537,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -2800,6 +2629,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2859,6 +2689,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -2950,6 +2781,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3009,6 +2841,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -3093,17 +2926,12 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3114,11 +2942,8 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 xmap c d
@@ -3126,9 +2951,7 @@ smap e f
 omap g h
 tmap o p
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 imap i j
 cmap k l
 lmap m n
@@ -3142,11 +2965,8 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 noremap a b
 nnoremap c d
@@ -3155,9 +2975,7 @@ snoremap g h
 onoremap i j
 tnoremap q r
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 inoremap k l
 cnoremap m n
 lnoremap o p
@@ -3171,18 +2989,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 vmap a b
 vnoremap c d
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 map! e f
 noremap! g h
 let &cpo=s:cpo_save
@@ -3195,18 +3008,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 vmap a b
 omap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3217,19 +3025,14 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 xmap a b
 omap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3240,19 +3043,14 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 smap a b
 omap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3263,18 +3061,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 vmap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3285,18 +3078,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 omap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3307,18 +3095,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 xmap a b
 omap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3329,17 +3112,12 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 vmap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3350,18 +3128,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 smap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3372,18 +3145,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 omap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3394,18 +3162,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap a b
 xmap a b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3416,18 +3179,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 omap a o
 nmap a n
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3438,16 +3196,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 imap a b
 let &cpo=s:cpo_save
 unlet s:cpo_save
@@ -3459,16 +3212,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 cmap a b
 let &cpo=s:cpo_save
 unlet s:cpo_save
@@ -3480,17 +3228,12 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map c d
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3501,20 +3244,15 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map <nowait> a b
 map <silent> c d
 map <expr> e 'f'
 map <nowait> <silent> <expr> g 'h'
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3525,19 +3263,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-map ?? f
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a b
 map <C-E> f
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3548,16 +3280,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3568,19 +3295,14 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a <Nop>
 map b <Nop>
 map c\ d e
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3591,19 +3313,14 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 map ?  b
 map ? a ? b
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a?  b
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3614,20 +3331,15 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a ? 
 map b ? c
 map c ?<d
 map d ?|e
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3638,18 +3350,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 map ?<x y
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a ?<b>
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3662,12 +3369,8 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-map ?? q
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map <C-A> q
 map <M-a> z
@@ -3675,9 +3378,7 @@ map <C-Left> y
 map <S-F2> x
 map <F1> :echo?
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3689,22 +3390,17 @@ set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
 map ?? i
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
 map ?? j
-nmap ???? ??d
 map ?? q
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map <BS> h
 map <Del> x
 map <Home> 0
 map <Up> k
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3715,22 +3411,15 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-map ?? ??
 map <NL> y
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map <C-J> z
 map <C-@> x
-map <Nul> x
 map <C-A> ??
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3741,19 +3430,14 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map <ScrollWheelUp> z
 map <2-LeftMouse> y
 map <LeftMouse> x
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3764,18 +3448,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map z <Plug>(x)
 map <Plug>(x) y
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3786,17 +3465,12 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map <SNR>1_x y
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3807,16 +3481,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 map ? ?
 map ? ?x
 let &cpo=s:cpo_save
@@ -3829,18 +3498,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a ?
 map <M-?> x
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3851,20 +3515,15 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map abc d
 map ab c
 map a b
 map b e
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3875,17 +3534,12 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a c
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3896,8 +3550,6 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-inoremap ?? ??u??
-inoremap ?? ??u??
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3912,12 +3564,9 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-map ?? c
 map \x y
 map a b
 map <C-A> c
-inoremap ?? ??u??
-inoremap ?? ??u??
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3930,8 +3579,6 @@ inoremap <C-W> ??u??
 inoremap <C-U> ??u??
 map <expr> a '"b'
 map <expr> c getline('.')
-inoremap ?? ??u??
-inoremap ?? ??u??
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3944,8 +3591,6 @@ inoremap <C-W> ??u??
 inoremap <C-U> ??u??
 map a :echo 'x y'?
 map b :s/a/b/?
-inoremap ?? ??u??
-inoremap ?? ??u??
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -3959,8 +3604,6 @@ inoremap <C-U> ??u??
 map "a b
 map \\ x
 map c \
-inoremap ?? ??u??
-inoremap ?? ??u??
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set noswapfile
@@ -4028,17 +3671,12 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map c d
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -4105,6 +3743,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4164,6 +3803,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -4197,16 +3837,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -4275,6 +3910,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4334,6 +3970,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -4367,16 +4004,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -4462,6 +4094,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4521,6 +4154,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -4584,6 +4218,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4643,6 +4278,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -4740,6 +4376,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4799,6 +4436,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -4910,6 +4548,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4969,6 +4608,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5032,6 +4672,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5091,6 +4732,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5181,16 +4823,11 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -5211,7 +4848,6 @@ argglobal
 edit a.txt
 argglobal
 balt a.txt
-map <buffer> ?? ??
 let s:cpo_save=&cpo
 set cpo&vim
 map <buffer> <F1> <Nop>
@@ -5263,6 +4899,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5322,6 +4959,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5355,18 +4993,13 @@ let s:cpo_save=&cpo
 set cpo&vim
 inoremap <C-W> ??u??
 inoremap <C-U> ??u??
-nnoremap ?? <Cmd>nohlsearch?|diffupdate?|normal! ???
-nmap ???? ??d
 nnoremap & :&&?
 xnoremap <silent> <expr> @ mode() ==# 'V' ? ':normal! @'.getcharstr().'??' : '@'
-xnoremap <silent> <expr> Q mode() ==# 'V' ? ':normal! @??=reg_recorded()????' : 'Q'
 nnoremap Y y$
 map a b
 map c d
 nmap <C-W><C-D> ??d
-nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|normal! ???
-inoremap ?? ??u??
-inoremap ?? ??u??
+nnoremap <C-L> <Cmd>nohlsearch?|diffupdate?|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)?|normal! ???
 let &cpo=s:cpo_save
 unlet s:cpo_save
 set sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal,options,skiprtp
@@ -5432,6 +5065,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5491,6 +5125,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5585,6 +5220,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5644,6 +5280,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5735,6 +5372,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5794,6 +5432,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let s:l = 1 - ((0 * winheight(0) + 11) / 22)
@@ -5871,6 +5510,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5930,6 +5570,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5942,7 +5583,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 

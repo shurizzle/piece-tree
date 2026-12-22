@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 1.570796
 "---
@@ -8034,7 +8034,7 @@ E745: Using a List as a Number
 Error in {file}:
 line    3:
 E741: Value is locked: flatten() argument
-[1, [2]]
+0
 "---
 
 [1, 2] [1, 2, 3]

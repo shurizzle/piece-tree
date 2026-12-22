@@ -785,10 +785,10 @@ fn snapshot(s: &str, keys: &str, w: usize, h: usize) -> (Vec<String>, (usize, us
 fn frame_shows_relative_numbers_status_and_cursor() {
     let (rows, cursor, bar) = snapshot("a\nbc\nd", "jl", 58, 5);
     assert_eq!(rows[..4], ["1 a", "2 bc", "1 d", "~"]);
-    assert_eq!(rows[4], format!("{}2,2           All", " ".repeat(40)));
+    assert_eq!(rows[4], format!("{}2,2            All", " ".repeat(40)));
     assert_eq!((cursor, bar), ((3, 1), false));
     let (rows, _, bar) = snapshot("a", "ix", 30, 2);
-    assert_eq!((rows[1].as_str(), bar), ("-- INSERT --   1,2        All", true));
+    assert_eq!((rows[1].as_str(), bar), ("-- INSERT --   1,2         All", true));
     // `laststatus=2`: the status row of the window carries the file and the position, the ruler leaves the message row.
     let (rows, _, _) = snapshot("a\nbc\nd", "jl:set ls=2\n", 58, 5);
     assert!(rows[3].starts_with("/nonexistent/rim-test") && rows[3].ends_with("2,2            All"), "{:?}", rows[3]);
@@ -1316,7 +1316,7 @@ fn vartabstop_sets_the_stops_drawn_clicked_and_retabbed() {
     assert_eq!((text(&e).as_str(), e.buf.opts.vartabstop.as_str()), ("\t\tx", "3"));
     // A bad list gives the message of `tabstop_set`, then the one of the option.
     let e = run("a", ":set vts=4,\n");
-    assert_eq!(e.msg(), "E475: Invalid argument: 4,\nE474: Invalid argument: vts=4,");
+    assert_eq!(e.msg(), "E475: Invalid argument: 4,: vts=4,");
     assert_eq!(e.buf.opts.vartabstop, "");
 }
 
@@ -2903,7 +2903,7 @@ fn ex_retab_and_fileformat() {
     assert_eq!((e.buf.doc.eol(), e.win.opts.number), (LineEnding::Cr, true));
     feed(&mut e, ":set ff=unix fileformat\n");
     assert_eq!((e.msg(), e.is_dirty()), ("  fileformat=unix", false));
-    assert_eq!(run("a", ":set ff=xx\n").msg(), "E474: Invalid argument: ff=xx");
+    assert_eq!(run("a", ":set ff=xx\n").msg(), "E474: Invalid value 'xx', expected one of: unix, dos, mac: ff=xx");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -3509,10 +3509,11 @@ fn messagesopt_sets_history_and_prompt() {
     assert_eq!(e.msg(), "  messagesopt=hit-enter,history:500,progress:c");
     feed(&mut e, ":set mopt=hit-enter,wait:50,history:2\n:set mopt?\n");
     assert_eq!(e.msg(), "  messagesopt=hit-enter,wait:50,history:2");
-    for bad in ["history:3", "wait:x", "hit-enter,history:10001", "foo"] {
+    // (0.13's errors of a dict option.)
+    for (bad, err) in [("history:3", "Invalid argument"), ("wait:x", "'wait' requires a number"), ("hit-enter,history:10001", "Invalid argument"), ("foo", "Unknown item 'foo'")] {
         feed(&mut e, &format!(":set mopt={bad}\n"));
         // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
-        assert_eq!(e.msg().rsplit('\n').next(), Some(format!("E474: Invalid argument: mopt={bad}").as_str()));
+        assert_eq!(e.msg().rsplit('\n').next(), Some(format!("E474: {err}: mopt={bad}").as_str()));
     }
     feed(&mut e, ":foo1\n:foo2\n:foo3\n");
     assert_eq!(e.msgs.list().0.lines().count(), 2);
@@ -3550,13 +3551,13 @@ fn laststatus_showmode_and_showcmd() {
     // The ruler is in the message row for the window without a status row.
     feed(&mut e, "\x17j2d");
     let last = screen(&e.frame(40, 4)).pop().unwrap();
-    assert!(last.contains("2d") && last.ends_with("1,1           Top"), "{last}");
+    assert!(last.contains("2d") && last.ends_with("1,1            Top"), "{last}");
     feed(&mut e, "\x1bvj");
     assert!(screen(&e.frame(40, 4))[3].starts_with("-- VISUAL --"));
     feed(&mut e, "\x1b:set nosmd nosc\nqa");
     let last = screen(&e.frame(40, 4)).pop().unwrap();
     // The recording shows without 'showmode' (Neovim: `recording @a` and the ruler on the last row).
-    assert!(last.starts_with("recording @a") && last.ends_with("2,1           50%"), "{last}");
+    assert!(last.starts_with("recording @a") && last.ends_with("2,1            50%"), "{last}");
     feed(&mut e, ":set smd\n");
     assert_eq!(screen(&e.frame(40, 4))[3].find("recording @a"), Some(0));
     feed(&mut e, ":set ls=3\n");
@@ -3911,7 +3912,7 @@ fn buffers_without_a_file() {
     feed(&mut e, ":set bt?\n");
     assert_eq!(e.msg(), "  buftype=nofile");
     feed(&mut e, ":set bt=foo\n");
-    assert_eq!(e.msg(), "E474: Invalid argument: bt=foo");
+    assert_eq!(e.msg(), "E474: Invalid value 'foo', expected one of: , acwrite, help, nofile, nowrite, quickfix, terminal, prompt: bt=foo");
     assert!(!feed(&mut e, ":q\n"));
     // The window status shows `[No Name]`.
     let mut e = Editor::with_path(Document::new(""), None);
@@ -4870,7 +4871,7 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
     feed(&mut e, ":set wim=a,b,c,d,e\n");
     assert_eq!(e.msg(), "E474: Invalid argument: wim=a,b,c,d,e");
     feed(&mut e, ":set wop=popup\n");
-    assert_eq!(e.msg(), "E474: Invalid argument: wop=popup");
+    assert_eq!(e.msg(), "E474: Invalid value 'popup', expected one of: fuzzy, tagfile, pum, exacttext: wop=popup");
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -5211,7 +5212,7 @@ fn mouse_clicks_drags_wheel_and_windows() {
     e.mouse(ev(K::ScrollDown, 5, 2), t0);
     assert_eq!(e.win.top, 1);
     feed(&mut e, ":set mousescroll=bad\n");
-    assert_eq!(e.msg(), "E474: Invalid argument: mousescroll=bad");
+    assert_eq!(e.msg(), "E474: Unknown item 'bad': mousescroll=bad");
     // Windows: a click in another window enters it; the wheel scrolls the one under it.
     let mut e = ed(&lines(30));
     e.set_size(31, 8);
@@ -6649,10 +6650,10 @@ fn modelines_of_a_buffer_are_read_when_it_is_first_shown() {
 fn fileformat_is_an_option() {
     for (cmd, want) in [
         (":set noff\n", "E474: Invalid argument: noff"),
-        (":set ff=foo\n", "E474: Invalid argument: ff=foo"),
-        (":set ff+=dos\n", "E474: Invalid argument: ff+=dos"),
-        (":set ff=dos\n:set ff-=dos\n", "E474: Invalid argument: ff-=dos"),
-        (":set ff=dos\n:set ff^=mac\n", "E474: Invalid argument: ff^=mac"),
+        (":set ff=foo\n", "E474: Invalid value 'foo', expected one of: unix, dos, mac: ff=foo"),
+        (":set ff+=dos\n", "E474: Invalid value 'unixdos', expected one of: unix, dos, mac: ff+=dos"),
+        (":set ff=dos\n:set ff-=dos\n", "E474: Invalid value '', expected one of: unix, dos, mac: ff-=dos"),
+        (":set ff=dos\n:set ff^=mac\n", "E474: Invalid value 'macdos', expected one of: unix, dos, mac: ff^=mac"),
         (":set invff\n", "E474: Invalid argument: invff"),
         (":set ff=dos\n:set ff&\n:set ff?\n", "  fileformat=unix"),
         (":set ff:dos\n:set ff?\n", "  fileformat=dos"),
@@ -6670,7 +6671,7 @@ fn fileformat_is_an_option() {
     feed(&mut e, ":let &ff = 'dos'\n");
     assert_eq!(e.buf.doc.eol(), LineEnding::CrLf);
     feed(&mut e, ":let &ff .= 'x'\n");
-    assert_eq!(e.msg(), "E474: Invalid argument");
+    assert_eq!(e.msg(), "E474: Invalid value 'dosx', expected one of: unix, dos, mac");
 }
 
 /// Recorded in `nvim --headless -u NONE` (v0.12.6) for `ts` and the buffers: A has `vim: ts=3 ft=foo`, B and C are plain
@@ -7639,7 +7640,7 @@ fn the_ruler_is_on_the_message_row_without_a_status_line() {
     e.msgs.clear();
     // An empty line is column 0, and the buffer has no line.
     let row = screen(&e.frame(30, 3)).pop().unwrap();
-    assert_eq!(row, format!("{}0,0-1      All", " ".repeat(15)), "{row:?}");
+    assert_eq!(row, format!("{}0,0-1       All", " ".repeat(15)), "{row:?}");
     // A Tab is one char but several cells: both columns.
     let mut e = ed("\tx");
     feed(&mut e, "l");
@@ -10188,30 +10189,72 @@ fn recording_and_shell_commands_fire_their_autocommands() {
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn main_loop_fires_cursor_and_text_events() {
-    // What Neovim 0.12.7 gives for the same keys, each sent on its own to a waiting `nvim --listen`.
+    // What Neovim 0.13.0 gives for the same keys, each sent on its own through `nvim_input()` to an `nvim --embed` that waits.
     let mut e = ed("");
+    e.scripts.started = true;
     script(&mut e, &[
         "call setline(1, ['abc', 'def', 'ghi'])",
         "let g:l = []",
         "au CursorMoved * call add(g:l, 'CM'.line('.').col('.'))",
         "au TextChanged * call add(g:l, 'TC')",
-        "au BufModifiedSet * call add(g:l, 'BM'.&mod)",
+        "au OptionSet modified call add(g:l, 'OS'.v:option_old.v:option_new.v:option_type.v:option_command.&mod)",
     ]);
     let mut step = |keys: &str| {
         assert!(feed(&mut e, keys));
         e.main_loop_check(false);
+        e.run_scheduled();
     };
     for k in ["j", "x", "u", "\x12", "kx", "u", "ix\x1b", "~"] {
         step(k);
     }
     assert_eq!(
         script(&mut e, &["echo g:l"]),
-        "['TC', 'BM1', 'CM21', 'CM21', 'TC', 'CM21', 'TC', 'CM21', 'TC', 'CM11', 'CM11', 'TC', 'CM11', 'TC', 'CM11', 'TC', 'CM12', 'TC']"
+        "['TC', 'CM21', 'CM21', 'TC', 'CM21', 'TC', 'CM21', 'TC', 'CM11', 'CM11', 'TC', 'CM11', 'TC', 'CM11', 'TC', 'CM12', 'TC']"
     );
-    // `:set modified` does not fire `BufModifiedSet` (`did_set_modified` leaves `b_changed_invalid` alone).
-    script(&mut e, &["let g:l = []", "set nomodified", "set modified"]);
-    e.main_loop_check(false);
-    assert_eq!(script(&mut e, &["echo g:l"]), "[]");
+    // The turn of `setline()` came before the `OptionSet` autocommand: not queued. `:set modified` is deferred too.
+    // Each line typed on its own: the main loop runs the queue between them.
+    for c in ["let g:l = []", "set nomodified", "set modified"] {
+        script(&mut e, &[c]);
+        e.main_loop_check(false);
+        e.run_scheduled();
+    }
+    assert_eq!(script(&mut e, &["echo g:l"]), "['OSv:truev:falselocalsetlocal0', 'OSv:falsev:truelocalsetlocal1']");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn tab_moved_is_deferred_and_session_write_events_are_for_mksession_only() {
+    // What Neovim 0.13.0 gives for the same script, sourced headless (the queue runs at `:sleep`, then when it waits again;
+    // `string(v:event)` there is `{'tabnr_old': 3, 'tabnr_new': 1}`).
+    let dir = std::env::temp_dir().join(format!("rim-tabmoved-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let mut e = ed("");
+    e.scripts.started = true;
+    script(&mut e, &[
+        "let g:l = []",
+        "au TabMoved * call add(g:l, [expand('<amatch>'), expand('<afile>'), v:event.tabnr_old, v:event.tabnr_new, tabpagenr()])",
+        "tabnew",
+        "tabnew",
+        "tabmove 0",
+        "call add(g:l, 'after')",
+        "sleep 1m",
+        "tabmove",
+        "call add(g:l, 'x')",
+    ]);
+    assert_eq!(script(&mut e, &["echo g:l"]), "['after', ['3', '3', 3, 1, 1], 'x']");
+    e.run_scheduled();
+    assert_eq!(script(&mut e, &["echo g:l[3]"]), "['1', '1', 1, 3, 3]");
+    let d = dir.display();
+    script(&mut e, &[
+        "au SessionWritePre * call add(g:l, 'pre')",
+        "au SessionWritePost * call add(g:l, 'post')",
+        "let g:l = []",
+        &format!("mksession! {d}/s.vim"),
+        &format!("mkview! {d}/v.vim"),
+        &format!("mkexrc! {d}/e.vim"),
+    ]);
+    assert_eq!(script(&mut e, &["echo g:l"]), "['pre', 'post']");
+    fs::remove_dir_all(&dir).ok();
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -10489,7 +10532,7 @@ fn inputlist_listing_pages_as_neovim() {
     let more = ["item1", "item2", "item3", "item4", "item5", "-- More --"];
     let prompt = ["item5", "item6", "item7", "item8", "Type number and <Enter> or click with the mouse (q", " or empty cancels):"];
     let typed = ["item5", "item6", "item7", "item8", "Type number and <Enter> or click with the mouse (q", " or empty cancels): 3"];
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, r) = inputlist_case(list, " 3\n");
     assert_eq!(r, "3");
     assert_eq!(shots.len(), 4);
@@ -11870,11 +11913,11 @@ fn the_answer_of_a_question_stays_under_the_ruler_and_the_shown_command() {
         ("2", "\x1b", "Backwards range given, OK to swap (y/n)?n"),
         ("2", "nj", "Backwards range given, OK to swap (y/n)"),
         ("2", "nd", "Backwards range given, OK to swap (y/n)d"),
-        ("0", "n", "Backwards range given, OK to swa1,1           Top"),
-        ("0", "\x1b", "Backwards range given, OK to swa1,1           Top"),
-        ("0", "n\x1b", "Backwards range given,          1,1           Top"),
-        ("0", "nj", "Backwards range given,          2,1           Top"),
-        ("0", "nd", "Backwards range given,d         1,1           Top"),
+        ("0", "n", "Backwards range given, OK to swa1,1            Top"),
+        ("0", "\x1b", "Backwards range given, OK to swa1,1            Top"),
+        ("0", "n\x1b", "Backwards range given,          1,1            Top"),
+        ("0", "nj", "Backwards range given,          2,1            Top"),
+        ("0", "nd", "Backwards range given,d         1,1            Top"),
     ] {
         let mut e = ed(&a20);
         e.command(&format!("set nonu nornu ls={ls} ru sc"));
@@ -11900,9 +11943,9 @@ fn a_message_that_runs_into_the_shown_command_waits_as_neovim() {
         ("2", ":echo repeat('x',40) | echo ''\n", (Some(String::new()), press.clone())),
         ("0", ":echo repeat('x',35)\n", (Some(x(35)), press.clone())),
         ("0", ":echoerr repeat('x',35)\n", (Some(x(35)), press.clone())),
-        ("0", ":echo repeat('x',35)\nj", (Some("a".into()), format!("{}2,1           Top", " ".repeat(32)))),
-        ("0", ":echo repeat('x',35)\nd", (Some("a".into()), format!("{}d         1,1           Top", " ".repeat(22)))),
-        ("0", ":echo 'short'\nj", (Some("a".into()), format!("short{}2,1           Top", " ".repeat(27)))),
+        ("0", ":echo repeat('x',35)\nj", (Some("a".into()), format!("{}2,1            Top", " ".repeat(32)))),
+        ("0", ":echo repeat('x',35)\nd", (Some("a".into()), format!("{}d         1,1            Top", " ".repeat(22)))),
+        ("0", ":echo 'short'\nj", (Some("a".into()), format!("short{}2,1            Top", " ".repeat(27)))),
     ] {
         let mut e = ed(&a20);
         e.command(&format!("set nonu nornu ls={ls} ru sc"));
@@ -11941,9 +11984,9 @@ fn a_search_writes_its_pattern_and_count_as_neovim() {
     // the pattern, the wrap as a warning. The count is `keep_msg`: shown again after the redraw, the ruler beside it only from the next key.
     let a20 = ["a"; 20].join("\n");
     let cases: &[(&str, &[(&str, &str)])] = &[
-        (":set ls=0\n", &[("/a\n", "/a            [2/20]"), ("n", "/a            [3/20]"), ("N", "?a            [2/20]"), ("3n", "/a            [5/20]"), ("G", "/a            [5/20]            20,1          Bot"), ("n", "/a          W [1/20]"), ("?a\n", "?a         W [20/20]"), ("gg", "?a         W [20/20]            1,1           Top"), ("N", "/a            [2/20]"), ("/a/e\n", "/a/e           [3/20]"), ("*", "/\\<a\\>   ...   [4/20]"), ("#", "?\\<a\\>   ...   [3/20]"), (":set shm+=S\n", ":set shm+=S                     3,1           Top"), ("n", "?\\<a\\>                          2,1           Top"), ("G", "?\\<a\\>                          20,1          Bot"), ("n", "?\\<a\\>                          19,1          Bot"), (":set shm+=s\n", ":set shm+=s                     19,1          Bot"), ("n", "?\\<a\\>                          18,1          Bot")]),
+        (":set ls=0\n", &[("/a\n", "/a            [2/20]"), ("n", "/a            [3/20]"), ("N", "?a            [2/20]"), ("3n", "/a            [5/20]"), ("G", "/a            [5/20]            20,1           Bot"), ("n", "/a          W [1/20]"), ("?a\n", "?a         W [20/20]"), ("gg", "?a         W [20/20]            1,1            Top"), ("N", "/a            [2/20]"), ("/a/e\n", "/a/e           [3/20]"), ("*", "/\\<a\\>   ...   [4/20]"), ("#", "?\\<a\\>   ...   [3/20]"), (":set shm+=S\n", ":set shm+=S                     3,1            Top"), ("n", "?\\<a\\>                          2,1            Top"), ("G", "?\\<a\\>                          20,1           Bot"), ("n", "?\\<a\\>                          19,1           Bot"), (":set shm+=s\n", ":set shm+=s                     19,1           Bot"), ("n", "?\\<a\\>                          18,1           Bot")]),
         (":set ls=2\n", &[("/a\n", "/a                             [2/20]"), ("n", "/a                             [3/20]"), ("G", "/a                             [3/20]"), ("n", "/a                           W [1/20]"), ("/b\n", "E486: Pattern not found: b")]),
-        (":set ls=0 shm+=s\n", &[("/a\n", "/a            [2/20]"), ("G", "/a            [2/20]            20,1          Bot"), ("n", "/a            [1/20]")]),
+        (":set ls=0 shm+=s\n", &[("/a\n", "/a            [2/20]"), ("G", "/a            [2/20]            20,1           Bot"), ("n", "/a            [1/20]")]),
     ];
     for (pre, steps) in cases {
         let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
@@ -11960,12 +12003,12 @@ fn a_search_writes_its_pattern_and_count_as_neovim() {
     e.command("nnoremap gm :let y=2<CR>");
     e.frame(50, 6);
     for (key, want) in [
-        ("gx", "                                1,1           Top"),
+        ("gx", "                                1,1            Top"),
         ("/a\n", "/a            [2/20]"),
         ("gn", "              [3/20]"),
-        ("gm", ":let y=2                        3,1           Top"),
-        (":set shm+=S\n", ":set shm+=S                     3,1           Top"),
-        ("gn", ":set shm+=S                     4,1           Top"),
+        ("gm", ":let y=2                        3,1            Top"),
+        (":set shm+=S\n", ":set shm+=S                     3,1            Top"),
+        ("gn", ":set shm+=S                     4,1            Top"),
     ] {
         feed(&mut e, key);
         assert_eq!(screen(&e.frame(50, 6))[5].trim_end(), want, "{key:?}");
@@ -11997,16 +12040,16 @@ fn a_typed_command_line_stays_on_the_row_as_neovim() {
     // command line; the shown command and the ruler are written over it.
     let a20 = ["a"; 20].join("\n");
     let cases: &[(&str, &[(&str, &str)])] = &[
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("j", ":let x=1                        2,1           Top"), ("l", ":let x=1                        2,1           Top"), ("dd", ":let x=1                        2,1           Top")]),
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("i", "-- INSERT --                    1,1           Top"), ("\u{1b}", "                                1,1           Top"), ("j", "                                2,1           Top")]),
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("\u{c}", "                                1,1           Top")]),
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), (":redraw\n", ":redraw                         1,1           Top")]),
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("v", "-- VISUAL --          1         1,1           Top"), ("\u{1b}", "                                1,1           Top")]),
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("\u{5}", ":let x=1                        2,1            6%"), ("G", ":let x=1                        20,1          Bot"), ("gg", ":let x=1                        1,1           Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), ("j", ":let x=1                        2,1            Top"), ("l", ":let x=1                        2,1            Top"), ("dd", ":let x=1                        2,1            Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), ("i", "-- INSERT --                    1,1            Top"), ("\u{1b}", "                                1,1            Top"), ("j", "                                2,1            Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), ("\u{c}", "                                1,1            Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), (":redraw\n", ":redraw                         1,1            Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), ("v", "-- VISUAL --          1         1,1            Top"), ("\u{1b}", "                                1,1            Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), ("\u{5}", ":let x=1                        2,1             6%"), ("G", ":let x=1                        20,1           Bot"), ("gg", ":let x=1                        1,1            Top")]),
         (":set ls=2\n", &[(":let xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", ":let xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1"), ("j", ":let xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")]),
-        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxxxx=1\n", ":let xxxxxxxxxxxxxxxxx=1        1,1           Top"), ("j", ":let xxxxxxxxxxxxxxxxx          2,1           Top")]),
-        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), (":\u{1b}", "                                1,1           Top"), (":let y\u{7f}\u{7f}\u{7f}\u{7f}\u{7f}\u{7f}", "                                1,1           Top")]),
-        (":set ls=0 sc\n", &[(":let x=1\n", ":let x=1                        1,1           Top"), ("2", ":let x=1              2         1,1           Top"), ("d", ":let x=1              2d        1,1           Top")]),
+        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxxxx=1\n", ":let xxxxxxxxxxxxxxxxx=1        1,1            Top"), ("j", ":let xxxxxxxxxxxxxxxxx          2,1            Top")]),
+        (":set ls=0\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), (":\u{1b}", "                                1,1            Top"), (":let y\u{7f}\u{7f}\u{7f}\u{7f}\u{7f}\u{7f}", "                                1,1            Top")]),
+        (":set ls=0 sc\n", &[(":let x=1\n", ":let x=1                        1,1            Top"), ("2", ":let x=1              2         1,1            Top"), ("d", ":let x=1              2d        1,1            Top")]),
     ];
     for (pre, steps) in cases {
         let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
@@ -12024,20 +12067,20 @@ fn cmdheight_rows_hold_messages_as_neovim() {
     // the mode, the shown command and the ruler are on its last one; a hit-enter prompt only past the rows, or when the last row runs
     // into the shown command.
     let cases: &[(&str, Steps)] = &[
-        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',40)\"\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :ec\"\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":let xxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',40)\"\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :ec\"\n", &["a", "a", "                                1,1            Top"])]),
         (":set ls=2\n", &[(":exe \"norm! :echo repeat('w',40)\"\n", &["a", "[No Name] [+]                   1,1            Top", ""])]),
-        (":set ls=0\n", &[("/xxxxxxxxxxxxxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1           Top"])]),
-        (":set ls=0 ch=2\n", &[(":echo repeat('x',35)\n", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "                                1,1           Top"]), ("j", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "                                2,1           Top"])]),
-        (":set ls=0 ch=2\n", &[(":echo repeat('x',60)\n", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxx                      1,1           Top"]), ("j", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxx                      2,1           Top"])]),
-        (":set ls=0 ch=2\n", &[(":echo repeat('x',75)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"]), ("j", &["a", "", "                                2,1           Top"])]),
+        (":set ls=0\n", &[("/xxxxxxxxxxxxxxxxxxxxxxxxxx\u{1b}", &["a", "a", "                                1,1            Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',35)\n", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "                                1,1            Top"]), ("j", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "                                2,1            Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',60)\n", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxx                      1,1            Top"]), ("j", &["a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxx                      2,1            Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo repeat('x',75)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"]), ("j", &["a", "", "                                2,1            Top"])]),
         (":set ls=0 ch=2\n", &[(":echo repeat('x',99)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"])]),
         (":set ls=0 ch=2\n", &[(":echo repeat('x',101)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "x", "Press ENTER or type command to continue"])]),
-        (":set ls=0 ch=2\n", &[("/a\n", &["a", "/a", "              [2/20]"]), ("G", &["a", "/a", "              [2/20]            20,1          Bot"]), ("n", &["a", "/a", "            W [1/20]"]), (":let x=1\n", &["a", ":let x=1", "                                1,1           Top"]), ("j", &["a", ":let x=1", "                                2,1           Top"])]),
-        (":set ls=0 ch=3\n", &[(":echo repeat('x',35)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "", "                                1,1           Top"]), (":echo repeat('x',140)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"])]),
-        (":set ls=0 ch=2\n", &[(":echo \"a\\nb\"\n", &["a", "a", "b                               1,1           Top"]), (":echo \"a\\nb\\nc\"\n", &["b", "c", "Press ENTER or type command to continue"])]),
+        (":set ls=0 ch=2\n", &[("/a\n", &["a", "/a", "              [2/20]"]), ("G", &["a", "/a", "              [2/20]            20,1           Bot"]), ("n", &["a", "/a", "            W [1/20]"]), (":let x=1\n", &["a", ":let x=1", "                                1,1            Top"]), ("j", &["a", ":let x=1", "                                2,1            Top"])]),
+        (":set ls=0 ch=3\n", &[(":echo repeat('x',35)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "", "                                1,1            Top"]), (":echo repeat('x',140)\n", &["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "Press ENTER or type command to continue"])]),
+        (":set ls=0 ch=2\n", &[(":echo \"a\\nb\"\n", &["a", "a", "b                               1,1            Top"]), (":echo \"a\\nb\\nc\"\n", &["b", "c", "Press ENTER or type command to continue"])]),
     ];
     rows_as_recorded(cases);
 }
@@ -12080,38 +12123,38 @@ fn a_typed_line_wider_than_the_command_line_scrolls_as_neovim() {
     // the redraw clears it, a message after it waits, a search shows the rows of the line but the last one under the prompt. A line
     // typed at a hit-enter prompt (`:`, or `/` without 'incsearch') goes below the messages, which stay; what it writes goes below them.
     let cases: &[(&str, Steps)] = &[
-        (":set ls=0\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"]), ("k", &["a", "a", "                                1,1           Top"])]),
-        (":set ls=0\n", &[(":let g:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy=1\n", &["a", "a", ":let g:yyyyyyyyyyyyyyyyyyyyyyyyy1,1           Top"]), ("j", &["a", "a", ":let g:yyyyyyyyyyyyyyy          2,1           Top"])]),
-        (":set ls=0\n", &[(":let g:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz=1\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"]), ("\u{c}", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"]), ("k", &["a", "a", "                                1,1            Top"])]),
+        (":set ls=0\n", &[(":let g:yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy=1\n", &["a", "a", ":let g:yyyyyyyyyyyyyyyyyyyyyyyyy1,1            Top"]), ("j", &["a", "a", ":let g:yyyyyyyyyyyyyyy          2,1            Top"])]),
+        (":set ls=0\n", &[(":let g:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz=1\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"]), ("\u{c}", &["a", "a", "                                2,1            Top"])]),
         (":set ls=2\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", "[No Name] [+]                   1,1            Top", ""]), ("j", &["a", "[No Name] [+]                   2,1            Top", ""])]),
-        (":set ls=0 ch=2\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", ":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxx=1             1,1           Top"]), ("j", &["a", ":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxx=1             2,1           Top"])]),
-        (":set ls=0 ch=2\n", &[(":let g:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz=1\n", &["a", "", "                                1,1           Top"]), ("j", &["a", "", "                                2,1           Top"])]),
+        (":set ls=0 ch=2\n", &[(":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["a", ":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxx=1             1,1            Top"]), ("j", &["a", ":let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxxx=1             2,1            Top"])]),
+        (":set ls=0 ch=2\n", &[(":let g:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz=1\n", &["a", "", "                                1,1            Top"]), ("j", &["a", "", "                                2,1            Top"])]),
         (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"]), ("n", &["a", "a", "/x*x*x*x*...   [4/20]"])]),
         (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["a", "a", "/x*x*x*x*...   [2/20]"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"])]),
         (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["a", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x...x*x*x*x*x*x*x", "*x*a           [2/20]"]), ("n", &["a", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x...x*x*x*x*x*x*x", "*x*a           [3/20]"])]),
         (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"])]),
         (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*/e\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"])]),
-        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
+        (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1            Top"])]),
         (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["a", "a", "/x*x*x*x*...   [2/20]"])]),
-        (":set ls=0\n", &[(":echo 1|/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
-        (":set ls=0\n", &[(":echo 1|let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("j", &["a", "", "                                3,1           Top"])]),
+        (":set ls=0\n", &[(":echo 1|/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1            Top"])]),
+        (":set ls=0\n", &[(":echo 1|let g:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=1\n", &["", "1", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("j", &["a", "", "                                3,1            Top"])]),
         (":set ls=0 ch=2\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*\n", &["*x*x*x*x*x*ax*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"])]),
         (":set ls=2\n", &[("/a\n", &["a", "[No Name] [+]                   2,1            Top", "/a                             [2/20]"]), ("/b\n", &["a", "[No Name] [+]                   2,1            Top", "E486: Pattern not found: b"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["a", "[No Name] [+]                   4,1            Top", "/x*x*x*x*x*x*x*x*...a           [4/20]"]), ("n", &["a", "[No Name] [+]                   5,1             6%", "/x*x*x*x*x*x*x*x*...a           [5/20]"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("let x=1", &["a", "b", ":let x=1"]), ("\n", &["a", "a", "                                1,1           Top"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":let x=1\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":echo 2\n", &["b", "2", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("let x=1", &["a", "b", ":let x=1"]), ("\n", &["a", "a", "                                1,1            Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":let x=1\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":echo 2\n", &["b", "2", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
         (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["a", "a", "/a"]), ("\n", &["a", "a", "/a            [2/20]"]), ("n", &["a", "a", "/a            [3/20]"])]),
         (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"]), ("\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["a", "a", "/x*x*x*x*...   [3/20]"])]),
-        (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), (":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &["E486: Pattern not found: b", ":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"]), ("\"\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0 ch=2\n", &[(":echo \"a\\nb\\nc\"\n", &["b", "c", "Press ENTER or type command to continue"]), (":let x=1\n", &["a", "", "                                1,1           Top"]), ("j", &["a", "", "                                2,1           Top"])]),
-        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["", "E486: Pattern not found: b", "/a"]), ("\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
-        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["E486: Pattern not found: b", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"]), ("\n", &["E486: Pattern not found: b", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1           Top"])]),
-        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/c\n", &["E486: Pattern not found: b", "E486: Pattern not found: c", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &["", ":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"]), ("\"\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), (":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &["E486: Pattern not found: b", ":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"]), ("\"\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0 ch=2\n", &[(":echo \"a\\nb\\nc\"\n", &["b", "c", "Press ENTER or type command to continue"]), (":let x=1\n", &["a", "", "                                1,1            Top"]), ("j", &["a", "", "                                2,1            Top"])]),
+        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["", "E486: Pattern not found: b", "/a"]), ("\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1            Top"])]),
+        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["E486: Pattern not found: b", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"]), ("\n", &["E486: Pattern not found: b", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                3,1            Top"])]),
+        (":set ls=0 nois\n", &[("/b\n", &["", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/c\n", &["E486: Pattern not found: b", "E486: Pattern not found: c", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &["", ":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"]), ("\"\n", &["a", "a", "                                1,1            Top"])]),
         (":set ls=0\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "*x*x*x*a"])]),
         (":set ls=0 ch=2\n", &[(":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", &[":let x=\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyy"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("\u{1b}", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("\u{1b}", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
     ];
     rows_as_recorded(cases);
 }
@@ -12123,19 +12166,19 @@ fn messages_of_a_command_line_and_its_keys_wait_as_neovim() {
     // (`need_wait_return = false`), the messages of a command line typed by `:normal` are below each other with the ones after it
     // (`msg_didout |= save_msg_didout`).
     let cases: &[(&str, Steps)] = &[
-        (":set ls=0\n", &[(":echo repeat('w',30)|echo ''\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo repeat('w',30)|echo 'x'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo repeat('w',30)|redraw\n", &["a", "a", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww  1,1           Top"]), ("j", &["a", "a", "wwwwwwwwwwwwwwwwwwwwww          2,1           Top"])]),
-        (":set ls=0\n", &[(":echo repeat('w',30)|redraw|echo 'x'\n", &["a", "a", "x                               1,1           Top"]), ("j", &["a", "a", "x                               2,1           Top"])]),
-        (":set ls=0\n", &[(":echo repeat('w',10)|echon repeat('v',20)\n", &["", "wwwwwwwwwwvvvvvvvvvvvvvvvvvvvv", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"|echo ''\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo repeat('w',30)|echo \"\"|echo 'y'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "y", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":call feedkeys('j')|echo repeat('w',30)\n", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"\n", &["", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"|echo 'z'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"|echo 'z'\n", &["q", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo 'q'|exe \"norm! :echo 'r'\\r\"|echo 'z'\n", &["r", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"\n", &["a", "a", "q                               1,1           Top"]), ("j", &["a", "a", "q                               2,1           Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|echo ''\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|echo 'x'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|redraw\n", &["a", "a", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww  1,1            Top"]), ("j", &["a", "a", "wwwwwwwwwwwwwwwwwwwwww          2,1            Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|redraw|echo 'x'\n", &["a", "a", "x                               1,1            Top"]), ("j", &["a", "a", "x                               2,1            Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',10)|echon repeat('v',20)\n", &["", "wwwwwwwwwwvvvvvvvvvvvvvvvvvvvv", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"|echo ''\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',30)|echo \"\"|echo 'y'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "y", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":call feedkeys('j')|echo repeat('w',30)\n", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"\n", &["", "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo repeat('w',30)\\r\"|echo 'z'\n", &["wwwwwwwwwwwwwwwwwwwwwwwwwwwwww", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"|echo 'z'\n", &["q", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo 'q'|exe \"norm! :echo 'r'\\r\"|echo 'z'\n", &["r", "z", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":exe \"norm! :echo 'q'\\r\"\n", &["a", "a", "q                               1,1            Top"]), ("j", &["a", "a", "q                               2,1            Top"])]),
     ];
     rows_as_recorded(cases);
 }
@@ -12223,13 +12266,13 @@ fn messages_with_cmdheight_0_rightleft_and_input_as_neovim() {
         (":set ls=0 ch=0\n", &[(":echoerr 'e'\n", &[":echoerr 'e'", "e", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "a"])]),
         (":set ls=0 ch=0 nois\n", &[("/b\n", &["/b", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("/a", &["/b", "E486: Pattern not found: b", "/a"]), ("\n", &["a", "a", "a"]), ("j", &["a", "a", "a"])]),
         (":set ls=2 ch=0\n", &[("/a\n", &["a", "a", "[No Name] [+]                   2,1            Top"]), ("/b\n", &["/b", "E486: Pattern not found: b", "Press ENTER or type command to continue"]), ("j", &["a", "a", "[No Name] [+]                   3,1            Top"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), ("k", &["a", "b", "Press ENTER or type command to continue"]), ("u", &["a", "b", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "                                1,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), ("k", &["a", "b", "Press ENTER or type command to continue"]), ("u", &["a", "b", "Press ENTER or type command to continue"]), ("\n", &["a", "a", "                                1,1            Top"])]),
         (":set ls=0 rl\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "a*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("n", &["                                                 a", "                                                 a", "...*x*x*x*x/   [20/3]"]), ("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a", &["", "x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x/", "                                          a*x*x*x*"]), ("\n", &["", "a*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*", "Press ENTER or type command to continue"]), ("n", &["                                                 a", "                                                 a", "...*x*x*x*x/   [20/5]"])]),
         (":set ls=0 rl rlc=\n", &[("/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*a\n", &["", "/x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x*x", "Press ENTER or type command to continue"]), ("n", &["                                                 a", "                                                 a", "/x*x*x*x*...   [3/20]"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"|let g:v=input('> ')\n", &["a", "b", ">"]), ("xyz", &["a", "b", "> xyz"]), ("\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":let g:v=input('> ')\n", &["a", "b", ">"]), ("\u{12}=", &["a", "b", "="]), ("repeat('q',60)", &["a", "b", "=repeat('q',60)"]), ("\n", &["b", "> qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", "qqqqqqqqqqqq"]), ("\n", &["a", "a", "                                1,1           Top"]), ("j", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("\u{12}=", &["a", "b", "="]), ("1+1", &["a", "b", "=1+1"]), ("\n", &["a", "b", ":2"]), ("\n", &["a", "a", "                                2,1           Top"])]),
-        (":set ls=0\n", &[(":echo repeat('w',45)|exe \"norm! :echo 'x'\\r\"\n", &["", "x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1           Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"|let g:v=input('> ')\n", &["a", "b", ">"]), ("xyz", &["a", "b", "> xyz"]), ("\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":let g:v=input('> ')\n", &["a", "b", ">"]), ("\u{12}=", &["a", "b", "="]), ("repeat('q',60)", &["a", "b", "=repeat('q',60)"]), ("\n", &["b", "> qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq", "qqqqqqqqqqqq"]), ("\n", &["a", "a", "                                1,1            Top"]), ("j", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo \"a\\nb\"\n", &["a", "b", "Press ENTER or type command to continue"]), (":", &["a", "b", ":"]), ("\u{12}=", &["a", "b", "="]), ("1+1", &["a", "b", "=1+1"]), ("\n", &["a", "b", ":2"]), ("\n", &["a", "a", "                                2,1            Top"])]),
+        (":set ls=0\n", &[(":echo repeat('w',45)|exe \"norm! :echo 'x'\\r\"\n", &["", "x", "Press ENTER or type command to continue"]), ("j", &["a", "a", "                                2,1            Top"])]),
     ];
     rows_as_recorded_by(cases, rows_while_reading);
     // `:redir` of a search line that scrolled the screen gets the pattern padded to all the columns of its rows (`msg_scrolled`); with
@@ -12268,10 +12311,10 @@ fn long_typed_lines_and_insert_messages_as_neovim() {
     // key (or the 3 s wait) replaces it with the mode; the `=` line stays above the error; Esc at a hit-enter prompt goes back to the
     // typeahead and still leaves Insert mode.
     let press = "Press ENTER or type command to continue".to_string();
-    let ins = "-- INSERT --                    1,1           Top".to_string();
-    let ins2 = "-- INSERT --                    1,2           Top".to_string();
-    let ruler = "                                1,1           Top".to_string();
-    let ruler2 = "                                2,1           Top".to_string();
+    let ins = "-- INSERT --                    1,1            Top".to_string();
+    let ins2 = "-- INSERT --                    1,2            Top".to_string();
+    let ruler = "                                1,1            Top".to_string();
+    let ruler2 = "                                2,1            Top".to_string();
     let z120 = "z".repeat(120);
     let z200 = "z".repeat(200);
     let p60 = format!("{}a", "x*".repeat(60));
@@ -12468,7 +12511,7 @@ fn long_typed_lines_and_insert_messages_as_neovim() {
         ]),
         (":set ls=0\n", vec![
             (":echo 'x'\n".into(), vec!["a".into(), "a".into(), format!("x{}", &ruler[1..])]),
-            ("v".into(), vec!["a".into(), "a".into(), "-- VISUAL --          1         1,1           Top".into()]),
+            ("v".into(), vec!["a".into(), "a".into(), "-- VISUAL --          1         1,1            Top".into()]),
             ("\u{1b}".into(), vec!["a".into(), "a".into(), ruler.clone()]),
         ]),
     ];
@@ -12518,7 +12561,7 @@ fn message_header_pager_prompt_and_print_rows_as_neovim() {
     let cases = [
         (msg, vec!["L1", "L2", "L3", "L4", "L5", "-- More --"]),
         (" ", vec!["L6", "L7", "L8", "L9", press[0], press[1]]),
-        (" ", vec!["a", "a", "a", "a", "a", "               1,1        Top"]),
+        (" ", vec!["a", "a", "a", "a", "a", "               1,1         Top"]),
     ];
     let mut e = ed(&a20);
     e.command("set ls=0 nonu nornu ru sc");
@@ -12532,9 +12575,9 @@ fn message_header_pager_prompt_and_print_rows_as_neovim() {
     // `:p` prints every line of the range, the last page with the prompt; `:g` keeps the typed command above its output and pages it.
     let lines = (1..=20).map(|i| format!("line {i}")).collect::<Vec<_>>().join("\n");
     let cases: &[(&str, Steps)] = &[
-        (":set ls=0\n", &[(":2,4p\n", &["line 1", "", "line 2", "line 3", "line 4", "Press ENTER or type command to continue"]), ("j", &["line 1", "line 2", "line 3", "line 4", "line 5", "                                5,1           Top"])]),
+        (":set ls=0\n", &[(":2,4p\n", &["line 1", "", "line 2", "line 3", "line 4", "Press ENTER or type command to continue"]), ("j", &["line 1", "line 2", "line 3", "line 4", "line 5", "                                5,1            Top"])]),
         (":set ls=0\n", &[(":2,4num\n", &["line 1", "", "  2 line 2", "  3 line 3", "  4 line 4", "Press ENTER or type command to continue"])]),
-        (":set ls=0\n", &[(":g/line 1/p\n", &[":g/line 1/p", "line 1", "line 10", "line 11", "line 12", "-- More --"]), ("\n", &["line 1", "line 10", "line 11", "line 12", "line 13", "-- More --"]), (" ", &["line 14", "line 15", "line 16", "line 17", "line 18", "-- More --"]), (" ", &["line 15", "line 16", "line 17", "line 18", "line 19", "Press ENTER or type command to continue"]), (" ", &["line 16", "line 17", "line 18", "line 19", "line 20", "                                19,1          Bot"])]),
+        (":set ls=0\n", &[(":g/line 1/p\n", &[":g/line 1/p", "line 1", "line 10", "line 11", "line 12", "-- More --"]), ("\n", &["line 1", "line 10", "line 11", "line 12", "line 13", "-- More --"]), (" ", &["line 14", "line 15", "line 16", "line 17", "line 18", "-- More --"]), (" ", &["line 15", "line 16", "line 17", "line 18", "line 19", "Press ENTER or type command to continue"]), (" ", &["line 16", "line 17", "line 18", "line 19", "line 20", "                                19,1           Bot"])]),
     ];
     for (pre, steps) in cases {
         let keys: Vec<&str> = steps.iter().map(|s| s.0).collect();
@@ -12568,7 +12611,7 @@ fn a_typeahead_search_at_hit_enter_keeps_the_message_as_neovim() {
     feed(&mut e, "/a\n");
     assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "", "a", "b", press]);
     feed(&mut e, "j");
-    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "a", "a", "a", "                                3,1           Top"]);
+    assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "a", "a", "a", "                                3,1            Top"]);
     feed(&mut e, "n");
     assert_eq!(norm(screen(&e.frame(50, 6))), ["a", "a", "a", "a", "a", "/a            [4/20]"]);
     // A failing search keeps the old message above the new error.
@@ -12666,7 +12709,7 @@ fn colon_at_more_starts_a_command_line_as_neovim() {
     // The command line ran under the message; the message scrolled up one row and echoes `x`.
     assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "x", "Press ENTER or type command to continue"]);
     e.key(key_of('q'));
-    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"]);
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                5,1            Top"]);
     assert_eq!(e.win.line + 1, 5);
     e.key_reader = prev.borrow_mut().take();
 }
@@ -12702,7 +12745,7 @@ fn colon_at_more_command_line_does_not_page_again_as_neovim() {
     // No extra `-- More --`: the command's row is the one the prompt already showed.
     assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "x", "Press ENTER or type command to continue"]);
     e.key(key_of('\n'));
-    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"]);
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                5,1            Top"]);
     assert_eq!(e.win.line + 1, 5);
     e.key_reader = prev.borrow_mut().take();
 }
@@ -13384,7 +13427,7 @@ fn colon_at_more_keeps_the_wrapped_page_as_neovim() {
     }
     assert_eq!(rows(&mut e), vec![a50.clone(), a50.clone(), a50.clone(), a50.clone(), "x".into(), "Press ENTER or type command to continue".into()]);
     e.key(key_of('q'));
-    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(rows(&mut e), ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"]);
     e.key_reader = prev.borrow_mut().take();
 }
 
@@ -13438,59 +13481,59 @@ fn a_slow_message_pauses_a_command_as_neovim() {
     let cases: &[MoreCase] = &[
         (a20.as_str(), ":g/a/p\n", &["q"], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"], Some(5)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                5,1            Top"], Some(5)),
         ]),
         (a20.as_str(), ":g/a/p\n", &[" ", "q"], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
             (&["a5", "a6", "a7", "a8", "a9", "-- More --"], None),
-            (&["a8", "a9", "a10", "a11", "a12", "                                10,1          46%"], Some(10)),
+            (&["a8", "a9", "a10", "a11", "a12", "                                10,1           46%"], Some(10)),
         ]),
         (a20.as_str(), ":g/a/p\n", &[" ", " ", "q"], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
             (&["a5", "a6", "a7", "a8", "a9", "-- More --"], None),
             (&["a10", "a11", "a12", "a13", "a14", "-- More --"], None),
-            (&["a13", "a14", "a15", "a16", "a17", "                                15,1          80%"], Some(15)),
+            (&["a13", "a14", "a15", "a16", "a17", "                                15,1           80%"], Some(15)),
         ]),
         (a20.as_str(), ":g/a/p\n", &["j", "q"], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
             (&["a1", "a2", "a3", "a4", "a5", "-- More --"], None),
-            (&["a2", "a3", "a4", "a5", "a6", "                                6,1            6%"], Some(6)),
+            (&["a2", "a3", "a4", "a5", "a6", "                                6,1             6%"], Some(6)),
         ]),
         (a20.as_str(), ":g/a/p\n", &["b", "q"], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"], Some(5)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                5,1            Top"], Some(5)),
         ]),
         (a20.as_str(), ":%p\n", &["q"], &[
             (&["a1", "a2", "a3", "a4", "a5", "-- More --"], None),
-            (&["a16", "a17", "a18", "a19", "a20", "                                20,1          Bot"], Some(20)),
+            (&["a16", "a17", "a18", "a19", "a20", "                                20,1           Bot"], Some(20)),
         ]),
         (a20.as_str(), ":%p\n", &[" ", "q"], &[
             (&["a1", "a2", "a3", "a4", "a5", "-- More --"], None),
             (&["a6", "a7", "a8", "a9", "a10", "-- More --"], None),
-            (&["a16", "a17", "a18", "a19", "a20", "                                20,1          Bot"], Some(20)),
+            (&["a16", "a17", "a18", "a19", "a20", "                                20,1           Bot"], Some(20)),
         ]),
         (a20.as_str(), ":g/a/s//b/|p\n", &["q"], &[
             (&[":g/a/s//b/|p", "b1", "b2", "b3", "b4", "-- More --"], None),
-            (&["b1", "b2", "b3", "b4", "b5", "                                5,1           Top"], Some(5)),
+            (&["b1", "b2", "b3", "b4", "b5", "                                5,1            Top"], Some(5)),
         ]),
         (a20.as_str(), ":g/a/s//b/|p\n", &[" ", "q"], &[
             (&[":g/a/s//b/|p", "b1", "b2", "b3", "b4", "-- More --"], None),
             (&["b5", "b6", "b7", "b8", "b9", "-- More --"], None),
-            (&["b8", "b9", "b10", "a11", "a12", "                                10,1          46%"], Some(10)),
+            (&["b8", "b9", "b10", "a11", "a12", "                                10,1           46%"], Some(10)),
         ]),
         (a20.as_str(), echo9, &["q"], &[
             (&["L1", "L2", "L3", "L4", "L5", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"], Some(1)),
         ]),
         (a20.as_str(), echo9, &[" ", "q"], &[
             (&["L1", "L2", "L3", "L4", "L5", "-- More --"], None),
             (&["L5", "L6", "L7", "L8", "L9", "Press ENTER or type command to continue"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"], Some(1)),
         ]),
         (a7.as_str(), ":g/a/p\n", &["q"], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                5,1           Top"], Some(5)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                5,1            Top"], Some(5)),
         ]),
         (a7.as_str(), ":g/a/p\n", &[" "], &[
             (&[":g/a/p", "a1", "a2", "a3", "a4", "-- More --"], None),
@@ -13499,28 +13542,28 @@ fn a_slow_message_pauses_a_command_as_neovim() {
         (l20.as_str(), ":g/line 1/p\n", &[" ", "q"], &[
             (&[":g/line 1/p", "line 1", "line 10", "line 11", "line 12", "-- More --"], None),
             (&["line 13", "line 14", "line 15", "line 16", "line 17", "-- More --"], None),
-            (&["line 16", "line 17", "line 18", "line 19", "line 20", "                                18,1          Bot"], Some(18)),
+            (&["line 16", "line 17", "line 18", "line 19", "line 20", "                                18,1           Bot"], Some(18)),
         ]),
         // One message taller than the screen (`msg_puts_display` pauses inside it): the pages scroll and `q` ends it at once.
         (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &["q"], &[
             (&["1", "2", "3", "4", "5", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"], Some(1)),
         ]),
         (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &[" ", "q"], &[
             (&["1", "2", "3", "4", "5", "-- More --"], None),
             (&["6", "7", "8", "9", "10", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"], Some(1)),
         ]),
         (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &[" ", " ", "q"], &[
             (&["1", "2", "3", "4", "5", "-- More --"], None),
             (&["6", "7", "8", "9", "10", "-- More --"], None),
             (&["11", "12", "13", "14", "15", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"], Some(1)),
         ]),
         (a20.as_str(), ":echo join(range(1,20),\"\\n\")\n", &["j", "q"], &[
             (&["1", "2", "3", "4", "5", "-- More --"], None),
             (&["2", "3", "4", "5", "6", "-- More --"], None),
-            (&["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"], Some(1)),
+            (&["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"], Some(1)),
         ]),
     ];
     for (ci, (text, cmd, keys, want)) in cases.iter().enumerate() {
@@ -13570,12 +13613,12 @@ fn long_single_message_pages_inside_as_neovim() {
     assert_eq!(got.len(), 3);
     assert_eq!(got[0].0, ["1", "2", "3", "4", "5", "-- More --"]);
     assert_eq!(got[1].0, ["2", "3", "4", "5", "6", "-- More --"]);
-    assert_eq!(got[2].0, ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(got[2].0, ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"]);
     assert_eq!(got[2].1, 1);
     let got = more_rows(&a20, echo, &["\x03"]);
     assert_eq!(got.len(), 2);
     assert_eq!(got[0].0, ["1", "2", "3", "4", "5", "-- More --"]);
-    assert_eq!(got[1].0, ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(got[1].0, ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"]);
     assert_eq!(got[1].1, 1);
     // `:set all`: the typed line, the title, three rows, the prompt; the next page five rows (`showoptions` lays out two columns).
     let mut p = ed("a1");
@@ -13588,12 +13631,12 @@ fn long_single_message_pages_inside_as_neovim() {
     let got = more_rows("a1", ":set all\n", &["q"]);
     assert_eq!(got.len(), 2);
     assert_eq!(got[0].0, [":set all", rows[0], rows[1], rows[2], rows[3], "-- More --"]);
-    assert_eq!(got[1].0, ["a1", "~", "~", "~", "~", "                                1,1           All"]);
+    assert_eq!(got[1].0, ["a1", "~", "~", "~", "~", "                                1,1            All"]);
     let got = more_rows("a1", ":set all\n", &[" ", "q"]);
     assert_eq!(got.len(), 3);
     assert_eq!(got[0].0, [":set all", rows[0], rows[1], rows[2], rows[3], "-- More --"]);
     assert_eq!(got[1].0, [rows[4], rows[5], rows[6], rows[7], rows[8], "-- More --"]);
-    assert_eq!(got[2].0, ["a1", "~", "~", "~", "~", "                                1,1           All"]);
+    assert_eq!(got[2].0, ["a1", "~", "~", "~", "~", "                                1,1            All"]);
     // Redirections: `e.command("redir => x")` then the command typed (no newline of a typed `:redir END`).
     let redir = |cmd: &str, keys: &str| -> String {
         use std::{cell::RefCell, collections::VecDeque, rc::Rc};
@@ -13688,7 +13731,7 @@ fn wrapped_lines_page_inside_a_message_as_neovim() {
     let l = |n: usize| format!("a{n}").repeat(60);
     let r25 = |n: usize| format!("a{n}").repeat(25);
     let r10 = |n: usize| format!("a{n}").repeat(10);
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&[], cmd, "q");
     assert_eq!(shots.len(), 2);
     assert_eq!(shots[0], [r25(1), r25(1), r10(1), r25(2), r25(2), "-- More --".to_string()]);
@@ -13717,7 +13760,7 @@ fn map_listing_pages_as_neovim() {
     setup.extend((1..=8).map(|i| format!("nnoremap <F{i}> :echo 'map{i}'<CR>")));
     let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
     let row = |i: usize| format!("n  <F{i}>        * :echo 'map{i}'<CR>");
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&setup, ":map", "q");
     assert_eq!(shots.len(), 2);
     assert_eq!(shots[0], (4..=8).rev().map(row).chain(std::iter::once("-- More --".to_string())).collect::<Vec<_>>());
@@ -13749,7 +13792,7 @@ fn highlight_listing_pages_as_neovim() {
             "-- More --"
         ]
     );
-    assert_eq!(shots[1], ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"]);
+    assert_eq!(shots[1], ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"]);
     assert_eq!(
         redir,
         "\n\nSpecialKey     xxx links to Special\nEndOfBuffer    xxx links to NonText\nTermCursor     xxx cterm=reverse gui=reverse\nNonText        xxx guifg=NvimDarkGrey4\n"
@@ -13768,7 +13811,7 @@ fn let_listing_hash_order_as_neovim() {
         "let g:zeta = 6", "let g:kappa = 7", "let g:eta = 8", "let g:theta = 9", "let g:iota = 10",
     ];
     let row = |n: &str, v: &str| format!("{n:<22}{v}");
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&setup, ":let", "q");
     assert_eq!(shots.len(), 2);
     let first = [row("iota", "#10"), row("eta", "#8"), row("zeta", "#6"), row("delta", "#4"), row("alpha", "#1")];
@@ -13789,7 +13832,7 @@ fn messages_listing_pages_as_neovim() {
     // gets the line break `msg_start` writes for every entry left; Space shows the rest and the hit-enter prompt.
     let setup: Vec<String> = (1..=8).map(|i| format!("echomsg 'message {i}'")).collect();
     let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&setup, ":messages", "q");
     assert_eq!(shots.len(), 2);
     assert_eq!(shots[0], ["message 1", "message 2", "message 3", "message 4", "message 5", "-- More --"]);
@@ -13810,7 +13853,7 @@ fn history_listing_pages_as_neovim() {
     // entry's text to the redirection (without its newline); the `:history` command itself is the newest entry (`>`).
     let setup: Vec<String> = (1..=8).map(|i| format!("call histadd(':', 'cmd{i}')")).collect();
     let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let row = |i: usize, new: bool| format!("{}{:6}  {}", if new { '>' } else { ' ' }, i, if i <= 8 { format!("cmd{i}") } else { "history".to_string() });
     let (shots, redir) = paged_case(&setup, ":history", "q");
     assert_eq!(shots.len(), 2);
@@ -13833,7 +13876,7 @@ fn let_listing_pages_as_neovim() {
     // (`g:zz` is the redirection variable). Neovim walks a hash table in its own order; these names are in alphabetical order in both.
     let setup = ["let g:a = 1", "let g:b = 2", "let g:c = 3", "let g:d = 4", "let g:e = 5"];
     let row = |c: &str, v: &str| format!("{c:<22}{v}");
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&setup, ":let", "q");
     assert_eq!(shots.len(), 2);
     assert_eq!(shots[0], [row("a", "#1"), row("b", "#2"), row("c", "#3"), row("d", "#4"), row("e", "#5"), "-- More --".to_string()]);
@@ -13850,7 +13893,7 @@ fn let_arg_vars_pages_as_neovim() {
     // the rows shown so far, then writes E121 as the next row and skips the arguments after it (`error` in `list_arg_vars`).
     let setup = ["let g:a = 1", "let g:b = 2", "let g:c = 3", "let g:d = 4", "let g:e = 5", "let g:f = 6", "let g:g = 7", "let g:h = 8"];
     let row = |n: &str, v: &str| format!("{n:<22}{v}");
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let cmd = ":let g:a g:b g:c g:d g:e g:f g:g g:h";
     let first = [row("g:a", "#1"), row("g:b", "#2"), row("g:c", "#3"), row("g:d", "#4"), row("g:e", "#5")];
     let mut more = first.to_vec();
@@ -13892,7 +13935,7 @@ fn menu_listing_pages_as_neovim() {
     // so the redirection has that newline alone.
     let setup: Vec<String> = (1..=8).map(|i| format!("menu Test.Item{i} :echo {i}<CR>")).collect();
     let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let first = [":menu", "--- Menus ---", "500 Test", "  500 Item1", "      n    :echo 1<CR>", "-- More --"];
     let (shots, redir) = paged_case(&setup, ":menu", "q");
     assert_eq!(shots.len(), 2);
@@ -13918,7 +13961,7 @@ fn digraph_listing_pages_as_neovim() {
     // pauses at `-- More --` on the newline of `printdigraph`; `listdigraphs` checks `got_int` per digraph, so after `q` the cell
     // that was being printed is still written to the redirection (`printdigraph` writes its pieces before the check), without a
     // trailing newline.
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let lines = [
         ":digraphs",
         "NU ^@  10    SH ^A   1    SX ^B   2    EX ^C   3",
@@ -13962,7 +14005,7 @@ fn sign_place_listing_pages_as_neovim() {
     let mut setup = vec!["set signcolumn=no".to_string(), "sign define mytext text=>> texthl=Search linehl=Visual".to_string()];
     setup.extend((1..=6).map(|i| format!("sign place {i} line={i} name=mytext")));
     let setup: Vec<&str> = setup.iter().map(String::as_str).collect();
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&setup, ":sign place", "q");
     assert_eq!(shots.len(), 2);
     assert_eq!(
@@ -14064,7 +14107,7 @@ fn tags_listing_pages_as_neovim() {
     let cmd = format!("call settagstack(0, {{'items': [{items}]}})");
     let setup = [cmd.as_str()];
     let row = |i: usize| format!(" {i:>2}  1 {:<15} {i:>5}  a{i}", format!("tag{i:02}"));
-    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1           Top"];
+    let win = ["a1", "a2", "a3", "a4", "a5", "                                1,1            Top"];
     let (shots, redir) = paged_case(&setup, ":tags", "qq");
     assert_eq!(shots.len(), 3);
     let mut first = vec![":tags".to_string(), "  # TO tag         FROM line  in file/text".to_string()];

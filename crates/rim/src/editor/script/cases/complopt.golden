@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 . . . []
 "---
@@ -637,22 +637,22 @@ menu,menu menu,menu menu,popup []
 menu,menu  menu,menu []
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''foo'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''foo'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''foo'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''foo'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''foo'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''foo'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
    []
@@ -673,13 +673,13 @@ menu, menu, menu,popup []
 menu,  menu, []
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value '''', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value '''', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value '''', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
 menuone,noselect  menuone,noselect []
@@ -709,22 +709,22 @@ popup,preview popup,preview menu,popup []
 popup,preview  popup,preview []
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''MENU'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''MENU'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''MENU'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''menu menuone'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''menu menuone'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value ''menu menuone'', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
 menuone,  menuone, []
@@ -745,13 +745,13 @@ noselect,noinsert,fuzzy,nosort,preinsert,nearest noselect,noinsert,fuzzy,nosort,
 noselect,noinsert,fuzzy,nosort,preinsert,nearest  noselect,noinsert,fuzzy,nosort,preinsert,nearest []
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value '''', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value '''', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
-menu,popup  menu,popup ['Vim(let):E474: Invalid argument']
+menu,popup  menu,popup ['Vim(let):E474: Invalid value '''', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview']
 "---
 
 longest,menu  longest,menu []
@@ -855,31 +855,31 @@ menu,popup  menu,popup []
 
 Error in {file}:
 line    2:
-E474: Invalid argument: cot+=foo
+E474: Invalid value 'foo', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview: cot+=foo
 menu,popup  menu,popup []
 "---
 
 Error in {file}:
 line    3:
-E474: Invalid argument: cot+=foo
+E474: Invalid value 'foo', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview: cot+=foo
 menu,longest  menu,longest []
 "---
 
 Error in {file}:
 line    3:
-E474: Invalid argument: cot+=foo
+E474: Invalid value 'foo', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview: cot+=foo
 menu,longest  menu,longest []
 "---
 
 Error in {file}:
 line    3:
-E474: Invalid argument: cot+=foo
+E474: Invalid value 'foo', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview: cot+=foo
 noinsert noinsert menu,popup []
 "---
 
 Error in {file}:
 line    3:
-E474: Invalid argument: cot+=foo
+E474: Invalid value 'foo', expected one of: fuzzy, longest, menu, menuone, nearest, noinsert, noselect, nosort, pathopt, popup, preinsert, preselect, preview: cot+=foo
 noinsert noinsert menu,popup []
 "---
 

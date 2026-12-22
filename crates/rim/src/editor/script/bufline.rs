@@ -235,7 +235,7 @@ pub(super) fn f_setline(e: &mut Editor, a: &[Value]) -> Value {
     let before = e.scripts.emsg_count;
     let lnum = tv_get_lnum(e, &a[0]);
     if e.scripts.emsg_count != before {
-        return int(0);
+        return int(1);
     }
     let id = e.buf.id;
     int(e.set_buffer_lines(id, lnum, false, &a[1]))
@@ -249,7 +249,7 @@ pub(super) fn f_append(e: &mut Editor, a: &[Value]) -> Value {
     let before = e.scripts.emsg_count;
     let lnum = tv_get_lnum(e, &a[0]);
     if e.scripts.emsg_count != before {
-        return int(0);
+        return int(1);
     }
     let id = e.buf.id;
     int(e.set_buffer_lines(id, lnum, true, &a[1]))
@@ -261,7 +261,7 @@ fn buf_set_append_line(e: &mut Editor, a: &[Value], append: bool) -> Value {
     let Some(buf) = e.tv_get_buf(&a[0]) else { return int(1) };
     let lnum = tv_get_lnum_buf(e, &a[1], Some(buf));
     if e.scripts.emsg_count != before {
-        return int(0);
+        return int(1);
     }
     int(e.set_buffer_lines(buf, lnum, append, &a[2]))
 }
@@ -285,14 +285,18 @@ fn buf_from_arg(e: &mut Editor, v: &Value) -> Option<usize> {
 fn getbufline(e: &mut Editor, a: &[Value], retlist: bool) -> Value {
     let before = e.scripts.emsg_count;
     let buf = buf_from_arg(e, &a[0]);
-    let lnum = tv_get_lnum_buf(e, &a[1], buf);
-    if e.scripts.emsg_count != before {
-        return int(0);
+    // Without a buffer the lines are not looked at (an empty result).
+    let (mut lnum, mut end) = (1, 1);
+    if buf.is_some() {
+        lnum = tv_get_lnum_buf(e, &a[1], buf);
+        if e.scripts.emsg_count != before {
+            return int(0);
+        }
+        end = match a.get(2) {
+            None => lnum,
+            Some(v) => tv_get_lnum_buf(e, v, buf),
+        };
     }
-    let end = match a.get(2) {
-        None => lnum,
-        Some(v) => tv_get_lnum_buf(e, v, buf),
-    };
     e.get_buffer_lines(buf, lnum, end, retlist)
 }
 

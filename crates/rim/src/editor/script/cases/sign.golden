@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 Error in {file}:
 line   27:
@@ -142,10 +142,10 @@ line   27:
 E155: Unknown sign: b
 line   28:
 E239: Invalid sign text: ^A
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -292,7 +292,7 @@ B [0, [[['group', ''], ['id', 21], ['lnum', 1], ['name', 'c'], ['priority', 10]]
 Error in {file}:
 line   29:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 line   31:
@@ -301,7 +301,7 @@ E155: Unknown sign: 5
 line   32:
 E474: Invalid argument
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 7
@@ -313,7 +313,7 @@ E157: Invalid sign ID: 1
 line   39:
 E158: Invalid buffer name: 99
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 7], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 7], ['lnum', 3], ['name', 'a'], ['priority', 10]], [['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
 "---
@@ -559,7 +559,7 @@ E155: Unknown sign: fb
 E155: Unknown sign: nosuch
 E155: Unknown sign: 3
 [-1, -1, -1]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]], [['group', 'grp'], ['id', 2], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
 "---
@@ -946,19 +946,19 @@ line   35:
 E157: Invalid sign ID: 1
 -1
 1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
 line   41:
 E474: Invalid argument
-[[['linehl', 'Cursor'], ['name', 'a'], ['text', 'X ']]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']]]
+[[['name', 'a'], ['text', 'X ']]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'c'], ['priority', 20]]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'c'], ['priority', 20]]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'c'], ['priority', 20]]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'c'], ['priority', 20]]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
 "---
@@ -1506,17 +1506,17 @@ E156: Missing sign name
 --- Signs ---
 line   34:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']]]
 P []
 B [0, 0]
 line   36:
 E488: Trailing characters:  x
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'c']]]
 P []
 B [0, 0]
 line   39:
 E474: Invalid argument
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'c']]]
 P []
 B [0, 0]
 "---
@@ -2001,10 +2001,10 @@ line   44:
 E239: Invalid sign text: ^A
 line   46:
 E474: Invalid argument
-D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'e'], ['text', '\ ']], [['name', 'g']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'e'], ['text', '\ ']], [['name', 'g']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
-D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'e'], ['text', '\ ']], [['name', 'g']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'e'], ['text', '\ ']], [['name', 'g']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 1], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
 "---
@@ -2332,13 +2332,13 @@ line   42:
 E239: Invalid sign text: ^A
 line   43:
 E474: Invalid argument
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']]]
 P [[1, []], [2, []]]
 B [[[['group', 'g2'], ['id', 4], ['lnum', 3], ['name', 'b'], ['priority', 10]]], [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 --- Signs ---
 Signs for f.zzz:
 Signs for g.zzz:
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P [[1, []], [2, []]]
 B [[[['group', 'g2'], ['id', 4], ['lnum', 3], ['name', 'b'], ['priority', 10]]], [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 "---
@@ -2518,21 +2518,21 @@ B [0, 0]
 Error in {file}:
 line   34:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P []
 B [0, 0]
 [[1, []]]
 [[1, []]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P []
 B [0, 0]
 --- Signs ---
 Signs for f.zzz:
     line=1  id=7  name=b  priority=3
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]], 0]
 "---
@@ -2736,10 +2736,10 @@ line   42:
 E239: Invalid sign text: ABC
 line   44:
 E155: Unknown sign: b
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'X ']]]
+D [[['name', 'a'], ['text', 'X ']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'X ']]]
+D [[['name', 'a'], ['text', 'X ']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -2797,17 +2797,17 @@ E714: List required
 []
 line   38:
 E239: Invalid sign text: ^A
-D [[['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 2], ['name', '[Deleted]'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 2], ['name', '[Deleted]'], ['priority', 10]]], 0]
 line   40:
 E474: Invalid argument
 line   41:
 E155: Unknown sign: a
-D [[['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 2], ['name', '[Deleted]'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 2], ['name', '[Deleted]'], ['priority', 10]]], 0]
-D [[['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 2], ['name', '[Deleted]'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 2], ['name', '[Deleted]'], ['priority', 10]]], 0]
 "---
@@ -2965,10 +2965,10 @@ E239: Invalid sign text: ABC
 line   33:
 E474: Invalid argument
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
 P []
 B [0, 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
 P []
 B [0, 0]
 line   37:
@@ -2976,19 +2976,19 @@ E158: Invalid buffer name: 99
 []
 line   38:
 E474: Invalid argument
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
 P [[1, []]]
 B [[[['group', 'g2'], ['id', 4], ['lnum', 3], ['name', 'b'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
 P []
 B [0, 0]
 [[1, []]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
 P []
 B [0, 0]
 line   46:
 E474: Invalid argument
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']], [['name', '5']]]
 P []
 B [0, 0]
 "---
@@ -3037,7 +3037,7 @@ line   44:
 E475: Invalid argument: bad=1
 line   45:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -3135,14 +3135,14 @@ P [[1, []]]
 B [[[['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
 line   43:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
 []
-D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
-D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
 "---
@@ -3235,7 +3235,7 @@ B [0, 0]
 Error in {file}:
 line   27:
 E239: Invalid sign text: ^A
-sign z text=^A
+sign z
 line   30:
 E155: Unknown sign: c
 line   31:
@@ -3248,13 +3248,13 @@ E885: Not possible to change sign a
 line   35:
 E155: Unknown sign: nosuch
 -1
-D [[['name', 'z'], ['text', '^A']], [['name', 'b'], ['text', '中']], [['name', 'a'], ['text', 'X ']]]
+D [[['name', 'z']], [['name', 'b'], ['text', '中']], [['name', 'a'], ['text', 'X ']]]
 P []
 B [0, 0]
 line   39:
 E155: Unknown sign: nosuch
 -1
-D [[['name', 'z'], ['text', '^A']], [['name', 'b'], ['text', '中']], [['name', 'a'], ['text', 'X ']]]
+D [[['name', 'z']], [['name', 'b'], ['text', '中']], [['name', 'a'], ['text', 'X ']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]], 0]
 "---
@@ -3351,7 +3351,7 @@ P []
 B [0, 0]
 line   36:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['name', '']], [['name', 'e'], ['text', 't ']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['name', '']], [['name', 'e'], ['text', 't ']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], 0]
 [[1, []]]
@@ -3359,10 +3359,10 @@ line   41:
 E1206: Dictionary required for argument 2
 line   43:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['name', '']], [['name', 'e'], ['text', 't ']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['name', '']], [['name', 'e'], ['text', 't ']], [['name', 'g']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['name', '']], [['name', 'e'], ['text', 't ']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']], [['name', '']], [['name', 'e'], ['text', 't ']], [['name', 'g']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -3375,10 +3375,10 @@ P []
 B [0, 0]
 line   31:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
 P []
 B [0, 0]
 line   35:
@@ -3389,7 +3389,7 @@ E474: Invalid argument
 line   37:
 E157: Invalid sign ID: 2
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
 P []
 B [0, 0]
 "---
@@ -3430,7 +3430,7 @@ B [0, 0]
 Error in {file}:
 line   27:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 line   29:
@@ -3441,7 +3441,7 @@ E474: Invalid argument
 -1
 line   31:
 E885: Not possible to change sign a
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 line   33:
@@ -3451,16 +3451,16 @@ E155: Unknown sign: fa
 line   35:
 E885: Not possible to change sign a
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 line   37:
 E239: Invalid sign text: ^A
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'z']]]
 P []
 B [0, 0]
-[[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'z'], ['text', '^A']]]
+[[['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -3673,10 +3673,10 @@ line   30:
 E239: Invalid sign text: ^A
 line   32:
 E157: Invalid sign ID: 1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 1], ['name', 'c'], ['priority', 5]]], 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['name', 'z'], ['text', '^A']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['name', 'z']], [['name', '5']]]
 P [[1, []]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 1], ['name', 'c'], ['priority', 5]]], 0]
 "---
@@ -3910,7 +3910,7 @@ B [[[['group', 'p'], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 
 Error in {file}:
 line   29:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 line   32:
@@ -3921,10 +3921,10 @@ E1174: String required for argument 1
 -1
 line   39:
 E155: Unknown sign: c
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -4094,12 +4094,12 @@ line   29:
 E474: Invalid argument
 line   30:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]], 0]
 line   33:
 E474: Invalid argument
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -4461,22 +4461,22 @@ P []
 B [0, 0]
 line   35:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 line   40:
 E885: Not possible to change sign a
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]], 0]
 --- Signs ---
 Signs for f.zzz:
     line=1  id=6  name=a  priority=50
     line=2  id=2  name=b  priority=10
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'é '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 2], ['lnum', 2], ['name', 'b'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]], [['group', ''], ['id', 2], ['lnum', 2], ['name', 'b'], ['priority', 10]]], 0]
 "---
@@ -4767,7 +4767,7 @@ B [[[['group', 'p'], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]], [
 Error in {file}:
 line   29:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P []
 B [0, 0]
 line   31:
@@ -4775,10 +4775,10 @@ E1206: Dictionary required for argument 2
 line   33:
 E474: Invalid argument
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
 P []
 B [0, 0]
 line   40:
@@ -4787,7 +4787,7 @@ E157: Invalid sign ID: 1
 line   41:
 E474: Invalid argument
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']]]
 P [[1, [[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]]]]
 B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]], 0]
 "---
@@ -4819,16 +4819,16 @@ B [0, 0]
 Error in {file}:
 line   31:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 line   34:
 E714: List required
 []
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -4839,7 +4839,7 @@ line   28:
 E239: Invalid sign text: ABC
 line   29:
 E156: Missing sign name
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 line   31:
@@ -4847,7 +4847,7 @@ E156: Missing sign name
 line   32:
 E158: Invalid buffer name: 99
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 "---
@@ -5436,11 +5436,11 @@ P []
 B [0, 0]
 line   32:
 E239: Invalid sign text: ABC
-[[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+[[['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c'], ['priority', 5], ['text', '>>']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c'], ['priority', 5], ['text', '>>']]]
 P []
 B [0, 0]
 "---
@@ -5827,19 +5827,19 @@ E239: Invalid sign text: ^A
 line   33:
 E157: Invalid sign ID: 2
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
 line   38:
 E157: Invalid sign ID: 2
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -5887,7 +5887,7 @@ E155: Unknown sign: nosuch
 -1
 line   45:
 E239: Invalid sign text: ^A
-D [[['name', 'g']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'g']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -5996,7 +5996,7 @@ line   46:
 E239: Invalid sign text: ^A
 line   47:
 E156: Missing sign name
-D [[['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -6052,21 +6052,21 @@ E715: Dictionary required
 [-1, -1, -1]
 line   29:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 0]]]]]
 B [[[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 0]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'g']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 0]]]], [2, []]]
 B [[[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 0]]], [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 0
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'g']]]
 P [[2, []]]
 B [0, [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 [[1, []]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'g']]]
 P [[2, []]]
 B [0, [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'g']]]
 P [[2, []]]
 B [0, [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 "---
@@ -6151,14 +6151,14 @@ line   34:
 E155: Unknown sign: c
 line   35:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 line   37:
 E474: Invalid argument
 -1
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'e'], ['text', '\ ']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'e'], ['text', '\ ']]]
 P []
 B [0, 0]
 0
@@ -6407,26 +6407,26 @@ P []
 B [0, 0]
 line   32:
 E239: Invalid sign text: ^A
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
 line   34:
 E157: Invalid sign ID: 1
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
 [[1, []]]
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
 line   38:
 E155: Unknown sign: a
 line   39:
 E155: Unknown sign: c
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'z'], ['text', '^A']], [['name', 'e'], ['text', 't ']]]
+D [[['name', 'z']], [['name', 'e'], ['text', 't ']]]
 P []
 B [0, 0]
 "---
@@ -6762,10 +6762,10 @@ E239: Invalid sign text: ABC
 line   37:
 E158: Invalid buffer name: 99
 []
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -6949,25 +6949,25 @@ P []
 B [0, 0]
 line   34:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z']]]
 P []
 B [0, 0]
 1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', 'z']]]
 P []
 B [0, 0]
 line   41:
 E1174: String required for argument 1
 -1
-D [[['name', 'z'], ['text', '^A']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']]]
+D [[['name', 'z']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']]]
 P []
 B [0, 0]
 line   44:
 E155: Unknown sign: c
-D [[['name', 'z'], ['text', '^A']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']]]
+D [[['name', 'z']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']]]
 P []
 B [0, 0]
 "---
@@ -7019,7 +7019,7 @@ line   41:
 E157: Invalid sign ID: 1
 line   42:
 E239: Invalid sign text: ABC
-D [[['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', '0'], ['text', '0 ']], [['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', '0'], ['text', '0 ']], [['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 line   44:
@@ -7028,7 +7028,7 @@ E157: Invalid sign ID: 2
 --- Signs ---
 line   46:
 E155: Unknown sign: b
-D [[['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', '0'], ['text', '0 ']], [['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'fa'], ['priority', 4], ['text', 'F '], ['texthl', 'T']], [['name', '0'], ['text', '0 ']], [['name', 'a'], ['text', 'AB']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]], 0]
 "---
@@ -7052,17 +7052,17 @@ E1174: String required for argument 1
 line   37:
 E157: Invalid sign ID: 2
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 line   39:
 E155: Unknown sign: c
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 line   41:
 E474: Invalid argument
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 "---
@@ -7072,13 +7072,13 @@ line   29:
 E474: Invalid argument
 line   30:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
+D [[['name', 'a'], ['text', ' X']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]], 0]
 "---
@@ -7186,7 +7186,7 @@ line   31:
 E155: Unknown sign: nosuch
 line   32:
 E239: Invalid sign text: ^A
-D [[['name', 'c']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'c']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -7376,7 +7376,7 @@ E157: Invalid sign ID: 1
 -1
 line   36:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P [[1, [[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]]]]
 B [[[['group', ''], ['id', 6], ['lnum', 1], ['name', 'a'], ['priority', 50]]], 0]
 "---
@@ -7908,13 +7908,13 @@ line   31:
 E239: Invalid sign text: ABC
 line   32:
 E155: Unknown sign: 7
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P []
 B [0, 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'e'], ['text', '\ ']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', 'e'], ['text', '\ ']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 1], ['name', 'c'], ['priority', 10]], [['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -7977,24 +7977,24 @@ line   33:
 E239: Invalid sign text: ABC
 line   34:
 E885: Not possible to change sign a
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']]]
+D [[['name', 'a'], ['text', 'XY']]]
 P []
 B [0, 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']], [['name', 'c'], ['priority', 20]]]
+D [[['name', 'a'], ['text', 'XY']], [['name', 'c'], ['priority', 20]]]
 P []
 B [0, 0]
 line   40:
 E474: Invalid argument
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']], [['name', 'c'], ['priority', 20]]]
+D [[['name', 'a'], ['text', 'XY']], [['name', 'c'], ['priority', 20]]]
 P []
 B [0, 0]
 [[1, []]]
 [[1, []]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
+D [[['name', 'a'], ['text', 'XY']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']]]
 P []
 B [0, 0]
 "---
@@ -8011,7 +8011,7 @@ E155: Unknown sign: fa
 -1
 line   38:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', '']], [['name', '0'], ['text', '0 ']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz'], ['text', '>>']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['icon', 'x.png'], ['name', 'd'], ['text', '! ']], [['name', '']], [['name', '0'], ['text', '0 ']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz'], ['text', '>>']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -8219,16 +8219,16 @@ E155: Unknown sign: c
 -1
 line   38:
 E475: Invalid argument: bad=1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
 P [[1, [[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
 P [[1, [[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
 line   42:
 E474: Invalid argument
 [[1, [[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'XY']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'c']]]
 P [[1, [[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -8406,25 +8406,25 @@ B [0, 0]
 line   39:
 E239: Invalid sign text: ^A
 5
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], 0]
 0
 line   45:
 E158: Invalid buffer name: 7
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z']]]
 P []
 B [0, 0]
 line   48:
 E714: List required
 []
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z']], [['name', 'c']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', 'c']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', '中'], ['texthl', 'Foo']], [['name', 'z']], [['name', 'c']]]
 P []
 B [0, 0]
 "---
@@ -8808,7 +8808,7 @@ B [[[['group', ''], ['id', 7], ['lnum', 1], ['name', 'b'], ['priority', 3]]], 0]
 Error in {file}:
 line   31:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', '5']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['name', '5']]]
 P []
 B [0, 0]
 "---
@@ -9189,11 +9189,11 @@ E157: Invalid sign ID: 2
 line   34:
 E157: Invalid sign ID: 1
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']]]
+D [[['name', 'a'], ['text', 'XY']]]
 P []
 B [0, 0]
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'XY']]]
+D [[['name', 'a'], ['text', 'XY']]]
 P []
 B [0, 0]
 "---
@@ -9257,7 +9257,7 @@ line   41:
 E488: Trailing characters:  x
 line   42:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]]]], [2, []]]
 B [[[['group', ''], ['id', 9], ['lnum', 2], ['name', 'a'], ['priority', 10]], [['group', 'grp'], ['id', 5], ['lnum', 4], ['name', 'a'], ['priority', 77]]], [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 "---
@@ -9278,13 +9278,13 @@ B [0, 0]
 -1
 line   36:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]], 0]
 --- Signs ---
@@ -9295,7 +9295,7 @@ line   44:
 E158: Invalid buffer name: nosuch.zzz
 line   45:
 E155: Unknown sign: c
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]], [['group', ''], ['id', 5], ['lnum', 12], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -9523,12 +9523,12 @@ line   38:
 E488: Trailing characters:  x
 line   39:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', '']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', '']]]
 P [[2, [[['group', ''], ['id', 21], ['lnum', 1], ['name', 'c'], ['priority', 10]]]]]
 B [0, [[['group', ''], ['id', 21], ['lnum', 1], ['name', 'c'], ['priority', 10]]]]
 line   43:
 E474: Invalid argument
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', '']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['culhl', 'Qux'], ['linehl', 'Bar'], ['name', 'c'], ['numhl', 'Baz']], [['name', '']]]
 P [[1, []], [2, [[['group', ''], ['id', 21], ['lnum', 1], ['name', 'c'], ['priority', 10]]]]]
 B [[[['group', 'g1'], ['id', 4], ['lnum', 1], ['name', 'c'], ['priority', 10]]], [[['group', ''], ['id', 21], ['lnum', 1], ['name', 'c'], ['priority', 10]]]]
 "---
@@ -9668,7 +9668,7 @@ E239: Invalid sign text: ^A
 line   32:
 E157: Invalid sign ID: 1
 -1
-D [[['name', 'z'], ['text', '^A']], [['name', '5']]]
+D [[['name', 'z']], [['name', '5']]]
 P []
 B [0, 0]
 line   34:
@@ -9676,7 +9676,7 @@ E158: Invalid buffer name: 77
 line   35:
 E155: Unknown sign: a
 -1
-D [[['name', 'z'], ['text', '^A']], [['name', '5']]]
+D [[['name', 'z']], [['name', '5']]]
 P []
 B [0, 0]
 "---
@@ -10056,13 +10056,13 @@ E239: Invalid sign text: ^A
 -1
 line   35:
 E475: Invalid argument: bad=1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'z']]]
 P []
 B [0, 0]
 line   37:
 E157: Invalid sign ID: 1
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'z']]]
 P []
 B [0, 0]
 line   39:
@@ -10073,7 +10073,7 @@ E155: Unknown sign: fb
 E155: Unknown sign: nosuch
 E155: Unknown sign: 3
 [-1, -1, -1]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -10544,7 +10544,7 @@ E158: Invalid buffer name: 99
 [[1, []]]
 line   36:
 E239: Invalid sign text: ^A
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '5']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -10631,17 +10631,17 @@ line   29:
 E239: Invalid sign text: ^A
 line   31:
 E158: Invalid buffer name: 7
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, []]]
 B [[[['group', 'g2'], ['id', 4], ['lnum', 3], ['name', 'b'], ['priority', 10]]], 0]
 [[1, []]]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['linehl', 'Cursor'], ['name', 'h'], ['text', 'Z ']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['linehl', 'Cursor'], ['name', 'h'], ['text', 'Z ']]]
 P [[1, []]]
 B [[[['group', 'g2'], ['id', 4], ['lnum', 3], ['name', 'b'], ['priority', 10]]], 0]
 line   36:
 E155: Unknown sign: nosuch
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['linehl', 'Cursor'], ['name', 'h'], ['text', 'Z ']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['linehl', 'Cursor'], ['name', 'h'], ['text', 'Z ']]]
 P [[1, []]]
 B [[[['group', 'g2'], ['id', 4], ['lnum', 3], ['name', 'b'], ['priority', 10]]], 0]
 "---
@@ -11102,7 +11102,7 @@ E475: Invalid argument: bad=1
 line   30:
 E239: Invalid sign text: ^A
 [[1, []]]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P []
 B [0, 0]
 "---
@@ -11112,16 +11112,16 @@ line   27:
 E155: Unknown sign: a
 line   28:
 E239: Invalid sign text: ^A
-D [[['name', 'z'], ['text', '^A']]]
+D [[['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'z'], ['text', '^A']], [['name', '0'], ['text', '0 ']]]
+D [[['name', 'z']], [['name', '0'], ['text', '0 ']]]
 P []
 B [0, 0]
 line   32:
 E474: Invalid argument
 -1
-D [[['name', 'z'], ['text', '^A']], [['name', '0'], ['text', '0 ']]]
+D [[['name', 'z']], [['name', '0'], ['text', '0 ']]]
 P []
 B [0, 0]
 line   34:
@@ -11131,7 +11131,7 @@ line   36:
 E155: Unknown sign: b
 line   37:
 E158: Invalid buffer name: 77
-D [[['name', 'z'], ['text', '^A']], [['name', '0'], ['text', '0 ']]]
+D [[['name', 'z']], [['name', '0'], ['text', '0 ']]]
 P []
 B [0, 0]
 "---
@@ -11247,11 +11247,11 @@ E155: Unknown sign: fa
 -1
 line   31:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 "---
@@ -11745,7 +11745,7 @@ line   36:
 E155: Unknown sign: a
 line   37:
 E239: Invalid sign text: ABC
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P []
 B [0, 0]
 --- Signs ---
@@ -11755,7 +11755,7 @@ E715: Dictionary required
 [1, -1, -1, 2]
 line   42:
 E157: Invalid sign ID: 3
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P [[1, [[['group', ''], ['id', 2], ['lnum', 6], ['name', 'a'], ['priority', 8]]]]]
 B [[[['group', 'p'], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 0]], [['group', ''], ['id', 2], ['lnum', 6], ['name', 'a'], ['priority', 8]]], 0]
 "---
@@ -11804,7 +11804,7 @@ E155: Unknown sign: nosuch
 line   42:
 E157: Invalid sign ID: 1
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '7'], ['text', '7 ']], [['name', 'fb'], ['text', 'G ']], [['linehl', 'L'], ['name', 'fc']], [['name', 'c']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', '7'], ['text', '7 ']], [['name', 'fb'], ['text', 'G ']], [['linehl', 'L'], ['name', 'fc']], [['name', 'c']], [['name', 'g']]]
 P [[1, [[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 17], ['lnum', 3], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -11932,16 +11932,16 @@ line   31:
 E239: Invalid sign text: ^A
 line   32:
 E155: Unknown sign: nosuch
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]], 0]
 line   34:
 E158: Invalid buffer name: 99
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]], 0]
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]], 0]
 line   38:
@@ -11956,7 +11956,7 @@ E885: Not possible to change sign a
 line   42:
 E155: Unknown sign: 5
 -1
-D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'A ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 5], ['name', 'b'], ['priority', 10]], [['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 5], ['name', 'b'], ['priority', 10]], [['group', ''], ['id', 2], ['lnum', 7], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -12031,7 +12031,7 @@ line   32:
 E239: Invalid sign text: ABC
 line   35:
 E155: Unknown sign: b
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']]]
+D [[['name', 'a'], ['text', 'AB']]]
 P [[1, [[['group', ''], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]]]
 B [[[['group', ''], ['id', 1], ['lnum', 2], ['name', 'a'], ['priority', 10]], [['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], 0]
 "---
@@ -12107,18 +12107,18 @@ E239: Invalid sign text: ABC
 line   30:
 E474: Invalid argument
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 -1
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']]]
 P []
 B [0, 0]
 -1
 line   36:
 E715: Dictionary required
 [-1, -1, -1]
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']]]
 P []
 B [0, 0]
 line   38:
@@ -12127,7 +12127,7 @@ line   40:
 E471: Argument required
 line   41:
 E474: Invalid argument
-D [[['linehl', 'Cursor'], ['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['linehl', 'Cursor'], ['name', 'h'], ['text', 'Z ']]]
+D [[['name', 'a'], ['text', 'AB']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'g']], [['name', 'c'], ['priority', 5], ['text', '>>']], [['linehl', 'Cursor'], ['name', 'h'], ['text', 'Z ']]]
 P []
 B [0, 0]
 "---
@@ -12342,16 +12342,16 @@ line   35:
 E155: Unknown sign: nosuch
 line   36:
 E475: Invalid argument: bad=1
-D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']]]
 P []
 B [0, 0]
-D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', 'e'], ['text', 't ']], [['name', 'c'], ['priority', 20]]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['name', 'e'], ['text', 't ']], [['name', 'c'], ['priority', 20]]]
 P [[2, []]]
 B [0, [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
-D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z'], ['text', '^A']], [['name', 'e'], ['text', 't ']], [['name', 'c'], ['priority', 20]]]
+D [[['name', 'a'], ['text', 'X ']], [['name', 'b'], ['text', 'B '], ['texthl', 'Foo']], [['name', 'z']], [['name', 'e'], ['text', 't ']], [['name', 'c'], ['priority', 20]]]
 P [[1, [[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]]], [2, []]]
 B [[[['group', ''], ['id', 20], ['lnum', 11], ['name', 'a'], ['priority', 10]]], [[['group', 'g1'], ['id', 8], ['lnum', 1], ['name', 'a'], ['priority', 10]]]]
 "---

@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 search('zzz', 'e') 0
 [line('.'), col('.')] [4, 4]

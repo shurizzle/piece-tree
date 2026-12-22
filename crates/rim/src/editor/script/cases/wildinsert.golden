@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 'sp ace' ['e d1/sp\ ace', 'sp d1/sp\ ace', 'cd d1/sp\ aceD/', 'w >> d1/sp\ ace', 'r d1/sp\ ace', 'e +1 d1/sp\ ace', 'sil e d1/sp\ ace', '!ls d1/sp\ ace', '!echo d1/sp\ ace']
 'a$b' ['e d2/a\$b', 'sp d2/a\$b', 'cd d2/a\$bD/', 'w >> d2/a\$b', 'r d2/a\$b', 'e +1 d2/a\$b', 'sil e d2/a\$b', '!ls d2/a\$b', '!echo d2/a\$b']

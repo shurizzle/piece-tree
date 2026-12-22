@@ -455,11 +455,6 @@ const FUNCS: &[Func] = &[
     func("getcellwidths", 0, 0, super::miscfuncs::f_getcellwidths),
     func("setcellwidths", 1, 1, super::miscfuncs::f_setcellwidths),
     func("swapfilelist", 0, 0, super::miscfuncs::f_swapfilelist),
-    func("ctxget", 0, 1, super::context::f_ctxget),
-    func("ctxpop", 0, 0, super::context::f_ctxpop),
-    func("ctxpush", 0, 1, super::context::f_ctxpush),
-    func("ctxset", 1, 2, super::context::f_ctxset),
-    func("ctxsize", 0, 0, super::context::f_ctxsize),
     func("winrestcmd", 0, 0, super::winfuncs::f_winrestcmd),
     func("win_getid", 0, 2, f_win_getid),
     func("win_gettype", 0, 1, f_win_gettype),
@@ -898,20 +893,29 @@ fn f_range(e: &mut Editor, a: &[Value]) -> Value {
         e.error("E726: Stride is zero");
         return int(0);
     }
-    // C's arithmetic wraps here.
-    if if stride > 0 { end.wrapping_add(1) < start } else { end.wrapping_sub(1) > start } {
-        e.error("E727: Start past end");
+    if stride < i32::MIN as i64 || stride > i32::MAX as i64 {
+        e.error(format!("E1510: Value too large: {stride}"));
         return int(0);
     }
-    let mut out = Vec::new();
-    let mut i = start;
-    while if stride > 0 { i <= end } else { i >= end } {
-        out.push(int(i));
-        // C overflows (and loops on); the list ends at the largest or smallest Number.
-        let Some(n) = i.checked_add(stride) else { break };
-        i = n;
+    if if stride > 0 { end < start } else { end > start } {
+        // One step before the start gives an empty list, further away is an error (subtracted unsigned: no overflow).
+        let back = if stride > 0 { (start as u64).wrapping_sub(end as u64) } else { (end as u64).wrapping_sub(start as u64) };
+        if back > 1 {
+            e.error("E727: Start past end");
+            return int(0);
+        }
+        return Value::list(Vec::new());
     }
-    Value::list(out)
+    let span = if stride > 0 { (end as u64).wrapping_sub(start as u64) } else { (start as u64).wrapping_sub(end as u64) };
+    let count = span / stride.unsigned_abs();
+    // The number of items is `count + 1` and must fit in an int.
+    if count >= i32::MAX as u64 {
+        e.error(format!("E1510: Value too large: {}", count.saturating_add(1)));
+        return int(0);
+    }
+    // `count + 1` items: Neovim's loop `i += stride` overflows past the largest or smallest Number and never ends (a Neovim
+    // bug, `valid` 319 in NEOVIM_BUGS), rim stops there.
+    Value::list((0..=count as i64).map(|k| int(start.wrapping_add(k * stride))).collect())
 }
 
 /// `max_min`.
@@ -1444,8 +1448,8 @@ fn flatten_common(e: &mut Editor, a: &[Value], make_copy: bool) -> Value {
         return copy;
     }
     if list_locked(e, l, "flatten() argument") {
-        // The List is the result already (`rettv->vval.v_list = list`).
-        return a[0].clone();
+        // `rettv` is left alone (`VAR_UNKNOWN`), echoed as 0.
+        return int(0);
     }
     let len = l.borrow().len();
     flatten(e, l, 0, len, maxdepth);
@@ -1739,6 +1743,43 @@ fn strtod(s: &str) -> f64 {
     0.0
 }
 
+/// `v1 == v2 ? 0 : v1 > v2 ? 1 : -1` of `item_compare` (a NaN is less).
+fn c_cmp(x: f64, y: f64) -> Ordering {
+    if x == y {
+        Ordering::Equal
+    } else if x > y {
+        Ordering::Greater
+    } else {
+        Ordering::Less
+    }
+}
+
+/// `sort_compute_keys`: the key of each item for the builtin numeric modes, converted once (so an item that is not a
+/// number gives its error once). `N` keys are numbers, `f` and `n` keys floats.
+fn sort_compute_keys(e: &mut Editor, info: &SortInfo, items: &[Value]) -> (Vec<i64>, Vec<f64>) {
+    if info.numbers {
+        return (items.iter().map(|v| e.nr(v)).collect(), Vec::new());
+    }
+    if info.float {
+        return (Vec::new(), items.iter().map(|v| e.tv_get_float(v)).collect());
+    }
+    let keys = items
+        .iter()
+        .map(|v| match v {
+            // A string is compared as a single quote in numeric mode, which `strtod()` reads as 0.
+            Value::Str(_) => 0.0,
+            v => {
+                let (t, recursed) = v.encode(Enc::String);
+                if recursed {
+                    e.error("E724: unable to correctly dump variable with self-referencing container");
+                }
+                strtod(&t)
+            }
+        })
+        .collect();
+    (Vec::new(), keys)
+}
+
 fn item_compare(e: &mut Editor, info: &mut SortInfo, a: &Value, b: &Value) -> Ordering {
     if info.callback.is_some() || info.func.is_some() {
         // `item_compare2`: a function called on both; its result is the order.
@@ -1771,7 +1812,7 @@ fn item_compare(e: &mut Editor, info: &mut SortInfo, a: &Value, b: &Value) -> Or
     }
     if info.float {
         let (x, y) = (e.tv_get_float(a), e.tv_get_float(b));
-        return x.partial_cmp(&y).unwrap_or(Ordering::Equal);
+        return c_cmp(x, y);
     }
     // A string is compared as it is, anything else as `string()` (which gives E724 for a container that holds
     // itself); against a non-string (or in numeric mode) a string is a quote.
@@ -1791,7 +1832,7 @@ fn item_compare(e: &mut Editor, info: &mut SortInfo, a: &Value, b: &Value) -> Or
         e.error("E724: unable to correctly dump variable with self-referencing container");
     }
     if info.numeric {
-        return strtod(&p1).partial_cmp(&strtod(&p2)).unwrap_or(Ordering::Equal);
+        return c_cmp(strtod(&p1), strtod(&p2));
     }
     if info.lc {
         return super::super::collate::strcoll(&p1, &p2);
@@ -1951,8 +1992,16 @@ fn do_sort_uniq(e: &mut Editor, a: &[Value], sort: bool) -> Value {
         let mut idx: Vec<usize> = (0..items.len()).collect();
         // Neovim sorts with the C library's `qsort`; the order of its comparisons decides how many messages a failing
         // comparison gives, so the one of macOS is ported (`bsd_qsort`).
+        let keyed = info.func.is_none() && info.callback.is_none() && (info.numbers || info.float || info.numeric);
+        let (inum, fnum) = if keyed { sort_compute_keys(e, &info, &items) } else { (Vec::new(), Vec::new()) };
         bsd_qsort(&mut idx, &mut |x, y| {
-            let r = item_compare(e, &mut info, &items[x], &items[y]);
+            let r = if !keyed {
+                item_compare(e, &mut info, &items[x], &items[y])
+            } else if info.numbers {
+                inum[x].cmp(&inum[y])
+            } else {
+                c_cmp(fnum[x], fnum[y])
+            };
             // `item_compare` makes the sort stable: equal items are put in the order they had (not after a failure,
             // `item_compare2` returns 0 at once then).
             if r == Ordering::Equal && !info.failed { x.cmp(&y) } else { r }
@@ -4111,7 +4160,7 @@ fn cd_scope(e: &mut Editor, a: &[Value]) -> Option<(CdScope, usize, usize)> {
     let mut win = e.win.id;
     if scope_number[0] >= 0 {
         if scope_number[1] < 0 {
-            e.error("E5001: Higher scope cannot be -1 if lower scope is >= 0.");
+            e.error("E5001: Argument cannot be -1 if preceding argument is >= 0.");
             return None;
         }
         if scope_number[0] > 0 {

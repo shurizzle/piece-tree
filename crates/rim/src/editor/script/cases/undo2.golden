@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 5 more lines
 ['', 'x', 'abc abc abc', 'tail'] 3 1 3 3 3 [2, 1] [0, 0] [1, 1] [2, 2147483647] [3, 1]
@@ -23,9 +23,9 @@ line   28:
 E830: Undo number 9 not found
 ['', ''] 1 1 5 1 2 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 1 change; before #4  0 seconds ago
-['', ''] 1 1 3 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
+['', ''] 2 1 3 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 0 changes; after #3  0 seconds ago
-['', ''] 1 1 3 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
+['', ''] 2 1 3 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 1 more line; after #4  0 seconds ago
 ['', '', ''] 2 1 4 1 1 [0, 0] [0, 0] [2, 1] [2, 2147483647] [1, 1]
 "---
@@ -35,13 +35,13 @@ E830: Undo number 9 not found
 3 changes; before #3  0 seconds ago
 ['a b c', 'Q', 'g h i'] 3 1 5 3 3 [0, 0] [3, 1] [1, 1] [3, 2147483647] [3, 1]
 5 changes; after #3  0 seconds ago
-['a b cx', 'd e fx', 'g h ix'] 1 6 3 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b cx', 'd e fx', 'g h ix'] 1 1 3 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 Error in {file}:
 line   27:
 E475: Invalid argument: 3x
-['a b cx', 'd e fx', 'g h ix'] 1 6 3 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b cx', 'd e fx', 'g h ix'] 1 1 3 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 3 changes; before #3  0 seconds ago
-['a b c', 'd e f', 'g h i'] 1 5 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i'] 1 1 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 "---
 
 3 more lines
@@ -50,7 +50,7 @@ E475: Invalid argument: 3x
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 3 more lines; after #4  0 seconds ago
-['a b cx', 'd e fx', 'g h ix'] 1 6 4 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b cx', 'd e fx', 'g h ix'] 1 1 4 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 line less; after #2  0 seconds ago
 ['a b c', 'g h i'] 2 1 2 2 2 [0, 0] [2, 1] [1, 1] [2, 2147483647] [2, 1]
 Error in {file}:
@@ -208,12 +208,12 @@ Error in {file}:
 line   19:
 E486: Pattern not found: [ex]
 1 line less; before #3  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 1 2 2 [2, 1] [3, 1] [1, 1] [2, 2147483647] [2, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 2 2 [2, 1] [3, 1] [1, 1] [2, 2147483647] [2, 1]
 6 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 7 more lines; after #3  0 seconds ago
-['one two three', 'Q', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 3 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
-['one two thre', 'Q', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 12 3 1 1 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 13]
+['one two three', 'Q', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 3 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
+['ne two three', 'Q', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 3 1 1 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
 "---
 
 6 more lines
@@ -222,7 +222,7 @@ E486: Pattern not found: [ex]
 Already at newest change
 ['ONE TWO THREEFOUR FIVESIXSEVEN EIGHT NINETENELEVEN TWELVE'] 1 1 4 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
 2 changes; before #3  0 seconds ago
-['one two threefour fivesixseven eight nineteneleven twelve'] 1 1 2 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
+['one two threefour fivesixseven eight nineteneleven twelve'] 1 45 2 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
 "---
 
 3 more lines
@@ -574,7 +574,7 @@ Already at oldest change
 
 6 more lines
 7 changes; before #6  0 seconds ago
-['one two three', 'four five', '	Z', '	Qsix', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 5 1 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', '	Z', '	Qsix', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 5 1 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [1, 1]
 1 line less; after #2  0 seconds ago
 ['one two three', 'four five', 'Qsix', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 Error in {file}:
@@ -669,19 +669,19 @@ Already at newest change
 11 substitutions on 1 line
 ['QONE TWO THREEFOUR FIVESIESEVEN EIGHT NINETENELEVEN TWELVE'] 1 1 5 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
 2 changes; before #4  0 seconds ago
-['onE two threefour fivEsiEsEven eight ninetEnEleven twelve'] 1 1 3 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
+['onE two threefour fivEsiEsEven eight ninetEnEleven twelve'] 1 46 3 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
 1 change; after #4  0 seconds ago
-['ONE TWO THREEFOUR FIVESIESEVEN EIGHT NINETENELEVEN TWELVE'] 1 1 4 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
+['ONE TWO THREEFOUR FIVESIESEVEN EIGHT NINETENELEVEN TWELVE'] 1 46 4 1 1 [1, 14] [1, 23] [1, 1] [1, 2147483647] [1, 1]
 "---
 
 5 more lines
 1 line less; before #4  0 seconds ago
 1 more line; before #5  0 seconds ago
-['', 'x', 'QQ', 'Qabc abc abc', 'tail'] 1 1 3 1 1 [2, 1] [3, 1] [3, 1] [4, 2] [1, 1]
+['', 'x', 'QQ', 'Qabc abc abc', 'tail'] 3 1 3 3 3 [2, 1] [3, 1] [3, 1] [4, 2] [3, 1]
 1 line less; after #6  0 seconds ago
-['	x', 'QQ', 'Qabc abc abc', 'tail'] 1 1 6 1 1 [1, 1] [2, 1] [2, 1] [3, 2] [1, 1]
+['', 'x', '	Qabc abc abc', 'tail'] 3 1 6 3 3 [2, 1] [0, 0] [3, 1] [3, 2] [3, 1]
 1 change; before #6  0 seconds ago
-['x', 'QQ', 'Qabc abc abc', 'tail'] 1 1 5 1 1 [1, 1] [2, 1] [2, 1] [3, 2] [1, 1]
+['', 'x', 'Qabc abc abc', 'tail'] 3 1 5 3 3 [2, 1] [0, 0] [3, 1] [3, 2] [3, 1]
 "---
 
 6 more lines
@@ -775,20 +775,17 @@ number changes  when               saved
 
 6 more lines
 1 line less; before #2  0 seconds ago
-Error in {file}:
-line   22:
-E486: Pattern not found: [ex]
-['our fivE', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 4 1 1 [1, 1] [2, 1] [1, 1] [1, 1] [1, 1]
+['one two three', 'four five', 'EvEn eight nine', 'ten', 'eleven twelve'] 3 1 5 3 3 [2, 1] [3, 1] [3, 1] [3, 1] [3, 1]
 Already at newest change
-['our fivE', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 4 1 1 [1, 1] [2, 1] [1, 1] [1, 1] [1, 1]
-1 change; before #4  0 seconds ago
-['our five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 3 1 1 [1, 1] [2, 1] [1, 1] [1, 1] [1, 1]
-1 more line; before #2  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 2 [2, 1] [3, 1] [1, 1] [2, 1] [1, 1]
-0 changes; before #2  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 2 [2, 1] [3, 1] [1, 1] [2, 1] [1, 1]
+['one two three', 'four five', 'EvEn eight nine', 'ten', 'eleven twelve'] 3 1 5 3 3 [2, 1] [3, 1] [3, 1] [3, 1] [3, 1]
+1 change; before #5  0 seconds ago
+['one two three', 'four five', 'Even eight nine', 'ten', 'eleven twelve'] 3 1 4 3 3 [2, 1] [3, 1] [3, 1] [3, 1] [3, 1]
+1 more line; before #3  0 seconds ago
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 0 3 4 [2, 1] [3, 1] [3, 1] [4, 1] [3, 1]
+0 changes; before #3  0 seconds ago
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 0 3 4 [2, 1] [3, 1] [3, 1] [4, 1] [3, 1]
 Already at oldest change
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 2 [2, 1] [3, 1] [1, 1] [2, 1] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 0 3 4 [2, 1] [3, 1] [3, 1] [4, 1] [3, 1]
 "---
 
 5 more lines
@@ -1227,9 +1224,9 @@ E830: Undo number 4 not found
 6 more lines
 ['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'Qx', 'tenx', 'eleven twelvex'] 7 14 3 7 7 [2, 1] [3, 1] [1, 1] [2, 2147483647] [7, 14]
 7 changes; before #3  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'Q', 'ten', 'eleven twelve'] 1 13 2 1 7 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'Q', 'ten', 'eleven twelve'] 1 1 2 1 7 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 7 changes; after #3  0 seconds ago
-['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'Qx', 'tenx', 'eleven twelvex'] 1 14 3 1 7 [2, 1] [3, 1] [1, 1] [2, 2147483647] [7, 1]
+['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'Qx', 'tenx', 'eleven twelvex'] 1 1 3 1 7 [2, 1] [3, 1] [1, 1] [2, 2147483647] [7, 1]
 1 line less; before #2  0 seconds ago
 ['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 4 1 1 5 5 [2, 1] [3, 1] [1, 1] [2, 2147483647] [5, 1]
 6 fewer lines; before #1  0 seconds ago
@@ -1345,7 +1342,7 @@ number changes  when               saved
 ['', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 5 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 ['', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 5 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 line less; after #1  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 "---
 
 5 more lines
@@ -1524,18 +1521,18 @@ number changes  when               saved
 
 3 more lines
 1 change; before #2  0 seconds ago
-['a b c', 'd e f', 'g h i'] 3 5 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h i'] 3 1 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 Error in {file}:
 line   21:
 E830: Undo number 3 not found
-['a b c', 'd e f', 'g h i'] 3 5 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h i'] 3 1 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; after #2  0 seconds ago
-['a b c', 'd e f', 'g h iQ'] 3 6 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h iQ'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 Already at newest change
-['a b c', 'd e f', 'g h iQ'] 3 6 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h iQ'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 line   27:
 E830: Undo number 3 not found
-['a b c', 'd e f', 'g h iQ'] 3 6 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h iQ'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 "---
 
 5 more lines
@@ -1622,13 +1619,13 @@ Already at oldest change
 
 5 more lines
 1 line less; before #2  0 seconds ago
-['x', '', 'abc abc abc', 'tail'] 1 1 5 1 1 [1, 1] [2, 1] [1, 1] [1, 2147483647] [1, 1]
+['', 'x', 'abc abc abc', 'tail'] 3 1 5 3 3 [2, 1] [0, 0] [1, 1] [2, 2147483647] [3, 1]
 1 more line; after #1  0 seconds ago
-['', 'x', '', 'abc abc abc', 'tail'] 1 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['', 'x', '', 'abc abc abc', 'tail'] 3 1 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 0 changes; after #1  0 seconds ago
-['', 'x', '', 'abc abc abc', 'tail'] 1 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['', 'x', '', 'abc abc abc', 'tail'] 3 1 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; after #3  0 seconds ago
-['', 'x', '', 'abc abc abc', 'tail'] 1 1 3 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['', 'x', '', 'abc abc abc', 'tail'] 3 1 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 "---
 
 6 more lines
@@ -1778,9 +1775,9 @@ Already at oldest change
 3 more lines
 1 line less; before #3  0 seconds ago
 3 changes; before #4  0 seconds ago
-['a b c', 'a b c', 'd e f', ' h i'] 1 5 5 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
+['a b c', 'a b c', 'd e f', ' h i'] 1 1 5 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
 Already at newest change
-['a b c', 'a b c', 'd e f', ' h i'] 1 5 5 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
+['a b c', 'a b c', 'd e f', ' h i'] 1 1 5 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
 4 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 3 more lines; after #1  0 seconds ago
@@ -1816,13 +1813,13 @@ Already at oldest change
 
 5 more lines
 2 more lines; before #4  0 seconds ago
-['', ' abc abcQ', 'tail'] 2 1 5 2 2 [0, 0] [0, 0] [2, 1] [3, 2147483647] [2, 1]
+['', 'abc abc abc', 'tail'] 2 11 5 2 2 [0, 0] [0, 0] [2, 1] [3, 2147483647] [2, 12]
 1 change; before #5  0 seconds ago
-['', 'abc abc abcQ', 'tail'] 2 1 3 2 2 [0, 0] [0, 0] [2, 1] [3, 2147483647] [2, 1]
+['', 'abc abc abcQ', 'tail'] 2 12 3 2 2 [0, 0] [0, 0] [2, 1] [3, 2147483647] [2, 1]
 Error in {file}:
 line   28:
 E488: Trailing characters: x: undo 1x
-['', 'abc abc abcQ', 'tail'] 2 1 3 2 2 [0, 0] [0, 0] [2, 1] [3, 2147483647] [2, 1]
+['', 'abc abc abcQ', 'tail'] 2 12 3 2 2 [0, 0] [0, 0] [2, 1] [3, 2147483647] [2, 1]
 "---
 
 6 more lines
@@ -2096,14 +2093,14 @@ Already at oldest change
 5 more lines
 2 fewer lines; before #4  0 seconds ago
 1 line less; before #6  0 seconds ago
-['', 'x', 'Q', '', 'abc abc abc', 'tail'] 1 1 3 2 2 [2, 1] [4, 1] [1, 1] [2, 2147483647] [2, 1]
+['', 'x', 'Q', '', 'abc abc abc', 'tail'] 3 1 3 4 4 [2, 1] [4, 1] [1, 1] [2, 2147483647] [4, 1]
 Error in {file}:
 line   28:
 E790: undojoin is not allowed after undo
-['', 'x', 'Q', '', 'abc abc abc', 'tail'] 1 1 3 2 2 [2, 1] [4, 1] [1, 1] [2, 2147483647] [2, 1]
+['', 'x', 'Q', '', 'abc abc abc', 'tail'] 3 1 3 4 4 [2, 1] [4, 1] [1, 1] [2, 2147483647] [4, 1]
 line   30:
 E830: Undo number 1 not found
-['', 'x', 'Q', '', 'abc abc abc', 'tail'] 1 1 3 2 2 [2, 1] [4, 1] [1, 1] [2, 2147483647] [2, 1]
+['', 'x', 'Q', '', 'abc abc abc', 'tail'] 3 1 3 4 4 [2, 1] [4, 1] [1, 1] [2, 2147483647] [4, 1]
 1 line less; before #3  0 seconds ago
 ['', 'x', '', 'abc abc abc', 'tail'] 3 1 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 "---
@@ -2120,7 +2117,7 @@ Already at newest change
 Already at newest change
 ['', ''] 1 1 4 1 1 [0, 0] [0, 0] [2, 1] [2, 2147483647] [1, 1]
 4 more lines; after #2  0 seconds ago
-['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 14 2 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
+['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 1 2 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 6 fewer lines; after #3  0 seconds ago
 [''] 1 1 3 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 number changes  when               saved
@@ -2149,13 +2146,13 @@ E475: Invalid argument: 3x
 
 3 more lines
 3 changes; before #2  0 seconds ago
-['a b c', 'd e f', 'g h i'] 1 5 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i'] 1 1 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 3 changes; after #2  0 seconds ago
-['a b cx', 'd e fx', 'g h ix'] 1 6 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b cx', 'd e fx', 'g h ix'] 1 1 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 Error in {file}:
 line   23:
 E830: Undo number 3 not found
-['a b cx', 'd e fx', 'g h ix'] 1 6 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b cx', 'd e fx', 'g h ix'] 1 1 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 "---
 
 6 more lines
@@ -2530,9 +2527,9 @@ Already at newest change
 6 more lines
 ['one two threex', 'four fivex', 'Qx', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelveQ'] 7 14 4 7 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [7, 14]
 8 changes; after #2  0 seconds ago
-['one two three', 'four five', 'Q', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 2 1 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'Q', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 2 1 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [1, 1]
 7 changes; after #3  0 seconds ago
-['one two threex', 'four fivex', 'Qx', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 14 3 1 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [7, 1]
+['one two threex', 'four fivex', 'Qx', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 1 3 1 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [7, 1]
 1 change; after #4  0 seconds ago
 ['one two threex', 'four fivex', 'Qx', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelveQ'] 7 14 4 7 7 [2, 1] [4, 1] [1, 1] [2, 2147483647] [7, 1]
 "---
@@ -2627,15 +2624,15 @@ E488: Trailing characters: x: undo 1x
 3 more lines
 ['Qg h iQ', 'a b c', 'd e f', 'Qg h iQ'] 1 7 4 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 line less; before #4  0 seconds ago
-['a b c', 'd e f', 'Qg h iQ'] 1 5 3 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'Qg h iQ'] 3 7 3 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 1 more line; after #4  0 seconds ago
 ['Qg h iQ', 'a b c', 'd e f', 'Qg h iQ'] 1 7 4 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 Already at newest change
 ['Qg h iQ', 'a b c', 'd e f', 'Qg h iQ'] 1 7 4 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 line less; before #3  0 seconds ago
-['a b c', 'd e f', 'Qg h i'] 3 6 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'Qg h i'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; after #3  0 seconds ago
-['a b c', 'd e f', 'Qg h iQ'] 3 7 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'Qg h iQ'] 3 1 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 "---
 
 6 more lines
@@ -2959,15 +2956,16 @@ E486: Pattern not found: [ex]
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [2, 1]
 Already at oldest change
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [2, 1]
-Nothing to undo
+number changes  when               saved
+     2       2  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [2, 1]
 line   27:
 E488: Trailing characters: x: undo 1x
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [2, 1]
 Already at oldest change
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [2, 1]
-Already at newest change
-[''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [2, 1]
+4 more lines; after #2  0 seconds ago
+['one two three', 'seven eight nine', 'ten', 'eleven twelve'] 2 1 2 2 2 [0, 0] [0, 0] [1, 1] [2, 2147483647] [2, 1]
 "---
 
 5 more lines
@@ -3078,21 +3076,21 @@ number changes  when               saved
 6 more lines
 15 substitutions on 6 lines
 1 change; before #3  0 seconds ago
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvQ'] 6 13 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 13]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'Q twElvE'] 6 1 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 number changes  when               saved
      4       1  0 seconds ago
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvQ'] 6 13 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 13]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'Q twElvE'] 6 1 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 0 changes; before #4  0 seconds ago
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvQ'] 6 13 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 13]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'Q twElvE'] 6 1 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 Error in {file}:
 line   29:
 E475: Invalid argument: 3x
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvQ'] 6 13 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 13]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'Q twElvE'] 6 1 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 line   31:
 E488: Trailing characters: x: undo 1x
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvQ'] 6 13 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 13]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'Q twElvE'] 6 1 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 Already at newest change
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvQ'] 6 13 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 13]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'Q twElvE'] 6 1 4 6 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 "---
 
 3 more lines
@@ -3299,7 +3297,7 @@ Already at newest change
 5 more lines
 ['', '', 'x', ''] 1 1 4 1 1 [3, 1] [0, 0] [4, 1] [4, 2147483647] [1, 1]
 1 line less; before #4  0 seconds ago
-['', 'x', ''] 1 1 3 1 1 [2, 1] [0, 0] [3, 1] [3, 2147483647] [1, 1]
+['', 'x', ''] 3 1 3 1 1 [2, 1] [0, 0] [3, 1] [3, 2147483647] [1, 1]
 1 more line; after #4  0 seconds ago
 ['', '', 'x', ''] 1 1 4 1 1 [3, 1] [0, 0] [4, 1] [4, 2147483647] [1, 1]
 Already at newest change
@@ -3362,7 +3360,7 @@ number changes  when               saved
      4       2  0 seconds ago
 ['a b c', 'd e f', '	Q'] 3 2 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; before #3  0 seconds ago
-['a b c', 'd e f', '	g h i'] 3 2 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', '	g h i'] 3 4 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 "---
@@ -3400,7 +3398,7 @@ E475: Invalid argument: 3x
 1 more line; after #3  0 seconds ago
 ['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 1 3 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 1 line less; after #6  0 seconds ago
-['one two three four fiveQ', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 24 6 1 1 [1, 15] [2, 1] [1, 1] [1, 2147483647] [1, 1]
+['one two three four fiveQ', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 6 1 1 [1, 15] [2, 1] [1, 1] [1, 2147483647] [1, 1]
 1 more line; after #3  0 seconds ago
 ['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 1 3 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 Error in {file}:
@@ -3792,12 +3790,12 @@ E830: Undo number 4 not found
 3 more lines
 1 change; before #2  0 seconds ago
 1 change; before #3  0 seconds ago
-['a b c', 'd e f', 'g h i'] 3 5 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h i'] 3 3 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; after #3  0 seconds ago
-['a b c', 'd e f', 'g h Z'] 3 5 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g Z i'] 3 3 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; before #3  0 seconds ago
-['a b c', 'd e f', 'g h i'] 3 5 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
-['a b c', 'd e f', 'g h Z'] 3 5 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g h i'] 3 3 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b c', 'd e f', 'g Z i'] 3 3 0 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 "---
 
 3 more lines
@@ -4018,16 +4016,16 @@ line   18:
 E486: Pattern not found: [ex]
 ['onE two thrEEx', 'four fivEx', 'siEx', 'sEvEn Eight ninEx', 'tEnx', 'ElEvEn twElvEx'] 6 14 3 6 6 [2, 1] [3, 1] [6, 1] [6, 1] [6, 14]
 6 changes; before #3  0 seconds ago
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 13 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 1 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
 number changes  when               saved
      3       3  0 seconds ago
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 13 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 1 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
 line   29:
 E830: Undo number 4 not found
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 13 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 1 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
 number changes  when               saved
      3       3  0 seconds ago
-['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 13 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
+['onE two thrEE', 'four fivE', 'siE', 'sEvEn Eight ninE', 'tEn', 'ElEvEn twElvE'] 1 1 2 1 6 [2, 1] [3, 1] [6, 1] [6, 1] [1, 1]
 "---
 
 3 more lines
@@ -4148,7 +4146,7 @@ number changes  when               saved
 Already at newest change
 ['a b cx', 'd e fx', 'g h iQ'] 3 6 3 3 3 [2, 1] [3, 1] [3, 6] [3, 6] [3, 1]
 4 changes; before #2  0 seconds ago
-['a b c', 'd e f', 'g h i'] 1 5 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i'] 1 1 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 "---
@@ -4180,18 +4178,18 @@ E830: Undo number 4 not found
 3 more lines
 1 change; before #2  0 seconds ago
 1 line less; before #4  0 seconds ago
-['a b c', 'd e f', 'g h i', 'g h i'] 1 5 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i', 'g h i'] 1 1 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 0 changes; before #4  0 seconds ago
-['a b c', 'd e f', 'g h i', 'g h i'] 1 5 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i', 'g h i'] 1 1 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 0 changes; before #4  0 seconds ago
-['a b c', 'd e f', 'g h i', 'g h i'] 1 5 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i', 'g h i'] 1 1 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 Error in {file}:
 line   32:
 E475: Invalid argument: 3x
-['a b c', 'd e f', 'g h i', 'g h i'] 1 5 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i', 'g h i'] 1 1 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 line   34:
 E790: undojoin is not allowed after undo
-['a b c', 'd e f', 'g h i', 'g h i'] 1 5 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i', 'g h i'] 1 1 0 1 4 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 "---
 
 6 more lines
@@ -4213,7 +4211,7 @@ E488: Trailing characters: x: undo 1x
 6 more lines
 ['eleven twelveQ', 'one two three', 'four five', 'eleven twelve'] 1 14 5 1 1 [3, 1] [0, 0] [2, 1] [3, 2147483647] [1, 14]
 1 line less; before #4  0 seconds ago
-['one two three', 'four five', 'eleven twelve'] 1 13 3 1 1 [2, 1] [0, 0] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'eleven twelve'] 3 1 3 1 1 [2, 1] [0, 0] [1, 1] [2, 2147483647] [1, 1]
 2 more lines; before #3  0 seconds ago
 ['one two three', 'four five', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 2 3 4 [2, 1] [0, 0] [1, 1] [2, 2147483647] [3, 1]
 1 more line; before #2  0 seconds ago
@@ -4954,9 +4952,9 @@ Already at newest change
 
 3 more lines
 1 change; before #4  0 seconds ago
-['G H I', 'a b c', 'd e f', 'g h i'] 1 5 3 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
+['G H I', 'a b c', 'd e f', 'g h i'] 1 1 3 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 change; after #4  0 seconds ago
-['G H IQ', 'a b c', 'd e f', 'g h i'] 1 6 4 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
+['G H IQ', 'a b c', 'd e f', 'g h i'] 1 1 4 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 2 changes; after #2  0 seconds ago
 ['g h i', 'a b c', 'd e f', 'g h i'] 1 1 2 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 4 fewer lines; before #1  0 seconds ago
@@ -4995,7 +4993,7 @@ E830: Undo number 9 not found
 6 changes; before #3  0 seconds ago
 ['one two three', 'Q', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 2 1 4 2 2 [3, 1] [4, 1] [1, 1] [3, 2147483647] [2, 1]
 1 line less; before #4  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 1 2 2 [2, 1] [3, 1] [1, 1] [2, 2147483647] [2, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 2 2 [2, 1] [3, 1] [1, 1] [2, 2147483647] [2, 1]
 6 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 "---
@@ -5200,13 +5198,13 @@ Already at newest change
 
 3 more lines
 4 changes; before #2  0 seconds ago
-['a b c', 'd e f', 'g h i'] 1 5 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i'] 1 1 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 3 more lines; after #2  0 seconds ago
-['a b cx', 'd e fx', 'g h ix'] 1 6 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['a b cx', 'd e fx', 'g h ix'] 1 1 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 3 changes; before #2  0 seconds ago
-['a b c', 'd e f', 'g h i'] 1 5 1 1 3 [2, 1] [3, 1] [1, 1] [1, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i'] 1 1 1 1 3 [2, 1] [3, 1] [1, 1] [1, 2147483647] [1, 1]
 "---
 
 6 more lines
@@ -5260,7 +5258,7 @@ Already at newest change
 Already at newest change
 ['a b cx', 'd e fx', ' ix'] 3 3 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 3]
 3 changes; before #3  0 seconds ago
-['a b c', 'd e f', ' i'] 1 5 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', ' i'] 1 1 2 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 "---
 
 5 more lines
@@ -5303,11 +5301,11 @@ line   19:
 E830: Undo number 9 not found
 ['six', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 3 2 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 line less; before #2  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 1 more line; after #2  0 seconds ago
 ['six', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 3 2 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 line less; before #2  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 1 more line; after #2  0 seconds ago
 ['six', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 3 2 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 "---
@@ -5605,7 +5603,7 @@ E830: Undo number 1 not found
 
 6 more lines
 1 change; before #3  0 seconds ago
-['one two three', 'four five', 'six', 'ZZven eight nine', 'ZZn', 'eleven twelve'] 4 16 2 4 4 [2, 1] [3, 1] [4, 1] [5, 2] [4, 1]
+['one two three', 'four five', 'six', 'ZZven eight nine', 'ZZn', 'eleven twelve'] 4 1 2 4 4 [2, 1] [3, 1] [4, 1] [5, 2] [4, 1]
 6 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2] [1, 1]
 1 changes; before #1  0 seconds ago
@@ -5752,9 +5750,9 @@ E486: Pattern not found: [ex]
 6 fewer lines; before #5  0 seconds ago
 ['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'tenx', '	eleven twelvex'] 1 1 3 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 7 changes; before #2  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 13 1 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 6 changes; after #2  0 seconds ago
-['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 14 2 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
+['one two threex', 'four fivex', 'sixx', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 1 2 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 "---
 
 6 more lines
@@ -5888,7 +5886,7 @@ number changes  when               saved
 1 more line; before #5  0 seconds ago
 [' e f', 'a b c', ' e f', 'g h i'] 1 1 4 1 1 [3, 1] [4, 1] [4, 1] [4, 2147483647] [1, 1]
 1 line less; before #4  0 seconds ago
-['a b c', ' e f', 'g h i'] 1 1 3 1 1 [2, 1] [3, 1] [3, 1] [3, 2147483647] [1, 1]
+['a b c', ' e f', 'g h i'] 2 1 3 1 1 [2, 1] [3, 1] [3, 1] [3, 2147483647] [1, 1]
 1 more line; after #4  0 seconds ago
 [' e f', 'a b c', ' e f', 'g h i'] 2 1 4 1 1 [3, 1] [4, 1] [4, 1] [4, 2147483647] [1, 1]
 1 line less; after #5  0 seconds ago
@@ -6050,7 +6048,7 @@ Already at newest change
 6 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 1] [1, 1]
 4 more lines; after #4  0 seconds ago
-['one two three', 'four five', 'ten', 'eleven twelve'] 3 1 4 3 3 [2, 1] [0, 0] [3, 1] [3, 2147483647] [3, 1]
+['one two three', 'four five', 'ten', 'eleven twelve'] 3 2 4 3 3 [2, 1] [0, 0] [3, 1] [3, 2147483647] [3, 1]
 2 more lines; after #2  0 seconds ago
 ['eleven twelve', 'four five', 'one two three', 'seven eight nine', 'six', 'ten'] 3 1 2 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 6 changes; before #2  0 seconds ago
@@ -6084,9 +6082,9 @@ Already at newest change
 
 3 more lines
 2 changes; before #3  0 seconds ago
-['a b cd e fg h i'] 1 15 2 1 1 [1, 6] [1, 11] [1, 1] [1, 2147483647] [1, 1]
+['a b cd e fg h i'] 1 1 2 1 1 [1, 6] [1, 11] [1, 1] [1, 2147483647] [1, 1]
 1 change; after #3  0 seconds ago
-['a b cd e fg h ix'] 1 16 3 1 1 [1, 6] [1, 11] [1, 1] [1, 2147483647] [1, 1]
+['a b cd e fg h ix'] 1 1 3 1 1 [1, 6] [1, 11] [1, 1] [1, 2147483647] [1, 1]
 1 change; after #4  0 seconds ago
 ['Q'] 1 1 4 1 1 [1, 6] [1, 11] [1, 1] [1, 2147483647] [1, 1]
 0 changes; before #4  0 seconds ago
@@ -6145,20 +6143,20 @@ Already at newest change
 
 3 more lines
 4 changes; before #3  0 seconds ago
-['a b c', 'Q', 'd e f', 'g h i'] 1 5 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
+['a b c', 'Q', 'd e f', 'g h i'] 1 1 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
 Error in {file}:
 line   27:
 E488: Trailing characters: x: undo 1x
-['a b c', 'Q', 'd e f', 'g h i'] 1 5 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
+['a b c', 'Q', 'd e f', 'g h i'] 1 1 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
 number changes  when               saved
      3       1  0 seconds ago
-['a b c', 'Q', 'd e f', 'g h i'] 1 5 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
+['a b c', 'Q', 'd e f', 'g h i'] 1 1 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
 8 changes; before #3  0 seconds ago
-['a b c', 'Q', 'd e f', 'g h i'] 1 5 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
+['a b c', 'Q', 'd e f', 'g h i'] 1 1 0 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [1, 1]
 4 changes; after #3  0 seconds ago
-['a b cx', 'Qx', 'd e fx', 'g h ix'] 1 6 3 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [4, 1]
+['a b cx', 'Qx', 'd e fx', 'g h ix'] 1 1 3 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [4, 1]
 Already at newest change
-['a b cx', 'Qx', 'd e fx', 'g h ix'] 1 6 3 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [4, 1]
+['a b cx', 'Qx', 'd e fx', 'g h ix'] 1 1 3 1 4 [3, 1] [4, 1] [1, 1] [3, 2147483647] [4, 1]
 "---
 
 3 more lines
@@ -6197,17 +6195,17 @@ Already at newest change
 Already at newest change
 ['a b cx', 'd e fx', 'g h i'] 3 5 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 6]
 3 changes; before #3  0 seconds ago
-['a b c', 'd e f', 'g h i'] 1 5 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['a b c', 'd e f', 'g h i'] 1 1 1 1 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 "---
 
 6 more lines
 1 change; before #2  0 seconds ago
 1 change; before #3  0 seconds ago
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 3 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 1 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 1 change; after #2  0 seconds ago
 ['one two three', 'four five', '	six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 2 changes; after #3  0 seconds ago
-['one two three', 'four five', 'sixQ', 'seven eight nine', 'ten', 'eleven twelve'] 3 4 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
+['one two three', 'four five', 'sixQ', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 3 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 6 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 1 1 [0, 0] [0, 0] [1, 1] [1, 2147483647] [1, 1]
 1 changes; before #1  0 seconds ago
@@ -6242,9 +6240,9 @@ Already at newest change
 5 more lines
 2 more lines; before #3  0 seconds ago
 1 line less; before #4  0 seconds ago
-['', 'x', '', 'ZZc abc abc', 'tail'] 1 1 2 1 1 [2, 1] [3, 1] [3, 1] [4, 2] [1, 1]
+['', 'x', '', 'ZZc abc abc', 'tail'] 2 1 2 1 1 [2, 1] [3, 1] [3, 1] [4, 2] [1, 1]
 0 changes; after #2  0 seconds ago
-['', 'x', '', 'ZZc abc abc', 'tail'] 1 1 2 1 1 [2, 1] [3, 1] [3, 1] [4, 2] [1, 1]
+['', 'x', '', 'ZZc abc abc', 'tail'] 2 1 2 1 1 [2, 1] [3, 1] [3, 1] [4, 2] [1, 1]
 ['', 'x', '', 'abc abc abc', 'tail'] 3 1 1 3 4 [2, 1] [3, 1] [3, 1] [4, 2] [3, 1]
 "---
 
@@ -6468,7 +6466,7 @@ E475: Invalid argument: 3x
 7 changes; before #3  0 seconds ago
 ['one two three', 'four five', 'Q', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 2 3 3 [2, 1] [3, 1] [1, 1] [2, 2147483647] [3, 1]
 7 changes; after #4  0 seconds ago
-['one two threex', 'four fivex', 'x', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 14 4 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
+['one two threex', 'four fivex', 'x', 'seven eight ninex', 'tenx', 'eleven twelvex'] 1 1 4 1 6 [2, 1] [3, 1] [1, 1] [2, 2147483647] [6, 1]
 "---
 
 3 more lines
@@ -6645,11 +6643,11 @@ E830: Undo number 9 not found
 ['', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 3 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
 1 change; before #3  0 seconds ago
 ['six', 'one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 2 1 1 [3, 1] [4, 1] [2, 1] [3, 2147483647] [1, 1]
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 Error in {file}:
 line   23:
 E830: Undo number 2 not found
-['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 1 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
+['one two three', 'four five', 'six', 'seven eight nine', 'ten', 'eleven twelve'] 3 1 1 1 1 [2, 1] [3, 1] [1, 1] [2, 2147483647] [1, 1]
 "---
 
 5 more lines

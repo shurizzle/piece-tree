@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 id 3 pid 1
 info 3 ['/bin/sh', '-c', 'printf "a\nb"; printf "e" >&2; exit 3'] bytes job

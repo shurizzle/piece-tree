@@ -4,7 +4,7 @@
 Usage: python3 -I tools/conceal_oracle.py crates/rim/src/editor/conceal.cases
 Like `tools/visual_oracle.py` (a fresh `nvim` in a pty, keys, F5 writes what the window shows) for Normal, Insert, Visual (`v`, `V`, Ctrl-V),
 Select and the command line, with 'concealcursor' of every mode and window matches with the `Conceal` group. The test
-`concealcursor_modes_draw_as_neovim_does` runs the same keys in rim. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+`concealcursor_modes_draw_as_neovim_does` runs the same keys in rim. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys, random
 from concurrent.futures import ThreadPoolExecutor

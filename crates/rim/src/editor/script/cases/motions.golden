@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 1 1 ['Hello world. This is a test!  Is it? Yes.', '  Another line (with parens). "Quoted." And more...', '', 'Second para first line. Second sentence', 'continues here.  Third one.', '.SH Section heading', 'body after macro. More body.', '', '', '', 'After blanks.   Trailing spaces   ', 'last line no punct'] ''
 "---

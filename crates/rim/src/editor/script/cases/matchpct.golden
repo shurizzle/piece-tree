@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 2 15
 ['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
@@ -54,8 +54,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 1 1
@@ -64,8 +63,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 4 3
@@ -101,9 +99,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + ;', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 1
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 1
@@ -229,8 +226,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 13
@@ -441,9 +437,8 @@ NVIM v0.12.7
 ['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(gk)l']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 12
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 14
@@ -513,8 +508,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 5
@@ -583,8 +577,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 14
@@ -765,9 +758,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf("%d (", x);', '  if  { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+5 2
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 5 12
@@ -798,9 +790,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 2
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 27
@@ -835,9 +826,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') ', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 1
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 23
@@ -861,8 +851,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 7 14
@@ -956,9 +945,8 @@ NVIM v0.12.7
 ['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'fl']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 1
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 6
@@ -1124,9 +1112,8 @@ NVIM v0.12.7
 ['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', 'y</a> {( not \) matched']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 10
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 9
@@ -1170,9 +1157,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 11
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 1
@@ -1278,13 +1264,11 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 8
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 2
@@ -1296,8 +1280,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 15
@@ -1325,8 +1308,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 11
@@ -1488,9 +1470,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf;', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 6
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 1
@@ -1549,8 +1530,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 1 14
@@ -1599,9 +1579,8 @@ NVIM v0.12.7
 ['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', 'y</a> {( not \) matched']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 11
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 6
@@ -1612,9 +1591,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf("%d (", x);', '  if (a == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 5
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 11
@@ -1762,9 +1740,8 @@ NVIM v0.12.7
 ['#if FOO', '  a;', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+5 1
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 7 1
@@ -1793,8 +1770,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 17
@@ -1832,9 +1808,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 7
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 4 11
@@ -1855,9 +1830,8 @@ NVIM v0.12.7
 ['int main {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 10
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 1 8
@@ -1870,13 +1844,11 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 13
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 3 29
@@ -1950,8 +1922,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 19
@@ -1970,9 +1941,8 @@ NVIM v0.12.7
 ['int main {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 6
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 4 7
@@ -1995,9 +1965,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 12
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 13
@@ -2142,8 +2111,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 3
@@ -2188,8 +2156,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 11
@@ -2200,9 +2167,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + ;', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 12
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 14
@@ -2334,9 +2300,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf("%d ;', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 9
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 10
@@ -2368,9 +2333,8 @@ NVIM v0.12.7
 ['/* one', ' two ( */ (x)', 'a /* b */ ( c', '  d ) e', 'f(g[h{i}j]k)l']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 14
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 7 13
@@ -2400,9 +2364,8 @@ NVIM v0.12.7
 ['int main(void) {', '  printf;', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 8
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 1 3
@@ -2498,8 +2461,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 7
@@ -2564,8 +2526,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 17
@@ -2586,8 +2547,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 1 6
@@ -2636,9 +2596,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" +  + 2);', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 9
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 4 11
@@ -2654,9 +2613,8 @@ NVIM v0.12.7
 ['#if FOO', '  a;', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+5 1
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 1 1
@@ -2704,8 +2662,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 5 2
@@ -2725,8 +2682,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 13
@@ -2738,9 +2694,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+5 1
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 4
@@ -2768,8 +2723,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 5 5
@@ -2784,9 +2738,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 11
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 2 8
@@ -2860,9 +2813,8 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+4 11
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 7 5
@@ -2891,8 +2843,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 6 15
@@ -2972,8 +2923,7 @@ NVIM v0.12.7
 "---
 
 4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ', '  return (x + (y * 2));', '}']
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment )', '  return (x + (y * 2));', '}']
 "---
 
 4 7
@@ -3198,8 +3148,8 @@ NVIM v0.12.7
 "---
 
 3 18
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('' */', '  // line comment )', '  return (x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 5 19
@@ -3310,9 +3260,9 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 23);']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment x + (y * 2));', '}']
+3 18
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 5 2
@@ -3402,8 +3352,8 @@ NVIM v0.12.7
 "---
 
 6 10
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 3 1
@@ -3430,9 +3380,9 @@ NVIM v0.12.7
 ['#if FOO', '  a(b);', '#else', '  c[d];', '#endif', 'x = "a)b" + (1 \) + 2);', 'y = ''"'' + (3);']
 "---
 
-4 14
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('' */', '  // line comment )', '  return (x + (y * 2));', '}']
+6 10
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 6 19
@@ -3520,8 +3470,8 @@ NVIM v0.12.7
 "---
 
 3 18
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('' */', '  // line comment )', '  return (x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 6 19
@@ -3650,8 +3600,8 @@ NVIM v0.12.7
 "---
 
 6 10
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 5 2
@@ -3693,8 +3643,8 @@ NVIM v0.12.7
 "---
 
 6 10
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 1 2
@@ -3759,8 +3709,8 @@ NVIM v0.12.7
 "---
 
 3 18
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('' */', '  // line comment )', '  return (x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 6 10
@@ -3796,8 +3746,8 @@ NVIM v0.12.7
 "---
 
 3 18
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('' */', '  // line comment )', '  return (x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 3 1
@@ -3806,8 +3756,8 @@ NVIM v0.12.7
 "---
 
 3 18
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('' */', '  // line comment )', '  return (x + (y * 2));', '}']
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 1 9
@@ -3958,9 +3908,9 @@ NVIM v0.12.7
 ['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] ( not \) matched']
 "---
 
-5 19
-1 line less
-['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''('') { b = c[2]; }', '  /* comment ( */', '  // line comment x + (y * 2));', '}']
+3 18
+3 fewer lines
+['int main(void) {', '  printf("%d (", x);', '  if (a[1] == ''(''x + (y * 2));', '}']
 "---
 
 4 5

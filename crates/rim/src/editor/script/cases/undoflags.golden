@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 3 more lines
 ['zbcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 2
@@ -170,7 +170,7 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 3
 1 change; before #3  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 "---
 
 3 more lines
@@ -350,7 +350,7 @@ Already at newest change
 ['xabcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 29 1 unix 3
 ['xabcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 29 0 unix 3
 1 change; before #3  0 seconds ago
-['xabcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 27 1 unix 2
+['xabcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 2
 "---
 
 3 more lines
@@ -438,7 +438,7 @@ Already at newest change
 1 change; before #3  0 seconds ago
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 1 1 unix 2
 1 change; after #1  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 1
 "---
 
 3 more lines
@@ -821,7 +821,7 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyzh', 'second', 'third'] 1 27 1 unix 3
 ['abcdefghijklmnopqrstuvwxyzh', 'second', 'third'] 1 27 0 unix 3
 2 changes; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 "---
 
 3 more lines
@@ -842,7 +842,7 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 ['second', 'abcdefghijklmnopqrstuvwxyzhi', 'third'] 2 1 1 unix 3
 2 changes; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 1 1 unix 4
 ['second', 'abcdefghijklmnopqrstuvwxyzhi', 'third'] 2 28 1 unix 5
 "---
@@ -890,21 +890,21 @@ E486: Pattern not found: .
 ['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
-['abcdefghijklmnopqrstuvwxy', 'second', 'third'] 1 25 1 unix 3
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
+['bcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 3
 "---
 
 3 more lines
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 3
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 0 unix 3
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 unix 0
 ['hi'] 1 2 1 unix 4
 2 more lines; after #3  0 seconds ago
-['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 27 0 unix 3
+['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 1 0 unix 3
 ['second', 'abcdefghijklmnopqrstuvwxyzhi', 'third'] 2 1 1 unix 5
 "---
 
@@ -1101,7 +1101,7 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 1
 1 change; after #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 27 1 unix 2
+['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 1 1 unix 2
 "---
 
 3 more lines
@@ -1110,7 +1110,7 @@ Already at newest change
 ['bcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 2
 ['bcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 27 1 unix 3
 1 change; before #3  0 seconds ago
-['bcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 25 1 unix 2
+['bcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 2
 "---
 
 3 more lines
@@ -1225,7 +1225,7 @@ Already at oldest change
 3 more lines
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; after #1  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 unix 0
 ['hi'] 1 2 1 unix 3
@@ -1762,7 +1762,7 @@ Already at oldest change
 3 more lines
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 unix 0
 Already at oldest change
@@ -1860,13 +1860,13 @@ Already at newest change
 ['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 1 1 unix 2
 ['second', 'abcdefghijklmnopqrstuvwxyzhi', 'third'] 2 28 1 unix 3
 1 change; before #3  0 seconds ago
-['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 26 1 unix 2
-['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 26 0 unix 2
+['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 1 1 unix 2
+['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 1 0 unix 2
 1 change; after #3  0 seconds ago
-['second', 'abcdefghijklmnopqrstuvwxyzhi', 'third'] 2 27 1 unix 3
+['second', 'abcdefghijklmnopqrstuvwxyzhi', 'third'] 2 1 1 unix 3
 1 change; before #3  0 seconds ago
-['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 26 0 unix 2
-['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 26 1 unix 2
+['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 1 0 unix 2
+['second', 'abcdefghijklmnopqrstuvwxyz', 'third'] 2 1 1 unix 2
 "---
 
 3 more lines
@@ -2129,7 +2129,7 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 dos 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 dos 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 dos 1
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 1 dos 0
 3 more lines; after #1  0 seconds ago
@@ -2487,11 +2487,11 @@ Already at oldest change
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 0 unix 2
 1 change; after #1  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 0 changes; after #1  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 1 change; before #3  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 "---
 
 3 more lines
@@ -3093,7 +3093,7 @@ Already at newest change
 Already at newest change
 ['Xbcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 3
 1 change; before #3  0 seconds ago
-['Xbcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 unix 2
+['Xbcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 2
 "---
 
 3 more lines
@@ -3764,7 +3764,7 @@ Already at oldest change
 ['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 3
 1 change; before #3  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 "---
 
 3 more lines
@@ -3869,8 +3869,8 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyzhxi', 'second', 'third'] 1 28 1 unix 3
 ['abcdefghijklmnopqrstuvwxyzhxi', 'second', 'third'] 1 28 1 dos 3
 2 changes; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 dos 1
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 dos 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 dos 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 dos 1
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 1 dos 0
 "---
@@ -4092,7 +4092,7 @@ Already at newest change
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 dos 2
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 0 dos 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 dos 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 dos 1
 3 fewer lines; before #1  0 seconds ago
 [''] 1 1 0 dos 0
 "---
@@ -4281,7 +4281,7 @@ Already at newest change
 3 more lines
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 ['Xbcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 3
 Already at newest change
 ['Xbcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 3
@@ -4393,10 +4393,10 @@ Already at newest change
 ['second', 'Xbcdefghijklmnopqrstuvwxyz', 'third'] 2 1 1 unix 3
 ['second', 'Xbcdefghijklmnopqrstuvwxyzhi', 'third'] 2 28 1 unix 4
 1 change; before #4  0 seconds ago
-['second', 'Xbcdefghijklmnopqrstuvwxyz', 'third'] 2 26 1 unix 3
-['second', 'Xbcdefghijklmnopqrstuvwxyz', 'third'] 2 26 0 unix 3
+['second', 'Xbcdefghijklmnopqrstuvwxyz', 'third'] 2 1 1 unix 3
+['second', 'Xbcdefghijklmnopqrstuvwxyz', 'third'] 2 1 0 unix 3
 1 change; after #4  0 seconds ago
-['second', 'Xbcdefghijklmnopqrstuvwxyzhi', 'third'] 2 27 1 unix 4
+['second', 'Xbcdefghijklmnopqrstuvwxyzhi', 'third'] 2 1 1 unix 4
 "---
 
 3 more lines
@@ -4405,7 +4405,7 @@ Already at newest change
 1 change; before #3  0 seconds ago
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; after #1  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 1
 "---
 
 3 more lines
@@ -5361,10 +5361,10 @@ Already at newest change
 3 more lines
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 unix 1
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 1 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 1 unix 1
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 3
 Already at newest change
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 3
@@ -5490,9 +5490,9 @@ Already at newest change
 3 more lines
 ['abcdefghijklmnopqrstuvwxyzhi', 'second', 'third'] 1 28 1 unix 2
 1 change; before #2  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 0 changes; after #1  0 seconds ago
-['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 26 0 unix 1
+['abcdefghijklmnopqrstuvwxyz', 'second', 'third'] 1 1 0 unix 1
 "---
 
 3 more lines

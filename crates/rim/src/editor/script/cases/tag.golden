@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 a.c 6 1 1 1 ['a.c'] 2 1
 [['main', 1, 'a.c', [1, 1, 0]]]
@@ -295,7 +295,7 @@ a.c 10 1 1 1 ['a.c'] 2 1
 
 Error in {file}:
 line    9:
-E474: Invalid argument: tc=nosuch
+E474: Invalid value 'nosuch', expected one of: followic, ignore, match, followscs, smart: tc=nosuch
 a.c 1 1 1 1 ['a.c'] 1 0
 []
 "---
@@ -307,7 +307,7 @@ a.c 1 1 1 1 ['a.c'] 1 0
 
 Error in {file}:
 line    9:
-E474: Invalid argument: tc=
+E474: Invalid value '', expected one of: followic, ignore, match, followscs, smart: tc=
 followic
 a.c 1 1 1 1 ['a.c'] 1 0
 []
@@ -631,12 +631,12 @@ a.c 6 1 1 1 ['a.c'] 1 0
 []
 "---
 
-['zzz', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgcy_oush/a.c']]]
+['zzz', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp930v7wci/a.c']]]
 b.c 4 1 1 1 ['b.c'] 2 1
 [['zzz', 1, 'a.c', [1, 1, 0]]]
 "---
 
-['main', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpyy_u9mi5/a.c']]]
+['main', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp3mln5kns/a.c']]]
 a.c 6 1 1 1 ['a.c'] 2 1
 [['main', 1, 'a.c', [1, 1, 0]]]
 "---
@@ -686,7 +686,7 @@ a.c 6 1 1 1 ['a.c'] 2 1
 [['main', 1, 'a.c', [1, 1, 0]]]
 "---
 
-['helper', 'c', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpirgx9mzm/a.c']]]
+['helper', 'c', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpf0zq05q7/a.c']]]
 a.c 2 1 1 1 ['a.c'] 2 1
 [['helper', 1, 'a.c', [8, 10, 0]]]
 "---
@@ -696,7 +696,7 @@ a.c 6 1 1 1 ['a.c'] 2 1
 [['/ma', 1, 'a.c', [1, 1, 0]]]
 "---
 
-['u', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4k9yja2j/a.c']]]
+['u', '', [['buf_ffname', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzoht40ay/a.c']]]
 [['bufnr', 1], ['from', [1, 1, 1, 0]], ['matchnr', 1], ['tagname', 'u'], ['user_data', 'ud']]
 a.c 3 1 1 1 ['a.c'] 3 2
 [['u', 1, 'a.c', [1, 1, 0]], ['u', 1, 'a.c', [3, 1, 0]]]
@@ -708,7 +708,11 @@ b.c 2 1 1 1 ['b.c'] 2 1
 [['x', 2, 'a.c', [1, 1, 0]]]
 "---
 
-a.c 6 5 1 1 ['a.c'] 2 1
+Error in {file}:
+line   10:
+E987: Invalid return value from tagfunc
+E426: Tag not found: qq
+a.c 1 1 1 1 ['a.c'] 1 1
 [['qq', 1, 'a.c', [1, 1, 0]]]
 "---
 
@@ -766,7 +770,7 @@ a.c 1 1 2 2 ['a.c', 'a.c'] 1 0
 
 tag 2 of 3
 tag 3 of 3
-a.c 1 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpivz821pc/sub/c.h', 'a.c'] 1 0
+a.c 1 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaxwehu_q/sub/c.h', 'a.c'] 1 0
 []
 "---
 
@@ -816,9 +820,8 @@ a.c 8 10 2 2 ['a.c', 'a.c'] 1 0
 []
 "---
 
-  # pri kind tag               file
-  1 FSC f    helper            a.c
-               static int helper(int x)
+Select a tag:
+1:   FSC f    helper             a.c
 
 a.c 8 10 1 1 ['a.c'] 1 1
 [['helper', 1, 'a.c', [0, 1, 0]]]
@@ -865,87 +868,61 @@ a.c 1 1 1 1 ['a.c'] 1 1
 [['other', 1, 'a.c', [1, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
-
-b.c 4 1 1 1 ['b.c'] 2 1
-[['foo', 2, 'a.c', [1, 1, 0]]]
-"---
-
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
 a.c 1 1 1 1 ['a.c'] 1 1
 [['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
 a.c 1 1 1 1 ['a.c'] 1 1
 [['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
 a.c 1 1 1 1 ['a.c'] 1 1
 [['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C f    main              a.c
-               signature:(void)
-               int main(void)
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-a.c 6 1 1 1 ['a.c'] 2 1
-[['main', 1, 'a.c', [1, 1, 0]]]
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    Foo               a.c
-               int Foo = 1;
-  2 F C v    foo               a.c
-               int foo = 2;
-  3 F C f    nopat             a.c
-               this is not there
-  4 F C      nopat_x           a.c
-               int nopat_y;
-  5 F   v    foo               b.c
-               int foo = 3;
-  6 F   f    other             b.c
-               line:1
-               void other(void)
-  7 FS  v    foo               sub/c.h
-               int foo;
-  8     v    FOO               b.c
-               int FOO = 4;
+Select a tag:
+1:   F C f    main               a.c
 
-Error in {file}:
-line   10:
-E434: Can't find tag pattern
-a.c 1 1 1 1 ['a.c'] 2 1
-[['/o', 3, 'a.c', [1, 1, 0]]]
+a.c 1 1 1 1 ['a.c'] 1 1
+[['main', 1, 'a.c', [0, 1, 0]]]
+"---
+
+Select a tag:
+1:   F C v    Foo                a.c
+2:   F C v    foo                a.c
+3:   F C f    nopat              a.c
+4:   F C      nopat_x            a.c
+5:   F   v    foo                b.c
+6:   F   f    other              b.c
+7:   FS  v    foo                sub/c.h
+8:       v    FOO                b.c
+
+a.c 1 1 1 1 ['a.c'] 1 1
+[['/o', 1, 'a.c', [0, 1, 0]]]
 "---
 
 Error in {file}:
@@ -955,28 +932,22 @@ a.c 1 1 1 1 ['a.c'] 1 1
 [['nosuch', 1, 'a.c', [1, 1, 0]]]
 "---
 
-  # pri kind tag               file
-> 1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1: > F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-sub/c.h 1 1 1 1 ['sub/c.h'] 2 1
-[['foo', 3, 'a.c', [1, 1, 0]]]
+a.c 11 1 1 1 ['a.c'] 2 1
+[['foo', 1, 'a.c', [1, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-b.c 4 1 1 1 ['b.c'] 2 1
-[['foo', 2, 'a.c', [1, 1, 0]]]
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
 3
@@ -984,77 +955,59 @@ a.c 1 1 1 1 ['a.c'] 1 0
 []
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-b.c 4 1 1 1 ['b.c'] 2 1
-[['foo', 2, 'a.c', [1, 1, 0]]]
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
 a.c 6 1 1 1 ['a.c'] 2 1
 [['main', 1, 'a.c', [1, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-b.c 4 1 1 2 ['b.c', 'a.c'] 2 1
-[['foo', 2, 'a.c', [1, 1, 0]]]
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-b.c 4 1 1 2 ['b.c', 'a.c'] 2 1
-[['foo', 2, 'a.c', [1, 1, 0]]]
+a.c 1 1 1 1 ['a.c'] 1 1
+[['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
-a.c 1 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpnr22x9kv/b.c', 'a.c'] 1 0
+a.c 1 1 1 1 ['a.c'] 1 0
 []
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
 a.c 11 5 1 1 ['a.c'] 1 1
 [['foo', 1, 'a.c', [0, 1, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
 a.c 11 5 1 1 ['a.c'] 1 1
 [['foo', 1, 'a.c', [0, 1, 0]]]
@@ -1064,13 +1017,10 @@ a.c 6 1 1 1 ['a.c'] 2 1
 [['main', 1, 'a.c', [6, 5, 0]]]
 "---
 
-  # pri kind tag               file
-  1 F C v    foo               a.c
-               int foo = 2;
-  2 F   v    foo               b.c
-               int foo = 3;
-  3 FS  v    foo               sub/c.h
-               int foo;
+Select a tag:
+1:   F C v    foo                a.c
+2:   F   v    foo                b.c
+3:   FS  v    foo                sub/c.h
 
 a.c 11 7 1 1 ['a.c'] 1 1
 [['foo', 1, 'a.c', [0, 1, 0]]]
@@ -2186,7 +2136,7 @@ Error in {file}:
 line   10:
 E426: Tag not found: zeta
 3
-a.c 10 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn67w58y1/b.c', 'a.c'] 2 1
+a.c 10 1 2 2 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgqd0mc4q/b.c', 'a.c'] 2 1
 [['Foo', 1, 'a.c', [1, 1, 0]]]
 "---
 

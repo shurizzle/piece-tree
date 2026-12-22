@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 6 19 n ''
 ['(a "b" (c', ' "d)" e) f', ') g', 'h { i [ j ] }', '', '<a href="x">y</a> {( not \) matched']

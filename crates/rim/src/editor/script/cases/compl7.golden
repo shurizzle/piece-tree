@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'alpha', 6]] ['fs', 'b:'] ['first', 'alpha'] 5
 ['first', 'alpha', 'ZZalpha']
@@ -574,44 +574,44 @@ E565: Not allowed to change text or change window
 ['first', 'f', 'ZZf']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6]] [0] ['first', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6]] [1] ['first', 'added'] 5
 ['first', 'added', 'added']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6]] [0] ['first', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6]] [1] ['first', 'added'] 5
 ['first', 'added', 'dded']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6]] [0] ['first', 'alpha'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6]] [1] ['first', 'alpha'] 5
 ['first', 'alpha', 'ZZha']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=-1', 1, 'be', 3]] [0] ['first', 'be'] 2
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 1, 'be', 3]] [1] ['first', 'be'] 2
 ['first', 'be', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addeda', 7]] [0] ['first', 'addeda'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addeda', 7]] [1] ['first', 'addeda'] 6
 ['first', 'addeda', 'ZZaddeda']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=0', 1, 'adde', 5]] [0] ['first', 'adde'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'adde', 5]] [1, 1] ['first', 'adde'] 4
 ['first', 'adde', 'adde']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6]] [0, 0] ['first line', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6]] [1, 1] ['first line', 'added'] 5
 ['first line', 'added', 'Zdded']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6]] [0] ['first line', 'alpha'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6]] [1] ['first line', 'alpha'] 5
 ['first line', 'alpha', 'ZZpha']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  Al', 5]] [0] ['alpha beta', '  Al'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  Al', 5]] [1] ['alpha beta', '  Al'] 4
 ['alpha beta', '  Al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8]] [0] ['alpha beta', '  added'] 7
-['alpha beta', '  added', 'added']
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addede', 9]] [1] ['alpha beta', '  addede'] 8
+['alpha beta', '  addede', 'addede']
 "---
 
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''function'',selected=0', 1, 'alpha', 6]] [] ['first line', 'alpha'] 5
@@ -703,7 +703,7 @@ match 1 of 2
 ['first line', 'axy l', 'Zxy Z']
 "---
 
-[['ic', 'mode=''keyword'',selected=0', 1, '  alpha', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  alpha', 8], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  ', 3]] [0] ['alpha beta', '  Al', '  added', ''] 1
+[['ic', 'mode=''keyword'',selected=0', 1, '  alpha', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  alpha', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  ', 3]] [1] ['alpha beta', '  Al', '  added', ''] 1
 ['alpha beta', '  Al', '  added', '', 'ZZ', 'added', '']
 "---
 
@@ -738,7 +738,7 @@ E565: Not allowed to change text or change window
 ['first', 'x aonexl', 'ZonexZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['ic', 'mode=''function'',selected=0', 1, '  adde', 7], ['ic', 'mode=''function'',selected=0', 1, '  add', 6], ['ic', 'mode=''function'',selected=0', 1, '  ad', 5]] [0] ['alpha beta', '  ad'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['ic', 'mode=''function'',selected=-1', 0, '  adde', 7], ['ic', 'mode=''function'',selected=-1', 0, '  add', 6], ['ic', 'mode=''function'',selected=-1', 0, '  ad', 5]] [1, 1, 1, 1] ['alpha beta', '  ad'] 4
 ['alpha beta', '  ad', 'ad']
 "---
 
@@ -749,8 +749,8 @@ E121: Undefined variable: nosuchvar
 ['first', 'be', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'be', 3], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 1, 'be', 3], ['i', 'mode='''',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'adde', 5], ['i', 'mode='''',selected=-1', 0, 'add', 4]] [0, 0] ['first', 'add'] 3
-['first', 'add', 'add']
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'be', 3], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 0, 'be', 3], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'adde', 5]] [1, 1] ['first', 'adde'] 4
+['first', 'adde', 'adde']
 "---
 
 [['ic', 'mode=''keyword'',selected=-1', 0, 'alp', 4], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['i', 'mode='''',selected=-1', 0, 'alp', 4]] [] ['first', 'alp'] 3
@@ -804,7 +804,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'alp', 'alto', 'ZZ', 'alto']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  ', 3], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['ic', 'mode=''function'',selected=-1', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8]] [0, 0] ['alpha beta', '  Al', '  added'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  ', 3], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['ic', 'mode=''function'',selected=-1', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8]] [1, 1] ['alpha beta', '  Al', '  added'] 7
 ['alpha beta', '  Al', '  added', 'ZZ', 'added']
 "---
 
@@ -920,7 +920,7 @@ match 1 of 2
 ['first line', 'al', 'ZZ']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F:
 line    4:
 E121: Undefined variable: nosuchvar
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'b', 2]] [] ['first', 'be', 'b'] 1
@@ -960,7 +960,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'alxp', 'ZxZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=0', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=0', 1, 'add', 4]] [0] ['first', '', 'add'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 0, 'adde', 5], ['ic', 'mode=''omni'',selected=-1', 0, 'add', 4]] [1, 1, 1] ['first', '', 'add'] 3
 ['first', '', 'add', 'ZZ', 'add']
 "---
 
@@ -1203,7 +1203,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'one', 'ZZone']
 "---
 
-[['ic', 'mode=''keyword'',selected=-1', 0, 'be', 3], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=0', 1, 'adde', 5], ['ic', 'mode=''function'',selected=0', 1, 'add', 4], ['ic', 'mode=''function'',selected=0', 1, 'ad', 3]] [0] ['first', 'ad'] 2
+[['ic', 'mode=''keyword'',selected=-1', 0, 'be', 3], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 1, 'adde', 5], ['ic', 'mode=''function'',selected=-1', 1, 'add', 4], ['ic', 'mode=''function'',selected=-1', 1, 'ad', 3]] [1, 1, 1, 1] ['first', 'ad'] 2
 ['first', 'ad', 'ad']
 "---
 
@@ -1227,11 +1227,11 @@ E121: Undefined variable: nosuchvar
 ['alpha beta', '  Ala', 'ZZa']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added', 6], ['ic', 'mode=''keyword'',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added', 6]] [0, 0] ['first', 'be', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added', 6], ['ic', 'mode=''keyword'',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added', 6]] [1, 1] ['first', 'be', 'added'] 5
 ['first', 'be', 'added', 'ZZ', 'added']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F[2]..{file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F[2]..{file}[33]..function <lambda>2[1]..F:
 line    2:
 E605: Exception not caught: oops
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  ', 3]] [] ['alpha beta', '  Al', ''] 1
@@ -1327,7 +1327,7 @@ E605: Exception not caught: oops
 ['alpha beta', '  alto', 'alto']
 "---
 
-[['ic', 'mode=''keyword'',selected=-1', 0, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=-1', 0, 'x a', 4], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, ' ', 2]] [0] ['first', 'x a', ' '] 1
+[['ic', 'mode=''keyword'',selected=-1', 0, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=-1', 0, 'x a', 4], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, ' ', 2]] [1] ['first', 'x a', ' '] 1
 ['first', 'x a', ' ', 'Z', ' ']
 "---
 
@@ -1466,7 +1466,7 @@ Pattern not found
 ['first', 'be', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedp', 9]] [0, 0] ['alpha beta', '  addedp'] 8
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedp', 9]] [1, 1] ['alpha beta', '  addedp'] 8
 ['alpha beta', '  addedp', 'addedp']
 "---
 
@@ -1477,7 +1477,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'alxp', 'ZxZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=2', 1, '  added', 8], ['ic', 'mode=''keyword'',selected=1', 1, '  beta', 7]] [0, 0] ['alpha beta', '  added', '  beta'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=2', 1, '  added', 8], ['ic', 'mode=''keyword'',selected=1', 1, '  beta', 7]] [1, 1] ['alpha beta', '  added', '  beta'] 6
 ['alpha beta', '  added', '  beta', 'added', 'beta']
 "---
 
@@ -1513,7 +1513,7 @@ Pattern not found
 ['alpha beta', '  Appl', 'ZppZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 1, 'be', 2], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 1, 'be', 2], ['ic', 'mode=''function'',selected=1', 1, 'betae', 5]] [0, 0] ['first', 'betae'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 0, 'be', 2], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 0, 'be', 2], ['ic', 'mode=''function'',selected=1', 1, 'betae', 5]] [1, 1] ['first', 'betae'] 4
 ['first', 'betae', 'ZetaZ']
 "---
 
@@ -1585,8 +1585,8 @@ match 1 of 2
 ['firsZ']
 "---
 
-[['ic', 'mode=''keyword'',selected=-1', 0, 'alp', 4], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=0', 1, 'adde', 5], ['i', 'mode='''',selected=-1', 0, 'added', 6]] [0] ['first', 'added'] 5
-['first', 'added', 'dded']
+[['ic', 'mode=''keyword'',selected=-1', 0, 'alp', 4], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'adde', 5], ['i', 'mode='''',selected=-1', 0, '', 1]] [1, 1] ['first', 'adde', ''] 1
+['first', 'adde', '', 'dde', '']
 "---
 
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1]] [] ['first', ''] 1
@@ -1777,7 +1777,7 @@ E565: Not allowed to change text or change window
 ['first', 'x al', 'x', 'ZZ', 'x']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'p', 2]] [0] ['first', 'p'] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'p', 2]] [1] ['first', 'p'] 1
 ['first', 'p', 'ZpZ']
 "---
 
@@ -1800,7 +1800,7 @@ Pattern not found
 ['first line', 'al', 'firsty', 'ZZ', 'firsty']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addedp', 7], ['i', 'mode='''',selected=-1', 0, 'addedpx', 8]] [0, 0] ['first', 'addedpx'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addedp', 7], ['i', 'mode='''',selected=-1', 0, 'addedpx', 8]] [1, 1] ['first', 'addedpx'] 7
 ['first', 'addedpx', 'ddedpx']
 "---
 
@@ -1823,7 +1823,7 @@ E565: Not allowed to change text or change window
 ['first', 'x s1', 's1']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 1, 'be', 2], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 1, 'be', 2], ['i', 'mode='''',selected=-1', 0, 'e', 1], ['i', 'mode='''',selected=-1', 0, 'firste', 6], ['i', 'mode='''',selected=-1', 0, 'e', 1]] [0, 0] ['first', 'e'] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 0, 'be', 2], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 2], ['ic', 'mode=''function'',selected=0', 0, 'be', 2], ['i', 'mode='''',selected=-1', 0, 'e', 1], ['i', 'mode='''',selected=-1', 0, 'firste', 6], ['i', 'mode='''',selected=-1', 0, 'e', 1]] [1, 1] ['first', 'e'] 1
 ['first', 'e', 'Z']
 "---
 
@@ -1878,7 +1878,7 @@ Pattern not found
 ['first', 'be', '', 'ZZ', '']
 "---
 
-[['ic', 'mode=''keyword'',selected=-1', 0, 'be', 3], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added ', 7], ['i', 'mode='''',selected=-1', 0, 'added  ', 8]] [0] ['first', 'added  '] 7
+[['ic', 'mode=''keyword'',selected=-1', 0, 'be', 3], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added ', 7], ['i', 'mode='''',selected=-1', 0, 'added  ', 8]] [1] ['first', 'added  '] 7
 ['first', 'added  ', 'added  ']
 "---
 
@@ -1921,7 +1921,7 @@ E605: Exception not caught: oops
 ['first', '', '', 'ZZ', '']
 "---
 
-[['ic', 'mode=''keyword'',selected=0', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, '', 1], ['i', 'mode='''',selected=-1', 0, 'first', 6], ['i', 'mode='''',selected=-1', 0, 'firs', 5], ['ic', 'mode=''keyword'',selected=-1', 0, 'firs', 5], ['ic', 'mode=''keyword'',selected=-1', 0, 'firs', 5]] [0] ['firs'] 4
+[['ic', 'mode=''keyword'',selected=0', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'first', 6], ['i', 'mode='''',selected=-1', 0, 'firs', 5], ['ic', 'mode=''keyword'',selected=-1', 0, 'firs', 5], ['ic', 'mode=''keyword'',selected=-1', 0, 'firs', 5]] [1] ['firs'] 4
 ['firs', '']
 "---
 
@@ -1945,7 +1945,7 @@ E605: Exception not caught: oops
 ['first line', 'atwol', 'ZtwoZ']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F[2]..{file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F[2]..{file}[33]..function <lambda>2[1]..F:
 line    2:
 E605: Exception not caught: oops
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'x', 2]] [] ['first', 'x'] 1
@@ -2028,7 +2028,7 @@ E605: Exception not caught: oops
 ['alpha beta', '  Alp', 'ZZp']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'added', 6]] [0, 0] ['first line', 'al', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'added', 6]] [1, 1] ['first line', 'al', 'added'] 5
 ['first line', 'al', 'added', 'ZZ', 'added']
 "---
 
@@ -2052,7 +2052,7 @@ E605: Exception not caught: oops
 ['first', 'ber', 'ZZr']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=-1', 1, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=-1', 1, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x added', 8], ['ic', 'mode=''function'',selected=1', 1, 'x alpha', 8]] [0, 0] ['first', 'x alpha'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=-1', 0, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x added', 8], ['ic', 'mode=''function'',selected=1', 1, 'x alpha', 8]] [1, 1] ['first', 'x alpha'] 7
 ['first', 'x alpha', 'ZZpha']
 "---
 
@@ -2126,7 +2126,7 @@ match 1 of 7
 The only match
 Back at original
 The only match
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6]] [0, 0] ['first', '', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6]] [1, 1] ['first', '', 'added'] 5
 ['first', '', 'added', 'ZZ', 'added']
 "---
 
@@ -2220,7 +2220,7 @@ E565: Not allowed to change text or change window
 ['first', 'x alt', 'ZZt']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 1, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 0, 'x alx', 6], ['ic', 'mode=''omni'',selected=1', 1, 'x al', 5], ['ic', 'mode=''omni'',selected=-1', 1, 'x a', 4]] [0, 0] ['first', 'x a'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=-1', 0, 'x alx', 6], ['ic', 'mode=''omni'',selected=-1', 1, 'x al', 5], ['ic', 'mode=''omni'',selected=-1', 1, 'x a', 4]] [1, 1, 1, 1] ['first', 'x a'] 3
 ['first', 'x a', 'Z']
 "---
 
@@ -2381,7 +2381,7 @@ E565: Not allowed to change text or change window
 ['first', 'bonee', 'ZoneZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addede', 9], ['i', 'mode='''',selected=-1', 0, '  addede ', 10]] [0, 0] ['alpha beta', '  addede '] 9
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addede', 9], ['i', 'mode='''',selected=-1', 0, '  addede ', 10]] [1, 1] ['alpha beta', '  addede '] 9
 ['alpha beta', '  addede ', 'addede ']
 "---
 
@@ -2419,7 +2419,7 @@ E565: Not allowed to change text or change window
 ['first', 'alp', '', 'ZZ', '']
 "---
 
-[['ic', 'mode=''keyword'',selected=0', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'p', 2], ['i', 'mode='''',selected=-1', 0, 'p ', 3]] [0] ['first', 'p '] 2
+[['ic', 'mode=''keyword'',selected=0', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, 'p', 2], ['i', 'mode='''',selected=-1', 0, 'p ', 3]] [1, 1] ['first', 'p '] 2
 ['first', 'p ', 'ZZp ']
 "---
 
@@ -2512,7 +2512,7 @@ match 1 of 2
 ['first line', 'al', 's1x', 'ZZ', 's1x']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F:
 line    4:
 E565: Not allowed to change text or change window
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'f', 2]] [] ['first', 'f'] 1
@@ -2697,7 +2697,7 @@ E605: Exception not caught: oops
 ['first', 'x al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['i', 'mode='''',selected=-1', 0, '', 1]] [0] ['first', 'added', ''] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, '', 1]] [1] ['first', 'added', ''] 1
 ['first', 'added', '', 'added', '']
 "---
 
@@ -2712,7 +2712,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'ber', 'ZZr']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  Al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al ', 6]] [0, 0] ['alpha beta', '  Al '] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  Al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al ', 6]] [1, 1] ['alpha beta', '  Al '] 5
 ['alpha beta', '  Al ', 'ZZ ']
 "---
 
@@ -2725,7 +2725,7 @@ match 1 of 2
 ['first', '', 'al', 'ZZ', 'al']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F[2]..{file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F[2]..{file}[33]..function <lambda>2[1]..F:
 line    2:
 E605: Exception not caught: oops
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['i', 'mode='''',selected=-1', 0, 'x al', 5], ['i', 'mode='''',selected=-1', 0, '', 1]] [] ['first', ''] 1
@@ -2765,11 +2765,11 @@ match 1 of 2
 ['first', 'x al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 4], ['ic', 'mode=''function'',selected=0', 1, 'x al', 4], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 4], ['ic', 'mode=''function'',selected=0', 1, 'x al', 4], ['i', 'mode='''',selected=-1', 0, 'x l', 3], ['i', 'mode='''',selected=-1', 0, 'x l', 3]] [0, 0] ['first', 'x l'] 2
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 4], ['ic', 'mode=''function'',selected=0', 0, 'x al', 4], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 4], ['ic', 'mode=''function'',selected=0', 0, 'x al', 4], ['i', 'mode='''',selected=-1', 0, 'x l', 3], ['i', 'mode='''',selected=-1', 0, 'x l', 3]] [1, 1] ['first', 'x l'] 2
 ['first', 'x l', 'Z']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha ', 7]] [0] ['first', 'alpha '] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha ', 7]] [1] ['first', 'alpha '] 6
 ['first', 'alpha ', 'ZZha ']
 "---
 
@@ -2791,7 +2791,7 @@ Pattern not found
 ['first', 'x al', 'first', '', 'ZZ', 'first', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6]] [0, 0] ['first', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6]] [1, 1] ['first', 'added'] 5
 ['first', 'added', 'added']
 "---
 
@@ -2844,7 +2844,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'be', '^L', 'ZZ', '^L']
 "---
 
-Error in {file}[34]..function <lambda>1[1]..F:
+Error in {file}[34]..function <lambda>2[1]..F:
 line    4:
 E565: Not allowed to change text or change window
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1]] [] ['first', 'x al', ''] 1
@@ -2984,7 +2984,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'alpx', 'ZZx']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 3], ['ic', 'mode=''function'',selected=0', 1, 'addedp', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'addedp', 6], ['ic', 'mode=''omni'',selected=0', 0, 'addedp', 6], ['i', 'mode='''',selected=-1', 0, 'added p', 7], ['ic', 'mode=''keyword'',selected=1', 1, 'added addedp', 12], ['ic', 'mode=''keyword'',selected=0', 1, 'added firstp', 12]] [0, 0] ['first', 'added firstp'] 11
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 3], ['ic', 'mode=''function'',selected=0', 0, 'addedp', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'addedp', 6], ['ic', 'mode=''omni'',selected=0', 0, 'addedp', 6], ['i', 'mode='''',selected=-1', 0, 'added p', 7], ['ic', 'mode=''keyword'',selected=1', 1, 'added addedp', 12], ['ic', 'mode=''keyword'',selected=0', 1, 'added firstp', 12]] [1, 1] ['first', 'added firstp'] 11
 ['first', 'added firstp', 'dded firstZ']
 "---
 
@@ -3029,7 +3029,7 @@ match 1 of 2
 ['first', 'be', 'alphabet^L', 'ZZ', 'alphabet^L']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 2], ['ic', 'mode=''function'',selected=-1', 1, 'al', 2], ['i', 'mode='''',selected=-1', 0, 'a l', 3]] [0] ['first line', 'a l'] 2
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 2], ['ic', 'mode=''function'',selected=-1', 0, 'al', 2], ['i', 'mode='''',selected=-1', 0, 'a l', 3]] [1] ['first line', 'a l'] 2
 ['first line', 'a l', 'Z Z']
 "---
 
@@ -3175,7 +3175,7 @@ Back at original
 ['alpha beta', '  Alo', 'ZZo']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, '^L', 2], ['ic', 'mode=''keyword'',selected=-1', 0, '^Lfirst', 7], ['i', 'mode='''',selected=-1', 0, '^Lfirst', 7]] [0, 0] ['first', '^Lfirst'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, '^L', 2], ['ic', 'mode=''keyword'',selected=-1', 0, '^Lfirst', 7], ['i', 'mode='''',selected=-1', 0, '^Lfirst', 7]] [1, 1] ['first', '^Lfirst'] 6
 ['first', '^Lfirst', '^Lfirst']
 "---
 
@@ -3245,7 +3245,7 @@ E121: Undefined variable: nosuchvar
 ['first', 'betat', 'ZZtat']
 "---
 
-Error in {file}[34]..function <lambda>1[1]..F:
+Error in {file}[34]..function <lambda>2[1]..F:
 line    4:
 E565: Not allowed to change text or change window
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'x', 2]] [] ['first', 'be', 'x'] 1
@@ -3333,7 +3333,7 @@ match 1 of 2
 ['first', 'beone', 'ZZone']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added^L', 7], ['i', 'mode='''',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'adde', 5]] [0, 0] ['first', '', 'adde'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added^L', 7], ['i', 'mode='''',selected=-1', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'adde', 5]] [1, 1] ['first', '', 'adde'] 4
 ['first', '', 'adde', 'ZZ', 'adde']
 "---
 
@@ -3442,7 +3442,7 @@ E565: Not allowed to change text or change window
 ['first', 'alp', '', 'ZZ', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 1, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 1, '', 1], ['i', 'mode='''',selected=-1', 0, 'alp', 4], ['i', 'mode='''',selected=-1', 0, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'alr', 4]] [0, 0] ['first', 'alr'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'alp', 4], ['i', 'mode='''',selected=-1', 0, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'alr', 4]] [1, 1] ['first', 'alr'] 3
 ['first', 'alr', 'Zr']
 "---
 
@@ -3481,7 +3481,7 @@ Pattern not found
 ['first', 'alpone', 'ZZone']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'adde', 5]] [0, 0, 0] ['first', 'adde'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'adde', 5]] [1, 1, 1] ['first', 'adde'] 4
 ['first', 'adde', 'ZZadde']
 "---
 
@@ -3493,7 +3493,7 @@ Pattern not found
 ['first', 'x alo', 'ZZo']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F:
 line    4:
 E121: Undefined variable: nosuchvar
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''function'',selected=-1', 0, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'alr', 4]] [] ['first line', 'alr'] 3
@@ -3508,7 +3508,7 @@ E121: Undefined variable: nosuchvar
 ['first', '', 'oneone', '^L', 'ZZ', 'oneone', '^L']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 1, 'x al', 5], ['i', 'mode='''',selected=-1', 0, 'x al ', 6], ['ic', 'mode=''keyword'',selected=0', 1, 'x al ', 6], ['ic', 'mode=''keyword'',selected=1', 1, 'x al al', 8]] [0, 0] ['first', 'x al al'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 0, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 0, 'x al', 5], ['i', 'mode='''',selected=-1', 0, 'x al ', 6], ['ic', 'mode=''keyword'',selected=0', 1, 'x al ', 6], ['ic', 'mode=''keyword'',selected=1', 1, 'x al al', 8]] [1, 1] ['first', 'x al al'] 7
 ['first', 'x al al', 'ZZ al']
 "---
 
@@ -3547,7 +3547,7 @@ Pattern not found
 ['first', 'alp', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 3], ['ic', 'mode=''omni'',selected=0', 1, 'addedp', 6], ['ic', 'mode=''omni'',selected=0', 1, 'addep', 5], ['ic', 'mode=''omni'',selected=0', 1, 'addp', 4]] [0] ['first', 'addp'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 3], ['ic', 'mode=''omni'',selected=0', 0, 'addedp', 6], ['ic', 'mode=''omni'',selected=-1', 0, 'addep', 5], ['ic', 'mode=''omni'',selected=-1', 0, 'addp', 4]] [1, 1, 1] ['first', 'addp'] 3
 ['first', 'addp', 'ddZ']
 "---
 
@@ -3559,7 +3559,7 @@ Pattern not found
 ['first line', 'alphabetl', 'ZlphabetZ']
 "---
 
-[['ic', 'mode=''keyword'',selected=0', 1, 'first', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'first', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addedx', 7], ['i', 'mode='''',selected=-1', 0, '', 1]] [0] ['first line', 'al', 'addedx', ''] 1
+[['ic', 'mode=''keyword'',selected=0', 1, 'first', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'first', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addedx', 7], ['i', 'mode='''',selected=-1', 0, '', 1]] [1] ['first line', 'al', 'addedx', ''] 1
 ['first line', 'al', 'addedx', '', 'ZZ', 'addedx', '']
 "---
 
@@ -3626,7 +3626,7 @@ E565: Not allowed to change text or change window
 ['first line', 'al', '', 'ZZ', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, '', 1], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''function'',selected=2', 1, 'alpine', 7], ['ic', 'mode=''function'',selected=3', 1, 'beta', 5]] [0] ['first', 'alp', 'beta'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, '', 1], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''function'',selected=2', 1, 'alpine', 7], ['ic', 'mode=''function'',selected=3', 1, 'beta', 5]] [1] ['first', 'alp', 'beta'] 4
 ['first', 'alp', 'beta', 'ZZ', 'beta']
 "---
 
@@ -3653,7 +3653,7 @@ E121: Undefined variable: nosuchvar
 ['alpha beta', '  Alp', 'ZZp']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 1, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=0', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=0', 1, 'add', 4]] [0] ['first', 'add'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=0', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=0', 1, 'add', 4]] [1] ['first', 'add'] 3
 ['first', 'add', 'ZZadd']
 "---
 
@@ -3667,7 +3667,7 @@ Pattern not found
 ['first line', '^Ll', '^LZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['ic', 'mode=''function'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8]] [0, 0] ['alpha beta', '  added'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ix', 'mode=''ctrl_x'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['ic', 'mode=''function'',selected=-1', 0, '  added', 8], ['ic', 'mode=''function'',selected=0', 0, '  added', 8]] [1, 1] ['alpha beta', '  added'] 7
 ['alpha beta', '  added', 'added']
 "---
 
@@ -3692,7 +3692,7 @@ E565: Not allowed to change text or change window
 ['first', '', '', 'ZZ', '']
 "---
 
-Error in {file}[34]..function <lambda>1[1]..F:
+Error in {file}[34]..function <lambda>2[1]..F:
 line    4:
 E565: Not allowed to change text or change window
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=-1', 0, '', 1]] [] ['first', 'alp', ''] 1
@@ -3780,7 +3780,7 @@ E121: Undefined variable: nosuchvar
 ['alpha beta', '  Alx', 'ZZx']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F[2]..{file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F[2]..{file}[33]..function <lambda>2[1]..F:
 line    2:
 E605: Exception not caught: oops
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['i', 'mode='''',selected=-1', 0, 'x al', 5], ['i', 'mode='''',selected=-1', 0, 'x alt', 6]] [] ['first', 'x alt'] 5
@@ -3791,7 +3791,7 @@ E605: Exception not caught: oops
 ['first', '', 'alpha^Lp', 'ZZ', 'alpha^Lp']
 "---
 
-Error in {file}[33]..function <lambda>1[1]..F[2]..{file}[33]..function <lambda>1[1]..F:
+Error in {file}[33]..function <lambda>2[1]..F[2]..{file}[33]..function <lambda>2[1]..F:
 line    2:
 E605: Exception not caught: oops
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  A', 4]] [] ['alpha beta', '  A'] 3
@@ -3865,7 +3865,7 @@ Pattern not found
 ['first', 'Z']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=2', 1, 'alpine', 7]] [0] ['first', '', 'alpine'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=2', 1, 'alpine', 7]] [1] ['first', '', 'alpine'] 6
 ['first', '', 'alpine', 'ZZ', 'alpine']
 "---
 
@@ -3934,11 +3934,11 @@ E605: Exception not caught: oops
 ['first', 'x axxxl', 'ZxxxZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'addedp', 7]] [0, 0] ['first', 'be', 'addedp'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'addedp', 7]] [1, 1] ['first', 'be', 'addedp'] 6
 ['first', 'be', 'addedp', 'ZZ', 'addedp']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 1, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x al', 5], ['ic', 'mode=''function'',selected=1', 1, 'x alpha', 8], ['i', 'mode='''',selected=-1', 0, 'x alpha ', 9]] [0, 0] ['first', 'x alpha '] 8
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 0, 'x al', 5], ['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 0, 'x al', 5], ['ic', 'mode=''function'',selected=1', 1, 'x alpha', 8], ['i', 'mode='''',selected=-1', 0, 'x alpha ', 9]] [1, 1] ['first', 'x alpha '] 8
 ['first', 'x alpha ', 'ZZpha ']
 "---
 
@@ -4003,21 +4003,21 @@ E121: Undefined variable: nosuchvar
 ['first', 'be', 'ZZ']
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {a, b -> F(a, b)}
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('<lambda>2') function('<lambda>2') <lambda>2
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('<lambda>2')
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc={a, b -> F(a, b)}
+  completefunc=function('g:F', [1])
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-     funcref('F')
+     function('g:F')
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -4026,20 +4026,20 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-Error in {file}[17]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2 function('<lambda>4') function('<lambda>4') 
+function('<lambda>2') function('<lambda>2') <lambda>2 function('<lambda>4')
+Error in {file}[17]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[17]..function <lambda>1[1]..F:
+Error in {file}[17]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
-  omnifunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
+  omnifunc=function('<lambda>4')
 "---
 
-F F F s:F s:F 
+F F F <SNR>1_F <SNR>1_F 
 F F F 
 Error in {file}[18]..function F:
 line    3:
@@ -4056,7 +4056,7 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-     {a, b -> F(a, b)}
+     function('<lambda>2')
    
 line   17:
 E764: Option 'completefunc' is not set
@@ -4075,8 +4075,8 @@ E117: Unknown function: NoSuch
   omnifunc=F
 "---
 
-funcref('F') funcref('F') funcref('F') {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-funcref('F') funcref('F') funcref('F') {a, b -> F(a, b)}
+function('g:F') function('g:F') g:F function('<lambda>2') function('<lambda>2') <lambda>2
+g:F g:F g:F <lambda>2
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4084,11 +4084,11 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
-  omnifunc={a, b -> F(a, b)}
+  completefunc=g:F
+  omnifunc=<lambda>2
 "---
 
-funcref('F', [1]) funcref('F', [1])  funcref('F') funcref('F') 
+function('g:F', [1]) function('g:F', [1])  function('g:F') function('g:F') 
    
 Error in {file}:
 line   18:
@@ -4098,21 +4098,21 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}   function('F')
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} function('F')
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2   F
+<lambda>2 <lambda>2 <lambda>2 F
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
-  omnifunc=function('F')
+  completefunc=<lambda>2
+  omnifunc=F
 "---
 
-function('F') function('F')  function('F') function('F') function('F')
-function('F') function('F')  function('F')
+F F  F F F
+F F  F
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4120,8 +4120,8 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
-  omnifunc=function('F')
+  completefunc=F
+  omnifunc=F
 "---
 
 Error in {file}:
@@ -4137,7 +4137,7 @@ E764: Option 'completefunc' is not set
   omnifunc=NoSuch
 "---
 
-  <SNR>1_F {a, b -> F(a, b)} {a, b -> F(a, b)} 
+  <SNR>1_F function('<lambda>2') function('<lambda>2') 
 <SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   18:
@@ -4147,7 +4147,7 @@ E117: Unknown function: <SNR>1_F
   omnifunc=
 "---
 
-   function('F') function('F') 
+   F F 
    
 Error in {file}:
 line   18:
@@ -4157,7 +4157,7 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)}  F F F
+function('<lambda>2') function('<lambda>2')  F F F
    F
 Error in {file}:
 line   18:
@@ -4171,7 +4171,7 @@ Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-{a, b -> F(a, b)} {a, b -> F(a, b)}    
+function('<lambda>2') function('<lambda>2')    
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -4180,17 +4180,17 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{-> 1} {-> 1}  {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+function('<lambda>2') function('<lambda>2')  function('<lambda>4') function('<lambda>4') <lambda>4
+   <lambda>4
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=<lambda>4
 "---
 
-NoSuch NoSuch    {-> 1}
+NoSuch NoSuch    function('<lambda>2')
 NoSuch NoSuch  
 Error in {file}:
 line   17:
@@ -4213,8 +4213,8 @@ E764: Option 'completefunc' is not set
   omnifunc=NoSuch
 "---
 
-  funcref('F', [1])   <SNR>1_F
-  funcref('F', [1]) 
+  function('g:F', [1])   <SNR>1_F
+  function('g:F', [1]) 
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -4223,8 +4223,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F') funcref('F')    
-funcref('F') funcref('F')  
+function('g:F') function('g:F')    
+function('g:F') function('g:F')  
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4232,30 +4232,30 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} NoSuch NoSuch 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} NoSuch
-Error in {file}[17]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2 NoSuch NoSuch 
+function('<lambda>2') function('<lambda>2') <lambda>2 NoSuch
+Error in {file}[17]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[17]..function <lambda>1[1]..F:
+Error in {file}[17]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=NoSuch
 "---
 
-s:F s:F  NoSuch NoSuch 
-s:F s:F  NoSuch
+<SNR>1_F <SNR>1_F  NoSuch NoSuch 
+<SNR>1_F <SNR>1_F  NoSuch
 Error in {file}:
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=NoSuch
 "---
 
@@ -4263,10 +4263,10 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-{-> 1} {-> 1}    
-{-> 1} {-> 1}  
+function('<lambda>2') function('<lambda>2')    
+function('<lambda>2') function('<lambda>2')  
 ['al'] [] E474: Invalid argument: ofu={x
-  completefunc={-> 1}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
@@ -4274,7 +4274,7 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-     funcref('F')
+     function('g:F')
    
 line   17:
 E764: Option 'completefunc' is not set
@@ -4287,7 +4287,7 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   funcref('F') funcref('F') 
+   function('g:F') function('g:F') 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -4317,41 +4317,41 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-s:F s:F s:F   
-s:F s:F s:F 
+<SNR>1_F <SNR>1_F <SNR>1_F   
+<SNR>1_F <SNR>1_F <SNR>1_F 
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-     {-> 1}
-   {-> 1}
+     function('<lambda>2')
+   function('<lambda>2')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={-> 1}
+  omnifunc=function('<lambda>2')
 "---
 
-  <SNR>1_F s:F s:F s:F
-<SNR>1_F <SNR>1_F <SNR>1_F s:F
+  <SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F
+<SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
   completefunc=<SNR>1_F
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-  funcref('F', [1])   
-  funcref('F', [1]) 
+  function('g:F', [1])   
+  function('g:F', [1]) 
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -4363,7 +4363,7 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-s:F s:F    
+<SNR>1_F <SNR>1_F    
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -4389,31 +4389,31 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-   funcref('F', [1])
+   function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+   function('g:F', [1])
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
-<SNR>1_F <SNR>1_F    {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+<SNR>1_F <SNR>1_F    function('<lambda>2')
+   function('<lambda>2')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-  {-> 1}   
-  {-> 1} 
+  function('<lambda>2')   
+  function('<lambda>2') 
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -4431,23 +4431,23 @@ E117: Unknown function: <SNR>1_F
   omnifunc=F
 "---
 
-s:F s:F    funcref('F', [1])
-s:F s:F  
+<SNR>1_F <SNR>1_F    function('g:F', [1])
+<SNR>1_F <SNR>1_F  
 Error in {file}:
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1])    
-funcref('F', [1]) funcref('F', [1])  
+function('g:F', [1]) function('g:F', [1])    
+function('g:F', [1]) function('g:F', [1])  
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -4468,16 +4468,16 @@ Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}   
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} 
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2   
+function('<lambda>2') function('<lambda>2') <lambda>2 
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
@@ -4485,8 +4485,8 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-  funcref('F')   
-  funcref('F') 
+  function('g:F')   
+  function('g:F') 
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -4498,8 +4498,8 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-  {-> 1}   
-  {-> 1} 
+  function('<lambda>2')   
+  function('<lambda>2') 
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -4533,8 +4533,8 @@ E117: Unknown function: NoSuch
   omnifunc=
 "---
 
-  function('F') {a, b -> F(a, b)} {a, b -> F(a, b)} 
-function('F') function('F') function('F') 
+  F function('<lambda>2') function('<lambda>2') 
+F F F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4542,7 +4542,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=
 "---
 
@@ -4572,21 +4572,21 @@ E117: Unknown function: NoSuch
   omnifunc=
 "---
 
-  {a, b -> F(a, b)} NoSuch NoSuch 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} 
-Error in {file}[18]..function <lambda>1[1]..F:
+  function('<lambda>2') NoSuch NoSuch 
+function('<lambda>2') function('<lambda>2') function('<lambda>2') 
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
-  function('F') <SNR>1_F <SNR>1_F <SNR>1_F
-function('F') function('F') function('F') <SNR>1_F
+  F <SNR>1_F <SNR>1_F <SNR>1_F
+F F F <SNR>1_F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4594,7 +4594,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=<SNR>1_F
 "---
 
@@ -4608,18 +4608,18 @@ E117: Unknown function: <SNR>1_F
   omnifunc=
 "---
 
-   {a, b -> F(a, b)} {a, b -> F(a, b)} 
-   {a, b -> F(a, b)}
+   function('<lambda>2') function('<lambda>2') 
+   function('<lambda>2')
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
-function('F') function('F') function('F')   function('F')
-function('F') function('F') function('F') 
+F F F   F
+F F F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4627,7 +4627,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=
 "---
 
@@ -4635,27 +4635,27 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   funcref('F') funcref('F') funcref('F')
-   funcref('F')
+   function('g:F') function('g:F') g:F
+   function('g:F')
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F')
+  omnifunc=function('g:F')
 "---
 
-funcref('F', [1]) funcref('F', [1])    funcref('F', [1])
-funcref('F', [1]) funcref('F', [1])  
+function('g:F', [1]) function('g:F', [1])    function('g:F', [1])
+function('g:F', [1]) function('g:F', [1])  
 Error in {file}:
 line   17:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-  {-> 1} <SNR>1_F <SNR>1_F 
-  {-> 1} <SNR>1_F
+  function('<lambda>2') <SNR>1_F <SNR>1_F 
+  function('<lambda>2') <SNR>1_F
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
@@ -4677,21 +4677,21 @@ E764: Option 'completefunc' is not set
   omnifunc=NoSuch
 "---
 
-{-> 1} {-> 1}  funcref('F') funcref('F') funcref('F')
-{-> 1} {-> 1}  funcref('F')
+function('<lambda>2') function('<lambda>2')  function('g:F') function('g:F') g:F
+function('<lambda>2') function('<lambda>2')  function('g:F')
 ['al'] [] 
-  completefunc={-> 1}
-  omnifunc=funcref('F')
+  completefunc=function('<lambda>2')
+  omnifunc=function('g:F')
 "---
 
-  NoSuch funcref('F') funcref('F') funcref('F')
-NoSuch NoSuch NoSuch funcref('F')
+  NoSuch function('g:F') function('g:F') g:F
+NoSuch NoSuch NoSuch g:F
 Error in {file}:
 line   18:
 E117: Unknown function: NoSuch
 [''] [] E117: Unknown function: NoSuch
   completefunc=NoSuch
-  omnifunc=funcref('F')
+  omnifunc=g:F
 "---
 
   F   F
@@ -4704,51 +4704,51 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-F F    {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+F F    function('<lambda>2')
+   function('<lambda>2')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   function('F') function('F') 
-   function('F')
+   F F 
+   F
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
-   s:F s:F s:F
-   s:F
+   <SNR>1_F <SNR>1_F <SNR>1_F
+   <SNR>1_F
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
-<SNR>1_F <SNR>1_F <SNR>1_F funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-<SNR>1_F <SNR>1_F <SNR>1_F funcref('F', [1])
+<SNR>1_F <SNR>1_F <SNR>1_F function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+<SNR>1_F <SNR>1_F <SNR>1_F function('g:F', [1])
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
   completefunc=<SNR>1_F
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
-funcref('F') funcref('F') funcref('F')   function('F')
-funcref('F') funcref('F') funcref('F') function('F')
+function('g:F') function('g:F') g:F   F
+g:F g:F g:F F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4756,16 +4756,16 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
-  omnifunc=function('F')
+  completefunc=g:F
+  omnifunc=F
 "---
 
 Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-  {-> 1}   
-  {-> 1} 
+  function('<lambda>2')   
+  function('<lambda>2') 
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -4783,7 +4783,7 @@ E117: Unknown function: NoSuch
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1])    NoSuch
+function('g:F', [1]) function('g:F', [1])    NoSuch
    NoSuch
 Error in {file}:
 line   18:
@@ -4797,13 +4797,13 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   s:F s:F s:F
-   s:F
+   <SNR>1_F <SNR>1_F <SNR>1_F
+   <SNR>1_F
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
@@ -4819,8 +4819,8 @@ E764: Option 'completefunc' is not set
   omnifunc=<SNR>1_F
 "---
 
-  {a, b -> F(a, b)} <SNR>1_F <SNR>1_F 
-  {a, b -> F(a, b)} <SNR>1_F
+  function('<lambda>2') <SNR>1_F <SNR>1_F 
+  function('<lambda>2') <SNR>1_F
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -4846,7 +4846,7 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-function('F') function('F')    
+F F    
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -4859,7 +4859,7 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   {a, b -> F(a, b)} {a, b -> F(a, b)} 
+   function('<lambda>2') function('<lambda>2') 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -4872,27 +4872,27 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-s:F s:F s:F   
-s:F s:F s:F 
+<SNR>1_F <SNR>1_F <SNR>1_F   
+<SNR>1_F <SNR>1_F <SNR>1_F 
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-NoSuch NoSuch  function('F') function('F') 
-NoSuch NoSuch  function('F')
+NoSuch NoSuch  F F 
+NoSuch NoSuch  F
 Error in {file}:
 line   17:
 E117: Unknown function: NoSuch
 ['al'] [] E117: Unknown function: NoSuch
   completefunc=NoSuch
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
-F F  function('F') function('F') 
-F F  function('F')
+F F  F F 
+F F  F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4901,37 +4901,37 @@ line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
   completefunc=F
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
-  s:F {-> 1} {-> 1} 
-s:F s:F s:F 
+  <SNR>1_F function('<lambda>2') function('<lambda>2') 
+<SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-NoSuch NoSuch  {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-NoSuch NoSuch  {a, b -> F(a, b)}
+NoSuch NoSuch  function('<lambda>2') function('<lambda>2') <lambda>2
+NoSuch NoSuch  function('<lambda>2')
 Error in {file}:
 line   18:
 E117: Unknown function: NoSuch
 ['al'] [] E117: Unknown function: NoSuch
   completefunc=NoSuch
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-{-> 1} {-> 1} {-> 1}   
-{-> 1} {-> 1} {-> 1} 
+function('<lambda>2') function('<lambda>2') <lambda>2   
+function('<lambda>2') function('<lambda>2') <lambda>2 
 ['al'] [] E474: Invalid argument: ofu=1abc
-  completefunc={-> 1}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
@@ -4939,8 +4939,8 @@ Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-funcref('F') funcref('F') funcref('F')   
-funcref('F') funcref('F') funcref('F') 
+function('g:F') function('g:F') g:F   
+function('g:F') function('g:F') g:F 
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -4948,14 +4948,14 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
-{-> 1} {-> 1}  F F F
-{-> 1} {-> 1}  F
+function('<lambda>2') function('<lambda>2')  F F F
+function('<lambda>2') function('<lambda>2')  F
 ['al'] [] 
-  completefunc={-> 1}
+  completefunc=function('<lambda>2')
   omnifunc=F
 "---
 
@@ -4972,31 +4972,31 @@ E117: Unknown function: <SNR>1_F
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {a, b -> F(a, b)}
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('<lambda>2') function('<lambda>2') <lambda>2
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <lambda>2
 Error in {file}:
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc={a, b -> F(a, b)}
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
+  omnifunc=<lambda>2
 "---
 
 Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-   funcref('F', [1])
+   function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+   function('g:F', [1])
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
-function('F') function('F') function('F') s:F s:F s:F
-function('F') function('F') function('F') s:F
+F F F <SNR>1_F <SNR>1_F <SNR>1_F
+F F F <SNR>1_F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5004,11 +5004,11 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=function('F')
-  omnifunc=s:F
+  completefunc=F
+  omnifunc=<SNR>1_F
 "---
 
-  <SNR>1_F funcref('F', [1]) funcref('F', [1]) 
+  <SNR>1_F function('g:F', [1]) function('g:F', [1]) 
 <SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   18:
@@ -5022,7 +5022,7 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   {a, b -> F(a, b)} {a, b -> F(a, b)} 
+   function('<lambda>2') function('<lambda>2') 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -5035,7 +5035,7 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-     funcref('F', [1])
+     function('g:F', [1])
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -5044,8 +5044,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  {-> 1}   <SNR>1_F
-  {-> 1} 
+  function('<lambda>2')   <SNR>1_F
+  function('<lambda>2') 
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -5058,21 +5058,21 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-   funcref('F', [1])
+   function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+   function('g:F', [1])
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
 Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-  {-> 1}   
-  {-> 1} 
+  function('<lambda>2')   
+  function('<lambda>2') 
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -5097,7 +5097,7 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-funcref('F', [1]) funcref('F', [1])    
+function('g:F', [1]) function('g:F', [1])    
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -5106,8 +5106,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F') funcref('F')    {a, b -> F(a, b)}
-funcref('F') funcref('F')  
+function('g:F') function('g:F')    function('<lambda>2')
+function('g:F') function('g:F')  
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5115,7 +5115,7 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
@@ -5145,18 +5145,18 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1])    {-> 1}
-funcref('F', [1]) funcref('F', [1])  
+function('g:F', [1]) function('g:F', [1])    function('<lambda>2')
+function('g:F', [1]) function('g:F', [1])  
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-function('F') function('F') function('F') {a, b -> F(a, b)} {a, b -> F(a, b)} 
-function('F') function('F') function('F') 
+F F F function('<lambda>2') function('<lambda>2') 
+F F F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5164,7 +5164,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=
 "---
 
@@ -5172,8 +5172,8 @@ Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-  funcref('F')   
-funcref('F') funcref('F') funcref('F') 
+  function('g:F')   
+function('g:F') function('g:F') function('g:F') 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5181,18 +5181,18 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) s:F s:F s:F
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) s:F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <SNR>1_F <SNR>1_F <SNR>1_F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <SNR>1_F
 Error in {file}:
 line   17:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc=s:F
+  completefunc=function('g:F', [1])
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
@@ -5208,13 +5208,13 @@ E764: Option 'completefunc' is not set
   omnifunc=<SNR>1_F
 "---
 
-  funcref('F', [1]) NoSuch NoSuch 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+  function('g:F', [1]) NoSuch NoSuch 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 [''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -5234,34 +5234,34 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{-> 1} {-> 1}  {a, b -> F(a, b)} {a, b -> F(a, b)} 
-{-> 1} {-> 1}  {a, b -> F(a, b)}
+function('<lambda>2') function('<lambda>2')  function('<lambda>4') function('<lambda>4') 
+function('<lambda>2') function('<lambda>2')  function('<lambda>4')
 ['al'] [] 
-  completefunc={-> 1}
-  omnifunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
+  omnifunc=function('<lambda>4')
 "---
 
-  s:F <SNR>1_F <SNR>1_F <SNR>1_F
-s:F s:F s:F <SNR>1_F
+  <SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F
+<SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=<SNR>1_F
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}   {-> 1}
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} {-> 1}
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2   function('<lambda>4')
+<lambda>2 <lambda>2 <lambda>2 function('<lambda>4')
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
-  omnifunc={-> 1}
+  completefunc=<lambda>2
+  omnifunc=function('<lambda>4')
 "---
 
      <SNR>1_F
@@ -5274,21 +5274,21 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{-> 1} {-> 1} {-> 1} s:F s:F s:F
-{-> 1} {-> 1} {-> 1} s:F
+function('<lambda>2') function('<lambda>2') <lambda>2 <SNR>1_F <SNR>1_F <SNR>1_F
+<lambda>2 <lambda>2 <lambda>2 <SNR>1_F
 [''] [] 
-  completefunc={-> 1}
-  omnifunc=s:F
+  completefunc=<lambda>2
+  omnifunc=<SNR>1_F
 "---
 
-  <SNR>1_F   {a, b -> F(a, b)}
-<SNR>1_F <SNR>1_F <SNR>1_F {a, b -> F(a, b)}
+  <SNR>1_F   function('<lambda>2')
+<SNR>1_F <SNR>1_F <SNR>1_F function('<lambda>2')
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
   completefunc=<SNR>1_F
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -5317,8 +5317,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  s:F   funcref('F', [1])
-  s:F 
+  <SNR>1_F   function('g:F', [1])
+  <SNR>1_F 
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -5327,14 +5327,14 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  funcref('F') s:F s:F s:F
-  funcref('F') s:F
+  function('g:F') <SNR>1_F <SNR>1_F <SNR>1_F
+  function('g:F') <SNR>1_F
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
@@ -5357,26 +5357,26 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   funcref('F', [1]) funcref('F', [1]) 
-   funcref('F', [1])
+   function('g:F', [1]) function('g:F', [1]) 
+   function('g:F', [1])
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
-s:F s:F    s:F
-   s:F
+<SNR>1_F <SNR>1_F    <SNR>1_F
+   <SNR>1_F
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
-F F    s:F
+F F    <SNR>1_F
 F F  
 Error in {file}[17]..function F:
 line    3:
@@ -5434,18 +5434,18 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) <SNR>1_F <SNR>1_F <SNR>1_F
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) <SNR>1_F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <SNR>1_F <SNR>1_F <SNR>1_F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <SNR>1_F
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=<SNR>1_F
 "---
 
-F F F funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-F F F funcref('F', [1])
+F F F function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+F F F function('g:F', [1])
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5454,7 +5454,7 @@ line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
   completefunc=F
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
   <SNR>1_F   
@@ -5471,23 +5471,23 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+   function('<lambda>2') function('<lambda>2') <lambda>2
+   <lambda>2
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=<lambda>2
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   funcref('F')
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) funcref('F')
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   function('g:F')
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('g:F')
 Error in {file}:
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc=funcref('F')
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
+  omnifunc=function('g:F')
 "---
 
   <SNR>1_F NoSuch NoSuch 
@@ -5539,13 +5539,13 @@ E764: Option 'completefunc' is not set
   omnifunc=F
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -5562,14 +5562,14 @@ E117: Unknown function: <SNR>1_F
   omnifunc=
 "---
 
-  NoSuch s:F s:F s:F
-NoSuch NoSuch NoSuch s:F
+  NoSuch <SNR>1_F <SNR>1_F <SNR>1_F
+NoSuch NoSuch NoSuch <SNR>1_F
 Error in {file}:
 line   18:
 E117: Unknown function: NoSuch
 [''] [] E117: Unknown function: NoSuch
   completefunc=NoSuch
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
@@ -5602,34 +5602,34 @@ E117: Unknown function: Words
   omnifunc=
 "---
 
-{-> 1} {-> 1}  {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-{-> 1} {-> 1}  {a, b -> F(a, b)}
+function('<lambda>2') function('<lambda>2')  function('<lambda>4') function('<lambda>4') <lambda>4
+function('<lambda>2') function('<lambda>2')  function('<lambda>4')
 ['al'] [] 
-  completefunc={-> 1}
-  omnifunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
+  omnifunc=function('<lambda>4')
 "---
 
-s:F s:F s:F s:F s:F s:F
-s:F s:F s:F s:F
+<SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F
+<SNR>1_F <SNR>1_F <SNR>1_F <SNR>1_F
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
-  omnifunc=s:F
+  completefunc=<SNR>1_F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-     function('F')
-   function('F')
+     F
+   F
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
 Error in {file}:
@@ -5645,17 +5645,17 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-   funcref('F', [1]) funcref('F', [1]) 
-   funcref('F', [1])
+   function('g:F', [1]) function('g:F', [1]) 
+   function('g:F', [1])
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
-NoSuch NoSuch NoSuch funcref('F') funcref('F') 
+NoSuch NoSuch NoSuch function('g:F') function('g:F') 
 NoSuch NoSuch NoSuch 
 Error in {file}:
 line   18:
@@ -5665,17 +5665,17 @@ E117: Unknown function: NoSuch
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {-> 1} {-> 1} {-> 1}
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {-> 1}
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('<lambda>2') function('<lambda>2') <lambda>2
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) function('<lambda>2')
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc={-> 1}
+  completefunc=function('g:F', [1])
+  omnifunc=function('<lambda>2')
 "---
 
-{-> 1} {-> 1}    NoSuch
+function('<lambda>2') function('<lambda>2')    NoSuch
    NoSuch
 Error in {file}:
 line   18:
@@ -5701,37 +5701,37 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}   {a, b -> F(a, b)}
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2   function('<lambda>4')
+<lambda>2 <lambda>2 <lambda>2 function('<lambda>4')
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
-  omnifunc={a, b -> F(a, b)}
+  completefunc=<lambda>2
+  omnifunc=function('<lambda>4')
 "---
 
 Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-     s:F
-   s:F
+     <SNR>1_F
+   <SNR>1_F
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-   funcref('F') funcref('F') 
+   function('g:F') function('g:F') 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -5744,13 +5744,13 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   funcref('F') funcref('F') 
-   funcref('F')
+   function('g:F') function('g:F') 
+   function('g:F')
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F')
+  omnifunc=function('g:F')
 "---
 
 Error in {file}:
@@ -5766,18 +5766,18 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-   function('F') function('F') function('F')
-   function('F')
+   F F F
+   F
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
-  {a, b -> F(a, b)}   
-  {a, b -> F(a, b)} 
+  function('<lambda>2')   
+  function('<lambda>2') 
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -5786,8 +5786,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-function('F') function('F') function('F')   <SNR>1_F
-function('F') function('F') function('F') 
+F F F   <SNR>1_F
+F F F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5795,7 +5795,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=
 "---
 
@@ -5803,17 +5803,17 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   funcref('F') funcref('F') 
-   funcref('F')
+   function('g:F') function('g:F') 
+   function('g:F')
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F')
+  omnifunc=function('g:F')
 "---
 
-  funcref('F')   
-funcref('F') funcref('F') funcref('F') 
+  function('g:F')   
+function('g:F') function('g:F') function('g:F') 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5821,7 +5821,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
@@ -5829,8 +5829,8 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-function('F') function('F') function('F')   
-function('F') function('F') function('F') 
+F F F   
+F F F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -5838,7 +5838,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=
 "---
 
@@ -5855,23 +5855,23 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-s:F s:F    funcref('F')
-s:F s:F  
+<SNR>1_F <SNR>1_F    function('g:F')
+<SNR>1_F <SNR>1_F  
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-s:F s:F s:F   s:F
-s:F s:F s:F 
+<SNR>1_F <SNR>1_F <SNR>1_F   <SNR>1_F
+<SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
@@ -5885,34 +5885,34 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) NoSuch NoSuch NoSuch
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) NoSuch
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) NoSuch NoSuch NoSuch
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) NoSuch
 Error in {file}:
 line   17:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=NoSuch
 "---
 
-  funcref('F') {a, b -> F(a, b)} {a, b -> F(a, b)} 
-  funcref('F') {a, b -> F(a, b)}
+  function('g:F') function('<lambda>2') function('<lambda>2') 
+  function('g:F') function('<lambda>2')
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
-  funcref('F', [1]) {-> 1} {-> 1} {-> 1}
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) {-> 1}
+  function('g:F', [1]) function('<lambda>2') function('<lambda>2') <lambda>2
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <lambda>2
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 [''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc={-> 1}
+  completefunc=function('g:F', [1])
+  omnifunc=<lambda>2
 "---
 
 NoSuch NoSuch  <SNR>1_F <SNR>1_F 
@@ -5929,13 +5929,13 @@ Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-   {-> 1} {-> 1} {-> 1}
-   {-> 1}
+   function('<lambda>2') function('<lambda>2') <lambda>2
+   <lambda>2
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={-> 1}
+  omnifunc=<lambda>2
 "---
 
 Error in {file}:
@@ -5951,14 +5951,14 @@ E764: Option 'completefunc' is not set
   omnifunc=F
 "---
 
-<SNR>1_F <SNR>1_F    {-> 1}
-   {-> 1}
+<SNR>1_F <SNR>1_F    function('<lambda>2')
+   function('<lambda>2')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={-> 1}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -6000,36 +6000,36 @@ E764: Option 'completefunc' is not set
   omnifunc=F
 "---
 
-   {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+   function('<lambda>2') function('<lambda>2') <lambda>2
+   function('<lambda>2')
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-     {-> 1}
-   {-> 1}
+     function('<lambda>2')
+   function('<lambda>2')
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={-> 1}
+  omnifunc=function('<lambda>2')
 "---
 
-  s:F NoSuch NoSuch 
-s:F s:F s:F 
+  <SNR>1_F NoSuch NoSuch 
+<SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
@@ -6053,13 +6053,13 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   {-> 1} {-> 1} 
-   {-> 1}
+   function('<lambda>2') function('<lambda>2') 
+   function('<lambda>2')
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={-> 1}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -6078,27 +6078,27 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-<SNR>1_F <SNR>1_F <SNR>1_F {-> 1} {-> 1} {-> 1}
-<SNR>1_F <SNR>1_F <SNR>1_F {-> 1}
+<SNR>1_F <SNR>1_F <SNR>1_F function('<lambda>2') function('<lambda>2') <lambda>2
+<SNR>1_F <SNR>1_F <SNR>1_F function('<lambda>2')
 Error in {file}:
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
   completefunc=<SNR>1_F
-  omnifunc={-> 1}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-     function('F')
-   function('F')
+     F
+   F
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
 Error in {file}:
@@ -6114,13 +6114,13 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   funcref('F')
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   function('g:F')
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   17:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -6128,22 +6128,22 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   17:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -6164,7 +6164,7 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-function('F') function('F')    
+F F    
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -6183,33 +6183,33 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  function('F') {a, b -> F(a, b)} {a, b -> F(a, b)} 
-  function('F') {a, b -> F(a, b)}
+  F function('<lambda>2') function('<lambda>2') 
+  F function('<lambda>2')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
-{-> 1} {-> 1} {-> 1} {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-{-> 1} {-> 1} {-> 1} {a, b -> F(a, b)}
+function('<lambda>2') function('<lambda>2') <lambda>2 function('<lambda>4') function('<lambda>4') <lambda>4
+function('<lambda>2') function('<lambda>2') <lambda>2 function('<lambda>4')
 ['al'] [] 
-  completefunc={-> 1}
-  omnifunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
+  omnifunc=function('<lambda>4')
 "---
 
 Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -6229,7 +6229,7 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-function('F') function('F')    
+F F    
    
 Error in {file}:
 line   18:
@@ -6239,21 +6239,21 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)}    funcref('F', [1])
-   funcref('F', [1])
+function('<lambda>2') function('<lambda>2')    function('g:F', [1])
+   function('g:F', [1])
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
 Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   {-> 1} {-> 1} 
+   function('<lambda>2') function('<lambda>2') 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -6266,12 +6266,12 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-  s:F   
-s:F s:F s:F 
+  <SNR>1_F   
+<SNR>1_F <SNR>1_F <SNR>1_F 
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
@@ -6302,17 +6302,17 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-funcref('F') funcref('F') funcref('F') funcref('F') funcref('F') funcref('F')
-funcref('F') funcref('F') funcref('F') funcref('F')
+function('g:F') function('g:F') g:F function('g:F') function('g:F') g:F
+g:F g:F g:F g:F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6320,8 +6320,8 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
-  omnifunc=funcref('F')
+  completefunc=g:F
+  omnifunc=g:F
 "---
 
 Error in {file}:
@@ -6337,7 +6337,7 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-   {a, b -> F(a, b)} {a, b -> F(a, b)} 
+   function('<lambda>2') function('<lambda>2') 
    
 Error in {file}:
 line   18:
@@ -6347,21 +6347,21 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-s:F s:F  {a, b -> F(a, b)} {a, b -> F(a, b)} 
-s:F s:F  {a, b -> F(a, b)}
+<SNR>1_F <SNR>1_F  function('<lambda>2') function('<lambda>2') 
+<SNR>1_F <SNR>1_F  function('<lambda>2')
 Error in {file}:
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
-  omnifunc={a, b -> F(a, b)}
+  completefunc=<SNR>1_F
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-     function('F')
+     F
    
 line   17:
 E764: Option 'completefunc' is not set
@@ -6374,16 +6374,16 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+   function('<lambda>2') function('<lambda>2') <lambda>2
+   <lambda>2
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=<lambda>2
 "---
 
-funcref('F') funcref('F')  funcref('F') funcref('F') 
+function('g:F') function('g:F')  function('g:F') function('g:F') 
    
 Error in {file}:
 line   18:
@@ -6393,8 +6393,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-function('F') function('F') function('F') funcref('F', [1]) funcref('F', [1]) 
-function('F') function('F') function('F') funcref('F', [1])
+F F F function('g:F', [1]) function('g:F', [1]) 
+F F F function('g:F', [1])
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6402,8 +6402,8 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
-  omnifunc=funcref('F', [1])
+  completefunc=F
+  omnifunc=function('g:F', [1])
 "---
 
 Error in {file}:
@@ -6449,13 +6449,13 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   function('F') function('F') function('F')
-   function('F')
+   F F F
+   F
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
 Error in {file}:
@@ -6475,16 +6475,16 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-  s:F   
-s:F s:F s:F 
+  <SNR>1_F   
+<SNR>1_F <SNR>1_F <SNR>1_F 
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-s:F s:F  <SNR>1_F <SNR>1_F <SNR>1_F
+<SNR>1_F <SNR>1_F  <SNR>1_F <SNR>1_F <SNR>1_F
    <SNR>1_F
 Error in {file}:
 line   18:
@@ -6498,8 +6498,8 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-  s:F   
-  s:F 
+  <SNR>1_F   
+  <SNR>1_F 
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -6520,18 +6520,18 @@ E117: Unknown function: Words
   omnifunc=<SNR>1_F
 "---
 
-s:F s:F s:F {-> 1} {-> 1} 
-s:F s:F s:F 
+<SNR>1_F <SNR>1_F <SNR>1_F function('<lambda>2') function('<lambda>2') 
+<SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-  s:F   {a, b -> F(a, b)}
-  s:F 
+  <SNR>1_F   function('<lambda>2')
+  <SNR>1_F 
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
@@ -6540,18 +6540,18 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-<SNR>1_F <SNR>1_F <SNR>1_F   function('F')
-<SNR>1_F <SNR>1_F <SNR>1_F function('F')
+<SNR>1_F <SNR>1_F <SNR>1_F   F
+<SNR>1_F <SNR>1_F <SNR>1_F F
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
   completefunc=<SNR>1_F
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
-funcref('F') funcref('F')  NoSuch NoSuch NoSuch
-funcref('F') funcref('F')  NoSuch
+function('g:F') function('g:F')  NoSuch NoSuch NoSuch
+function('g:F') function('g:F')  NoSuch
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6559,7 +6559,7 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=NoSuch
 "---
 
@@ -6567,14 +6567,14 @@ Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-  {-> 1}   
-{-> 1} {-> 1} {-> 1} 
+  function('<lambda>2')   
+function('<lambda>2') function('<lambda>2') function('<lambda>2') 
 [''] [] E474: Invalid argument: ofu=1abc
-  completefunc={-> 1}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1])  function('F') function('F') 
+function('g:F', [1]) function('g:F', [1])  F F 
    
 Error in {file}:
 line   18:
@@ -6588,8 +6588,8 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-  funcref('F')   
-  funcref('F') 
+  function('g:F')   
+  function('g:F') 
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -6601,21 +6601,21 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-{a, b -> F(a, b)} {a, b -> F(a, b)}    
-{a, b -> F(a, b)} {a, b -> F(a, b)}  
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2')    
+function('<lambda>2') function('<lambda>2')  
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
-  F {-> 1} {-> 1} {-> 1}
-F F F {-> 1}
+  F function('<lambda>2') function('<lambda>2') <lambda>2
+F F F <lambda>2
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6624,24 +6624,24 @@ line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
   completefunc=F
-  omnifunc={-> 1}
+  omnifunc=<lambda>2
 "---
 
 Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-function('F') function('F') function('F') {a, b -> F(a, b)} {a, b -> F(a, b)} 
-function('F') function('F') function('F') {a, b -> F(a, b)}
+F F F function('<lambda>2') function('<lambda>2') 
+F F F function('<lambda>2')
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6649,18 +6649,18 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
-  omnifunc={a, b -> F(a, b)}
+  completefunc=F
+  omnifunc=function('<lambda>2')
 "---
 
-   {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+   function('<lambda>2') function('<lambda>2') <lambda>2
+   function('<lambda>2')
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -6680,24 +6680,24 @@ E117: Unknown function: Words
   omnifunc=
 "---
 
-  funcref('F', [1]) F F 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+  function('g:F', [1]) F F 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 [''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1])    {a, b -> F(a, b)}
-   {a, b -> F(a, b)}
+function('g:F', [1]) function('g:F', [1])    function('<lambda>2')
+   function('<lambda>2')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
      
@@ -6710,8 +6710,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-function('F') function('F') function('F')   F
-function('F') function('F') function('F') 
+F F F   F
+F F F 
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6719,22 +6719,22 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   function('F')
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) function('F')
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) F
 Error in {file}:
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc=function('F')
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
+  omnifunc=F
 "---
 
-  funcref('F') F F F
-funcref('F') funcref('F') funcref('F') F
+  function('g:F') F F F
+function('g:F') function('g:F') function('g:F') F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6742,12 +6742,12 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=F
 "---
 
-F F F   function('F')
-F F F function('F')
+F F F   F
+F F F F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6756,7 +6756,7 @@ line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
   completefunc=F
-  omnifunc=function('F')
+  omnifunc=F
 "---
 
 <SNR>1_F <SNR>1_F <SNR>1_F   <SNR>1_F
@@ -6769,8 +6769,8 @@ E117: Unknown function: <SNR>1_F
   omnifunc=
 "---
 
-  funcref('F') F F 
-  funcref('F') F
+  function('g:F') F F 
+  function('g:F') F
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -6796,35 +6796,35 @@ E117: Unknown function: Words
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)}  F F 
-{a, b -> F(a, b)} {a, b -> F(a, b)}  F
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2')  F F 
+function('<lambda>2') function('<lambda>2')  F
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=F
 "---
 
-   funcref('F', [1]) funcref('F', [1]) 
-   funcref('F', [1])
+   function('g:F', [1]) function('g:F', [1]) 
+   function('g:F', [1])
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
 Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-funcref('F') funcref('F') funcref('F')   
-funcref('F') funcref('F') funcref('F') 
+function('g:F') function('g:F') g:F   
+function('g:F') function('g:F') g:F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6832,7 +6832,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
@@ -6846,8 +6846,8 @@ E764: Option 'completefunc' is not set
   omnifunc=<SNR>1_F
 "---
 
-funcref('F') funcref('F') funcref('F')   s:F
-funcref('F') funcref('F') funcref('F') s:F
+function('g:F') function('g:F') g:F   <SNR>1_F
+g:F g:F g:F <SNR>1_F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6855,30 +6855,30 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=funcref('F')
-  omnifunc=s:F
+  completefunc=g:F
+  omnifunc=<SNR>1_F
 "---
 
 Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   {-> 1} {-> 1} {-> 1}
-   {-> 1}
+   function('<lambda>2') function('<lambda>2') <lambda>2
+   <lambda>2
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={-> 1}
+  omnifunc=<lambda>2
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   <SNR>1_F
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) <SNR>1_F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   <SNR>1_F
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) <SNR>1_F
 Error in {file}:
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
   omnifunc=<SNR>1_F
 "---
 
@@ -6898,8 +6898,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  function('F') <SNR>1_F <SNR>1_F <SNR>1_F
-function('F') function('F') function('F') <SNR>1_F
+  F <SNR>1_F <SNR>1_F <SNR>1_F
+F F F <SNR>1_F
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6907,7 +6907,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc=function('F')
+  completefunc=F
   omnifunc=<SNR>1_F
 "---
 
@@ -6915,7 +6915,7 @@ Error in {file}:
 line   12:
 E700: Unknown function: NoSuch
 E474: Invalid argument: cfu=function('NoSuch')
-   s:F s:F 
+   <SNR>1_F <SNR>1_F 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -6941,21 +6941,21 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-{a, b -> F(a, b)} {a, b -> F(a, b)}    
-{a, b -> F(a, b)} {a, b -> F(a, b)}  
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2')    
+function('<lambda>2') function('<lambda>2')  
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
-F F  {a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}
-F F  {a, b -> F(a, b)}
+F F  function('<lambda>2') function('<lambda>2') <lambda>2
+F F  function('<lambda>2')
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -6964,7 +6964,7 @@ line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
   completefunc=F
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -6997,7 +6997,7 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   funcref('F') funcref('F') 
+   function('g:F') function('g:F') 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -7006,10 +7006,10 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{-> 1} {-> 1}  <SNR>1_F <SNR>1_F <SNR>1_F
-{-> 1} {-> 1}  <SNR>1_F
+function('<lambda>2') function('<lambda>2')  <SNR>1_F <SNR>1_F <SNR>1_F
+function('<lambda>2') function('<lambda>2')  <SNR>1_F
 ['al'] [] 
-  completefunc={-> 1}
+  completefunc=function('<lambda>2')
   omnifunc=<SNR>1_F
 "---
 
@@ -7039,7 +7039,7 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-F F  {a, b -> F(a, b)} {a, b -> F(a, b)} 
+F F  function('<lambda>2') function('<lambda>2') 
    
 Error in {file}:
 line   18:
@@ -7065,8 +7065,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F') funcref('F') funcref('F') NoSuch NoSuch 
-funcref('F') funcref('F') funcref('F') NoSuch
+function('g:F') function('g:F') g:F NoSuch NoSuch 
+function('g:F') function('g:F') g:F NoSuch
 Error in {file}[17]..function F:
 line    3:
 E117: Unknown function: Start
@@ -7074,7 +7074,7 @@ Error in {file}[17]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=NoSuch
 "---
 
@@ -7082,10 +7082,10 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-{-> 1} {-> 1}    
-{-> 1} {-> 1}  
+function('<lambda>2') function('<lambda>2')    
+function('<lambda>2') function('<lambda>2')  
 ['al'] [] E474: Invalid argument: ofu={x
-  completefunc={-> 1}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
@@ -7093,7 +7093,7 @@ Error in {file}:
 line   12:
 E921: Invalid callback argument
 E474: Invalid argument: cfu=1abc
-   s:F s:F 
+   <SNR>1_F <SNR>1_F 
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -7102,18 +7102,18 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-NoSuch NoSuch  funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-   funcref('F', [1])
+NoSuch NoSuch  function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+   function('g:F', [1])
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
-  funcref('F', [1])   function('F')
-  funcref('F', [1]) 
+  function('g:F', [1])   F
+  function('g:F', [1]) 
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
@@ -7122,17 +7122,17 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-s:F s:F    
-s:F s:F  
+<SNR>1_F <SNR>1_F    
+<SNR>1_F <SNR>1_F  
 Error in {file}:
 line   17:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-<SNR>1_F <SNR>1_F  s:F s:F 
+<SNR>1_F <SNR>1_F  <SNR>1_F <SNR>1_F 
    
 Error in {file}:
 line   18:
@@ -7158,28 +7158,28 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-s:F s:F  function('F') function('F') 
-s:F s:F  function('F')
+<SNR>1_F <SNR>1_F  F F 
+<SNR>1_F <SNR>1_F  F
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 ['al'] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
-  omnifunc=function('F')
+  completefunc=<SNR>1_F
+  omnifunc=F
 "---
 
-   s:F s:F s:F
-   s:F
+   <SNR>1_F <SNR>1_F <SNR>1_F
+   <SNR>1_F
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=s:F
+  omnifunc=<SNR>1_F
 "---
 
-function('F') function('F') function('F') funcref('F') funcref('F') funcref('F')
-function('F') function('F') function('F') funcref('F')
+F F F function('g:F') function('g:F') g:F
+F F F function('g:F')
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -7187,8 +7187,8 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=function('F')
-  omnifunc=funcref('F')
+  completefunc=F
+  omnifunc=function('g:F')
 "---
 
 Error in {file}:
@@ -7204,7 +7204,7 @@ E117: Unknown function: <SNR>1_F
   omnifunc=
 "---
 
-NoSuch NoSuch NoSuch   {-> 1}
+NoSuch NoSuch NoSuch   function('<lambda>2')
 NoSuch NoSuch NoSuch 
 Error in {file}:
 line   18:
@@ -7214,18 +7214,18 @@ E117: Unknown function: NoSuch
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   18:
-E118: Too many arguments for function: F
-[''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+E118: Too many arguments for function: g:F
+[''] [] E118: Too many arguments for function: g:F
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-  funcref('F', [1])   F
-  funcref('F', [1]) 
+  function('g:F', [1])   F
+  function('g:F', [1]) 
 Error in {file}:
 line   17:
 E764: Option 'completefunc' is not set
@@ -7234,21 +7234,21 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-{a, b -> F(a, b)} {a, b -> F(a, b)}    NoSuch
-{a, b -> F(a, b)} {a, b -> F(a, b)}  
-Error in {file}[18]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2')    NoSuch
+function('<lambda>2') function('<lambda>2')  
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
-funcref('F') funcref('F') funcref('F')   funcref('F')
-funcref('F') funcref('F') funcref('F') 
+function('g:F') function('g:F') g:F   function('g:F')
+function('g:F') function('g:F') g:F 
 Error in {file}[18]..function F:
 line    3:
 E117: Unknown function: Start
@@ -7256,7 +7256,7 @@ Error in {file}[18]..function F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc=funcref('F')
+  completefunc=function('g:F')
   omnifunc=
 "---
 
@@ -7290,7 +7290,7 @@ E117: Unknown function: Words
   omnifunc=
 "---
 
-s:F s:F    NoSuch
+<SNR>1_F <SNR>1_F    NoSuch
    NoSuch
 Error in {file}:
 line   18:
@@ -7300,7 +7300,7 @@ E764: Option 'completefunc' is not set
   omnifunc=NoSuch
 "---
 
-     funcref('F')
+     function('g:F')
    
 Error in {file}:
 line   17:
@@ -7314,8 +7314,8 @@ Error in {file}:
 line   13:
 E700: Unknown function: NoSuch
 E474: Invalid argument: ofu=function('NoSuch')
-  {-> 1}   
-  {-> 1} 
+  function('<lambda>2')   
+  function('<lambda>2') 
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
@@ -7323,27 +7323,27 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  {a, b -> F(a, b)} funcref('F') funcref('F') funcref('F')
-  {a, b -> F(a, b)} funcref('F')
+  function('<lambda>2') function('g:F') function('g:F') g:F
+  function('<lambda>2') function('g:F')
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F')
+  omnifunc=function('g:F')
 "---
 
 Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-   {a, b -> F(a, b)} {a, b -> F(a, b)} 
-   {a, b -> F(a, b)}
+   function('<lambda>2') function('<lambda>2') 
+   function('<lambda>2')
 line   18:
 E764: Option 'completefunc' is not set
 ['al'] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc={a, b -> F(a, b)}
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -7375,7 +7375,7 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-   {-> 1} {-> 1} 
+   function('<lambda>2') function('<lambda>2') 
    
 Error in {file}:
 line   18:
@@ -7385,17 +7385,17 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  s:F   
-s:F s:F s:F 
+  <SNR>1_F   
+<SNR>1_F <SNR>1_F <SNR>1_F 
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
+  completefunc=<SNR>1_F
   omnifunc=
 "---
 
-funcref('F') funcref('F')  s:F s:F 
+function('g:F') function('g:F')  <SNR>1_F <SNR>1_F 
    
 Error in {file}:
 line   18:
@@ -7460,13 +7460,13 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 Error in {file}:
 line   18:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
@@ -7483,8 +7483,8 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-  funcref('F', [1])   {a, b -> F(a, b)}
-  funcref('F', [1]) 
+  function('g:F', [1])   function('<lambda>2')
+  function('g:F', [1]) 
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
@@ -7497,7 +7497,7 @@ Error in {file}:
 line   12:
 E121: Undefined variable: x
 E474: Invalid argument: cfu={x
-     s:F
+     <SNR>1_F
    
 line   18:
 E764: Option 'completefunc' is not set
@@ -7506,14 +7506,14 @@ E764: Option 'completefunc' is not set
   omnifunc=
 "---
 
-funcref('F', [1]) funcref('F', [1])  {-> 1} {-> 1} {-> 1}
-funcref('F', [1]) funcref('F', [1])  {-> 1}
+function('g:F', [1]) function('g:F', [1])  function('<lambda>2') function('<lambda>2') <lambda>2
+function('g:F', [1]) function('g:F', [1])  function('<lambda>2')
 Error in {file}:
 line   17:
 E118: Too many arguments for function: F
 ['al'] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
-  omnifunc={-> 1}
+  completefunc=function('g:F', [1])
+  omnifunc=function('<lambda>2')
 "---
 
 Error in {file}:
@@ -7533,62 +7533,62 @@ Error in {file}:
 line   13:
 E121: Undefined variable: x
 E474: Invalid argument: ofu={x
-  funcref('F', [1])   
-funcref('F', [1]) funcref('F', [1]) funcref('F', [1]) 
+  function('g:F', [1])   
+function('g:F', [1]) function('g:F', [1]) function('g:F', [1]) 
 line   18:
 E118: Too many arguments for function: F
 [''] [] E118: Too many arguments for function: F
-  completefunc=funcref('F', [1])
+  completefunc=function('g:F', [1])
   omnifunc=
 "---
 
-s:F s:F s:F funcref('F', [1]) funcref('F', [1]) funcref('F', [1])
-s:F s:F s:F funcref('F', [1])
+<SNR>1_F <SNR>1_F <SNR>1_F function('g:F', [1]) function('g:F', [1]) function('g:F', [1])
+<SNR>1_F <SNR>1_F <SNR>1_F function('g:F', [1])
 Error in {file}:
 line   18:
 E117: Unknown function: <SNR>1_F
 [''] [] E117: Unknown function: <SNR>1_F
-  completefunc=s:F
-  omnifunc=funcref('F', [1])
+  completefunc=<SNR>1_F
+  omnifunc=function('g:F', [1])
 "---
 
-     funcref('F', [1])
-   funcref('F', [1])
+     function('g:F', [1])
+   function('g:F', [1])
 Error in {file}:
 line   18:
 E764: Option 'completefunc' is not set
 [''] [] E764: Option 'completefunc' is not set
   completefunc=
-  omnifunc=funcref('F', [1])
+  omnifunc=function('g:F', [1])
 "---
 
 Error in {file}:
 line   13:
 E921: Invalid callback argument
 E474: Invalid argument: ofu=1abc
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)}   
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} 
-Error in {file}[17]..function <lambda>1[1]..F:
+function('<lambda>2') function('<lambda>2') <lambda>2   
+function('<lambda>2') function('<lambda>2') <lambda>2 
+Error in {file}[17]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[17]..function <lambda>1[1]..F:
+Error in {file}[17]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 ['al'] ['fs', 'b:al'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
-  {a, b -> F(a, b)} {-> 1} {-> 1} 
-{a, b -> F(a, b)} {a, b -> F(a, b)} {a, b -> F(a, b)} 
-Error in {file}[18]..function <lambda>1[1]..F:
+  function('<lambda>2') function('<lambda>4') function('<lambda>4') 
+function('<lambda>2') function('<lambda>2') function('<lambda>2') 
+Error in {file}[18]..function <lambda>2[1]..F:
 line    3:
 E117: Unknown function: Start
-Error in {file}[18]..function <lambda>1[1]..F:
+Error in {file}[18]..function <lambda>2[1]..F:
 line    6:
 E117: Unknown function: Words
 [''] ['fs', 'b:'] E117: Unknown function: Words
-  completefunc={a, b -> F(a, b)}
+  completefunc=function('<lambda>2')
   omnifunc=
 "---
 
@@ -7609,7 +7609,7 @@ E764: Option 'completefunc' is not set
 ['first line', 'alx', 'ZZx']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=0', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=0', 1, 'add', 4], ['i', 'mode='''',selected=-1', 0, 'add ', 5]] [0, 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'add '] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 0, 'adde', 5], ['ic', 'mode=''omni'',selected=-1', 0, 'add', 4], ['i', 'mode='''',selected=-1', 0, 'add ', 5]] [1, 1, 1, 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'add '] 4
 ['first', 'add ', 'ZZadd ']
 "---
 
@@ -7654,11 +7654,13 @@ E764: Option 'completefunc' is not set
 "---
 
 match 1 of 4
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=0', 1, 'adde', 5], ['ic', 'mode=''function'',selected=0', 1, 'add', 4], ['i', 'mode='''',selected=-1', 0, 'add ', 5]] [0, 'CC:added', 'CC:added', 'CC:added'] ['first', 'add '] 4
+Back at original
+Back at original
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 0, 'adde', 5], ['ic', 'mode=''function'',selected=-1', 0, 'add', 4], ['i', 'mode='''',selected=-1', 0, 'add ', 5]] [1, 1, 1] ['first', 'add '] 4
 ['first', 'add ', 'dd ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'al', 3], ['ic', 'mode=''omni'',selected=-1', 1, 'a', 2]] ['fs', 'b:alp', 'CC:-', 'fs', 'b:al', 'CC:-', 'CC:-', 'fs', 'b:a', 'CC:-', 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'a'] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'al', 3], ['ic', 'mode=''omni'',selected=-1', 1, 'a', 2]] ['fs', 'b:alp', 'CC:-', 'fs', 'b:al', 'CC:-', 'fs', 'b:a', 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'a'] 1
 ['first', 'a', '']
 "---
 
@@ -7670,7 +7672,7 @@ match 1 of 4
 ['first line', 'al ', 'ZZ ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x alpha', 8], ['ic', 'mode=''function'',selected=1', 1, 'x alpine', 9], ['ic', 'mode=''function'',selected=2', 1, 'x al', 5], ['ic', 'mode=''function'',selected=-1', 1, 'x a', 4]] ['CC:alpha', 'CC:alpine', 'CC:al', 'CC:-', 'CC:-', 'DP:mode=''function'''] ['first', 'x a'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x alpha', 8], ['ic', 'mode=''function'',selected=1', 1, 'x alpine', 9], ['ic', 'mode=''function'',selected=2', 1, 'x al', 5], ['ic', 'mode=''function'',selected=-1', 1, 'x a', 4]] ['CC:alpha', 'CC:alpine', 'CC:al', 'CC:-', 'DP:mode=''function'''] ['first', 'x a'] 3
 ['first', 'x a', 'Z']
 "---
 
@@ -7682,7 +7684,7 @@ match 1 of 4
 ['first', 'x alphabet', 'Zlphabet']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x added', 8], ['ic', 'mode=''function'',selected=1', 1, 'x alpha', 8], ['i', 'mode='''',selected=-1', 0, 'x alpha', 8], ['i', 'mode='''',selected=-1', 0, 'x alph', 7], ['i', 'mode='''',selected=-1', 0, 'x alp', 6]] [0, 'DP:mode=''function'''] ['first', 'x alp'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 0, 'x added', 8], ['ic', 'mode=''function'',selected=1', 1, 'x alpha', 8], ['i', 'mode='''',selected=-1', 0, 'x alpha', 8], ['i', 'mode='''',selected=-1', 0, 'x alph', 7], ['i', 'mode='''',selected=-1', 0, 'x alp', 6]] [1, 'DP:mode=''function'''] ['first', 'x alp'] 5
 ['first', 'x alp', 'ZZp']
 "---
 
@@ -7694,15 +7696,15 @@ match 1 of 4
 ['first', 'be', '', 'ZZ', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=-1', 1, 'be', 3], ['ic', 'mode=''function'',selected=1', 1, 'beta', 5]] [0, 'CC:added', 'CC:-', 'CC:beta', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['first', 'beta'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=-1', 1, 'be', 3], ['ic', 'mode=''function'',selected=1', 1, 'beta', 5]] [1, 'CC:-', 'CC:beta', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['first', 'beta'] 4
 ['first', 'beta', 'ZZta']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added', 6]] [0, 'CC:added', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word=''added'',reason=''accept'''] ['first line', 'added'] 5
-['first line', 'added', 'Zdded']
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'added ', 7]] [1, 'DP:mode=''function''', 'D:complete_type=''function'',complete_word=''added'',reason=''accept'''] ['first line', 'added '] 6
+['first line', 'added ', 'Zdded ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 1, 'x alpha', 8], ['ic', 'mode=''omni'',selected=-1', 1, 'x alph', 7], ['ic', 'mode=''omni'',selected=-1', 0, 'x alphx', 8]] ['b:al', 'CC:alpha', 'b:alph', 'CC:-', 'CC:-', 'b:alphx', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'x alphx'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''omni'',selected=0', 1, 'x alpha', 8], ['ic', 'mode=''omni'',selected=-1', 1, 'x alph', 7], ['ic', 'mode=''omni'',selected=-1', 0, 'x alphx', 8]] ['b:al', 'CC:alpha', 'b:alph', 'CC:-', 'b:alphx', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'x alphx'] 7
 ['first', 'x alphx', 'ZZphx']
 "---
 
@@ -7716,15 +7718,15 @@ Back at original
 ['alpha beta', '  Al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=-1', 0, 'a', 2], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'adde', 5], ['i', 'mode='''',selected=-1', 0, 'add', 4]] [0, 'DP:mode=''function'''] ['first', 'add'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''function'',selected=-1', 0, 'a', 2], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'adde', 5], ['i', 'mode='''',selected=-1', 0, 'add', 4]] [1, 'DP:mode=''function'''] ['first', 'add'] 3
 ['first', 'add', 'dd']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=-1', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'al', 3], ['ic', 'mode=''omni'',selected=-1', 1, 'a', 2]] ['b:alp', 'CC:alpha', 'CC:-', 'b:al', 'CC:-', 'CC:-', 'b:a', 'CC:-', 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'a'] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=-1', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'al', 3], ['ic', 'mode=''omni'',selected=-1', 1, 'a', 2]] ['b:alp', 'CC:alpha', 'CC:-', 'b:al', 'CC:-', 'b:a', 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'a'] 1
 ['first', 'a', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 0, 'a', 2], ['i', 'mode='''',selected=-1', 0, 'a^L', 3], ['ic', 'mode=''keyword'',selected=-1', 0, 'a^Lfirst', 8]] [0, 'D:complete_type=''omni'',complete_word='''',reason=''discard''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['first', 'a^Lfirst'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 0, 'a', 2], ['i', 'mode='''',selected=-1', 0, 'a^L', 3], ['ic', 'mode=''keyword'',selected=-1', 0, 'a^Lfirst', 8]] [1, 'D:complete_type=''omni'',complete_word='''',reason=''discard''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['first', 'a^Lfirst'] 7
 ['first', 'a^Lfirst', '^Lfirst']
 "---
 
@@ -7736,7 +7738,7 @@ Back at original
 ['alpha beta', '  Al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 0, 'a', 2], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'first', 6], ['i', 'mode='''',selected=-1', 0, 'firs', 5], ['i', 'mode='''',selected=-1', 0, 'fir', 4]] [0, 'DP:mode=''omni'''] ['fir'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=-1', 0, 'a', 2], ['i', 'mode='''',selected=-1', 0, '', 1], ['i', 'mode='''',selected=-1', 0, 'first', 6], ['i', 'mode='''',selected=-1', 0, 'firs', 5], ['i', 'mode='''',selected=-1', 0, 'fir', 4]] [1, 'DP:mode=''omni'''] ['fir'] 3
 ['']
 "---
 
@@ -7752,7 +7754,7 @@ Back at original
 ['first', 'beta', 'x', 'ZZta', 'x']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=-1', 1, '  Al', 5], ['ic', 'mode=''function'',selected=-1', 1, '  A', 4], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=-1', 1, '  ', 3]] [0, 'CC:-', 0, 'CC:-', 'CC:-', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard''', 'CC:-', 'DP:mode=''keyword''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['alpha beta', '  '] 2
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=-1', 1, '  A', 4], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=-1', 1, '  ', 3]] [1, 1, 'CC:-', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard''', 'CC:-', 'DP:mode=''keyword''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['alpha beta', '  '] 2
 ['alpha beta', '  ', '']
 "---
 
@@ -7782,7 +7784,7 @@ Back at original
 ['alpha beta', '  Al', '', 'ZZ', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=2', 1, 'alpine', 7], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6]] [0, 'DP:mode=''omni'''] ['first', 'alpha'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=2', 1, 'alpine', 7], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6]] [1, 'DP:mode=''omni'''] ['first', 'alpha'] 5
 ['first', 'alpha', 'ZZha']
 "---
 
@@ -7790,7 +7792,7 @@ Back at original
 ['first', 'alp ', 'ZZ ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['ic', 'mode=''omni'',selected=-1', 1, '  Al', 5], ['ic', 'mode=''omni'',selected=1', 1, '  Alps', 7]] [0, 'CC:added', 'CC:-', 'CC:Alps', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  Alps'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ic', 'mode=''omni'',selected=-1', 1, '  Al', 5], ['ic', 'mode=''omni'',selected=1', 1, '  Alps', 7]] [1, 'CC:-', 'CC:Alps', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  Alps'] 6
 ['alpha beta', '  Alps', 'ZZps']
 "---
 
@@ -7814,7 +7816,7 @@ Back at original
 ['alpha beta', '  Alp', 'ZZp']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=0', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6]] [0, 'CC:added', 'CC:added', 'CC:added', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first line', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 0, 'adde', 5], ['ic', 'mode=''omni'',selected=-1', 0, 'added', 6]] [1, 1, 1, 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first line', 'added'] 5
 ['first line', 'added', 'Zdded']
 "---
 
@@ -7822,7 +7824,7 @@ Back at original
 ['first', 'beta^L', 'ZZta^L']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha', 6]] [0, 'CC:added', 'CC:alpha', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word=''alpha'',reason=''accept'''] ['first', 'alpha'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha', 6]] [1, 'CC:alpha', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word=''alpha'',reason=''accept'''] ['first', 'alpha'] 5
 ['first', 'alpha', 'ZZalpha']
 "---
 
@@ -7852,7 +7854,7 @@ Back at original
 ['first', 'b', 'Z']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 1, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'alx', 4]] [0, 'DP:mode=''omni'''] ['first line', 'alx'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 0, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'al', 3], ['i', 'mode='''',selected=-1', 0, 'alx', 4]] [1, 'DP:mode=''omni'''] ['first line', 'alx'] 3
 ['first line', 'alx', 'ZZx']
 "---
 
@@ -7876,7 +7878,7 @@ Back at original
 ['first line', 'alpha', 'first', 'ZZpha', 'first']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=-1', 0, '  ', 3], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ic', 'mode=''omni'',selected=1', 0, '  Alps', 7], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ic', 'mode=''omni'',selected=-1', 0, '  Al', 5]] [0, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  Al'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=-1', 0, '  ', 3], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ic', 'mode=''omni'',selected=1', 0, '  Alps', 7], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['ic', 'mode=''omni'',selected=-1', 0, '  Al', 5]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  Al'] 4
 ['alpha beta', '  Al', '']
 "---
 
@@ -7892,11 +7894,11 @@ Pattern not found
 ['first', 'ber', 'ZZr']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=-1', 1, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al ', 6], ['i', 'mode='''',selected=-1', 0, '  Al x', 7]] [0, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  Al x'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=-1', 0, '  Al', 5], ['i', 'mode='''',selected=-1', 0, '  Al ', 6], ['i', 'mode='''',selected=-1', 0, '  Al x', 7]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  Al x'] 6
 ['alpha beta', '  Al x', 'ZZ x']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedx', 9], ['ic', 'mode=''keyword'',selected=-1', 0, '  addedx', 9]] [0, 'D:complete_type=''function'',complete_word='''',reason=''discard''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['alpha beta', '  addedx'] 8
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedx', 9], ['ic', 'mode=''keyword'',selected=-1', 0, '  addedx', 9]] [1, 'D:complete_type=''function'',complete_word=''added'',reason=''accept''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['alpha beta', '  addedx'] 8
 ['alpha beta', '  addedx', 'addedx']
 "---
 
@@ -7915,7 +7917,7 @@ Pattern not found
 match 1 of 4
 Back at original
 match 4 of 4
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=3', 1, 'alphabet', 9], ['i', 'mode='''',selected=-1', 0, 'alphabet ', 10]] [0, 'DP:mode=''omni'''] ['first', 'alphabet '] 9
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 1, 'alp', 4], ['ic', 'mode=''omni'',selected=3', 1, 'alphabet', 9], ['i', 'mode='''',selected=-1', 0, 'alphabet ', 10]] [1, 'DP:mode=''omni'''] ['first', 'alphabet '] 9
 ['first', 'alphabet ', 'ZZhabet ']
 "---
 
@@ -7932,11 +7934,11 @@ match 1 of 6
 ['first', 'alp', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 1, 'x al', 5], ['i', 'mode='''',selected=-1', 0, 'x added', 8], ['ic', 'mode=''keyword'',selected=-1', 0, 'x added', 8]] [0, 'CC:added', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word=''added'',reason=''accept''', 'DP:mode=''keyword''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['first', 'x added'] 7
-['first', 'x added', 'Zdded']
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'x al', 5], ['ic', 'mode=''function'',selected=0', 0, 'x al', 5], ['i', 'mode='''',selected=-1', 0, '', 1], ['ic', 'mode=''keyword'',selected=0', 1, '', 1]] [1, 'DP:mode=''function''', 'D:complete_type=''function'',complete_word=''added'',reason=''accept''', 'CC:first', 'DP:mode=''keyword''', 'D:complete_type=''keyword'',complete_word='''',reason=''discard'''] ['first', 'x added', ''] 1
+['first', 'x added', '', 'Zdded', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addedx', 7]] [0, 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'addedx'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, 'addedx', 7]] [1, 'D:complete_type=''omni'',complete_word=''added'',reason=''accept'''] ['first', 'addedx'] 6
 ['first', 'addedx', 'addedx']
 "---
 
@@ -7969,7 +7971,7 @@ match 1 of 4
 ['first', 'x alpha', 'ZZpha']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alph', 5]] [0, 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'alph'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alph', 5]] [1, 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'alph'] 4
 ['first', 'alph', 'ZZh']
 "---
 
@@ -7977,11 +7979,11 @@ match 1 of 4
 ['first', 'x alp', 'ZZp']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, '', 1]] [0, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''alpha'',reason=''accept'''] ['first', 'alpha', ''] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, 'alpha', 6], ['i', 'mode='''',selected=-1', 0, '', 1]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''alpha'',reason=''accept'''] ['first', 'alpha', ''] 1
 ['first', 'alpha', '', 'ZZalpha', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 1, '', 1], ['ic', 'mode=''omni'',selected=-1', 1, 'a', 2], ['i', 'mode='''',selected=-1', 0, 'a ', 3]] [0, 'CC:-', 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'a '] 2
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 0, '', 1], ['ic', 'mode=''omni'',selected=-1', 1, 'a', 2], ['i', 'mode='''',selected=-1', 0, 'a ', 3]] [1, 1, 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'a '] 2
 ['first', 'a ', 'ZZa ']
 "---
 
@@ -8027,7 +8029,7 @@ Back at original
 ['first line', 'alpin', 'ZZpin']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'added', 6], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''function'',selected=2', 1, 'alpine', 7]] ['CC:added', 0, 'CC:added', 'CC:alpha', 'CC:alpine', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['first', 'alpine'] 6
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 0, 'added', 6], ['ic', 'mode=''function'',selected=1', 1, 'alpha', 6], ['ic', 'mode=''function'',selected=2', 1, 'alpine', 7]] ['CC:added', 1, 'CC:alpha', 'CC:alpine', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['first', 'alpine'] 6
 ['first', 'alpine', 'ZZalpine']
 "---
 
@@ -8040,8 +8042,8 @@ Back at original
 "---
 
 match 1 of 2
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  added', 8]] [0, 'CC:added', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''added'',reason=''accept'''] ['alpha beta', '  added'] 7
-['alpha beta', '  added', 'added']
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addede', 9], ['i', 'mode='''',selected=-1', 0, '  addede', 9]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''added'',reason=''accept'''] ['alpha beta', '  addede'] 8
+['alpha beta', '  addede', 'addede']
 "---
 
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, '', 1], ['ic', 'mode=''function'',selected=0', 1, 'alpha', 6], ['ic', 'mode=''function'',selected=0', 1, 'alph', 5]] ['fs', 'b:', 'CC:alpha', 'CC:alpha', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['first', 'alph'] 4
@@ -8077,7 +8079,7 @@ match 1 of 2
 "---
 
 match 1 of 2
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedx', 9], ['i', 'mode='''',selected=-1', 0, '  addedx ', 10]] [0, 'CC:added', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['alpha beta', '  addedx '] 9
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedx', 9], ['i', 'mode='''',selected=-1', 0, '  addedx ', 10]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''added'',reason=''accept'''] ['alpha beta', '  addedx '] 9
 ['alpha beta', '  addedx ', 'addedx ']
 "---
 
@@ -8099,11 +8101,11 @@ match 2 of 4
 ['first', 'p', 'ZZp']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['i', 'mode='''',selected=-1', 0, '', 1]] ['CC:added', 0, 'CC:added', 'DP:mode=''omni'''] ['first', 'added', ''] 1
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'alp', 4], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['i', 'mode='''',selected=-1', 0, '', 1]] ['CC:added', 1, 'DP:mode=''omni'''] ['first', 'added', ''] 1
 ['first', 'added', '', 'dded', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=0', 0, '  alpha', 8]] [0, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''cancel''', 'DP:mode=''keyword''', 'D:complete_type=''keyword'',complete_word=''alpha'',reason=''accept'''] ['alpha beta', '  alpha'] 7
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''omni'',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=-1', 0, '  ', 3], ['ic', 'mode=''keyword'',selected=0', 0, '  alpha', 8]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''cancel''', 'DP:mode=''keyword''', 'D:complete_type=''keyword'',complete_word=''alpha'',reason=''accept'''] ['alpha beta', '  alpha'] 7
 ['alpha beta', '  alpha', 'alpha']
 "---
 
@@ -8115,11 +8117,11 @@ match 2 of 4
 ['alpha beta', '  Al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  p', 4]] [0, 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''accept'''] ['alpha beta', '  p'] 3
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=-1', 0, '  ', 3], ['i', 'mode='''',selected=-1', 0, '  p', 4]] [1, 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''accept'''] ['alpha beta', '  p'] 3
 ['alpha beta', '  p', 'p']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedp', 9], ['ic', 'mode=''keyword'',selected=-1', 0, '  addedp', 9], ['i', 'mode='''',selected=-1', 0, '  addedpt', 10]] [0, 'DP:mode=''function''', 'DP:mode=''keyword'''] ['alpha beta', '  addedpt'] 9
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['i', 'mode='''',selected=-1', 0, '  addedp', 9], ['ic', 'mode=''keyword'',selected=-1', 0, '  addedp', 9], ['i', 'mode='''',selected=-1', 0, '  addedpt', 10]] [1, 'DP:mode=''function''', 'DP:mode=''keyword'''] ['alpha beta', '  addedpt'] 9
 ['alpha beta', '  addedpt', 'addedpt']
 "---
 
@@ -8131,11 +8133,11 @@ match 2 of 4
 ['first', 'alpha alpha', 'ZZalpha alpha']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 1, '  added', 8], ['ic', 'mode=''function'',selected=1', 1, '  Alps', 7], ['ic', 'mode=''function'',selected=1', 1, '  Alp', 6], ['ic', 'mode=''function'',selected=1', 1, '  Al', 5]] [0, 'CC:added', 'CC:Alps', 'CC:Alps', 'CC:Alps', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['alpha beta', '  Al'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, '  Al', 5], ['ic', 'mode=''function'',selected=0', 0, '  added', 8], ['ic', 'mode=''function'',selected=1', 1, '  Alps', 7], ['ic', 'mode=''function'',selected=1', 1, '  Alp', 6], ['ic', 'mode=''function'',selected=1', 1, '  Al', 5]] [1, 'CC:Alps', 'CC:Alps', 'CC:Alps', 'DP:mode=''function''', 'D:complete_type=''function'',complete_word='''',reason=''discard'''] ['alpha beta', '  Al'] 4
 ['alpha beta', '  Al', 'ZZ']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=0', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=0', 1, 'add', 4], ['ic', 'mode=''omni'',selected=0', 0, 'addx', 5]] ['CC:added', 0, 'CC:added', 'CC:added', 'CC:added', 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first line', 'addx'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=-1', 1, 'adde', 5], ['ic', 'mode=''omni'',selected=-1', 1, 'add', 4], ['ic', 'mode=''omni'',selected=-1', 1, 'addx', 5]] ['CC:added', 1, 1, 'CC:-', 1, 'CC:-', 1, 'CC:-', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first line', 'addx'] 4
 ['first line', 'addx', 'Zddx']
 "---
 
@@ -8147,7 +8149,7 @@ match 2 of 4
 ['first', 'alpha', '', 'ZZha', '']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'beta', 5], ['i', 'mode='''',selected=-1', 0, 'beta', 5]] [0, 'D:complete_type=''omni'',complete_word=''beta'',reason=''accept'''] ['first', 'beta'] 4
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6], ['ic', 'mode=''omni'',selected=1', 1, 'beta', 5], ['i', 'mode='''',selected=-1', 0, 'beta', 5]] [1, 'D:complete_type=''omni'',complete_word=''beta'',reason=''accept'''] ['first', 'beta'] 4
 ['first', 'beta', 'ZZta']
 "---
 
@@ -8169,11 +8171,11 @@ match 4 of 4
 ['first', 'alpha', 'ZZalpha']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6]] [0, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'be', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6]] [1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''added'',reason=''accept'''] ['first', 'added'] 5
 ['first', 'added', 'added']
 "---
 
-[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 1, 'added', 6]] ['CC:added', 0, 'CC:added', 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word='''',reason=''discard'''] ['first line', 'added'] 5
+[['ix', 'mode=''ctrl_x'',selected=-1', 0, 'al', 3], ['ic', 'mode=''omni'',selected=0', 0, 'added', 6]] ['CC:added', 1, 'DP:mode=''omni''', 'D:complete_type=''omni'',complete_word=''added'',reason=''accept'''] ['first line', 'added'] 5
 ['first line', 'added', 'Zdded']
 "---
 

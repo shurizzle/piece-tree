@@ -31,8 +31,9 @@ const KNOWN: &[(&str, &[usize])] = &[("range", &[]), ("typed", &[]), ("cmd", &[]
 /// differ and always will. Not work to do: a case goes here only with its bug documented there, never to silence a difference of rim.
 // `conceal`, `tsconceal`: a hidden or replaced wide char at the last cell of a row (`drawline.c`: the replacement is lost past the
 // window, a hidden char is read again one byte on); `virtinline` 378 (and case 211 of seed 232): the leftover
-// `saved_search_attr_from_match` of a `combine` inline text.
-const NEOVIM_BUGS: &[(&str, &[usize])] = &[("conceal", &[44, 60]), ("tsconceal", &[8, 36, 44, 78, 79, 85, 108, 126, 134, 165, 189, 197, 198, 204, 215, 216, 248]), ("virtinline", &[378])];
+// `saved_search_attr_from_match` of a `combine` inline text; `valid` 319: `range()` up to the largest Number never ends
+// (`f_range`: `i += stride` overflows), the oracle records a case killed after its timeout as `<hang: ...>`.
+const NEOVIM_BUGS: &[(&str, &[usize])] = &[("valid", &[319]), ("conceal", &[44, 60]), ("tsconceal", &[8, 36, 44, 78, 79, 85, 108, 126, 134, 165, 189, 197, 198, 204, 215, 216, 248]), ("virtinline", &[378])];
 
 /// The lines of `s` in order.
 fn sorted_lines(s: &str) -> String {

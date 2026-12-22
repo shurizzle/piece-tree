@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 0 1 0z 10
 "---
@@ -904,7 +904,7 @@ E976: Using a Blob as a String
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
@@ -1906,7 +1906,7 @@ E976: Using a Blob as a String
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
@@ -2913,7 +2913,7 @@ E976: Using a Blob as a String
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
@@ -3866,7 +3866,7 @@ E976: Using a Blob as a String
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
@@ -4867,7 +4867,7 @@ E976: Using a Blob as a String
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:

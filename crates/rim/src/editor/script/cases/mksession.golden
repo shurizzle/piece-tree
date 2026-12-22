@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 let SessionLoad = 1
 let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
@@ -4092,7 +4092,7 @@ let v:this_session=expand("<sfile>:p")
 doautoall SessionLoadPre
 silent only
 silent tabonly
-cd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49
+cd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh
 if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
   let s:wipebuf = bufnr('%')
 endif
@@ -4125,7 +4125,7 @@ exe '1resize ' . ((&lines * 11 + 12) / 24)
 exe '2resize ' . ((&lines * 10 + 12) / 24)
 arglocal
 %argdel
-$argadd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/c.txt
+$argadd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/c.txt
 $argadd CWD/d.txt
 balt b.txt
 setlocal foldmethod=manual
@@ -4147,11 +4147,11 @@ normal! 0
 lcd CWD
 wincmd w
 argglobal
-if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/a.txt | endif
+if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/a.txt | endif
 if &buftype ==# 'terminal'
-  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/a.txt
+  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/a.txt
 endif
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/b.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/b.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -4194,7 +4194,7 @@ Already only one tab page
 Already only one window
 Already only one window
 Already only one tab page
-tabs 1 cur 1 win 1 bufs ['a.txt', 'b.txt', 'c.txt', 'd.txt'] args ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmplk6qj_49/c.txt', 'd.txt']
+tabs 1 cur 1 win 1 bufs ['a.txt', 'b.txt', 'c.txt', 'd.txt'] args ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpvj9qtjzh/c.txt', 'd.txt']
 tab 1 ['col', ['c.txt', 'a.txt']] cwd CWD/sub
 [1, 1, 'c.txt', 11, 80, 1, [1, 1]]
 [1, 2, 'a.txt', 10, 80, 1, [1, 1]]
@@ -4306,7 +4306,7 @@ Already only one tab page
 Already only one window
 Already only one window
 Already only one tab page
-tabs 1 cur 1 win 1 bufs ['a.txt', 'b.txt'] args ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphuw2yvqq/a.txt']
+tabs 1 cur 1 win 1 bufs ['a.txt', 'b.txt'] args ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_klm3wkv/a.txt']
 tab 1 ['col', ['a.txt', 'a.txt']] cwd CWD
 [1, 1, 'a.txt', 11, 80, 1, [1, 1]]
 [1, 2, 'a.txt', 10, 80, 1, [1, 1]]
@@ -5829,6 +5829,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5888,6 +5889,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -5950,6 +5952,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6009,6 +6012,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal nowrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -6105,6 +6109,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6164,6 +6169,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -6255,6 +6261,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6314,6 +6321,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -6406,6 +6414,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6466,6 +6475,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -6506,12 +6516,12 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp1ovix8k3/a.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpjc7iqvmn/a.txt
 argglobal
 %argdel
-edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp1ovix8k3/a.txt
+edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpjc7iqvmn/a.txt
 argglobal
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp1ovix8k3/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpjc7iqvmn/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -6620,7 +6630,7 @@ let v:this_session=expand("<sfile>:p")
 doautoall SessionLoadPre
 silent only
 silent tabonly
-cd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp35mfy356
+cd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzckxj889
 if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
   let s:wipebuf = bufnr('%')
 endif
@@ -6670,9 +6680,9 @@ normal! 0
 lcd CWD
 wincmd w
 argglobal
-if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp35mfy356/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp35mfy356/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp35mfy356/a.txt | endif
+if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzckxj889/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzckxj889/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzckxj889/a.txt | endif
 if &buftype ==# 'terminal'
-  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp35mfy356/a.txt
+  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpzckxj889/a.txt
 endif
 balt CWD/d.txt
 setlocal foldmethod=manual
@@ -6874,8 +6884,8 @@ normal! zt
 keepjumps 1
 normal! 0
 tabnext
-edit sub/d.txt
 tcd CWD/sub
+edit CWD/sub/d.txt
 argglobal
 balt CWD/a.txt
 setlocal foldmethod=manual
@@ -6963,7 +6973,8 @@ normal! zt
 keepjumps 1
 normal! 0
 tabnext
-edit sub/d.txt
+tcd CWD/sub
+edit CWD/sub/d.txt
 let s:save_splitbelow = &splitbelow
 let s:save_splitright = &splitright
 set splitbelow splitright
@@ -6982,7 +6993,6 @@ set winminwidth=0
 set winwidth=1
 exe '1resize ' . ((&lines * 10 + 12) / 24)
 exe '2resize ' . ((&lines * 10 + 12) / 24)
-tcd CWD/sub
 argglobal
 balt CWD/a.txt
 setlocal foldmethod=manual
@@ -7053,8 +7063,8 @@ Already only one window
 Already only one window
 Already only one tab page
 tabs 2 cur 2 win 1 bufs ['a.txt', 'd.txt'] args []
-tab 1 a.txt cwd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmph04sn44g
-tab 2 ['col', ['d.txt', 'd.txt']] cwd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmph04sn44g
+tab 1 a.txt cwd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6ka3c8kw
+tab 2 ['col', ['d.txt', 'd.txt']] cwd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6ka3c8kw
 [1, 1, 'a.txt', 21, 80, 1, [1, 1]]
 [2, 1, 'd.txt', 10, 80, 1, [1, 1]]
 [2, 2, 'd.txt', 10, 80, 1, [1, 1]]
@@ -7073,7 +7083,7 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn_e7tvcq/a.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaqtwvyyv/a.txt
 badd +0 d.txt
 argglobal
 %argdel
@@ -7097,7 +7107,7 @@ set winwidth=1
 exe '1resize ' . ((&lines * 11 + 12) / 24)
 exe '2resize ' . ((&lines * 10 + 12) / 24)
 argglobal
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn_e7tvcq/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaqtwvyyv/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7116,9 +7126,9 @@ keepjumps 1
 normal! 0
 wincmd w
 argglobal
-if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn_e7tvcq/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn_e7tvcq/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn_e7tvcq/a.txt | endif
+if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaqtwvyyv/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaqtwvyyv/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaqtwvyyv/a.txt | endif
 if &buftype ==# 'terminal'
-  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpn_e7tvcq/a.txt
+  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpaqtwvyyv/a.txt
 endif
 balt d.txt
 setlocal foldmethod=manual
@@ -7181,12 +7191,12 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpugvdg3c6/a.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcro2p24l/a.txt
 argglobal
 %argdel
-edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpugvdg3c6/a.txt
+edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcro2p24l/a.txt
 argglobal
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpugvdg3c6/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcro2p24l/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7410,11 +7420,11 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/a.txt
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/b.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/a.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/b.txt
 argglobal
 %argdel
-edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/b.txt
+edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/b.txt
 let s:save_splitbelow = &splitbelow
 let s:save_splitright = &splitright
 set splitbelow splitright
@@ -7434,7 +7444,7 @@ set winwidth=1
 exe '1resize ' . ((&lines * 11 + 12) / 24)
 exe '2resize ' . ((&lines * 10 + 12) / 24)
 argglobal
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7454,11 +7464,11 @@ normal! 0
 lcd CWD
 wincmd w
 argglobal
-if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/a.txt | endif
+if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/a.txt | endif
 if &buftype ==# 'terminal'
-  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/a.txt
+  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/a.txt
 endif
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp6xcb8qlo/b.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpqomxe3kq/b.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7519,7 +7529,7 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7p1o9t5b/a.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg72tu_v9/a.txt
 badd +0 CWD/d.txt
 argglobal
 %argdel
@@ -7543,7 +7553,7 @@ set winwidth=1
 exe '1resize ' . ((&lines * 11 + 12) / 24)
 exe '2resize ' . ((&lines * 10 + 12) / 24)
 argglobal
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7p1o9t5b/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg72tu_v9/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7563,9 +7573,9 @@ normal! 0
 lcd CWD
 wincmd w
 argglobal
-if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7p1o9t5b/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7p1o9t5b/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7p1o9t5b/a.txt | endif
+if bufexists(fnamemodify("/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg72tu_v9/a.txt", ":p")) | buffer /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg72tu_v9/a.txt | else | edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg72tu_v9/a.txt | endif
 if &buftype ==# 'terminal'
-  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp7p1o9t5b/a.txt
+  silent file /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpg72tu_v9/a.txt
 endif
 balt CWD/d.txt
 setlocal foldmethod=manual
@@ -7628,15 +7638,15 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt45g3c7o/a.txt
+badd +0 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgt4q9jpe/a.txt
 argglobal
 %argdel
 set stal=2
 tabnew +setlocal\ bufhidden=wipe
 tabrewind
-edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt45g3c7o/a.txt
+edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgt4q9jpe/a.txt
 argglobal
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt45g3c7o/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgt4q9jpe/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7656,7 +7666,7 @@ normal! 0
 tabnext
 argglobal
 enew
-balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt45g3c7o/a.txt
+balt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgt4q9jpe/a.txt
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -7801,7 +7811,7 @@ this CWD/s.vim load 0
 
 Error in {file}:
 line   52:
-E474: Invalid argument: ssop=bogus
+E474: Invalid value 'bogus', expected one of: buffers, winpos, resize, winsize, localoptions, options, help, blank, globals, slash, unix, sesdir, curdir, folds, cursor, tabpages, terminal, skiprtp: ssop=bogus
 let SessionLoad = 1
 let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
 let v:this_session=expand("<sfile>:p")
@@ -8060,7 +8070,7 @@ Already only one window
 Already only one window
 Already only one tab page
 tabs 1 cur 1 win 1 bufs ['a.txt'] args []
-tab 1 ['col', ['a.txt', 'a.txt']] cwd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp282xq5ux
+tab 1 ['col', ['a.txt', 'a.txt']] cwd /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpkllpsw0l
 [1, 1, 'a.txt', 11, 80, 1, [1, 1]]
 [1, 2, 'a.txt', 10, 80, 1, [1, 1]]
 this CWD/s.vim load 0
@@ -8079,11 +8089,11 @@ if expand('%') == '' && !&modified && line('$') <= 1 && getline(1) == ''
 endif
 let s:shortmess_save = &shortmess
 set shortmess+=aoO
-badd +1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq9pqekzh/a.txt
+badd +1 /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt3dp7leb/a.txt
 badd +1 d.txt
 argglobal
 %argdel
-edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpq9pqekzh/a.txt
+edit /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt3dp7leb/a.txt
 argglobal
 balt d.txt
 setlocal foldmethod=manual
@@ -9539,7 +9549,6 @@ Already only one tab page
 Already only one window
 Already only one window
 Already only one tab page
-
 "a.txt" 
 "a.txt" 30L, 291B
 tabs 1 cur 1 win 1 bufs ['a.txt'] args []

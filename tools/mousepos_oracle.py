@@ -8,7 +8,7 @@ Each case is a fresh `nvim` in a pty (24x80, `TERM=xterm-256color`) with the tex
 (press and release of the left button; none for `-1:-1`) or one drag (`row:col>row:col`: press, drag to the second cell,
 release, as the drags of `DRAGS` move status rows and separators); F5 then writes the values through a `<Cmd>` mapping. A line of
 the file is the setup (the commands joined by `|`), the cell of the click (`row:col`, from 0) and the JSON of the values. The test
-`getmousepos_and_the_screen_positions_are_those_of_neovim` replays them. Needs `nvim` 0.12.7.
+`getmousepos_and_the_screen_positions_are_those_of_neovim` replays them. Needs `nvim` 0.13.0.
 """
 import os, pty, sys, time, select, json, tempfile, signal, fcntl, struct, termios
 

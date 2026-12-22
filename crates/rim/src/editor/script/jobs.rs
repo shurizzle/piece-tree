@@ -581,6 +581,7 @@ fn spawn_readers(shared: Arc<Mutex<Shared>>, id: u64, mut files: Vec<(u8, JobRea
 }
 
 pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
+    // shortcut: no `ChanOpen`/`ChanInfo` (Neovim 0.13 `channel.c`), port them with the channel info of `nvim_get_chan_info()`.
     if e.check_secure() {
         return Value::Int(0);
     }
@@ -1058,6 +1059,7 @@ pub(super) fn f_chansend(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 pub(super) fn f_chanclose(e: &mut Editor, a: &[Value]) -> Value {
+    // shortcut: no `ChanClose` (Neovim 0.13 `channel.c`), port it with `ChanOpen` where a channel is freed.
     if e.check_secure() {
         return Value::Int(0);
     }

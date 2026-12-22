@@ -1,6 +1,6 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
-92
+93
 autocomplete=0
 autoindent=1
 autoread=1
@@ -37,6 +37,7 @@ fileformat='unix'
 filetype=''
 findfunc=''
 fixendofline=1
+follow=0
 formatexpr=''
 formatlistpat='^\s*\d\+[\]:.)}\t ]\s*'
 formatoptions='tcqj'
@@ -131,6 +132,7 @@ fileformat='unix'
 filetype=''
 findfunc=''
 fixendofline=1
+follow=0
 formatexpr=''
 formatlistpat='^\s*\d\+[\]:.)}\t ]\s*'
 formatoptions='tcqj'
@@ -189,11 +191,11 @@ vartabstop=''
 wrapmargin=0
 "---
 
-92 1 
-92
+93 1 
+93
 "---
 
 3 8 0
 "---
 
-92  7
+93  7

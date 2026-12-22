@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 0 internal,filler,closeoff,indent-heuristic,inline:char,linematch:40 
 1 ver,jump
@@ -39,28 +39,28 @@ E474: Invalid argument: dip=horizontal,vertical
 
 Error in {file}:
 line   27:
-E474: Invalid argument: dip=algorithm:foo
+E474: 'algorithm' must be one of: myers, minimal, patience, histogram: dip=algorithm:foo
 1 ver,jump
 [1, 0, 0, 0, 1, 'manual', '0', 1, 0, '0 0 ', ['.'], '-1:0 ', [1, 1], 1, 0]
 "---
 
 Error in {file}:
 line   27:
-E474: Invalid argument: dip=inline:foo
+E474: 'inline' must be one of: none, simple, char, word: dip=inline:foo
 1 ver,jump
 [1, 0, 0, 0, 1, 'manual', '0', 1, 0, '0 0 ', ['.'], '-1:0 ', [1, 1], 1, 0]
 "---
 
 Error in {file}:
 line   27:
-E474: Invalid argument: dip=context:
+E474: 'context' requires a number: dip=context:
 1 ver,jump
 [1, 0, 0, 0, 1, 'manual', '0', 1, 0, '0 0 ', ['.'], '-1:0 ', [1, 1], 1, 0]
 "---
 
 Error in {file}:
 line   27:
-E474: Invalid argument: dip=foo
+E474: Unknown item 'foo': dip=foo
 1 ver,jump
 [1, 0, 0, 0, 1, 'manual', '0', 1, 0, '0 0 ', ['.'], '-1:0 ', [1, 1], 1, 0]
 "---
@@ -228,7 +228,7 @@ E101: More than two buffers in diff mode, don't know which one to use
 
 1 ver,jump,hor
 [2, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 2 0 0 0 0 0 0 0 0 0 ', ['....', 'TTTC', '.....', '....', 'AAAAAAAAAAAAAAA', '......', '......', '.....', '....', 'AAAAAAA'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [3, 1], 1, 0]
-[1, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 0 0 0 0 0 1 0 0 0 1 ', ['....', 'AAAA', 'AAAAAA', 'TTTTC', '.....', '....', '......', '......', '.....', '....'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [3, 1], 1, 0]
+[1, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 0 0 0 0 0 1 0 0 0 1 ', ['....', 'AAAA', 'AAAAAA', 'TTTTC', '.....', '....', '......', '......', '.....', '....'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [5, 1], 1, 0]
 "---
 
 1 ver,jump,hor
@@ -688,7 +688,7 @@ one 0 1
 
 1 ver,jump,hor
 [2, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 2 0 0 0 0 0 0 0 0 0 ', ['....', 'TTTC', '.....', '....', 'AAAAAAAAAAAAAAA', '......', '......', '.....', '....', 'AAAAAAA'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [3, 1], 1, 0]
-[1, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 0 0 0 0 0 1 0 0 0 1 ', ['....', 'AAAA', 'AAAAAA', 'TTTTC', '.....', '....', '......', '......', '.....', '....'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [3, 1], 1, 0]
+[1, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 0 0 0 0 0 1 0 0 0 1 ', ['....', 'AAAA', 'AAAAAA', 'TTTTC', '.....', '....', '......', '......', '.....', '....'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [5, 1], 1, 0]
 "---
 
 1 ver,jump,hor
@@ -1612,7 +1612,7 @@ E101: More than two buffers in diff mode, don't know which one to use
 
 12 fewer lines; before #1  0 seconds ago
 1 ver,jump,hor
-[2, 1, 1, 1, 0, 'diff', '2', 1, 0, '2 0 8 ', ['..', 'C'], '-1:0 -1:0 ', [1, 1], 1, 2]
+[2, 1, 1, 1, 0, 'diff', '2', 1, 0, '2 8 0 ', ['..', 'C'], '-1:0 -1:0 ', [1, 1], 1, 2]
 [1, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 0 0 0 0 0 0 0 0 0 0 0 0 ', ['AAAAAA', 'AAAAAAA', '.', 'AAAA', 'AAAA', 'AAAA', 'AAAA', 'AAAA', 'AA', 'AAA', 'AAAAAAAA', 'XXXXXC'], '-1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 -1:0 ', [1, 1], 1, 0]
 "---
 
@@ -1777,7 +1777,7 @@ E16: Invalid range: 6,6diffget
 "---
 
 2 ver,jump,hor
-[2, 1, 1, 1, 0, 'diff', '2', 1, 0, '1 1 ', ['AAAAAAAAA'], '-1:0 ', [1, 1], 1, 1]
+[2, 1, 1, 1, 0, 'diff', '2', 1, 0, '1 1 ', ['CCCCCXXXX'], '-1:0 ', [1, 1], 1, 1]
 [1, 1, 1, 1, 0, 'diff', '2', 1, 0, '0 0 0 0 ', ['AA', 'CCCCCC', 'AAAA'], '-1:0 -1:0 -1:0 ', [1, 1], 1, 0]
 "---
 

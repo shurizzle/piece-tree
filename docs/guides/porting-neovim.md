@@ -1,11 +1,11 @@
 # Porting Neovim behaviour into `rim`
 
-How the Neovim 0.12.7 behaviour of `rim` was ported and checked, where the code is, what the random corpora recorded and which seeds were checked. The code and the corpora are the source of truth; [limitations](../reference/limitations.md) has the exact conditions of each known gap and the list of Neovim bugs `rim` does not copy.
+How the Neovim 0.13.0 behaviour of `rim` was ported and checked, where the code is, what the random corpora recorded and which seeds were checked. The code and the corpora are the source of truth; [limitations](../reference/limitations.md) has the exact conditions of each known gap and the list of Neovim bugs `rim` does not copy.
 
 ## The oracle
 
-- Neovim **0.12.7**. The `nvim` on the PATH may be newer (0.13.0 was): never record with it. The oracle tools read `NVIM=<path>` and `VIMRUNTIME=<runtime>`; build 0.12.7 from the source tag when the binary is missing.
-- Golden headers say which build recorded them (most are 0.12.6, the corpora of the layout slice are 0.12.7): `head -1 crates/rim/src/editor/script/cases/*.golden | sort | uniq -c`.
+- Neovim **0.13.0**. Never record with the `nvim` on the PATH (Homebrew moves on its own). The oracle tools read `NVIM=<path>` and `VIMRUNTIME=<runtime>` (a build from source does not find its runtime alone); build 0.13.0 from the source tag when the binary is missing. `tools/vimscript_oracle.py` refuses any other version.
+- Golden headers say which build recorded them (all 0.13.0): `head -1 crates/rim/src/editor/script/cases/*.golden | sort | uniq -c`.
 - The parsers of the oracle are rim's: `tools/oracle_parsers.sh <neovim build dir>` compiles the c, lua, markdown and markdown_inline grammars of the crates in `Cargo.lock` into `<dir>/lib/nvim/parser` (Neovim's own kept as `<name>.so.orig`). The grammars stay at their latest versions; a corpus compares rim with Neovim over the same grammar, not Neovim's bundled one. After updating a grammar crate, run it again and record the tree-sitter corpora again (`foldts*`, `tsconceal`, `tshl`), keeping the cases whose only change is a clock (`0 seconds ago`). vim stays Neovim's (0.8.1): the crate is older (0.4.0) and Neovim's queries need its nodes.
 - Keep the binary used for the goldens a plain build: when an instrumented build (`fprintf` in `drawline.c`) is needed, keep the original as `nvim.orig` and put it back afterwards.
 
@@ -46,7 +46,7 @@ Pitfalls: never rewrite a file with `open(p,'w').write(open(p).read())` (it empt
 
 ## Seeds checked
 
-The committed seed of each corpus passes (with the `NEOVIM_BUGS` list of `golden.rs`: `conceal` 44 and 60, `tsconceal` 17 cases, `virtinline` 378: the bugs of "Neovim bugs not copied"). Other seeds, in scratch:
+The committed seed of each corpus passes (with the `NEOVIM_BUGS` list of `golden.rs`: `conceal` 44 and 60, `tsconceal` 17 cases, `virtinline` 378, `valid` 319: the bugs of "Neovim bugs not copied"). Other seeds, in scratch:
 
 | Corpus | Seeds | Differences |
 |---|---|---|

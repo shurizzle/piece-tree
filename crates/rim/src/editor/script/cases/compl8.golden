@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 [['ic', 'keyword', 0, ['gopher'], 0, 'xy gopher', 10]] ['G1', 'G:go:xy go'] ['gamma', 'xy gopher'] 9
 ['gamma', 'xy gopher', 'ZZpher']
@@ -281,7 +281,7 @@ NVIM v0.12.7
 "---
 
 [['ic', 'keyword', 0, ['  alX', 'xx   al', 'alpha', 'all'], 1, '  alX', 6]] ['B:  al'] ['alpha all', '  alX'] 5
-['alpha all', '  alX', '  alX']
+['alpha all', '  alX', 'ZZX']
 "---
 
 [['ic', 'keyword', 2, ['alpha', 'algebra', 'alX', 'xx al'], 1, 'alX', 4]] ['B:al'] ['alpha beta algebra', 'alX'] 3
@@ -289,7 +289,7 @@ NVIM v0.12.7
 "---
 
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy goX', 7], ['ic', 'keyword', 1, ['xy goX', 'xx xy go'], 1, 'xy xy go', 9]] ['B:xy go'] ['gamma', 'xy xy go'] 8
-['gamma', 'xy xy go', 'xx xy go']
+['gamma', 'xy xy go', 'xy go']
 "---
 
 [['ic', 'keyword', 0, ['X', 'xx ', 'alpha'], 1, 'X', 2], ['i', '', -1, [], 0, 'Xa', 3]] ['B:'] ['alpha', 'Xa'] 2
@@ -1302,7 +1302,7 @@ match 1 of 5
 "---
 
 [['ic', 'keyword', 0, ['x alX', 'xx x al'], 1, 'x alX', 6], ['ic', 'keyword', 1, ['x alX', 'xx x al'], 1, 'x  x al', 8]] ['B:x al'] ['alpha beta', 'x  x al'] 7
-['alpha beta', 'x  x al', 'xx x al']
+['alpha beta', 'x  x al', ' x al']
 "---
 
 [['ic', 'keyword', 0, ['alpha', 'alfa', 'algol', 'gopher'], 1, 'alpha', 6], ['i', '', -1, [], 0, 'alphah', 7]] ['G1', 'G::'] ['alpha', 'alphah'] 6
@@ -1311,7 +1311,7 @@ match 1 of 5
 
 match 1 of 2
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy goX', 7], ['i', '', -1, [], 0, 'xy goX', 7]] ['B:xy go'] ['gamma', 'xy goX'] 6
-['gamma', 'xy goX', 'xy goX']
+['gamma', 'xy goX', 'ZZX']
 "---
 
 [['ic', 'keyword', 0, ['alfa', 'algol', 'alpha'], 1, 'x alfa', 7], ['i', '', -1, [], 0, 'x alfa^L', 8]] ['G1', 'G:al:x al'] ['alpha beta', 'x alfa^L'] 7
@@ -1437,7 +1437,7 @@ match 3 of 4
 "---
 
 [['ic', 'keyword', -1, ['x alX', 'xx x al'], 1, 'x al', 5], ['ic', 'keyword', 0, ['x alX', 'xx x al'], 1, 'x alX', 6], ['i', '', -1, [], 0, 'x alX', 6]] ['B:x al'] ['alpha beta', 'x alX'] 5
-['alpha beta', 'x alX', 'x alX']
+['alpha beta', 'x alX', 'ZZX']
 "---
 
 [['ic', 'keyword', 0, ['alX', 'xx al'], 1, 'alX', 4], ['i', '', -1, [], 0, 'alX^L', 5]] ['B:al'] ['alpha beta algebra', 'alX^L'] 4
@@ -1767,7 +1767,7 @@ match 1 of 3
 "---
 
 [['ic', 'keyword', 0, ['x alX', 'xx x al'], 1, 'x alX', 6], ['ic', 'keyword', 1, ['x alX', 'xx x al'], 1, 'x  x al', 8]] ['B:x al'] ['alpha beta', 'x  x al'] 7
-['alpha beta', 'x  x al', 'xx x al']
+['alpha beta', 'x  x al', ' x al']
 "---
 
 [['ic', 'keyword', 3, ['alpha', 'all', 'alhambra', 'alto'], 1, '  alto', 7]] ['H:al'] ['alpha all', '  alto'] 6
@@ -1994,7 +1994,7 @@ match 1 of 5
 "---
 
 [['ic', 'keyword', 2, ['alpha', 'x alX', 'xx x al'], 1, 'x  x al', 8], ['ic', 'keyword', 1, ['alpha', 'x alX', 'xx x al'], 1, 'x alX', 6]] ['B:x al'] ['alpha beta', 'x alX'] 5
-['alpha beta', 'x alX', 'x alX']
+['alpha beta', 'x alX', 'ZZX']
 "---
 
 [['ic', 'keyword', -1, ['alfa', 'algol', 'alpha'], 0, '  al', 5], ['i', '', -1, [], 0, '  ala', 6]] ['G1', 'G:al:  al'] ['alpha all', '  ala'] 5
@@ -2047,7 +2047,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', 1, ['  alX', 'xx   al'], 1, '     al', 8], ['i', '', -1, [], 0, '     ala', 9]] ['B:  al'] ['alpha all', '     ala'] 8
-['alpha all', '     ala', 'xx   ala']
+['alpha all', '     ala', '   ala']
 "---
 
 [['ic', 'keyword', 0, ['gopher', 'alomni', 'omega'], 1, 'xy gopher', 10], ['ic', 'keyword', -1, ['gopher', 'alomni', 'omega'], 1, 'xy go', 6], ['ic', 'keyword', 0, ['gopher', 'alomni', 'omega'], 1, 'xy gopher', 10]] ['G1', 'G:go:xy go', 'O:go'] ['gamma', 'xy gopher'] 9
@@ -2196,7 +2196,7 @@ The only match
 
 match 1 of 3
 [['ic', 'keyword', 0, ['x alX', 'xx x al', 'alpha'], 1, 'x alX', 6], ['i', '', -1, [], 0, 'x alX', 6]] ['B:x al'] ['alpha beta', 'x alX'] 5
-['alpha beta', 'x alX', 'x alX']
+['alpha beta', 'x alX', 'ZZX']
 "---
 
 match 1 of 3
@@ -2206,7 +2206,7 @@ match 2 of 3
 "---
 
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy goX', 7], ['i', '', -1, [], 0, 'xy goXa', 8]] ['B:xy go'] ['gamma', 'xy goXa'] 7
-['gamma', 'xy goXa', 'xy goXa']
+['gamma', 'xy goXa', 'ZZXa']
 "---
 
 [['ic', 'keyword', 0, ['alfa', 'algol', 'gopher', 'alpha'], 1, 'alfa', 5], ['i', '', -1, [], 0, 'alfap', 6]] ['G1', 'G::'] ['alpha', 'alfap'] 5
@@ -2279,7 +2279,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', 0, ['  alX', 'xx   al'], 1, '  al', 5], ['i', '', -1, [], 0, '  alX', 6]] ['B:  al'] ['alpha all', '  alX'] 5
-['alpha all', '  alX', '  alX']
+['alpha all', '  alX', 'ZZX']
 "---
 
 [['ic', 'keyword', -1, ['cee'], 0, 'xy go', 6], ['ic', 'keyword', -1, ['cee'], 0, 'xy goa', 7]] ['C:go'] ['gamma', 'xy goa'] 6
@@ -2487,7 +2487,7 @@ match 1 of 3
 "---
 
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy go', 6], ['ic', 'keyword', 1, ['xy goX', 'xx xy go'], 1, 'xy xy go', 9]] ['B:xy go'] ['gamma', 'xy xy go'] 8
-['gamma', 'xy xy go', 'xx xy go']
+['gamma', 'xy xy go', 'xy go']
 "---
 
 [['ic', 'keyword', -1, ['cee'], 0, '  al', 5], ['ic', 'keyword', -1, ['cee'], 0, '  alp', 6]] ['C:al'] ['alpha all', '  alp'] 5
@@ -2569,7 +2569,7 @@ match 1 of 5
 
 The only match
 [['ic', 'keyword', 0, ['cee'], 0, '  ee', 5], ['i', '', -1, [], 0, '  eea', 6]] ['C: al'] ['alpha all', '  eea'] 5
-['alpha all', '  eea', 'ceea']
+['alpha all', '  eea', 'eea']
 "---
 
 [['i', '', -1, [], 0, '  a', 4], ['ic', 'keyword', 0, ['alfa', 'algol', 'alpha', 'all'], 1, '  alfa', 7]] ['G1', 'G:a:  a'] ['alpha all', '  alfa'] 6
@@ -2737,7 +2737,7 @@ match 1 of 3
 "---
 
 [['ic', 'keyword', 2, ['alpha', 'x alX', 'xx x al'], 1, 'x  x al', 8], ['i', '', -1, [], 0, 'x  x ala', 9]] ['B:x al'] ['alpha beta', 'x  x ala'] 8
-['alpha beta', 'x  x ala', 'xx x ala']
+['alpha beta', 'x  x ala', ' x ala']
 "---
 
 [['ic', 'keyword', 0, ['alfa', 'algol', 'gopher', 'alpha'], 1, 'alfa', 5], ['i', '', -1, [], 0, 'alfaa', 6]] ['G1', 'G::'] ['alpha', 'alfaa'] 5
@@ -2794,7 +2794,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', 3, ['alpha', 'all', '  alX', 'xx   al'], 1, '     al', 8], ['ic', 'keyword', 2, ['alpha', 'all', '  alX', 'xx   al'], 1, '  alX', 6]] ['B:  al'] ['alpha all', '  alX'] 5
-['alpha all', '  alX', '  alX']
+['alpha all', '  alX', 'ZZX']
 "---
 
 [['ic', 'keyword', 0, ['alfa', 'algol', 'alpha', 'all'], 1, '  al', 5], ['i', '', -1, [], 0, '  alfa', 7]] ['G1', 'G:al:  al'] ['alpha all', '  alfa'] 6
@@ -2976,7 +2976,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', -1, ['xy goX', 'xx xy go'], 1, 'xy go', 6], ['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy goX', 7], ['i', '', -1, [], 0, 'xy goX', 7]] ['B:xy go'] ['gamma', 'xy goX'] 6
-['gamma', 'xy goX', 'xy goX']
+['gamma', 'xy goX', 'ZZX']
 "---
 
 match 1 of 3
@@ -2986,7 +2986,7 @@ match 1 of 3
 
 match 1 of 4
 [['ic', 'keyword', 0, ['  alX', 'xx   al', 'alpha', 'all'], 1, '  alX', 6], ['i', '', -1, [], 0, '  alXa', 7]] ['B:  al'] ['alpha all', '  alXa'] 6
-['alpha all', '  alXa', '  alXa']
+['alpha all', '  alXa', 'ZZXa']
 "---
 
 [['ic', 'keyword', 3, ['alhambra', 'alto', 'ham', 'alpha'], 1, 'alpha', 6], ['ic', 'keyword', 2, ['alhambra', 'alto', 'ham', 'alpha'], 1, 'ham', 4]] ['H:'] ['alpha', 'ham'] 3
@@ -2994,7 +2994,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy go', 6], ['i', '', -1, [], 0, 'xy goX', 7]] ['B:xy go'] ['gamma', 'xy goX'] 6
-['gamma', 'xy goX', 'xy goX']
+['gamma', 'xy goX', 'ZZX']
 "---
 
 match 1 of 3
@@ -3243,7 +3243,7 @@ match 1 of 2
 
 The only match
 [['ic', 'keyword', 0, ['cee'], 0, 'xy ee', 6], ['i', '', -1, [], 0, 'xy ee', 6]] ['C: go'] ['gamma', 'xy ee'] 5
-['gamma', 'xy ee', 'cee']
+['gamma', 'xy ee', 'ee']
 "---
 
 match 1 of 2
@@ -3415,7 +3415,7 @@ Back at original
 "---
 
 [['ic', 'keyword', 0, ['cee', 'gopher'], 1, 'xy e', 5], ['i', '', -1, [], 0, 'xy eh', 6]] ['G1', 'C:y go', 'G:go:xy go'] ['gamma', 'xy eh'] 5
-['gamma', 'xy eh', 'ceeh']
+['gamma', 'xy eh', 'eh']
 "---
 
 [['ic', 'keyword', -1, ['alhambra', 'alto'], 1, '  al', 5]] ['H:al'] ['alpha all', '  al'] 4
@@ -3459,7 +3459,7 @@ Back at original
 "---
 
 [['ic', 'keyword', 0, ['  alX', 'xx   al', 'alpha', 'all'], 1, '  alX', 6], ['i', '', -1, [], 0, '  alXh', 7]] ['B:  al'] ['alpha all', '  alXh'] 6
-['alpha all', '  alXh', '  alXh']
+['alpha all', '  alXh', 'ZZXh']
 "---
 
 [['ix', 'ctrl_x', -1, [], 0, '  al', 5], ['ic', 'keyword', 0, ['alpha', 'all'], 1, '  alpha', 8]] [] ['alpha all', '  alpha'] 7
@@ -3549,7 +3549,7 @@ Pattern not found
 "---
 
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go', 'gopher'], 1, 'xy goX', 7], ['i', '', -1, [], 0, 'xy goXh', 8]] ['G1', 'B:xy go', 'G:go:xy go'] ['gamma', 'xy goXh'] 7
-['gamma', 'xy goXh', 'xy goXh']
+['gamma', 'xy goXh', 'ZZXh']
 "---
 
 [['ic', 'keyword', 0, ['alpha', 'all', 'alfa', 'algol'], 1, '  alpha', 8], ['i', '', -1, [], 0, '  alphah', 9]] ['G1', 'G:al:  al'] ['alpha all', '  alphah'] 8
@@ -3687,7 +3687,7 @@ match 2 of 5
 "---
 
 [['ic', 'keyword', 0, ['  alX', 'xx   al'], 1, '  alX', 6], ['i', '', -1, [], 0, '  ', 3]] ['B:  al'] ['alpha all', '  alX', ''] 1
-['alpha all', '  alX', '', '  alX', '']
+['alpha all', '  alX', '', 'ZZX', '']
 "---
 
 [['ic', 'keyword', -1, ['alfa', 'algol', 'alpha', 'all'], 0, '  al', 5], ['ic', 'keyword', 0, ['alfa', 'algol', 'alpha', 'all'], 0, '  alfa', 7]] ['G1', 'G:al:  al'] ['alpha all', '  alfa'] 6
@@ -3751,7 +3751,7 @@ Pattern not found
 
 match 1 of 2
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy goX', 7], ['i', '', -1, [], 0, '', 1]] ['B:xy go'] ['gamma', 'xy goX', ''] 1
-['gamma', 'xy goX', '', 'xy goX', '']
+['gamma', 'xy goX', '', 'ZZX', '']
 "---
 
 [['i', '', -1, [], 0, 'alp', 4], ['ic', 'keyword', -1, ['cee'], 0, 'alp', 4]] ['C:alp'] ['alpha beta algebra', 'alp'] 3
@@ -3795,7 +3795,7 @@ match 1 of 2
 "---
 
 [['ic', 'keyword', 1, ['  alX', 'xx   al'], 1, '     al', 8]] ['B:  al'] ['alpha all', '     al'] 7
-['alpha all', '     al', 'xx   al']
+['alpha all', '     al', '   al']
 "---
 
 [['ic', 'keyword', -1, ['alhambra', 'alto', 'ham'], 0, '', 1]] ['H:'] ['alpha', ''] 1
@@ -3923,7 +3923,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', 0, ['x alX', 'xx x al', 'alpha'], 1, 'x al', 5], ['i', '', -1, [], 0, 'x alX', 6]] ['B:x al'] ['alpha beta', 'x alX'] 5
-['alpha beta', 'x alX', 'x alX']
+['alpha beta', 'x alX', 'ZZX']
 "---
 
 [['i', '', -1, [], 0, 'a', 2], ['ic', 'keyword', -1, ['alpha', 'algebra', 'alfa', 'algol'], 1, 'a', 2]] ['G1', 'G:a:a'] ['alpha beta algebra', 'a'] 1
@@ -3947,7 +3947,7 @@ match 1 of 4
 "---
 
 [['ic', 'keyword', 0, ['x alX', 'xx x al', 'alpha'], 1, 'x alX', 6], ['i', '', -1, [], 0, '', 1]] ['B:x al'] ['alpha beta', 'x alX', ''] 1
-['alpha beta', 'x alX', '', 'x alX', '']
+['alpha beta', 'x alX', '', 'ZZX', '']
 "---
 
 [['ic', 'keyword', 0, ['gopher'], 1, 'xy gopher', 10], ['i', '', -1, [], 0, 'xy gopher^L', 11]] ['G1', 'G:go:xy go'] ['gamma', 'xy gopher^L'] 10
@@ -3981,7 +3981,7 @@ match 3 of 4
 "---
 
 [['ic', 'keyword', 0, ['cee', 'gopher'], 1, 'xy ', 4], ['i', '', -1, [], 0, 'xy', 3]] ['G1', 'C:xy go', 'G:go:xy go'] ['gamma', 'xy'] 2
-['gamma', 'xy', 'ce']
+['gamma', 'xy']
 "---
 
 [['ic', 'keyword', -1, ['gopher'], 0, 'xy gopher', 10], ['ic', 'keyword', 0, ['gopher'], 0, 'xy gopher', 10]] ['G1', 'G:go:xy go'] ['gamma', 'xy gopher'] 9
@@ -4055,11 +4055,11 @@ match 3 of 4
 "---
 
 [['ic', 'keyword', -1, ['gopher', 'cee'], 1, 'xy go', 6], ['ic', 'keyword', 1, ['gopher', 'cee'], 1, 'xy ee', 6]] ['G1', 'C: go', 'G:go:xy go'] ['gamma', 'xy ee'] 5
-['gamma', 'xy ee', 'cee']
+['gamma', 'xy ee', 'ee']
 "---
 
 [['ic', 'keyword', 1, ['  alX', 'xx   al'], 1, '     al', 8], ['ic', 'keyword', 0, ['  alX', 'xx   al'], 1, '  alX', 6]] ['B:  al'] ['alpha all', '  alX'] 5
-['alpha all', '  alX', '  alX']
+['alpha all', '  alX', 'ZZX']
 "---
 
 [['ic', 'keyword', 0, ['alfa', 'algol', 'alpha', 'algebra'], 1, 'alfa', 5]] ['G1', 'G:al:al'] ['alpha beta algebra', 'alfa'] 4
@@ -4103,7 +4103,7 @@ match 3 of 4
 "---
 
 [['ic', 'keyword', 0, ['xy goX', 'xx xy go'], 1, 'xy goX', 7], ['i', '', -1, [], 0, 'xy goXp', 8]] ['B:xy go'] ['gamma', 'xy goXp'] 7
-['gamma', 'xy goXp', 'xy goXp']
+['gamma', 'xy goXp', 'ZZXp']
 "---
 
 [['ic', 'keyword', -1, ['alomni', 'omega'], 1, '', 1], ['ic', 'keyword', 0, ['alomni', 'omega'], 1, 'alomni', 7]] ['O:'] ['alpha', 'alomni'] 6
@@ -4128,7 +4128,7 @@ match 1 of 5
 "---
 
 [['ic', 'keyword', 2, ['alpha', 'x alX', 'xx x al'], 1, 'x  x al', 8]] ['B:x al'] ['alpha beta', 'x  x al'] 7
-['alpha beta', 'x  x al', 'xx x al']
+['alpha beta', 'x  x al', ' x al']
 "---
 
 [['ic', 'keyword', -1, ['alpha', 'alfa', 'algol', 'gopher'], 1, '', 1], ['i', '', -1, [], 0, 'alpha', 6]] ['G1', 'G::'] ['alpha'] 5

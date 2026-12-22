@@ -6,7 +6,7 @@ Each case (`screens()` of `tools/float_cases.py`: a case up to where it reads th
 attached (`tools/nvim_ui.py`, 24x80), and the rows its grid has once it is idle are recorded: what a terminal shows, the floats composed over
 the windows. (`screenstring()` reads the grid under a cell instead: a wide char a float cuts is the char there, a blank on the screen.)
 The test `floats_draw_as_neovim_does` sources the same script in rim. One case per line: the script and rows 1 to 23, separated by a
-Tab, the lines and rows joined by `¦` and escaped as `tools/visual_oracle.py` does. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+Tab, the lines and rows joined by `¦` and escaped as `tools/visual_oracle.py` does. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor

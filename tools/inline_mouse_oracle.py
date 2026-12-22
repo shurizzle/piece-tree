@@ -6,7 +6,7 @@ A fresh `nvim` in a pty (24x80) gets the options, the lines and the inline extma
 drag and the release); F5 writes `mode()`, `getpos('v')`, `getpos('.')` and the wanted column and the top line with its filler rows (`line('w0')`, `topfill`). One case per line, tab separated: the setup
 lines, the buffer lines, the events (`p:row:col`, `d:row:col`, `r:row:col`, 0-based as the terminal reports them, joined by `,`) and the result
 `mode;v;.;curswant;mouse line,column,coladd;w0,topfill` (`;alt` after the events: the drag has Alt); `¦` joins the lists, `\\`, Tab, newline and control chars are escaped as in `visual_oracle.py`. The test
-`clicks_on_inline_text_go_where_neovim_puts_them` replays them. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+`clicks_on_inline_text_go_where_neovim_puts_them` replays them. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys, json, pty, random, select, signal, tempfile, time
 from concurrent.futures import ThreadPoolExecutor

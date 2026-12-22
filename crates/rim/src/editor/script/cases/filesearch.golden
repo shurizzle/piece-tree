@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 top.txt 
 "---
@@ -153,17 +153,17 @@ E745: Using a List as a Number
 .,,
 "---
 
-f.txt ['f.txt', '/tmp/tmp7f_3up3y/a/b/f.txt', '/tmp/tmp7f_3up3y/a/f.txt'] /tmp/tmp7f_3up3y/top.txt
-['f.txt', '/tmp/tmp7f_3up3y/a/b/f.txt', '/tmp/tmp7f_3up3y/a/f.txt']
+f.txt ['f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphzb2c08q/a/b/f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphzb2c08q/a/f.txt'] /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphzb2c08q/top.txt
+['f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphzb2c08q/a/b/f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmphzb2c08q/a/f.txt']
 "---
 
-/tmp/tmpo00xxwaq/top.txt /tmp/tmpo00xxwaq/d ['/tmp/tmpo00xxwaq/a']
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpm0piq05k/top.txt /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpm0piq05k/d ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpm0piq05k/a']
 "---
 
- ['f.txt', '/tmp/tmp1l5t2nv7/a/b/f.txt', '/tmp/tmp1l5t2nv7/a/f.txt']
+ ['f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgol08wso/a/b/f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpgol08wso/a/f.txt']
 "---
 
- ['f.txt', '/tmp/tmpqnd5wm2c/a/b/f.txt']
+ ['f.txt', '/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpth2rhahi/a/b/f.txt']
 "---
 
 ['f.txt']
@@ -172,7 +172,7 @@ f.txt ['f.txt', '/tmp/tmp7f_3up3y/a/b/f.txt', '/tmp/tmp7f_3up3y/a/f.txt'] /tmp/t
 ['a/f.txt'] ['a/b/f.txt', 'a/x/f.txt', 'a/f.txt', 'a/b/c/f.txt']
 "---
 
-/tmp/tmpt_szwkrc/top.txt  /tmp/tmpt_szwkrc/a/
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpxteo1huj/top.txt  /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpxteo1huj/a/
 "---
 
 ||HOMEDIR top.txt

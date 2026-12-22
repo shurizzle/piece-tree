@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 File preserved
 .a.txt.swp 1 a.txt VIM 8.1 1 user .a.txt.swp
@@ -39,7 +39,7 @@ line   19:
 E325: ATTENTION
 Found a swap file by the name ".f.txt.swp"
           owned by: user   dated: Wed Jan 01 00:00:00 2020
-         file name: /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp4tvxw7v3/f.txt
+         file name: /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpwzprq21r/f.txt
           modified: YES
          user name: user   host name: host
 While opening file "f.txt"
@@ -69,7 +69,7 @@ E768: Swap file exists: .b.txt.swp (:silent! overrides)
 File preserved
 Using swap file ".f.txt.swp"
 
-Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpk5eo8xuq/f.txt"
+Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp_jvjwys9/f.txt"
 
 Recovery completed. You should check if everything is OK.
 (You might want to write out this file under another name
@@ -83,7 +83,7 @@ You may want to delete the .swp file now.
 File preserved
 Using swap file ".f.txt.swp"
 
-Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpreje4gau/f.txt"
+Original file "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpcwrvaj34/f.txt"
 
 Recovery completed. Buffer contents equals file contents.
 You may want to delete the .swp file now.

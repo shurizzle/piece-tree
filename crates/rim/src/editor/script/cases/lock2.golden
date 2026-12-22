@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 Error in {file}:
 line    3:
@@ -996,25 +996,25 @@ E716: Key not present in Dictionary: "zz"
 
 Error in {file}:
 line    2:
-E741: Value is locked: add() argument
+E742: Cannot change value of add() argument
 [1, 2, 3]
 "---
 
 Error in {file}:
 line    2:
-E741: Value is locked: add() argument
+E742: Cannot change value of add() argument
 [1, 2, 3]
 "---
 
 Error in {file}:
 line    2:
-E741: Value is locked: remove() argument
+E742: Cannot change value of remove() argument
 [1, 2, 3]
 "---
 
 Error in {file}:
 line    2:
-E741: Value is locked: insert() argument
+E742: Cannot change value of insert() argument
 [1, 2, 3]
 "---
 
@@ -1027,17 +1027,17 @@ E116: Invalid arguments for function add
 
 Error in {file}:
 line    2:
-E741: Value is locked: add() argument
+E742: Cannot change value of add() argument
 [1, 2, 3]
 "---
 
 Error in {file}:
 line    2:
-E741: Value is locked: sort() argument
+E742: Cannot change value of sort() argument
 [1, 2, 3]
 "---
 
-[1, 1, 1]
+[0, 0, 0]
 "---
 
 [5, '', '']
@@ -1054,19 +1054,19 @@ E741: Value is locked: sort() argument
 
 Error in {file}:
 line    2:
-E741: Value is locked: extend() argument
+E742: Cannot change value of extend() argument
 {'a': 1}
 "---
 
 Error in {file}:
 line    2:
-E741: Value is locked: remove() argument
+E742: Cannot change value of remove() argument
 {'a': 1}
 "---
 
 Error in {file}:
 line    2:
-E741: Value is locked: extend() argument
+E742: Cannot change value of extend() argument
 {'a': 1}
 "---
 

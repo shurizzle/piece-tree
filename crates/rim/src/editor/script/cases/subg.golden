@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 1 substitution on 1 line
 2 3 ['one two three', '  four fivX six', 'three two one', '', 'eee eee eee', 'x', 'last line here'] 'e' 2 2

@@ -105,6 +105,8 @@ enum Kind {
     TabPage,
     ClickFunc,
     Trunc,
+    /// A `%=` or `%<` of a group that ended: the groups around it and the top level do not use it.
+    Disabled,
 }
 
 #[derive(Clone, Debug)]
@@ -558,12 +560,12 @@ impl Editor {
     /// `comp_col`: the screen columns of the pending keys (`sc_col`) and the ruler (`ru_col`) on the last row; `last_has_status` is whether
     /// the last window has a status line (which shows the ruler itself).
     pub(super) fn comp_col(&self, cols: usize, last_has_status: bool) -> (usize, usize) {
-        const COL_RULER: usize = 17;
+        const COL_RULER: usize = 18;
         const SHOWCMD_COLS: usize = 10;
         let o = &self.buf.opts;
         let (mut sc, mut ru) = (0, 0);
         if o.ruler {
-            ru = (if o.ru_wid > 0 { o.ru_wid } else { COL_RULER }) + 1;
+            ru = if o.ru_wid > 0 { o.ru_wid } else { COL_RULER };
             if !last_has_status {
                 sc = ru;
             }
@@ -580,54 +582,28 @@ impl Editor {
     /// `redraw_ruler` for a window without a status line: the column the ruler starts at on the last row and what is drawn there, when
     /// there is one (`ruler` set).
     pub(super) fn ruler_cells(&mut self, cols: usize) -> Option<(usize, Vec<super::render::Span>)> {
-        use super::render::{Span, Style};
         if !self.buf.opts.ruler {
             return None;
         }
         let (_, ru_col) = self.comp_col(cols, false);
+        // `win_redr_stl_expr` with the leading `%-99(` of the format left out: the group is implied by `ru_col`.
         let ruf = self.global_opts.rulerformat.clone();
-        if !ruf.is_empty() {
-            // `win_redr_custom` with the leading `%-99(` of the format left out: the group is implied by `ru_col`.
-            let mut f = ruf.as_str();
-            if let Some(r) = f.strip_prefix('%') {
-                let r = r.strip_prefix('-').unwrap_or(r);
-                let digits = r.bytes().take_while(u8::is_ascii_digit).count();
-                let r = if digits > 0 && r[..digits].parse::<usize>().is_ok_and(|n| n != 0) { &r[digits..] } else { r };
-                f = r.strip_prefix('(').unwrap_or(&ruf);
-            }
-            // The last column is not written: that would scroll the screen.
-            let col = ru_col.max(cols.div_ceil(2));
-            let maxwidth = cols.saturating_sub(col).saturating_sub(1);
-            if maxwidth == 0 {
-                return None;
-            }
-            let fmt = f.to_string();
-            let (spans, _) = self.custom_spans(&fmt, StlOpt::Rulerformat, ' ', maxwidth, super::highlight::Style::default(), true);
-            return Some((col, spans));
+        let mut f = ruf.as_str();
+        if let Some(r) = f.strip_prefix('%') {
+            let r = r.strip_prefix('-').unwrap_or(r);
+            let digits = r.bytes().take_while(u8::is_ascii_digit).count();
+            let r = if digits > 0 && r[..digits].parse::<usize>().is_ok_and(|n| n != 0) { &r[digits..] } else { r };
+            f = r.strip_prefix('(').unwrap_or(&ruf);
         }
-        let mut text = self.build_stl_str_hl("%l,%c%V", StlOpt::None, ' ', 0, None, false).text;
-        let rel = self.get_rel_pos();
-        let mut n1 = cells_of(text.as_bytes()) + cells_of(rel.as_bytes()) + 1;
-        // Never more than half the screen: the other half is for the message.
-        let col = ru_col.max(cols.div_ceil(2));
-        if col + n1 < cols {
-            while col + n1 < cols {
-                text.push(' ');
-                n1 += 1;
-            }
-            text.push_str(&rel);
+        // `col = MAX(ru_col, Columns / 2)`, `maxwidth = Columns - col`: the ruler goes to the last column.
+        let col = ru_col.max(cols / 2);
+        let maxwidth = cols.saturating_sub(col);
+        if maxwidth == 0 {
+            return None;
         }
-        // Truncated at the screen edge.
-        let (mut keep, mut n2) = (0, 0);
-        for c in text.chars() {
-            n2 += cells_of(c.to_string().as_bytes());
-            if col + n2 > cols {
-                break;
-            }
-            keep += c.len_utf8();
-        }
-        text.truncate(keep);
-        Some((col, vec![Span { style: Style::Plain, text }]))
+        let fmt = f.to_string();
+        let (spans, _) = self.custom_spans(&fmt, StlOpt::Rulerformat, ' ', maxwidth, super::highlight::Style::default(), true);
+        Some((col, spans))
     }
 
     /// The format of the status line of the current window: its own 'statusline', else the global one (`win_redr_custom`).
@@ -904,9 +880,7 @@ impl Editor {
             // STL_SEPARATE.
             if usefmt[fp] == b'=' {
                 fp += 1;
-                if groupdepth > 0 {
-                    continue;
-                }
+                // (0.13: inside a group too, which expands at it.)
                 let it = slot!(curitem);
                 it.kind = Kind::Separate;
                 it.start = out.len();
@@ -991,7 +965,21 @@ impl Editor {
                         items[idx].start = items[idx].start.saturating_sub(n - 1).max(t);
                     }
                 } else if i64::from(minwid.abs()) > group_len {
-                    if minwid < 0 {
+                    // `stl_expand`: first at the `%=` of the group, evenly, the last one taking the rest.
+                    let seps: Vec<usize> = (g + 1..curitem).filter(|&i| items[i].kind == Kind::Separate).collect();
+                    if !seps.is_empty() {
+                        let added = (i64::from(minwid.abs()) - group_len).min((out_end.saturating_sub(out.len()) / fill.len()) as i64) as usize;
+                        let standard = added / seps.len();
+                        let last = added - standard * (seps.len() - 1);
+                        for (l, &si) in seps.iter().enumerate() {
+                            let dislocation = (if l == seps.len() - 1 { last } else { standard }) * fill.len();
+                            let start = items[si].start;
+                            out.splice(start..start, fill.iter().copied().cycle().take(dislocation));
+                            for it in &mut items[si + 1..curitem] {
+                                it.start += dislocation;
+                            }
+                        }
+                    } else if minwid < 0 {
                         let minwid = -minwid;
                         loop {
                             let more = group_len < i64::from(minwid) && out.len() + fill.len() <= out_end;
@@ -1017,6 +1005,12 @@ impl Editor {
                         for n in g + 1..curitem {
                             items[n].start += added_bytes as usize;
                         }
+                    }
+                }
+                // Deactivate separation/truncation markers for wrapping item groups and top-level.
+                for it in &mut items[g + 1..curitem] {
+                    if matches!(it.kind, Kind::Separate | Kind::Trunc) {
+                        it.kind = Kind::Disabled;
                     }
                 }
                 continue;

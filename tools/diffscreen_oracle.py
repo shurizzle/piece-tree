@@ -5,7 +5,7 @@ end of the window, the filler lines of `DiffDelete` with the `diff` item of 'fil
 
 Usage: python3 -I tools/diffscreen_oracle.py crates/rim/src/editor/diffscreen.cases
 Each case is sourced in a fresh `nvim --embed` with a UI attached (`tools/nvim_ui.py`, 24x80) and rows 1 to 23 are recorded, as
-`tools/float_oracle.py` does; the test `diff_draws_as_neovim_does` sources the same script in rim. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+`tools/float_oracle.py` does; the test `diff_draws_as_neovim_does` sources the same script in rim. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys
 from concurrent.futures import ThreadPoolExecutor

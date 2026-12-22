@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 InsertEnter i '' 1 1 n
 ModeChanged n:i n i
@@ -58,8 +58,6 @@ ModeChanged i:n i n
 InsertLeave n thrnew 6
 InsertEnter i '' 3 6 n
 ModeChanged n:i n i
-InsertCharPre 'a' i
-InsertCharPre 'a' i
 InsertCharPre 'a' i
 InsertLeavePre i thrneaaaw
 ModeChanged i:n i n

@@ -107,7 +107,8 @@ impl Editor {
         let run = |e: &mut Editor| {
             e.qf_update_win_titlevar(qi);
             e.qf_fill_buffer(qi, old_last, qf_winid);
-            e.buf.set_modified(false);
+            // (`qf_update_buffer` sets `b_changed`: no `unchanged()`.)
+            e.buf.modified = false;
             if old_last.is_none() {
                 e.qf_win_pos_update(qi, 0);
             }
@@ -194,7 +195,7 @@ impl Editor {
         (self.buf.opts.modifiable, self.buf.undo.synced, self.scripts.sandbox) = (true, false, 0);
         self.qf_fill_buffer_raw(qi, old_last, qf_winid);
         // (Nor do they call `changed()`.)
-        self.buf.set_modified(modified);
+        self.buf.modified = modified;
         if self.buf.opts.modifiable {
             self.buf.opts.modifiable = ma;
         }

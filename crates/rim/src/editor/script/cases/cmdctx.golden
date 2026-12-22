@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 'append' command
 'append ' 
@@ -3823,42 +3823,42 @@ NVIM v0.12.7
 "---
 
 'connect' command
-'connect ' file
-'connect! ' file
-'connect!' file
-'connect x' file
-'connect x ' file
-'connect x y' file
-'connect x y ' file
-'connect! x ' file
-'connect +' file
-'connect +1 ' file
-'connect +1' file
-'connect ++' file
-'connect ++a=b ' file
-'connect $' environment
-'connect &' file
-'connect @' file
-'connect %' file
-'connect x|' file
-'connect x | e ' file
-'connect <buffer> ' file
-'connect <silent> x ' file
-'connect a\ b ' file
-'connect "a b ' file
-'1,3connect ' file
-'connect /x/ ' file
-'connect /x/ y' file
-'connect -' file
-' :connect ' file
-'connect g:' file
-'connect x=' file
-'connect no' file
-'connect \ ' file
-'connect e ' file
-'connect ~' file
-'connect ./' file
-'connect 5 ' file
+'connect ' 
+'connect! ' 
+'connect!' 
+'connect x' 
+'connect x ' 
+'connect x y' 
+'connect x y ' 
+'connect! x ' 
+'connect +' 
+'connect +1 ' 
+'connect +1' 
+'connect ++' 
+'connect ++a=b ' 
+'connect $' 
+'connect &' 
+'connect @' 
+'connect %' 
+'connect x|' 
+'connect x | e ' 
+'connect <buffer> ' 
+'connect <silent> x ' 
+'connect a\ b ' 
+'connect "a b ' 
+'1,3connect ' 
+'connect /x/ ' 
+'connect /x/ y' 
+'connect -' 
+' :connect ' 
+'connect g:' 
+'connect x=' 
+'connect no' 
+'connect \ ' 
+'connect e ' 
+'connect ~' 
+'connect ./' 
+'connect 5 ' 
 "---
 
 'const' command

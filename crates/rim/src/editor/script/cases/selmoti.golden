@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 1 16 v [1, 16]
 1 16 n 'a' ['alpha beta gamma', '  delta (epsilon) zeta', '', 'eta	theta iota', 'kappa', 'x', 'mu, nu; xi.']

@@ -264,6 +264,8 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     // `win_execute_before`: the directory is saved when a local one is involved (the command may `:lcd`), and put back after.
     let local = |e: &Editor, w: usize| if w == e.win.id { e.win.localdir.is_some() } else { e.windows.iter().any(|x| x.id == w && x.localdir.is_some()) };
     let cwd = (id != e.win.id && (local(e, e.win.id) || local(e, id))).then(crate::editor::buffers::cwd).flatten();
+    // `kCtxKeepCwd`: a `:lcd` of the command is undone for the current window (`ctx_localdirs_restore`).
+    let entry_cwd = (id != e.win.id).then(crate::editor::buffers::cwd).flatten();
     let tp = e.tab_of_win(id).unwrap_or(e.cur_tab);
     let r = e.with_tab_window(tp, id, |e| {
         // `win_execute_before`: `check_cursor(curwin)` (a 'cursorbind' window may have its cursor past the end of the line).
@@ -278,7 +280,7 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     if !matches!(e.mode, crate::editor::Mode::Insert) {
         e.clamp_normal();
     }
-    if let Some(cwd) = cwd {
+    if let Some(cwd) = cwd.or_else(|| entry_cwd.filter(|_| local(e, id))) {
         let _ = std::env::set_current_dir(&cwd);
         crate::editor::buffers::forget_cwd();
     }
@@ -378,7 +380,7 @@ pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
                 Some(g) => (g.height, g.width),
                 None => rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w)),
             };
-            out.push_str(&format!("{}resize {h}|vert {}resize {w}|", i + 1, i + 1));
+            out.push_str(&format!(":{}resize {h}|vert :{}resize {w}|", i + 1, i + 1));
         }
     }
     Value::Str(out.as_str().into())

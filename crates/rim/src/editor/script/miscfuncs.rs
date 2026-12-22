@@ -74,8 +74,8 @@ fn concat_fnames(a: &str, b: &str) -> String {
     if a.is_empty() || a.ends_with('/') { format!("{a}{b}") } else { format!("{a}/{b}") }
 }
 
-/// `swapfilelist()`: `recover_names(NULL, false, list)`, the swap files of each directory of 'directory'. As Neovim does, the
-/// directory is put again before a name that has it already (`d/d/a.swp` for `d`, `./a.swp` for `.`).
+/// `swapfilelist()`: `recover_names(NULL, false, list)`, the swap files of each directory of 'directory', as
+/// `expand_wildcards` gives them.
 pub(super) fn f_swapfilelist(e: &mut Editor, _: &[Value]) -> Value {
     use super::expand::{EW_FILE, EW_KEEPALL, EW_SILENT};
     let dirs = e.global_opts.directory.clone();
@@ -87,7 +87,7 @@ pub(super) fn f_swapfilelist(e: &mut Editor, _: &[Value]) -> Value {
         let names: Vec<String> = ["*.sw?", ".*.sw?", ".sw?"].iter().map(|n| if dir == "." { (*n).to_string() } else { concat_fnames(&dir, n) }).collect();
         let pats: Vec<&str> = names.iter().map(String::as_str).collect();
         for f in e.expand_wildcards(&pats, EW_KEEPALL | EW_FILE | EW_SILENT).unwrap_or_default() {
-            out.push(string(concat_fnames(&dir, &f)));
+            out.push(string(f));
         }
     }
     Value::list(out)

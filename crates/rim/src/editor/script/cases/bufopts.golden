@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 Error in {file}:
 line    3:
@@ -174,7 +174,7 @@ E37: No write since last change (add ! to override)
 
 Error in {file}:
 line    3:
-E474: Invalid argument: bufhidden=foo
+E474: Invalid value 'foo', expected one of: , hide, unload, delete, wipe: bufhidden=foo
 1 1 0 1 0 
 
   1 %a   "f.x"                          line 1

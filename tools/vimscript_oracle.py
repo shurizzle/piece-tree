@@ -9,7 +9,8 @@ each line of a script is typed at the `:` prompt (`feedkeys()`), one after the o
 Neovim: what `do_cmdline` does for a typed line differs from a sourced one. Each script runs in a fresh
 `nvim --headless -u NONE -i NONE -n`; what it prints (`:echo`, `:echomsg`, errors) is captured with
 `:redir` and written, in the same order and with the same separator, to `<name>.golden`. The first
-line of the golden file names the Neovim version. `cargo test` reads the golden files and never
+line of the golden file names the Neovim version. A case Neovim does not end within 30 s is recorded as
+`<hang: Neovim did not end within 30 s>`. `cargo test` reads the golden files and never
 needs Neovim. Run this again only when the cases change or to review a Neovim upgrade.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +24,10 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CASES = ROOT / "crates/rim/src/editor/script/cases"
 SEP = '"---'
+ORACLE = "NVIM v0.13.0"
+# The outcome of a case Neovim never ends (killed after TIMEOUT seconds): a Neovim bug, listed in `NEOVIM_BUGS` of golden.rs.
+TIMEOUT = 30
+HANG = f"<hang: Neovim did not end within {TIMEOUT} s>"
 
 
 def split_cases(text):
@@ -90,15 +95,20 @@ def run_case(nvim, script, typed=False, splices=False):
         args = [nvim, "--headless", "-u", "NONE", "-i", "NONE", "-n"]
         for c in cmds:
             args += ["-c", c]
-        subprocess.run(args, check=True, capture_output=True, timeout=30, cwd=d)
+        try:
+            subprocess.run(args, check=True, capture_output=True, timeout=TIMEOUT, cwd=d)
+        except subprocess.TimeoutExpired:
+            return HANG
         out = (d / "out.txt").read_bytes().decode(errors="replace")  # not read_text: it turns \r into \n
         return normalize(out.replace(str(d / "case.vim"), "{file}"))
 
 
 def main():
-    # `NVIM=<path>` runs another build (the oracle is the 0.12.7 the corpora were recorded from).
+    # `NVIM=<path>` names the build (the oracle is the 0.13.0 the corpora are recorded from).
     nvim = os.environ.get("NVIM", "nvim")
     version = subprocess.run([nvim, "--version"], check=True, capture_output=True, text=True).stdout.splitlines()[0]
+    if version != ORACLE:
+        sys.exit(f"{nvim} is {version!r}, not {ORACLE!r}: set NVIM=<path> (and VIMRUNTIME=<runtime>) to a 0.13.0 build")
     files = [pathlib.Path(a) for a in sys.argv[1:]] or sorted(CASES.glob("*.vim"))
     for f in files:
         typed = f.name.endswith(".typed.vim")

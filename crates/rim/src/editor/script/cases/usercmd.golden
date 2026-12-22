@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 No user-defined commands found
     Name              Args Address Complete    Definition
@@ -406,6 +406,7 @@ Vim(call):E5555: API call: Invalid 'command': expected Function or String
 Vim(call):E5555: API call: Invalid 'preview': expected Function, got Integer
 Vim(call):E5555: API call: Wrong type for argument 1 when calling nvim_create_user_command, expecting String
 Vim(call):E5555: API call: Wrong type for argument 3 when calling nvim_create_user_command, expecting Dict(user_command) *
+Vim(call):E5555: API call: Invalid 'desc': expected String, got Integer
 Vim(call):E5555: API call: Invalid buffer id: 99
 Vim(call):E5555: API call: Wrong type for argument 1 when calling nvim_buf_create_user_command, expecting Buffer
     Name              Args Address Complete    Definition
@@ -413,16 +414,14 @@ b   Bc                0                        echo "b"
     Aa                0                        echo "aa" <q-args>
     Ct                0    4c win              echo <count>
     Cv                ?    0c ?                echo <count>
-    Next              0                        echo "next"
     Pc                +    %                   echo <line1> <line2>
 !"| Rg                *    3       customlist  echo <line1>
-Aa [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "aa" <q-args>'], ['keepscript', v:false], ['name', 'Aa'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
-Ct [['addr', 'windows'], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', '4'], ['definition', 'echo <count>'], ['keepscript', v:false], ['name', 'Ct'], ['nargs', '0'], ['range', '4'], ['register', v:false], ['script_id', 1]]
-Cv [['addr', 'other'], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', '0'], ['definition', 'echo <count>'], ['keepscript', v:false], ['name', 'Cv'], ['nargs', '?'], ['range', '0'], ['register', v:false], ['script_id', 1]]
-Next [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "next"'], ['keepscript', v:false], ['name', 'Next'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
-Pc [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo <line1> <line2>'], ['keepscript', v:false], ['name', 'Pc'], ['nargs', '+'], ['range', '%'], ['register', v:false], ['script_id', 1]]
-Rg [['addr', v:null], ['bang', v:true], ['bar', v:true], ['complete', 'customlist'], ['complete_arg', 'F'], ['count', v:null], ['definition', 'echo <line1>'], ['keepscript', v:true], ['name', 'Rg'], ['nargs', '*'], ['range', '3'], ['register', v:true], ['script_id', 1]]
-Bc [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "b"'], ['keepscript', v:false], ['name', 'Bc'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
+Aa [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "aa" <q-args>'], ['desc', ''], ['keepscript', v:false], ['name', 'Aa'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
+Ct [['addr', 'windows'], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', '4'], ['definition', 'echo <count>'], ['desc', ''], ['keepscript', v:false], ['name', 'Ct'], ['nargs', '0'], ['range', '4'], ['register', v:false], ['script_id', 1]]
+Cv [['addr', 'other'], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', '0'], ['definition', 'echo <count>'], ['desc', ''], ['keepscript', v:false], ['name', 'Cv'], ['nargs', '?'], ['range', '0'], ['register', v:false], ['script_id', 1]]
+Pc [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo <line1> <line2>'], ['desc', ''], ['keepscript', v:false], ['name', 'Pc'], ['nargs', '+'], ['range', '%'], ['register', v:false], ['script_id', 1]]
+Rg [['addr', v:null], ['bang', v:true], ['bar', v:true], ['complete', 'customlist'], ['complete_arg', 'F'], ['count', v:null], ['definition', 'echo <line1>'], ['desc', 'hello'], ['keepscript', v:true], ['name', 'Rg'], ['nargs', '*'], ['range', '3'], ['register', v:true], ['script_id', 1]]
+Bc [['addr', v:null], ['bang', v:false], ['bar', v:false], ['complete', v:null], ['complete_arg', v:null], ['count', v:null], ['definition', 'echo "b"'], ['desc', ''], ['keepscript', v:false], ['name', 'Bc'], ['nargs', '0'], ['range', v:null], ['register', v:false], ['script_id', 1]]
 {}
 Vim(echo):E5555: API call: builtin=true not implemented
 Vim(echo):E5555: API call: Invalid key: 'x'
@@ -441,7 +440,6 @@ E163: There is only one file to edit
     Aa                0                        echo "aa" <q-args>
     Ct                0                        echo "replaced"
     Cv                ?    0c ?                echo <count>
-    Next              0                        echo "next"
     Pc                +    %                   echo <line1> <line2>
 "---
 

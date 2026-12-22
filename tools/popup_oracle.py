@@ -6,7 +6,7 @@ Usage: python3 -I tools/popup_oracle.py crates/rim/src/editor/popup.cases
 Each case sources a setup (a 'completefunc', 'completeopt', the items and their info, the layout) in a fresh `nvim --embed` with a UI
 attached (`tools/nvim_ui.py`, 24x80), types the keys one at a time (`nvim_input()`, the screen idle after each) and records rows 1 to 23.
 The test `popup_info_draws_as_neovim_does` does the same in rim. One case per line: the setup, the keys and the rows, separated by a Tab,
-joined by `¦` and escaped as `tools/visual_oracle.py` does. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+joined by `¦` and escaped as `tools/visual_oracle.py` does. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, random, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor

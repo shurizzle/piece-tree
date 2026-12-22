@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 Error in {file}:
 line    1:
@@ -1476,25 +1476,25 @@ E974: Using a Blob as a Number
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
+1
 "---
 
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
+1
 "---
 
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
+1
 "---
 
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
+1
 "---
 
 0
@@ -1515,12 +1515,6 @@ E974: Using a Blob as a Number
 1
 "---
 
-1
-"---
-
-Error in {file}:
-line    1:
-E974: Using a Blob as a Number
 1
 "---
 
@@ -1554,43 +1548,10 @@ E974: Using a Blob as a Number
 1
 "---
 
-1
-"---
-
-1
-"---
-
-1
-"---
-
-1
-"---
-
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
-"---
-
-Error in {file}:
-line    1:
-E974: Using a Blob as a Number
-0
-"---
-
-Error in {file}:
-line    1:
-E974: Using a Blob as a Number
-0
-"---
-
-0
-"---
-
-0
-"---
-
-0
+1
 "---
 
 1
@@ -1608,19 +1569,58 @@ E974: Using a Blob as a Number
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
+1
 "---
 
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
-0
+1
 "---
 
 Error in {file}:
 line    1:
 E974: Using a Blob as a Number
+1
+"---
+
 0
+"---
+
+0
+"---
+
+0
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+1
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+1
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+1
+"---
+
+Error in {file}:
+line    1:
+E974: Using a Blob as a Number
+1
 "---
 
 0
@@ -1635,26 +1635,25 @@ E974: Using a Blob as a Number
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-E974: Using a Blob as a Number
-0
+[]
 "---
 
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+[]
 "---
 
 Error in {file}:
@@ -1696,26 +1695,25 @@ E974: Using a Blob as a Number
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+
 "---
 
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-E974: Using a Blob as a Number
-0
+
 "---
 
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+
 "---
 
 Error in {file}:
 line    1:
 E974: Expected a Number or a String, Blob found
-0
+
 "---
 
 Error in {file}:

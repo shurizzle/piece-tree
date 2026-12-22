@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foobar'] 4 6 1 
 ['foobar food fool', 'foo fa Foobaz FOOT', 'fob', 'foobar', 'ZZobar'] 5 6
@@ -5065,7 +5065,7 @@ NVIM v0.12.7
 "---
 
 1 change; before #2  0 seconds ago
-['foo bar', 'fo baz', 'fo'] 3 2 'o'
+['foo bar', 'fo baz', 'fo'] 3 1 'o'
 ['foo bar', 'fo baz', 'fo', 'ZZo'] 4 3
 "---
 
@@ -5094,7 +5094,7 @@ NVIM v0.12.7
 "---
 
 1 change; before #2  0 seconds ago
-['foo bar', 'fo baz', 'fo'] 3 2 ''
+['foo bar', 'fo baz', 'fo'] 3 1 ''
 ['foo bar', 'fo baz', 'fo', 'ZZ'] 4 2
 "---
 
@@ -5123,7 +5123,7 @@ NVIM v0.12.7
 "---
 
 1 change; before #2  0 seconds ago
-['foo bar', 'fo baz', 'fo'] 3 2 ''
+['foo bar', 'fo baz', 'fo'] 3 1 ''
 ['foo bar', 'fo baz', 'fo', 'ZZ'] 4 2
 "---
 
@@ -5152,7 +5152,7 @@ NVIM v0.12.7
 "---
 
 1 change; before #2  0 seconds ago
-['foo bar', 'fo baz', 'fo'] 3 2 'o'
+['foo bar', 'fo baz', 'fo'] 3 1 'o'
 ['foo bar', 'fo baz', 'fo', 'ZZo'] 4 3
 "---
 
@@ -5181,7 +5181,7 @@ NVIM v0.12.7
 "---
 
 1 change; before #2  0 seconds ago
-['foo bar', 'fo baz', 'fo'] 3 2 'o'
+['foo bar', 'fo baz', 'fo'] 3 1 'o'
 ['foo bar', 'fo baz', 'fo', 'ZZo'] 4 3
 "---
 
@@ -8787,62 +8787,62 @@ NVIM v0.12.7
 
 ['Hello hello HELLO', 'hel', 'Helloxlloxllox'] 3 14
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_xxxxxxxxx'] 3 13
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel'] 2 3
 1 more line; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxx'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foobarobarobar'] 3 14
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'He'] 3 2
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'fx'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本語x語x語x'] 3 18
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helll'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本語語語'] 3 13
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'f'] 3 1
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxbxbx'] 3 7
@@ -8852,7 +8852,7 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'ff'] 2 2
 1 more line; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['a b ab abc abcd', 'a'] 2 1
@@ -8862,42 +8862,42 @@ NVIM v0.12.7
 
 ['Hello hello HELLO', 'hel'] 2 3
 1 more line; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hx'] 3 2
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helloxlloxllox'] 3 14
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helloxxlloxxlloxx'] 3 17
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hellllll'] 3 8
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日xxxx'] 3 7
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_xxx'] 3 7
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本語語語'] 3 13
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'axxxxxx'] 3 7
@@ -8922,42 +8922,42 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxx'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxx'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fooxoxox'] 3 8
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxx'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', ''] 2 1
 1 more line; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['a b ab abc abcd', 'a'] 2 1
@@ -8967,17 +8967,17 @@ NVIM v0.12.7
 
 ['Hello hello HELLO', 'hel', 'Hellllll'] 3 8
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_barbarbar'] 3 13
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxxxxx'] 3 8
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxbxbx'] 3 7
@@ -8987,12 +8987,12 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fooxoxox'] 3 8
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本xxxxxxxxxxxx'] 3 18
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', ''] 3 1
@@ -9002,22 +9002,22 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_barbar'] 3 10
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', 'x'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxxxxx'] 3 8
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hx'] 3 2
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxxbxxbxx'] 3 10
@@ -9027,27 +9027,27 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fooxoxox'] 3 8
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foooo'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hex'] 2 3
 1 more line; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_xxxxxxxxx'] 3 13
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'fo'] 2 2
 1 more line; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abcdxbcdxbcdx'] 3 13
@@ -9057,102 +9057,102 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bababa'] 3 10
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'f'] 3 1
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本'] 3 4
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_barbar'] 3 10
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'fooBaBaBar'] 3 10
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hellxxllxxllxx'] 3 14
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hellellello'] 3 11
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'fffox'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_barbar'] 3 10
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'f'] 3 1
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 ab'] 1 28
 2 more lines; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'FOOBAOOBAOOBAR'] 3 14
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'f'] 3 1
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本xxx'] 3 9
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxxxxx'] 3 8
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HEL'] 1 15
 2 more lines; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_xxx'] 3 7
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxxbxxbxx'] 3 10
@@ -9172,22 +9172,22 @@ NVIM v0.12.7
 
 ['日本語テスト 日本 abc', '日', '日本xxx'] 3 9
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'He'] 3 2
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foxx'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日xxxx'] 3 7
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abbb'] 3 4
@@ -9197,27 +9197,27 @@ NVIM v0.12.7
 
 ['日本語テスト 日本 abc', '日', '日本xxxxxx'] 3 12
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helloxlloxllox'] 3 14
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxx'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helll'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxbxbx'] 3 7
@@ -9227,42 +9227,42 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本'] 3 4
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxxxxx'] 3 8
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo'] 2 2
 1 more line; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'He'] 3 2
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helll'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'fo'] 2 2
 1 more line; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'FOOBAOOBAOOBAR'] 3 14
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abcbcbc'] 3 7
@@ -9272,7 +9272,7 @@ NVIM v0.12.7
 
 ['Hello hello HELLO', 'hel', 'HELLOELLOELLOx'] 3 14
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'axxxxxx'] 3 7
@@ -9282,7 +9282,7 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_baxbaxbax'] 3 13
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', ''] 3 1
@@ -9292,42 +9292,42 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foooo'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fx'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxx'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxx'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'fo'] 2 2
 1 more line; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxx'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxxbxxbxx'] 3 10
@@ -9337,22 +9337,22 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxxxxx'] 3 8
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helxxlxxlxx'] 3 11
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hellollollo'] 3 11
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'axxx'] 3 4
@@ -9362,27 +9362,27 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar'] 1 30
 2 more lines; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本xxx'] 3 9
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['日本語テスト 日本 ab'] 1 28
 2 more lines; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foox'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本語xx語xx語xx'] 3 21
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abxbxbx'] 3 7
@@ -9392,22 +9392,22 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxx'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Hexxx'] 3 5
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'axxx'] 3 4
@@ -9417,12 +9417,12 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'Helloxxlloxxlloxx'] 3 17
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'a'] 3 1
@@ -9432,27 +9432,27 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fx'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'FOOBARxOOBARxOOBARxx'] 3 20
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本'] 3 4
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'hehehelx'] 3 8
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['foo_bar foo-bar foo.bar fooBar', 'fo'] 2 2
 1 more line; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abcdbcdbcd'] 3 10
@@ -9467,7 +9467,7 @@ NVIM v0.12.7
 
 ['Hello hello HELLO', ''] 2 1
 1 more line; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'a'] 3 1
@@ -9477,42 +9477,42 @@ NVIM v0.12.7
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxx'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日', '日本'] 3 4
 1 change; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['日本語テスト 日本 abc', '日'] 2 1
 1 more line; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Foxxx'] 3 5
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'FOOBAOOBAOOBAR'] 3 14
 1 change; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['Hello hello HELLO', 'hel', 'HELELELL'] 3 8
 1 change; before #2  0 seconds ago
-['Hello hello HELLO', 'hel', 'He'] 3 2
+['Hello hello HELLO', 'hel', 'He'] 3 1
 "---
 
 ['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo'] 2 2
 1 more line; before #2  0 seconds ago
-['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 2
+['Foo foo FOO fOO Foobar foobar FOOBAR', 'fo', 'Fo'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'axxxxxxxxx'] 3 10
@@ -9522,7 +9522,7 @@ NVIM v0.12.7
 
 ['日本語テスト 日本 ab'] 1 28
 2 more lines; before #2  0 seconds ago
-['日本語テスト 日本 abc', '日', '日本'] 3 4
+['日本語テスト 日本 abc', '日', '日本'] 3 1
 "---
 
 ['a b ab abc abcd', 'ab', 'abcdbcdbcd'] 3 10
@@ -9532,7 +9532,7 @@ NVIM v0.12.7
 
 ['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_bxbxbx'] 3 10
 1 change; before #2  0 seconds ago
-['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 4
+['foo_bar foo-bar foo.bar fooBar', 'foo', 'foo_'] 3 1
 "---
 
 The only match

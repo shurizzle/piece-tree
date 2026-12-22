@@ -24,7 +24,7 @@ pub(in crate::editor) const NUM_EVENTS: usize = EVENT_NAMES.len();
 /// The groups Neovim's defaults (`_defaults.lua`) create, in that order.
 // shortcut: only the groups are made, not their autocommands (Lua callbacks and one `CmdwinEnter` command), so a listing of
 // `:autocmd` lacks them; when rim gets those features, add the autocommands.
-const DEFAULT_GROUPS: [&str; 4] = ["nvim.popupmenu", "nvim.terminal", "nvim.cmdwin", "nvim.swapfile"];
+const DEFAULT_GROUPS: [&str; 6] = ["nvim.popupmenu", "nvim.terminal", "nvim.cmdwin", "nvim.swapfile", "nvim.tty", "nvim.tty.attach"];
 
 /// `AutoPat`: a pattern of one or more autocommands that follow each other.
 pub(in crate::editor) struct AutoPat {
@@ -546,17 +546,22 @@ impl Editor {
 
     /// `augroup_del` in its legacy mode (`:augroup!`): a group that still has autocommands becomes "--Deleted--".
     fn augroup_del(&mut self, name: &str) {
-        if let Err(m) = self.augroup_del_mode(Some(name), true) {
+        if let Err(m) = self.augroup_del_mode(Some(name), -1, true) {
             self.error(m);
         }
     }
 
     /// `augroup_del`: `legacy` keeps the autocommands of a group still in use (the group becomes "--Deleted--"), else they
-    /// go with it. `Err` is the error message.
-    pub(in crate::editor) fn augroup_del_mode(&mut self, name: Option<&str>, legacy: bool) -> Result<(), String> {
+    /// go with it. `id_for_error` > 0 is the id the group was looked up by, for the error. `Err` is the error message.
+    pub(in crate::editor) fn augroup_del_mode(&mut self, name: Option<&str>, id_for_error: i32, legacy: bool) -> Result<(), String> {
         let group = name.map_or(AUGROUP_ERROR, |n| self.au.augroup_find(n));
         if group == AUGROUP_ERROR {
-            return Err(format!("E367: No such group: \"{}\"", name.unwrap_or("[NULL]")));
+            let name = name.unwrap_or("[NULL]");
+            return Err(if id_for_error > 0 {
+                format!("E367: No such group id: {id_for_error} \"{name}\"")
+            } else {
+                format!("E367: No such group: \"{name}\"")
+            });
         }
         let name = name.unwrap_or_default();
         if group == self.au.current {
@@ -843,6 +848,8 @@ impl Editor {
     /// `autocmd_register` with the `id`, `desc` and `callback` of `nvim_create_autocmd()`.
     #[allow(clippy::too_many_arguments)]
     pub(in crate::editor) fn autocmd_register_id(&mut self, id: i64, event: usize, pat: &str, group: i32, once: bool, nested: bool, desc: Option<&str>, cmd: &str, callback: Option<&str>) -> bool {
+        // The turns of 'modified' before the first `OptionSet` autocommand were not queued (`has_event`).
+        self.queue_modified_turns(true);
         let findgroup = if group == AUGROUP_ALL { self.au.current } else { group };
         let buflocal = is_buflocal(pat);
         let (pat, buflocal_nr) = if buflocal { self.normalize_buflocal(pat) } else { (pat.to_string(), 0) };
@@ -853,7 +860,7 @@ impl Editor {
             None => {
                 let (allow_dirs, re) = if buflocal {
                     if buflocal_nr == 0 || self.buffer(buflocal_nr).is_none() {
-                        self.error(format!("E680: <buffer={buflocal_nr}>: invalid buffer number "));
+                        self.error(format!("E680: <buffer={buflocal_nr}>: invalid buffer number"));
                         return false;
                     }
                     (false, None)
@@ -1053,7 +1060,6 @@ impl Editor {
             self.buf.last_changedtick = self.buf.changedtick;
         }
         self.may_trigger_win_scrolled_resized();
-        self.bufmodifiedset_au(!self.finish_op);
         if waiting {
             self.may_trigger_safestate(!self.finish_op && self.insert_one.is_none());
         }
@@ -1094,7 +1100,6 @@ impl Editor {
             }
         }
         self.may_trigger_win_scrolled_resized();
-        self.bufmodifiedset_au(!pum);
         self.may_trigger_safestate(!self.ins_compl_active() && !pum);
     }
 
@@ -1298,15 +1303,6 @@ impl Editor {
         }
     }
 
-    /// `BufModifiedSet` once `changed()` or `unchanged()` turned the flag.
-    fn bufmodifiedset_au(&mut self, ready: bool) {
-        if ready && self.au.has_event(EVENT_BUFMODIFIEDSET) && self.buf.changed_invalid {
-            let id = self.buf.id;
-            self.apply_autocmds(EVENT_BUFMODIFIEDSET, None, None, false, Some(id));
-            self.buf.changed_invalid = false;
-        }
-    }
-
     /// `may_trigger_safestate`: `SafeState` when nothing is pending and no key waits (`is_safe_now`).
     pub(in crate::editor) fn may_trigger_safestate(&mut self, safe: bool) {
         self.was_safe = safe && !self.char_avail() && !self.replaying && self.exec_normal == 0 && !self.scripts.global_busy;
@@ -1477,15 +1473,81 @@ impl Editor {
         let name = c.to_string();
         // In the order Neovim's hash table lists them.
         let data = vec![("col", Value::Int(col as i64)), ("name", Value::Str(name.as_str().into())), ("line", Value::Int(line as i64))];
+        self.queue_modified_turns(true);
         self.au.deferred.push((EVENT_MARKSET, name, buf, data));
+    }
+
+    /// `tabpage_move`: `TabMoved` for when the main loop runs again (`aucmd_defer`), the old number as `<amatch>`, `v:event`
+    /// `tabnr_old` and `tabnr_new`.
+    pub(in crate::editor) fn tabmoved_au(&mut self, old: usize, new: usize) {
+        if !self.au.has_event(EVENT_TABMOVED) {
+            return;
+        }
+        let data = vec![("tabnr_old", Value::Int(old as i64)), ("tabnr_new", Value::Int(new as i64))];
+        self.queue_modified_turns(true);
+        let buf = self.buf.id;
+        self.au.deferred.push((EVENT_TABMOVED, old.to_string(), buf, data));
+    }
+
+    /// `aucmd_defer_modified`: `OptionSet modified` for the turns `changed_internal()` and `unchanged()` made (`Buffer::set_modified`),
+    /// in their order, queued with the other deferred events. Not without an `OptionSet` autocommand, for a `nofile` buffer that
+    /// is not listed, nor inside an `OptionSet` (`v:option_type`); without `queue` the turns are dropped (they came while one ran).
+    pub(in crate::editor) fn queue_modified_turns(&mut self, queue: bool) {
+        let mut turns: Vec<(u64, usize, bool)> = Vec::new();
+        for b in self.buffers.iter_mut().chain([&mut self.buf]) {
+            if b.modified_turns.is_empty() {
+                continue;
+            }
+            let skip = !queue || (b.opts.bt_nofile() && !b.listed);
+            for (seq, on) in std::mem::take(&mut b.modified_turns) {
+                if !skip {
+                    turns.push((seq, b.id, on));
+                }
+            }
+        }
+        if turns.is_empty() || !self.au.has_event(EVENT_OPTIONSET) {
+            return;
+        }
+        turns.sort_unstable();
+        for (_, buf, on) in turns {
+            self.au.deferred.push((EVENT_OPTIONSET, "modified".into(), buf, vec![("modified", Value::Bool(on))]));
+        }
+    }
+
+    /// `deferred_optionset_modified`: `OptionSet modified` with `buf` current, as `:setlocal` would give it.
+    fn optionset_modified_now(&mut self, buf: usize, on: bool) {
+        let ty = self.vim_vars.borrow().get("option_type").map(Value::text).unwrap_or_default();
+        if !self.scripts.started || !ty.is_empty() {
+            return;
+        }
+        self.with_buffer(buf, |e| {
+            let set = |e: &mut Self, k: &str, x: Value| {
+                e.vim_vars.borrow_mut().insert(k.into(), x);
+            };
+            set(e, "option_old", Value::Bool(!on));
+            set(e, "option_new", Value::Bool(on));
+            set(e, "option_type", Value::Str("local".into()));
+            set(e, "option_command", Value::Str("setlocal".into()));
+            set(e, "option_oldlocal", Value::Bool(!on));
+            e.apply_autocmds(EVENT_OPTIONSET, Some("modified"), None, false, None);
+            e.queue_modified_turns(false);
+            for k in ["option_new", "option_old", "option_oldlocal", "option_oldglobal", "option_type", "option_command"] {
+                set(e, k, Value::Str("".into()));
+            }
+        });
     }
 
     /// `deferred_event`: the queued events run, each with its buffer current and its `v:event`. True when one ran.
     pub(in crate::editor) fn run_deferred_au(&mut self) -> bool {
+        self.queue_modified_turns(true);
         let queued = std::mem::take(&mut self.au.deferred);
         let ran = !queued.is_empty();
         for (event, name, buf, data) in queued {
             if self.buffer(buf).is_none() {
+                continue;
+            }
+            if event == EVENT_OPTIONSET {
+                self.optionset_modified_now(buf, matches!(data.first(), Some((_, Value::Bool(true)))));
                 continue;
             }
             self.with_v_event(data, |e| {
@@ -1587,12 +1649,12 @@ impl Editor {
                 }
             },
             Some(f) => {
-                const NOT_EXPANDED: [usize; 30] = [
-                    EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVEPRE, EVENT_CMDLINELEAVE, EVENT_CMDUNDEFINED, EVENT_CURSORMOVEDC,
+                const NOT_EXPANDED: [usize; 32] = [
+                    EVENT_CMDATOM, EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVEPRE, EVENT_CMDLINELEAVE, EVENT_CMDUNDEFINED, EVENT_CURSORMOVEDC,
                     EVENT_CMDWINENTER, EVENT_CMDWINLEAVE, EVENT_COLORSCHEME, EVENT_COLORSCHEMEPRE, EVENT_DIRCHANGED, EVENT_DIRCHANGEDPRE,
                     EVENT_FILETYPE, EVENT_FUNCUNDEFINED, EVENT_MARKSET, EVENT_MENUPOPUP, EVENT_MODECHANGED, EVENT_OPTIONSET, EVENT_PROGRESS,
                     EVENT_QUICKFIXCMDPOST, EVENT_QUICKFIXCMDPRE, EVENT_REMOTEREPLY, EVENT_SIGNAL, EVENT_SPELLFILEMISSING, EVENT_SYNTAX,
-                    EVENT_TABCLOSED, EVENT_USER, EVENT_WINCLOSED, EVENT_WINRESIZED, EVENT_WINSCROLLED,
+                    EVENT_TABCLOSED, EVENT_TABMOVED, EVENT_USER, EVENT_WINCLOSED, EVENT_WINRESIZED, EVENT_WINSCROLLED,
                 ];
                 if NOT_EXPANDED.contains(&event) {
                     self.au.fname_full = true;
@@ -1672,7 +1734,7 @@ impl Editor {
         }
         // Some events don't set or reset the Changed flag. Check if still in the same buffer!
         if self.buf.id == old_curbuf && matches!(event, EVENT_BUFREADPOST | EVENT_BUFWRITEPOST | EVENT_FILEAPPENDPOST | EVENT_VIMLEAVE | EVENT_VIMLEAVEPRE) {
-            self.buf.set_modified(save_changed);
+            self.buf.modified = save_changed;
         }
         self.au.au_cleanup();
         if retval && event == EVENT_FILETYPE {
@@ -2248,6 +2310,16 @@ impl Editor {
             if !self.scripts.started || !ty.is_empty() || !self.au.has_event(EVENT_OPTIONSET) {
                 continue;
             }
+            // `apply_optionset_autocmd`: 'modified' is deferred (`aucmd_defer_modified` of the current buffer).
+            if name == "modified" {
+                if !(self.buf.opts.bt_nofile() && !self.buf.listed) {
+                    // (The value set: `lookup` gives `bufIsChanged()`.)
+                    let on = self.buf.opts.modified;
+                    self.queue_modified_turns(true);
+                    self.au.deferred.push((EVENT_OPTIONSET, "modified".into(), self.buf.id, vec![("modified", super::Value::Bool(on))]));
+                }
+                continue;
+            }
             let v = |x: &Option<super::Value>| x.clone().unwrap_or(super::Value::Str("".into()));
             let local = scope == Scope::Local || modeline;
             let set = |e: &mut Self, k: &str, x: super::Value| {
@@ -2276,6 +2348,8 @@ impl Editor {
                 }
             }
             self.apply_autocmds(EVENT_OPTIONSET, Some(name), None, false, None);
+            // A turn of 'modified' inside `OptionSet` is not queued (`aucmd_defer_modified`).
+            self.queue_modified_turns(false);
             // `reset_v_option_vars`.
             for k in ["option_new", "option_old", "option_oldlocal", "option_oldglobal", "option_type", "option_command"] {
                 set(self, k, super::Value::Str("".into()));

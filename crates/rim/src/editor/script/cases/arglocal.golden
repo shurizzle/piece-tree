@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 Error in {file}:
 line   11:
@@ -2529,10 +2529,10 @@ d.y   [b.x]
 Error in {file}:
 line   14:
 E480: No match: c.x
-[[1, 1, ['d.y'], 0, 'd.y']] 1 1 ['d.y'] 1 ['d.y'] 0 b.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 b.x
 line   16:
 E480: No match: a.x
-[[1, 1, ['d.y'], 0, 'd.y']] 1 1 ['d.y'] 1 ['d.y'] 0 b.x
+[[1, 1, ['d.y'], 0, 'd.y']] 1 0 ['d.y'] 1 ['d.y'] 0 b.x
 
 line   19:
 E16: Invalid range: 2argument

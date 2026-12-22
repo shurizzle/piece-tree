@@ -330,7 +330,7 @@ impl Editor {
         }
         let b = &mut self.buf;
         b.undo = cp.undo;
-        b.set_modified(cp.modified);
+        b.modified = cp.modified;
         (b.changedtick, b.last_changedtick, b.last_changedtick_i) = cp.changedtick;
         if cp.frame {
             b.marks = cp.marks;

@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 SpecialKey     xxx links to Special
 EndOfBuffer    xxx links to NonText
@@ -55,9 +55,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -70,7 +70,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -79,9 +79,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -91,13 +95,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -119,7 +127,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -156,7 +165,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -451,9 +459,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimLightGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimLightGrey3
 CursorLine     xxx guibg=NvimLightGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimLightGrey4
@@ -466,7 +474,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimDarkGrey4 guibg=NvimLightGrey1
 WinBarNC       xxx cterm=bold guifg=NvimDarkGrey4 guibg=NvimLightGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -475,9 +483,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=2 guifg=NvimDarkGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimLightGrey4 blend=80
@@ -487,13 +499,17 @@ Added          xxx ctermfg=2 guifg=NvimDarkGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimDarkGrey2 guibg=NvimLightGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimDarkGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimDarkGrey2
@@ -515,7 +531,8 @@ Special        xxx ctermfg=6 guifg=NvimDarkCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimDarkGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -552,7 +569,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimDarkGrey4
 @variable      xxx guifg=NvimDarkGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -847,9 +863,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -862,7 +878,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -871,9 +887,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -883,13 +903,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -911,7 +935,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -948,7 +973,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -1345,13 +1369,13 @@ PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
 "---
 
-TabLine        xxx links to StatusLineNC
+TabLine        xxx links to TabLineFill
 "---
 
-TabLineSel     xxx gui=bold
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
 "---
 
-TabLineFill    xxx links to TabLine
+TabLineFill    xxx links to StatusLineNC
 "---
 
 CursorColumn   xxx guibg=NvimDarkGrey3
@@ -1390,7 +1414,7 @@ WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 "---
 
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 "---
 
 FloatTitle     xxx links to Title
@@ -1423,7 +1447,7 @@ RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
 "---
 
-lCursor        xxx guifg=bg guibg=fg
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 "---
 
 CursorIM       xxx links to Cursor
@@ -1537,7 +1561,7 @@ SpecialComment xxx links to Special
 Debug          xxx links to Special
 "---
 
-Ignore         xxx links to Normal
+Ignore         xxx ctermfg=0 guifg=bg
 "---
 
 LspCodeLens    xxx links to NonText
@@ -2489,13 +2513,13 @@ NvimInvalidSpacing xxx links to ErrorMsg
 NvimInvalidSpacing xxx links to ErrorMsg
 "---
 
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 "---
 
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 "---
 
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 "---
 
 PmenuSel       xxx cterm=underline,reverse gui=reverse blend=0
@@ -2856,9 +2880,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -2871,7 +2895,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -2880,9 +2904,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -2892,13 +2920,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -2920,7 +2952,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -2957,7 +2990,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -3356,9 +3388,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -3371,7 +3403,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -3380,9 +3412,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -3392,13 +3428,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -3420,7 +3460,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -3457,7 +3498,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -3757,9 +3797,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -3772,7 +3812,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -3781,9 +3821,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -3793,13 +3837,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -3821,7 +3869,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -3858,7 +3907,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -4153,9 +4201,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -4168,7 +4216,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -4177,9 +4225,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -4189,13 +4241,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -4217,7 +4273,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -4254,7 +4311,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -4549,9 +4605,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -4564,7 +4620,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -4573,9 +4629,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -4585,13 +4645,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -4613,7 +4677,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -4650,7 +4715,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -4945,9 +5009,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -4960,7 +5024,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -4969,9 +5033,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -4981,13 +5049,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -5009,7 +5081,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -5046,7 +5119,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -5341,9 +5413,9 @@ PmenuExtraSel  xxx links to PmenuSel
 PmenuSbar      xxx links to Pmenu
 PmenuThumb     xxx guibg=NvimDarkGrey4
 PmenuBorder    xxx links to Pmenu
-TabLine        xxx links to StatusLineNC
-TabLineSel     xxx gui=bold
-TabLineFill    xxx links to TabLine
+TabLine        xxx links to TabLineFill
+TabLineSel     xxx cterm=nocombine gui=bold guifg=fg guibg=bg
+TabLineFill    xxx links to StatusLineNC
 CursorColumn   xxx guibg=NvimDarkGrey3
 CursorLine     xxx guibg=NvimDarkGrey3
 ColorColumn    xxx cterm=reverse guibg=NvimDarkGrey4
@@ -5356,7 +5428,7 @@ MsgArea        xxx cleared
 FloatBorder    xxx links to NormalFloat
 WinBar         xxx cterm=bold gui=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
 WinBarNC       xxx cterm=bold guifg=NvimLightGrey4 guibg=NvimDarkGrey1
-Cursor         xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
 FloatTitle     xxx links to Title
 FloatFooter    xxx links to FloatTitle
 StatusLineTerm xxx links to StatusLine
@@ -5365,9 +5437,13 @@ StderrMsg      xxx links to ErrorMsg
 StdoutMsg      xxx cleared
 OkMsg          xxx ctermfg=10 guifg=NvimLightGreen
 PreInsert      xxx links to Added
+Ignore         xxx ctermfg=0 guifg=bg
 RedrawDebugNormal xxx cterm=reverse gui=reverse
 Underlined     xxx cterm=underline gui=underline
-lCursor        xxx guifg=bg guibg=fg
+Bold           xxx cterm=bold gui=bold
+Italic         xxx cterm=italic gui=italic
+BoldItalic     xxx cterm=bold,italic gui=bold,italic
+lCursor        xxx cterm=reverse guifg=bg guibg=fg
 CursorIM       xxx links to Cursor
 PmenuShadow    xxx links to FloatShadow
 FloatShadow    xxx ctermbg=0 guibg=NvimDarkGrey4 blend=80
@@ -5377,13 +5453,17 @@ Added          xxx ctermfg=10 guifg=NvimLightGreen
 ComplMatchIns  xxx cleared
 ComplHint      xxx links to NonText
 ComplHintMore  xxx links to MoreMsg
+MCursor        xxx links to CurSearch
+MCursorVisual  xxx links to Visual
 Substitute     xxx links to Search
+StatusLineRemote xxx links to DiffAdd
 VisualNOS      xxx links to Visual
 Normal         xxx guifg=NvimLightGrey2 guibg=NvimDarkGrey2
 Character      xxx links to Constant
 Constant       xxx guifg=NvimLightGrey2
 Number         xxx links to Constant
 Boolean        xxx links to Constant
+Regexp         xxx links to Constant
 Float          xxx links to Number
 Conditional    xxx links to Statement
 Statement      xxx cterm=bold gui=bold guifg=NvimLightGrey2
@@ -5405,7 +5485,8 @@ Special        xxx ctermfg=14 guifg=NvimLightCyan
 SpecialChar    xxx links to Special
 SpecialComment xxx links to Special
 Debug          xxx links to Special
-Ignore         xxx links to Normal
+Dimmed         xxx links to Comment
+Comment        xxx guifg=NvimLightGrey4
 LspCodeLens    xxx links to NonText
 LspCodeLensSeparator xxx links to LspCodeLens
 LspInlayHint   xxx links to NonText
@@ -5442,7 +5523,6 @@ DiagnosticSignInfo xxx links to DiagnosticInfo
 DiagnosticSignHint xxx links to DiagnosticHint
 DiagnosticSignOk xxx links to DiagnosticOk
 DiagnosticUnnecessary xxx links to Comment
-Comment        xxx guifg=NvimLightGrey4
 @variable      xxx guifg=NvimLightGrey2
 @variable.builtin xxx links to Special
 @variable.parameter.builtin xxx links to Special
@@ -5841,5 +5921,5 @@ line    1:
 E416: Missing equal sign: lCursor
 "---
 
-Cursor         xxx guifg=bg guibg=fg
-lCursor        xxx guifg=bg guibg=fg
+Cursor         xxx cterm=reverse guifg=bg guibg=fg
+lCursor        xxx cterm=reverse guifg=bg guibg=fg

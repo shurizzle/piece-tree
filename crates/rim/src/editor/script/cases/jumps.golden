@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 1 line less
 J [[5, 9], [6, 9], [4, 1], [7, 3], [1, 2], [1, 2]]
@@ -99,7 +99,7 @@ C [[3, 1], [7, 9], [5, 1]] ['alpha beta gamma', 'delta epsilon!', '  zeta', '', 
 "---
 
 1 change; before #3  0 seconds ago
-J [[6, 9], [5, 1], [2, 14], [8, 3], [1, 2], [3, 4]]
+J [[6, 9], [7, 8], [2, 14], [8, 3], [1, 2], [3, 4]]
 C [[7, 1], [5, 1], [2, 14]] ['alpha beta gamma', 'delta epsilon!', 'zeta', '', 'xeta theta iota', 'kappa lambda', 'mu nu xi', 'omicron pi']
 "---
 

@@ -1,5 +1,4 @@
-//! Port of Neovim's `shada.c`: reading and writing the ShaDa file, merging it with what is in memory,
-//! and its use by the context stack (`ctxpush()`/`ctxpop()`).
+//! Port of Neovim's `shada.c`: reading and writing the ShaDa file, merging it with what is in memory.
 
 use std::{
     collections::{HashMap, HashSet},
@@ -1671,69 +1670,6 @@ impl Editor {
             pat: pat_state.pat.as_bytes().to_vec(),
         };
         Some(Item { ty: SEARCH_PATTERN, ts: pat_state.timestamp, entry: Entry::Search(sp), additional: pat_state.additional.clone() })
-    }
-
-    /// Context encoders (`shada_encode_*` for `context.c`).
-    pub(super) fn shada_encode_regs(&mut self) -> Vec<u8> {
-        let regs = self.shada_initialize_registers(-1);
-        let mut out = Vec::new();
-        for r in regs.into_iter().flatten() {
-            self.pack_item(&mut out, r, 0);
-        }
-        out
-    }
-
-    pub(super) fn shada_encode_jumps(&mut self) -> Vec<u8> {
-        let removable = self.find_removable_bufs();
-        let jumps = self.shada_init_jumps(&removable);
-        let mut out = Vec::new();
-        for e in jumps {
-            self.pack_item(&mut out, e, 0);
-        }
-        out
-    }
-
-    pub(super) fn shada_encode_buflist(&mut self) -> Vec<u8> {
-        let removable = self.find_removable_bufs();
-        let item = self.shada_get_buflist(&removable);
-        let mut out = Vec::new();
-        self.pack_item(&mut out, item, 0);
-        out
-    }
-
-    pub(super) fn shada_encode_gvars(&mut self) -> Vec<u8> {
-        let now = undo::now();
-        let mut names: Vec<String> = match &self.vars.borrow().order {
-            Some(ht) => ht.in_order().iter().map(|s| s.to_string()).collect(),
-            None => {
-                let mut v: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
-                v.sort();
-                v
-            }
-        };
-        names.retain(|n| !n.is_empty());
-        let mut out = Vec::new();
-        for name in names {
-            let Some(value) = self.vars.borrow().get(&name).cloned() else { continue };
-            if matches!(value, Value::Func(_) | Value::Partial(_)) {
-                continue;
-            }
-            let item = Item { ty: VARIABLE, ts: now, entry: Entry::Variable { name: var_name_bytes(&name), value }, additional: AdditionalData::default() };
-            self.pack_item(&mut out, item, 0);
-        }
-        out
-    }
-
-    /// `shada_read_string`: the ShaDa of a context restored (`ctxpop()`).
-    pub(super) fn shada_read_string(&mut self, data: &[u8]) {
-        if data.is_empty() {
-            return;
-        }
-        // `ctx_restore`: 'shada' is `!,'100,%` while a context is restored.
-        let save = self.global_opts.shada.clone();
-        self.global_opts.shada = "!,'100,%".into();
-        self.shada_read_bytes(data, WANT_INFO | FORCEIT);
-        self.global_opts.shada = save;
     }
 
     // ---- writing -------------------------------------------------------------------------------------------------------------

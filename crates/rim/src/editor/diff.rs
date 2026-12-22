@@ -190,100 +190,54 @@ impl Default for DiffOpts {
     }
 }
 
-/// `diffopt_changed` without its effects: the flags a value of 'diffopt' stands for, None when it is refused.
+/// `diffopt_changed` without its effects: the flags a value of 'diffopt' stands for (a repeated key: the last one), None when it
+/// is refused (by the schema of 'diffopt', or both `horizontal` and `vertical`).
 pub(super) fn parse_diffopt(v: &str) -> Option<DiffOpts> {
-    let (mut context, mut linematch_lines, mut flags, mut foldcolumn, mut algorithm, mut indent) = (6i64, 0i64, 0u32, 2i64, 0u64, 0u64);
-    let b = v.as_bytes();
-    let mut p = 0;
-    let at = |p: usize, s: &str| b[p..].starts_with(s.as_bytes());
-    let digit = |p: usize| b.get(p).is_some_and(u8::is_ascii_digit);
-    // `getdigits_int(&p, false, def)`: a number too big for an int is the default.
-    let digits = |p: &mut usize, def: i64| {
-        let s = *p;
-        while b.get(*p).is_some_and(u8::is_ascii_digit) {
-            *p += 1;
-        }
-        v[s..*p].parse::<i32>().map_or(def, i64::from)
-    };
-    while p < b.len() {
-        if at(p, "filler") {
-            p += 6;
-            flags |= DIFF_FILLER;
-        } else if at(p, "anchor") {
-            p += 6;
-            flags |= DIFF_ANCHOR;
-        } else if at(p, "context:") && digit(p + 8) {
-            p += 8;
-            context = digits(&mut p, context);
-        } else if at(p, "iblank") {
-            p += 6;
-            flags |= DIFF_IBLANK;
-        } else if at(p, "icase") {
-            p += 5;
-            flags |= DIFF_ICASE;
-        } else if at(p, "iwhiteall") {
-            p += 9;
-            flags |= DIFF_IWHITEALL;
-        } else if at(p, "iwhiteeol") {
-            p += 9;
-            flags |= DIFF_IWHITEEOL;
-        } else if at(p, "iwhite") {
-            p += 6;
-            flags |= DIFF_IWHITE;
-        } else if at(p, "horizontal") {
-            p += 10;
-            flags |= DIFF_HORIZONTAL;
-        } else if at(p, "vertical") {
-            p += 8;
-            flags |= DIFF_VERTICAL;
-        } else if at(p, "foldcolumn:") && digit(p + 11) {
-            p += 11;
-            foldcolumn = digits(&mut p, foldcolumn);
-        } else if at(p, "hiddenoff") {
-            p += 9;
-            flags |= DIFF_HIDDEN_OFF;
-        } else if at(p, "closeoff") {
-            p += 8;
-            flags |= DIFF_CLOSE_OFF;
-        } else if at(p, "followwrap") {
-            p += 10;
-            flags |= DIFF_FOLLOWWRAP;
-        } else if at(p, "indent-heuristic") {
-            p += 16;
-            indent = xdiff::INDENT_HEURISTIC;
-        } else if at(p, "internal") {
-            p += 8;
-            flags |= DIFF_INTERNAL;
-        } else if at(p, "algorithm:") {
-            p += 10;
-            let algos: [(&str, u64); 4] = [("myers", 0), ("minimal", xdiff::NEED_MINIMAL), ("patience", xdiff::PATIENCE_DIFF), ("histogram", xdiff::HISTOGRAM_DIFF)];
-            let (name, a) = algos.into_iter().find(|(n, _)| at(p, n))?;
-            p += name.len();
-            algorithm = a;
-        } else if at(p, "inline:") {
-            p += 7;
-            let kinds = [("none", DIFF_INLINE_NONE), ("simple", DIFF_INLINE_SIMPLE), ("char", DIFF_INLINE_CHAR), ("word", DIFF_INLINE_WORD)];
-            let (name, f) = kinds.into_iter().find(|(n, _)| at(p, n))?;
-            p += name.len();
-            flags = (flags & !ALL_INLINE) | f;
-        } else if at(p, "linematch:") && digit(p + 10) {
-            p += 10;
-            linematch_lines = digits(&mut p, linematch_lines);
-            // linematch does not make sense without filler set
-            flags |= DIFF_LINEMATCH | DIFF_FILLER;
-        }
-        if p < b.len() && b[p] != b',' {
-            return None;
-        }
-        if p < b.len() {
-            p += 1;
-        }
+    use super::options::{opt_key, opt_key_num};
+    super::options::diffopt_schema_ok(v).then_some(())?;
+    let has = |k: &str| opt_key(v, k).is_some();
+    let named = [
+        ("filler", DIFF_FILLER),
+        ("anchor", DIFF_ANCHOR),
+        ("iblank", DIFF_IBLANK),
+        ("icase", DIFF_ICASE),
+        ("iwhiteall", DIFF_IWHITEALL),
+        ("iwhiteeol", DIFF_IWHITEEOL),
+        ("iwhite", DIFF_IWHITE),
+        ("horizontal", DIFF_HORIZONTAL),
+        ("vertical", DIFF_VERTICAL),
+        ("closeoff", DIFF_CLOSE_OFF),
+        ("hiddenoff", DIFF_HIDDEN_OFF),
+        ("followwrap", DIFF_FOLLOWWRAP),
+        ("internal", DIFF_INTERNAL),
+    ];
+    let mut flags = named.iter().filter(|(k, _)| has(k)).fold(0, |f, (_, b)| f | b);
+    if has("linematch") {
+        // linematch needs filler
+        flags |= DIFF_LINEMATCH | DIFF_FILLER;
     }
+    if let Some(Some(i)) = opt_key(v, "inline") {
+        flags = (flags & !ALL_INLINE)
+            | match i {
+                "simple" => DIFF_INLINE_SIMPLE,
+                "char" => DIFF_INLINE_CHAR,
+                "word" => DIFF_INLINE_WORD,
+                _ => DIFF_INLINE_NONE,
+            };
+    }
+    let mut algorithm = if has("indent-heuristic") { xdiff::INDENT_HEURISTIC } else { 0 };
+    algorithm |= match opt_key(v, "algorithm").flatten() {
+        Some("minimal") => xdiff::NEED_MINIMAL,
+        Some("patience") => xdiff::PATIENCE_DIFF,
+        Some("histogram") => xdiff::HISTOGRAM_DIFF,
+        _ => 0, // "myers"
+    };
     // Can't have both "horizontal" and "vertical".
     if flags & DIFF_HORIZONTAL != 0 && flags & DIFF_VERTICAL != 0 {
         return None;
     }
-    Some(DiffOpts { flags, algorithm: algorithm | indent, context: if context == 0 { 1 } else { context }, foldcolumn, linematch_lines })
+    let context = opt_key_num(v, "context").unwrap_or(6);
+    Some(DiffOpts { flags, algorithm, context: if context == 0 { 1 } else { context }, foldcolumn: opt_key_num(v, "foldcolumn").unwrap_or(2), linematch_lines: opt_key_num(v, "linematch").unwrap_or(0) })
 }
 
 /// `diffline_change_T`: a change of an inline diff, for each buffer the byte range and the line of the block it starts and ends in.

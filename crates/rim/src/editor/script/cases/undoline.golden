@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 3 more lines
 ['ab def ghi', '  second line', 'third'] 1 3 2 [1, 3] [1, 3] [1, 3]
@@ -114,14 +114,14 @@ NVIM v0.12.6
 ['ab def ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['ab def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['ab def ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['ab def ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['ab def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['ab def ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -246,14 +246,14 @@ NVIM v0.12.6
 ['abdef ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abdef ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abdef ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abdef ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abdef ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abdef ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -378,14 +378,14 @@ NVIM v0.12.6
 ['abef ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abef ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abef ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abef ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abef ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abef ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -510,16 +510,16 @@ NVIM v0.12.6
 ['abXY def ghi', '  second line', 'third'] 3 4 2 [1, 3] [1, 3] [1, 5]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 5]
 1 change; before #3  0 seconds ago
-['abXY def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abXY def ghi', '  second line', 'third'] 3 4 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abXY def ghi', '  second line', 'third'] 3 4 2 [1, 3] [1, 3] [1, 5]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 5]
 1 change; before #3  0 seconds ago
-['abXY def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abXY def ghi', '  second line', 'third'] 3 4 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 4 3 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
@@ -642,14 +642,14 @@ NVIM v0.12.6
 ['abZ def ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abZ def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abZ def ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abZ def ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abZ def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abZ def ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -774,16 +774,16 @@ NVIM v0.12.6
 ['abC Def ghi', '  second line', 'third'] 3 5 2 [1, 3] [1, 3] [1, 5]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 5]
 1 change; before #3  0 seconds ago
-['abC Def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abC Def ghi', '  second line', 'third'] 3 5 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abC Def ghi', '  second line', 'third'] 3 5 2 [1, 3] [1, 3] [1, 5]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 5]
 1 change; before #3  0 seconds ago
-['abC Def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abC Def ghi', '  second line', 'third'] 3 5 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 5 3 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
@@ -1038,14 +1038,14 @@ NVIM v0.12.6
 ['abc def ghi', 'x', '  second line', 'third'] 4 1 2 [2, 1] [2, 1] [2, 2]
 ['abc def ghi', '', '  second line', 'third'] 2 1 3 [2, 1] [2, 1] [2, 2]
 1 change; before #3  0 seconds ago
-['abc def ghi', 'x', '  second line', 'third'] 2 1 2 [2, 1] [2, 1] [2, 1]
+['abc def ghi', 'x', '  second line', 'third'] 4 1 2 [2, 1] [2, 1] [2, 1]
 "---
 
 3 more lines
 ['abc def ghi', 'x', '  second line', 'third'] 4 1 2 [2, 1] [2, 1] [2, 2]
 ['abc def ghi', '', '  second line', 'third'] 2 1 3 [2, 1] [2, 1] [2, 2]
 1 change; before #3  0 seconds ago
-['abc def ghi', 'x', '  second line', 'third'] 2 1 2 [2, 1] [2, 1] [2, 1]
+['abc def ghi', 'x', '  second line', 'third'] 4 1 2 [2, 1] [2, 1] [2, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '', '  second line', 'third'] 2 1 3 [2, 1] [2, 1] [2, 1]
 "---
@@ -1170,14 +1170,14 @@ NVIM v0.12.6
 ['x', 'abc def ghi', '  second line', 'third'] 4 1 2 [1, 1] [1, 1] [1, 2]
 ['', 'abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['x', 'abc def ghi', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['x', 'abc def ghi', '  second line', 'third'] 4 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['x', 'abc def ghi', '  second line', 'third'] 4 1 2 [1, 1] [1, 1] [1, 2]
 ['', 'abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['x', 'abc def ghi', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['x', 'abc def ghi', '  second line', 'third'] 4 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['', 'abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -1566,16 +1566,16 @@ NVIM v0.12.6
 ['	abc def ghi', '  second line', 'third'] 3 5 2 [1, 1] [1, 3] [1, 12]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 12]
 1 change; before #3  0 seconds ago
-['	abc def ghi', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['	abc def ghi', '  second line', 'third'] 3 5 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['	abc def ghi', '  second line', 'third'] 3 5 2 [1, 1] [1, 3] [1, 12]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 12]
 1 change; before #3  0 seconds ago
-['	abc def ghi', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['	abc def ghi', '  second line', 'third'] 3 5 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 8 3 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 5 3 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
@@ -1698,14 +1698,14 @@ NVIM v0.12.6
 ['Qbc dQf ghi', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['Qbc dQf ghi', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Qbc dQf ghi', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Qbc dQf ghi', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['Qbc dQf ghi', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Qbc dQf ghi', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -2094,16 +2094,16 @@ NVIM v0.12.6
 ['ababc def ghi', '  second line', 'third'] 3 4 2 [1, 3] [1, 3] [1, 5]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 5]
 1 change; before #3  0 seconds ago
-['ababc def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['ababc def ghi', '  second line', 'third'] 3 4 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['ababc def ghi', '  second line', 'third'] 3 4 2 [1, 3] [1, 3] [1, 5]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 5]
 1 change; before #3  0 seconds ago
-['ababc def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['ababc def ghi', '  second line', 'third'] 3 4 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 4 3 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
@@ -2226,16 +2226,16 @@ NVIM v0.12.6
 ['abc def ghi!', '  second line', 'third'] 3 5 2 [1, 12] [1, 12] [1, 13]
 ['abc def ghi', '  second line', 'third'] 1 11 3 [1, 1] [1, 12] [1, 13]
 1 change; before #3  0 seconds ago
-['abc def ghi!', '  second line', 'third'] 1 11 2 [1, 1] [1, 1] [1, 1]
+['abc def ghi!', '  second line', 'third'] 3 5 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abc def ghi!', '  second line', 'third'] 3 5 2 [1, 12] [1, 12] [1, 13]
 ['abc def ghi', '  second line', 'third'] 1 11 3 [1, 1] [1, 12] [1, 13]
 1 change; before #3  0 seconds ago
-['abc def ghi!', '  second line', 'third'] 1 11 2 [1, 1] [1, 1] [1, 1]
+['abc def ghi!', '  second line', 'third'] 3 5 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 11 3 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 5 3 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
@@ -2358,14 +2358,14 @@ NVIM v0.12.6
 ['ab', '  second line', 'third'] 3 2 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['ab', '  second line', 'third'] 1 2 2 [1, 1] [1, 1] [1, 1]
+['ab', '  second line', 'third'] 3 2 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['ab', '  second line', 'third'] 3 2 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['ab', '  second line', 'third'] 1 2 2 [1, 1] [1, 1] [1, 1]
+['ab', '  second line', 'third'] 3 2 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 2 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -2490,14 +2490,14 @@ NVIM v0.12.6
 ['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -2622,14 +2622,14 @@ NVIM v0.12.6
 ['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '  second line', 'third'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '  second line', 'third'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -2919,14 +2919,14 @@ NVIM v0.12.6
 ['abc', 'def ghi', '  second line', 'third'] 2 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 2 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abc', 'def ghi', '  second line', 'third'] 2 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 2 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 1 more line; after #2  0 seconds ago
 ['abc', 'def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [2, 1]
 "---
@@ -2946,14 +2946,14 @@ NVIM v0.12.6
 ['abc', 'def ghi', '  second line', 'third'] 3 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 3 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abc', 'def ghi', '  second line', 'third'] 3 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 3 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 1 more line; after #2  0 seconds ago
 ['abc', 'def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [2, 1]
 "---
@@ -2973,14 +2973,14 @@ NVIM v0.12.6
 ['abc', 'def ghi', '  second line', 'third'] 1 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 1 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abc', 'def ghi', '  second line', 'third'] 1 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 1 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 1 more line; after #2  0 seconds ago
 ['abc', 'def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [2, 1]
 "---
@@ -3000,14 +3000,14 @@ NVIM v0.12.6
 ['abc', 'def ghi', '  second line', 'third'] 4 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 4 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abc', 'def ghi', '  second line', 'third'] 4 1 2 [1, 4] [1, 4] [2, 1]
 ['abc', 'def ghi', '  second line', 'third'] 4 1 2 [1, 4] [1, 4] [2, 1]
 1 line less; before #2  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 4 1 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 1 3 1 [1, 1] [1, 1] [1, 1]
 1 more line; after #2  0 seconds ago
 ['abc', 'def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [2, 1]
 "---
@@ -3390,14 +3390,14 @@ NVIM v0.12.6
 ['abdef ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abdef ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abdef ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abdef ghi', '  second line', 'third'] 3 3 2 [1, 3] [1, 3] [1, 3]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 3] [1, 3]
 1 change; before #3  0 seconds ago
-['abdef ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abdef ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -3504,14 +3504,14 @@ NVIM v0.12.6
 ['abc def ghi', '  second line', 'third'] 3 3 2 [4, 1] [4, 1] [4, 1]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [4, 1] [4, 1]
 1 change; before #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['abc def ghi', '  second line', 'third'] 3 3 2 [4, 1] [4, 1] [4, 1]
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [4, 1] [4, 1]
 1 change; before #3  0 seconds ago
-['abc def ghi', '  second line', 'third'] 1 3 2 [1, 1] [1, 1] [1, 1]
+['abc def ghi', '  second line', 'third'] 3 3 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['abc def ghi', '  second line', 'third'] 1 3 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -3762,14 +3762,14 @@ NVIM v0.12.6
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -3894,14 +3894,14 @@ NVIM v0.12.6
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -4026,14 +4026,14 @@ NVIM v0.12.6
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -4158,14 +4158,14 @@ NVIM v0.12.6
 ['XY', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 3]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 3]
 1 change; before #3  0 seconds ago
-['XY', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['XY', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['XY', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 3]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 3]
 1 change; before #3  0 seconds ago
-['XY', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['XY', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -4290,14 +4290,14 @@ NVIM v0.12.6
 ['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['Z', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['Z', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -4422,14 +4422,14 @@ NVIM v0.12.6
 ['A', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['A', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['A', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['A', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['A', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['A', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -4686,14 +4686,14 @@ NVIM v0.12.6
 ['a', 'x', '', 'xyz abc'] 4 1 2 [2, 1] [2, 1] [2, 2]
 ['a', '', '', 'xyz abc'] 2 1 3 [2, 1] [2, 1] [2, 2]
 1 change; before #3  0 seconds ago
-['a', 'x', '', 'xyz abc'] 2 1 2 [2, 1] [2, 1] [2, 1]
+['a', 'x', '', 'xyz abc'] 4 1 2 [2, 1] [2, 1] [2, 1]
 "---
 
 3 more lines
 ['a', 'x', '', 'xyz abc'] 4 1 2 [2, 1] [2, 1] [2, 2]
 ['a', '', '', 'xyz abc'] 2 1 3 [2, 1] [2, 1] [2, 2]
 1 change; before #3  0 seconds ago
-['a', 'x', '', 'xyz abc'] 2 1 2 [2, 1] [2, 1] [2, 1]
+['a', 'x', '', 'xyz abc'] 4 1 2 [2, 1] [2, 1] [2, 1]
 1 change; after #3  0 seconds ago
 ['a', '', '', 'xyz abc'] 2 1 3 [2, 1] [2, 1] [2, 1]
 "---
@@ -4818,14 +4818,14 @@ NVIM v0.12.6
 ['x', 'a', '', 'xyz abc'] 4 1 2 [1, 1] [1, 1] [1, 2]
 ['', 'a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['x', 'a', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['x', 'a', '', 'xyz abc'] 4 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['x', 'a', '', 'xyz abc'] 4 1 2 [1, 1] [1, 1] [1, 2]
 ['', 'a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['x', 'a', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['x', 'a', '', 'xyz abc'] 4 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['', 'a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -5214,14 +5214,14 @@ NVIM v0.12.6
 ['	a', '', 'xyz abc'] 3 7 2 [1, 1] [1, 1] [1, 2]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['	a', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['	a', '', 'xyz abc'] 3 7 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['	a', '', 'xyz abc'] 3 7 2 [1, 1] [1, 1] [1, 2]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['	a', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['	a', '', 'xyz abc'] 3 7 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -5346,14 +5346,14 @@ NVIM v0.12.6
 ['Q', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['Q', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Q', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Q', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['Q', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Q', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -5742,14 +5742,14 @@ NVIM v0.12.6
 ['aba', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 3]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 3]
 1 change; before #3  0 seconds ago
-['aba', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['aba', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['aba', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 3]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 3]
 1 change; before #3  0 seconds ago
-['aba', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['aba', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -5874,14 +5874,14 @@ NVIM v0.12.6
 ['a!', '', 'xyz abc'] 3 2 2 [1, 2] [1, 2] [1, 3]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 2] [1, 3]
 1 change; before #3  0 seconds ago
-['a!', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['a!', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['a!', '', 'xyz abc'] 3 2 2 [1, 2] [1, 2] [1, 3]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 2] [1, 3]
 1 change; before #3  0 seconds ago
-['a!', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['a!', '', 'xyz abc'] 3 2 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -6006,14 +6006,14 @@ NVIM v0.12.6
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -6138,14 +6138,14 @@ NVIM v0.12.6
 ['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -6270,14 +6270,14 @@ NVIM v0.12.6
 ['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 2]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 2]
 1 change; before #3  0 seconds ago
-['Z', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['Z', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -7038,14 +7038,14 @@ NVIM v0.12.6
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 1 change; before #3  0 seconds ago
-['', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---
@@ -7152,14 +7152,14 @@ NVIM v0.12.6
 ['a', '', 'xyz abc'] 3 1 2 [4, 1] [4, 1] [4, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [4, 1] [4, 1]
 1 change; before #3  0 seconds ago
-['a', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['a', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 "---
 
 3 more lines
 ['a', '', 'xyz abc'] 3 1 2 [4, 1] [4, 1] [4, 1]
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [4, 1] [4, 1]
 1 change; before #3  0 seconds ago
-['a', '', 'xyz abc'] 1 1 2 [1, 1] [1, 1] [1, 1]
+['a', '', 'xyz abc'] 3 1 2 [1, 1] [1, 1] [1, 1]
 1 change; after #3  0 seconds ago
 ['a', '', 'xyz abc'] 1 1 3 [1, 1] [1, 1] [1, 1]
 "---

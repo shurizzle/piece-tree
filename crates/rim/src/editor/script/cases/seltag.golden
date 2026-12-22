@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 3 13 v [3, 13] ''
 ['<ul><li>a</li><li>b <em>c</em></li></ul>', '<br> <p>para</p>', '<a href="x">y</a>']

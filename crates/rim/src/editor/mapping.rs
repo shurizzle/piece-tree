@@ -725,11 +725,10 @@ impl Editor {
 /// right side, where they are told of.)
 const DEFAULT_MAPS: &[(u16, &str, &str, &str, &str)] = &[
     (NORMAL, "", "Y", "y$", ":help Y-default"),
-    (NORMAL, "", "<C-L>", "<Cmd>nohlsearch|diffupdate|normal! <C-L><CR>", ":help CTRL-L-default"),
+    (NORMAL, "", "<C-L>", "<Cmd>nohlsearch|diffupdate|call nvim_buf_clear_namespace(0, nvim_create_namespace(\"nvim.multicursor\"), 0, -1)|normal! <C-L><CR>", ":help CTRL-L-default"),
     (INSERT, "", "<C-U>", "<C-G>u<C-U>", ":help i_CTRL-U-default"),
     (INSERT, "", "<C-W>", "<C-G>u<C-W>", ":help i_CTRL-W-default"),
     (NORMAL, "", "&", ":&&<CR>", ":help &-default"),
-    (VISUAL, "<silent> <expr>", "Q", "mode() ==# 'V' ? ':normal! @<C-R>=reg_recorded()<CR><CR>' : 'Q'", ":help v_Q-default"),
     (VISUAL, "<silent> <expr>", "@", "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'", ":help v_@-default"),
     // `<C-W>d` (the diagnostic float) is Lua, which rim has not; this one maps to it with `remap`.
     (NORMAL, "", "<C-W><C-D>", "<C-W>d", ":help CTRL-W_d-default"),

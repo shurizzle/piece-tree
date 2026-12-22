@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 vd/CWD=+f.zzz=
 let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-1 siso=-1
@@ -21,7 +21,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -46,7 +45,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -76,7 +74,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -105,7 +102,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -135,7 +131,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -168,7 +163,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -188,7 +182,6 @@ else
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -208,7 +201,6 @@ else
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -233,7 +225,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -263,13 +254,12 @@ setlocal foldnestmax=20
 setlocal foldenable
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
 Error in {file}:
 line   32:
-E474: Invalid argument: vop=junk
+E474: Invalid value 'junk', expected one of: buffers, winpos, resize, winsize, localoptions, options, help, blank, globals, slash, unix, sesdir, curdir, folds, cursor, tabpages, terminal, skiprtp: vop=junk
 "---
 
 "---
@@ -303,7 +293,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -333,7 +322,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -364,7 +352,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -399,7 +386,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -431,7 +417,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -456,7 +441,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -482,7 +466,6 @@ normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
 nohlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -506,7 +489,6 @@ normal! zt
 keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -531,7 +513,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 nohlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -556,7 +537,6 @@ keepjumps 2
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -582,7 +562,6 @@ normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
 nohlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -605,7 +584,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -624,7 +602,6 @@ setlocal foldnestmax=20
 setlocal foldenable
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -651,7 +628,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -678,7 +654,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -705,7 +680,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -740,7 +714,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -766,7 +739,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -792,7 +764,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -848,6 +819,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -907,13 +879,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -944,7 +916,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -965,7 +936,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -991,7 +961,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1006,7 +975,6 @@ keepjumps 25
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1030,7 +998,6 @@ setlocal foldnestmax=20
 setlocal foldenable
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1085,6 +1052,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1144,6 +1112,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -1151,7 +1120,6 @@ sil! 22,26fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1182,7 +1150,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1238,6 +1205,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1297,13 +1265,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1332,7 +1300,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1351,7 +1318,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1364,7 +1330,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1389,7 +1354,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1398,7 +1362,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1436,7 +1399,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1461,7 +1423,6 @@ keepjumps 33
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1486,7 +1447,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1504,7 +1464,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1530,7 +1489,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1559,7 +1517,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1586,7 +1543,6 @@ keepjumps 34
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1613,7 +1569,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1665,6 +1620,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1724,11 +1680,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1756,7 +1712,6 @@ sil! 29,34fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1785,7 +1740,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1812,7 +1766,6 @@ sil! 25,28fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1837,7 +1790,6 @@ sil! normal! zo
 sil! normal! zc
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1857,7 +1809,6 @@ sil! 27,27fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1872,7 +1823,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -1928,6 +1878,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -1987,11 +1938,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2011,7 +1962,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2026,7 +1976,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2065,7 +2014,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2086,7 +2034,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2138,6 +2085,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2197,11 +2145,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2234,7 +2182,6 @@ keepjumps 31
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2249,7 +2196,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2264,7 +2210,6 @@ keepjumps 30
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2316,6 +2261,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2375,13 +2321,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2433,6 +2379,7 @@ setlocal foldmethod=marker
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2492,11 +2439,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2518,7 +2465,6 @@ keepjumps 20
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2527,7 +2473,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2545,7 +2490,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2571,7 +2515,6 @@ keepjumps 12
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2600,7 +2543,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2627,7 +2569,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2636,7 +2577,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2663,7 +2603,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2678,7 +2617,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2707,7 +2645,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2729,7 +2666,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2781,6 +2717,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2840,11 +2777,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2859,7 +2796,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -2915,6 +2851,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -2974,11 +2911,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3034,6 +2971,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3093,13 +3031,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3155,6 +3093,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3214,11 +3153,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3246,7 +3185,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3303,6 +3241,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3362,6 +3301,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -3375,7 +3315,6 @@ sil! normal! zo
 sil! normal! zc
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3431,6 +3370,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3490,11 +3430,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3519,7 +3459,6 @@ sil! 37,40fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3576,6 +3515,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3635,11 +3575,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3668,7 +3608,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3693,7 +3632,6 @@ keepjumps 37
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3752,6 +3690,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=2
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -3811,13 +3750,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3838,7 +3777,6 @@ setlocal foldnestmax=20
 setlocal foldenable
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3859,7 +3797,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3879,7 +3816,6 @@ sil! 21,25fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3888,7 +3824,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -3944,6 +3879,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4003,11 +3939,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4034,7 +3970,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4090,6 +4025,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4149,11 +4085,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4205,6 +4141,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4264,6 +4201,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -4271,7 +4209,6 @@ sil! 6,13fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4293,7 +4230,6 @@ sil! 37,38fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4345,6 +4281,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4404,11 +4341,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4423,7 +4360,6 @@ keepjumps 38
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4479,6 +4415,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4538,11 +4475,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4567,7 +4504,6 @@ sil! normal! zo
 sil! normal! zc
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4619,6 +4555,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4678,11 +4615,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4707,7 +4644,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4720,7 +4656,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4741,7 +4676,6 @@ keepjumps 2
 normal! 06|
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4768,7 +4702,6 @@ keepjumps 12
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4820,6 +4753,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -4879,11 +4813,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4900,7 +4834,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4926,7 +4859,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -4987,6 +4919,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5046,13 +4979,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5069,7 +5002,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5104,7 +5036,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5162,6 +5093,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5221,13 +5153,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5246,7 +5178,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5275,7 +5206,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5327,6 +5257,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5386,11 +5317,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5405,7 +5336,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5422,7 +5352,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5439,7 +5368,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5464,7 +5392,6 @@ keepjumps 10
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5519,6 +5446,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5578,11 +5506,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5591,7 +5519,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5620,7 +5547,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5639,7 +5565,6 @@ keepjumps 14
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5651,7 +5576,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5676,7 +5600,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5728,6 +5651,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5787,11 +5711,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5818,7 +5742,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5875,6 +5798,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -5934,11 +5858,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5959,7 +5883,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -5978,7 +5901,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6034,6 +5956,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6093,6 +6016,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -6113,7 +6037,6 @@ sil! normal! zo
 sil! normal! zc
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6138,7 +6061,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6153,7 +6075,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6166,7 +6087,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6194,7 +6114,6 @@ keepjumps 8
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6212,7 +6131,6 @@ keepjumps 19
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6230,7 +6148,6 @@ keepjumps 22
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6255,7 +6172,6 @@ keepjumps 21
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6274,7 +6190,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6293,7 +6208,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6322,7 +6236,6 @@ keepjumps 36
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6347,7 +6260,6 @@ sil! 16,19fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6362,7 +6274,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6380,7 +6291,6 @@ keepjumps 27
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6411,7 +6321,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6426,7 +6335,6 @@ keepjumps 36
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6460,7 +6368,6 @@ keepjumps 34
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6482,7 +6389,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6508,7 +6414,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6536,7 +6441,6 @@ keepjumps 31
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6562,7 +6466,6 @@ keepjumps 1
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6593,7 +6496,6 @@ sil! 12,18fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6605,7 +6507,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6614,7 +6515,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6629,7 +6529,6 @@ keepjumps 17
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6657,7 +6556,6 @@ keepjumps 38
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6682,7 +6580,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6701,7 +6598,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6726,7 +6622,6 @@ keepjumps 23
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6778,6 +6673,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6837,11 +6733,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6858,7 +6754,6 @@ setlocal foldnestmax=20
 setlocal foldenable
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -6910,6 +6805,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -6969,11 +6865,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal nowrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7036,6 +6932,7 @@ setlocal foldmethod=indent
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -7095,11 +6992,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7114,7 +7011,6 @@ keepjumps 6
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7134,7 +7030,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7159,7 +7054,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7174,7 +7068,6 @@ keepjumps 35
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7226,6 +7119,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -7285,11 +7179,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7310,7 +7204,6 @@ keepjumps 19
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7325,7 +7218,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7363,7 +7255,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7418,6 +7309,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -7477,6 +7369,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -7485,7 +7378,6 @@ sil! 37,40fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7514,7 +7406,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7538,7 +7429,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7570,7 +7460,6 @@ keepjumps 30
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7622,6 +7511,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -7681,11 +7571,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7713,7 +7603,6 @@ keepjumps 35
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7738,7 +7627,6 @@ keepjumps 27
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7766,7 +7654,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7821,6 +7708,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -7880,6 +7768,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -7888,7 +7777,6 @@ sil! 17,17fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7905,7 +7793,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7935,7 +7822,6 @@ keepjumps 26
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -7990,6 +7876,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -8049,6 +7936,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -8056,7 +7944,6 @@ sil! 28,31fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8090,7 +7977,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8142,6 +8028,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -8201,6 +8088,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -8208,7 +8096,6 @@ sil! 37,40fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8263,6 +8150,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -8322,13 +8210,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8353,7 +8241,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8375,7 +8262,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8401,7 +8287,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8419,7 +8304,6 @@ keepjumps 1
 normal! 01|
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8435,7 +8319,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8465,7 +8348,6 @@ sil! normal! zo
 sil! normal! zc
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8474,7 +8356,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8492,7 +8373,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8526,7 +8406,6 @@ keepjumps 15
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8541,7 +8420,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8561,7 +8439,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8584,7 +8461,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8611,7 +8487,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8626,7 +8501,6 @@ keepjumps 4
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8678,6 +8552,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -8737,13 +8612,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8768,7 +8643,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8785,7 +8659,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8810,7 +8683,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8843,7 +8715,6 @@ keepjumps 9
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8856,7 +8727,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8891,7 +8761,6 @@ keepjumps 37
 normal! 07|
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8910,7 +8779,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8938,7 +8806,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8954,7 +8821,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -8982,7 +8848,6 @@ keepjumps 33
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9000,7 +8865,6 @@ keepjumps 33
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9015,7 +8879,6 @@ keepjumps 1
 normal! $
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9041,7 +8904,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9050,7 +8912,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9070,7 +8931,6 @@ sil! 32,36fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9079,7 +8939,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9106,7 +8965,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9135,7 +8993,6 @@ keepjumps 36
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9191,6 +9048,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -9250,13 +9108,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9265,7 +9123,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9294,7 +9151,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9331,7 +9187,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9386,6 +9241,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -9445,11 +9301,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9478,7 +9334,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9503,7 +9358,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9555,6 +9409,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -9614,13 +9469,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9647,7 +9502,6 @@ keepjumps 17
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9659,7 +9513,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9674,7 +9527,6 @@ keepjumps 9
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9683,7 +9535,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9704,7 +9555,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9756,6 +9606,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -9815,6 +9666,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -9822,7 +9674,6 @@ sil! 22,22fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9847,7 +9698,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9860,7 +9710,6 @@ if &buftype ==# 'terminal'
 endif
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -9912,6 +9761,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -9971,11 +9821,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10008,7 +9858,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10041,7 +9890,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10061,7 +9909,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10113,6 +9960,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -10172,11 +10020,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10230,6 +10078,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -10289,6 +10138,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -10296,7 +10146,6 @@ sil! 25,32fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10324,7 +10173,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10380,6 +10228,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -10439,11 +10288,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10502,6 +10351,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -10561,6 +10411,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -10569,7 +10420,6 @@ sil! 30,37fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10603,7 +10453,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10629,7 +10478,6 @@ sil! 26,29fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10638,7 +10486,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10656,7 +10503,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10675,7 +10521,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10704,7 +10549,6 @@ sil! 23,27fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10731,7 +10575,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10786,6 +10629,7 @@ setlocal foldmethod=indent
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -10845,11 +10689,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10880,7 +10724,6 @@ keepjumps 34
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10905,7 +10748,6 @@ keepjumps 4
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10928,7 +10770,6 @@ sil! 2,7fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -10980,6 +10821,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11039,11 +10881,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11058,7 +10900,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11067,7 +10908,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11122,6 +10962,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11181,6 +11022,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -11188,7 +11030,6 @@ sil! 36,40fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11203,7 +11044,6 @@ keepjumps 19
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11259,6 +11099,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11318,11 +11159,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11374,6 +11215,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11433,13 +11275,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11464,7 +11306,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11521,6 +11362,7 @@ setlocal foldmethod=marker
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11580,11 +11422,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11614,7 +11456,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11669,6 +11510,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11728,6 +11570,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -11736,7 +11579,6 @@ sil! 37,40fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11756,7 +11598,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11815,6 +11656,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -11874,11 +11716,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11910,7 +11752,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -11971,6 +11812,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -12030,11 +11872,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12086,6 +11928,7 @@ setlocal foldmethod=expr
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -12145,11 +11988,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12178,7 +12021,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12237,6 +12079,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -12296,11 +12139,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12309,7 +12152,6 @@ let s:so_save = &g:so | let s:siso_save = &g:siso | setg so=0 siso=0 | setl so=-
 argglobal
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12337,7 +12179,6 @@ keepjumps 8
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12352,7 +12193,6 @@ keepjumps 23
 normal! 06|
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12404,6 +12244,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -12463,13 +12304,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12528,6 +12369,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=2
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -12587,6 +12429,7 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal nowrap
 setlocal wrapmargin=0
 silent! normal! zE
@@ -12594,7 +12437,6 @@ sil! 11,18fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12612,7 +12454,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12637,7 +12478,6 @@ keepjumps 11
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12676,7 +12516,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12695,7 +12534,6 @@ keepjumps 35
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12720,7 +12558,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12743,7 +12580,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12762,7 +12598,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12795,7 +12630,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12847,6 +12681,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -12906,11 +12741,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12929,7 +12764,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -12981,6 +12815,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -13040,13 +12875,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13098,6 +12933,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -13157,13 +12993,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13182,7 +13018,6 @@ keepjumps 12
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13212,7 +13047,6 @@ keepjumps 35
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13234,7 +13068,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13286,6 +13119,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -13345,11 +13179,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13382,7 +13216,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13407,7 +13240,6 @@ keepjumps 9
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13430,7 +13262,6 @@ keepjumps 22
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13463,7 +13294,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13518,6 +13348,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -13577,13 +13408,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13638,6 +13469,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -13697,13 +13529,13 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13722,7 +13554,6 @@ silent! normal! zE
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13749,7 +13580,6 @@ sil! normal! zo
 sil! normal! zc
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13801,6 +13631,7 @@ setlocal foldmethod=manual
 setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldtext=foldtext()
+setlocal nofollow
 setlocal formatexpr=
 setlocal formatlistpat=^\\s*\\d\\+[\\]:.)}\\t\ ]\\s*
 setlocal formatoptions=tcqj
@@ -13860,11 +13691,11 @@ setlocal nowinfixbuf
 setlocal nowinfixheight
 setlocal nowinfixwidth
 setlocal winhighlight=
+setlocal nowinpinned
 setlocal wrap
 setlocal wrapmargin=0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13894,7 +13725,6 @@ keepjumps 1
 normal! 0
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :
 "---
 
@@ -13914,5 +13744,4 @@ sil! 22,29fold
 let &fdl = &fdl
 let &g:so = s:so_save | let &g:siso = s:siso_save
 set hlsearch
-doautoall SessionLoadPost
 " vim: set ft=vim :

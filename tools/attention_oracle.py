@@ -9,7 +9,7 @@ the command that opens `f.txt` (`:edit`, or `:badd` and `:buffer`/`:sbuffer`) in
 24 rows. The owner of the swap file and the dates are the machine's: they are written `@OWNER@` and `@DATE@` (one attribute letter each);
 the directory of the case (the full name of `f.txt` in the messages of a recovery) is `DIR_LEN` characters long, written as as many `@`,
 and the test `attention_prompt_draws_as_neovim_does` writes its own rows the same way. One case per line: the process ID, the keys,
-the rows and the command, separated by a Tab, joined by `¦` and escaped as `tools/visual_oracle.py` does. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+the rows and the command, separated by a Tab, joined by `¦` and escaped as `tools/visual_oracle.py` does. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, re, shutil, struct, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor

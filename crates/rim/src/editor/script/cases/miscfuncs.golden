@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 last_buffer_nr() 1
 buffer_exists(1) 1
@@ -187,7 +187,7 @@ undofile([]) Vim(echo):E730: Using a List as a String
 
 Error in {file}:
 line    4:
-E773: Symlink loop for "/tmp/tmp7ls3yuye/l1"
+E773: Symlink loop for "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmps47y2844/l1"
 1
 "---
 

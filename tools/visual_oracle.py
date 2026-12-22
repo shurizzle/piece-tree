@@ -7,7 +7,7 @@ line) is drawn differently: each case runs in a fresh `nvim` in a pty (24x80, `T
 window shows (`Win()`: `screenstring()` and `screenattr()` of each cell, the attributes numbered as they come). The test
 `a_visual_area_is_drawn_as_neovim_does` runs the same keys in rim. One case per line, four fields separated by a Tab: the options, the lines,
 the keys and the rows, each list joined by `¦`; `\\`, Tab, newline and the control chars are escaped (`\\t`, `\\n`, `\\xNN`).
-Needs `nvim` 0.12.7.
+Needs `nvim` 0.13.0.
 """
 import os, sys, json, pty, random, select, signal, tempfile, time
 from concurrent.futures import ThreadPoolExecutor

@@ -5,7 +5,7 @@ Usage: python3 -I tools/conceal_mouse_oracle.py crates/rim/src/editor/conceal_mo
 A fresh `nvim` in a pty (24x80) gets the options and window matches of the case, then one SGR left click (press and release at once); F5
 writes `getpos('.')`. One case per line, tab separated: options, lines, row, column (0-based, as the terminal reports them), the result
 `line,col`; `¦` joins the lists, `\\`, Tab, newline and control chars are escaped as in `visual_oracle.py`. The test
-`clicks_on_concealed_text_go_where_neovim_puts_them` replays them. Needs `nvim` 0.12.7 (`NVIM=<path>`).
+`clicks_on_concealed_text_go_where_neovim_puts_them` replays them. Needs `nvim` 0.13.0 (`NVIM=<path>`).
 """
 import os, sys, json, pty, random, select, signal, tempfile, time
 from concurrent.futures import ThreadPoolExecutor

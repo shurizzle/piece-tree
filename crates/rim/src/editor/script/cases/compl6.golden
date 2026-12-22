@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 [['ix', 'mode=''ctrl_x'',selected=-1', 0, 1], ['ic', 'mode=''whole_line'',selected=3', 1, 1]] ['alpha beta', '  alpine line here', 'alpha gamma', '	al tab line', 'other', 'al tab line'] 6 11
 ['alpha beta', '  alpine line here', 'alpha gamma', '	al tab line', 'other', 'al tab line', 'ZZ tab line'] 7 11

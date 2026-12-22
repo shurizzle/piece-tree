@@ -89,17 +89,9 @@ pub(super) fn allows(flags: &str, mode: char) -> bool {
 
 /// `mousescroll`: `ver:N,hor:N`, either alone.
 pub(super) fn parse_scroll(s: &str) -> Option<(usize, usize)> {
-    let (mut ver, mut hor) = (3, 6);
-    for item in s.split(',') {
-        let (k, n) = item.split_once(':')?;
-        let n: usize = n.parse().ok()?;
-        match k {
-            "ver" => ver = n,
-            "hor" => hor = n,
-            _ => return None,
-        }
-    }
-    Some((ver, hor))
+    // `did_set_mousescroll`: the last of each direction, a missing one is its default.
+    let n = |k: &str, d: usize| super::options::opt_key_num(s, k).map_or(d, |n| n as usize);
+    Some((n("ver", 3), n("hor", 6)))
 }
 
 /// The cluster of `seg` (laid out from virtual column `vcol0`) drawn at virtual column `cell` (past the end of it: the

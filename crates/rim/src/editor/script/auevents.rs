@@ -14,143 +14,148 @@ pub(in crate::editor) const EVENT_NAMES: &[(&str, usize, bool)] = &[
     ("BufFilePre", 5, true),
     ("BufHidden", 6, true),
     ("BufLeave", 7, true),
-    ("BufModifiedSet", 8, true),
-    ("BufNew", 9, true),
-    ("BufNewFile", 10, true),
-    ("BufRead", 13, true),
-    ("BufReadCmd", 12, true),
-    ("BufReadPost", 13, true),
-    ("BufReadPre", 14, true),
-    ("BufUnload", 15, true),
-    ("BufWinEnter", 16, true),
-    ("BufWinLeave", 17, true),
-    ("BufWipeout", 18, true),
-    ("BufWrite", 22, true),
-    ("BufWriteCmd", 20, true),
-    ("BufWritePost", 21, true),
-    ("BufWritePre", 22, true),
+    ("BufNew", 8, true),
+    ("BufNewFile", 9, true),
+    ("BufRead", 12, true),
+    ("BufReadCmd", 11, true),
+    ("BufReadPost", 12, true),
+    ("BufReadPre", 13, true),
+    ("BufUnload", 14, true),
+    ("BufWinEnter", 15, true),
+    ("BufWinLeave", 16, true),
+    ("BufWipeout", 17, true),
+    ("BufWrite", 21, true),
+    ("BufWriteCmd", 19, true),
+    ("BufWritePost", 20, true),
+    ("BufWritePre", 21, true),
+    ("ChanClose", 22, false),
     ("ChanInfo", 23, false),
     ("ChanOpen", 24, false),
-    ("CmdlineChanged", 25, false),
-    ("CmdlineEnter", 26, false),
-    ("CmdlineLeave", 27, false),
-    ("CmdlineLeavePre", 28, false),
-    ("CmdUndefined", 29, false),
-    ("CmdwinEnter", 30, false),
-    ("CmdwinLeave", 31, false),
-    ("ColorScheme", 32, false),
-    ("ColorSchemePre", 33, false),
-    ("CompleteChanged", 34, false),
-    ("CompleteDone", 35, false),
-    ("CompleteDonePre", 36, false),
-    ("CursorHold", 37, true),
-    ("CursorHoldI", 38, true),
-    ("CursorMoved", 39, true),
-    ("CursorMovedC", 40, true),
-    ("CursorMovedI", 41, true),
-    ("DiagnosticChanged", 42, false),
-    ("DiffUpdated", 43, false),
-    ("DirChanged", 44, false),
-    ("DirChangedPre", 45, false),
-    ("EncodingChanged", 46, false),
-    ("ExitPre", 47, false),
-    ("FileAppendCmd", 48, true),
-    ("FileAppendPost", 49, true),
-    ("FileAppendPre", 50, true),
-    ("FileChangedRO", 51, true),
-    ("FileChangedShell", 52, true),
-    ("FileChangedShellPost", 53, true),
-    ("FileEncoding", 46, false),
-    ("FileReadCmd", 55, true),
-    ("FileReadPost", 56, true),
-    ("FileReadPre", 57, true),
-    ("FileType", 58, true),
-    ("FileWriteCmd", 59, true),
-    ("FileWritePost", 60, true),
-    ("FileWritePre", 61, true),
-    ("FilterReadPost", 62, true),
-    ("FilterReadPre", 63, true),
-    ("FilterWritePost", 64, true),
-    ("FilterWritePre", 65, true),
-    ("FocusGained", 66, false),
-    ("FocusLost", 67, false),
-    ("FuncUndefined", 68, false),
-    ("GUIEnter", 69, false),
-    ("GUIFailed", 70, false),
-    ("InsertChange", 71, true),
-    ("InsertCharPre", 72, true),
-    ("InsertEnter", 73, true),
-    ("InsertLeave", 74, true),
-    ("InsertLeavePre", 75, true),
-    ("LspAttach", 76, false),
-    ("LspDetach", 77, false),
-    ("LspNotify", 78, false),
-    ("LspProgress", 79, false),
-    ("LspRequest", 80, false),
-    ("LspTokenUpdate", 81, false),
-    ("MarkSet", 82, false),
-    ("MenuPopup", 83, false),
-    ("ModeChanged", 84, false),
-    ("OptionSet", 85, false),
-    ("PackChanged", 86, false),
-    ("PackChangedPre", 87, false),
-    ("Progress", 88, false),
-    ("QuickFixCmdPost", 89, false),
-    ("QuickFixCmdPre", 90, false),
-    ("QuitPre", 91, false),
-    ("RecordingEnter", 92, true),
-    ("RecordingLeave", 93, true),
-    ("RemoteReply", 94, false),
-    ("SafeState", 95, false),
-    ("SearchWrapped", 96, true),
-    ("SessionLoadPost", 97, false),
-    ("SessionLoadPre", 98, false),
-    ("SessionWritePost", 99, false),
-    ("ShellCmdPost", 100, false),
-    ("ShellFilterPost", 101, true),
-    ("Signal", 102, false),
-    ("SourceCmd", 103, false),
-    ("SourcePost", 104, false),
-    ("SourcePre", 105, false),
-    ("SpellFileMissing", 106, false),
-    ("StdinReadPost", 107, false),
-    ("StdinReadPre", 108, false),
-    ("SwapExists", 109, false),
-    ("Syntax", 110, false),
-    ("TabClosed", 111, false),
-    ("TabClosedPre", 112, false),
-    ("TabEnter", 113, false),
-    ("TabLeave", 114, false),
-    ("TabNew", 115, false),
-    ("TabNewEntered", 116, false),
-    ("TermChanged", 117, false),
-    ("TermClose", 118, false),
-    ("TermEnter", 119, false),
-    ("TermLeave", 120, false),
-    ("TermOpen", 121, false),
-    ("TermRequest", 122, false),
-    ("TermResponse", 123, false),
-    ("TextChanged", 124, true),
-    ("TextChangedI", 125, true),
-    ("TextChangedP", 126, true),
-    ("TextChangedT", 127, true),
-    ("TextYankPost", 128, true),
-    ("UIEnter", 129, false),
-    ("UILeave", 130, false),
-    ("User", 131, false),
-    ("VimEnter", 132, false),
-    ("VimLeave", 133, false),
-    ("VimLeavePre", 134, false),
-    ("VimResized", 135, false),
-    ("VimResume", 136, false),
-    ("VimSuspend", 137, false),
-    ("WinClosed", 138, true),
-    ("WinEnter", 139, true),
-    ("WinLeave", 140, true),
-    ("WinNew", 141, false),
-    ("WinNewPre", 142, false),
-    ("WinResized", 143, true),
-    ("WinScrolled", 144, true),
+    ("CmdAtom", 25, false),
+    ("CmdlineChanged", 26, false),
+    ("CmdlineEnter", 27, false),
+    ("CmdlineLeave", 28, false),
+    ("CmdlineLeavePre", 29, false),
+    ("CmdUndefined", 30, false),
+    ("CmdwinEnter", 31, false),
+    ("CmdwinLeave", 32, false),
+    ("ColorScheme", 33, false),
+    ("ColorSchemePre", 34, false),
+    ("CompleteChanged", 35, false),
+    ("CompleteDone", 36, false),
+    ("CompleteDonePre", 37, false),
+    ("CursorHold", 38, true),
+    ("CursorHoldI", 39, true),
+    ("CursorMoved", 40, true),
+    ("CursorMovedC", 41, true),
+    ("CursorMovedI", 42, true),
+    ("DiagnosticChanged", 43, false),
+    ("DiffUpdated", 44, false),
+    ("DirChanged", 45, false),
+    ("DirChangedPre", 46, false),
+    ("EncodingChanged", 47, false),
+    ("ExitPre", 48, false),
+    ("FileAppendCmd", 49, true),
+    ("FileAppendPost", 50, true),
+    ("FileAppendPre", 51, true),
+    ("FileChangedRO", 52, true),
+    ("FileChangedShell", 53, true),
+    ("FileChangedShellPost", 54, true),
+    ("FileEncoding", 47, false),
+    ("FileReadCmd", 56, true),
+    ("FileReadPost", 57, true),
+    ("FileReadPre", 58, true),
+    ("FileType", 59, true),
+    ("FileWriteCmd", 60, true),
+    ("FileWritePost", 61, true),
+    ("FileWritePre", 62, true),
+    ("FilterReadPost", 63, true),
+    ("FilterReadPre", 64, true),
+    ("FilterWritePost", 65, true),
+    ("FilterWritePre", 66, true),
+    ("FocusGained", 67, false),
+    ("FocusLost", 68, false),
+    ("FuncUndefined", 69, false),
+    ("GUIEnter", 70, false),
+    ("GUIFailed", 71, false),
+    ("InsertChange", 72, true),
+    ("InsertCharPre", 73, true),
+    ("InsertEnter", 74, true),
+    ("InsertLeave", 75, true),
+    ("InsertLeavePre", 76, true),
+    ("LspAttach", 77, false),
+    ("LspDetach", 78, false),
+    ("LspNotify", 79, false),
+    ("LspProgress", 80, false),
+    ("LspRequest", 81, false),
+    ("LspTokenUpdate", 82, false),
+    ("MarkSet", 83, false),
+    ("MenuPopup", 84, false),
+    ("ModeChanged", 85, false),
+    ("OptionSet", 86, false),
+    ("PackChanged", 87, false),
+    ("PackChangedPre", 88, false),
+    ("Progress", 89, false),
+    ("QuickFixCmdPost", 90, false),
+    ("QuickFixCmdPre", 91, false),
+    ("QuitPre", 92, false),
+    ("RecordingEnter", 93, true),
+    ("RecordingLeave", 94, true),
+    ("RemoteReply", 95, false),
+    ("SafeState", 96, false),
+    ("SearchWrapped", 97, true),
+    ("SessionLoadPost", 98, false),
+    ("SessionLoadPre", 99, false),
+    ("SessionWritePost", 100, false),
+    ("SessionWritePre", 101, false),
+    ("ShellCmdPost", 102, false),
+    ("ShellFilterPost", 103, true),
+    ("Signal", 104, false),
+    ("SourceCmd", 105, false),
+    ("SourcePost", 106, false),
+    ("SourcePre", 107, false),
+    ("SpellFileMissing", 108, false),
+    ("StdinReadPost", 109, false),
+    ("StdinReadPre", 110, false),
+    ("SwapExists", 111, false),
+    ("Syntax", 112, false),
+    ("TabClosed", 113, false),
+    ("TabClosedPre", 114, false),
+    ("TabEnter", 115, false),
+    ("TabLeave", 116, false),
+    ("TabMoved", 117, false),
+    ("TabNew", 118, false),
+    ("TabNewEntered", 119, false),
+    ("TermChanged", 120, false),
+    ("TermClose", 121, false),
+    ("TermEnter", 122, false),
+    ("TermLeave", 123, false),
+    ("TermOpen", 124, false),
+    ("TermRequest", 125, false),
+    ("TermResponse", 126, false),
+    ("TextChanged", 127, true),
+    ("TextChangedI", 128, true),
+    ("TextChangedP", 129, true),
+    ("TextChangedT", 130, true),
+    ("TextPutPost", 131, true),
+    ("TextPutPre", 132, true),
+    ("TextYankPost", 133, true),
+    ("UIEnter", 134, false),
+    ("UILeave", 135, false),
+    ("User", 136, false),
+    ("VimEnter", 137, false),
+    ("VimLeave", 138, false),
+    ("VimLeavePre", 139, false),
+    ("VimResized", 140, false),
+    ("VimResume", 141, false),
+    ("VimSuspend", 142, false),
+    ("WinClosed", 143, true),
+    ("WinEnter", 144, true),
+    ("WinLeave", 145, true),
+    ("WinNew", 146, false),
+    ("WinNewPre", 147, false),
+    ("WinResized", 148, true),
+    ("WinScrolled", 149, true),
 ];
 
 pub(in crate::editor) const EVENT_BUFADD: usize = 0;
@@ -161,140 +166,145 @@ pub(in crate::editor) const EVENT_BUFFILEPOST: usize = 4;
 pub(in crate::editor) const EVENT_BUFFILEPRE: usize = 5;
 pub(in crate::editor) const EVENT_BUFHIDDEN: usize = 6;
 pub(in crate::editor) const EVENT_BUFLEAVE: usize = 7;
-pub(in crate::editor) const EVENT_BUFMODIFIEDSET: usize = 8;
-pub(in crate::editor) const EVENT_BUFNEW: usize = 9;
-pub(in crate::editor) const EVENT_BUFNEWFILE: usize = 10;
-pub(in crate::editor) const EVENT_BUFREAD: usize = 11;
-pub(in crate::editor) const EVENT_BUFREADCMD: usize = 12;
-pub(in crate::editor) const EVENT_BUFREADPOST: usize = 13;
-pub(in crate::editor) const EVENT_BUFREADPRE: usize = 14;
-pub(in crate::editor) const EVENT_BUFUNLOAD: usize = 15;
-pub(in crate::editor) const EVENT_BUFWINENTER: usize = 16;
-pub(in crate::editor) const EVENT_BUFWINLEAVE: usize = 17;
-pub(in crate::editor) const EVENT_BUFWIPEOUT: usize = 18;
-pub(in crate::editor) const EVENT_BUFWRITE: usize = 19;
-pub(in crate::editor) const EVENT_BUFWRITECMD: usize = 20;
-pub(in crate::editor) const EVENT_BUFWRITEPOST: usize = 21;
-pub(in crate::editor) const EVENT_BUFWRITEPRE: usize = 22;
+pub(in crate::editor) const EVENT_BUFNEW: usize = 8;
+pub(in crate::editor) const EVENT_BUFNEWFILE: usize = 9;
+pub(in crate::editor) const EVENT_BUFREAD: usize = 10;
+pub(in crate::editor) const EVENT_BUFREADCMD: usize = 11;
+pub(in crate::editor) const EVENT_BUFREADPOST: usize = 12;
+pub(in crate::editor) const EVENT_BUFREADPRE: usize = 13;
+pub(in crate::editor) const EVENT_BUFUNLOAD: usize = 14;
+pub(in crate::editor) const EVENT_BUFWINENTER: usize = 15;
+pub(in crate::editor) const EVENT_BUFWINLEAVE: usize = 16;
+pub(in crate::editor) const EVENT_BUFWIPEOUT: usize = 17;
+pub(in crate::editor) const EVENT_BUFWRITE: usize = 18;
+pub(in crate::editor) const EVENT_BUFWRITECMD: usize = 19;
+pub(in crate::editor) const EVENT_BUFWRITEPOST: usize = 20;
+pub(in crate::editor) const EVENT_BUFWRITEPRE: usize = 21;
+pub(in crate::editor) const EVENT_CHANCLOSE: usize = 22;
 pub(in crate::editor) const EVENT_CHANINFO: usize = 23;
 pub(in crate::editor) const EVENT_CHANOPEN: usize = 24;
-pub(in crate::editor) const EVENT_CMDLINECHANGED: usize = 25;
-pub(in crate::editor) const EVENT_CMDLINEENTER: usize = 26;
-pub(in crate::editor) const EVENT_CMDLINELEAVE: usize = 27;
-pub(in crate::editor) const EVENT_CMDLINELEAVEPRE: usize = 28;
-pub(in crate::editor) const EVENT_CMDUNDEFINED: usize = 29;
-pub(in crate::editor) const EVENT_CMDWINENTER: usize = 30;
-pub(in crate::editor) const EVENT_CMDWINLEAVE: usize = 31;
-pub(in crate::editor) const EVENT_COLORSCHEME: usize = 32;
-pub(in crate::editor) const EVENT_COLORSCHEMEPRE: usize = 33;
-pub(in crate::editor) const EVENT_COMPLETECHANGED: usize = 34;
-pub(in crate::editor) const EVENT_COMPLETEDONE: usize = 35;
-pub(in crate::editor) const EVENT_COMPLETEDONEPRE: usize = 36;
-pub(in crate::editor) const EVENT_CURSORHOLD: usize = 37;
-pub(in crate::editor) const EVENT_CURSORHOLDI: usize = 38;
-pub(in crate::editor) const EVENT_CURSORMOVED: usize = 39;
-pub(in crate::editor) const EVENT_CURSORMOVEDC: usize = 40;
-pub(in crate::editor) const EVENT_CURSORMOVEDI: usize = 41;
-pub(in crate::editor) const EVENT_DIAGNOSTICCHANGED: usize = 42;
-pub(in crate::editor) const EVENT_DIFFUPDATED: usize = 43;
-pub(in crate::editor) const EVENT_DIRCHANGED: usize = 44;
-pub(in crate::editor) const EVENT_DIRCHANGEDPRE: usize = 45;
-pub(in crate::editor) const EVENT_ENCODINGCHANGED: usize = 46;
-pub(in crate::editor) const EVENT_EXITPRE: usize = 47;
-pub(in crate::editor) const EVENT_FILEAPPENDCMD: usize = 48;
-pub(in crate::editor) const EVENT_FILEAPPENDPOST: usize = 49;
-pub(in crate::editor) const EVENT_FILEAPPENDPRE: usize = 50;
-pub(in crate::editor) const EVENT_FILECHANGEDRO: usize = 51;
-pub(in crate::editor) const EVENT_FILECHANGEDSHELL: usize = 52;
-pub(in crate::editor) const EVENT_FILECHANGEDSHELLPOST: usize = 53;
-pub(in crate::editor) const EVENT_FILEENCODING: usize = 54;
-pub(in crate::editor) const EVENT_FILEREADCMD: usize = 55;
-pub(in crate::editor) const EVENT_FILEREADPOST: usize = 56;
-pub(in crate::editor) const EVENT_FILEREADPRE: usize = 57;
-pub(in crate::editor) const EVENT_FILETYPE: usize = 58;
-pub(in crate::editor) const EVENT_FILEWRITECMD: usize = 59;
-pub(in crate::editor) const EVENT_FILEWRITEPOST: usize = 60;
-pub(in crate::editor) const EVENT_FILEWRITEPRE: usize = 61;
-pub(in crate::editor) const EVENT_FILTERREADPOST: usize = 62;
-pub(in crate::editor) const EVENT_FILTERREADPRE: usize = 63;
-pub(in crate::editor) const EVENT_FILTERWRITEPOST: usize = 64;
-pub(in crate::editor) const EVENT_FILTERWRITEPRE: usize = 65;
-pub(in crate::editor) const EVENT_FOCUSGAINED: usize = 66;
-pub(in crate::editor) const EVENT_FOCUSLOST: usize = 67;
-pub(in crate::editor) const EVENT_FUNCUNDEFINED: usize = 68;
-pub(in crate::editor) const EVENT_GUIENTER: usize = 69;
-pub(in crate::editor) const EVENT_GUIFAILED: usize = 70;
-pub(in crate::editor) const EVENT_INSERTCHANGE: usize = 71;
-pub(in crate::editor) const EVENT_INSERTCHARPRE: usize = 72;
-pub(in crate::editor) const EVENT_INSERTENTER: usize = 73;
-pub(in crate::editor) const EVENT_INSERTLEAVE: usize = 74;
-pub(in crate::editor) const EVENT_INSERTLEAVEPRE: usize = 75;
-pub(in crate::editor) const EVENT_LSPATTACH: usize = 76;
-pub(in crate::editor) const EVENT_LSPDETACH: usize = 77;
-pub(in crate::editor) const EVENT_LSPNOTIFY: usize = 78;
-pub(in crate::editor) const EVENT_LSPPROGRESS: usize = 79;
-pub(in crate::editor) const EVENT_LSPREQUEST: usize = 80;
-pub(in crate::editor) const EVENT_LSPTOKENUPDATE: usize = 81;
-pub(in crate::editor) const EVENT_MARKSET: usize = 82;
-pub(in crate::editor) const EVENT_MENUPOPUP: usize = 83;
-pub(in crate::editor) const EVENT_MODECHANGED: usize = 84;
-pub(in crate::editor) const EVENT_OPTIONSET: usize = 85;
-pub(in crate::editor) const EVENT_PACKCHANGED: usize = 86;
-pub(in crate::editor) const EVENT_PACKCHANGEDPRE: usize = 87;
-pub(in crate::editor) const EVENT_PROGRESS: usize = 88;
-pub(in crate::editor) const EVENT_QUICKFIXCMDPOST: usize = 89;
-pub(in crate::editor) const EVENT_QUICKFIXCMDPRE: usize = 90;
-pub(in crate::editor) const EVENT_QUITPRE: usize = 91;
-pub(in crate::editor) const EVENT_RECORDINGENTER: usize = 92;
-pub(in crate::editor) const EVENT_RECORDINGLEAVE: usize = 93;
-pub(in crate::editor) const EVENT_REMOTEREPLY: usize = 94;
-pub(in crate::editor) const EVENT_SAFESTATE: usize = 95;
-pub(in crate::editor) const EVENT_SEARCHWRAPPED: usize = 96;
-pub(in crate::editor) const EVENT_SESSIONLOADPOST: usize = 97;
-pub(in crate::editor) const EVENT_SESSIONLOADPRE: usize = 98;
-pub(in crate::editor) const EVENT_SESSIONWRITEPOST: usize = 99;
-pub(in crate::editor) const EVENT_SHELLCMDPOST: usize = 100;
-pub(in crate::editor) const EVENT_SHELLFILTERPOST: usize = 101;
-pub(in crate::editor) const EVENT_SIGNAL: usize = 102;
-pub(in crate::editor) const EVENT_SOURCECMD: usize = 103;
-pub(in crate::editor) const EVENT_SOURCEPOST: usize = 104;
-pub(in crate::editor) const EVENT_SOURCEPRE: usize = 105;
-pub(in crate::editor) const EVENT_SPELLFILEMISSING: usize = 106;
-pub(in crate::editor) const EVENT_STDINREADPOST: usize = 107;
-pub(in crate::editor) const EVENT_STDINREADPRE: usize = 108;
-pub(in crate::editor) const EVENT_SWAPEXISTS: usize = 109;
-pub(in crate::editor) const EVENT_SYNTAX: usize = 110;
-pub(in crate::editor) const EVENT_TABCLOSED: usize = 111;
-pub(in crate::editor) const EVENT_TABCLOSEDPRE: usize = 112;
-pub(in crate::editor) const EVENT_TABENTER: usize = 113;
-pub(in crate::editor) const EVENT_TABLEAVE: usize = 114;
-pub(in crate::editor) const EVENT_TABNEW: usize = 115;
-pub(in crate::editor) const EVENT_TABNEWENTERED: usize = 116;
-pub(in crate::editor) const EVENT_TERMCHANGED: usize = 117;
-pub(in crate::editor) const EVENT_TERMCLOSE: usize = 118;
-pub(in crate::editor) const EVENT_TERMENTER: usize = 119;
-pub(in crate::editor) const EVENT_TERMLEAVE: usize = 120;
-pub(in crate::editor) const EVENT_TERMOPEN: usize = 121;
-pub(in crate::editor) const EVENT_TERMREQUEST: usize = 122;
-pub(in crate::editor) const EVENT_TERMRESPONSE: usize = 123;
-pub(in crate::editor) const EVENT_TEXTCHANGED: usize = 124;
-pub(in crate::editor) const EVENT_TEXTCHANGEDI: usize = 125;
-pub(in crate::editor) const EVENT_TEXTCHANGEDP: usize = 126;
-pub(in crate::editor) const EVENT_TEXTCHANGEDT: usize = 127;
-pub(in crate::editor) const EVENT_TEXTYANKPOST: usize = 128;
-pub(in crate::editor) const EVENT_UIENTER: usize = 129;
-pub(in crate::editor) const EVENT_UILEAVE: usize = 130;
-pub(in crate::editor) const EVENT_USER: usize = 131;
-pub(in crate::editor) const EVENT_VIMENTER: usize = 132;
-pub(in crate::editor) const EVENT_VIMLEAVE: usize = 133;
-pub(in crate::editor) const EVENT_VIMLEAVEPRE: usize = 134;
-pub(in crate::editor) const EVENT_VIMRESIZED: usize = 135;
-pub(in crate::editor) const EVENT_VIMRESUME: usize = 136;
-pub(in crate::editor) const EVENT_VIMSUSPEND: usize = 137;
-pub(in crate::editor) const EVENT_WINCLOSED: usize = 138;
-pub(in crate::editor) const EVENT_WINENTER: usize = 139;
-pub(in crate::editor) const EVENT_WINLEAVE: usize = 140;
-pub(in crate::editor) const EVENT_WINNEW: usize = 141;
-pub(in crate::editor) const EVENT_WINNEWPRE: usize = 142;
-pub(in crate::editor) const EVENT_WINRESIZED: usize = 143;
-pub(in crate::editor) const EVENT_WINSCROLLED: usize = 144;
+pub(in crate::editor) const EVENT_CMDATOM: usize = 25;
+pub(in crate::editor) const EVENT_CMDLINECHANGED: usize = 26;
+pub(in crate::editor) const EVENT_CMDLINEENTER: usize = 27;
+pub(in crate::editor) const EVENT_CMDLINELEAVE: usize = 28;
+pub(in crate::editor) const EVENT_CMDLINELEAVEPRE: usize = 29;
+pub(in crate::editor) const EVENT_CMDUNDEFINED: usize = 30;
+pub(in crate::editor) const EVENT_CMDWINENTER: usize = 31;
+pub(in crate::editor) const EVENT_CMDWINLEAVE: usize = 32;
+pub(in crate::editor) const EVENT_COLORSCHEME: usize = 33;
+pub(in crate::editor) const EVENT_COLORSCHEMEPRE: usize = 34;
+pub(in crate::editor) const EVENT_COMPLETECHANGED: usize = 35;
+pub(in crate::editor) const EVENT_COMPLETEDONE: usize = 36;
+pub(in crate::editor) const EVENT_COMPLETEDONEPRE: usize = 37;
+pub(in crate::editor) const EVENT_CURSORHOLD: usize = 38;
+pub(in crate::editor) const EVENT_CURSORHOLDI: usize = 39;
+pub(in crate::editor) const EVENT_CURSORMOVED: usize = 40;
+pub(in crate::editor) const EVENT_CURSORMOVEDC: usize = 41;
+pub(in crate::editor) const EVENT_CURSORMOVEDI: usize = 42;
+pub(in crate::editor) const EVENT_DIAGNOSTICCHANGED: usize = 43;
+pub(in crate::editor) const EVENT_DIFFUPDATED: usize = 44;
+pub(in crate::editor) const EVENT_DIRCHANGED: usize = 45;
+pub(in crate::editor) const EVENT_DIRCHANGEDPRE: usize = 46;
+pub(in crate::editor) const EVENT_ENCODINGCHANGED: usize = 47;
+pub(in crate::editor) const EVENT_EXITPRE: usize = 48;
+pub(in crate::editor) const EVENT_FILEAPPENDCMD: usize = 49;
+pub(in crate::editor) const EVENT_FILEAPPENDPOST: usize = 50;
+pub(in crate::editor) const EVENT_FILEAPPENDPRE: usize = 51;
+pub(in crate::editor) const EVENT_FILECHANGEDRO: usize = 52;
+pub(in crate::editor) const EVENT_FILECHANGEDSHELL: usize = 53;
+pub(in crate::editor) const EVENT_FILECHANGEDSHELLPOST: usize = 54;
+pub(in crate::editor) const EVENT_FILEENCODING: usize = 55;
+pub(in crate::editor) const EVENT_FILEREADCMD: usize = 56;
+pub(in crate::editor) const EVENT_FILEREADPOST: usize = 57;
+pub(in crate::editor) const EVENT_FILEREADPRE: usize = 58;
+pub(in crate::editor) const EVENT_FILETYPE: usize = 59;
+pub(in crate::editor) const EVENT_FILEWRITECMD: usize = 60;
+pub(in crate::editor) const EVENT_FILEWRITEPOST: usize = 61;
+pub(in crate::editor) const EVENT_FILEWRITEPRE: usize = 62;
+pub(in crate::editor) const EVENT_FILTERREADPOST: usize = 63;
+pub(in crate::editor) const EVENT_FILTERREADPRE: usize = 64;
+pub(in crate::editor) const EVENT_FILTERWRITEPOST: usize = 65;
+pub(in crate::editor) const EVENT_FILTERWRITEPRE: usize = 66;
+pub(in crate::editor) const EVENT_FOCUSGAINED: usize = 67;
+pub(in crate::editor) const EVENT_FOCUSLOST: usize = 68;
+pub(in crate::editor) const EVENT_FUNCUNDEFINED: usize = 69;
+pub(in crate::editor) const EVENT_GUIENTER: usize = 70;
+pub(in crate::editor) const EVENT_GUIFAILED: usize = 71;
+pub(in crate::editor) const EVENT_INSERTCHANGE: usize = 72;
+pub(in crate::editor) const EVENT_INSERTCHARPRE: usize = 73;
+pub(in crate::editor) const EVENT_INSERTENTER: usize = 74;
+pub(in crate::editor) const EVENT_INSERTLEAVE: usize = 75;
+pub(in crate::editor) const EVENT_INSERTLEAVEPRE: usize = 76;
+pub(in crate::editor) const EVENT_LSPATTACH: usize = 77;
+pub(in crate::editor) const EVENT_LSPDETACH: usize = 78;
+pub(in crate::editor) const EVENT_LSPNOTIFY: usize = 79;
+pub(in crate::editor) const EVENT_LSPPROGRESS: usize = 80;
+pub(in crate::editor) const EVENT_LSPREQUEST: usize = 81;
+pub(in crate::editor) const EVENT_LSPTOKENUPDATE: usize = 82;
+pub(in crate::editor) const EVENT_MARKSET: usize = 83;
+pub(in crate::editor) const EVENT_MENUPOPUP: usize = 84;
+pub(in crate::editor) const EVENT_MODECHANGED: usize = 85;
+pub(in crate::editor) const EVENT_OPTIONSET: usize = 86;
+pub(in crate::editor) const EVENT_PACKCHANGED: usize = 87;
+pub(in crate::editor) const EVENT_PACKCHANGEDPRE: usize = 88;
+pub(in crate::editor) const EVENT_PROGRESS: usize = 89;
+pub(in crate::editor) const EVENT_QUICKFIXCMDPOST: usize = 90;
+pub(in crate::editor) const EVENT_QUICKFIXCMDPRE: usize = 91;
+pub(in crate::editor) const EVENT_QUITPRE: usize = 92;
+pub(in crate::editor) const EVENT_RECORDINGENTER: usize = 93;
+pub(in crate::editor) const EVENT_RECORDINGLEAVE: usize = 94;
+pub(in crate::editor) const EVENT_REMOTEREPLY: usize = 95;
+pub(in crate::editor) const EVENT_SAFESTATE: usize = 96;
+pub(in crate::editor) const EVENT_SEARCHWRAPPED: usize = 97;
+pub(in crate::editor) const EVENT_SESSIONLOADPOST: usize = 98;
+pub(in crate::editor) const EVENT_SESSIONLOADPRE: usize = 99;
+pub(in crate::editor) const EVENT_SESSIONWRITEPOST: usize = 100;
+pub(in crate::editor) const EVENT_SESSIONWRITEPRE: usize = 101;
+pub(in crate::editor) const EVENT_SHELLCMDPOST: usize = 102;
+pub(in crate::editor) const EVENT_SHELLFILTERPOST: usize = 103;
+pub(in crate::editor) const EVENT_SIGNAL: usize = 104;
+pub(in crate::editor) const EVENT_SOURCECMD: usize = 105;
+pub(in crate::editor) const EVENT_SOURCEPOST: usize = 106;
+pub(in crate::editor) const EVENT_SOURCEPRE: usize = 107;
+pub(in crate::editor) const EVENT_SPELLFILEMISSING: usize = 108;
+pub(in crate::editor) const EVENT_STDINREADPOST: usize = 109;
+pub(in crate::editor) const EVENT_STDINREADPRE: usize = 110;
+pub(in crate::editor) const EVENT_SWAPEXISTS: usize = 111;
+pub(in crate::editor) const EVENT_SYNTAX: usize = 112;
+pub(in crate::editor) const EVENT_TABCLOSED: usize = 113;
+pub(in crate::editor) const EVENT_TABCLOSEDPRE: usize = 114;
+pub(in crate::editor) const EVENT_TABENTER: usize = 115;
+pub(in crate::editor) const EVENT_TABLEAVE: usize = 116;
+pub(in crate::editor) const EVENT_TABMOVED: usize = 117;
+pub(in crate::editor) const EVENT_TABNEW: usize = 118;
+pub(in crate::editor) const EVENT_TABNEWENTERED: usize = 119;
+pub(in crate::editor) const EVENT_TERMCHANGED: usize = 120;
+pub(in crate::editor) const EVENT_TERMCLOSE: usize = 121;
+pub(in crate::editor) const EVENT_TERMENTER: usize = 122;
+pub(in crate::editor) const EVENT_TERMLEAVE: usize = 123;
+pub(in crate::editor) const EVENT_TERMOPEN: usize = 124;
+pub(in crate::editor) const EVENT_TERMREQUEST: usize = 125;
+pub(in crate::editor) const EVENT_TERMRESPONSE: usize = 126;
+pub(in crate::editor) const EVENT_TEXTCHANGED: usize = 127;
+pub(in crate::editor) const EVENT_TEXTCHANGEDI: usize = 128;
+pub(in crate::editor) const EVENT_TEXTCHANGEDP: usize = 129;
+pub(in crate::editor) const EVENT_TEXTCHANGEDT: usize = 130;
+pub(in crate::editor) const EVENT_TEXTPUTPOST: usize = 131;
+pub(in crate::editor) const EVENT_TEXTPUTPRE: usize = 132;
+pub(in crate::editor) const EVENT_TEXTYANKPOST: usize = 133;
+pub(in crate::editor) const EVENT_UIENTER: usize = 134;
+pub(in crate::editor) const EVENT_UILEAVE: usize = 135;
+pub(in crate::editor) const EVENT_USER: usize = 136;
+pub(in crate::editor) const EVENT_VIMENTER: usize = 137;
+pub(in crate::editor) const EVENT_VIMLEAVE: usize = 138;
+pub(in crate::editor) const EVENT_VIMLEAVEPRE: usize = 139;
+pub(in crate::editor) const EVENT_VIMRESIZED: usize = 140;
+pub(in crate::editor) const EVENT_VIMRESUME: usize = 141;
+pub(in crate::editor) const EVENT_VIMSUSPEND: usize = 142;
+pub(in crate::editor) const EVENT_WINCLOSED: usize = 143;
+pub(in crate::editor) const EVENT_WINENTER: usize = 144;
+pub(in crate::editor) const EVENT_WINLEAVE: usize = 145;
+pub(in crate::editor) const EVENT_WINNEW: usize = 146;
+pub(in crate::editor) const EVENT_WINNEWPRE: usize = 147;
+pub(in crate::editor) const EVENT_WINRESIZED: usize = 148;
+pub(in crate::editor) const EVENT_WINSCROLLED: usize = 149;

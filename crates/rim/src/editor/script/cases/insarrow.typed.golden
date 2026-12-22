@@ -1,4 +1,4 @@
-NVIM v0.12.6
+NVIM v0.13.0
 
 4 more lines
 ['abc abdef', 'x	y', '', '日本語abc', ''] 1 6 1 5 1 7 1 7 1 5 'ab' ''
@@ -41,11 +41,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc acbdef', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc acbdef', 'x	acby', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
 "---
 
 4 more lines
-['abc acbdef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc acbdef', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -65,11 +65,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc cadbdef', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
+['abc cadbdef', 'x	cadby', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'd' ''
 "---
 
 4 more lines
-['abc cadbdef', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc cadbdef', 'x	y', 'cadb', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'd' ''
 "---
 
 4 more lines
@@ -113,11 +113,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc abdef', 'x	yc', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc abdef', 'x	yc', 'ab', '日c本語abc', ''] 4 4 4 4 4 5 4 5 4 4 'c' ''
 "---
 
 4 more lines
-['abc abdef', 'x	yc', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc abdef', 'x	yc', '', 'ab日本語abc', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' ''
 "---
 
 4 more lines
@@ -137,11 +137,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['cabc abdef', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
+['cabc abdef', 'cabx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
 "---
 
 4 more lines
-['cabc abdef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['cabc abdef', 'x	y', 'cab', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
 "---
 
 4 more lines
@@ -161,11 +161,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc abdefc', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc abdefc', 'x	abyc', '', '日本語abc', ''] 2 6 2 6 2 7 2 7 2 6 'c' ''
 "---
 
 4 more lines
-['abc abdefc', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc abdefc', 'x	y', 'abc', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
@@ -185,7 +185,7 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abcc def', 'xc	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
+['abcc def', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
 "---
 
 4 more lines
@@ -209,7 +209,7 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc dcef', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc dcef', 'x	yc', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
 "---
 
 4 more lines
@@ -257,11 +257,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc acbdef', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc acbdef', 'x	acby', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
 "---
 
 4 more lines
-['abc acbdef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc acbdef', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -281,11 +281,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc adcbdef', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
+['abc adcbdef', 'x	adcby', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'd' ''
 "---
 
 4 more lines
-['abc adcbdef', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc adcbdef', 'x	y', 'adcb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
 "---
 
 4 more lines
@@ -305,11 +305,11 @@ NVIM v0.12.6
 "---
 
 4 more lines
-['abc adebf', 'x	by', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'b' ''
+['abc adebf', 'x	ayb', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'b' ''
 "---
 
 4 more lines
-['abc adebf', 'x	y', 'b', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'b' ''
+['abc adebf', 'x	y', 'ab', '日本語abc', ''] 3 2 3 1 3 3 3 3 3 2 'ab' ''
 "---
 
 4 more lines
@@ -330,12 +330,12 @@ c' ''
 "---
 
 4 more lines
-['abc a', 'cbdef', '', 'cx	y', '', '日本語abc', ''] 4 1 3 1 4 2 4 2 4 1 '
+['abc a', 'cbdef', 'a', 'cbx	y', '', '日本語abc', ''] 4 1 3 2 4 2 4 2 4 1 '
 c' ''
 "---
 
 4 more lines
-['abc a', 'cbdef', 'x	y', '', 'c', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
+['abc a', 'cbdef', 'x	y', 'a', 'cb', '日本語abc', ''] 5 1 4 2 5 2 5 2 5 1 '
 c' ''
 "---
 
@@ -380,11 +380,11 @@ c' ''
 "---
 
 4 more lines
-['abc defacb', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc defacb', 'x	yacb', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'c' ''
 "---
 
 4 more lines
-['abc defacb', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc defacb', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -404,11 +404,11 @@ c' ''
 "---
 
 4 more lines
-['abc defcadb', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
+['abc defcadb', 'x	ycadb', '', '日本語abc', ''] 2 6 2 6 2 7 2 7 2 6 'd' ''
 "---
 
 4 more lines
-['abc defcadb', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc defcadb', 'x	y', 'cadb', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'd' ''
 "---
 
 4 more lines
@@ -452,11 +452,11 @@ c' ''
 "---
 
 4 more lines
-['abc defab', 'x	yc', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc defab', 'x	yc', 'ab', '日c本語abc', ''] 4 4 4 4 4 5 4 5 4 4 'c' ''
 "---
 
 4 more lines
-['abc defab', 'x	yc', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc defab', 'x	yc', '', '日本語abcab', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' ''
 "---
 
 4 more lines
@@ -476,11 +476,11 @@ c' ''
 "---
 
 4 more lines
-['cabc defab', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
+['cabc defab', 'cx	yab', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
 "---
 
 4 more lines
-['cabc defab', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['cabc defab', 'x	y', 'cab', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
 "---
 
 4 more lines
@@ -500,11 +500,11 @@ c' ''
 "---
 
 4 more lines
-['abc defabc', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc defabc', 'x	yabc', '', '日本語abc', ''] 2 6 2 6 2 7 2 7 2 6 'c' ''
 "---
 
 4 more lines
-['abc defabc', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc defabc', 'x	y', 'abc', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
@@ -596,11 +596,11 @@ c' ''
 "---
 
 4 more lines
-['abc defacb', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc defacb', 'x	yacb', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'c' ''
 "---
 
 4 more lines
-['abc defacb', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc defacb', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -620,11 +620,11 @@ c' ''
 "---
 
 4 more lines
-['abc defadcb', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
+['abc defadcb', 'x	yadcb', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'd' ''
 "---
 
 4 more lines
-['abc defadcb', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc defadcb', 'x	y', 'adcb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
 "---
 
 4 more lines
@@ -669,12 +669,12 @@ c' ''
 "---
 
 4 more lines
-['abc defa', 'cb', '', 'cx	y', '', '日本語abc', ''] 4 1 3 1 4 2 4 2 4 1 '
+['abc defa', 'cb', 'x	ya', 'cb', '', '日本語abc', ''] 4 1 3 5 4 2 4 2 4 1 '
 c' ''
 "---
 
 4 more lines
-['abc defa', 'cb', 'x	y', '', 'c', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
+['abc defa', 'cb', 'x	y', 'a', 'cb', '日本語abc', ''] 5 1 4 2 5 2 5 2 5 1 '
 c' ''
 "---
 
@@ -719,11 +719,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'acb', 'xc	y', '', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
+['abc def', 'acb', 'x	y', 'acb', '', '日本語abc', ''] 4 2 4 2 4 3 4 3 4 2 'c' ''
 "---
 
 4 more lines
-['abc def', 'acb', 'x	y', 'c', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'acb', 'x	y', '', 'acb', '日本語abc', ''] 5 2 5 2 5 3 5 3 5 2 'c' ''
 "---
 
 4 more lines
@@ -743,11 +743,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'cadb', 'xd	y', '', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
+['abc def', 'cadb', 'x	y', 'cadb', '', '日本語abc', ''] 4 3 4 3 4 4 4 4 4 3 'd' ''
 "---
 
 4 more lines
-['abc def', 'cadb', 'x	y', 'd', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'd' ''
+['abc def', 'cadb', 'x	y', '', 'cadb', '日本語abc', ''] 5 3 5 3 5 4 5 4 5 3 'd' ''
 "---
 
 4 more lines
@@ -767,11 +767,11 @@ c' ''
 "---
 
 4 more lines
-['abcc def', 'acb', 'x	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
+['abcc def', 'abc', 'ab', 'x	y', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
 "---
 
 4 more lines
-['abcc def', 'ab', 'cx	y', '', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abcc def', 'ab', 'xc	y', 'ab', '', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -791,11 +791,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'ab', 'xc	y', 'c', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'ab', 'xc	y', '', 'ab', '日c本語abc', ''] 6 4 6 4 6 5 6 5 6 4 'c' ''
 "---
 
 4 more lines
-['abc def', 'ab', 'xc	y', '', 'c日本語abc', ''] 5 1 5 1 5 2 5 2 5 1 'c' ''
+['abc def', 'ab', 'xc	y', '', '日本語abc', 'ab', 'c'] 7 1 7 1 7 2 7 2 7 1 'c' ''
 "---
 
 4 more lines
@@ -815,11 +815,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'cab', 'cx	y', '', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc def', 'cab', 'x	y', 'cab', '', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
 "---
 
 4 more lines
-['abc def', 'cab', 'x	y', 'c', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'cab', 'x	y', '', 'cab', '日本語abc', ''] 5 1 5 1 5 2 5 2 5 1 'c' ''
 "---
 
 4 more lines
@@ -839,11 +839,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'abc', 'xc	y', '', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
+['abc def', 'abc', 'x	y', 'abc', '', '日本語abc', ''] 4 3 4 3 4 4 4 4 4 3 'c' ''
 "---
 
 4 more lines
-['abc def', 'abc', 'x	y', 'c', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'abc', 'x	y', '', 'abc', '日本語abc', ''] 5 3 5 3 5 4 5 4 5 3 'c' ''
 "---
 
 4 more lines
@@ -935,11 +935,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'acb', 'xc	y', '', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
+['abc def', 'acb', 'x	y', 'acb', '', '日本語abc', ''] 4 2 4 2 4 3 4 3 4 2 'c' ''
 "---
 
 4 more lines
-['abc def', 'acb', 'x	y', 'c', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'acb', 'x	y', '', 'acb', '日本語abc', ''] 5 2 5 2 5 3 5 3 5 2 'c' ''
 "---
 
 4 more lines
@@ -959,11 +959,11 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'adcb', 'xd	y', '', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
+['abc def', 'adcb', 'x	y', 'adcb', '', '日本語abc', ''] 4 2 4 2 4 3 4 3 4 2 'd' ''
 "---
 
 4 more lines
-['abc def', 'adcb', 'x	y', 'd', '日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'd' ''
+['abc def', 'adcb', 'x	y', '', 'adcb', '日本語abc', ''] 5 2 5 2 5 3 5 3 5 2 'd' ''
 "---
 
 4 more lines
@@ -1008,12 +1008,12 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'a', 'cb', '', 'cx	y', '', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
+['abc def', 'a', 'cb', 'x	y', 'a', 'cb', '', '日本語abc', ''] 6 1 5 2 6 2 6 2 6 1 '
 c' ''
 "---
 
 4 more lines
-['abc def', 'a', 'cb', 'x	y', '', 'c', '日本語abc', ''] 6 1 5 1 6 2 6 2 6 1 '
+['abc def', 'a', 'cb', 'x	y', '', 'a', 'cb', '日本語abc', ''] 7 1 6 2 7 2 7 2 7 1 '
 c' ''
 "---
 
@@ -1058,11 +1058,11 @@ c' ''
 "---
 
 4 more lines
-['abc acbdef', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc acbdef', 'x	acby', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
 "---
 
 4 more lines
-['abc acbdef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc acbdef', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -1082,11 +1082,11 @@ c' ''
 "---
 
 4 more lines
-['abc cadbdef', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
+['abc cadbdef', 'x	cadby', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'd' ''
 "---
 
 4 more lines
-['abc cadbdef', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc cadbdef', 'x	y', 'cadb', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'd' ''
 "---
 
 4 more lines
@@ -1130,11 +1130,11 @@ c' ''
 "---
 
 4 more lines
-['abc abdef', 'x	cy', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc abdef', 'x	cy', 'ab', '日本c語abc', ''] 4 7 4 7 4 8 4 8 4 7 'c' ''
 "---
 
 4 more lines
-['abc abdef', 'x	cy', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc abdef', 'x	cy', '', 'ab日本語abc', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' ''
 "---
 
 4 more lines
@@ -1154,11 +1154,11 @@ c' ''
 "---
 
 4 more lines
-['cabc abdef', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
+['cabc abdef', 'cabx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
 "---
 
 4 more lines
-['cabc abdef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['cabc abdef', 'x	y', 'cab', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
 "---
 
 4 more lines
@@ -1178,11 +1178,11 @@ c' ''
 "---
 
 4 more lines
-['abc abdefc', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc abdefc', 'x	abyc', '', '日本語abc', ''] 2 6 2 6 2 7 2 7 2 6 'c' ''
 "---
 
 4 more lines
-['abc abdefc', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc abdefc', 'x	y', 'abc', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
@@ -1202,11 +1202,11 @@ c' ''
 "---
 
 4 more lines
-['abcc def', 'xc	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
+['abcc def', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
 "---
 
 4 more lines
-['abcc def', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abcc def', 'x	y', 'ccc', '日本語abc', ''] 3 3 3 1 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
@@ -1226,11 +1226,11 @@ c' ''
 "---
 
 4 more lines
-['abc dcef', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc dcef', 'x	yc', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
 "---
 
 4 more lines
-['abc dcef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc dcef', 'x	y', 'ccc', '日本語abc', ''] 3 3 3 1 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
@@ -1274,11 +1274,11 @@ c' ''
 "---
 
 4 more lines
-['abc acbdef', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['abc acbdef', 'x	acby', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
 "---
 
 4 more lines
-['abc acbdef', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc acbdef', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -1298,11 +1298,11 @@ c' ''
 "---
 
 4 more lines
-['abc adcbdef', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
+['abc adcbdef', 'x	adcby', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'd' ''
 "---
 
 4 more lines
-['abc adcbdef', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc adcbdef', 'x	y', 'adcb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
 "---
 
 4 more lines
@@ -1322,11 +1322,11 @@ c' ''
 "---
 
 4 more lines
-['abc adebf', 'x	by', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'b' ''
+['abc adebf', 'x	ayb', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'b' ''
 "---
 
 4 more lines
-['abc adebf', 'x	y', 'b', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'b' ''
+['abc adebf', 'x	y', 'ababab', '日本語abc', ''] 3 6 3 1 3 7 3 7 3 5 'ab' ''
 "---
 
 4 more lines
@@ -1347,12 +1347,12 @@ c' ''
 "---
 
 4 more lines
-['abc a', 'cbdef', '', 'cx	y', '', '日本語abc', ''] 4 1 3 1 4 2 4 2 4 1 '
+['abc a', 'cbdef', 'a', 'cbx	y', '', '日本語abc', ''] 4 1 3 2 4 2 4 2 4 1 '
 c' ''
 "---
 
 4 more lines
-['abc a', 'cbdef', 'x	y', '', 'c', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
+['abc a', 'cbdef', 'x	y', 'a', 'cb', '日本語abc', ''] 5 1 4 2 5 2 5 2 5 1 '
 c' ''
 "---
 
@@ -1398,11 +1398,12 @@ c' ''
 "---
 
 4 more lines
-['abc acb', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' 'def'
+['abc acb', 'x	acb', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' 'y'
 "---
 
 4 more lines
-['abc acb', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' 'def'
+['abc acb', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' '
+'
 "---
 
 4 more lines
@@ -1422,11 +1423,12 @@ c' ''
 "---
 
 4 more lines
-['abc cadb', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' 'def'
+['abc cadb', 'x	cadb', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'd' 'y'
 "---
 
 4 more lines
-['abc cadb', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' 'def'
+['abc cadb', 'x	y', 'cadb', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'd' '
+'
 "---
 
 4 more lines
@@ -1471,11 +1473,12 @@ c' ''
 "---
 
 4 more lines
-['abc ab', 'x	yc', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' 'def'
+['abc ab', 'x	yc', 'ab', '日c本語abc', ''] 4 4 4 4 4 5 4 5 4 4 'c' '
+'
 "---
 
 4 more lines
-['abc ab', 'x	yc', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' 'def'
+['abc ab', 'x	yc', '', 'ababc', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' '日本語'
 "---
 
 4 more lines
@@ -1495,11 +1498,12 @@ c' ''
 "---
 
 4 more lines
-['cabc ab', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' 'def'
+['cabc ab', 'cab	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' 'x'
 "---
 
 4 more lines
-['cabc ab', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' 'def'
+['cabc ab', 'x	y', 'cab', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' '
+'
 "---
 
 4 more lines
@@ -1519,11 +1523,12 @@ c' ''
 "---
 
 4 more lines
-['abc abc', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' 'def'
+['abc abc', 'x	abc', '', '日本語abc', ''] 2 5 2 5 2 6 2 6 2 5 'c' 'y'
 "---
 
 4 more lines
-['abc abc', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' 'def'
+['abc abc', 'x	y', 'abc', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'c' '
+'
 "---
 
 4 more lines
@@ -1543,11 +1548,12 @@ c' ''
 "---
 
 4 more lines
-['abcc ', 'xc	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' 'def'
+['abcc ', 'cxy', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' '	'
 "---
 
 4 more lines
-['abcc ', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' 'def'
+['abcc ', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' '
+'
 "---
 
 4 more lines
@@ -1617,11 +1623,12 @@ c' ''
 "---
 
 4 more lines
-['abc acb', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' 'def'
+['abc acb', 'x	acb', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' 'y'
 "---
 
 4 more lines
-['abc acb', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' 'def'
+['abc acb', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' '
+'
 "---
 
 4 more lines
@@ -1641,11 +1648,12 @@ c' ''
 "---
 
 4 more lines
-['abc adcb', 'x	dy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' 'def'
+['abc adcb', 'x	adcb', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'd' 'y'
 "---
 
 4 more lines
-['abc adcb', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' 'def'
+['abc adcb', 'x	y', 'adcb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' '
+'
 "---
 
 4 more lines
@@ -1691,13 +1699,14 @@ c' 'def'
 "---
 
 4 more lines
-['abc a', 'cb', '', 'cx	y', '', '日本語abc', ''] 4 1 3 1 4 2 4 2 4 1 '
-c' 'def'
+['abc a', 'cb', 'a', 'cb	y', '', '日本語abc', ''] 4 1 3 2 4 2 4 2 4 1 '
+c' 'x'
 "---
 
 4 more lines
-['abc a', 'cb', 'x	y', '', 'c', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
-c' 'def'
+['abc a', 'cb', 'x	y', 'a', 'cb', '日本語abc', ''] 5 1 4 2 5 2 5 2 5 1 '
+c' '
+'
 "---
 
 4 more lines
@@ -1741,11 +1750,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xacb	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc def', 'xacb	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
-['abc def', 'xacb	y', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'xacb	y', '', '日acb本語abc', ''] 4 5 4 5 4 6 4 6 4 5 'c' ''
 "---
 
 4 more lines
@@ -1765,11 +1774,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xcadb	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc def', 'xcadb	y', 'cadb', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'd' ''
 "---
 
 4 more lines
-['abc def', 'xcadb	y', '', 'd日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'd' ''
+['abc def', 'xcadb	y', '', '日cadb本語abc', ''] 4 6 4 6 4 7 4 7 4 6 'd' ''
 "---
 
 4 more lines
@@ -1789,11 +1798,11 @@ c' 'def'
 "---
 
 4 more lines
-['abcc def', 'xabc	y', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'c' ''
+['abcc dcef', 'xab	aby', '', '日本語abc', ''] 1 7 1 7 1 8 1 8 1 7 'c' ''
 "---
 
 4 more lines
-['abcc def', 'xab	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abcc def', 'xacb	y', 'ab', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
 "---
 
 4 more lines
@@ -1813,11 +1822,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xab	y', 'c', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'xab	y', 'c', '日ab本語abc', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' ''
 "---
 
 4 more lines
-['abc def', 'xab	y', 'c', '日本語abc', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' ''
+['abc def', 'xab	y', 'c', '日本語abc', 'abc'] 5 3 5 1 5 4 5 4 5 3 'abc' ''
 "---
 
 4 more lines
@@ -1837,11 +1846,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'cxab	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc def', 'cxab	y', 'cab', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
 "---
 
 4 more lines
-['abc def', 'cxab	y', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'cxab	y', '', 'c日ab本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
 "---
 
 4 more lines
@@ -1861,11 +1870,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xab	yc', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc def', 'xab	yc', 'abc', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
-['abc def', 'xab	yc', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'xab	yc', '', '日ab本語abcc', ''] 4 15 4 15 4 16 4 16 4 15 'c' ''
 "---
 
 4 more lines
@@ -1913,7 +1922,7 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'x	cy', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'x	cy', '', '日本c語abc', ''] 4 7 4 7 4 8 4 8 4 7 'c' ''
 "---
 
 4 more lines
@@ -1957,11 +1966,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xacb	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['abc def', 'xacb	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
-['abc def', 'xacb	y', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['abc def', 'xacb	y', '', '日acb本語abc', ''] 4 5 4 5 4 6 4 6 4 5 'c' ''
 "---
 
 4 more lines
@@ -1981,11 +1990,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xadcb	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['abc def', 'xadcb	y', 'adcb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
 "---
 
 4 more lines
-['abc def', 'xadcb	y', '', 'd日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'd' ''
+['abc def', 'xadcb	y', '', '日adcb本語abc', ''] 4 5 4 5 4 6 4 6 4 5 'd' ''
 "---
 
 4 more lines
@@ -2005,11 +2014,11 @@ c' 'def'
 "---
 
 4 more lines
-['abc def', 'xa	yb', 'b', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'b' ''
+['abc def', 'xa	yb', 'ab', '日本語abc', ''] 3 2 3 1 3 3 3 3 3 2 'ab' ''
 "---
 
 4 more lines
-['abc def', 'xa	yb', '', 'b日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'b' ''
+['abc def', 'xa	yb', '', '日a本語babc', ''] 4 11 4 11 4 12 4 12 4 11 'b' ''
 "---
 
 4 more lines
@@ -2030,12 +2039,12 @@ c' ''
 "---
 
 4 more lines
-['abc def', 'xa', 'cb	y', '', 'c', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
+['abc def', 'xa', 'cb	y', 'a', 'cb', '日本語abc', ''] 5 1 4 2 5 2 5 2 5 1 '
 c' ''
 "---
 
 4 more lines
-['abc def', 'xa', 'cb	y', '', '', 'c日本語abc', ''] 6 1 5 1 6 2 6 2 6 1 '
+['abc def', 'xa', 'cb	y', '', '日a', 'cb本語abc', ''] 6 1 5 5 6 2 6 2 6 1 '
 c' ''
 "---
 
@@ -2080,11 +2089,11 @@ c' ''
 "---
 
 4 more lines
-['acbabc def', 'xc	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
+['acbabc def', 'acbx	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
 "---
 
 4 more lines
-['acbabc def', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['acbabc def', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -2104,11 +2113,11 @@ c' ''
 "---
 
 4 more lines
-['cadbabc def', 'xd	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'd' ''
+['cadbabc def', 'cadbx	y', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'd' ''
 "---
 
 4 more lines
-['cadbabc def', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['cadbabc def', 'x	y', 'cadb', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'd' ''
 "---
 
 4 more lines
@@ -2152,11 +2161,11 @@ c' ''
 "---
 
 4 more lines
-['ababc def', 'xc	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['ababc def', 'xc	y', 'ab', '日c本語abc', ''] 4 4 4 4 4 5 4 5 4 4 'c' ''
 "---
 
 4 more lines
-['ababc def', 'xc	y', '', 'c日本語abc', ''] 4 1 4 1 4 2 4 2 4 1 'c' ''
+['ababc def', 'xc	y', '', 'ab日本語abc', 'c'] 5 1 5 1 5 2 5 2 5 1 'c' ''
 "---
 
 4 more lines
@@ -2176,11 +2185,11 @@ c' ''
 "---
 
 4 more lines
-['cababc def', 'cx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
+['cababc def', 'cabx	y', '', '日本語abc', ''] 2 1 2 1 2 2 2 2 2 1 'c' ''
 "---
 
 4 more lines
-['cababc def', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['cababc def', 'x	y', 'cab', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
 "---
 
 4 more lines
@@ -2200,11 +2209,11 @@ c' ''
 "---
 
 4 more lines
-['ababc defc', 'x	cy', '', '日本語abc', ''] 2 3 2 3 2 4 2 4 2 3 'c' ''
+['ababc defc', 'abx	yc', '', '日本語abc', ''] 2 6 2 6 2 7 2 7 2 6 'c' ''
 "---
 
 4 more lines
-['ababc defc', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['ababc defc', 'x	y', 'abc', '日本語abc', ''] 3 3 3 3 3 4 3 4 3 3 'c' ''
 "---
 
 4 more lines
@@ -2296,11 +2305,11 @@ c' ''
 "---
 
 4 more lines
-['acbabc def', 'xc	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
+['acbabc def', 'acbx	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'c' ''
 "---
 
 4 more lines
-['acbabc def', 'x	y', 'c', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'c' ''
+['acbabc def', 'x	y', 'acb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'c' ''
 "---
 
 4 more lines
@@ -2320,11 +2329,11 @@ c' ''
 "---
 
 4 more lines
-['adcbabc def', 'xd	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'd' ''
+['adcbabc def', 'adcbx	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'd' ''
 "---
 
 4 more lines
-['adcbabc def', 'x	y', 'd', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'd' ''
+['adcbabc def', 'x	y', 'adcb', '日本語abc', ''] 3 2 3 2 3 3 3 3 3 2 'd' ''
 "---
 
 4 more lines
@@ -2344,11 +2353,11 @@ c' ''
 "---
 
 4 more lines
-['aabbc def', 'xb	y', '', '日本語abc', ''] 2 2 2 2 2 3 2 3 2 2 'b' ''
+['aabbc def', 'ax	by', '', '日本語abc', ''] 2 4 2 4 2 5 2 5 2 4 'b' ''
 "---
 
 4 more lines
-['aabbc def', 'x	y', 'b', '日本語abc', ''] 3 1 3 1 3 2 3 2 3 1 'b' ''
+['aabbc def', 'x	y', 'ab', '日本語abc', ''] 3 2 3 1 3 3 3 3 3 2 'ab' ''
 "---
 
 4 more lines
@@ -2369,10 +2378,10 @@ c' ''
 "---
 
 4 more lines
-['a', 'cbabc def', '', 'cx	y', '', '日本語abc', ''] 4 1 3 1 4 2 4 2 4 1 '
+['a', 'cbabc def', 'a', 'cbx	y', '', '日本語abc', ''] 4 1 3 2 4 2 4 2 4 1 '
 c' ''
 "---
 
 4 more lines
-['a', 'cbabc def', 'x	y', '', 'c', '日本語abc', ''] 5 1 4 1 5 2 5 2 5 1 '
+['a', 'cbabc def', 'x	y', 'a', 'cb', '日本語abc', ''] 5 1 4 2 5 2 5 2 5 1 '
 c' ''

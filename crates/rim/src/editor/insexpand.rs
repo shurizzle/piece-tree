@@ -1111,7 +1111,21 @@ impl Editor {
     fn ins_compl_dict(&self, i: usize) -> Vec<(&'static str, Value)> {
         let m = &self.compl.list[i];
         let s = |o: &Option<String>| Value::Str(o.clone().unwrap_or_default().into());
-        vec![("word", Value::Str(m.str.clone().into())), ("abbr", s(&m.abbr)), ("menu", s(&m.menu)), ("kind", s(&m.kind)), ("info", s(&m.info)), ("user_data", m.user_data.clone().unwrap_or_else(|| Value::Str("".into())))]
+        let mut items = vec![
+            ("word", Value::Str(m.str.clone().into())),
+            ("abbr", s(&m.abbr)),
+            // The file name the menu shows when there is no menu text.
+            ("menu", s(&m.menu.clone().or_else(|| m.fname.clone()))),
+            ("kind", s(&m.kind)),
+            ("info", s(&m.info)),
+            ("abbr_hlgroup", s(&m.abbr_hl)),
+            ("kind_hlgroup", s(&m.kind_hl)),
+            ("user_data", m.user_data.clone().unwrap_or_else(|| Value::Str("".into()))),
+        ];
+        if m.flags & CP_EQUAL != 0 {
+            items.push(("equal", Value::Int(1)));
+        }
+        items
     }
 
     /// `v:completed_item`: the match that was inserted, an empty Dictionary when there is none (`set_vim_var_dict`).
@@ -4340,8 +4354,13 @@ impl Editor {
             m.menu = some(text(self, "menu"));
             m.kind = some(text(self, "kind"));
             m.info = some(text(self, "info"));
-            m.abbr_hl = some(text(self, "abbr_hlgroup"));
-            m.kind_hl = some(text(self, "kind_hlgroup"));
+            // `get_user_highlight_id`: the group is made when it is not there; `syn_id2name` gives its name back as it was made.
+            let group = |e: &mut Self, k: &str| {
+                let id = some(text(e, k)).map_or(0, |n| e.hl_groups.check_group(&n));
+                e.hl_groups.group_name(id as i64).map(str::to_string)
+            };
+            m.abbr_hl = group(self, "abbr_hlgroup");
+            m.kind_hl = group(self, "kind_hlgroup");
             m.user_data = get("user_data");
             if get("icase").is_some_and(|v| self.nr(&v) != 0) {
                 m.flags |= CP_ICASE;

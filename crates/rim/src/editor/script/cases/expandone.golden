@@ -1,4 +1,4 @@
-NVIM v0.12.7
+NVIM v0.13.0
 
 '*.x' ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/b.x', 't/q{1}.x', 't/sp ace.x', 't/z[br].x']
 '*' ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/q{1}.x', 't/sp ace.x', 't/z[br].x', 't/a~', 't/k.x~', 't/m.h', 't/n.o', 't/z.bak'] ['t/$d.x', 't/a.x', 't/ab', 't/abc.txt', 't/a~', 't/b.x', 't/c.y', 't/d1', 't/d2', 't/k.x~', 't/m.h', 't/n.o', 't/q{1}.x', 't/sp ace.x', 't/z.bak', 't/z[br].x']
@@ -134,7 +134,7 @@ t/z[br].x'
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -145,7 +145,7 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -160,21 +160,21 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -193,7 +193,7 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -232,7 +232,7 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -260,21 +260,21 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -285,7 +285,7 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -300,21 +300,21 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -333,7 +333,7 @@ E77: Too many file names
 
 Error in {file}:
 line    7:
-E77: Too many file names
+E77: Too many file names (glob not allowed)
 
   1 %a   "[No Name]"                    line 1
 "---
@@ -400,13 +400,13 @@ d1 ['']
  
 "---
 
-d1 ['/tmp/tmpboc59lpg/t/a.x']
-/tmp/tmpboc59lpg/t/a.x /tmp/tmpboc59lpg/t/a.x
+d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt3rzx03q/t/a.x']
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt3rzx03q/t/a.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpt3rzx03q/t/a.x
 "---
 
-/tmp/tmp6qa7m2os/t/a.x /tmp/tmp6qa7m2os/t/a.x
-d1 ['/tmp/tmp6qa7m2os/t/a.x']
-/tmp/tmp6qa7m2os/t/a.x /tmp/tmp6qa7m2os/t/a.x
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdli60d1s/t/a.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdli60d1s/t/a.x
+d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdli60d1s/t/a.x']
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdli60d1s/t/a.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpdli60d1s/t/a.x
 "---
 
 a.x a.x a.x
@@ -422,10 +422,10 @@ d1/e.x a.x
 "---
 
 
-  1 #h   "/tmp/tmpp9eaunj9/t/a.x" line 1
+  1 #h   "/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpuehe9dda/t/a.x" line 1
   2 %a   "e.x" line 1
-d1 ['/tmp/tmpp9eaunj9/t/a.x', 'e.x']
-e.x /tmp/tmpp9eaunj9/t/a.x
+d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpuehe9dda/t/a.x', 'e.x']
+e.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpuehe9dda/t/a.x
 "---
 
 d1 ['']
@@ -452,17 +452,17 @@ HOME ['']
  
 "---
 
-/tmp/tmpzcdizhue/t
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmp0jj4yeju/t
 t ['']
  
 "---
 
-/tmp/tmpswt45_k1/t/d1
-/tmp/tmpswt45_k1/t
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmps4h9t_xp/t/d1
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmps4h9t_xp/t
 t ['']
  
 "---
 
-/tmp/tmpdkg2_iig/t/a.x e.x /tmp/tmpdkg2_iig/t/a.x
-d1 ['/tmp/tmpdkg2_iig/t/a.x', 'e.x']
-e.x /tmp/tmpdkg2_iig/t/a.x
+/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpxpcn4hd0/t/a.x e.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpxpcn4hd0/t/a.x
+d1 ['/private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpxpcn4hd0/t/a.x', 'e.x']
+e.x /private/var/folders/mf/r3078y510ln41f38_dv60ngr0000gr/T/tmpxpcn4hd0/t/a.x
