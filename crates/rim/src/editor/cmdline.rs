@@ -200,10 +200,9 @@ impl Editor {
         }
     }
 
-    /// `ccline.level`: a command line typed in the command-line window, or the `=` line of `Ctrl+R` on a command line, is nested
-    /// in the one that is still open.
+    /// `ccline.level`: the `=` line of `Ctrl+R` on a command line is nested in the one that is still open.
     fn cmdline_level(&self) -> i64 {
-        1 + i64::from(self.cmdwin.is_some()) + i64::from(matches!(self.mode, Mode::Expr(_)) && matches!(self.expr_from, Some(ExprFrom::Line { .. })))
+        1 + i64::from(matches!(self.mode, Mode::Expr(_)) && matches!(self.expr_from, Some(ExprFrom::Line { .. })))
     }
 
     /// `trigger_cmd_autocmd`: `event` with the type of the line as pattern, and with `with_event` the `v:event` of
@@ -665,9 +664,9 @@ impl Editor {
             KeyCode::Char('c') if ctrl => self.line_leave("\x03", true),
             KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(searching),
             // `ex_normal_busy`: under `:normal` and `feedkeys()` with `x` it is typed as any other key.
-            _ if !matches!(self.mode, Mode::Expr(_)) && self.exec_normal == 0 && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
-                let (text, pos) = (self.line_buf().clone(), self.line_pos);
-                self.open_cmdwin(if searching { if self.search_back { '?' } else { '/' } } else { ':' }, &text, pos);
+            _ if self.exec_normal == 0 && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
+                self.cmdline_open_cmdwin();
+                return;
             }
             KeyCode::Enter => self.line_enter("\r"),
             KeyCode::Char('m') if ctrl => self.line_enter("\r"),
@@ -688,9 +687,7 @@ impl Editor {
             }
             _ => {}
         }
-        // The command-line window took over (`Ctrl+F`): its cursor is not the search preview's.
-        let in_cmdwin = self.cmdwin.as_ref().is_some_and(|c| c.win == self.win.id);
-        if !in_cmdwin && (self.mode != Mode::Normal || !matches!(key.code, KeyCode::Enter | KeyCode::Char('m' | 'j'))) {
+        if self.mode != Mode::Normal || !matches!(key.code, KeyCode::Enter | KeyCode::Char('m' | 'j')) {
             self.line_changed(searching);
         }
     }

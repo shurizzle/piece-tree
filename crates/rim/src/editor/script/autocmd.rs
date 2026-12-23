@@ -43,6 +43,8 @@ struct AutoCmd {
     cmd: String,
     /// `handler_fn`: the name of the Vim function `nvim_create_autocmd()` was given.
     callback: Option<String>,
+    /// A Lua callback of Neovim's runtime, ported (`handler_fn` of a Lua function).
+    native: Option<NativeAu>,
     /// The number `nvim_create_autocmd()` gave (0 for `:autocmd`), and its `desc`.
     id: i64,
     desc: Option<String>,
@@ -53,13 +55,29 @@ struct AutoCmd {
     lnum: usize,
 }
 
+/// The Lua callbacks of Neovim's runtime that rim runs natively: the buffer-local autocommands of `cmdwin.lua`.
+#[derive(Clone, Copy)]
+pub(in crate::editor) enum NativeAu {
+    CmdwinWinClosed,
+    CmdwinBufWinLeave,
+}
+
 impl AutoCmd {
     /// `aucmd_handler_to_string`: the command, or `callback_to_string` of the function.
     fn handler_str(&self) -> String {
-        match &self.callback {
-            Some(f) => format!("<vim function: {f}>"),
-            None => self.cmd.clone(),
+        match (&self.callback, self.native) {
+            // shortcut: `N` of `<Lua N: ...>` is the number `nvim --clean` 0.13 gives the first command-line window (a Lua function
+            // reference counts every function Lua made before) and `nvim_get_autocmds()` gives no `callback`, port if rim ever counts them.
+            (_, Some(NativeAu::CmdwinWinClosed)) => "<Lua 197: vim/_core/cmdwin:119>".into(),
+            (_, Some(NativeAu::CmdwinBufWinLeave)) => "<Lua 198: vim/_core/cmdwin:138>".into(),
+            (Some(f), None) => format!("<vim function: {f}>"),
+            (None, None) => self.cmd.clone(),
         }
+    }
+
+    /// A function is the handler (shown in `SpecialKey`).
+    fn has_fn(&self) -> bool {
+        self.callback.is_some() || self.native.is_some()
     }
 }
 
@@ -779,16 +797,16 @@ impl Editor {
                 match &ac.desc {
                     // `snprintf` into 100 bytes.
                     Some(d) => {
-                        let mut m = if ac.callback.is_some() { format!(" [{d}]") } else { format!("{handler} [{d}]") };
+                        let mut m = if ac.has_fn() { format!(" [{d}]") } else { format!("{handler} [{d}]") };
                         if m.len() > 99 {
                             m.truncate(m.floor_char_boundary(99));
                         }
-                        if ac.callback.is_some() {
+                        if ac.has_fn() {
                             row.puts_hl(&handler, "SpecialKey");
                         }
                         row.outtrans(&m);
                     }
-                    None if ac.callback.is_some() => row.puts_hl(&handler, "SpecialKey"),
+                    None if ac.has_fn() => row.puts_hl(&handler, "SpecialKey"),
                     None => row.outtrans(&handler),
                 }
                 if verbose && ac.sid != 0 {
@@ -896,6 +914,7 @@ impl Editor {
             pat: Some(ap),
             cmd: cmd.to_string(),
             callback: callback.map(String::from),
+            native: None,
             id,
             desc: desc.map(String::from),
             once,
@@ -904,6 +923,19 @@ impl Editor {
             lnum,
         });
         true
+    }
+
+    /// `nvim_create_autocmd(event, {buffer = buf, nested = true, callback = ...})` of a Lua callback of the runtime that rim runs
+    /// natively.
+    pub(in crate::editor) fn autocmd_register_native(&mut self, event: usize, buf: usize, native: NativeAu) {
+        let id = self.au.next_autocmd_id;
+        self.au.next_autocmd_id += 1;
+        if self.autocmd_register_id(id, event, &format!("<buffer={buf}>"), AUGROUP_DEFAULT, false, true, None, "", None)
+            && let Some(ac) = self.au.events[event].last_mut()
+        {
+            // The script context of a Lua callback is Lua, not the script that opened the window.
+            (ac.native, ac.sid, ac.lnum) = (Some(native), 0, 0);
+        }
     }
 
     /// `get_v_event` + `restore_v_event` around `run`: `v:event` (the same Dictionary) holds `items`, read-only, while it runs,
@@ -1815,7 +1847,7 @@ impl Editor {
         self.au.apcs[apc_i].lastpat.as_ref()?;
         let (event, i) = (self.au.apcs[apc_i].event, self.au.apcs[apc_i].auidx);
         let ac = &self.au.events[event][i];
-        let (mut cmd, once, nested, sid, lnum, callback) = (ac.cmd.clone(), ac.once, ac.nested, ac.sid, ac.lnum, ac.callback.clone());
+        let (mut cmd, once, nested, sid, lnum, callback, native) = (ac.cmd.clone(), ac.once, ac.nested, ac.sid, ac.lnum, ac.callback.clone(), ac.native);
         if self.buf.opts.verbose >= 9 {
             let h = ac.handler_str();
             self.verbose_msg(format!("autocommand {h}\n"));
@@ -1835,7 +1867,15 @@ impl Editor {
             }
             cmd = String::new();
         }
-        if once {
+        // `au_callback`: a Lua callback that returns true deletes its autocommand.
+        let delete = native.is_some_and(|n| match n {
+            NativeAu::CmdwinWinClosed => {
+                let w = self.au.amatch.as_deref().and_then(|m| m.parse().ok());
+                w.is_some_and(|w| self.cmdwin_win_closed(w))
+            }
+            NativeAu::CmdwinBufWinLeave => self.cmdwin_buf_win_leave(),
+        });
+        if once || (delete && self.au.events[event].get(i).is_some_and(|ac| ac.pat.is_some())) {
             self.au.aucmd_del(event, i);
         }
         let apc = &mut self.au.apcs[apc_i];

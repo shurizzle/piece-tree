@@ -77,7 +77,7 @@ impl Editor {
             ("changed", int(i64::from(b.is_dirty()))),
             ("changedtick", int(b.changedtick as i64)),
             ("hidden", int(i64::from(!b.unloaded && windows.is_empty()))),
-            ("command", int(0)),
+            ("command", int(i64::from(self.cmdwin.as_ref().is_some_and(|c| c.buf == id)))),
             ("variables", {
                 b.sync_tick();
                 Value::Dict(b.vars.clone())

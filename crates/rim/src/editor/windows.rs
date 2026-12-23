@@ -1541,11 +1541,6 @@ impl Editor {
     /// `win_enter(id)`: window `id` becomes the current one; the one left is `prevwin` (`Ctrl+W p`, `winnr('#')`).
     /// `win_goto`: window `wp` of the current tab page becomes the current one; not while the text or the buffer is locked (a beep).
     pub(super) fn win_goto(&mut self, wp: usize) {
-        if self.cmdwin.is_some() {
-            self.error(super::cmdwin::E11);
-            self.beep_flush();
-            return;
-        }
         if self.text_or_curbuf_locked() {
             self.beep_flush();
             return;
@@ -2407,10 +2402,6 @@ impl Editor {
             self.qf_snapshot = None;
         }
         let buf = if gone == self.win.id {
-            if self.cmdwin.as_ref().is_some_and(|c| c.win == gone) {
-                self.quit_cmdwin();
-                return Ok(());
-            }
             use super::script::auevents::{EVENT_BUFLEAVE, EVENT_WINLEAVE};
             let next = self.removal_target(gone).expect("another window gets the room").0;
             let buf = self.buf.id;
@@ -2577,10 +2568,6 @@ impl Editor {
     /// `ex_close` and `ex_win_close`: close the window `wnr` names (the current one without it). A buffer that would be lost is
     /// refused (`E37`) unless it is hidden or `forceit`.
     pub(super) fn ex_close(&mut self, forceit: bool, wnr: Option<usize>) -> Result<(), String> {
-        if self.cmdwin.is_some() {
-            self.quit_cmdwin();
-            return Ok(());
-        }
         let id = self.win_find_nr_or_last(wnr);
         self.ex_win_close(forceit, id)
     }
@@ -2946,9 +2933,6 @@ impl Editor {
     /// `Ctrl+W` followed by `c`; `n` is the count.
     pub(super) fn window_cmd(&mut self, c: char, count: Option<usize>) {
         let n = count.unwrap_or(1);
-        if !matches!(c, 'c' | '+' | '-' | '_' | '|' | '<' | '>' | '=') && self.cmdwin_refuses() {
-            return;
-        }
         let res: Result<(), String> = match c {
             'h' | 'j' | 'k' | 'l' => {
                 // `win_goto_ver`/`win_goto_hor`: `win_vert_neighbor`, `win_horz_neighbor`.

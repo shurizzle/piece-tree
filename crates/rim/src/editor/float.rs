@@ -876,9 +876,6 @@ impl Editor {
         typed(&o)?;
         let o = Keys(o);
         let b = find_buffer(self, *bn)?;
-        if (self.cmdwin.is_some() && enter) || self.cmdwin.as_ref().is_some_and(|c| c.buf == b) {
-            return Err(super::cmdwin::E11.into());
-        }
         let mut fc = WinConfig::default();
         self.parse_win_config(None, &o, &mut fc, false, !(o.has("split") || o.has("vertical")))?;
         if o.has("split") || o.has("vertical") {
@@ -1220,9 +1217,6 @@ pub(in crate::editor) fn f_nvim_win_close(e: &mut Editor, a: &[Value]) -> Value 
         Ok(id) => id,
         Err(m) => return api_err(e, m),
     };
-    if let Some(r) = e.can_close_in_cmdwin(id) {
-        return r;
-    }
     let ((), m) = e.api_try(|e| {
         if let Err(m) = e.ex_win_close(force, id) {
             e.error(m);
@@ -1238,9 +1232,6 @@ pub(in crate::editor) fn f_nvim_win_hide(e: &mut Editor, a: &[Value]) -> Value {
         Ok(id) => id,
         Err(m) => return api_err(e, m),
     };
-    if let Some(r) = e.can_close_in_cmdwin(id) {
-        return r;
-    }
     let ((), m) = e.api_try(|e| {
         if e.aucmd_win == Some(id) {
             e.error(super::windows::E813);
@@ -1254,17 +1245,6 @@ pub(in crate::editor) fn f_nvim_win_hide(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 impl Editor {
-    /// `can_close_in_cmdwin`: the command-line window is closed (`cmdwin_result = Ctrl_C`) and nothing else happens; another window
-    /// cannot be closed while it is open (`E11`).
-    fn can_close_in_cmdwin(&mut self, id: usize) -> Option<Value> {
-        let c = self.cmdwin.as_ref()?;
-        if c.win == id {
-            self.quit_cmdwin();
-            return Some(Value::None);
-        }
-        Some(api_err(self, super::cmdwin::E11))
-    }
-
     /// `TRY_WRAP`: the first error message `f` gives, not shown: the error of the API call (with `Vim:` before it).
     pub(super) fn api_try<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> (R, Option<String>) {
         let outer = self.api_try.replace(None);

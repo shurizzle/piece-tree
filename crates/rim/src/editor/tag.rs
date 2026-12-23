@@ -2330,9 +2330,6 @@ impl Editor {
     /// `CTRL-W g` followed by `xchar` (`do_window`): `]`, `CTRL-]` and `}` are `g]`, `g CTRL-]` and the preview form of `g CTRL-]` in a
     /// new window.
     pub(super) fn window_g_cmd(&mut self, xchar: Option<char>, prenum: Option<usize>) {
-        if self.cmdwin_refuses() {
-            return;
-        }
         let Some(mut x) = xchar else { return };
         match x {
             '}' | ']' | '\x1d' => {

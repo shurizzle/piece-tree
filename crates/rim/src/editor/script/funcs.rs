@@ -2682,7 +2682,7 @@ fn f_win_gettype(e: &mut Editor, a: &[Value]) -> Value {
         "preview"
     } else if e.is_float(id) {
         "popup"
-    } else if e.cmdwin.as_ref().is_some_and(|c| c.win == id) {
+    } else if e.cmdwin.as_ref().is_some_and(|c| c.buf == e.win_buf(id)) {
         "command"
     } else if e.win_shows_qf(id) {
         if e.window_by_id(id).is_some_and(|w| w.llist_ref.is_some()) { "loclist" } else { "quickfix" }

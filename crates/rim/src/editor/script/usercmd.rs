@@ -461,7 +461,8 @@ impl Editor {
     /// The commands of the buffer the user commands are looked up in (`prevwin_curwin()->w_buffer`): in the
     /// command-line window the one of the window it was opened from.
     fn ucmd_table(&self) -> &Vec<Ucmd> {
-        let prev = self.cmdwin.as_ref().filter(|c| c.win == self.win.id).map(|c| c.prev_win);
+        // `is_in_cmdwin`: no command line is being typed.
+        let prev = self.prevwin.filter(|_| self.in_cmdwin_buf() && self.cmdline_type().is_none());
         let buf = prev.and_then(|w| self.windows.iter().find(|x| x.id == w)).map(|w| w.buf);
         buf.and_then(|b| self.buffer(b)).map_or(&self.buf.ucmds, |b| &b.ucmds)
     }

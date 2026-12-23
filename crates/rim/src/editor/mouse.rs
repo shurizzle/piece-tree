@@ -447,7 +447,7 @@ impl Editor {
                 if b == MouseButton::Middle && self.mode != Mode::Normal {
                     return false;
                 }
-                if self.cmdwin.is_some() || x >= self.cols {
+                if x >= self.cols {
                     return true;
                 }
                 let Some(def) = self.tab_click_defs.get(x).cloned() else { return true };

@@ -3984,37 +3984,40 @@ fn command_line_window_opens_with_the_history_and_the_typed_line() {
     // The window sits at the bottom, `cmdwinheight` rows and its status row.
     let rows = screen(&e.frame(20, 10));
     assert_eq!(rows[4], "< 1,1            All");
-    assert_eq!(rows[5..9], ["2 foo", "1 set nu", "4 ab", "< 4,2            Bot"].map(String::from));
-    assert_eq!(e.frame(20, 10).cursor, (3, 7));
+    // 'statuscolumn' `%#NonText#:` takes the place of the numbers ('numberwidth' wide).
+    assert_eq!(rows[5..9], [":foo", ":set nu", ":ab", "< 4,2            Bot"].map(String::from));
+    assert_eq!(e.frame(20, 10).cursor, (2, 7));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
 fn command_line_window_is_at_the_bottom_whatever_the_layout_and_gives_it_back() {
-    // `win_split(p_cwh, WSP_BOT)`: the window takes the whole width and 'cmdwinheight' rows, the windows above make room. Sizes as
-    // `nvim --clean` (70x24) has them at `CmdwinEnter`: (height, width, first row) of each window.
+    // `botright {cwh}new`: the window takes the whole width and 'cmdwinheight' rows, the windows above make room. Sizes as
+    // `nvim --clean` 0.13 (70x24) has them at `CmdwinEnter`, then after `Ctrl+C` (none: as before; the sizes are not saved and
+    // restored): (height, width, first row) of each window.
     type Dims = (usize, usize, usize);
-    let cases: [(&str, &[Dims]); 6] = [
-        ("", &[(14, 70, 1), (7, 70, 16)]),
-        (":split\n", &[(11, 70, 1), (2, 70, 13), (7, 70, 16)]),
-        (":vsplit\n:split\n", &[(11, 35, 1), (2, 35, 13), (14, 34, 1), (7, 70, 16)]),
-        (":vsplit\n", &[(14, 35, 1), (14, 34, 1), (7, 70, 16)]),
-        (":split\n:split\n", &[(5, 70, 1), (5, 70, 7), (2, 70, 13), (7, 70, 16)]),
-        (":split\n:split\n:split\n", &[(4, 70, 1), (3, 70, 6), (3, 70, 10), (1, 70, 14), (7, 70, 16)]),
+    type Case<'a> = (&'a str, &'a [Dims], Option<&'a [Dims]>);
+    let cases: [Case; 6] = [
+        ("", &[(14, 70, 1), (7, 70, 16)], None),
+        (":split\n", &[(11, 70, 1), (2, 70, 13), (7, 70, 16)], Some(&[(10, 70, 1), (11, 70, 12)])),
+        (":vsplit\n:split\n", &[(11, 35, 1), (2, 35, 13), (14, 34, 1), (7, 70, 16)], None),
+        (":vsplit\n", &[(14, 35, 1), (14, 34, 1), (7, 70, 16)], None),
+        (":split\n:split\n", &[(5, 70, 1), (5, 70, 7), (2, 70, 13), (7, 70, 16)], Some(&[(7, 70, 1), (6, 70, 9), (7, 70, 16)])),
+        (":split\n:split\n:split\n", &[(4, 70, 1), (3, 70, 6), (3, 70, 10), (1, 70, 14), (7, 70, 16)], Some(&[(5, 70, 1), (5, 70, 7), (4, 70, 13), (5, 70, 18)])),
     ];
     let dims = |e: &mut Editor| {
         e.frame(70, 24);
         e.win_rects().iter().map(|(_, r)| (r.h - 1, r.w, r.y + 1)).collect::<Vec<_>>()
     };
-    for (setup, want) in cases {
+    for (setup, want, after) in cases {
         let mut e = ed(&lines(100));
         e.set_size(70, 24);
         feed(&mut e, setup);
         let before = dims(&mut e);
         feed(&mut e, "q:");
         assert_eq!(dims(&mut e), want, "{setup:?}");
-        feed(&mut e, "\x03");
-        assert_eq!((e.cmdwin.is_none(), dims(&mut e)), (true, before), "{setup:?} closed");
+        feed(&mut e, "\x03\x1b");
+        assert_eq!((e.cmdwin.is_none(), dims(&mut e)), (true, after.map_or_else(|| before.clone(), <[Dims]>::to_vec)), "{setup:?} closed");
         // The terminal gets smaller while it is open: every window is on the screen after it.
         feed(&mut e, "q:");
         e.frame(70, 14);
@@ -4267,17 +4270,18 @@ fn command_line_window_leaves_with_ctrl_c_quit_and_ctrl_w_c() {
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 #[test]
-fn command_line_window_refuses_what_leaves_it() {
+fn command_line_window_is_a_plain_window_but_opens_once() {
     let mut e = ed("a");
     feed(&mut e, "q:");
     assert!(e.cmdwin.is_some());
-    for keys in [":e x\n", ":enew\n", ":new\n", ":vnew\n", ":sp\n", ":vs\n", ":b 1\n", ":bn\n", ":bd\n", ":on\n", ":sav x\n", "\x1e", "\x17w", "\x17o", "\x17s", "q:", ":\x06"] {
-        feed(&mut e, keys);
-        assert_eq!((e.msg(), e.cmdwin.is_some(), e.window_ids().len()), (super::cmdwin::E11, true, 2), "{keys:?}");
-        e.msgs.clear();
-        feed(&mut e, "\x1b");
-        assert_eq!(e.mode, Mode::Normal);
-    }
+    // 0.13: no `E11`; only a second window in the same tab page is refused (`E1292`, `Ctrl+F` beeps).
+    feed(&mut e, "q:");
+    assert_eq!((e.msg(), e.window_ids().len()), (super::cmdwin::E1292, 2));
+    feed(&mut e, ":\x06\x1b");
+    assert_eq!((e.cmdwin.is_some(), e.window_ids().len(), &e.mode), (true, 2, &Mode::Normal));
+    feed(&mut e, "\x17w");
+    assert_eq!((e.cmdwin.is_some(), e.buf.id == e.cmdwin.as_ref().unwrap().buf), (true, false), "another window can be entered");
+    feed(&mut e, "\x17w");
     // Other commands work on the history buffer, which never counts as modified.
     feed(&mut e, "ifoo\x1b:s/foo/bar/\n");
     assert_eq!((text(&e).as_str(), e.is_dirty()), ("bar", false));
@@ -4285,6 +4289,44 @@ fn command_line_window_refuses_what_leaves_it() {
     assert_eq!(e.msg(), "E382: Cannot write, 'buftype' option is set");
     feed(&mut e, ":ls\n");
     assert_eq!(e.msg(), "  1 #a   \"/nonexistent/rim-test\"        line 1\n  2 %a   \"[Command Line]\"               line 1", "the history buffer is listed");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn command_line_window_has_buffer_local_autocommands() {
+    // Recorded from `nvim --clean` 0.13: the `WinClosed` and `BufWinLeave` callbacks of `cmdwin.lua` are listed after the ones
+    // defined before them, and go with the window.
+    let mut e = ed("");
+    script(&mut e, &["let g:o = []", "au WinClosed * echo 1", "au CmdwinEnter * let g:o += split(execute('au WinClosed'), \"\\n\", 1) + split(execute('au BufWinLeave'), \"\\n\", 1)"]);
+    feed(&mut e, "q:");
+    let b = e.buf.id;
+    assert_eq!(
+        script(&mut e, &["echo g:o"]),
+        format!(
+            "['', '--- Autocommands ---', 'WinClosed', '    *         echo 1', '    <buffer={b}>', '              <Lua 197: vim/_core/cmdwin:119>', \
+             '', '--- Autocommands ---', 'BufWinLeave', '    <buffer={b}>', '              <Lua 198: vim/_core/cmdwin:138>']"
+        )
+    );
+    feed(&mut e, ":q\n");
+    assert_eq!((e.cmdwin.is_none(), script(&mut e, &["echo execute('au BufWinLeave')"]).as_str()), (true, "\n--- Autocommands ---"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn command_line_window_from_visual_mode_and_with_a_count() {
+    // Recorded from Neovim 0.13: Visual `q:` starts the line with `'<,'>`, cursor on `>`; Visual mode ends; `q/` has no range.
+    let mut e = ed("a\nb\nc");
+    feed(&mut e, "Vjq:");
+    assert_eq!((&e.mode, text(&e).as_str(), e.win.col, e.window_ids().len()), (&Mode::Normal, "'<,'>", 4, 2));
+    feed(&mut e, "\n");
+    assert_eq!((e.window_ids().len(), e.history.list(super::cmdhist::HIST_CMD).last().map(|h| h.text.to_string())), (1, Some("'<,'>".into())));
+    feed(&mut e, "vq/");
+    assert_eq!((&e.mode, text(&e).as_str(), e.win.col, e.window_ids().len()), (&Mode::Normal, "", 0, 2));
+    feed(&mut e, ":q\n");
+    // `[count]q:` is `:exmode`, no window (Ex mode is not ported: `E492`).
+    e.msgs.clear();
+    feed(&mut e, "3q:");
+    assert_eq!((e.msg(), e.window_ids().len()), ("E492: Not an editor command: exmode", 1));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
@@ -10389,12 +10431,11 @@ fn nested_command_lines_fire_their_events() {
          ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13]] 2"
     );
     script(&mut e, &["let g:l = []"]);
-    // `:q` in the command-line window is a line of its own, nested; the line the window was opened from ends with `Ctrl_C`.
+    // 0.13: `q:` starts no command line; `:q` in the window is a plain line that closes it (`WinClosed`, then `CmdwinLeave`).
     assert!(feed(&mut e, "q::q\r"));
     assert_eq!(
         script(&mut e, &["echo g:l winnr('$')"]),
-        "[['E', ':', 1], 'WE', ['E', ':', 2], ['L', ':', {'abort': v:false, 'cmdlevel': 2, 'cmdtype': ':'}, 13], 'WL', \
-         ['L', ':', {'abort': v:true, 'cmdlevel': 1, 'cmdtype': ':'}, 3]] 1"
+        "['WE', ['E', ':', 1], ['L', ':', {'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}, 13], 'WL'] 1"
     );
 }
 

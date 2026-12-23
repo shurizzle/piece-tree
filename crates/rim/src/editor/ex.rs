@@ -180,24 +180,6 @@ pub(super) fn abbr(name: &str, short: &str, long: &str) -> bool {
     name.len() >= short.len() && long.starts_with(name)
 }
 
-/// Commands that leave the command-line window (E11 there).
-const CMDWIN_REFUSES: &[(&str, &str)] = &[
-    ("e", "edit"),
-    ("ene", "enew"),
-    ("hid", "hide"),
-    ("new", "new"),
-    ("vne", "vnew"),
-    ("sp", "split"),
-    ("vs", "vsplit"),
-    ("b", "buffer"),
-    ("bn", "bnext"),
-    ("bp", "bprevious"),
-    ("bN", "bNext"),
-    ("bd", "bdelete"),
-    ("on", "only"),
-    ("sav", "saveas"),
-];
-
 /// Ex command names, as `Tab` completes them (`Editor::command` takes their vim abbreviations).
 pub(super) const NAMES: &[&str] = &[
     "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "changes", "clearjumps", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
@@ -1071,10 +1053,6 @@ impl Editor {
         let view_reload = view && n == "edit" && (a.is_empty() || self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))));
         let before = self.buf.id;
         self.scripts.view_cmd = view;
-        if self.cmdwin.is_some() && CMDWIN_REFUSES.iter().any(|(short, long)| abbr(n, short, long)) {
-            self.error(super::cmdwin::E11);
-            return true;
-        }
         let res = match n {
             "" if a.is_empty() && r.is_some() => self.goto_line(r),
             "" if a.is_empty() => Ok(()),
@@ -3446,11 +3424,6 @@ impl Editor {
     /// `:q` (`all`: `:qa`): closes the window, or quits on the last one (every one with `all`)
     /// unless a buffer is modified and not `bang`. Returns false to quit.
     fn quit(&mut self, bang: bool, all: bool, wnr: Option<usize>) -> bool {
-        // In the command-line window `:q` only closes it.
-        if self.cmdwin.is_some() {
-            self.quit_cmdwin();
-            return true;
-        }
         // `ex_quit`, `ex_quit_all`: refused while `FileChangedRO` runs, or while the buffer is being closed.
         if self.curbuf_locked() || (all && self.buf_nwindows() == 1 && self.buf.locked > 0) {
             return true;

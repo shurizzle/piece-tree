@@ -46,9 +46,6 @@ impl Editor {
         if self.buf.opts.textwidth == 0 && wm != 0 {
             let w = if self.win.width == usize::MAX { 80 } else { self.win.width } as i64;
             let mut t = w - wm - self.fdc_count() as i64 - self.win.scwidth as i64;
-            if self.cmdwin.as_ref().is_some_and(|c| c.buf == self.buf.id) {
-                t -= 1;
-            }
             if self.win.opts.number || self.win.opts.relativenumber {
                 t -= 8;
             }

@@ -1339,11 +1339,6 @@ impl Editor {
                     Ok(())
                 }
                 "buffer" | "sbuffer" | "bnext" | "bprevious" | "bNext" | "brewind" | "bfirst" | "blast" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbrewind" | "sbfirst" | "sblast" | "sbmodified" if !skip => {
-                    // No `EX_CMDWIN` flag: refused in the command-line window.
-                    if self.cmdwin.is_some() {
-                        errormsg = Some(crate::editor::cmdwin::E11.into());
-                        break 'doend;
-                    }
                     // `set_cmd_count`: a count is the second address.
                     let (mut addr_count, mut line2) = (range.addr_count, range.line2);
                     if let Some(n) = self.scripts.ea.count {
@@ -1358,10 +1353,6 @@ impl Editor {
                 "file" if !skip => {
                     let arg = expanded.as_deref().unwrap_or(rest);
                     self.ex_file(forceit, range.addr_count, range.line2, arg)
-                }
-                "pclose" | "pedit" | "pbuffer" if !skip && self.cmdwin.is_some() => {
-                    errormsg = Some(crate::editor::cmdwin::E11.into());
-                    break 'doend;
                 }
                 "pclose" if !skip => self.ex_pclose(forceit),
                 "pedit" | "pbuffer" if !skip => {
@@ -1500,10 +1491,6 @@ impl Editor {
                     Ok(())
                 }
                 "bdelete" | "bwipeout" | "bunload" if !skip => {
-                    if self.cmdwin.is_some() {
-                        errormsg = Some(crate::editor::cmdwin::E11.into());
-                        break 'doend;
-                    }
                     let (mut addr_count, mut line2) = (range.addr_count, range.line2);
                     if let Some(n) = self.scripts.ea.count {
                         (line2, addr_count) = (n as i64, addr_count.max(1));

@@ -301,7 +301,15 @@ impl Editor {
         if go && self.key_depth == 0 {
             self.tb_run_pushed();
         }
-        if go && self.key_depth == 0 && !self.scripts.feedq.is_empty() && self.scripts.depth == 0 { self.run_feedq() } else { go }
+        let go = if go && self.key_depth == 0 && !self.scripts.feedq.is_empty() && self.scripts.depth == 0 { self.run_feedq() } else { go };
+        // `open_cmdwin_event`: deferred until the typeahead is done.
+        if go && self.key_depth == 0 && self.cmdwin_pending.is_some() && self.tb.is_empty() && self.scripts.feedq.is_empty() {
+            self.run_cmdwin_pending();
+            if !self.scripts.feedq.is_empty() && self.scripts.depth == 0 {
+                return self.run_feedq();
+            }
+        }
+        go
     }
 
     /// The keys `feedkeys()` queued, run now that the command that queued them is done (they are in the typeahead after the

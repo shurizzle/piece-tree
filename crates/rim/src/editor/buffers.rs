@@ -620,18 +620,8 @@ impl Editor {
         if addr_count > 0 && (!arg.is_empty() || line2 > 0 || addr_count > 1) {
             return Err("E474: Invalid argument".into());
         }
-        if !arg.is_empty() || addr_count == 1 {
-            use super::script::auevents::{EVENT_BUFFILEPOST, EVENT_BUFFILEPRE};
-            let id = self.buf.id;
-            self.au_buf(EVENT_BUFFILEPRE, id);
-            // Autocommands went to another buffer: the name is not changed now.
-            if self.buf.id != id || self.aborting() {
-                return Ok(());
-            }
-            self.rename_buffer(arg)?;
-            self.au_buf(EVENT_BUFFILEPOST, self.buf.id);
-            // `setfname`: `check_arg_idx(curwin)`.
-            self.check_arg_idx();
+        if (!arg.is_empty() || addr_count == 1) && !self.rename_buffer_au(arg)? {
+            return Ok(());
         }
         // The name goes on the message line, unless 'shortmess' has `F` and a name was given.
         if arg.is_empty() || !self.buf.opts.shortmess('F') {
@@ -646,6 +636,28 @@ impl Editor {
             }
         }
         Ok(())
+    }
+
+    /// `rename_buffer` with its autocommands: `BufFilePre`, the new name, `BufFilePost`. False when autocommands went to another
+    /// buffer or aborted.
+    fn rename_buffer_au(&mut self, arg: &str) -> Result<bool, String> {
+        use super::script::auevents::{EVENT_BUFFILEPOST, EVENT_BUFFILEPRE};
+        let id = self.buf.id;
+        self.au_buf(EVENT_BUFFILEPRE, id);
+        // Autocommands went to another buffer: the name is not changed now.
+        if self.buf.id != id || self.aborting() {
+            return Ok(false);
+        }
+        self.rename_buffer(arg)?;
+        self.au_buf(EVENT_BUFFILEPOST, self.buf.id);
+        // `setfname`: `check_arg_idx(curwin)`.
+        self.check_arg_idx();
+        Ok(true)
+    }
+
+    /// `nvim_buf_set_name` of the current buffer (errors are dropped, as `pcall` does).
+    pub(super) fn buf_set_name(&mut self, name: &str) {
+        let _ = self.rename_buffer_au(name);
     }
 
     /// `rename_buffer`: the current buffer gets the name `new` (none: no name); the old name goes to an unlisted buffer that is

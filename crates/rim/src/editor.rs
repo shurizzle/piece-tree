@@ -1103,6 +1103,8 @@ pub struct Editor {
     expr_from: Option<cmdline::ExprFrom>,
     /// The command-line window, while it is open.
     cmdwin: Option<cmdwin::CmdWin>,
+    /// The command-line window `Ctrl+F` asked for, opened when the keys are done.
+    cmdwin_pending: Option<(char, String, usize)>,
     /// Reads the system clipboard (an OSC 52 query, set by `main`); none in tests and on
     /// terminals the editor does not query.
     clipboard_reader: Option<Box<dyn FnMut() -> Option<String>>>,
@@ -1487,6 +1489,7 @@ impl Editor {
             user_digraphs: Vec::new(),
             called_vim_beep: false,
             cmdwin: None,
+            cmdwin_pending: None,
             expr_from: None,
             clock: 0,
             drag: None,
@@ -3349,7 +3352,7 @@ impl Editor {
         // `nv_esc` with `CTRL-C`: with nothing to cancel it says how to leave, then beeps like Esc does.
         if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
             let no_reason = self.pending.is_empty();
-            if no_reason && self.insert_one.is_none() && self.cmdwin.is_none() {
+            if no_reason && self.insert_one.is_none() {
                 let changed = self.buf.modified || self.other_buffers_modified();
                 self.info(if changed { "Type  :qa!  and press <Enter> to abandon all changes and exit Nvim" } else { "Type  :qa  and press <Enter> to exit Nvim" });
             }
@@ -3993,10 +3996,10 @@ impl Editor {
             '\x17' if matches!(arg(), 'g' | '\x07') => self.window_g_cmd(cmd.tail.chars().first().copied(), count),
             '\x17' => self.window_cmd(arg(), count),
             // `nv_ident` for `Ctrl+]`: `:tag {identifier}` (`NV_NCW`).
-            '\x1d' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.nv_tag_ident('\x1d', false, count.unwrap_or(0)),
+            '\x1d' if !self.text_or_curbuf_locked() => self.nv_tag_ident('\x1d', false, count.unwrap_or(0)),
             '\x1d' => {}
             // `nv_tagpop`: `Ctrl+T` goes back in the tag stack (`NV_NCW`).
-            '\x14' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.do_tag("", tag::Dt::Pop, n as i64, false, true),
+            '\x14' if !self.text_or_curbuf_locked() => self.do_tag("", tag::Dt::Pop, n as i64, false, true),
             '\x14' => {}
             // `gt`, `<C-PageDown>`: tab page `count` (the next one without); `gT`, `<C-PageUp>`: `count` tab pages back; `g<Tab>`: the
             // tab page used before.
@@ -4009,7 +4012,7 @@ impl Editor {
             }
             G_TAG_SELECT | G_TAG_JUMP => self.nv_tag_ident(if key == G_TAG_SELECT { ']' } else { '\x1d' }, true, count.unwrap_or(0)),
             // `NV_NCW`.
-            '\x1e' if !self.cmdwin_refuses() && !self.text_or_curbuf_locked() => self.alternate_buffer(count.unwrap_or(0)),
+            '\x1e' if !self.text_or_curbuf_locked() => self.alternate_buffer(count.unwrap_or(0)),
             '\x1e' => {}
             // `&` is `:s`, `g&` is `:%s//~/&` (last substitute on the whole text, same flags).
             '&' => self.substitute(substitute::Sub::again(false)),
@@ -4051,7 +4054,7 @@ impl Editor {
                 }
             }
             'q' => match arg() {
-                k @ (':' | '/' | '?') => self.open_cmdwin_from_normal(k),
+                k @ (':' | '/' | '?') => self.open_cmdwin_from_normal(k, count),
                 r @ ('a'..='z' | 'A'..='Z') => {
                     self.recording = Some(r);
                     self.macro_keys.clear();
@@ -5669,6 +5672,8 @@ impl Editor {
                 } else if matches!(cmd.key, G_FILE | G_FILE_LNUM) || (matches!(cmd.key, '[' | ']') && cmd.arg == Some('f')) || (cmd.key == '\x17' && matches!(cmd.arg, Some('f' | 'F' | '\x06'))) {
                     // `gf`, `[f` and `CTRL-W f` take the text of the area.
                     self.normal(cmd);
+                } else if cmd.key == 'q' && matches!(cmd.arg, Some(':' | '/' | '?')) {
+                    self.open_cmdwin_from_normal(cmd.arg.unwrap_or(':'), cmd.count);
                 } else if cmd.key == G_VISUAL || matches!(cmd.key, '\x05' | '\x19' | '\x06' | '\x02' | '\x04' | '\x15' | 'z') {
                     self.normal(cmd);
                 } else if matches!(cmd.key, '\x0f' | '\x09') {

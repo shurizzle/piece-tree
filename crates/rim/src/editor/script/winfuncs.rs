@@ -346,10 +346,6 @@ pub(super) fn f_win_splitmove(e: &mut Editor, a: &[Value]) -> Value {
     if e.aucmd_win == Some(wp) {
         return int(-1);
     }
-    if e.cmdwin.is_some() {
-        e.error(crate::editor::cmdwin::E11);
-        return int(-1);
-    }
     if e.text_or_curbuf_locked() || e.check_split_disallowed() {
         return int(-1);
     }

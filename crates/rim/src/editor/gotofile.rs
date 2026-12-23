@@ -196,7 +196,7 @@ impl Editor {
     /// `CTRL-W f`, `CTRL-W F` (`lnum`), `CTRL-W CTRL-F`: the file under the cursor in a new window ('switchbuf' `useopen` or `usetab`:
     /// in the window that shows it).
     pub(super) fn win_gotofile(&mut self, count: usize, lnum: bool) {
-        if self.cmdwin_refuses() || self.text_or_curbuf_locked() {
+        if self.text_or_curbuf_locked() {
             return;
         }
         let (Some(ptr), file_lnum) = self.grab_file_name(count) else { return };

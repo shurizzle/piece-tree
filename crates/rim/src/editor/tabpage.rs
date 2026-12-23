@@ -472,9 +472,6 @@ impl Editor {
 
     /// `goto_tabpage_tp`: tab page `i` becomes the current one.
     pub(super) fn goto_tabpage_tp(&mut self, i: usize, enter_au: bool, leave_au: bool) {
-        if (enter_au || leave_au) && self.cmdwin_refuses() {
-            return;
-        }
         // `set_keep_msg(NULL, 0)`: no message is repeated in another tab page.
         self.keep_msg = None;
         if i == self.cur_tab {
@@ -568,7 +565,7 @@ impl Editor {
     /// `win_new_tabpage(after, filename, enter, &first)`: the handle of the new tab page and its window. Without `enter` the current
     /// tab page stays (`unuse_tabpage`, no `leave_tabpage`); `WinNew` and `TabNew` run in the new window (`switch_win_noblock`).
     pub(super) fn win_new_tabpage_ext(&mut self, after: i64, filename: Option<&str>, enter: bool) -> Option<(usize, usize)> {
-        if (enter && self.cmdwin_refuses()) || self.window_layout_locked() {
+        if self.window_layout_locked() {
             return None;
         }
         if !enter {
@@ -1001,11 +998,6 @@ impl Editor {
 
     /// `ex_tabclose`.
     pub(super) fn ex_tabclose(&mut self, forceit: bool, arg: &str, count: Option<i64>, before: &str) -> Result<(), String> {
-        if let Some(c) = self.cmdwin.clone() {
-            // `cmdwin_result = K_IGNORE`.
-            self.cmdwin_continue(c, false);
-            return Ok(());
-        }
         if self.tabs.len() == 1 {
             self.error("E784: Cannot close last tab page");
             return Ok(());
@@ -1028,11 +1020,6 @@ impl Editor {
 
     /// `ex_tabonly`.
     pub(super) fn ex_tabonly(&mut self, forceit: bool, arg: &str, count: Option<i64>, before: &str) -> Result<(), String> {
-        if let Some(c) = self.cmdwin.clone() {
-            // `cmdwin_result = K_IGNORE`.
-            self.cmdwin_continue(c, false);
-            return Ok(());
-        }
         if self.tabs.len() == 1 {
             self.info("Already only one tab page");
             return Ok(());
@@ -1230,12 +1217,8 @@ impl Editor {
         usize::try_from(n).ok().and_then(|h| self.tab_by_handle(h)).ok_or_else(|| format!("Invalid tabpage id: {n}"))
     }
 
-    /// `textlock_check`: the API functions with `FUNC_API_TEXTLOCK` fail while the text is locked (`E565`) or the command-line
-    /// window is open (`E11`, unless `allow_cmdwin`).
-    fn api_textlock(&self, allow_cmdwin: bool) -> Result<(), String> {
-        if !allow_cmdwin && self.cmdwin.is_some() {
-            return Err(super::cmdwin::E11.into());
-        }
+    /// `textlock_check`: the API functions with `FUNC_API_TEXTLOCK` fail while the text is locked (`E565`).
+    fn api_textlock(&self) -> Result<(), String> {
         if self.scripts.textlock > 0 {
             return Err("E565: Not allowed to change text or change window".into());
         }
@@ -1261,7 +1244,7 @@ pub(in crate::editor) fn f_nvim_get_current_tabpage(e: &mut Editor, _: &[Value])
 pub(in crate::editor) fn f_nvim_set_current_tabpage(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| {
         let n = api_tabpage(&a[0], 1, "nvim_set_current_tabpage")?;
-        e.api_textlock(false)?;
+        e.api_textlock()?;
         let i = e.find_tab_by_handle(n)?;
         let ((), m) = e.api_try(|e| e.goto_tabpage_tp(i, true, true));
         m.map_or(Ok(Value::None), Err)
@@ -1407,11 +1390,8 @@ pub(in crate::editor) fn f_nvim_open_tabpage(e: &mut Editor, a: &[Value]) -> Val
                 v => return Err(format!("Invalid '{k}': expected Integer, got {}", api_type(v))),
             }
         }
-        e.api_textlock(true)?;
+        e.api_textlock()?;
         let b = super::script::usercmd::find_buffer(e, *bn)?;
-        if (e.cmdwin.is_some() && enter) || e.cmdwin.as_ref().is_some_and(|c| c.buf == b) {
-            return Err(super::cmdwin::E11.into());
-        }
         let (r, m) = e.api_try(|e| e.win_new_tabpage_ext(after + 1, None, enter));
         let Some((tp, wp)) = r else { return Err(m.unwrap_or_else(|| "Failed to create new tabpage".into())) };
         let closed = |e: &Editor| e.tab_by_handle(tp).is_none();
