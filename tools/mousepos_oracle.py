@@ -11,6 +11,8 @@ the file is the setup (the commands joined by `|`), the cell of the click (`row:
 `getmousepos_and_the_screen_positions_are_those_of_neovim` replays them. Needs `nvim` 0.13.0.
 """
 import os, pty, sys, time, select, json, tempfile, signal, fcntl, struct, termios
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_nvim
 
 TEXT = ["short", "a\tb\tc", "日本語 wide", "x" * 100, "fold1", "fold2", "fold3", "end"]
 SETUPS = [
@@ -47,7 +49,7 @@ def run(setup, cell):
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp(os.environ.get("NVIM", "nvim"), ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a", "-c", "call setline(1, %s)" % json.dumps(TEXT),
+        os.execvp(oracle_nvim.NVIM, ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a", "-c", "call setline(1, %s)" % json.dumps(TEXT),
                            "-c", setup, "-c", DUMP % (json.dumps(SPOS), out)])
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 

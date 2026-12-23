@@ -23,7 +23,7 @@ fn text(alpha: &[Vec<u8>], idx: &str) -> Vec<u8> {
     t
 }
 
-// `xdiff.cases`: what `vim.diff()` of Neovim 0.12.7 gives (`tools/xdiff_oracle.py`).
+// `xdiff.cases`: what `vim.diff()` of Neovim 0.13.0 gives (`tools/xdiff_oracle.py`).
 #[test]
 #[cfg_attr(miri, ignore = "safe logic, no unsafe")]
 fn hunks_are_neovims() {

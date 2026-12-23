@@ -12,9 +12,10 @@ import os, random, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_nvim
 import nvim_ui, visual_oracle as V
 
-NVIM = os.environ.get("NVIM", "nvim")
+NVIM = oracle_nvim.NVIM
 SETUP = [
     "set nonu noru nosc shm+=I",
     "function! CF(findstart, base) abort",

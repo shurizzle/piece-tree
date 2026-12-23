@@ -170,6 +170,10 @@ pub(super) struct Messages {
     pub hint: bool,
     /// The message does not fit one row: the next key only dismisses it (vim's hit-enter prompt).
     pub hit_enter: bool,
+    /// The separator row of the message session, composed when it first scrolled (`ui_comp_msg_set_pos` with `!msg_was_scrolled`): later
+    /// scrolls move the row, they do not draw it again. A typed command line scrolls it before it runs, so a 'fillchars' or
+    /// `MsgSeparator` it changes shows only after a redraw.
+    pub sep: Option<(char, super::render::Style)>,
     /// `need_wait_return`: a message scrolled (a message below another one, or with a line break: an error of a script) and nothing waited
     /// for a key since, so `msg_end` says no to `msg_keep` until the command line is typed again.
     pub scrolled: bool,
@@ -678,6 +682,7 @@ impl Messages {
         self.marks.clear();
         self.cur = None;
         self.hit_enter = false;
+        self.sep = None;
         self.deadline = None;
         self.mode_delay = None;
         self.pager = None;

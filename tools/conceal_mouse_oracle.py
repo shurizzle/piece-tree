@@ -11,6 +11,7 @@ import os, sys, json, pty, random, select, signal, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_nvim
 import visual_oracle as V
 
 SETUP = """set nonu noru nosc mouse=a laststatus=0
@@ -30,7 +31,7 @@ def run(case):
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp(os.environ.get("NVIM", "nvim"), ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-S", script])
+        os.execvp(oracle_nvim.NVIM, ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-S", script])
     import fcntl, struct, termios
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 

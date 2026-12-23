@@ -15,9 +15,10 @@ import os, re, shutil, struct, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_nvim
 import nvim_ui, visual_oracle as V
 
-NVIM = os.environ.get("NVIM", "nvim")
+NVIM = oracle_nvim.NVIM
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "crates", "rim", "src", "editor", "script", "cases", "swap_neovim.swp")
 # The file is older than the swap file (no `NEWER than swap file!`); the swap file is from after the boot, else

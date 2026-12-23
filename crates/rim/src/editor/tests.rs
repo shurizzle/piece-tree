@@ -15245,7 +15245,7 @@ fn showcmd_shows_the_size_of_the_visual_area() {
 fn clicks_and_drags_select_as_neovim_does() {
     use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use std::time::{Duration, Instant};
-    // `mouse.cases`: what Neovim 0.12.6 has in a pty (`mode()`, `getpos('v')`, `getpos('.')`, the lines, `@/`) after the events, for each
+    // `mouse.cases`: what Neovim 0.13.0 has in a pty (`mode()`, `getpos('v')`, `getpos('.')`, the lines, `@/`) after the events, for each
     // 'selection' and 'mousemodel'; the unnamed register holds `xyz`.
     let text = [
         "foo(bar, baz) + qux[1]",
@@ -15394,7 +15394,7 @@ fn clicks_and_drags_select_as_neovim_does() {
 fn getmousepos_and_the_screen_positions_are_those_of_neovim() {
     use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use std::time::Instant;
-    // `mousepos.cases` (`tools/mousepos_oracle.py`): what Neovim 0.12.7 gives in a pty after a click or a drag, for each setup.
+    // `mousepos.cases` (`tools/mousepos_oracle.py`): what Neovim 0.13.0 gives in a pty after a click or a drag, for each setup.
     let text = [
         "short",
         "a\tb\tc",
@@ -16753,33 +16753,113 @@ fn confirm_reads_a_key() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
-fn wildtrigger_shows_the_menu_and_keeps_the_line() {
-    // Headless Neovim never starts it, so the rules are the ones of its documentation, not recorded output.
+fn wildtrigger_completes_as_wildchar_does() {
+    // Recorded from Neovim 0.13.0 (`tools/nvim_ui.py`, `cnoremap <F2> <Cmd>call wildtrigger()<CR>`): a `K_WILD` key, the first press of
+    // 'wildchar' without a beep; nothing while the menu is up.
     let mut e = ed("");
-    feed(&mut e, ":set wildmenu\n:sp");
-    e.wild_trigger();
-    assert!(
-        e.wild.is_some(),
-        "waiting {} {} {} mode {:?} wildmode {:?}",
-        e.tb.len(),
-        e.scripts.feedq.len(),
-        e.rest.len(),
-        e.mode,
-        e.buf.opts.wildmode
+    feed(
+        &mut e,
+        ":command Xaa echo 1\n:command Xab echo 2\n:command Xbc echo 3\n:X",
     );
-    assert_eq!(e.eval_text("wildmenumode()").unwrap(), "1");
-    e.wild = None;
     assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "01");
-    assert_eq!(e.mode, Mode::Command("sp".into()));
-    // A completion is going on: nothing new.
+    assert_eq!(e.mode, Mode::Command("Xaa".into()));
     assert_eq!(e.eval_text("wildtrigger()").unwrap(), "0");
+    assert_eq!(e.mode, Mode::Command("Xaa".into()));
     feed(&mut e, "\x1b");
-    // `longest` as the first step: nothing.
-    feed(&mut e, ":set wildmode=longest\n:sp");
+    // `longest` with no longer text: nothing.
+    feed(&mut e, ":set wildmode=longest\n:X");
     assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "00");
-    // Outside a command line, and with keys waiting.
+    assert_eq!(e.mode, Mode::Command("X".into()));
+    feed(&mut e, "\x1b");
+    // `noselect`: the menu, the line as typed.
+    feed(&mut e, ":set wildmode=noselect:lastused,full\n:X");
+    assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "01");
+    assert_eq!(e.mode, Mode::Command("X".into()));
+    assert_eq!(e.wild.as_ref().map(|w| w.sel), Some(None));
+    // Outside a command line.
     feed(&mut e, "\x1b");
     assert_eq!(e.eval_text("wildtrigger() . wildmenumode()").unwrap(), "00");
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn wildmode_noselect_and_noinsert_as_neovim() {
+    // Recorded from Neovim 0.13.0 (`tools/nvim_ui.py`, 30 x 9): `WILD_NOSELECT`/`WILD_NOINSERT` leave the line as typed on the first press
+    // and put up the menu, a single match too; `noinsert` chooses the first match in it, which `Ctrl+Y` puts on the line. A later press
+    // of an entry with neither `full` nor `longest` does nothing.
+    let run = |wim: &str, typed: &str, keys: &[&str]| {
+        let mut e = ed("");
+        feed(
+            &mut e,
+            ":command Xaa echo 1\n:command Xab echo 2\n:command Xbc echo 3\n:command Yzz echo 4\n",
+        );
+        feed(&mut e, ":command Xcde1 echo 5\n:command Xcde2 echo 6\n");
+        feed(&mut e, &format!(":set wildmode={wim}\n:{typed}"));
+        keys.iter()
+            .map(|k| {
+                feed(&mut e, k);
+                let Mode::Command(l) = &e.mode else {
+                    panic!("{wim} {k:?}: {:?}", e.mode)
+                };
+                let w = e.wild.as_ref().filter(|w| w.menu);
+                (l.clone(), w.map(|w| (w.items.len(), w.sel)))
+            })
+            .collect::<Vec<_>>()
+    };
+    let l = |s: &str, m: Option<(usize, Option<usize>)>| (s.to_string(), m);
+    assert_eq!(
+        run("noselect", "X", &["\t", "\t"]),
+        [l("X", Some((5, None))), l("X", Some((5, None)))]
+    );
+    assert_eq!(
+        run("noinsert", "X", &["\t", "\t", "\x0e"]),
+        [
+            l("X", Some((5, Some(0)))),
+            l("X", Some((5, Some(0)))),
+            l("Xab", Some((5, Some(1))))
+        ]
+    );
+    assert_eq!(
+        run("noinsert", "X", &["\t", "\x19"]),
+        [l("X", Some((5, Some(0)))), l("Xaa", None)]
+    );
+    assert_eq!(
+        run("noselect", "X", &["\t", "\x19"]),
+        [l("X", Some((5, None))), l("X", None)]
+    );
+    assert_eq!(
+        run("noselect:full", "X", &["\t", "\t", "\t"]),
+        [
+            l("X", Some((5, None))),
+            l("Xaa", Some((5, Some(0)))),
+            l("Xab", Some((5, Some(1))))
+        ]
+    );
+    assert_eq!(
+        run("noinsert:full", "X", &["\t", "\t", "\t"]),
+        [
+            l("X", Some((5, Some(0)))),
+            l("Xab", Some((5, Some(1)))),
+            l("Xbc", Some((5, Some(2))))
+        ]
+    );
+    assert_eq!(
+        run("noselect", "Y", &["\t", "\t"]),
+        [l("Y", Some((1, None))), l("Y", Some((1, None)))]
+    );
+    assert_eq!(run("noinsert", "Y", &["\t"]), [l("Y", Some((1, Some(0))))]);
+    assert_eq!(
+        run("longest:noselect", "Xc", &["\t", "\t"]),
+        [l("Xcde", Some((2, None))), l("Xcde", Some((2, None)))]
+    );
+    assert_eq!(
+        run("longest,noinsert", "Xc", &["\t", "\t"]),
+        [l("Xcde", None), l("Xcde", None)]
+    );
+    assert_eq!(
+        run("longest,noselect:full", "Xc", &["\t", "\t"]),
+        [l("Xcde", None), l("Xcde1", Some((2, Some(0))))]
+    );
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
@@ -17125,18 +17205,17 @@ fn set_value_completes_to_the_value_it_has() {
     assert_eq!(items(&e, "setl sw="), ["2"]);
     assert!(items(&e, "set ts=4").is_empty() && items(&e, "set nu=").is_empty());
     assert_eq!(items(&e, "set bg="), ["light", "dark"]);
-    // Neovim's lists, cut to what rim has: no value its `:set` refuses (`wildmode=noselect`, `noinsert`).
+    // Neovim's lists, cut to what rim has: no value its `:set` refuses.
     assert_eq!(items(&e, "set ve=b"), ["block"]);
     assert_eq!(
         items(&e, "set ve="),
         ["block", "insert", "all", "onemore", "none", "NONE"]
     );
-    let wim = items(&e, "set wim=");
-    assert!(
-        wim.contains(&"longest".to_string())
-            && !wim.contains(&"noselect".to_string())
-            && !wim.contains(&"noinsert".to_string()),
-        "{wim:?}"
+    assert_eq!(
+        items(&e, "set wim="),
+        [
+            "full", "longest", "list", "lastused", "noselect", "noinsert"
+        ]
     );
 }
 
@@ -17248,7 +17327,7 @@ fn unescape_case(s: &str) -> String {
 )]
 #[test]
 fn a_visual_area_is_drawn_as_neovim_does() {
-    // `visual.cases` (`tools/visual_oracle.py`): what Neovim 0.12.7 shows in a pty after the keys of a Visual area, over the chars of 'listchars',
+    // `visual.cases` (`tools/visual_oracle.py`): what Neovim 0.13.0 shows in a pty after the keys of a Visual area, over the chars of 'listchars',
     // control chars and Tabs: `screenstring()` and `screenattr()` of every cell of the window.
     let win = include_str!("visual_win.vim");
     let (mut bad, mut n) = (Vec::new(), 0);
@@ -17422,7 +17501,7 @@ fn completion_sources_time_out_and_autocomplete_waits() {
 )]
 #[test]
 fn autocomplete_does_what_neovim_does() {
-    // `autocompl.cases` (`tools/autocompl_oracle.py`): what Neovim 0.12.7 does with 'autocomplete' when the keys come one at a time in a
+    // `autocompl.cases` (`tools/autocompl_oracle.py`): what Neovim 0.13.0 does with 'autocomplete' when the keys come one at a time in a
     // pty (no key waits after each: `char_avail()` is false, as here): after each key the state `Dump()` (`autocompl_dump.vim`) adds.
     let dump = include_str!("autocompl_dump.vim");
     let (mut bad, mut n) = (Vec::new(), 0);
@@ -17481,7 +17560,7 @@ fn autocomplete_does_what_neovim_does() {
 )]
 #[test]
 fn concealcursor_modes_draw_as_neovim_does() {
-    // `conceal.cases` (`tools/conceal_oracle.py`): what Neovim 0.12.7 shows in a pty after the keys of a mode, with hidden text and
+    // `conceal.cases` (`tools/conceal_oracle.py`): what Neovim 0.13.0 shows in a pty after the keys of a mode, with hidden text and
     // 'concealcursor': `screenstring()` and `screenattr()` of every cell of the window.
     let win = include_str!("visual_win.vim");
     let (mut bad, mut n) = (Vec::new(), 0);
@@ -17703,7 +17782,7 @@ fn a_click_on_a_concealed_row_goes_to_the_char_drawn_there() {
 )]
 #[test]
 fn clicks_on_concealed_text_go_where_neovim_puts_them() {
-    // `conceal_mouse.cases` (`tools/conceal_mouse_oracle.py`): `getpos('.')` of Neovim 0.12.7 after one left click on a window whose
+    // `conceal_mouse.cases` (`tools/conceal_mouse_oracle.py`): `getpos('.')` of Neovim 0.13.0 after one left click on a window whose
     // lines have hidden text (window matches with the `Conceal` group).
     use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use std::time::{Duration, Instant};
@@ -18015,7 +18094,7 @@ fn virtual_text_and_lines_of_extmarks_are_drawn() {
 )]
 #[test]
 fn floats_draw_as_neovim_does() {
-    // `float.cases` (`tools/float_oracle.py`): the cases of the corpus `float` that read the screen, as a UI of Neovim 0.12.7 gets it (the
+    // `float.cases` (`tools/float_oracle.py`): the cases of the corpus `float` that read the screen, as a UI of Neovim 0.13.0 gets it (the
     // floats composed over the windows): rows 1 to 23, the text and a letter per cell for its attribute, the letters given as they come.
     // `RIM_FLOAT_SHOW=<n>` prints case `n` row by row.
     screens_as_neovim(include_str!("float.cases"), "RIM_FLOAT_SHOW", |l| {
@@ -18079,7 +18158,7 @@ fn default_tabline_labels_combine_with_tablinefill() {
 )]
 #[test]
 fn tabline_draws_as_neovim_does() {
-    // `tabline.cases` (`tools/tabline_oracle.py`): the tab pages line as a UI of Neovim 0.12.7 gets it, as `floats_draw_as_neovim_does`.
+    // `tabline.cases` (`tools/tabline_oracle.py`): the tab pages line as a UI of Neovim 0.13.0 gets it, as `floats_draw_as_neovim_does`.
     // `RIM_TABLINE_SHOW=<n>` prints case `n` row by row.
     screens_as_neovim(include_str!("tabline.cases"), "RIM_TABLINE_SHOW", |_| true);
 }
@@ -18088,7 +18167,7 @@ fn tabline_draws_as_neovim_does() {
 #[test]
 fn attention_prompt_draws_as_neovim_does() {
     // `attention.cases` (`tools/attention_oracle.py`): the ATTENTION prompt of a swap file left by another session and the screen
-    // after the key that answers it, as a UI of Neovim 0.12.7 gets them (24 rows). The owner and the dates are tokens.
+    // after the key that answers it, as a UI of Neovim 0.13.0 gets them (24 rows). The owner and the dates are tokens.
     use std::{
         cell::RefCell,
         rc::Rc,
@@ -18332,7 +18411,7 @@ fn attention_prompt_draws_as_neovim_does() {
 )]
 #[test]
 fn diff_draws_as_neovim_does() {
-    // `diffscreen.cases` (`tools/diffscreen_oracle.py`): windows in diff mode as a UI of Neovim 0.12.7 gets them, as
+    // `diffscreen.cases` (`tools/diffscreen_oracle.py`): windows in diff mode as a UI of Neovim 0.13.0 gets them, as
     // `floats_draw_as_neovim_does`. `RIM_DIFF_SHOW=<n>` prints case `n` row by row.
     screens_as_neovim(include_str!("diffscreen.cases"), "RIM_DIFF_SHOW", |_| true);
 }
@@ -18343,7 +18422,7 @@ fn diff_draws_as_neovim_does() {
 )]
 #[test]
 fn winbar_draws_as_neovim_does() {
-    // `winbar.cases` (`tools/winbar_oracle.py`): 'winbar' as a UI of Neovim 0.12.7 gets it. `RIM_WINBAR_SHOW=<n>` prints case `n` row by row.
+    // `winbar.cases` (`tools/winbar_oracle.py`): 'winbar' as a UI of Neovim 0.13.0 gets it. `RIM_WINBAR_SHOW=<n>` prints case `n` row by row.
     screens_as_neovim(include_str!("winbar.cases"), "RIM_WINBAR_SHOW", |_| true);
 }
 
@@ -18353,7 +18432,7 @@ fn winbar_draws_as_neovim_does() {
 )]
 #[test]
 fn colorcolumn_draws_as_neovim_does() {
-    // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn', 'cursorcolumn', 'cursorline' and 'cursorlineopt' as a UI of Neovim 0.12.7 gets them. `RIM_COLCOL_SHOW=<n>`
+    // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn', 'cursorcolumn', 'cursorline' and 'cursorlineopt' as a UI of Neovim 0.13.0 gets them. `RIM_COLCOL_SHOW=<n>`
     // prints case `n` row by row.
     screens_as_neovim(include_str!("colcol.cases"), "RIM_COLCOL_SHOW", |_| true);
 }
@@ -18485,7 +18564,7 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
 )]
 #[test]
 fn popup_info_draws_as_neovim_does() {
-    // `popup.cases` (`tools/popup_oracle.py`): the menu of Insert completion with `popup` in 'completeopt', as a UI of Neovim 0.12.7 gets
+    // `popup.cases` (`tools/popup_oracle.py`): the menu of Insert completion with `popup` in 'completeopt', as a UI of Neovim 0.13.0 gets
     // the screen after each key: rows 1 to 23, the text and a letter per cell for its attribute.
     let (mut bad, mut n) = (Vec::new(), 0);
     for line in include_str!("popup.cases").lines() {
@@ -19142,7 +19221,7 @@ fn s_confirm_waits_and_draws_its_question_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_message_that_scrolls_up_has_the_msgsep_row_above_it() {
-    // Recorded from Neovim 0.12.7 (`tools/nvim_ui.py`, 30 x 8): the row above is the `msgsep` item of 'fillchars' in `MsgSeparator`,
+    // Recorded from Neovim 0.13.0 (`tools/nvim_ui.py`, 30 x 8): the row above is the `msgsep` item of 'fillchars' in `MsgSeparator`,
     // and "Press ENTER" wraps as the message does.
     let mut e = ed(&["a"; 20].join("\n"));
     e.command("set nonu nornu");
@@ -19161,18 +19240,28 @@ fn a_message_that_scrolls_up_has_the_msgsep_row_above_it() {
             " continue"
         ]
     );
-    feed(
-        &mut e,
-        "\n:set fcs=msgsep:- | hi MsgSeparator ctermbg=1 | echo \"1\\n2\"\n",
-    );
-    let f = e.frame(30, 8);
-    let sep = &f.rows[3][0];
+    // The row is composed when the session first scrolls, which a typed line does before it runs: what the line changes shows from the
+    // next line on, or after `:redraw`.
+    let default = Style::Syntax(e.hl_groups.style("MsgSeparator", e.buf.opts.env()).unwrap());
+    let sep = |e: &mut Editor, keys: &str| {
+        feed(e, keys);
+        let f = e.frame(30, 8);
+        assert_eq!(f.rows[2][0].text, "a", "{keys}");
+        (f.rows[3][0].text.clone(), f.rows[3][0].style)
+    };
     assert_eq!(
-        (sep.text.as_str(), sep.style),
-        (
-            "-".repeat(30).as_str(),
-            Style::Syntax(e.hl_groups.style("MsgSeparator", e.buf.opts.env()).unwrap())
-        )
+        sep(
+            &mut e,
+            "\n:set fcs=msgsep:- | hi MsgSeparator ctermbg=1 | echo \"1\\n2\"\n"
+        ),
+        (" ".repeat(30), default)
+    );
+    let red = Style::Syntax(e.hl_groups.style("MsgSeparator", e.buf.opts.env()).unwrap());
+    assert_ne!(red, default);
+    assert_eq!(sep(&mut e, "\n:echo \"1\\n2\"\n"), ("-".repeat(30), red));
+    assert_eq!(
+        sep(&mut e, "\n:set fcs=msgsep:= | redraw | echo \"1\\n2\"\n"),
+        ("=".repeat(30), red)
     );
 }
 
@@ -19289,7 +19378,7 @@ fn the_answer_of_a_question_stays_under_the_ruler_and_the_shown_command() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_message_that_runs_into_the_shown_command_waits_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `msg_check` gives a hit-enter prompt to a message of one row that
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `msg_check` gives a hit-enter prompt to a message of one row that
     // reaches `sc_col` (39 with a status line, 22 with the ruler on the row), also when the next key was typed ahead; a shorter one stays
     // and has the shown command and the ruler beside it. An empty `:echo` after a message starts a row of its own.
     let a20 = ["a"; 20].join("\n");

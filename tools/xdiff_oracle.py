@@ -11,6 +11,8 @@ the alphabet of lines (hex, comma-separated), the lines of `a` and `b` as letter
 Replayed by `xdiff::tests::hunks_are_neovims`."""
 
 import os, random, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_nvim
 
 NEED_MINIMAL, IWHITEALL, IWHITE, IWHITEEOL, ICR, IBLANK = 1, 2, 4, 8, 16, 128
 PATIENCE, HISTOGRAM, INDENT = 1 << 14, 1 << 15, 1 << 23
@@ -185,7 +187,7 @@ def main():
             lines.append("%d\t%s\t%s\t%s" % (flags, ",".join(s.encode().hex() for s in alpha), ea, eb))
         with open(inp, "w") as f:
             f.write("\n".join(lines) + "\n")
-        res = subprocess.run([os.environ.get("NVIM", "nvim"), "--clean", "--headless", "-l", lua, inp], capture_output=True, text=True, check=True)
+        res = subprocess.run([oracle_nvim.NVIM, "--clean", "--headless", "-l", lua, inp], capture_output=True, text=True, check=True)
         got = res.stdout.split("\n")[:len(lines)]
         assert len(got) == len(lines), res.stderr
     with open(out, "w") as f:

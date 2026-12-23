@@ -955,6 +955,7 @@ impl Editor {
         }
         self.scripts.typed = true;
         let seq = self.msgs.seq;
+        self.msgs.sep = Some(self.msgsep());
         if !self.command(cmd) {
             self.quit = true;
         }

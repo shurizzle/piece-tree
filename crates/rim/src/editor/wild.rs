@@ -21,9 +21,13 @@ pub(super) struct Step {
     pub list: bool,
     /// Buffer names come most recently used first.
     pub lastused: bool,
+    /// With 'wildmenu', the first press shows the menu and puts nothing on the line: no match chosen (`noselect`), or the first one
+    /// chosen in the menu only (`noinsert`; `Ctrl+Y` puts it on the line).
+    pub noselect: bool,
+    pub noinsert: bool,
 }
 
-/// `wildmode`: up to four entries of `:`-joined `full`, `longest`, `list`, `lastused` (an empty
+/// `wildmode`: up to four entries of `:`-joined `full`, `longest`, `list`, `lastused`, `noselect`, `noinsert` (an empty
 /// entry completes the first match).
 pub(super) fn parse_mode(s: &str) -> Option<Vec<Step>> {
     let steps: Vec<&str> = s.split(',').collect();
@@ -41,6 +45,8 @@ pub(super) fn parse_mode(s: &str) -> Option<Vec<Step>> {
                         "longest" => step.longest = true,
                         "list" => step.list = true,
                         "lastused" => (step.full, step.lastused) = (true, true),
+                        "noselect" => step.noselect = true,
+                        "noinsert" => step.noinsert = true,
                         _ => return None,
                     }
                 }
@@ -1153,46 +1159,43 @@ impl Editor {
                 ..Step::default()
             }]
         });
-        let at = self
-            .wild
-            .as_ref()
-            .map_or(0, |w| w.step)
-            .min(steps.len() - 1);
+        let step = self.wild.as_ref().map_or(0, |w| w.step);
         if let Some(w) = &mut self.wild {
             w.step += 1;
         }
-        self.wild_step(&steps, at, back);
+        self.wild_step(&steps, step.min(steps.len() - 1), back, step == 0);
     }
 
-    /// `wildtrigger()`: starts the completion of the command line the way `'wildmode'` does, but nothing of it goes into the line (the
-    /// menu is up, no match chosen). Nothing happens when keys are waiting, a completion is going on, or the first step of
-    /// `'wildmode'` is `longest` or `list`.
+    /// `wildtrigger()` (`f_wildtrigger`): a `K_WILD` key, a press of 'wildchar' by `command_line_wildchar_complete` that does not beep
+    /// (`emsg_silent`). Nothing happens when keys are waiting, outside a command line, or with the menu up (`wild_menu_showing`,
+    /// `cmdline_pum_active`); a command name not started yet is not completed (`from_wildtrigger_func`).
     pub(super) fn wild_trigger(&mut self) {
         let waiting =
             !self.tb.is_empty() || !self.scripts.feedq.is_empty() || !self.rest.is_empty();
         if !matches!(self.mode, Mode::Command(_))
             || self.input_line.is_some()
-            || self.wild.is_some()
+            || self.wild.as_ref().is_some_and(|w| w.menu)
             || waiting
         {
             return;
         }
-        let steps = parse_mode(&self.buf.opts.wildmode).unwrap_or_else(|| {
-            vec![Step {
-                full: true,
-                ..Step::default()
-            }]
-        });
-        if steps[0].longest || steps[0].list || !self.start_wild() {
+        if self.wild.is_none() && !self.start_wild() {
             return;
         }
-        let menu = self.buf.opts.wildmenu;
-        if let Some(w) = &mut self.wild {
-            (w.step, w.sel, w.menu) = (1, None, menu);
+        let line = self.line_buf().clone();
+        if self.wild.as_ref().is_some_and(|w| w.typed.is_empty())
+            && self.set_cmd_context_at(&line[..self.line_pos]).0.kind == "command"
+        {
+            self.wild = None;
+            return;
         }
+        self.scripts.emsg_silent += 1;
+        self.wild_press(false);
+        self.scripts.emsg_silent -= 1;
     }
 
-    fn wild_step(&mut self, steps: &[Step], at: usize, back: bool) {
+    /// `first`: the press that started the completion (`command_line_wildchar_complete` with no matches yet).
+    fn wild_step(&mut self, steps: &[Step], at: usize, back: bool, first: bool) {
         let step = steps[at];
         let (n, fuzzy, menu) = (
             self.wild.as_ref().map_or(0, |w| w.items.len()),
@@ -1200,6 +1203,20 @@ impl Editor {
             self.buf.opts.wildmenu,
         );
         if n == 0 {
+            return;
+        }
+        // `wim_noselect`, `wim_noinsert` (with 'wildmenu' only): `WILD_NOSELECT`/`WILD_NOINSERT` leave the line as typed, the menu is up
+        // even for a single match, the first match chosen in it unless `noselect`.
+        let quiet = first && menu && (step.noselect || step.noinsert);
+        // A later press of such an entry without `full`, `longest` or `list`: nothing ("don't insert 'wildchar' now").
+        if !first && (step.noselect || step.noinsert) && !(step.full || step.longest || step.list) {
+            return;
+        }
+        if quiet && !step.longest {
+            if let Some(w) = &mut self.wild {
+                w.sel = (!step.noselect).then_some(0);
+                (w.list, w.menu) = (step.list, !step.list);
+            }
             return;
         }
         // A single match is the completion: the word is done, the next press starts afresh.
@@ -1224,21 +1241,29 @@ impl Editor {
             if common.len() > current.len() {
                 if let Some(w) = &mut self.wild {
                     (w.word, w.sel) = (common, None);
-                    w.menu = step.full && menu && !step.list;
+                    w.menu = (step.full || quiet) && menu && !step.list;
                 }
                 return self.wild_apply();
             }
             // `wim_longest` with no longer text and nothing to show in the next entry either: a beep.
             let next = steps[(at + 1).min(steps.len() - 1)];
-            if !step.list && !(step.full && menu) && !(next.list || (menu && next.full)) {
+            let full_next = next.full || next.noselect || next.noinsert;
+            if !step.list && !(step.full && menu) && !quiet && !(next.list || (menu && full_next)) {
                 self.vim_beep("wildmode");
+            }
+            // `showmatches` with `kOptWimFlagNoselect`: the menu, nothing chosen.
+            if quiet {
+                if let Some(w) = &mut self.wild {
+                    (w.sel, w.menu) = (None, !step.list);
+                }
+                return;
             }
             // No longer a text: the next entry of `wildmode`.
             if !step.full && at + 1 < steps.len() {
                 if let Some(w) = &mut self.wild {
                     w.step = at + 2;
                 }
-                return self.wild_step(steps, at + 1, back);
+                return self.wild_step(steps, at + 1, back, first);
             }
         }
         if step.full || empty || (step.longest && fuzzy) {
@@ -1333,6 +1358,8 @@ impl Editor {
             KeyCode::Down if shown => self.wild_cycle(false),
             KeyCode::Up if shown => self.wild_cycle(true),
             KeyCode::Char('y') if ctrl => {
+                // (`noinsert`: the match chosen in the menu is not on the line yet.)
+                self.wild_apply();
                 self.wild = None;
                 return true;
             }
@@ -1475,7 +1502,7 @@ mod tests {
             full,
             longest,
             list,
-            lastused: false,
+            ..Step::default()
         };
         assert_eq!(
             parse_mode("lastused"),
@@ -1495,6 +1522,20 @@ mod tests {
             Some(vec![s(false, true, true), s(true, false, true)])
         );
         assert_eq!(parse_mode(""), Some(vec![Step::default()]));
+        assert_eq!(
+            parse_mode("noselect:full,noinsert"),
+            Some(vec![
+                Step {
+                    full: true,
+                    noselect: true,
+                    ..Step::default()
+                },
+                Step {
+                    noinsert: true,
+                    ..Step::default()
+                }
+            ])
+        );
         assert!(parse_mode("a,b,c,d,e").is_none() && parse_mode("fast").is_none());
         assert_eq!(parse_key("<Tab>"), Some((KeyCode::Tab, false)));
         assert_eq!(parse_key("<S-Tab>"), Some((KeyCode::BackTab, false)));

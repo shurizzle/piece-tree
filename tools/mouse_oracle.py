@@ -7,6 +7,8 @@ tells the clicks apart by time, so they are sent at once); then `mode()`, `getpo
 on F5. The test `clicks_and_drags_select_as_neovim_does` replays the same events. Needs `nvim` 0.13.0.
 """
 import os, re, pty, sys, time, select, json, random, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_nvim
 TEXT = ["foo(bar, baz) + qux[1]", "  if (a && b) {", "  x = y->z + 12;", "end", "日本語 text ünï ok", ""]
 # A clipboard provider that keeps what is copied, so that `"+` works in a pty without one.
 CLIPBOARD = "let g:clipboard = {'name': 'oracle', 'copy': {'+': {l, t -> extend(g:, {'_cb': [l, t]})}, '*': {l, t -> extend(g:, {'_cb': [l, t]})}}, 'paste': {'+': {-> get(g:, '_cb', [[''], 'v'])}, '*': {-> get(g:, '_cb', [[''], 'v'])}}}"
@@ -19,7 +21,7 @@ def run(sel, model, events, rl=False):
     pid, fd = pty.fork()
     if pid == 0:
         os.environ["TERM"] = "xterm-256color"
-        os.execvp(os.environ.get("NVIM", "nvim"), ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a nonumber norelativenumber laststatus=0 selection=%s mousemodel=%s%s" % (sel, model, " rightleft" if rl else ""), "-c", "call setline(1, %s)" % json.dumps(TEXT), "-c", "let @\"='xyz'", "-c", CLIPBOARD, "-c", DUMP % ("noremap", out), "-c", DUMP % ("noremap!", out)])
+        os.execvp(oracle_nvim.NVIM, ["nvim", "-u", "NONE", "-i", "NONE", "-n", "--noplugin", "-c", "set mouse=a nonumber norelativenumber laststatus=0 selection=%s mousemodel=%s%s" % (sel, model, " rightleft" if rl else ""), "-c", "call setline(1, %s)" % json.dumps(TEXT), "-c", "let @\"='xyz'", "-c", CLIPBOARD, "-c", DUMP % ("noremap", out), "-c", DUMP % ("noremap!", out)])
     import fcntl, signal, struct, termios
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
 

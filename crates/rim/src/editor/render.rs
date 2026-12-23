@@ -1069,6 +1069,15 @@ impl Editor {
         spans
     }
 
+    /// The `msgsep` item of 'fillchars' and `MsgSeparator`, as `ui_comp_msg_set_pos` composes them now.
+    pub(super) fn msgsep(&self) -> (char, Style) {
+        let style = self
+            .hl_groups
+            .style("MsgSeparator", self.buf.opts.env())
+            .map_or(Style::Plain, Style::Syntax);
+        (self.fillchar("msgsep", FILL_MSGSEP), style)
+    }
+
     fn fillchar(&self, item: &str, default: char) -> char {
         let w = &self.win.opts.fillchars;
         super::options::fillchar(
@@ -5038,11 +5047,7 @@ impl Editor {
             )
         {
             rows.pop();
-            let style = self
-                .hl_groups
-                .style("MsgSeparator", self.buf.opts.env())
-                .map_or(Style::Plain, Style::Syntax);
-            let c = self.fillchar("msgsep", FILL_MSGSEP);
+            let (c, style) = self.msgsep();
             rows.push(vec![Span {
                 style,
                 text: c
@@ -5190,11 +5195,7 @@ impl Editor {
                 let sep = usize::from(keep < room);
                 rows.truncate(room - keep - sep);
                 if sep == 1 {
-                    let style = self
-                        .hl_groups
-                        .style("MsgSeparator", self.buf.opts.env())
-                        .map_or(Style::Plain, Style::Syntax);
-                    let c = self.fillchar("msgsep", FILL_MSGSEP);
+                    let (c, style) = self.msgs.sep.unwrap_or_else(|| self.msgsep());
                     rows.push(vec![Span {
                         style,
                         text: c
