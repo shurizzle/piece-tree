@@ -407,7 +407,12 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
     }
     // `:redir` collects the items and their line breaks, not the question (`getcmdline_prompt`).
     e.capture_msg(&io, false);
-    let question = "Type number and <Enter> or click with the mouse (q or empty cancels): ";
+    // `prompt_for_input`: the mouse is offered only when it works on the command line (`ui_mouse_has(kMouseCommand)`).
+    let question = if e.mouse_allows('c') {
+        "Type number and <Enter> or click with the mouse (q or empty cancels): "
+    } else {
+        "Type number and <Enter> (q or empty cancels): "
+    };
     let body = if strings.is_empty() {
         String::new()
     } else {

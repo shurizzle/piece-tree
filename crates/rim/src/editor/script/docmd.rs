@@ -1272,11 +1272,12 @@ impl Editor {
                 } else if !skip && range.addr_count > 0 && cmdline::is_modifier(name) {
                     errormsg = Some("E481: No range allowed".into());
                 } else if !skip {
-                    // Sourcing, the command line is added where every error of this kind gets it.
+                    // Sourcing, the command line is added where every error of this kind gets it. Otherwise it is
+                    // `after_modifier`: the text after the blanks, colons and modifiers.
                     errormsg = Some(if verbose {
                         "E492: Not an editor command".into()
                     } else {
-                        format!("E492: Not an editor command: {cmdline}")
+                        format!("E492: Not an editor command: {s}")
                     });
                 }
                 break 'doend;
@@ -1386,10 +1387,8 @@ impl Editor {
                     "vglobal",
                 ];
                 if NAMED.contains(&long) {
-                    errormsg = Some(format!(
-                        "E565: Not allowed to change text or change window: {}",
-                        err_cmdline.trim()
-                    ));
+                    // `DOCMD_VERBOSE` (always set where a text lock can be held) names the command at `doend`.
+                    errormsg = Some("E565: Not allowed to change text or change window".into());
                     break 'doend;
                 }
                 if PLAIN.contains(&long) {

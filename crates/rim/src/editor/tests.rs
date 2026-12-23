@@ -4339,7 +4339,7 @@ fn insert_mode_survives_drawing_other_windows() {
     assert_eq!(text(&e), "abc");
 }
 
-/// Values recorded from Neovim 0.12.6: `u_unchanged` after a write or a reload (`UH_CHANGED`), `'undoreload'` and
+/// Values recorded from Neovim 0.13.0: `u_unchanged` after a write or a reload (`UH_CHANGED`), `'undoreload'` and
 /// `u_find_first_changed`.
 #[cfg_attr(
     miri,
@@ -10135,7 +10135,7 @@ fn shortmess_is_a_flag_list() {
 )]
 #[test]
 fn redir_collects_messages_into_a_variable() {
-    // Expected values come from Neovim 0.12.6 (`:redir` closes the oracle's own redirection, so what they print is not in a golden case: `cases/execute.vim` has the closing).
+    // Expected values come from Neovim 0.13.0 (`:redir` closes the oracle's own redirection, so what they print is not in a golden case: `cases/execute.vim` has the closing).
     let mut e = ed("a");
     assert_eq!(
         script(
@@ -10224,8 +10224,34 @@ fn redir_collects_messages_into_a_variable() {
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
 )]
 #[test]
+fn a_typed_unknown_command_is_named_after_its_modifiers() {
+    // Recorded from Neovim 0.13.0 (typed with `feedkeys()`): E492 names `after_modifier`, the text after the blanks, colons and
+    // modifiers; a range stays.
+    for (line, want) in [
+        ("::zzq", "zzq"),
+        ("  zzq", "zzq"),
+        ("silent zzq", "zzq"),
+        ("vert zzq", "zzq"),
+        ("3zzq", "3zzq"),
+        (": : zzq|echo 1", "zzq|echo 1"),
+    ] {
+        let mut e = ed("a");
+        feed(&mut e, &format!(":{line}\n"));
+        assert_eq!(
+            e.msg(),
+            format!("E492: Not an editor command: {want}"),
+            "{line:?}"
+        );
+    }
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
 fn redir_to_registers_and_files() {
-    // Expected values come from Neovim 0.12.6.
+    // Expected values come from Neovim 0.13.0.
     let mut e = ed("a");
     assert_eq!(
         script(
@@ -10547,7 +10573,7 @@ fn a_typed_function_reads_its_body_from_the_prompt() {
     assert!(!e.scripts.funcs.contains_key("Bar"));
 }
 
-/// Every case was recorded in `nvim --headless -u NONE` (v0.12.6) with `&ts &sw &et &ml &mls` read after loading the file
+/// Every case was recorded in `nvim --headless -u NONE` (v0.13.0) with `&ts &sw &et &ml &mls` read after loading the file
 /// (Neovim's defaults ts=8 sw=8 noet are set first), and the error shown by `:messages`.
 #[cfg_attr(
     miri,
@@ -10680,7 +10706,7 @@ fn modelines_of_a_buffer_are_read_when_it_is_first_shown() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-/// Recorded in `nvim --headless -u NONE` (v0.12.6): `fileformat` is an ordinary string option.
+/// Recorded in `nvim --headless -u NONE` (v0.13.0): `fileformat` is an ordinary string option.
 #[cfg_attr(
     miri,
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
@@ -10734,7 +10760,7 @@ fn fileformat_is_an_option() {
     );
 }
 
-/// Recorded in `nvim --headless -u NONE` (v0.12.6) for `ts` and the buffers: A has `vim: ts=3 ft=foo`, B and C are plain
+/// Recorded in `nvim --headless -u NONE` (v0.13.0) for `ts` and the buffers: A has `vim: ts=3 ft=foo`, B and C are plain
 /// (the file types are rim's detection by name).
 #[cfg_attr(
     miri,
@@ -10787,7 +10813,7 @@ fn modelines_stay_in_their_buffer() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-/// Recorded in `nvim --headless -u NONE` (v0.12.6): options of global scope are shared by every buffer, even when a
+/// Recorded in `nvim --headless -u NONE` (v0.13.0): options of global scope are shared by every buffer, even when a
 /// modeline sets them.
 #[cfg_attr(
     miri,
@@ -10911,10 +10937,10 @@ fn window_options_follow_the_window() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-/// The cells a Visual block highlights, recorded from Neovim with `screenattr()` (`tools/block_highlight_probe.vim`, 336
+/// The cells a Visual block highlights, recorded from Neovim 0.13.0 with `screenattr()` (`tools/block_highlight_probe.vim`, 336
 /// cases: `ts` 4 and 8, seven start columns, four heights, six widths, over Tabs, wide chars, an empty and a short line).
-/// A line is `ts`, keys, the six rows as `X` (highlighted) and `.`; the cell of the cursor (`?`) and the second cell of the
-/// char under it are not compared: the cursor is drawn over them.
+/// A line is `ts`, keys, the six rows as `X` (highlighted) and `.`; the cell of the cursor (`?`) is not compared: the
+/// cursor is drawn over it (0.13 reports the second cell of a wide char under the cursor, 0.12 did not).
 #[cfg_attr(
     miri,
     ignore = "safe editor logic; compares frames with recorded output"
@@ -10946,12 +10972,7 @@ fn block_highlight_matches_neovim() {
                 }
             }
             let wc: Vec<char> = w.chars().collect();
-            if !wc
-                .iter()
-                .zip(&got)
-                .enumerate()
-                .all(|(i, (&w, &g))| w == '?' || w == g || (i > 0 && wc[i - 1] == '?'))
-            {
+            if !wc.iter().zip(&got).all(|(&w, &g)| w == '?' || w == g) {
                 bad.push(format!(
                     "ts={ts} keys={keys:?} row {n}: nvim {} rim {}",
                     want[n],
@@ -11067,7 +11088,7 @@ fn freed_undo_headers_let_go_of_their_document_versions() {
 )]
 #[test]
 fn confirm_sees_the_line_break_after_the_last_line() {
-    // Values recorded from Neovim 0.12.6: the break after the last line is a match of `\n`, asked about last.
+    // Values recorded from Neovim 0.13.0: the break after the last line is a match of `\n`, asked about last.
     for (keys, want) in [
         ("yy", "a-b-"),
         ("yn", "a-b"),
@@ -16688,7 +16709,7 @@ fn window_matches_are_drawn_by_priority_around_the_search() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn ctrl_r_expression_sees_the_line_it_was_typed_on() {
-    // Recorded from Neovim 0.12.7: the `=` line is nested, `getcmdline()` and `setcmdline()` are those of the line under it.
+    // Recorded from Neovim 0.13.0: the `=` line is nested, `getcmdline()` and `setcmdline()` are those of the line under it.
     let mut e = ed("");
     feed(&mut e, ":\"abc\x12=getcmdtype().getcmdline().getcmdpos()\n");
     assert_eq!(
@@ -16777,7 +16798,7 @@ fn input_completes_with_its_completion_argument() {
 }
 
 /// Types `:let g:r = inputlist(list)` and `keys` at 50x6, returning the screen before each key and after the command, and g:r.
-fn inputlist_case(list: &str, keys: &str) -> (Vec<Vec<String>>, String) {
+fn inputlist_case(list: &str, keys: &str, mouse: &str) -> (Vec<Vec<String>>, String) {
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
     fn key_of(c: char) -> KeyEvent {
         match c {
@@ -16791,7 +16812,7 @@ fn inputlist_case(list: &str, keys: &str) -> (Vec<Vec<String>>, String) {
         .collect::<Vec<_>>()
         .join("\n");
     let mut e = ed(&text);
-    e.command("set ls=0 nonu nornu ru sc more");
+    e.command(&format!("set ls=0 nonu nornu ru sc more mouse={mouse}"));
     e.command("redir => g:zz");
     e.frame(50, 6);
     let queue: Rc<RefCell<VecDeque<KeyEvent>>> =
@@ -16835,10 +16856,11 @@ fn inputlist_case(list: &str, keys: &str) -> (Vec<Vec<String>>, String) {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn inputlist_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `f_inputlist` starts the list on the last row with
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `f_inputlist` starts the list on the last row with
     // `lines_left = Rows`; each item's line break scrolls the screen and pauses at `-- More --` when the rows are used up. Space
     // scrolls a page, `j` one line, and `q` only ends that prompt: the rest of the list is still written (`lines_left = Rows - 1`)
-    // and the number is asked for. The question wraps at 50 columns and scrolls the list up one row. `:redir` gets the items only.
+    // and the number is asked for. With 'mouse' `a` the question offers the mouse, wraps at 50 columns and scrolls the list up one
+    // row; with the default `nvi` (no `c`) it is shorter (`prompt_for_input`) and fits one row. `:redir` gets the items only.
     let list = "['Pick', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6', 'item7', 'item8']";
     let more = ["item1", "item2", "item3", "item4", "item5", "-- More --"];
     let prompt = [
@@ -16865,14 +16887,14 @@ fn inputlist_listing_pages_as_neovim() {
         "a5",
         "                                1,1            Top",
     ];
-    let (shots, r) = inputlist_case(list, " 3\n");
+    let (shots, r) = inputlist_case(list, " 3\n", "a");
     assert_eq!(r, "3");
     assert_eq!(shots.len(), 4);
     assert_eq!(shots[0], more);
     assert_eq!(shots[1], prompt);
     assert_eq!(shots[2], typed);
     assert_eq!(shots[3], win);
-    let (shots, r) = inputlist_case(list, "q3\n");
+    let (shots, r) = inputlist_case(list, "q3\n", "a");
     assert_eq!(r, "3");
     assert_eq!(shots.len(), 4);
     assert_eq!(shots[0], more);
@@ -16880,7 +16902,7 @@ fn inputlist_listing_pages_as_neovim() {
     assert_eq!(shots[2], typed);
     assert_eq!(shots[3], win);
     // `j` moves the page one line on and asks again.
-    let (shots, r) = inputlist_case(list, "j 3\n");
+    let (shots, r) = inputlist_case(list, "j 3\n", "a");
     assert_eq!(r, "3");
     assert_eq!(shots.len(), 5);
     assert_eq!(shots[0], more);
@@ -16891,13 +16913,34 @@ fn inputlist_listing_pages_as_neovim() {
     assert_eq!(shots[2], prompt);
     assert_eq!(shots[3], typed);
     assert_eq!(shots[4], win);
+    let (shots, r) = inputlist_case(list, " 3\n", "nvi");
+    assert_eq!(r, "3");
+    let short = |typed: &str| {
+        [
+            "item4".to_string(),
+            "item5".into(),
+            "item6".into(),
+            "item7".into(),
+            "item8".into(),
+            format!("Type number and <Enter> (q or empty cancels):{typed}"),
+        ]
+    };
+    assert_eq!(
+        shots,
+        [
+            more.map(String::from).to_vec(),
+            short("").to_vec(),
+            short(" 3").to_vec(),
+            win.map(String::from).to_vec()
+        ]
+    );
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_click_answers_inputlist_as_in_neovim() {
-    // Recorded from Neovim 0.12.7 (24 rows) with `nvim_input_mouse()` sent by a timer while `inputlist()` waits: the result does not
-    // depend on 'mouse'. The first line of the list is 0, the question is on the last row.
+    // Recorded from Neovim 0.13.0 (24 rows) with `<LeftMouse>` sent while `inputlist()` waits: the result does not depend on
+    // 'mouse', only the question does (at 50x6 'mouse' `a` makes it wrap). The first line of the list is 0, the question is on the last row.
     let mut e = ed("");
     for (list, rows) in [
         (
@@ -16944,7 +16987,7 @@ fn a_click_answers_inputlist_as_in_neovim() {
     let list = "['Pick', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6', 'item7', 'item8']";
     for (row, want) in [(0, 5), (1, 6), (2, 7), (3, 8)] {
         let mut e = ed("");
-        e.command("set ls=0 nonu nornu ru sc more");
+        e.command("set ls=0 nonu nornu ru sc more mouse=a");
         e.frame(50, 6);
         let mut first = true;
         e.set_key_reader(Box::new(move |e, _, _| {
@@ -16964,7 +17007,7 @@ fn a_click_answers_inputlist_as_in_neovim() {
     // A click on the question row then one on an item: the first is ignored, the second answers.
     for (ask_row, want) in [(4, 6), (5, 8)] {
         let mut e = ed("");
-        e.command("set ls=0 nonu nornu ru sc more");
+        e.command("set ls=0 nonu nornu ru sc more mouse=a");
         e.frame(50, 6);
         let mut step = 0;
         e.set_key_reader(Box::new(move |e, _, _| {
@@ -16990,7 +17033,7 @@ fn a_click_answers_inputlist_as_in_neovim() {
     }
     // A click on the question row then `q`: the click is ignored and `q` cancels with 0.
     let mut e = ed("");
-    e.command("set ls=0 nonu nornu ru sc more");
+    e.command("set ls=0 nonu nornu ru sc more mouse=a");
     e.frame(50, 6);
     let mut step = 0;
     e.set_key_reader(Box::new(move |e, _, _| {
@@ -17070,7 +17113,7 @@ fn candidates_by_context_agree_with_the_first_chain() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn set_value_completes_to_the_value_it_has() {
-    // Recorded from Neovim 0.12.7: with nothing after the `=` the first match is the value the option has now.
+    // Recorded from Neovim 0.13.0: with nothing after the `=` the first match is the value the option has now.
     let mut e = ed("");
     let items = |e: &Editor, l: &str| e.candidates(l).map(|c| c.items).unwrap_or_default();
     feed(&mut e, ":set ts=4 sw=2 bg=light\n");
@@ -17082,7 +17125,7 @@ fn set_value_completes_to_the_value_it_has() {
     assert_eq!(items(&e, "setl sw="), ["2"]);
     assert!(items(&e, "set ts=4").is_empty() && items(&e, "set nu=").is_empty());
     assert_eq!(items(&e, "set bg="), ["light", "dark"]);
-    // Neovim's lists, cut to what rim has: no value its `:set` refuses (`wildmode=noselect`).
+    // Neovim's lists, cut to what rim has: no value its `:set` refuses (`wildmode=noselect`, `noinsert`).
     assert_eq!(items(&e, "set ve=b"), ["block"]);
     assert_eq!(
         items(&e, "set ve="),
@@ -17090,7 +17133,9 @@ fn set_value_completes_to_the_value_it_has() {
     );
     let wim = items(&e, "set wim=");
     assert!(
-        wim.contains(&"longest".to_string()) && !wim.contains(&"noselect".to_string()),
+        wim.contains(&"longest".to_string())
+            && !wim.contains(&"noselect".to_string())
+            && !wim.contains(&"noinsert".to_string()),
         "{wim:?}"
     );
 }
@@ -17729,7 +17774,7 @@ fn clicks_on_concealed_text_go_where_neovim_puts_them() {
     );
 }
 
-/// Recorded from Neovim 0.12.7 (headless, `nowrap`, `number`, a window of 12 cells): where `w_leftcol` goes when the cursor is on a wide char after inline text.
+/// Recorded from Neovim 0.13.0 (headless, `nowrap`, `number`, a window of 12 cells): where `w_leftcol` goes when the cursor is on a wide char after inline text.
 #[test]
 #[cfg_attr(
     miri,
@@ -19330,7 +19375,7 @@ fn rows_after_keys(text: &str, pre: &str, keys: &[&str], rows: usize) -> Vec<Vec
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_search_writes_its_pattern_and_count_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `do_search` writes the pattern and the offset padded to the shown command,
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `do_search` writes the pattern and the offset padded to the shown command,
     // `cmdline_search_stat` the count (`W` when it wrapped, not with `s` in 'shortmess'), cut in the middle when wider (`*`); with `S` only
     // the pattern, the wrap as a warning. The count is `keep_msg`: shown again after the redraw, the ruler beside it only from the next key.
     let a20 = ["a"; 20].join("\n");
@@ -19437,7 +19482,7 @@ fn a_search_writes_its_pattern_and_count_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_typed_command_line_stays_on_the_row_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6: nothing clears the line typed but a message, the mode, `Ctrl+L`, `:redraw!` or another
+    // Recorded from Neovim 0.13.0 at 50x6: nothing clears the line typed but a message, the mode, `Ctrl+L`, `:redraw!` or another
     // command line; the shown command and the ruler are written over it.
     let a20 = ["a"; 20].join("\n");
     let cases: &[(&str, &[(&str, &str)])] = &[
@@ -19584,7 +19629,7 @@ fn a_typed_command_line_stays_on_the_row_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn cmdheight_rows_hold_messages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6: a message (or the line typed) starts on the first row of 'cmdheight' and wraps over its rows,
+    // Recorded from Neovim 0.13.0 at 50x6: a message (or the line typed) starts on the first row of 'cmdheight' and wraps over its rows,
     // the mode, the shown command and the ruler are on its last one; a hit-enter prompt only past the rows, or when the last row runs
     // into the shown command.
     let cases: &[(&str, Steps)] = &[
@@ -19865,7 +19910,7 @@ fn rows_as_recorded_by(cases: &[(&str, Steps)], rows: RowsFn) {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_typed_line_wider_than_the_command_line_scrolls_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6. A line that needs more rows than 'cmdheight' scrolled the screen (`msgsep` row above it):
+    // Recorded from Neovim 0.13.0 at 50x6. A line that needs more rows than 'cmdheight' scrolled the screen (`msgsep` row above it):
     // the redraw clears it, a message after it waits, a search shows the rows of the line but the last one under the prompt. A line
     // typed at a hit-enter prompt (`:`, or `/` without 'incsearch') goes below the messages, which stay; what it writes goes below them.
     let cases: &[(&str, Steps)] = &[
@@ -20566,7 +20611,7 @@ fn a_typed_line_wider_than_the_command_line_scrolls_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn messages_of_a_command_line_and_its_keys_wait_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6: an empty `:echo` starts a row the next message goes on, `:redraw` asks for no prompt
+    // Recorded from Neovim 0.13.0 at 50x6: an empty `:echo` starts a row the next message goes on, `:redraw` asks for no prompt
     // (`need_wait_return = false`), the messages of a command line typed by `:normal` are below each other with the ones after it
     // (`msg_didout |= save_msg_didout`).
     let cases: &[(&str, Steps)] = &[
@@ -20905,7 +20950,7 @@ fn rows_while_reading(text: &str, pre: &str, steps: &[&str], rows: usize) -> Vec
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn messages_with_cmdheight_0_rightleft_and_input_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`). With 'cmdheight' 0 `msg_start` scrolls the screen up: a message waits
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`). With 'cmdheight' 0 `msg_start` scrolls the screen up: a message waits
     // for a key below the line typed (a blank row for a key, the last row of a line of more rows), and `messaging()` is false (no echo of
     // a search, no "fewer lines"); a line of more rows has its first row blank. At a hit-enter prompt `k`, `u` do nothing, `j` only once
     // the messages fill the screen. 'rightleftcmd' writes each row of the line from the right. A line typed in `input()` asks for no
@@ -21344,7 +21389,7 @@ fn messages_with_cmdheight_0_rightleft_and_input_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn long_typed_lines_and_insert_messages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`). With 'cmdheight' 0 a typed line of 3+ rows leaves the row `msg_scroll_up`
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`). With 'cmdheight' 0 a typed line of 3+ rows leaves the row `msg_scroll_up`
     // cleared and the rest of the line above a message; a search that does not match pages the message (`-- More --`). In Insert mode a
     // message of a `Ctrl+O` command (or a `<C-r>=` expression error) stays on the row without the mode, ruler or shown command, until a
     // key (or the 3 s wait) replaces it with the mode; the `=` line stays above the error; Esc at a hit-enter prompt goes back to the
@@ -21723,8 +21768,8 @@ fn long_typed_lines_and_insert_messages_as_neovim() {
                 (
                     format!("\x0f:{}1\n", longc),
                     vec![
-                        chunk(&format!("E492: Not an editor command: {}1", longc), 0),
-                        chunk(&format!("E492: Not an editor command: {}1", longc), 1),
+                        chunk(&format!("E492: Not an editor command: {}1", &longc[1..]), 0),
+                        chunk(&format!("E492: Not an editor command: {}1", &longc[1..]), 1),
                         press.clone(),
                     ],
                 ),

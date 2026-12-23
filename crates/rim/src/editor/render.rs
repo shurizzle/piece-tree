@@ -4976,7 +4976,7 @@ impl Editor {
                     }
                 })
                 .collect();
-            // 'cmdheight' 0: a line of more rows has its first row blank (recorded from Neovim 0.12.7: the row `msg_scroll_up` scrolled in).
+            // 'cmdheight' 0: a line of more rows has its first row blank (recorded from Neovim 0.13.0: the row `msg_scroll_up` scrolled in).
             let mut cmd_rows = cmd_rows;
             if self.buf.opts.cmdheight == 0 && n > 1 {
                 cmd_rows[0].clear();

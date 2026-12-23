@@ -736,7 +736,9 @@ impl Editor {
         arg: &str,
     ) -> Result<(), String> {
         if addr_count > 0 && (!arg.is_empty() || line2 > 0 || addr_count > 1) {
-            return Err("E474: Invalid argument".into());
+            // `emsg`, not `errormsg`: `DOCMD_VERBOSE` does not add the command line.
+            self.error("E474: Invalid argument");
+            return Ok(());
         }
         if (!arg.is_empty() || addr_count == 1) && !self.rename_buffer_au(arg)? {
             return Ok(());

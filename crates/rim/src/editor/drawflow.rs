@@ -308,7 +308,7 @@ mod tests {
         ignore = "safe layout logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
     )]
     fn a_tab_that_goes_past_its_row_has_its_padding_only() {
-        // Recorded from Neovim 0.12.7: 'showbreak' NONE, 'tabstop' 3, 'linebreak', a window of 7 cells.
+        // Recorded from Neovim 0.13.0: 'showbreak' NONE, 'tabstop' 3, 'linebreak', a window of 7 cells.
         assert_eq!(
             rows("\talpha\tbeta - ", 7, "NONE", 3),
             ["   alph", "NONEa  ", "NONE be", "NONEta ", "NONE- "]

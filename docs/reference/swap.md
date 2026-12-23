@@ -63,8 +63,8 @@ leaves. Recovery reads the same tree; block 0 carries the fields `swapinfo()` re
 - Commands that split or join lines tell the memline their own calls (`Editor::swap_batch` holds back the edits of the splice):
   Enter in Insert mode and `o`/`O` are `open_line` (`ml_append` of the new line, `ml_replace` when its indent is set, then
   `ml_replace` of the head), `J`/`:join` is `do_join` (`ml_replace` of the first line, then `del_lines`).
-- Byte fixtures (`script/cases/swap_neovim*.swp`, recorded from Neovim 0.12.7 with `updatecount=200`, the dynamic fields
-  of block 0 masked): fresh 3-line and 30-line files, setline/append/delete, block delete and reuse, a 700-line file (pointer
+- Byte fixtures (`script/cases/swap_neovim*.swp`, recorded from Neovim 0.13.0 with `updatecount=200` by `tools/nvim_fixtures.py swap`, the user,
+  host, file name and process ID of block 0 replaced): fresh 3-line and 30-line files, setline/append/delete, block delete and reuse, a 700-line file (pointer
   block split, `ptrsplit`), a block delete before `:preserve` (`blockdelete`), Enter inside a line (`enter`), `J` and `3J`
   (`join`, `join3`), `o` and `O` (`opena`, `openb`), `3dd` and `dd` of the last line (`dd3`, `ddlast`).
 - The ATTENTION prompt is `E325` (`emsg`) and `do_dialog` with the buttons of `findswapname` (no `(D)elete it` when the process

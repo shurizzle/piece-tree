@@ -307,7 +307,7 @@ const fn c(_short: &'static str, long: &'static str, argt: u32) -> CmdDef {
     CmdDef { long, argt }
 }
 
-/// Flags as in `ex_cmds.lua` (v0.12.6); `stats` and `compact` are rim's own, taken as `:nohlsearch`.
+/// Flags as in `ex_cmds.lua` (v0.13.0); `stats` and `compact` are rim's own, taken as `:nohlsearch`.
 pub(super) const CMDS: &[CmdDef] = &[
     c(
         "w",

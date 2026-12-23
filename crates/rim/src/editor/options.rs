@@ -5711,7 +5711,7 @@ mod tests {
         }
     }
 
-    /// `:set all` of Neovim 0.12.6 in 80 columns (`script/cases/set_all.nvim.txt`, recorded with `nvim --headless -u NONE`): the cells
+    /// `:set all` of Neovim 0.13.0 in 80 columns (`script/cases/set_all.nvim.txt`, recorded with `nvim --headless -u NONE` by `tools/nvim_fixtures.py`): the cells
     /// are taken apart again and `layout_options` has to give the same text back.
     #[cfg_attr(
         miri,

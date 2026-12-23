@@ -4363,7 +4363,8 @@ pub(super) fn f_execute(e: &mut Editor, a: &[Value]) -> Value {
         }
         v => {
             let s = e.tv_str(v);
-            e.do_cmdline(Some(s), false, false, false);
+            // `do_cmdline_cmd`: `DOCMD_VERBOSE`, an error names the whole line.
+            e.do_cmdline(Some(s), false, false, true);
         }
     }
     e.scripts.msg_silent = save_msg_silent;

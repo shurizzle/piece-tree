@@ -78,6 +78,7 @@ tools/oracle_parsers.sh ~/src/neovim-0.13.0/build   # put rim's grammars (the cr
 python3 -I tools/reindent_cases.py > crates/rim/src/editor/script/cases/reindent.vim   # the corpus of `=` (`'equalprg'`, `'indentexpr'`, C indenting, Insert-mode cinkeys; record it with `tools/vimscript_oracle.py`)
 python3 -I tools/cindent_cases.py > crates/rim/src/editor/script/cases/cindent.vim   # the code blocks of Neovim's test/old/testdir/test_cindent.vim (`[file]` names another file; record with `tools/vimscript_oracle.py`)
 python3 -I tools/xdiff_oracle.py crates/rim/src/editor/xdiff.cases [seed]   # re-record the hunks of Neovim's xdiff (`vim.diff()`, indices) for random texts and flags (needs nvim 0.13.0: `NVIM=<path>`); replayed by `xdiff::tests::hunks_are_neovims`
+python3 -I tools/nvim_fixtures.py [set_all|blockhl|wordclass|swap|shada]   # regenerate the Neovim fixtures no corpus tool writes: `set_all.nvim.txt`, `blockhl.tsv`, `wordclass.ranges`, `swap_neovim*.swp` (user, host, file name and pid of block 0 replaced), `shada_neovim.shada` (needs nvim 0.13.0: `NVIM`, `VIMRUNTIME`)
 python3 -I tools/vimscript_oracle.py       # re-record Neovim's output for crates/rim/src/editor/script/cases/*.vim (needs nvim 0.13.0: `NVIM=<path>` and `VIMRUNTIME=<runtime>` name a build; the golden files say which one they came from; only when cases change)
 ```
 

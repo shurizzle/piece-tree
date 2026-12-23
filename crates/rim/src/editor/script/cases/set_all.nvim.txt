@@ -1,22 +1,22 @@
 
 --- Options ---
-  aleph=224           findfunc=           mousehide         nosplitright
-noallowrevins         fixendofline      nomousemoveevent    nostartofline
-  ambiwidth=single    foldclose=          mouseshape=         statuscolumn=
-noarabic              foldcolumn=0        mousetime=500       suffixesadd=
-  arabicshape         foldenable          nrformats=bin,hex   swapfile
-noautochdir           foldexpr=0          number              switchbuf=uselast
-noautocomplete        foldignore=#        numberwidth=4       synmaxcol=3000
-  autoindent          foldlevel=0         omnifunc=           syntax=
-  autoread            foldlevelstart=-1 noopendevice          tabclose=
-noautowrite           foldmethod=manual   operatorfunc=       tabline=
-noautowriteall        foldminlines=1    nopaste               tabpagemax=50
-  background=dark     foldnestmax=20      pastetoggle=        tabstop=3
-nobackup              formatexpr=         patchexpr=          tagbsearch
-  backupcopy=auto     formatprg=          patchmode=          tagcase=followic
-  backupext=~         fsync               path=.,,            tagfunc=
-  belloff=all       nogdefault          nopreserveindent      taglength=0
-nobinary              guifontwide=        previewheight=12    tagrelative
+  aleph=224           fixendofline      nomousemoveevent    nosplitright
+noallowrevins         foldclose=          mouseshape=       nostartofline
+  ambiwidth=single    foldcolumn=0        mousetime=500       statuscolumn=
+noarabic              foldenable          nrformats=bin,hex   suffixesadd=
+  arabicshape         foldexpr=0        nonumber              swapfile
+noautochdir           foldignore=#        numberwidth=4       switchbuf=uselast
+noautocomplete        foldlevel=0         omnifunc=           synmaxcol=3000
+  autoindent          foldlevelstart=-1 noopendevice          syntax=
+  autoread            foldmethod=manual   operatorfunc=       tabclose=
+noautowrite           foldminlines=1    nopaste               tabline=
+noautowriteall        foldnestmax=20      pastetoggle=        tabpagemax=50
+  background=dark   nofollow              patchexpr=          tabstop=8
+nobackup              formatexpr=         patchmode=          tagbsearch
+  backupcopy=auto     formatprg=          path=.,,            tagcase=followic
+  backupext=~         fsync             nopreserveindent      tagfunc=
+  belloff=all       nogdefault            previewheight=12    taglength=0
+nobinary              guifontwide=        previewpopup=       tagrelative
 nobomb                guioptions=       nopreviewwindow       tags=./tags;,tags
 nobreakindent         guitablabel=        prompt              tagstack
   breakindentopt=     guitabtooltip=      pumblend=0        notermbidi
@@ -37,46 +37,47 @@ nocindent           noimdisable         norelativenumber      titlelen=85
   cmdheight=1         include=          norevins              ttimeout
   cmdwinheight=7      includeexpr=      norightleft           ttimeoutlen=50
   colorcolumn=        incsearch           ruler               ttyfast
-  columns=80          indentexpr=         rulerformat=      noundofile
-  commentstring=    noinfercase           scroll=11           undolevels=1000
-nocompatible        noinsertmode          scrollback=-1       undoreload=10000
-  completefunc=       isprint=@,161-255 noscrollbind          updatecount=0
-  completeslash=    nojoinspaces          scrolljump=1        updatetime=4000
-  completetimeout=0   jumpoptions=clean   scrolloff=0         varsofttabstop=
+  columns=80          indentexpr=         scroll=11         noundofile
+  commentstring=    noinfercase           scrollback=-1       undolevels=1000
+nocompatible        noinsertmode        noscrollbind          undoreload=10000
+  completefunc=       isprint=@,161-255   scrolljump=1        updatecount=0
+  completeslash=    nojoinspaces          scrolloff=0         updatetime=4000
+  completetimeout=0   jumpoptions=clean   scrolloffpad=0      varsofttabstop=
   concealcursor=      keymap=           nosecure              vartabstop=
   conceallevel=0      keymodel=           selectmode=         verbose=0
 noconfirm             keywordprg=:Man     shadafile=NONE      verbosefile=
-nocopyindent          langmap=            shellcmdflag=-c     virtualedit=
-nocursorbind          langmenu=           shellquote=       novisualbell
-nocursorcolumn        langnoremap         shellslash          warn
-nocursorline        nolangremap         noshelltemp           whichwrap=b,s
-  debug=              laststatus=2        shellxescape=       wildchar=<Tab>
-  define=           nolazyredraw          shellxquote=        wildcharm=0
-nodelcombine          lhistory=10       noshiftround          wildignore=
-  dictionary=       nolinebreak           shiftwidth=8      nowildignorecase
-nodiff                lines=24            shortmess=ltToOCF   wildmenu
-  diffanchors=        linespace=0         showbreak=          wildmode=full
-  diffexpr=         nolisp                showcmd             winaltkeys=menu
-nodigraph             lispoptions=        showcmdloc=last     winbar=
-  display=lastline  nolist              noshowfulltag         winblend=0
-  eadirection=both  noloadplugins       noshowmatch           winborder=
-noedcompatible        magic               showmode            window=23
-  emoji               makeef=             showtabline=1     nowinfixbuf
-  encoding=utf-8      makeencoding=       sidescroll=1      nowinfixheight
-noendoffile           makeprg=make        sidescrolloff=0   nowinfixwidth
-  endofline           matchtime=5         signcolumn=auto     winheight=1
-  equalalways         maxcombine=6      nosmartcase           winhighlight=
-  equalprg=           maxfuncdepth=100  nosmartindent         winminheight=1
-noerrorbells          maxmapdepth=1000    smarttab            winminwidth=1
-  eventignore=        menuitems=25      nosmoothscroll        winwidth=20
-  eventignorewin=     modeline            softtabstop=0       wrap
-noexpandtab         nomodelineexpr      nospell               wrapmargin=0
-noexrc                modelines=5         spellfile=          wrapscan
-  fileencoding=       modifiable          spelllang=en        write
-  fileformat=unix   nomodified            spelloptions=     nowriteany
-  fileignorecase      more                spellsuggest=best   writebackup
-  filetype=           mouse=nvi         nosplitbelow          writedelay=0
-  fillchars=        nomousefocus          splitkeep=cursor
+nocopyindent          langmap=            shell=/bin/sh       virtualedit=
+nocursorbind          langmenu=           shellcmdflag=-c   novisualbell
+nocursorcolumn        langnoremap         shellquote=         warn
+nocursorline        nolangremap           shellslash          whichwrap=b,s
+  debug=              laststatus=2      noshelltemp           wildchar=<Tab>
+  define=           nolazyredraw          shellxescape=       wildcharm=0
+nodelcombine          lhistory=10         shellxquote=        wildignore=
+  dictionary=       nolinebreak         noshiftround        nowildignorecase
+nodiff                lines=24            shiftwidth=8        wildmenu
+  diffanchors=        linespace=0         shortmess=ltToOCF   wildmode=full
+  diffexpr=         nolisp                showbreak=          winaltkeys=menu
+nodigraph             lispoptions=        showcmd             winbar=
+  display=lastline  nolist                showcmdloc=last     winblend=0
+  eadirection=both  noloadplugins       noshowfulltag         winborder=
+noedcompatible        magic             noshowmatch           window=23
+  emoji               makeef=             showmode          nowinfixbuf
+  encoding=utf-8      makeencoding=       showtabline=1     nowinfixheight
+noendoffile           makeprg=make        sidescroll=1      nowinfixwidth
+  endofline           matchtime=5         sidescrolloff=0     winheight=1
+  equalalways         maxcombine=6        signcolumn=auto     winhighlight=
+  equalprg=           maxfuncdepth=100  nosmartcase           winminheight=1
+noerrorbells          maxmapdepth=1000  nosmartindent         winminwidth=1
+  eventignore=        menuitems=25        smarttab          nowinpinned
+  eventignorewin=     modeline          nosmoothscroll        winwidth=20
+noexpandtab         nomodelineexpr        softtabstop=0       wrap
+noexrc                modelines=5       nospell               wrapmargin=0
+  fileencoding=       modifiable          spellfile=          wrapscan
+  fileformat=unix   nomodified            spelllang=en        write
+  fileignorecase      more                spelloptions=     nowriteany
+  filetype=           mouse=nvi           spellsuggest=best   writebackup
+  fillchars=        nomousefocus        nosplitbelow          writedelay=0
+  findfunc=           mousehide           splitkeep=cursor
   autocompletedelay=0
   autocompletetimeout=80
   backspace=indent,eol,start
@@ -108,7 +109,7 @@ noexrc                modelines=5         spellfile=          wrapscan
   grepprg=rg --vimgrep -uu 
   guicursor=n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor
   guifont=SF Mono,Menlo,Monaco,Courier New,monospace
-  helpfile=/opt/homebrew/Cellar/neovim/0.12.6/share/nvim/runtime/doc/help.txt
+  helpfile=~/src/neovim-0.13.0/runtime/doc/help.txt
   highlight=8:SpecialKey,~:EndOfBuffer,z:TermCursor,@:NonText,d:Directory,e:ErrorMsg,i:IncSearch,l:Search,y:CurSearch,m:MoreMsg,M:ModeMsg,n:LineNr,a:LineNrAbove,b:LineNrBelow,N:CursorLineNr,G:CursorLineSign,O:CursorLineFold,r:Question,s:StatusLine,S:StatusLineNC,c:VertSplit,t:Title,v:Visual,V:VisualNOS,w:WarningMsg,W:WildMenu,f:Folded,F:FoldColumn,A:DiffAdd,C:DiffChange,D:DiffDelete,T:DiffText,E:DiffTextAdd,>:SignColumn,-:Conceal,B:SpellBad,P:SpellCap,R:SpellRare,L:SpellLocal,+:Pmenu,=:PmenuSel,k:PmenuMatch,<:PmenuMatchSel,[:PmenuKind,]:PmenuKindSel,{:PmenuExtra,}:PmenuExtraSel,x:PmenuSbar,X:PmenuThumb,*:TabLine,#:TabLineSel,_:TabLineFill,!:CursorColumn,.:CursorLine,o:ColorColumn,q:QuickFixLine,z:StatusLineTerm,Z:StatusLineTermNC,g:MsgArea,h:ComplMatchIns,0:Whitespace,I:PreInsert
   inccommand=nosplit
   indentkeys=0{,0},0),0],:,0#,!^F,o,O,e
@@ -124,22 +125,23 @@ noexrc                modelines=5         spellfile=          wrapscan
   mkspellmem=460000,2000,500
   mousemodel=popup_setpos
   mousescroll=ver:3,hor:6
-  packpath=~/.config/nvim,/opt/homebrew/etc/xdg/nvim,/etc/xdg/nvim,~/.local/share/nvim/site,/opt/homebrew/share/nvim/site,/usr/local/share/nvim/site,/usr/share/nvim/site,/opt/homebrew/Cellar/neovim/0.12.6/share/nvim/runtime,/opt/homebrew/Cellar/neovim/0.12.6/lib/nvim,/usr/share/nvim/site/after,/usr/local/share/nvim/site/after,/opt/homebrew/share/nvim/site/after,~/.local/share/nvim/site/after,/etc/xdg/nvim/after,/opt/homebrew/etc/xdg/nvim/after,~/.config/nvim/after
+  packlockfile=~/.config/nvim/nvim-pack-lock.json
+  packpath=~/.config/nvim,/etc/xdg/nvim,~/.local/share/nvim/site,/usr/local/share/nvim/site,/usr/share/nvim/site,~/src/neovim-0.13.0/runtime,~/src/neovim-0.13.0/build/lib/nvim,/usr/share/nvim/site/after,/usr/local/share/nvim/site/after,~/.local/share/nvim/site/after,/etc/xdg/nvim/after,~/.config/nvim/after
   paragraphs=IPLPPPQPP TPHPLIPpLpItpplpipbp
   rightleftcmd=search
-  runtimepath=~/.config/nvim,/opt/homebrew/etc/xdg/nvim,/etc/xdg/nvim,~/.local/share/nvim/site,/opt/homebrew/share/nvim/site,/usr/local/share/nvim/site,/usr/share/nvim/site,/opt/homebrew/Cellar/neovim/0.12.6/share/nvim/runtime,/opt/homebrew/Cellar/neovim/0.12.6/lib/nvim,/usr/share/nvim/site/after,/usr/local/share/nvim/site/after,/opt/homebrew/share/nvim/site/after,~/.local/share/nvim/site/after,/etc/xdg/nvim/after,/opt/homebrew/etc/xdg/nvim/after,~/.config/nvim/after
+  rulerformat=%18(%l,%c%V%= %P%)%<
+  runtimepath=~/.config/nvim,/etc/xdg/nvim,~/.local/share/nvim/site,/usr/local/share/nvim/site,/usr/share/nvim/site,~/src/neovim-0.13.0/runtime,~/src/neovim-0.13.0/build/lib/nvim,/usr/share/nvim/site/after,/usr/local/share/nvim/site/after,~/.local/share/nvim/site/after,/etc/xdg/nvim/after,~/.config/nvim/after
   scrollopt=ver,jump
   sections=SHNHH HUnhsh
   selection=inclusive
   sessionoptions=blank,buffers,curdir,folds,help,tabpages,winsize,terminal
   shada=!,'100,<50,s10,h,r/tmp/,r/private/
-  shell=/opt/homebrew/bin/zsh
   shellpipe=2>&1| tee
   shellredir=>%s 2>&1
   spellcapcheck=[.?!]\_[\])'"\t ]\+
-  statusline=%<%f %h%w%m%r %{% v:lua.require('vim._core.util').term_exitcode() %}%=%{% luaeval('(package.loaded[''vim.ui''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''' ')%}%{% &showcmdloc == 'statusline' ? '%-10.S ' : '' %}%{% exists('b:keymap_name') ? '<'..b:keymap_name..'> ' : '' %}%{% &busy > 0 ? '◐ ' : '' %}%{% luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count()) and vim.diagnostic.status() .. '' '') or '''' ') %}%{% &ruler ? ( &rulerformat == '' ? '%-14.(%l,%c%V%) %P' : &rulerformat ) : '' %}
+  statusline=%(%#(%#StatusLineRemote# @%.30(%{ v:lua.require('vim._core.util').remote_host() }%<%) %#) %)%<%f%( %h%w%m%r%{ v:lua.require('vim._core.util').term_exitcode() }%)%= %(%-10S %)%{ &busy > 0 ? '◐ ' : '' }%(%{ luaeval('(package.loaded[''vim.ui''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''' ')} %)%{% luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count(0)) and vim.diagnostic.status() .. '' '') or '''' ') %}%(%k %)%{% &ruler ? &rulerformat : '' %}
   suffixes=.bak,~,.o,.h,.info,.swp,.obj
-  termpastefilter=BS,HT,ESC,DEL
+  termpastefilter=BS,ESC,DEL
   undodir=~/.local/state/nvim/undo//
   viewdir=~/.local/state/nvim/view//
   viewoptions=folds,cursor,curdir
