@@ -1403,6 +1403,10 @@ impl Editor {
                 self.ex_changes();
                 Ok(())
             }
+            _ if abbr(n, "upt", "uptime") => {
+                self.ex_uptime();
+                Ok(())
+            }
             _ if abbr(n, "oldf", "oldfiles") => {
                 self.ex_oldfiles();
                 Ok(())
@@ -3277,6 +3281,67 @@ impl Editor {
             self.pwd_msg(cwd);
         }
         Ok(())
+    }
+
+    /// 0.13 `ex_uptime` of `vim._core.ex_cmd`: `nvim_echo` of the seconds since `v:starttime`, kept in the history (`time.fmt_rtime`).
+    fn ex_uptime(&mut self) {
+        let start = match self.vim_vars.borrow().get("starttime") {
+            Some(super::script::Value::Int(n)) => *n as i128,
+            _ => 0,
+        };
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as i128);
+        let secs = (now - start).div_euclid(1_000_000_000);
+        let (unit, one, many) = match secs {
+            86400.. => (86400, "1 day", "days"),
+            3600.. => (3600, "1 hour", "hours"),
+            60.. => (60, "1 minute", "minutes"),
+            _ => (1, "1 second", "seconds"),
+        };
+        let count = secs.div_euclid(unit);
+        let text = if count == 1 { one.to_string() } else { format!("{count} {many}") };
+        // `nvim_echo` is not `msg()`: `:filter` does not drop it.
+        let filter = self.scripts.cmod_filter.take();
+        self.info_whole(format!("Up {text}"));
+        self.scripts.cmod_filter = filter;
+    }
+
+    /// 0.13 `ex_log` of `vim._core.ex_cmd`: edits `stdpath('log')` or the log file `{name}.log` in it (`$NVIM_LOG_FILE` for `nvim`)
+    /// at its last line; `split` is the modifiers of `:log` when they open a window (`util.wrapped_edit`).
+    // shortcut: the log directory is read at each call, Neovim reads it once when `vim._core.ex_cmd` is loaded; when that matters.
+    pub(super) fn ex_log(&mut self, name: &str, split: Option<String>) {
+        let log_dir = super::script::sysfuncs::stdpath_log();
+        let path = if name.is_empty() {
+            log_dir
+        } else {
+            let env = std::env::var("NVIM_LOG_FILE").unwrap_or_default();
+            let path = if name == "nvim" && !env.is_empty() { env } else { format!("{}/{name}.log", log_dir.trim_end_matches('/')) };
+            if std::fs::metadata(&path).is_err() {
+                // `util.echo_err`: `nvim_echo(.., true, {err = true})` keeps the error in the history, thrown or not.
+                let text = format!("E5200: No such log file: {path}");
+                let keep = self.buf.opts.msg_history;
+                if self.scripts.trylevel > 0 {
+                    // (`msg_start` of the message has begun a line of the redirection before `:try` takes it.)
+                    self.capture_msg("", false);
+                    self.msgs.hist_add_error(text.clone(), keep);
+                }
+                self.error(text);
+                return;
+            }
+            path
+        };
+        if let Some(m) = split {
+            // `get_buf_by_name` or `nvim_create_buf(true, false)`, then `:sbuffer` with the modifiers.
+            let found = self.all_buffers().iter().find(|b| b.ffname().as_deref() == Some(path.as_str())).map(|b| b.id);
+            let nr = found.unwrap_or_else(|| self.new_scratch());
+            if !self.command(&format!("{m} sbuffer {nr}")) {
+                return;
+            }
+        }
+        let esc = self.fname_escape(&path);
+        if !self.command(&format!("edit {esc}")) || name.is_empty() {
+            return;
+        }
+        self.command("normal! G");
     }
 
     /// `get_prevdir`: the directory before the last change of `scope`.

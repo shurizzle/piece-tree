@@ -352,6 +352,38 @@ NVIM v0.13.0
 [':', 'balt /x/ e', 11, 'file', '/x/ e']
 "---
 
+[':', 'bcd ', 5, 'dir_in_path', '']
+[':', 'bcd x', 6, 'dir_in_path', 'x']
+[':', 'bcd x ', 7, 'dir_in_path', 'x ']
+[':', 'bcd x y', 8, 'dir_in_path', 'x y']
+[':', 'bcd! x', 7, 'dir_in_path', 'x']
+[':', 'bcd +1 x', 9, 'dir_in_path', '+1 x']
+[':', 'bcd $H', 7, 'environment', 'H']
+[':', '1,3bcd x', 9, 'dir_in_path', 'x']
+[':', 'bcd x|e y', 10, 'file', 'y']
+[':', 'bcd x|', 7, 'command', '']
+[':', 'bcd g:a', 8, 'dir_in_path', 'g:a']
+[':', 'bcd &l', 7, 'dir_in_path', '&l']
+[':', 'bcd x=y', 8, 'dir_in_path', 'x=y']
+[':', 'bcd /x/ e', 10, 'dir_in_path', '/x/ e']
+"---
+
+[':', 'bchdir ', 8, 'dir_in_path', '']
+[':', 'bchdir x', 9, 'dir_in_path', 'x']
+[':', 'bchdir x ', 10, 'dir_in_path', 'x ']
+[':', 'bchdir x y', 11, 'dir_in_path', 'x y']
+[':', 'bchdir! x', 10, 'dir_in_path', 'x']
+[':', 'bchdir +1 x', 12, 'dir_in_path', '+1 x']
+[':', 'bchdir $H', 10, 'environment', 'H']
+[':', '1,3bchdir x', 12, 'dir_in_path', 'x']
+[':', 'bchdir x|e y', 13, 'file', 'y']
+[':', 'bchdir x|', 10, 'command', '']
+[':', 'bchdir g:a', 11, 'dir_in_path', 'g:a']
+[':', 'bchdir &l', 10, 'dir_in_path', '&l']
+[':', 'bchdir x=y', 11, 'dir_in_path', 'x=y']
+[':', 'bchdir /x/ e', 13, 'dir_in_path', '/x/ e']
+"---
+
 [':', 'bdelete ', 9, 'buffer', '']
 [':', 'bdelete x', 10, 'buffer', 'x']
 [':', 'bdelete x ', 11, 'buffer', '']
@@ -2336,6 +2368,22 @@ NVIM v0.13.0
 [':', 'exit /x/ e', 11, 'file', '/x/ e']
 "---
 
+[':', 'exmode ', 8, '', '']
+[':', 'exmode x', 9, '', 'exmode x']
+[':', 'exmode x ', 10, '', 'exmode x ']
+[':', 'exmode x y', 11, '', 'exmode x y']
+[':', 'exmode! x', 10, '', 'exmode! x']
+[':', 'exmode +1 x', 12, '', 'exmode +1 x']
+[':', 'exmode $H', 10, '', 'exmode $H']
+[':', '1,3exmode x', 12, '', 'exmode x']
+[':', 'exmode x|e y', 13, 'file', 'y']
+[':', 'exmode x|', 10, 'command', '']
+[':', 'exmode g:a', 11, '', 'exmode g:a']
+[':', 'exmode &l', 10, '', 'exmode &l']
+[':', 'exmode x=y', 11, '', 'exmode x=y']
+[':', 'exmode /x/ e', 13, '', 'exmode /x/ e']
+"---
+
 [':', 'exusage ', 9, '', '']
 [':', 'exusage x', 10, '', 'exusage x']
 [':', 'exusage x ', 11, '', 'exusage x ']
@@ -3950,6 +3998,22 @@ NVIM v0.13.0
 [':', 'lockvar &l', 11, '', '&l']
 [':', 'lockvar x=y', 12, '', 'x=y']
 [':', 'lockvar /x/ e', 14, '', 'e']
+"---
+
+[':', 'log ', 5, '', '']
+[':', 'log x', 6, '', 'x']
+[':', 'log x ', 7, '', '']
+[':', 'log x y', 8, '', 'y']
+[':', 'log! x', 7, '', 'x']
+[':', 'log +1 x', 9, '', 'x']
+[':', 'log $H', 7, '', '$H']
+[':', '1,3log x', 9, '', 'x']
+[':', 'log x|e y', 10, 'file', 'y']
+[':', 'log x|', 7, 'command', '']
+[':', 'log g:a', 8, '', 'g:a']
+[':', 'log &l', 7, '', '&l']
+[':', 'log x=y', 8, '', 'x=y']
+[':', 'log /x/ e', 10, '', 'e']
 "---
 
 [':', 'lolder ', 8, '', '']
@@ -7598,6 +7662,22 @@ NVIM v0.13.0
 [':', 'update &l', 10, 'file', '&l']
 [':', 'update x=y', 11, 'file', 'x=y']
 [':', 'update /x/ e', 13, 'file', '/x/ e']
+"---
+
+[':', 'uptime ', 8, '', '']
+[':', 'uptime x', 9, '', 'uptime x']
+[':', 'uptime x ', 10, '', 'uptime x ']
+[':', 'uptime x y', 11, '', 'uptime x y']
+[':', 'uptime! x', 10, '', 'uptime! x']
+[':', 'uptime +1 x', 12, '', 'uptime +1 x']
+[':', 'uptime $H', 10, '', 'uptime $H']
+[':', '1,3uptime x', 12, '', 'uptime x']
+[':', 'uptime x|e y', 13, '', 'uptime x|e y']
+[':', 'uptime x|', 10, '', 'uptime x|']
+[':', 'uptime g:a', 11, '', 'uptime g:a']
+[':', 'uptime &l', 10, '', 'uptime &l']
+[':', 'uptime x=y', 11, '', 'uptime x=y']
+[':', 'uptime /x/ e', 13, '', 'uptime /x/ e']
 "---
 
 [':', 'vglobal ', 9, '', '']

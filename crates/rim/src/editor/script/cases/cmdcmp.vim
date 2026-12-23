@@ -290,6 +290,32 @@ function! Cap()
   return ''
 endfunction
 cnoremap <expr> <F2> Cap()
+for l in ['bcd ', 'bcd x', 'bcd x ', 'bcd x y', 'bcd! x', 'bcd +1 x', 'bcd $H', '1,3bcd x', 'bcd x|e y', 'bcd x|', 'bcd g:a', 'bcd &l', 'bcd x=y', 'bcd /x/ e']
+  silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
+endfor
+for r in g:r
+  echo string(r)
+endfor
+"---
+let g:r = []
+function! Cap()
+  call add(g:r, [getcmdtype(), getcmdline(), getcmdpos(), getcmdcompltype(), getcmdcomplpat()])
+  return ''
+endfunction
+cnoremap <expr> <F2> Cap()
+for l in ['bchdir ', 'bchdir x', 'bchdir x ', 'bchdir x y', 'bchdir! x', 'bchdir +1 x', 'bchdir $H', '1,3bchdir x', 'bchdir x|e y', 'bchdir x|', 'bchdir g:a', 'bchdir &l', 'bchdir x=y', 'bchdir /x/ e']
+  silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
+endfor
+for r in g:r
+  echo string(r)
+endfor
+"---
+let g:r = []
+function! Cap()
+  call add(g:r, [getcmdtype(), getcmdline(), getcmdpos(), getcmdcompltype(), getcmdcomplpat()])
+  return ''
+endfunction
+cnoremap <expr> <F2> Cap()
 for l in ['bdelete ', 'bdelete x', 'bdelete x ', 'bdelete x y', 'bdelete! x', 'bdelete +1 x', 'bdelete $H', '1,3bdelete x', 'bdelete x|e y', 'bdelete x|', 'bdelete g:a', 'bdelete &l', 'bdelete x=y', 'bdelete /x/ e']
   silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
 endfor
@@ -1902,6 +1928,19 @@ function! Cap()
   return ''
 endfunction
 cnoremap <expr> <F2> Cap()
+for l in ['exmode ', 'exmode x', 'exmode x ', 'exmode x y', 'exmode! x', 'exmode +1 x', 'exmode $H', '1,3exmode x', 'exmode x|e y', 'exmode x|', 'exmode g:a', 'exmode &l', 'exmode x=y', 'exmode /x/ e']
+  silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
+endfor
+for r in g:r
+  echo string(r)
+endfor
+"---
+let g:r = []
+function! Cap()
+  call add(g:r, [getcmdtype(), getcmdline(), getcmdpos(), getcmdcompltype(), getcmdcomplpat()])
+  return ''
+endfunction
+cnoremap <expr> <F2> Cap()
 for l in ['exusage ', 'exusage x', 'exusage x ', 'exusage x y', 'exusage! x', 'exusage +1 x', 'exusage $H', '1,3exusage x', 'exusage x|e y', 'exusage x|', 'exusage g:a', 'exusage &l', 'exusage x=y', 'exusage /x/ e']
   silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
 endfor
@@ -3203,6 +3242,19 @@ function! Cap()
 endfunction
 cnoremap <expr> <F2> Cap()
 for l in ['lockvar ', 'lockvar x', 'lockvar x ', 'lockvar x y', 'lockvar! x', 'lockvar +1 x', 'lockvar $H', '1,3lockvar x', 'lockvar x|e y', 'lockvar x|', 'lockvar g:a', 'lockvar &l', 'lockvar x=y', 'lockvar /x/ e']
+  silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
+endfor
+for r in g:r
+  echo string(r)
+endfor
+"---
+let g:r = []
+function! Cap()
+  call add(g:r, [getcmdtype(), getcmdline(), getcmdpos(), getcmdcompltype(), getcmdcomplpat()])
+  return ''
+endfunction
+cnoremap <expr> <F2> Cap()
+for l in ['log ', 'log x', 'log x ', 'log x y', 'log! x', 'log +1 x', 'log $H', '1,3log x', 'log x|e y', 'log x|', 'log g:a', 'log &l', 'log x=y', 'log /x/ e']
   silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
 endfor
 for r in g:r
@@ -6167,6 +6219,19 @@ function! Cap()
 endfunction
 cnoremap <expr> <F2> Cap()
 for l in ['update ', 'update x', 'update x ', 'update x y', 'update! x', 'update +1 x', 'update $H', '1,3update x', 'update x|e y', 'update x|', 'update g:a', 'update &l', 'update x=y', 'update /x/ e']
+  silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
+endfor
+for r in g:r
+  echo string(r)
+endfor
+"---
+let g:r = []
+function! Cap()
+  call add(g:r, [getcmdtype(), getcmdline(), getcmdpos(), getcmdcompltype(), getcmdcomplpat()])
+  return ''
+endfunction
+cnoremap <expr> <F2> Cap()
+for l in ['uptime ', 'uptime x', 'uptime x ', 'uptime x y', 'uptime! x', 'uptime +1 x', 'uptime $H', '1,3uptime x', 'uptime x|e y', 'uptime x|', 'uptime g:a', 'uptime &l', 'uptime x=y', 'uptime /x/ e']
   silent call feedkeys(':' . l . "\<F2>\<Esc>", 'tx')
 endfor
 for r in g:r

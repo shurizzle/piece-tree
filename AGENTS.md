@@ -101,6 +101,7 @@ python3 -I tools/vimscript_oracle.py       # re-record Neovim's output for crate
 - Comments explain *why*, not *what*.
 - Test modules for large files live in `src/<module>/tests.rs`; small modules keep inline `#[cfg(test)] mod tests`.
 - Differential tests assert O(n) model checks per step: keep step counts moderate (see testing guide) so the suite stays under a few seconds.
+- Out of scope, never port or propose: `vim.pack` and its commands (`:packdel`, `:packupdate`).
 - Do not commit, push or rewrite history without explicit approval from the user.
 
 ## Layout cheat sheet

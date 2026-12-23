@@ -53,8 +53,12 @@ def typed_cases(names):
     return out
 
 
+# `vim.pack` is out of scope for rim (AGENTS.md): its commands get no cases.
+SKIP = {"packdel", "packupdate"}
+
+
 def main():
-    names = re.findall(r'"([^"]+)"', NAMES.read_text())
+    names = [n for n in re.findall(r'"([^"]+)"', NAMES.read_text()) if n not in SKIP]
     cases = []
     for n in names:
         lines = [v.format(c=n) for v in VARIANTS]

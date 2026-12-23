@@ -231,6 +231,8 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("sf", "sfind", BANG | XFILE | EXTRA | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR | NEEDARG),
 
     c("int", "intro", TRLBAR),
+    c("upt", "uptime", 0),
+    c("log", "log", EXTRA | TRLBAR),
 
     c("redr", "redraw", BANG | TRLBAR),
     c("redraws", "redrawstatus", BANG | TRLBAR),

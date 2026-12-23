@@ -353,6 +353,14 @@ impl Messages {
 
     /// `show_with`, the history getting `history` (`:echomsg` remembers the text as given, the row
     /// shows it translated).
+    /// `msg_hist_add` alone: an error that `nvim_echo(.., {err = true})` keeps in the history also when `:try` throws it.
+    pub fn hist_add_error(&mut self, text: String, keep: usize) {
+        self.history.push_back((Level::Error, text, 0));
+        while self.history.len() > keep {
+            self.history.pop_front();
+        }
+    }
+
     pub fn show_as(&mut self, level: Level, text: String, history: Option<String>, keep: usize) {
         // `msg_start` with `msg_scroll`: a message after another one starts on the next row, and keeps its
         // own colour.

@@ -189,6 +189,11 @@ fn xdg_var(env: &str, default: Option<&str>) -> String {
     seen.join(":")
 }
 
+/// `stdpath('log')`.
+pub(in crate::editor) fn stdpath_log() -> String {
+    concat_fnames(&concat_fnames(&xdg_var("XDG_STATE_HOME", Some("~/.local/state")), APPNAME), "logs")
+}
+
 /// `stdpath({what})`.
 pub(super) fn f_stdpath(e: &mut Editor, a: &[Value]) -> Value {
     let Some(what) = e.str_chk(&a[0]) else { return string("") };

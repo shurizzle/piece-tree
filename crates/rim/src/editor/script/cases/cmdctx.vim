@@ -98,6 +98,14 @@ for l in ['balt', 'balt ', 'balt! ', 'balt!', 'balt x', 'balt x ', 'balt x y', '
   echo string(l) getcompletiontype(l)
 endfor
 "---
+for l in ['bcd', 'bcd ', 'bcd! ', 'bcd!', 'bcd x', 'bcd x ', 'bcd x y', 'bcd x y ', 'bcd! x ', 'bcd +', 'bcd +1 ', 'bcd +1', 'bcd ++', 'bcd ++a=b ', 'bcd $', 'bcd &', 'bcd @', 'bcd %', 'bcd x|', 'bcd x | e ', 'bcd <buffer> ', 'bcd <silent> x ', 'bcd a\ b ', 'bcd "a b ', '1,3bcd ', 'bcd /x/ ', 'bcd /x/ y', 'bcd -', ' :bcd ', 'bcd g:', 'bcd x=', 'bcd no', 'bcd \ ', 'bcd e ', 'bcd ~', 'bcd ./', 'bcd 5 ']
+  echo string(l) getcompletiontype(l)
+endfor
+"---
+for l in ['bchdir', 'bchdir ', 'bchdir! ', 'bchdir!', 'bchdir x', 'bchdir x ', 'bchdir x y', 'bchdir x y ', 'bchdir! x ', 'bchdir +', 'bchdir +1 ', 'bchdir +1', 'bchdir ++', 'bchdir ++a=b ', 'bchdir $', 'bchdir &', 'bchdir @', 'bchdir %', 'bchdir x|', 'bchdir x | e ', 'bchdir <buffer> ', 'bchdir <silent> x ', 'bchdir a\ b ', 'bchdir "a b ', '1,3bchdir ', 'bchdir /x/ ', 'bchdir /x/ y', 'bchdir -', ' :bchdir ', 'bchdir g:', 'bchdir x=', 'bchdir no', 'bchdir \ ', 'bchdir e ', 'bchdir ~', 'bchdir ./', 'bchdir 5 ']
+  echo string(l) getcompletiontype(l)
+endfor
+"---
 for l in ['bdelete', 'bdelete ', 'bdelete! ', 'bdelete!', 'bdelete x', 'bdelete x ', 'bdelete x y', 'bdelete x y ', 'bdelete! x ', 'bdelete +', 'bdelete +1 ', 'bdelete +1', 'bdelete ++', 'bdelete ++a=b ', 'bdelete $', 'bdelete &', 'bdelete @', 'bdelete %', 'bdelete x|', 'bdelete x | e ', 'bdelete <buffer> ', 'bdelete <silent> x ', 'bdelete a\ b ', 'bdelete "a b ', '1,3bdelete ', 'bdelete /x/ ', 'bdelete /x/ y', 'bdelete -', ' :bdelete ', 'bdelete g:', 'bdelete x=', 'bdelete no', 'bdelete \ ', 'bdelete e ', 'bdelete ~', 'bdelete ./', 'bdelete 5 ']
   echo string(l) getcompletiontype(l)
 endfor
@@ -610,6 +618,10 @@ for l in ['exit', 'exit ', 'exit! ', 'exit!', 'exit x', 'exit x ', 'exit x y', '
   echo string(l) getcompletiontype(l)
 endfor
 "---
+for l in ['exmode', 'exmode ', 'exmode! ', 'exmode!', 'exmode x', 'exmode x ', 'exmode x y', 'exmode x y ', 'exmode! x ', 'exmode +', 'exmode +1 ', 'exmode +1', 'exmode ++', 'exmode ++a=b ', 'exmode $', 'exmode &', 'exmode @', 'exmode %', 'exmode x|', 'exmode x | e ', 'exmode <buffer> ', 'exmode <silent> x ', 'exmode a\ b ', 'exmode "a b ', '1,3exmode ', 'exmode /x/ ', 'exmode /x/ y', 'exmode -', ' :exmode ', 'exmode g:', 'exmode x=', 'exmode no', 'exmode \ ', 'exmode e ', 'exmode ~', 'exmode ./', 'exmode 5 ']
+  echo string(l) getcompletiontype(l)
+endfor
+"---
 for l in ['exusage', 'exusage ', 'exusage! ', 'exusage!', 'exusage x', 'exusage x ', 'exusage x y', 'exusage x y ', 'exusage! x ', 'exusage +', 'exusage +1 ', 'exusage +1', 'exusage ++', 'exusage ++a=b ', 'exusage $', 'exusage &', 'exusage @', 'exusage %', 'exusage x|', 'exusage x | e ', 'exusage <buffer> ', 'exusage <silent> x ', 'exusage a\ b ', 'exusage "a b ', '1,3exusage ', 'exusage /x/ ', 'exusage /x/ y', 'exusage -', ' :exusage ', 'exusage g:', 'exusage x=', 'exusage no', 'exusage \ ', 'exusage e ', 'exusage ~', 'exusage ./', 'exusage 5 ']
   echo string(l) getcompletiontype(l)
 endfor
@@ -1023,6 +1035,10 @@ for l in ['lockmarks', 'lockmarks ', 'lockmarks! ', 'lockmarks!', 'lockmarks x',
 endfor
 "---
 for l in ['lockvar', 'lockvar ', 'lockvar! ', 'lockvar!', 'lockvar x', 'lockvar x ', 'lockvar x y', 'lockvar x y ', 'lockvar! x ', 'lockvar +', 'lockvar +1 ', 'lockvar +1', 'lockvar ++', 'lockvar ++a=b ', 'lockvar $', 'lockvar &', 'lockvar @', 'lockvar %', 'lockvar x|', 'lockvar x | e ', 'lockvar <buffer> ', 'lockvar <silent> x ', 'lockvar a\ b ', 'lockvar "a b ', '1,3lockvar ', 'lockvar /x/ ', 'lockvar /x/ y', 'lockvar -', ' :lockvar ', 'lockvar g:', 'lockvar x=', 'lockvar no', 'lockvar \ ', 'lockvar e ', 'lockvar ~', 'lockvar ./', 'lockvar 5 ']
+  echo string(l) getcompletiontype(l)
+endfor
+"---
+for l in ['log', 'log ', 'log! ', 'log!', 'log x', 'log x ', 'log x y', 'log x y ', 'log! x ', 'log +', 'log +1 ', 'log +1', 'log ++', 'log ++a=b ', 'log $', 'log &', 'log @', 'log %', 'log x|', 'log x | e ', 'log <buffer> ', 'log <silent> x ', 'log a\ b ', 'log "a b ', '1,3log ', 'log /x/ ', 'log /x/ y', 'log -', ' :log ', 'log g:', 'log x=', 'log no', 'log \ ', 'log e ', 'log ~', 'log ./', 'log 5 ']
   echo string(l) getcompletiontype(l)
 endfor
 "---
@@ -2011,6 +2027,10 @@ for l in ['unsilent', 'unsilent ', 'unsilent! ', 'unsilent!', 'unsilent x', 'uns
 endfor
 "---
 for l in ['update', 'update ', 'update! ', 'update!', 'update x', 'update x ', 'update x y', 'update x y ', 'update! x ', 'update +', 'update +1 ', 'update +1', 'update ++', 'update ++a=b ', 'update $', 'update &', 'update @', 'update %', 'update x|', 'update x | e ', 'update <buffer> ', 'update <silent> x ', 'update a\ b ', 'update "a b ', '1,3update ', 'update /x/ ', 'update /x/ y', 'update -', ' :update ', 'update g:', 'update x=', 'update no', 'update \ ', 'update e ', 'update ~', 'update ./', 'update 5 ']
+  echo string(l) getcompletiontype(l)
+endfor
+"---
+for l in ['uptime', 'uptime ', 'uptime! ', 'uptime!', 'uptime x', 'uptime x ', 'uptime x y', 'uptime x y ', 'uptime! x ', 'uptime +', 'uptime +1 ', 'uptime +1', 'uptime ++', 'uptime ++a=b ', 'uptime $', 'uptime &', 'uptime @', 'uptime %', 'uptime x|', 'uptime x | e ', 'uptime <buffer> ', 'uptime <silent> x ', 'uptime a\ b ', 'uptime "a b ', '1,3uptime ', 'uptime /x/ ', 'uptime /x/ y', 'uptime -', ' :uptime ', 'uptime g:', 'uptime x=', 'uptime no', 'uptime \ ', 'uptime e ', 'uptime ~', 'uptime ./', 'uptime 5 ']
   echo string(l) getcompletiontype(l)
 endfor
 "---

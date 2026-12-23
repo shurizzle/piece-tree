@@ -975,6 +975,84 @@ NVIM v0.13.0
 'balt 5 ' file
 "---
 
+'bcd' command
+'bcd ' dir_in_path
+'bcd! ' dir_in_path
+'bcd!' dir_in_path
+'bcd x' dir_in_path
+'bcd x ' dir_in_path
+'bcd x y' dir_in_path
+'bcd x y ' dir_in_path
+'bcd! x ' dir_in_path
+'bcd +' dir_in_path
+'bcd +1 ' dir_in_path
+'bcd +1' dir_in_path
+'bcd ++' dir_in_path
+'bcd ++a=b ' dir_in_path
+'bcd $' environment
+'bcd &' dir_in_path
+'bcd @' dir_in_path
+'bcd %' dir_in_path
+'bcd x|' command
+'bcd x | e ' file
+'bcd <buffer> ' dir_in_path
+'bcd <silent> x ' dir_in_path
+'bcd a\ b ' dir_in_path
+'bcd "a b ' 
+'1,3bcd ' dir_in_path
+'bcd /x/ ' dir_in_path
+'bcd /x/ y' dir_in_path
+'bcd -' dir_in_path
+' :bcd ' dir_in_path
+'bcd g:' dir_in_path
+'bcd x=' dir_in_path
+'bcd no' dir_in_path
+'bcd \ ' dir_in_path
+'bcd e ' dir_in_path
+'bcd ~' dir_in_path
+'bcd ./' dir_in_path
+'bcd 5 ' dir_in_path
+"---
+
+'bchdir' command
+'bchdir ' dir_in_path
+'bchdir! ' dir_in_path
+'bchdir!' dir_in_path
+'bchdir x' dir_in_path
+'bchdir x ' dir_in_path
+'bchdir x y' dir_in_path
+'bchdir x y ' dir_in_path
+'bchdir! x ' dir_in_path
+'bchdir +' dir_in_path
+'bchdir +1 ' dir_in_path
+'bchdir +1' dir_in_path
+'bchdir ++' dir_in_path
+'bchdir ++a=b ' dir_in_path
+'bchdir $' environment
+'bchdir &' dir_in_path
+'bchdir @' dir_in_path
+'bchdir %' dir_in_path
+'bchdir x|' command
+'bchdir x | e ' file
+'bchdir <buffer> ' dir_in_path
+'bchdir <silent> x ' dir_in_path
+'bchdir a\ b ' dir_in_path
+'bchdir "a b ' 
+'1,3bchdir ' dir_in_path
+'bchdir /x/ ' dir_in_path
+'bchdir /x/ y' dir_in_path
+'bchdir -' dir_in_path
+' :bchdir ' dir_in_path
+'bchdir g:' dir_in_path
+'bchdir x=' dir_in_path
+'bchdir no' dir_in_path
+'bchdir \ ' dir_in_path
+'bchdir e ' dir_in_path
+'bchdir ~' dir_in_path
+'bchdir ./' dir_in_path
+'bchdir 5 ' dir_in_path
+"---
+
 'bdelete' command
 'bdelete ' buffer
 'bdelete! ' buffer
@@ -5967,6 +6045,45 @@ NVIM v0.13.0
 'exit 5 ' file
 "---
 
+'exmode' command
+'exmode ' 
+'exmode! ' 
+'exmode!' 
+'exmode x' 
+'exmode x ' 
+'exmode x y' 
+'exmode x y ' 
+'exmode! x ' 
+'exmode +' 
+'exmode +1 ' 
+'exmode +1' 
+'exmode ++' 
+'exmode ++a=b ' 
+'exmode $' 
+'exmode &' 
+'exmode @' 
+'exmode %' 
+'exmode x|' command
+'exmode x | e ' file
+'exmode <buffer> ' 
+'exmode <silent> x ' 
+'exmode a\ b ' 
+'exmode "a b ' 
+'1,3exmode ' 
+'exmode /x/ ' 
+'exmode /x/ y' 
+'exmode -' 
+' :exmode ' 
+'exmode g:' 
+'exmode x=' 
+'exmode no' 
+'exmode \ ' 
+'exmode e ' 
+'exmode ~' 
+'exmode ./' 
+'exmode 5 ' 
+"---
+
 'exusage' command
 'exusage ' 
 'exusage! ' 
@@ -10021,6 +10138,45 @@ NVIM v0.13.0
 'lockvar ~' 
 'lockvar ./' 
 'lockvar 5 ' 
+"---
+
+'log' command
+'log ' 
+'log! ' 
+'log!' 
+'log x' 
+'log x ' 
+'log x y' 
+'log x y ' 
+'log! x ' 
+'log +' 
+'log +1 ' 
+'log +1' 
+'log ++' 
+'log ++a=b ' 
+'log $' 
+'log &' 
+'log @' 
+'log %' 
+'log x|' command
+'log x | e ' file
+'log <buffer> ' 
+'log <silent> x ' 
+'log a\ b ' 
+'log "a b ' 
+'1,3log ' 
+'log /x/ ' 
+'log /x/ y' 
+'log -' 
+' :log ' 
+'log g:' 
+'log x=' 
+'log no' 
+'log \ ' 
+'log e ' 
+'log ~' 
+'log ./' 
+'log 5 ' 
 "---
 
 'lolder' command
@@ -19654,6 +19810,45 @@ NVIM v0.13.0
 'update ~' file
 'update ./' file
 'update 5 ' file
+"---
+
+'uptime' command
+'uptime ' 
+'uptime! ' 
+'uptime!' 
+'uptime x' 
+'uptime x ' 
+'uptime x y' 
+'uptime x y ' 
+'uptime! x ' 
+'uptime +' 
+'uptime +1 ' 
+'uptime +1' 
+'uptime ++' 
+'uptime ++a=b ' 
+'uptime $' 
+'uptime &' 
+'uptime @' 
+'uptime %' 
+'uptime x|' 
+'uptime x | e ' 
+'uptime <buffer> ' 
+'uptime <silent> x ' 
+'uptime a\ b ' 
+'uptime "a b ' 
+'1,3uptime ' 
+'uptime /x/ ' 
+'uptime /x/ y' 
+'uptime -' 
+' :uptime ' 
+'uptime g:' 
+'uptime x=' 
+'uptime no' 
+'uptime \ ' 
+'uptime e ' 
+'uptime ~' 
+'uptime ./' 
+'uptime 5 ' 
 "---
 
 'vglobal' command

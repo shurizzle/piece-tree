@@ -913,3 +913,135 @@ echo haslocaldir(1000, 1)
 echo haslocaldir(1001, 1)
 "---
 split | echo haslocaldir(2) haslocaldir(3) haslocaldir(win_getid(1))
+"---
+uptime
+echo execute('messages') =~# 'Up 0 seconds'
+"---
+uptime x
+"---
+uptime|echo 1
+"---
+filter /zz/ uptime
+echo execute('messages')
+"---
+silent uptime
+echo execute('messages')
+"---
+echo execute('uptime')
+"---
+upt
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+try
+  log foo
+catch
+  echo 'caught' substitute(v:exception, g:L, 'L', 'g')
+endtry
+echo substitute(v:errmsg, g:L, 'L', 'g')
+echo substitute(execute('messages'), g:L, 'L', 'g')
+echo bufname() winnr('$')
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1}))
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+vertical log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1})) winwidth(0) < &columns
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+tab log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1}))
+log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1}))
+split
+log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1}))
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+0tab log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1}))
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+botright log foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1})) winnr()
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L .. '/sub', 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/sub/bar.log')
+log sub/bar
+echo substitute(bufname(), g:L, 'L', 'g') line('.')
+log sub/bar|echo 'after'
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+silent log
+echo substitute(bufname(), g:L, 'L', 'g') line('$') &buftype
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+let $NVIM_LOG_FILE = getcwd() .. '/x.log'
+call writefile(['a', 'b'], 'x.log')
+log nvim
+echo substitute(bufname(), g:r, 'R', 'g') line('.')
+let $NVIM_LOG_FILE = ''
+try
+  log nvim
+catch
+  echo substitute(v:exception, g:L, 'L', 'g')
+endtry
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+call setline(1, 'x')
+try
+  log foo
+catch
+  echo v:exception
+endtry
+echo substitute(bufname(), g:L, 'L', 'g') line('.')
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+log! foo
+"---
+let $XDG_STATE_HOME = getcwd() .. '/st'
+let g:L = stdpath('log')
+let g:r = getcwd()
+call mkdir(g:L, 'p')
+call writefile(['a', 'b', 'c'], g:L .. '/foo.log')
+log   foo
+echo substitute(bufname(), g:L, 'L', 'g') line('.') winnr('$') tabpagenr('$') len(getbufinfo({'buflisted': 1}))

@@ -1415,6 +1415,13 @@ impl Editor {
                     self.ex_tag_cmd(long, m, forceit, if addr_count > 0 { line2 } else { 1 }, rest);
                     Ok(())
                 }
+                // 0.13 `ex_log` of `vim._core.ex_cmd`: `util.wrapped_edit` reads `eap.smods`.
+                "log" if !skip => {
+                    let split = mods.tab.is_some_and(|t| t > 1) || mods.split_all != 0 || mods.horizontal || mods.vertical;
+                    let m = super::usercmd::uc_mods(&mods, self.cur_tabnr() as i64, false);
+                    self.ex_log(rest, split.then_some(m));
+                    Ok(())
+                }
                 // quickfix.c
                 _ if !skip && crate::editor::quickfix::is_qf_cmd(long) => {
                     let (mut addr_count, mut line1, mut line2) = (range.addr_count, range.line1, range.line2);

@@ -1187,3 +1187,81 @@ E5002: Cannot find window number.
 Error in {file}:
 line    1:
 E5002: Cannot find window number. 0 0
+"---
+
+Up 0 seconds
+1
+"---
+
+Error in {file}:
+line    1:
+E488: Trailing characters: x: uptime x
+"---
+
+Error in {file}:
+line    1:
+E488: Trailing characters: |echo 1: uptime|echo 1
+"---
+
+Up 0 seconds
+
+Up 0 seconds
+"---
+
+Up 0 seconds
+
+"---
+
+
+Up 0 seconds
+"---
+
+Up 0 seconds
+"---
+
+
+caught Vim(log):E5200: No such log file: L/foo.log
+
+
+E5200: No such log file: L/foo.log
+ 1
+"---
+
+L/foo.log 3 1 1 1
+"---
+
+L/foo.log 3 2 1 2 1
+"---
+
+L/foo.log 3 1 2 2
+L/foo.log 3 1 2 2
+L/foo.log 3 2 2 2
+"---
+
+L/foo.log 3 1 1 1
+"---
+
+L/foo.log 3 2 1 2 2
+"---
+
+L/sub/bar.log 3
+after
+"---
+
+L 1 
+"---
+
+R/x.log 2
+
+Vim(log):E5200: No such log file: L/nvim.log
+"---
+
+L/foo.log 3
+"---
+
+Error in {file}:
+line    6:
+E477: No ! allowed: log! foo
+"---
+
+L/foo.log 3 1 1 1
