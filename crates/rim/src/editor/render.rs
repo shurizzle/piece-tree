@@ -1891,6 +1891,20 @@ impl Editor {
                 // (A line extmark-conceal reflows is drawn by displayed vcols.)
                 let want_vcol = if n == self.win.line { self.cursor_disp_vcol(self.cursor_vcols()) } else { usize::MAX };
                 let ext = self.extconceal_spans(n);
+                // The clusters where a mark's own replacement is drawn reflowed, with the mark's highlight (`extconceal_attr`): it wins over a match
+                // that conceals there too.
+                let ext_hl: Vec<(usize, usize)> = {
+                    let (mut v, mut i, mut b) = (Vec::new(), 0, 0);
+                    for sp in ext.iter().filter(|e| e.hl != 0) {
+                        while b < sp.start && b < s.len() {
+                            (i, b) = (i + 1, graphemes::next(s, b));
+                        }
+                        if b == sp.start {
+                            v.push((i, sp.hl));
+                        }
+                    }
+                    v
+                };
                 let cflow = conc_line
                     .filter(|c| !c.is_empty() && skip == 0 && if wrap { ww.first == ww.rest } else { true })
                     .map(|segs| {
@@ -1949,7 +1963,7 @@ impl Editor {
                                 };
                                 (gap, sbr_style)
                 };
-                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, &cc_at, if wrap { k * ww.rest } else { self.win.left }, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, &|i| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl)).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(h & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
+                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, &cc_at, if wrap { k * ww.rest } else { self.win.left }, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, &|i| ext_hl.iter().find(|e| e.0 == i).map(|e| e.1).or_else(|| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl))).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(h & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
                     let emu_row = flow_row.or_else(|| emu.as_ref().map(|e| {
                         let t = &e[k];
                         let (head, body) = if k > 0 && !sbr_shown.is_empty() && t.starts_with(sbr_shown.as_str()) { t.split_at(sbr_shown.len()) } else { ("", t.as_str()) };
@@ -4251,11 +4265,8 @@ pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, styl
         }
         // The left edge of a 'nowrap' window cuts a wide char: its visible half is a `<` (`\u{3}`, a `>` in a 'rightleft' window).
         let cut_left = x0 < left && x1 - x0 == 2 && end - start == 1 && matches!(glyph, Glyph::Char(_) | Glyph::Str(_));
-        // The `>` a wide char leaves at the end of a row is `NonText`.
-        // (The `<` of the left edge has the group of the text with `space` in 'listchars': `win_line` does not give it the one of `NonText`
-        // then.)
-        let blanks_looked_at = list.is_some_and(|l| l.lcs.space.is_some());
-        let raw = if matches!(glyph, Glyph::Filler) || (cut_left && !blanks_looked_at) { Style::NonTextEdge } else { style_at(i, x0, x1) };
+        // The `>` a wide char leaves at the end of a row and the `<` of the left edge are `NonText`.
+        let raw = if matches!(glyph, Glyph::Filler) || cut_left { Style::NonTextEdge } else { style_at(i, x0, x1) };
         // (The column of a char is the one of its first cell, the `>` of a wide char at the end of a row has its own.)
         let style = if raw == Style::NonTextEdge { if matches!(glyph, Glyph::Filler) { cc(i, x0, raw) } else { raw } } else { cc(i, x0, raw) };
         if spans.last().is_none_or(|s| s.style != style) {

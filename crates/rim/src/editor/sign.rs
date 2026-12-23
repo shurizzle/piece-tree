@@ -122,9 +122,10 @@ pub(super) enum SignOp {
     Unwhole { n: usize, by: By },
     /// `by`: the bytes of the first row, of the `n` rows, and of the row they go to.
     Move { start: usize, n: usize, new_row: usize, by: By },
-    /// `ExtmarkSavePos`: where a key of an extmark was before a delete took the text it was in; an undo puts it back (a redo does nothing: the
-    /// splice moves it again).
-    SavePos { ns: u32, id: u32, end: bool, pos: (usize, usize), invalidated: bool },
+    /// `ExtmarkSavePos`: where a key of an extmark was before a delete took the text it was in, or before `extmark_set` moved it inside an open
+    /// undo block (`undo`, put back by an undo); where `extmark_set` put it, moved or created there (`redo`, put back by a redo: the splices only
+    /// redo the shifts). None: the splices place it.
+    SavePos { ns: u32, id: u32, end: bool, undo: Option<(usize, usize)>, redo: Option<(usize, usize)>, invalidated: bool },
 }
 
 /// A splice as `on_bytes` has it: start, old extent, new extent, in bytes.
@@ -301,7 +302,7 @@ impl Buffer {
                 self.signs_move(start, n, new_row);
                 self.extmarks_move(start, n, new_row);
             }
-            SignOp::SavePos { ns, id, end, pos, invalidated } => self.ext_setraw(ns, id, end, pos, invalidated),
+            SignOp::SavePos { .. } => {}
         }
     }
 
@@ -440,12 +441,22 @@ impl Editor {
                     SignOp::Whole { n, by } => SignOp::Unwhole { n, by: by.rev() },
                     SignOp::Unwhole { n, by } => SignOp::Whole { n, by: by.rev() },
                     SignOp::Move { start, n, new_row, by } => SignOp::Move { start: new_row, n, new_row: start, by: By { start: by.new, old: by.old, new: by.start } },
-                    save @ SignOp::SavePos { .. } => save,
+                    SignOp::SavePos { ns, id, end, undo, invalidated, .. } => {
+                        if let Some(pos) = undo {
+                            self.buf.ext_setraw(ns, id, end, pos, invalidated);
+                        }
+                        continue;
+                    }
                 });
             }
         } else {
-            for op in ops.into_iter().filter(|op| !matches!(op, SignOp::SavePos { .. })) {
-                self.buf.apply_sign_op(op);
+            for op in ops {
+                match op {
+                    // The mark was valid when it was set: one that undo invalidated is revived.
+                    SignOp::SavePos { ns, id, end, redo: Some(pos), .. } => self.buf.ext_setraw(ns, id, end, pos, true),
+                    SignOp::SavePos { .. } => {}
+                    op => self.buf.apply_sign_op(op),
+                }
             }
         }
     }

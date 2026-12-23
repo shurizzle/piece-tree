@@ -736,6 +736,18 @@ impl Editor {
         }
     }
 
+    /// `TSHighlighter._on_conceal` parses the row a layout asks the conceal of: a tree not parsed yet (before the first draw, or after a
+    /// change that is not an edit) is parsed before the rows of the lines are counted. An edited tree is used as the edits left it.
+    pub(super) fn sync_syntax_for_conceal(&mut self) {
+        if !(self.syntax_on && self.win.opts.wrap && self.win.opts.conceallevel > 0) {
+            return;
+        }
+        self.ensure_syntax();
+        if self.buf.syntax.as_ref().is_some_and(|s| s.tree.is_none() || !s.text.ptr_eq(self.buf.doc.text())) {
+            self.sync_syntax();
+        }
+    }
+
     /// The buffer's `Syntax` for its filetype, without parsing: the fold cache only reads it (and the text may be a temporary one
     /// while the folds are worked out in steps, which a parse would take for an edit it did not see).
     fn ensure_syntax(&mut self) {

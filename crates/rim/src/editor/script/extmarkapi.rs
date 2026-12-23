@@ -725,7 +725,21 @@ impl crate::editor::buffers::Buffer {
             id
         };
         mark.id = id;
+        // Inside an open undo block an explicit set is recorded: replaying the splices around it reproduces only the shifts they caused.
+        let open = (!mark.no_undo && !self.undo.synced).then(|| self.undo.curhead.or(self.undo.newhead)).flatten();
+        let ns = mark.ns;
+        let save = |b: &mut Self, end: bool, undo: Option<(usize, usize)>, redo: (usize, usize)| {
+            if let Some(h) = open.and_then(|h| b.undo.headers.get_mut(h)) {
+                h.signs.push(crate::editor::sign::SignOp::SavePos { ns, id, end, undo, redo: Some(redo), invalidated: false });
+            }
+        };
+        let created = !self.extmarks.iter().any(|m| m.ns == mark.ns && m.id == id);
         if let Some(i) = self.extmarks.iter().position(|m| m.ns == mark.ns && m.id == id) {
+            let old = &self.extmarks[i];
+            if (old.row, old.col) != (mark.row, mark.col) {
+                let undo = (old.row, old.col);
+                save(self, false, Some(undo), (mark.row, mark.col));
+            }
             let old = &self.extmarks[i];
             // An unpaired mark that stays where it is is revised in place: its key keeps its place, whatever its gravity says now.
             if old.end.is_none() && mark.end.is_none() && (old.row, old.col) == (mark.row, mark.col) {
@@ -745,6 +759,13 @@ impl crate::editor::buffers::Buffer {
             put_key(&mut keys, Key { mark: m, end: true, pos, right: self.extmarks[m].end_right_gravity });
         }
         self.ext_store(&keys);
+        // Created there: undo leaves it to the splices (it did not exist before the edit), redo puts it back where it was set.
+        if created {
+            save(self, false, None, (row, col));
+            if let Some(pos) = end {
+                save(self, true, None, pos);
+            }
+        }
         id
     }
 
@@ -791,7 +812,7 @@ impl crate::editor::buffers::Buffer {
                 }
             }
             if copy && !m.no_undo {
-                out.push(crate::editor::sign::SignOp::SavePos { ns: m.ns, id: m.id, end: k.end, pos: k.pos, invalidated });
+                out.push(crate::editor::sign::SignOp::SavePos { ns: m.ns, id: m.id, end: k.end, undo: Some(k.pos), redo: None, invalidated });
             }
         }
         out

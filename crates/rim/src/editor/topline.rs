@@ -249,6 +249,14 @@ impl Editor {
         let (skip, left) = (self.win.top_sub, self.win.left);
         // A line a mark conceals is shown while the cursor is in it: the rows change when the cursor goes in or out.
         let toggled = cur.0 != self.win.view.cursor.0 && self.win.opts.conceallevel >= 2 && !self.conceal_cursor_line() && (self.decor_conceal_line(cur.0, true) || self.decor_conceal_line(self.win.view.cursor.0, true));
+        // `conceal_reveal_changed` of the line left and the line entered: extmark-conceal changes their heights.
+        let revealed = !toggled && cur.0 != self.win.view.cursor.0 && self.win.view.text.as_ref().is_some_and(|t| t.ptr_eq(self.buf.doc.text())) && !self.conceal_cursor_line() && self.has_extconceal();
+        if revealed {
+            let old = self.win.view.cursor.0;
+            for l in [old, cur.0] {
+                self.conceal_reveal_changed(l, cur.0);
+            }
+        }
         let text = self.buf.doc.text();
         let v = &mut self.win.view;
         if !v.text.as_ref().is_some_and(|t| t.ptr_eq(text)) {
@@ -269,6 +277,34 @@ impl Editor {
         } else if cur.1 != v.cursor.1 || cur.2 != v.cursor.2 || left != v.left {
             v.valid &= !(VALID_WROW | VALID_WCOL | VALID_VIRTCOL);
             (v.cursor.1, v.cursor.2, v.left) = (cur.1, cur.2, left);
+        }
+    }
+
+    /// `conceal_reveal_changed(wp, l, l)` under `has_extconceal`: `changed_lines_invalidate_win(wp, l, 0, l + 1, 0)` (the cursor is
+    /// on line `cur`) and `changed_topline_skipcol`.
+    fn conceal_reveal_changed(&mut self, l: usize, cur: usize) {
+        let v = &mut self.win.view;
+        let lnum = l as isize + 1;
+        let i = v.wl.iter().position(|e| e.0 <= lnum && lnum <= e.1);
+        if cur + 1 > lnum as usize || i.is_some_and(|i| cur as isize + 1 > v.wl[i].0) {
+            // `changed_line_abv_curs_win`.
+            v.valid &= !(VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CROW | VALID_CHEIGHT | VALID_TOPLINE);
+        } else if cur == l {
+            self.changed_cline_bef_curs();
+        }
+        let v = &mut self.win.view;
+        if v.botline >= lnum {
+            v.valid &= !VALID_BOTLINE;
+        }
+        // The entries of the line are not valid any more (`wl_valid`); the one at index zero is compared with the top line.
+        v.wl.retain(|e| !(e.0 <= lnum && lnum <= e.1));
+        let top = self.win.top as isize + 1;
+        if self.skipcol() > 0
+            && top == lnum
+            && self.linetabsize_disp(l) as isize + isize::from(self.win.opts.list && self.buf.opts.tabs().eol)
+                <= self.skipcol() + self.sms_marker_overlap(self.gutter() as isize - self.col_off2())
+        {
+            self.win.top_sub = 0;
         }
     }
 
@@ -415,6 +451,7 @@ impl Editor {
 
     /// `update_topline`: moves the top line so that the cursor is in the window with `'scrolloff'` lines around it.
     pub(super) fn update_topline(&mut self) {
+        self.sync_syntax_for_conceal();
         self.check_cursor_moved();
         // The cursor checks keep `w_valid_cursor`: the view is pending while the cursor is not in the line it was made for.
         if self.win.line != self.win.view.topline_cursor {
@@ -1308,6 +1345,7 @@ impl Editor {
 
     /// `curs_rows`: `w_cline_row`, the rows above the cursor line in the window.
     fn curs_rows(&mut self) {
+        self.sync_syntax_for_conceal();
         let (top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
         let text = self.buf.doc.text();
         let v = &self.win.view;

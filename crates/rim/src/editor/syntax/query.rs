@@ -356,9 +356,10 @@ pub(super) fn conceals(lang: &Lang, tree: &Tree, text: &Text, range: Range<usize
                 continue;
             }
             let r = c.node.byte_range();
-            let (from, to) = (r.start.clamp(range.start, range.end), r.end.clamp(range.start, range.end));
-            if from < to {
-                out.push((from..to, ch, m.pattern_index, q.capture_names()[c.index as usize].to_string()));
+            // (The start is kept: only the first line of a capture shows its replacement.)
+            let to = r.end.min(range.end);
+            if r.start < to && to > range.start {
+                out.push((r.start..to, ch, m.pattern_index, q.capture_names()[c.index as usize].to_string()));
             }
         }
     }

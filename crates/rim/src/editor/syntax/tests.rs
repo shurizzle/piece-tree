@@ -1050,6 +1050,8 @@ fn a_query_conceals_what_set_conceal_names() {
     assert_eq!(s.conceals(&t, 0..t.len()), [(8..12, Some('+'), "s".to_string()), (14..21, None, "c".to_string())]);
     // Only what is asked for.
     assert_eq!(s.conceals(&t, 0..9), [(8..9, Some('+'), "s".to_string())]);
+    // A capture that starts before the range keeps its start: only its first line has the replacement.
+    assert_eq!(s.conceals(&t, 10..13), [(8..12, Some('+'), "s".to_string())]);
     // No `conceal` property in the query: nothing.
     let (mut s, t) = (Syntax::new(rust()), Text::from("let a = 1;"));
     s.sync(&t, &mut |_| None);

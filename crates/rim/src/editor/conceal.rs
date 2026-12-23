@@ -229,6 +229,8 @@ pub(super) struct ExtSpan {
     pub end: usize,
     /// Shown at `start` (`conceal_replacement`), None when the run is all hidden.
     pub repl: Option<char>,
+    /// The highlight of the mark's own replacement (`decor_extconceal_char`), 0 for none or a replacement of 'listchars'.
+    pub hl: usize,
 }
 
 /// `conceal_span_at`: the span that holds byte `b`.
@@ -260,6 +262,11 @@ impl Editor {
         self.win.opts.wrap && self.win.opts.conceallevel > 0 && line < self.buf.doc.text().line_count() && self.conceal_line_on(line, true)
     }
 
+    /// `has_extconceal`: extmark-conceal, of marks or of a grammar's query (`_on_conceal`), may change the layout of the window.
+    pub(super) fn has_extconceal(&self) -> bool {
+        self.win.opts.wrap && self.win.opts.conceallevel > 0 && (self.buf.syntax.is_some() || self.buf.extmarks.iter().any(|m| m.conceal.is_some()))
+    }
+
     /// `conceal_spans_collect` of `line` when `line_has_extconceal`, else nothing.
     pub(super) fn extconceal_spans(&self, line: usize) -> Vec<ExtSpan> {
         if !self.line_has_extconceal(line) || (self.buf.syntax.is_none() && !self.buf.extmarks.iter().any(|m| m.conceal.is_some())) {
@@ -283,14 +290,14 @@ impl Editor {
             let e = if b < s.len() { graphemes::next(&s, b) } else { b + 1 };
             match start {
                 // `conceal_replacement`.
-                Some((ch, _)) => {
+                Some((ch, hl)) => {
                     let repl = if level == 3 || (ch.is_none() && level != 1) { None } else { Some(ch.or(lcs).unwrap_or(' ')) };
-                    out.push(ExtSpan { start: b, end: e, repl });
+                    out.push(ExtSpan { start: b, end: e, repl, hl: if repl.is_some() && ch.is_some() { hl } else { 0 } });
                 }
                 // A continuation (no replacement of its own) extends the previous span.
                 None => match out.last_mut() {
                     Some(l) if l.end == b => l.end = e,
-                    _ => out.push(ExtSpan { start: b, end: e, repl: None }),
+                    _ => out.push(ExtSpan { start: b, end: e, repl: None, hl: 0 }),
                 },
             }
         }
@@ -528,6 +535,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
     // `extconceal_off` (the cells extmark-conceal hid, for the tab stops), and the sizes of `charsize_regular` with it (the 'linebreak' tails).
     let mut eoff = 0isize;
     let lay: Vec<graphemes::Cell> = if wrap && !p.ext.is_empty() { graphemes::cells(s, 0, 0, graphemes::Tabs { conc: p.ext, ..tabs }, p.ww, usize::MAX).collect() } else { Vec::new() };
+    let disp_len = lay.last().map_or(0, |c| c.end()) + usize::from(p.eol);
     let lay_tail = |i: usize| lay.get(i).map_or(0, |c| c.tail);
     // A wide replacement is two cells wide whatever the char it stands for.
     let wide_repl = |r: char| graphemes::width(r.encode_utf8(&mut [0; 4]), tabs.ts) > 1;
@@ -621,6 +629,10 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
         }
         if col >= w {
             if !wrap {
+                break;
+            }
+            // A tail extmark-conceal hides gets no row (`linetabsize_disp_eol`, see `plines_win_nofold`).
+            if !lay.is_empty() && ext_span_at(p.ext, z.cl[i].0).is_some() && vcol >= disp_len {
                 break;
             }
             new_row!();

@@ -33,6 +33,9 @@ A sign has right gravity, and goes with the line it is on:
   that a sign deleted with its line is not brought back (`no_undo`).
   Before a delete the header also gets `SignOp::SavePos` for each key of an extmark the delete takes along (`extmark_splice_delete`); an undo
   puts those keys back where they were and makes an invalidated mark valid again (`extmark_setraw`), a redo does nothing with them.
+  `nvim_buf_set_extmark()` inside an open undo block (`!synced`) records an explicit set too (Neovim 0.13): a mark it moves gets both positions
+  (undo puts the old one back, redo the new one), a mark it creates gets the position of each key for the redo only (undo leaves it to the
+  splices); a redo revives a mark the undo invalidated.
 
 Unloading a buffer keeps its signs; wiping it takes them.
 

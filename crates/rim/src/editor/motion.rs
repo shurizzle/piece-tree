@@ -188,6 +188,7 @@ impl Editor {
         let (w1, w2) = (wide(self.wrap_w().first), wide(self.wrap_w().rest));
         let last = self.line_count() - 1;
         let mut line = self.win.line;
+        let from = line;
         // (Lines and columns are displayed ones: extmark-conceal under 'wrap' hides cells.)
         let mut linelen = self.linetabsize_disp(line) as isize;
         let atend = self.win.want_col == usize::MAX;
@@ -221,6 +222,8 @@ impl Editor {
                         break;
                     }
                     line = self.cursor_up_inner(line, 1, skip_conceal);
+                    // (`w_cursor.lnum` moves with it: 'concealcursor' reveals the line it is in.)
+                    self.win.line = line;
                     linelen = self.linetabsize_disp(line) as isize;
                     if linelen > w1 {
                         cs += ((linelen - w1 - 1) / w2 + 1) * w2;
@@ -234,6 +237,8 @@ impl Editor {
                     break;
                 }
                 line = self.cursor_down_inner(line, 1, skip_conceal);
+                // (`w_cursor.lnum` moves with it: 'concealcursor' reveals the line it is in.)
+                self.win.line = line;
                 cs %= w2;
                 // Below the number column when the first row is the narrower one.
                 if cs >= w1 {
@@ -274,6 +279,7 @@ impl Editor {
         // (Or keep the raw column wanted for `j`/`k`.)
         self.win.want_col = if atend { usize::MAX } else { self.disp_vcol2vcol(line, cs) };
         self.win.want_neg = (negative, line, col);
+        self.win.line = from;
         ((line, col), ok)
     }
 
