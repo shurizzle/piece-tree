@@ -1036,7 +1036,7 @@ impl Editor {
         // The range, read with the cursor where the search starts.
         let saved = (self.win.line, self.win.col);
         (self.win.line, self.win.col) = self.inc_is.search_start;
-        let range = self.parse_cmd_address(&text[at_range..], super::script::range::AddrType::Lines, false, false).ok();
+        let range = self.parse_cmd_address(&text[at_range..], super::script::range::AddrType::Lines, false, false, false).ok();
         (self.win.line, self.win.col) = saved;
         let start_line = self.inc_is.search_start.0 + 1;
         match range {

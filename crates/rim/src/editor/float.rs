@@ -363,8 +363,9 @@ impl Editor {
         usize::try_from(n).ok().filter(|&id| self.window_by_id(id).is_some()).ok_or_else(|| format!("Invalid window id: {n}"))
     }
 
-    /// `parse_win_config`: the keys `o` over `fc`; `wp` is the window being reconfigured, `reconf` that the size may be left out.
-    fn parse_win_config(&mut self, wp: Option<usize>, o: &Keys, fc: &mut WinConfig, reconf: bool) -> Result<(), String> {
+    /// `parse_win_config`: the keys `o` over `fc`; `wp` is the window being reconfigured, `reconf` that the size may be left out,
+    /// `will_float` that the window is a float afterwards (the float-only keys are refused otherwise).
+    fn parse_win_config(&mut self, wp: Option<usize>, o: &Keys, fc: &mut WinConfig, reconf: bool, will_float: bool) -> Result<(), String> {
         let wp_float = wp.is_some_and(|id| self.is_float(id));
         let (mut has_relative, mut relative_is_win, mut is_split) = (false, false, false);
         let rel = o.str("relative");
@@ -502,7 +503,7 @@ impl Editor {
             fc.mouse = o.bool("mouse");
         }
         if o.has("zindex") {
-            if is_split {
+            if !will_float {
                 return Err(conflict("zindex", "non-float window"));
             }
             let z = o.int("zindex");
@@ -514,7 +515,7 @@ impl Editor {
         for (k, footer) in [("title", false), ("footer", true)] {
             let pos_key = if footer { "footer_pos" } else { "title_pos" };
             if let Some(v) = o.get(k) {
-                if is_split {
+                if !will_float {
                     return Err(conflict(k, "non-float window"));
                 }
                 let v = v.clone();
@@ -525,7 +526,7 @@ impl Editor {
             }
         }
         if let Some(b) = o.get("border") {
-            if is_split {
+            if !will_float {
                 return Err(conflict("border", "non-float window"));
             }
             if !matches!(b, Value::None) {
@@ -554,6 +555,9 @@ impl Editor {
             fc.fixed = o.bool("fixed");
         }
         if o.has("hide") {
+            if !will_float && o.bool("hide") {
+                return Err(conflict("hide", "non-float window"));
+            }
             fc.hide = o.bool("hide");
         }
         if o.has("_cmdline_offset") {
@@ -876,7 +880,7 @@ impl Editor {
             return Err(super::cmdwin::E11.into());
         }
         let mut fc = WinConfig::default();
-        self.parse_win_config(None, &o, &mut fc, false)?;
+        self.parse_win_config(None, &o, &mut fc, false, !(o.has("split") || o.has("vertical")))?;
         if o.has("split") || o.has("vertical") {
             // shortcut: no window of the layout from the API, upgrade when a script needs one.
             return Err("Failed to create window".into());
@@ -948,7 +952,8 @@ impl Editor {
         let old_minimal = old.minimal;
         let mut fc = old;
         let to_split = o.str("relative").is_empty() && !(o.has("external") && o.bool("external")) && (o.has("split") || o.has("vertical") || was_split);
-        self.parse_win_config(Some(w), &o, &mut fc, !was_split || to_split)?;
+        let will_float = (!was_split && !to_split) || !o.str("relative").is_empty() || o.bool("external");
+        self.parse_win_config(Some(w), &o, &mut fc, !was_split || to_split, will_float)?;
         if to_split {
             // `win_config_split`: `vertical` alone keeps the side the window is on.
             let old_split = self.win_split_dir(w);

@@ -2342,6 +2342,13 @@ impl Editor {
         n.map_or(self.win.id, |n| ids[(n.max(1) - 1).min(ids.len() - 1)])
     }
 
+    /// `win_find_nr` for `:close` and `:hide` with a count: only the windows that have a number count, past them `lastwin`.
+    fn win_find_nr_or_last(&self, n: Option<usize>) -> usize {
+        let ids = self.win_list();
+        let tab = self.cur_tab;
+        n.map_or(self.win.id, |n| ids.iter().copied().filter(|&w| self.win_has_winnr_tp(w, tab)).nth(n.max(1) - 1).unwrap_or(ids[ids.len() - 1]))
+    }
+
     /// `win_close(win, free_buf, ..)`: the window goes; with `free_buf` its buffer is unloaded when no window shows it any more.
     pub(super) fn win_close(&mut self, id: usize, free_buf: bool) -> Result<(), String> {
         if self.is_float(id) {
@@ -2574,7 +2581,7 @@ impl Editor {
             self.quit_cmdwin();
             return Ok(());
         }
-        let id = self.window_by_number(wnr);
+        let id = self.win_find_nr_or_last(wnr);
         self.ex_win_close(forceit, id)
     }
 
@@ -2610,7 +2617,7 @@ impl Editor {
 
     /// `ex_hide`: the window goes, its buffer is not unloaded.
     pub(super) fn ex_hide(&mut self, wnr: Option<usize>) {
-        let id = self.window_by_number(wnr);
+        let id = self.win_find_nr_or_last(wnr);
         if self.aucmd_win == Some(id) {
             return self.error(E813);
         }

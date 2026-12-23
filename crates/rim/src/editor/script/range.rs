@@ -58,14 +58,33 @@ impl Range {
 }
 
 impl Editor {
+    /// `current_win_nr(curwin, NULL)`: the number of the current window counting only the windows that have one, 0 if it has none.
+    fn current_win_nr(&self) -> i64 {
+        let tab = self.cur_tab;
+        if !self.win_has_winnr_tp(self.win.id, tab) {
+            return 0;
+        }
+        self.win_list().into_iter().take_while(|&w| w != self.win.id).filter(|&w| self.win_has_winnr_tp(w, tab)).count() as i64 + 1
+    }
+
+    /// `current_win_nr(NULL, NULL)`: the number of windows that have a number (`LAST_WIN_NR` of `:quit` and of the `%` of a user
+    /// command).
+    fn last_numbered_win_nr(&self) -> i64 {
+        let tab = self.cur_tab;
+        self.win_list().into_iter().filter(|&w| self.win_has_winnr_tp(w, tab)).count() as i64
+    }
+
+    /// The highest number an address of type `t` takes; `quit`: the command is `:quit`, whose `$` counts only the windows that
+    /// have a number (`LAST_WIN_NR(eap)`).
+    fn addr_last(&self, t: AddrType, quit: bool) -> i64 {
+        if t == AddrType::Windows && quit { self.last_numbered_win_nr() } else { self.addr_context(t).1 }
+    }
+
     /// The number of the current window and the highest one, or of the buffer.
     pub(super) fn addr_context(&self, t: AddrType) -> (i64, i64) {
         match t {
-            // `CURRENT_WIN_NR`, `LAST_WIN_NR`: the floats count.
-            AddrType::Windows => {
-                let ids = self.win_list();
-                (ids.iter().position(|&i| i == self.win.id).map_or(1, |p| p as i64 + 1), ids.len().max(1) as i64)
-            }
+            // `CURRENT_WIN_NR` (0 in a window with no number), `LAST_WIN_NR(eap)` of a command other than `:quit`: all the windows.
+            AddrType::Windows => (self.current_win_nr(), self.win_list().len().max(1) as i64),
             AddrType::Buffers | AddrType::LoadedBuffers => (self.buf.id as i64, self.next_buf as i64),
             AddrType::Arguments => ((self.win.arg_idx as i64 + 1).min(self.alist().len() as i64), self.alist().len() as i64),
             AddrType::Tabs => (self.cur_tabnr() as i64, self.tab_count() as i64),
@@ -77,10 +96,10 @@ impl Editor {
     }
 
     /// `get_address`: one address at the start of `text`, the number it stands for (`None`: none
-    /// was there) and where it ends. `cur` is the line `.` means (the cursor, moved by `;`).
+    /// was there) and where it ends. `cur` is the line `.` means (the cursor, moved by `;`); `quit`: the command is `:quit`.
     /// `Err("")` is an error already reported or one that has no message. `silent`: a `/pat/` gives no message when it fails and
     /// leaves the last search pattern, its direction and offset as they were (`SEARCH_KEEP`).
-    pub(in crate::editor) fn get_address(&mut self, text: &str, t: AddrType, skip: bool, silent: bool, cur: i64) -> Result<(Option<i64>, usize), String> {
+    pub(in crate::editor) fn get_address(&mut self, text: &str, t: AddrType, skip: bool, silent: bool, cur: i64, quit: bool) -> Result<(Option<i64>, usize), String> {
         let invrange = || "E16: Invalid range".to_string();
         let addr_error = |t: AddrType| if t == AddrType::None { "E481: No range allowed".to_string() } else { invrange() };
         let b = text.as_bytes();
@@ -104,7 +123,7 @@ impl Editor {
                         AddrType::Buffers | AddrType::LoadedBuffers => self.buffer_bounds(t).1,
                         // `qf_get_size`, 1 when the list is empty.
                         AddrType::Quickfix | AddrType::QuickfixValid => self.addr_context(t).1.max(1),
-                        _ => self.addr_context(t).1,
+                        _ => self.addr_last(t, quit),
                     });
                 }
                 Some(b'\'') => {
@@ -249,7 +268,7 @@ impl Editor {
 
     /// `parse_cmd_address`: `a,b`, `a;b`, `%`, `*` and chains of them; `text` starts at the range. `user`: the command is a
     /// user command, for which `%` also counts windows and tab pages.
-    pub(in crate::editor) fn parse_cmd_address(&mut self, text: &str, t: AddrType, skip: bool, user: bool) -> Result<Range, String> {
+    pub(in crate::editor) fn parse_cmd_address(&mut self, text: &str, t: AddrType, skip: bool, user: bool, quit: bool) -> Result<Range, String> {
         let default = |s: &Self| -> i64 {
             match t {
                 AddrType::None => 0,
@@ -273,7 +292,7 @@ impl Editor {
                 _ => default(self),
             };
             pos += text[pos..].len() - skipwhite(&text[pos..]).len();
-            let (l, end) = self.get_address(&text[pos..], t, skip, false, cur)?;
+            let (l, end) = self.get_address(&text[pos..], t, skip, false, cur, quit)?;
             lnum = l;
             pos += end;
             if lnum.is_none() {
@@ -287,7 +306,9 @@ impl Editor {
                         AddrType::Buffers | AddrType::LoadedBuffers => (line1, line2) = self.buffer_bounds(t),
                         // An empty argument list is `0,0`.
                         AddrType::Arguments => (line1, line2) = if self.alist().is_empty() { (0, 0) } else { (1, self.alist().len() as i64) },
-                        AddrType::Windows | AddrType::Tabs if user => (line1, line2) = (1, self.addr_context(t).1),
+                        // `LAST_WIN_NR(NULL)`: only the windows that have a number.
+                        AddrType::Windows if user => (line1, line2) = (1, self.last_numbered_win_nr()),
+                        AddrType::Tabs if user => (line1, line2) = (1, self.addr_context(t).1),
                         AddrType::QuickfixValid => (line1, line2) = (1, self.addr_context(t).1.max(1)),
                         _ => return Err("E16: Invalid range".into()),
                     }
@@ -332,13 +353,13 @@ impl Editor {
     }
 
     /// `invalid_range` for the address type of the command, with the number of lines of the text.
-    /// `one_more`: `:diffget` and `:diffput` may name the line after the last one.
-    pub(super) fn invalid_range(&self, r: &Range, t: AddrType, has_range_flag: bool, one_more: bool) -> Option<&'static str> {
+    /// `one_more`: `:diffget` and `:diffput` may name the line after the last one; `quit`: the command is `:quit`.
+    pub(super) fn invalid_range(&self, r: &Range, t: AddrType, has_range_flag: bool, one_more: bool, quit: bool) -> Option<&'static str> {
         if r.line1 < 0 || r.line2 < 0 || r.line1 > r.line2 {
             return Some("E16: Invalid range");
         }
         if has_range_flag {
-            let (_, last) = self.addr_context(t);
+            let last = self.addr_last(t, quit);
             let bad = match t {
                 AddrType::Lines => r.line2 > self.line_count() as i64 + i64::from(one_more),
                 AddrType::Buffers => r.line1 < 1 || r.line2 > last,

@@ -4382,10 +4382,9 @@ pub(super) fn winhl_check(s: &str, groups: &mut Vec<String>) -> Result<bool, Str
         }
         Ok(())
     };
-    let mut p = s;
-    while !p.is_empty() {
-        let Some((from, rest)) = p.split_once(':') else { return Ok(false) };
-        let (to, next) = rest.split_once(',').unwrap_or((rest, ""));
+    for (from, to) in keyvals(s) {
+        // every part must be "group:hl"
+        let Some(to) = to else { return Ok(false) };
         if !to.is_empty() {
             name(to)?;
             groups.push(to.to_string());
@@ -4395,7 +4394,6 @@ pub(super) fn winhl_check(s: &str, groups: &mut Vec<String>) -> Result<bool, Str
         }
         name(from)?;
         groups.push(from.to_string());
-        p = next;
     }
     Ok(true)
 }

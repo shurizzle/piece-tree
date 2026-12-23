@@ -161,7 +161,7 @@ impl Editor {
             }
             let r = self.with_window(bufwin, |e| {
                 let cur = e.win.line as i64 + 1;
-                e.get_address(&dia[p..], AddrType::Lines, false, true, cur)
+                e.get_address(&dia[p..], AddrType::Lines, false, true, cur, false)
             });
             let (lnum, end) = match r {
                 Ok(r) => r,

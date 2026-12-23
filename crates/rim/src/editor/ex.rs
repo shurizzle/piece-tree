@@ -2161,7 +2161,7 @@ impl Editor {
         // `ex_copymove`: `get_address` on the argument, then `get_flags`; anything after them is `E488` (0.13); the address must
         // name a line of the text (or 0).
         let cur = self.win.line as i64 + 1;
-        let (n, used) = self.get_address(arg, AddrType::Lines, false, false, cur)?;
+        let (n, used) = self.get_address(arg, AddrType::Lines, false, false, cur, false)?;
         let mut rest = arg[used..].trim_start_matches([' ', '\t']);
         let mut flags = 0;
         while let Some(c) = rest.chars().next().filter(|c| "lp#".contains(*c)) {

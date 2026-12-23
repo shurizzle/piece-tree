@@ -905,7 +905,7 @@ impl Editor {
             // `:{N}tab`: the address in front of `tab` counts tab pages; none is the current one.
             if let Some((a, b)) = mods.tab_at {
                 let cur = self.win.line as i64 + 1;
-                match self.get_address(&cmdline[a..b], AddrType::Tabs, false, false, cur) {
+                match self.get_address(&cmdline[a..b], AddrType::Tabs, false, false, cur, false) {
                     Ok((None, _)) => mods.tab = Some(self.cur_tabnr() as i64 + 1),
                     Ok((Some(n), _)) if (0..=self.tab_count() as i64).contains(&n) => mods.tab = Some(n + 1),
                     Ok(_) => {
@@ -993,7 +993,7 @@ impl Editor {
             if found.as_ref().is_some_and(|d| d.long == "wincmd") {
                 addr_t = cmdline::wincmd_addr_type(peek[name_of(peek)..].trim_start_matches([' ', '\t']));
             }
-            let range = match self.parse_cmd_address(s, addr_t, skip, matches!(ufound, super::usercmd::Found::Cmd(..))) {
+            let range = match self.parse_cmd_address(s, addr_t, skip, matches!(ufound, super::usercmd::Found::Cmd(..)), found.as_ref().is_some_and(|d| d.long == "quit")) {
                 Ok(r) => r,
                 Err(e) => {
                     errormsg = (!e.is_empty()).then_some(e);
@@ -1012,7 +1012,7 @@ impl Editor {
                     break 'doend;
                 }
                 if parse_end.starts_with('|') {
-                    if let Some(e) = self.invalid_range(&range, AddrType::Lines, true, false) {
+                    if let Some(e) = self.invalid_range(&range, AddrType::Lines, true, false, false) {
                         errormsg = Some(e.into());
                         break 'doend;
                     }
@@ -1127,7 +1127,7 @@ impl Editor {
                     }
                     std::mem::swap(&mut range.line1, &mut range.line2);
                 }
-                if let Some(e) = self.invalid_range(&range, addr_t, true, matches!(long, "diffget" | "diffput")) {
+                if let Some(e) = self.invalid_range(&range, addr_t, true, matches!(long, "diffget" | "diffput"), long == "quit") {
                     errormsg = Some(e.into());
                     break 'doend;
                 }

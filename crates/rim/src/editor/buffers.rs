@@ -967,6 +967,9 @@ impl Editor {
             if id == self.buf.id || self.buffer(id).is_none() || self.aborting() {
                 return;
             }
+        } else if self.aborting() {
+            // `set_curbuf`: an error turned into an exception (`aborting()`) enters no buffer.
+            return;
         }
         let i = self.buffers.iter().position(|b| b.id == id).expect("switch to a known buffer");
         self.buf.last = self.offset();

@@ -2,7 +2,8 @@
 """Writes the corpus `float`: floating windows (`nvim_open_win()`, `nvim_win_set_config()`, `nvim_win_get_config()`, `nvim_win_close()`,
 `nvim_win_hide()`): the errors of the config, what `nvim_win_get_config()` gives back, the window list (`winnr()`, `win_getid()`,
 `getwininfo()`, `win_gettype()`), the places of floats (`anchor`, `zindex`, a float kept inside the screen, `relative` `win` and `cursor`;
-what the screen shows is recorded from the same cases by `tools/float_oracle.py`), `Ctrl+W w`/`W`/`p` with floats that cannot be focused or are hidden, `:close`, `:quit`, `:only`, the
+what the screen shows is recorded from the same cases by `tools/float_oracle.py`), `Ctrl+W w`/`W`/`p` with floats that cannot be focused or are hidden, `:close`, `:quit`, `:only`, window addresses (`$`, `.`, `%` of a
+user command) over floats with no number, the
 events of opening and closing, and editing in a float.
 
 Usage: python3 -I tools/float_cases.py > crates/rim/src/editor/script/cases/float.vim (record it with `tools/vimscript_oracle.py`)."""
@@ -351,6 +352,30 @@ FIXED = [
 ]
 
 
+# Window addresses with floats that have no number (`focusable` 0, `hide`): `$` counts only those with a number for `:quit` and the
+# `%` of a user command, all the windows for the other commands (`current_win_nr`); `.` is 0 in a window with no number.
+ADDR = ["$close", "$hide", "$quit", "$quit!", ".close", "+close", "-close", "$wincmd w", "4close", "5close", "9close", "4quit", "3hide",
+        "Wr", "%Wr", "$Wr", ".Wr", "+Wr", "2,$Wr", "Wd", "$Wd", "Wc", "$Wc", "windo call L('windo', win_getid())", "$only", "2only",
+        "call win_gotoid(g:w0)", "call win_gotoid(g:w1)", "wincmd w"]
+
+
+def addr_case(rnd):
+    b = setup(rnd)
+    b += ["command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)",
+          "command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)",
+          "command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)"]
+    n = rnd.choice([2, 2, 3])
+    for i in range(n):
+        c = "{'relative':'editor','row':%d,'col':%d,'width':10,'height':3%s}" % (i * 4 + 1, i * 12 + 2, rnd.choice(["", ",'focusable':0", ",'focusable':0", ",'hide':1"]))
+        b.append("let g:w%d = nvim_open_win(%s, %s, %s)" % (i, rnd.choice(["0", "g:fb"]), rnd.choice(["0", "0", "1"]), c))
+    b.append("let g:ev = []")
+    b.append("call L(win_getid(), Wins())")
+    for cmd in rnd.sample(ADDR, 5):
+        b.append('call X(%s)' % repr(cmd))
+        b.append("call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())")
+    return b
+
+
 def fixed_case(lines):
     b = HELP + ['call setline(1, ["alpha beta", "gamma", "delta"])', "let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two', 'three'])"]
     return b + lines + scr(1, 23, 1, 80)
@@ -368,6 +393,9 @@ def all_cases():
     rnd = random.Random(13)
     cases += [winhl2_case(rnd) + ["call Out()"] for _ in range(60)]
     cases += [fixed_case(c) + ["call Out()"] for c in FIXED]
+    # Window addresses over floats with no number (0.13 `current_win_nr`, `win_find_nr`).
+    rnd = random.Random(14)
+    cases += [addr_case(rnd) + ["call Out()"] for _ in range(60)]
     return cases
 
 

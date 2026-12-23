@@ -30350,3 +30350,3546 @@ set hls cul | let @/ = 'a'
 let g:w = nvim_open_win(g:fb, 0, {'relative':'editor','row':0,'col':4,'width':8,'height':2,'border':'single'})
 call L(win_getid(), winline(), wincol())
 call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+split | vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:w2 = nvim_open_win(0, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(0, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('4close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+split
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(0, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(0, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+split | vsplit
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+split | vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+split
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+botright split
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+split
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+split
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+split
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(0, 1, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+split | vsplit
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+split
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+botright split
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(0, 1, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, [""])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['abcdefghijklmnopqrstuvwxyz0123456789'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:w2 = nvim_open_win(0, 1, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(0, 1, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+split | vsplit
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:w2 = nvim_open_win(0, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(g:fb, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('%Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('5close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(0, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(0, 1, {'relative':'editor','row':9,'col':26,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('9close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('4quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+vsplit
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['wide 日本語', "tab\there"])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wc')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["alpha", "beta", "gamma", "delta", "epsilon"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, [])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(g:fb, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(g:fb, 0, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('.Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X("windo call L('windo', win_getid())")
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('.close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'hide':1})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'focusable':0})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["one two three four five six seven eight nine ten eleven twelve"])
+split | vsplit
+normal! G$
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 1, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$Wd')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w0)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit!')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$quit')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+split
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['one', 'two'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3})
+let g:w1 = nvim_open_win(0, 0, {'relative':'editor','row':5,'col':14,'width':10,'height':3,'hide':1})
+let g:w2 = nvim_open_win(g:fb, 1, {'relative':'editor','row':9,'col':26,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('+close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('3hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$only')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('$wincmd w')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
+"---
+set nonu noru nosc shm+=I
+function! T(e) abort
+  try
+    let r = eval(a:e)
+    call add(g:log, [a:e, '=>', type(r) == v:t_dict ? sort(items(r)) : r])
+  catch
+    call add(g:log, [a:e, '!!', v:exception])
+  endtry
+endfunction
+function! X(c) abort
+  try
+    exe a:c
+  catch
+    call add(g:log, [a:c, '!!', v:exception])
+  endtry
+endfunction
+function! Wins() abort
+  return map(range(1, winnr('$')), {_, v -> [win_getid(v), win_gettype(v), winbufnr(v), winwidth(v), winheight(v), win_screenpos(v)]})
+endfunction
+function! Info(w) abort
+  let i = getwininfo(a:w)
+  return empty(i) ? [] : map(['winnr', 'winrow', 'wincol', 'width', 'height', 'status_height', 'topline', 'botline', 'textoff'], {_, k -> i[0][k]})
+endfunction
+let g:ev = []
+let g:log = []
+function! L(...) abort
+  call add(g:log, a:000)
+endfunction
+function! Out() abort
+  for l in g:log
+    echo l
+  endfor
+endfunction
+for e in ['WinNew', 'WinEnter', 'WinLeave', 'BufEnter', 'BufLeave', 'BufWinEnter', 'BufWinLeave', 'WinClosed']
+  exe 'autocmd ' . e . ' * call add(g:ev, "' . e . ':" . expand("<abuf>") . ":" . expand("<amatch>"))'
+endfor
+call setline(1, ["a\tb", "日本語の文", "x"])
+let g:fb = bufadd('fbuf') | call bufload(g:fb) | call setbufline(g:fb, 1, ['a', 'b', 'c', 'd', 'e', 'f'])
+let g:ev = []
+command! -addr=windows -range Wr call L('Wr', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -range=% Wd call L('Wd', <line1>, <line2>, <count>, <range>)
+command! -addr=windows -count Wc call L('Wc', <line1>, <line2>, <count>, <range>)
+let g:w0 = nvim_open_win(0, 0, {'relative':'editor','row':1,'col':2,'width':10,'height':3,'focusable':0})
+let g:w1 = nvim_open_win(g:fb, 1, {'relative':'editor','row':5,'col':14,'width':10,'height':3})
+let g:ev = []
+call L(win_getid(), Wins())
+call X('$hide')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('2,$Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('call win_gotoid(g:w1)')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('-close')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call X('Wr')
+call L(win_getid(), winnr(), winnr('$'), bufnr(), Wins())
+call Out()
