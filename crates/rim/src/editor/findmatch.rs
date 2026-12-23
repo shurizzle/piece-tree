@@ -42,28 +42,19 @@ fn prev_is(s: &[u8], col: &mut usize, ch: u8) -> bool {
     }
 }
 
-/// `is_pos_in_string`: `col` is inside a string of the line (an odd number of unescaped quotes before it).
-fn in_string(line: &[u8], col: usize) -> bool {
-    let (mut inside, mut i) = (false, 0);
-    while i < col && i < line.len() {
-        match line[i] {
-            b'\\' => i += 1,
-            b'"' => inside = !inside,
-            _ => {}
-        }
-        i += 1;
-    }
-    inside
-}
-
 /// `check_linecomment`: the column of a `//` comment in the line, else `MAXCOL`.
 pub(super) fn check_linecomment_str(line: &str) -> usize { linecomment(line.as_bytes()) }
 
 fn linecomment(line: &[u8]) -> usize {
+    // One scan that skips strings, char constants and raw strings (9.2.0689).
     let mut p = 0;
-    while let Some(i) = line[p..].iter().position(|&b| b == b'/') {
-        p += i;
-        if line.get(p + 1) == Some(&b'/') && (p == 0 || line[p - 1] != b'*' || line.get(p + 2) != Some(&b'*')) && !in_string(line, p) {
+    while p < line.len() {
+        p = super::indent_c::skip_string(line, p);
+        if p >= line.len() {
+            break;
+        }
+        // A double `/`, unless `*//*`: the end and the start of a C comment.
+        if line[p] == b'/' && line.get(p + 1) == Some(&b'/') && (p == 0 || line[p - 1] != b'*' || line.get(p + 2) != Some(&b'*')) {
             return p;
         }
         p += 1;
@@ -103,20 +94,33 @@ impl Editor {
     /// The match of the bracket at or after byte column `col` of line `line` (`findmatch(NULL, NUL)`); the position (line, byte column)
     /// and whether the motion is linewise (`#if`).
     pub(super) fn findmatch_at(&self, line: usize, col: usize) -> Option<(usize, usize, bool)> {
+        self.findmatch_flags(line, col, false)
+    }
+
+    /// `findmatchlimit(oap, NUL, flags, 0)`; `skipcomm` is `FM_SKIPCOMM`.
+    fn findmatch_flags(&self, line: usize, col: usize, skipcomm: bool) -> Option<(usize, usize, bool)> {
         let cpo = &self.buf.opts.cpoptions;
-        self.findmatchlimit(line, col, '\0', 0, (cpo.contains('%'), cpo.contains('M')), &self.buf.opts.matchpairs)
+        self.findmatchlimit_mt(line, col, '\0', 0, 0, false, skipcomm, (cpo.contains('%'), cpo.contains('M')), &self.buf.opts.matchpairs)
+    }
+
+    /// `buf_has_cstyle_comments`: 'comments' has a `//` or `/*` leader.
+    fn buf_has_cstyle_comments(&self) -> bool {
+        super::comments::option_parts(&self.buf.opts.comments)
+            .iter()
+            .any(|(_, part)| super::comments::split_part(part).1.is_some_and(|l| l.starts_with(b"//") || l.starts_with(b"/*")))
     }
 
     /// `findmatchlimit(NULL, initc, flags, 0)`: `dir` is 1 for `FM_FORWARD`, -1 for `FM_BACKWARD`, 0 for neither; `cpo` is whether
     /// `'cpoptions'` has `%` and `M`; `mps` is the 'matchpairs' to use.
     pub(super) fn findmatchlimit(&self, line: usize, col: usize, initc: char, dir: i32, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
-        self.findmatchlimit_mt(line, col, initc, dir, 0, false, cpo, mps)
+        self.findmatchlimit_mt(line, col, initc, dir, 0, false, false, cpo, mps)
     }
 
     /// `findmatchlimit(NULL, initc, flags, maxtravel)`: `maxtravel` limits the lines traveled (0: no limit), `blockstop` is
-    /// `FM_BLOCKSTOP` (stop at a `{` or `}` in column 0).
+    /// `FM_BLOCKSTOP` (stop at a `{` or `}` in column 0), `skipcomm` is `FM_SKIPCOMM` (skip over comments; the cursor must start
+    /// outside a block comment).
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn findmatchlimit_mt(&self, line: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
+    pub(super) fn findmatchlimit_mt(&self, line: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool, skipcomm: bool, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
         let (cpo_match, cpo_bsl) = cpo;
         let (mut lnum, mut col) = (line, col);
         let mut linep = self.text_line_s(lnum);
@@ -278,8 +282,13 @@ impl Editor {
         let mut start_in_quotes: Option<bool> = None;
         let mut match_pos: Option<(usize, usize)> = None;
         let mut comment_col = usize::MAX;
-        if backwards && comment_dir != 0 {
+        let mut in_block_comment = false;
+        if (backwards && comment_dir != 0) || skipcomm {
             comment_col = linecomment(linep.as_bytes());
+        }
+        // The `//` comment part at the start position is skipped.
+        if skipcomm && !in_block_comment && comment_col != usize::MAX && backwards && col > comment_col {
+            col = comment_col;
         }
         loop {
             // Go to the next position, forward or backward.
@@ -298,8 +307,11 @@ impl Editor {
                     linep = self.text_line_s(lnum);
                     col = linep.len();
                     do_quotes = -1;
-                    if comment_dir != 0 {
+                    if comment_dir != 0 || skipcomm {
                         comment_col = linecomment(linep.as_bytes());
+                    }
+                    if skipcomm && !in_block_comment && comment_col != usize::MAX && col > comment_col {
+                        col = comment_col;
                     }
                 } else {
                     col = linep[..col].char_indices().next_back().map_or(0, |(i, _)| i);
@@ -319,11 +331,31 @@ impl Editor {
                 linep = self.text_line_s(lnum);
                 col = 0;
                 do_quotes = -1;
+                if skipcomm {
+                    comment_col = linecomment(linep.as_bytes());
+                }
             } else {
                 col += ch_at(&linep, col).len_utf8();
             }
             let b = linep.as_bytes();
             let at = |i: usize| b.get(i).copied().unwrap_or(0);
+            // The block comment state with `FM_SKIPCOMM`; markers inside a string are no comments. Backward: the `/` of an end
+            // marker enters a comment, the `*` of a start marker leaves it; forward: the `/` of a start marker enters, the `/` of
+            // an end marker leaves. A marker inside a `//` comment does not count.
+            if skipcomm && comment_dir == 0 && !inquote {
+                let before_lc = comment_col == usize::MAX || col < comment_col;
+                if backwards {
+                    if !in_block_comment && col > 0 && at(col - 1) == b'*' && at(col) == b'/' && before_lc {
+                        in_block_comment = true;
+                    } else if in_block_comment && col > 0 && at(col - 1) == b'/' && at(col) == b'*' {
+                        in_block_comment = false;
+                    }
+                } else if !in_block_comment && at(col) == b'/' && at(col + 1) == b'*' && before_lc {
+                    in_block_comment = true;
+                } else if in_block_comment && col > 0 && at(col - 1) == b'*' && at(col) == b'/' {
+                    in_block_comment = false;
+                }
+            }
             if blockstop && col == 0 && matches!(b.first(), Some(b'{' | b'}')) {
                 if b[0] as char == findc {
                     return Some((lnum, 0, false));
@@ -388,8 +420,10 @@ impl Editor {
                     if b.last() == Some(&b'\\') {
                         do_quotes = 1;
                         if start_in_quotes.is_none() {
-                            inquote = true;
-                            start_in_quotes = Some(true);
+                            inquote = at_start != 0;
+                            if inquote {
+                                start_in_quotes = Some(true);
+                            }
                         } else if backwards {
                             inquote = true;
                         }
@@ -458,8 +492,10 @@ impl Editor {
                             }
                         }
                     }
+                    // Matches inside comments are skipped with `FM_SKIPCOMM`.
+                    let in_comment = skipcomm && (in_block_comment || (comment_col != usize::MAX && col >= comment_col));
                     // A match outside of quotes, and inside of quotes when the start is also inside of quotes.
-                    if (!inquote || start_in_quotes == Some(true)) && (c == initc || c == findc) {
+                    if !in_comment && (!inquote || start_in_quotes == Some(true)) && (c == initc || c == findc) {
                         let mut bslcnt = 0;
                         if !cpo_bsl {
                             let mut cc = col;
@@ -490,8 +526,23 @@ impl Editor {
 
     /// `findmatch(oap, NUL)` from the cursor: the position in the grid of columns and whether the motion is linewise.
     pub(super) fn findmatch_cursor(&self) -> Option<(Pos, bool)> {
+        self.findmatch_cursor_flags(false)
+    }
+
+    /// `nv_percent`: `%` skips parens inside C-style comments as `=` does, but not with `%` in 'cpoptions' or from inside a line
+    /// comment (a match there can still be found).
+    pub(super) fn findmatch_percent(&self) -> Option<(Pos, bool)> {
+        let mut skipcomm = false;
+        if !self.buf.opts.cpoptions.contains('%') && self.buf_has_cstyle_comments() {
+            let comment_col = linecomment(self.buf.doc.text().line(self.win.line).to_string().as_bytes());
+            skipcomm = comment_col == usize::MAX || self.line_byte(self.win.line, self.win.col) < comment_col;
+        }
+        self.findmatch_cursor_flags(skipcomm)
+    }
+
+    fn findmatch_cursor_flags(&self, skipcomm: bool) -> Option<(Pos, bool)> {
         let byte = self.line_byte(self.win.line, self.win.col);
-        let (l, c, linewise) = self.findmatch_at(self.win.line, byte)?;
+        let (l, c, linewise) = self.findmatch_flags(self.win.line, byte, skipcomm)?;
         Some(((l, self.line_col(l, c)), linewise))
     }
 

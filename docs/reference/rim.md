@@ -96,7 +96,7 @@ Grammar: `["x] [count] cmd [char]` or `["x] [count] op [count] (motion [char] | 
 | `<C-Home>` `<C-End>` | linewise / inclusive | `gg`; `G` then `$` (the count is the line) |
 | `gj` `gk` | exclusive | down/up by screen rows (`wrap`; else `j`/`k`), keeping the screen column across consecutive uses (`want_x`); stops at the text edges |
 | `H` `M` `L` | linewise | `nv_scroll`: top/middle/bottom line shown whole (`M`: half the rows the text takes); count = lines from the top/bottom; then `cursor_correct` keeps `scrolloff` lines from the edge unless the text starts/ends there or an operator is pending |
-| `%` | inclusive | the bracket matching the first `()[]{}` at or after the cursor in the line, across lines |
+| `%` | inclusive | the bracket matching the first `()[]{}` at or after the cursor in the line, across lines; when 'comments' has a `//` or `/*` leader and 'cpoptions' no `%`, brackets inside `//` and `/* */` comments are skipped unless the cursor is in a line comment (`nv_percent`, `FM_SKIPCOMM` of `findmatchlimit`, 9.2.0640). C indenting skips them too (9.2.0447); `check_linecomment` skips strings, char constants and raw strings in one scan (9.2.0689) |
 | `N%` | linewise | line at N percent of the text |
 | `n` `N` | exclusive | next/previous match of the last search in its direction (`?` reverses `n`), wrapping, with its offset; the next match may start inside the current one (vim) |
 | `gn` `gN` | exclusive | with an operator: the match under the cursor, else the next/previous one (`dgn`, `cgn` then `.` repeats on the next match). Alone: selects it in Visual. Inside Visual: extends the selection to the end of the next match (`gN`: the start of the previous one); a repeated `gn` moves on |

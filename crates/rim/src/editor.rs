@@ -3400,10 +3400,8 @@ impl Editor {
             // `nv_zet` for `zf`: the operator is checked and 'foldenable' set when it starts, not when its motion is done.
             if strip_counts(&self.pending).ends_with("zf") && strip_counts(&self.pending).trim_start_matches('"').len() <= 3 {
                 if self.fold_manual_allowed(true) {
-                    // `changed_window_setting` only when 'foldenable' changes (end of `nv_zet`).
-                    if !mem::replace(&mut self.win.opts.fold.enable, true) {
-                        self.changed_window_setting();
-                    }
+                    // `set_option_value` only when 'foldenable' changes (end of `nv_zet`).
+                    self.zet_set_foldenable(true);
                 } else {
                     self.pending.clear();
                     self.beep_flush();
@@ -4072,9 +4070,7 @@ impl Editor {
             // `zF` is `zfzf`.
             'z' if arg() == 'F' => {
                 if self.fold_manual_allowed(true) {
-                    if !mem::replace(&mut self.win.opts.fold.enable, true) {
-                        self.changed_window_setting();
-                    }
+                    self.zet_set_foldenable(true);
                     self.normal(Cmd { op: Some(OP_FOLD), key: OP_FOLD, arg: None, ..cmd });
                 } else {
                     self.beep_flush();
@@ -5164,7 +5160,7 @@ impl Editor {
         let remove_comments = self.has_format_option('j');
         let mut prev_was_comment = false;
         if remove_comments {
-            prev_was_comment = self.skip_comment(&self.buf.doc.text().line(first), false, spaces).1;
+            prev_was_comment = self.skip_comment(&self.buf.doc.text().line(first), false, spaces, true).1;
         }
         for _ in 0..times {
             if self.win.line + 1 >= self.line_count() {
@@ -5174,9 +5170,9 @@ impl Editor {
             let next = self.buf.doc.text().line(self.win.line + 1).to_string();
             let mut cut = 0;
             if remove_comments {
-                let (len, is_comment) = self.skip_comment(&next, prev_was_comment, spaces);
+                let (len, is_comment) = self.skip_comment(&next, prev_was_comment, spaces, true);
                 cut = len;
-                prev_was_comment = if prev_was_comment { is_comment } else { self.skip_comment(&next, false, spaces).1 };
+                prev_was_comment = if prev_was_comment { is_comment } else { self.skip_comment(&next, false, spaces, true).1 };
             }
             let rest = &next[cut..];
             let trimmed = if spaces { rest.trim_start_matches([' ', '\t']) } else { rest };

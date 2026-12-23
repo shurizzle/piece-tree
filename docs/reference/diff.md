@@ -100,10 +100,16 @@ line part of them scrolled off. All match. The script of a case is an RPC reques
 Above a line the virtual lines come first, then the filler lines of diff mode; with `w_topfill` on the top line, `win_line` draws
 the last `min(virtual lines, w_topfill)` virtual lines and fills the rest with filler lines (`filler_row`).
 
-The filler rows and the rows of `virt_lines` get the columns of `draw_statuscol` with a negative `v:virtnum` (from `-filler_lines`):
+The filler rows and the rows of `virt_lines` get the columns of `draw_statuscol` with a negative `v:virtnum`, which 0.13 counts
+down from -1 over the rows of each line (`filler_virtnum`: the rows that belong to the line above go on after the rows above that
+line; on the top line the rows `w_topfill` hides are counted, `filler_lines_skip`, `virt_below_skip`):
 `v:lnum` and `v:relnum` are set on the first filler row and on the first one of the line itself (`v:lnum` is the line above for
 the virtual lines below it), the number is never `CursorLineNr`, and the rows `(n_virt_lines - filler_todo) < n_virt_below` calls
 the line above's (Neovim counts the diff filler lines in that too) take its `numhl`, with or without 'statuscolumn'.
+
+`diff_check_ls` (`diff_check_with_linestatus`) and `diff_infold` resume their scan from Neovim's scan finger (e7e29d9b6d:
+`diff_scan_start`, `diff_scan_remember`; blocks and tab pages carry an id for it); a new block or `diff_mark_adjust_tp` drops it.
+`diff_find_change`: text appended to a line is not an added line when its change starts after the leading white space (9.2.1458).
 
 ## Not yet
 

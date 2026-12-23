@@ -62,7 +62,7 @@ fn utf_len(b: &[u8], i: usize) -> usize {
 
 /// `skip_string` of `indent_c.c`: the index after a string, char or raw string at `i`, or `i` when none; past the end it
 /// backs up to the last byte, as the C pointer does.
-fn skip_string(b: &[u8], mut i: usize) -> usize {
+pub(super) fn skip_string(b: &[u8], mut i: usize) -> usize {
     loop {
         if at(b, i) == b'\'' {
             if at(b, i + 1) == 0 {
@@ -459,21 +459,23 @@ impl Editor {
         self.get_indent_lnum(l) as i64
     }
 
-    fn mlim(&self, lnum: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool) -> Option<CPos> {
+    /// `findmatchlimit(NULL, initc, flags, maxtravel)`; `skipcomm` is `FM_SKIPCOMM` (9.2.0447: cindent ignores comments).
+    #[allow(clippy::too_many_arguments)]
+    fn mlim(&self, lnum: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool, skipcomm: bool) -> Option<CPos> {
         if lnum >= self.line_count() {
             return None;
         }
         let line = self.cline(lnum);
         let col = col.min(line.len());
         let cpo = &self.buf.opts.cpoptions;
-        let (l, c, _) = self.findmatchlimit_mt(lnum, col, initc, dir, maxtravel, blockstop, (cpo.contains('%'), cpo.contains('M')), &self.buf.opts.matchpairs)?;
+        let (l, c, _) = self.findmatchlimit_mt(lnum, col, initc, dir, maxtravel, blockstop, skipcomm, (cpo.contains('%'), cpo.contains('M')), &self.buf.opts.matchpairs)?;
         Some(CPos { lnum: l, col: c })
     }
 
     fn ci_find_start_comment(&self, pos: CPos, maxcomment: i64) -> Option<CPos> {
         let mut cur_max = maxcomment;
         loop {
-            let p = self.mlim(pos.lnum, pos.col, '*', -1, cur_max, false)?;
+            let p = self.mlim(pos.lnum, pos.col, '*', -1, cur_max, false, false)?;
             if !is_pos_in_string(&self.cline(p.lnum), p.col) {
                 return Some(p);
             }
@@ -487,7 +489,7 @@ impl Editor {
     fn ci_find_start_rawstring(&self, pos: CPos, maxcomment: i64) -> Option<CPos> {
         let mut cur_max = maxcomment;
         loop {
-            let p = self.mlim(pos.lnum, pos.col, 'R', -1, cur_max, false)?;
+            let p = self.mlim(pos.lnum, pos.col, 'R', -1, cur_max, false, false)?;
             if !is_pos_in_string(&self.cline(p.lnum), p.col) {
                 return Some(p);
             }
@@ -562,7 +564,7 @@ impl Editor {
         let mut maxp = ind_maxparen;
         let mut result = None;
         loop {
-            let Some(trypos) = self.mlim(cur.lnum, cur.col, c as char, 0, maxp, false) else { break };
+            let Some(trypos) = self.mlim(cur.lnum, cur.col, c as char, 0, maxp, false, true) else { break };
             if self.ci_skip2pos(trypos, cino.hash_comment) > trypos.col as i64 {
                 let wk = ind_maxparen - (save.lnum as i64 - trypos.lnum as i64);
                 if wk > 0 {
@@ -602,7 +604,7 @@ impl Editor {
         let save = *cur;
         let mut result = None;
         loop {
-            let Some(tp) = self.mlim(cur.lnum, cur.col, '{', 0, 0, true) else { break };
+            let Some(tp) = self.mlim(cur.lnum, cur.col, '{', 0, 0, true, true) else { break };
             *cur = tp;
             if self.ci_skip2pos(tp, cino.hash_comment) == tp.col as i64 {
                 if let Some(pos) = self.ci_ind_find_start_cors(*cur, cino, None) {
@@ -928,7 +930,7 @@ impl Editor {
                 col += 1;
             }
             cur.col = col;
-            let retval = if let Some(tp) = self.findmatchlimit_mt(cur.lnum, cur.col, '\0', 0, cino.maxparen, false, {
+            let retval = if let Some(tp) = self.findmatchlimit_mt(cur.lnum, cur.col, '\0', 0, cino.maxparen, false, true, {
                 let cpo = &self.buf.opts.cpoptions;
                 (cpo.contains('%'), cpo.contains('M'))
             }, &self.buf.opts.matchpairs) {
@@ -1808,7 +1810,7 @@ impl Editor {
                         let look_col = look_off;
                         cur.lnum = our_paren_pos.lnum;
                         cur.col = look_col + 1;
-                        if let Some(tp2) = self.mlim(cur.lnum, cur.col, ')', 0, cino.maxparen, false) {
+                        if let Some(tp2) = self.mlim(cur.lnum, cur.col, ')', 0, cino.maxparen, false, true) {
                             if tp2.lnum == our_paren_pos.lnum && tp2.col < our_paren_pos.col {
                                 ignore_paren_col = tp2.col + 1;
                             }

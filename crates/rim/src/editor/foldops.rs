@@ -532,7 +532,7 @@ impl Editor {
         }
         let cms = self.buf.opts.commentstring.clone();
         // A line that ends in a comment that is not closed takes the marker as it is (`skip_comment`).
-        let line_is_comment = self.skip_comment(&self.buf.doc.text().line(l), false, false).1;
+        let line_is_comment = self.skip_comment(&self.buf.doc.text().line(l), false, false, false).1;
         let add = match cms.find("%s") {
             Some(p) if !line_is_comment => format!("{}{marker}{}", &cms[..p], &cms[p + 2..]),
             _ => marker.to_string(),
@@ -721,8 +721,10 @@ impl Editor {
     /// `zz`...: the scroll commands). `count0` is the count, 0 without one.
     pub(super) fn nv_zet_fold(&mut self, nchar: char, count0: usize) -> bool {
         let count1 = count0.max(1);
-        let (mut old_fdl, old_fen) = (self.win.opts.fold.level, self.win.opts.fold.enable);
+        // 0.13: the command picks the values; they are set at the end as an assignment sets them.
+        let (mut foldlevel, mut foldenable): (Option<i64>, Option<bool>) = (None, None);
         let lnum = self.win.line as i64 + 1;
+        let fdl = self.win.opts.fold.level;
         match nchar {
             // `zd`, `zD`: delete the fold at the cursor (recursively).
             'd' | 'D' => {
@@ -743,15 +745,15 @@ impl Editor {
                     self.error("E352: Cannot erase folds with current 'foldmethod'");
                 }
             }
-            'n' => self.win.opts.fold.enable = false,
-            'N' => self.win.opts.fold.enable = true,
-            'i' => self.win.opts.fold.enable = !self.win.opts.fold.enable,
+            'n' => foldenable = Some(false),
+            'N' => foldenable = Some(true),
+            'i' => foldenable = Some(!self.win.opts.fold.enable),
             'a' => {
                 if self.has_folding(lnum).is_some() {
                     self.open_fold(lnum, count1);
                 } else {
                     self.close_fold(lnum, count1);
-                    self.win.opts.fold.enable = true;
+                    foldenable = Some(true);
                 }
             }
             'A' => {
@@ -759,53 +761,41 @@ impl Editor {
                     self.open_fold_recurse(lnum);
                 } else {
                     self.close_fold_recurse(lnum);
-                    self.win.opts.fold.enable = true;
+                    foldenable = Some(true);
                 }
             }
             'o' => self.open_fold(lnum, count1),
             'O' => self.open_fold_recurse(lnum),
             'c' => {
                 self.close_fold(lnum, count1);
-                self.win.opts.fold.enable = true;
+                foldenable = Some(true);
             }
             'C' => {
                 self.close_fold_recurse(lnum);
-                self.win.opts.fold.enable = true;
+                foldenable = Some(true);
             }
             'v' => self.fold_open_cursor(),
-            // `zx`: re-apply 'foldlevel' and open folds at the cursor.
-            'x' => {
-                self.win.opts.fold.enable = true;
+            // `zx`: re-apply 'foldlevel' and open folds at the cursor; `zX`: undo manual opens and closes, re-apply 'foldlevel'.
+            'x' | 'X' => {
+                foldenable = Some(true);
                 self.win.fold.invalid.set(true);
-                self.new_fold_level();
-                self.fold_open_cursor();
-            }
-            // `zX`: undo manual opens and closes, re-apply 'foldlevel'.
-            'X' => {
-                self.win.opts.fold.enable = true;
-                self.win.fold.invalid.set(true);
-                old_fdl = -1;
+                foldlevel = Some(fdl);
             }
             'm' => {
-                if self.win.opts.fold.level > 0 {
-                    self.win.opts.fold.level = (self.win.opts.fold.level - count1 as i64).max(0);
-                }
-                old_fdl = -1;
-                self.win.opts.fold.enable = true;
+                foldlevel = Some((fdl - count1 as i64).max(0));
+                foldenable = Some(true);
             }
             'M' => {
-                self.win.opts.fold.level = 0;
-                old_fdl = -1;
-                self.win.opts.fold.enable = true;
+                foldlevel = Some(0);
+                foldenable = Some(true);
             }
             'r' => {
-                let d = self.win.fold.deepest_nesting();
-                self.win.opts.fold.level = (self.win.opts.fold.level + count1 as i64).min(d);
+                let level = (fdl + count1 as i64).min(self.win.fold.deepest_nesting());
+                if level != fdl {
+                    foldlevel = Some(level);
+                }
             }
-            'R' => {
-                self.win.opts.fold.level = self.win.fold.deepest_nesting();
-                old_fdl = -1;
-            }
+            'R' => foldlevel = Some(self.win.fold.deepest_nesting()),
             // `zj`, `zk`: move to the next fold downwards or upwards.
             'j' | 'k' => {
                 if !self.fold_move_to(true, nchar == 'j', count1) {
@@ -814,15 +804,43 @@ impl Editor {
             }
             _ => return false,
         }
-        // Redraw when 'foldenable' changed.
-        if old_fen != self.win.opts.fold.enable {
-            self.changed_window_setting();
+        // Use the same validation, redraw and synchronization as explicit option assignments.
+        let (win, buf) = (self.win.id, self.buf.id);
+        if let Some(fen) = foldenable {
+            self.zet_set_foldenable(fen);
+            if (self.win.id, self.buf.id) != (win, buf) {
+                return true;
+            }
         }
-        // Redraw when 'foldlevel' changed.
-        if old_fdl != self.win.opts.fold.level {
-            self.new_fold_level();
+        if let Some(level) = foldlevel {
+            // Re-apply even an unchanged value to undo manual opens and closes.
+            self.zet_set_option("foldlevel", level);
+        }
+        if nchar == 'x' && (self.win.id, self.buf.id) == (win, buf) {
+            self.fold_open_cursor();
         }
         true
+    }
+
+    /// `set_option_value(kOptFoldenable, fen, OPT_LOCAL)` of the fold commands, only when the value changes.
+    pub(super) fn zet_set_foldenable(&mut self, fen: bool) {
+        if fen != self.win.opts.fold.enable {
+            self.zet_set_option("foldenable", i64::from(fen));
+        }
+    }
+
+    /// `set_option_value(opt, value, OPT_LOCAL)`: the checks, `did_set_*`, the redraw and `OptionSet` of `:let &l:opt = value`.
+    fn zet_set_option(&mut self, name: &'static str, value: i64) {
+        use super::options::Scope;
+        let mut global = self.global_opts.clone();
+        self.win.all_opts.store(&mut global, &self.global_opts);
+        let olds = self.options_before(name, &global, Scope::Local);
+        let r = self.with_local_scope(|e| e.let_option(name, '=', &super::script::Value::Int(value)));
+        match r {
+            Ok(None) => self.options_after(olds, &[name], Scope::Local, false),
+            Ok(Some(m)) | Err(m) if !m.is_empty() => self.error(m),
+            _ => {}
+        }
     }
 }
 
@@ -1121,21 +1139,15 @@ impl Editor {
         (self.win.line, self.win.col) = from;
         self.win.want_set = true;
         let (first, last) = (a.0 as i64 + 1, b.0 as i64 + 1);
-        let old_fen = self.win.opts.fold.enable;
-        match c {
-            'f' | 'F' => {
-                self.win.opts.fold.enable = true;
-                self.fold_create(first, last);
-            }
-            'o' | 'O' => self.op_fold_range(first, last, true, c == 'O'),
-            'c' | 'C' => {
-                self.op_fold_range(first, last, false, c == 'C');
-                self.win.opts.fold.enable = true;
-            }
-            _ => self.delete_fold(first, last, c == 'D'),
+        // `nv_zet` sets 'foldenable' before the operator runs.
+        if matches!(c, 'f' | 'F' | 'c' | 'C') {
+            self.zet_set_foldenable(true);
         }
-        if old_fen != self.win.opts.fold.enable {
-            self.changed_window_setting();
+        match c {
+            'f' | 'F' => self.fold_create(first, last),
+            'o' | 'O' => self.op_fold_range(first, last, true, c == 'O'),
+            'c' | 'C' => self.op_fold_range(first, last, false, c == 'C'),
+            _ => self.delete_fold(first, last, c == 'D'),
         }
     }
 }

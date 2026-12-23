@@ -250,8 +250,10 @@ struct Change {
 }
 
 /// `diff_T`: a block of lines that differ, for each buffer its first line and its count.
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Debug)]
 pub(super) struct Block {
+    /// Who the block is (its address in Neovim), for the scan finger.
+    id: u64,
     lnum: [i64; DB_COUNT],
     count: [i64; DB_COUNT],
     linematched: bool,
@@ -262,8 +264,50 @@ pub(super) struct Block {
     changes: Vec<Change>,
 }
 
+impl Default for Block {
+    /// `diff_alloc_new`: a new block; the list changed, the scan finger is invalidated.
+    fn default() -> Self {
+        FINGER.set(None);
+        let id = NEXT_ID.get();
+        NEXT_ID.set(id + 1);
+        Self { id, lnum: [0; DB_COUNT], count: [0; DB_COUNT], linematched: false, tag: false, has_changes: false, changes: Vec::new() }
+    }
+}
+
+/// `diff_finger_dp`, `diff_finger_tp`, `diff_finger_idx`, `diff_finger_lnum`: where `diff_infold()` and
+/// `diff_check_with_linestatus()` resume their scan (e7e29d9b6d), as Neovim keeps it, also when the list is not in order.
+#[derive(Clone, Copy)]
+struct Finger {
+    tab: u64,
+    idx: usize,
+    lnum: i64,
+    block: u64,
+}
+
+thread_local! {
+    static FINGER: Cell<Option<Finger>> = const { Cell::new(None) };
+    static NEXT_ID: Cell<u64> = const { Cell::new(1) };
+}
+
+/// `diff_scan_start`: the block to start a forward scan for line `lnum` of buffer index `idx`: the finger when it is still valid
+/// and `lnum` did not move backwards, else the first block.
+fn diff_scan_start(d: &DiffTab, idx: usize, lnum: i64) -> usize {
+    match FINGER.get() {
+        Some(f) if f.tab == d.id && f.idx == idx && lnum >= f.lnum => d.blocks.iter().position(|b| b.id == f.block).unwrap_or(0),
+        _ => 0,
+    }
+}
+
+/// `diff_scan_remember`: `le` (the last block the scan saw with `lnum[idx] <= lnum`), else the first block, is the next finger.
+fn diff_scan_remember(d: &DiffTab, idx: usize, lnum: i64, le: Option<usize>) {
+    let block = le.or((!d.blocks.is_empty()).then_some(0)).map(|i| d.blocks[i].id);
+    FINGER.set(block.map(|block| Finger { tab: d.id, idx, lnum, block }));
+}
+
 /// What a tab page knows of its diffs (`tp_diffbuf`, `tp_first_diff`, `tp_diff_invalid`, `tp_diff_update`).
 pub(super) struct DiffTab {
+    /// Who the tab page is, for the scan finger.
+    id: u64,
     bufs: [Option<usize>; DB_COUNT],
     blocks: Vec<Block>,
     invalid: bool,
@@ -280,7 +324,9 @@ impl DiffTab {
 impl Default for DiffTab {
     /// `alloc_tabpage`: a new tab page has its diffs to make (`tp_diff_invalid`).
     fn default() -> Self {
-        Self { bufs: [None; DB_COUNT], blocks: Vec::new(), invalid: true, update: false }
+        let id = NEXT_ID.get();
+        NEXT_ID.set(id + 1);
+        Self { id, bufs: [None; DB_COUNT], blocks: Vec::new(), invalid: true, update: false }
     }
 }
 
@@ -687,6 +733,8 @@ impl Editor {
 
     /// `diff_mark_adjust_tp` for the diffs `d` in which the buffer is `idx`; `line2` is `MAXLNUM` for an insert.
     fn diff_mark_adjust_tp(&self, d: &mut DiffTab, idx: usize, line1: i64, line2: i64, amount: i64, amount_after: i64) {
+        // May shift the lines of the blocks: the finger is invalidated.
+        FINGER.set(None);
         let busy = self.diffg.busy.get();
         if self.diff_internal() {
             // Will update diffs before redrawing. Set _invalid to update the diffs themselves, set _update to also update folds
@@ -1218,7 +1266,23 @@ impl Editor {
             return (0, 0);
         }
         // search for a change that includes "lnum" in the list of diffblocks.
-        let Some(mut dp) = self.diff.borrow().blocks.iter().position(|b| lnum <= b.lnum[idx] + b.count[idx]) else { return (0, 0) };
+        // Resume from the scan finger to avoid restarting at the first block.
+        let found = {
+            let d = self.diff.borrow();
+            let (mut le, mut found) = (None, None);
+            for (i, b) in d.blocks.iter().enumerate().skip(diff_scan_start(&d, idx, lnum)) {
+                if b.lnum[idx] <= lnum {
+                    le = Some(i);
+                }
+                if lnum <= b.lnum[idx] + b.count[idx] {
+                    found = Some(i);
+                    break;
+                }
+            }
+            diff_scan_remember(&d, idx, lnum, le);
+            found
+        };
+        let Some(mut dp) = found else { return (0, 0) };
         if lnum < self.diff.borrow().blocks[dp].lnum[idx] {
             return (0, 0);
         }
@@ -1555,17 +1619,24 @@ impl Editor {
             return true;
         }
         let ctx = self.diffg.opts.context;
-        for b in &d.blocks {
+        // Resume from the scan finger to avoid restarting at the first block.
+        let (mut le, mut result) = (None, true);
+        for (i, b) in d.blocks.iter().enumerate().skip(diff_scan_start(&d, idx, lnum)) {
+            if b.lnum[idx] <= lnum {
+                le = Some(i);
+            }
             // If this change is below the line there can't be any further match.
             if b.lnum[idx] - ctx > lnum {
                 break;
             }
             // If this change ends before the line we have a match.
             if b.lnum[idx] + b.count[idx] + ctx > lnum {
-                return false;
+                result = false;
+                break;
             }
         }
-        true
+        diff_scan_remember(&d, idx, lnum, le);
+        result
     }
 
     /// `diff_move_to(dir, count)` (`]c`, `[c`): the line of the start of the diff block the cursor goes to, None when it does not move.
@@ -2580,7 +2651,12 @@ impl Editor {
         // instead.
         if num == 1 && change_idx == changes.len() {
             let last = &changes[changes.len() - 1];
-            return (0..DB_COUNT).all(|i| i == idx || d.bufs[i].is_none() || last.start_off[i] == INT_MAX);
+            let added = (0..DB_COUNT).all(|i| i == idx || d.bufs[i].is_none() || last.start_off[i] == INT_MAX);
+            // Text appended to a line is not an added line. Leading white space may not be a token when ignoring white space.
+            let c = &dl.changes[0];
+            let line = self.buf.doc.text().line(lnum as usize - 1);
+            let lead = line.bytes().take_while(|&b| b == b' ' || b == b'\t').count() as i64;
+            return added && !(c.start_off[idx] == off && c.start[idx] > lead);
         }
         false
     }

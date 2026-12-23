@@ -155,8 +155,9 @@ impl Editor {
         Leader { len: result, flags }
     }
 
-    /// `get_last_leader_offset`: where the last comment leader of `line` starts, and the start of its flags in 'comments'.
-    pub(super) fn get_last_leader_offset(&self, line: &str) -> Option<(usize, usize)> {
+    /// `get_last_leader_offset`: where the last comment leader of `line` starts, and the start of its flags in 'comments'. With
+    /// `skip_first` a leader with the `f` flag is ignored, unless it is part of a three-piece comment.
+    pub(super) fn get_last_leader_offset(&self, line: &str, skip_first: bool) -> Option<(usize, usize)> {
         let l = line.as_bytes();
         let at = |i: i64| if i >= 0 { l.get(i as usize).copied().unwrap_or(0) } else { 0 };
         let parts = option_parts(&self.buf.opts.comments);
@@ -170,6 +171,9 @@ impl Editor {
             for (start, part) in &parts {
                 let (pf, string) = split_part(part);
                 let Some(com_leader) = string else { continue };
+                if skip_first && pf.contains(&b'f') && !pf.iter().any(|c| b"sme".contains(c)) {
+                    continue;
+                }
                 let mut string = com_leader.clone();
                 if string.first().is_some_and(|&c| white(c)) {
                     if i == 0 || !white(at(i - 1)) {
@@ -234,18 +238,21 @@ impl Editor {
     }
 
     /// `skip_comment`: the length of the comment leader to skip when `process` (0 when the line is no comment or starts with the end of one),
-    /// and whether the line ends in a comment that is not closed.
-    pub(super) fn skip_comment(&self, line: &str, process: bool, include_space: bool) -> (usize, bool) {
+    /// and whether the line ends in a comment that is not closed. `skip_first`: a leader with the `f` flag is no unclosed comment.
+    pub(super) fn skip_comment(&self, line: &str, process: bool, include_space: bool, skip_first: bool) -> (usize, bool) {
         let com = self.buf.opts.comments.as_bytes();
         // The flags of a part up to `COM_END` or the colon: whether the first of them is the end.
         let ends_comment = |from: usize| com[from..].iter().find(|&&c| c == b'e' || c == b':').copied();
-        let is_comment = self.get_last_leader_offset(line).is_some_and(|(_, fl)| ends_comment(fl) != Some(b'e'));
+        let is_comment = self.get_last_leader_offset(line, skip_first).is_some_and(|(_, fl)| ends_comment(fl) != Some(b'e'));
         if !process {
             return (0, is_comment);
         }
         let lead = self.get_leader_len(line, false, include_space);
         let (Some(fl), true) = (lead.flags, lead.len != 0) else { return (0, is_comment) };
-        // The end part of a three-part comment is not removed.
-        (if ends_comment(fl) == Some(b'e') { 0 } else { lead.len }, is_comment)
+        // The end part of a three-part comment is not removed, nor a leader with the `f` flag (it starts a new item) unless it is
+        // part of a three-piece comment.
+        let flags = &com[fl..com[fl..].iter().position(|&c| c == b'e' || c == b':').map_or(com.len(), |n| fl + n)];
+        let (first, three_piece) = (flags.contains(&b'f'), flags.iter().any(|&c| c == b's' || c == b'm'));
+        (if ends_comment(fl) == Some(b'e') || (first && !three_piece) { 0 } else { lead.len }, is_comment)
     }
 }

@@ -729,9 +729,9 @@ impl Editor {
                 self.sol_wanted(l)
             }
             '%' => {
-                // `findmatch(oap, NUL)`: a `#if` is a linewise motion.
+                // `nv_percent`: a `#if` is a linewise motion.
                 self.pending_coladd = Some(0);
-                let (p, linewise) = self.findmatch_cursor()?;
+                let (p, linewise) = self.findmatch_percent()?;
                 (p, if linewise { Kind::Linewise } else { Kind::Inclusive })
             }
             // `nv_wordcmd`: `cw` is `ce` only with a char under the cursor (an empty line is the NUL, which is `dw`'s way) that is

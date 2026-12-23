@@ -24,6 +24,10 @@ Port of Neovim 0.12.6 `fold.c` (and the fold branches of `move.c`, `normal.c`, `
 ## Rules worth knowing
 
 - Lines are Neovim's (from 1, `i64`) inside `fold.rs`; a nested fold's `top` is relative to its parent.
+- 0.13 `nv_zet` (9407d1b59d): the fold commands pick a 'foldenable' (set only when it changes) and a 'foldlevel' (set even when
+  unchanged, to undo manual opens and closes), and set them at the end as `:let &l:opt =` does (`zet_set_option`: the checks,
+  `did_set_*`, the redraw, the wanted column worked out again, `OptionSet`); `zx` opens the folds at the cursor after that. `zf`,
+  `zF` and Visual `zf`/`zF`/`zc`/`zC` set 'foldenable' the same way before the operator runs.
 - `fd_small` is a `Cell`: `check_closed` updates it while the tree is only borrowed.
 - `foldUpdate` and `foldMarkAdjust` run from `Editor::edit` (after `map_marks`) and from `mark_adjust_ex`; the join and `u_savedel`
   calls of `mark_adjust` do not touch folds (`folds = false`): a join deletes the line it joins, which is `del_lines` for folds.

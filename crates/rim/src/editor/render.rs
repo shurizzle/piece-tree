@@ -730,13 +730,62 @@ impl Editor {
         // `win_line`: `virtnum` counts from the first filler row; the rows that `(n_virt_lines - filler_todo) < n_virt_below` says
         // belong to the line above (Neovim counts its diff filler lines in that too) take its `numhl` (`get_line_number_attr`).
         let nvb = fill.iter().filter(|l| l.below).count() as isize;
-        let (nvl, r) = (fill.len().min(shown) as isize, r as isize);
-        let prev = nvl - shown as isize + r < nvb;
+        let (nvl, ri) = (fill.len().min(shown) as isize, r as isize);
+        let prev = nvl - shown as isize + ri < nvb;
         if lay.stc {
-            let set_rel = r == 0 || r == nvb;
-            return self.stc_filler_spans(n as i64 + 1, r as i64 - shown as i64, prev, set_rel, lay.gutter, lay.fdc);
+            let (virtnum, reset) = self.filler_virtnum(n, r);
+            return self.stc_filler_spans(n as i64 + 1, virtnum, prev, reset, lay.gutter, lay.fdc);
         }
         Some(self.filler_gutter_cols(n, lay, prev))
+    }
+
+    /// The filler rows of line `n` as `win_line` sees them: the rows shown, `virt_below_skip`, `filler_lines_skip`, and for each row
+    /// whether it belongs to the line above (`(n_virt_lines - filler_todo) < n_virt_below`).
+    fn filler_groups(&self, n: usize) -> (i64, i64, Vec<bool>) {
+        let fill = self.virt_fill(n);
+        let dfill = self.diff_check_fill(n as i64 + 1);
+        let (nvl, total) = (fill.len() as i64, fill.len() as i64 + dfill);
+        let mut nvb = fill.iter().filter(|l| l.below).count() as i64;
+        let (mut vbs, mut fls, mut filler_lines, mut n_virt) = (0, 0, total, nvl);
+        if n == self.win.top {
+            let topfill = self.win.topfill.max(0).min(total);
+            vbs = nvb.min(nvl - topfill);
+            nvb -= vbs;
+            fls = total - vbs - topfill;
+            filler_lines = topfill;
+            n_virt = nvl.min(filler_lines);
+        }
+        (vbs, fls, (0..filler_lines).map(|k| n_virt - (filler_lines - k) < nvb).collect())
+    }
+
+    /// 0.13 `draw_statuscol`: v:virtnum of filler row `r` of line `n`, and whether the row resets it (v:lnum and v:relnum are set). The
+    /// rows of one line count down from -1 across its rows, the rows above a line first, its virtual lines below after them.
+    fn filler_virtnum(&self, n: usize, r: usize) -> (i64, bool) {
+        let (vbs, fls, rows) = self.filler_groups(n);
+        let lnum_of = |k: usize| n as i64 + 1 - i64::from(rows[k]);
+        // The counter after the text row of the line above: it goes on from the rows above that line that belong to it.
+        let mut counter = 0;
+        if n > 0 && n != self.win.top {
+            let (_, pfls, prows) = self.filler_groups(n - 1);
+            let run = prows.iter().rev().take_while(|&&p| !p).count() as i64;
+            counter = -(pfls + run);
+        }
+        let mut reset = false;
+        for k in 0..=r {
+            let lnum = lnum_of(k);
+            reset = if k == 0 { n == self.win.top || lnum != n as i64 } else { lnum != lnum_of(k - 1) };
+            if reset {
+                let mut reset_virt = if lnum == n as i64 + 1 { fls } else { vbs };
+                // The rows above a line before the top line are not drawn, but they are counted.
+                if lnum < self.win.top as i64 + 1 {
+                    let pf = self.virt_fill(n - 1);
+                    reset_virt += pf.len() as i64 + self.diff_check_fill(n as i64) - pf.iter().filter(|l| l.below).count() as i64;
+                }
+                counter = -reset_virt;
+            }
+            counter -= 1;
+        }
+        (counter, reset)
     }
 
     /// The fold, sign and number columns of a filler row of line `n`; `prev` when the row belongs to the line above.
