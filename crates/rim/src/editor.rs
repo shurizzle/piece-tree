@@ -3577,7 +3577,8 @@ impl Editor {
                     // `do_pending_operator` with `motion_force`: the type of the motion changes (the `o_v` rule still applies, a delete
                     // that takes whole lines does not).
                     let kind = Self::forced_kind(cmd.force, kind);
-                    let start_add = self.adjust_wide_coladd((self.win.line, self.win.col), self.win.coladd);
+                    // No `mark_mb_adjustpos` of the start: 0.13 `nv_optrans` runs `x` as `dl` before `mb_check_adjust_col` (`exec_stuffed`).
+                    let start_add = self.win.coladd;
                     let end_add = self.pending_coladd.take().unwrap_or(0);
                     let end_add = self.adjust_wide_coladd(to, end_add);
                     if cmd.force == Some('\x16') {
@@ -4513,8 +4514,8 @@ impl Editor {
             let mut startspaces = 0usize;
             if l == a.0 {
                 startcol = self.line_byte(l, a.1).min(plen);
-                // Only a Tab holds a partial `coladd`; on a wide char its right half counts as the start (`mark_mb_adjustpos`).
-                if sa > 0 && a.1 < self.line_chars(l) && self.char_at((l, a.1)) == '\t' {
+                // A Tab or a wide char with a `coladd` is partly selected: its blanks, then the bytes after its first one.
+                if sa > 0 && a.1 < self.line_chars(l) {
                     let (cs, e, _) = self.vcols_at((l, a.1));
                     let ce = e.saturating_sub(1);
                     if ce != cs {
@@ -4553,7 +4554,9 @@ impl Editor {
             let from = startcol.min(plen);
             let n = textlen.min(plen.saturating_sub(from));
             out.push_str(&" ".repeat(startspaces));
-            out.push_str(&line[from..from + n]);
+            // shortcut: a wide char cut after its first byte gives U+FFFD for each byte left (Neovim's register holds the bytes),
+            // strings being UTF-8; when strings hold bytes, give it the bytes.
+            out.push_str(&String::from_utf8_lossy(&line.as_bytes()[from..from + n]));
             out.push_str(&" ".repeat(endspaces));
         }
         out

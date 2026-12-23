@@ -43,6 +43,9 @@ Pitfalls: never rewrite a file with `open(p,'w').write(open(p).read())` (it empt
 - The list Tab after hidden text: the cells of a Tab that are the `tab` of 'listchars' are `n_attr` of `win_line` (`list_cells` in `conceal.rs`).
 - The inline text at the end of a line that ends left of a 'nowrap' window follows the start of `win_line`: the walk to `w_leftcol` counts the text too, so the cells still to skip come after it (Normal mode: the text starts at `e + width`), and with the Visual area the text is drawn whole from the first cell.
 - `win_linetabsize` counts the inline text at the end of the line (`linetabsize` in `motion.rs`: `gj` goes down to a row that has only that text).
+- 0.13 `win_find_nr`: a window number counts only the windows that have one (`win_has_winnr`), so `winbufnr(2)`, `winwidth(2)`, `win_screenpos(2)` skip a hidden or unfocusable float as `win_getid(2)` does (`find_win_by_nr_tp`).
+- 0.13 `nv_optrans` runs the `dl` of `x` (and `X`, `D`, `C`, `s`, `S`, `Y`, `&`) inside the command (`exec_stuffed`), before `mb_check_adjust_col`: a `coladd` of 1 on a wide char reaches the operator.
+- A diff window with 'scrollbind' and 'foldmethod' `diff` opens the folds of the others at the matching line when Insert mode starts (`setManualFold` → `diff_lnum_win`, which brings invalid diffs up to date); `diff_set_topline` leaves the top line valid; an empty buffer's `update_topline` asks no diffs.
 
 ## Seeds checked
 

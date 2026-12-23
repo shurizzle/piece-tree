@@ -1594,6 +1594,7 @@ impl Editor {
             if let Some((first, _)) = e.has_folding(e.win.top as i64 + 1) {
                 e.win.top = first as usize - 1;
             }
+            e.set_topline_valid();
         });
     }
 

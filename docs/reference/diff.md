@@ -27,10 +27,14 @@ A port of `diff.c`, function by function under the C names (`diff_buf_add`, `dif
   `diff_need_scrollbind`...) are `Editor::diffg`. A new tab page starts with its diffs invalid, as `alloc_tabpage` does.
 - `diff_check` brings the blocks up to date from functions that only read (`win_get_fill`, the folds): the diffs are in a `RefCell`
   and what `ex_diffupdate` then does to the windows (`diff_redraw`, `DiffUpdated`, its errors) waits for `diff_flush`. The places
-  of Neovim that first ask for the diffs in a command do it at once (`diff_sync`: `update_topline`, the end of a Normal mode command
+  of Neovim that first ask for the diffs in a command do it at once (`diff_sync`: `update_topline` of a buffer that is not empty, the end of a Normal mode command
   with 'scrollbind' or 'cursorbind', `diff_filler()`, `diff_hlID()`, `diff_set_topline`, `diff_move_to`...), and a frame flushes
   what is left (`update_screen`: `diff_redraw` of `need_diff_redraw`). An edit inside one line (`changed_bytes`) asks
   `diff_lnum_win` of another diff window, which updates the diffs when they are invalid, so the text typed after `o` is not in them.
+- `foldOpenCursor` (Insert mode starting, `setManualFold`) in a 'scrollbind' window with 'foldmethod' `diff` opens the fold at the
+  matching line of the other such windows (`diff_lnum_win`, which updates diffs made invalid by the edit that started Insert mode,
+  so `O` then a typed char is matched against the lines before the char). `diff_set_topline` ends with `set_topline_valid`; the top
+  line of a window counts `w_topfill` as its filler (`plines_win_full`), without asking the diffs.
 - `w_botline` gates `linematch` (only blocks on screen are matched); as in Neovim it is approximate after an edit
   (`VALID_BOTLINE_AP`), and `foldUpdateAll` keeps the `w_valid` flags; `foldUpdateIEMS` calls `changed_window_setting` only when a
   fold changed (`fold_changed`).

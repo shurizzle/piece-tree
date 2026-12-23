@@ -4119,7 +4119,8 @@ pub(super) fn find_win_by_nr_tp(e: &mut Editor, v: &Value, tab: usize) -> Option
         ..0 => None,
         0 => Some(e.win.id),
         n if n >= crate::editor::FIRST_WIN_ID as i64 => ids.into_iter().find(|&id| id as i64 == n),
-        n => ids.get(n as usize - 1).copied(),
+        // 0.13 `win_find_nr`: only the windows that have a number count.
+        n => ids.into_iter().filter(|&w| e.win_has_winnr_tp(w, tab)).nth(n as usize - 1),
     }
 }
 

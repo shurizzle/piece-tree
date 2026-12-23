@@ -163,7 +163,8 @@ impl Editor {
     /// The virtual lines drawn above line `lnum` (from 1) that count in its height: all of them, but the ones of the top line that were
     /// scrolled off (`w_topfill`).
     pub(super) fn fill_rows(&self, lnum: isize) -> isize {
-        if lnum == self.win.top as isize + 1 { self.win.topfill.min(self.win_fill(lnum) as i64) as isize } else { self.win_fill(lnum) }
+        // `plines_win_full`: the top line counts `w_topfill`, without asking the diffs.
+        if lnum == self.win.top as isize + 1 { self.win.topfill as isize } else { self.win_fill(lnum) }
     }
 
     /// `plines_correct_topline(wp, lnum, .., limit_winheight = true)`: the rows `lnum` takes, less those scrolled off
@@ -460,11 +461,12 @@ impl Editor {
         if self.win.view.valid & VALID_TOPLINE != 0 {
             return;
         }
-        // (The filler lines below ask for the diffs.)
-        if self.win.opts.diff {
+        let empty = self.nlines() == 1 && self.buf.doc.text().line(0).is_empty();
+        // (The filler lines below ask for the diffs; an empty buffer asks for none, so a change that made them invalid waits.)
+        if self.win.opts.diff && !empty {
             self.diff_sync();
         }
-        // (The `hasFolding` of the lines below works out the folds `foldUpdateAll` left: `checkupdate`.)
+        // (The `hasFolding` of the lines below, and of `curs_columns` after it, works out the folds `foldUpdateAll` left: `checkupdate`.)
         if self.has_any_folding() {
             self.fold_checkupdate();
         }
@@ -472,7 +474,7 @@ impl Editor {
         let (old_top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
         let mut check_botline = false;
         let eof_pressure = self.scrolloffpad_eof_pressure(cur, so);
-        if nl == 1 && self.buf.doc.text().line(0).is_empty() {
+        if empty {
             // `buf_is_empty`
             (self.win.top, self.win.top_sub) = (0, 0);
             let v = &mut self.win.view;

@@ -323,8 +323,28 @@ impl Editor {
         false
     }
 
-    /// `setManualFold(pos, opening, recurse, donep)` for the current window: the line of the next fold that could be closed.
+    /// `setManualFold(pos, opening, recurse, donep)`: the fold at `lnum` of the current window, and in diff mode the one at the
+    /// matching line of each other 'scrollbind' diff window; the line of the next fold that could be closed.
     pub(super) fn set_manual_fold(&mut self, lnum: i64, opening: bool, recurse: bool, donep: Option<&mut u8>) -> i64 {
+        if self.win.opts.fold.is_diff() && self.win.opts.scrollbind {
+            let cur = self.win.id;
+            for w in self.win_list() {
+                if w == cur || !self.window_by_id(w).is_some_and(|x| x.opts.fold.is_diff() && x.opts.scrollbind) {
+                    continue;
+                }
+                // `diff_lnum_win` brings the diffs up to date after a change that made them invalid (`ex_diffupdate`).
+                let dlnum = self.diff_lnum_win(self.win.line as i64 + 1, w);
+                if dlnum != 0 {
+                    // `setManualFoldWin(wp, dlnum, opening, recurse, NULL)`: no `E490` for another window.
+                    self.with_window(w, |e| {
+                        e.fold_checkupdate();
+                        if e.win.fold.set_manual_fold(e.win.opts.fold.level, dlnum, opening, recurse).done & DONE_ACTION != 0 {
+                            e.changed_window_setting();
+                        }
+                    });
+                }
+            }
+        }
         let r = self.win.fold.set_manual_fold(self.win.opts.fold.level, lnum, opening, recurse);
         if !r.found_fold && donep.is_none() {
             self.error(E_NOFOLD);
