@@ -7529,7 +7529,7 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
         "s\x0f",
         "wildchar does not in a macro: it is typed as it is"
     );
-    // `Ctrl_Z` completes anywhere, as 'wildcharm' (Neovim 0.12.7 gives `sNext` with the default 'wildmode').
+    // `Ctrl_Z` completes anywhere, as 'wildcharm' (Neovim 0.13.0 gives `sNext` with the default 'wildmode').
     feed(&mut e, "\x1b");
     e.regs.set_macro('c', ":s\x1a".into());
     feed(&mut e, "@c");
@@ -7573,7 +7573,7 @@ fn lines_and_columns_resize_the_screen_and_ask_the_terminal() {
 )]
 #[test]
 fn insert_completion_menu_and_mode_message() {
-    // What Neovim shows (checked against 0.12.7 by the `compl5` corpus for the menu; the message is `ins_compl_show_statusmsg`).
+    // What Neovim shows (checked against 0.13.0 by the `compl5` corpus for the menu; the message is `ins_compl_show_statusmsg`).
     let mut e = ed("alpha alpine alps\nal");
     e.frame(50, 8);
     feed(&mut e, "G$a\x0e");
@@ -16481,7 +16481,7 @@ fn tab_moved_is_deferred_and_session_write_events_are_for_mksession_only() {
 )]
 #[test]
 fn insert_mode_and_cursorhold_events_follow_neovim() {
-    // Neovim 0.12.7 with `'updatetime'` 100, a pause after each key (`nvim --listen`).
+    // Neovim 0.13.0 with `'updatetime'` 100, a pause after each key (`nvim --listen`).
     let mut e = ed("abc\ndef");
     script(
         &mut e,
@@ -16526,7 +16526,7 @@ fn insert_mode_and_cursorhold_events_follow_neovim() {
 )]
 #[test]
 fn win_scrolled_and_resized_follow_neovim() {
-    // Neovim 0.12.7 in 80x24, a pause after each command (`nvim --listen`).
+    // Neovim 0.13.0 in 80x24, a pause after each command (`nvim --listen`).
     let mut e = ed(&(1..=100)
         .map(|n| n.to_string())
         .collect::<Vec<_>>()
@@ -16605,7 +16605,7 @@ fn win_scrolled_and_resized_follow_neovim() {
 )]
 #[test]
 fn leaving_fires_its_events_once() {
-    // Neovim 0.12.7 in a terminal, `:split` then `:qa!`.
+    // Neovim 0.13.0 in a terminal, `:split` then `:qa!`.
     let mut e = ed("a");
     script(
         &mut e,
@@ -16636,7 +16636,7 @@ fn leaving_fires_its_events_once() {
 )]
 #[test]
 fn nested_command_lines_fire_their_events() {
-    // What Neovim 0.12.7 gives (`feedkeys()` with `x`); the golden corpora cannot have it: Neovim leaves the outer line on the
+    // What Neovim 0.13.0 gives (`feedkeys()` with `x`); the golden corpora cannot have it: Neovim leaves the outer line on the
     // screen there.
     let mut e = ed("");
     script(
@@ -18727,7 +18727,7 @@ fn a_quickfix_window_marks_the_current_entry_and_jumps_on_double_and_ctrl_click(
 )]
 #[test]
 fn redir_to_a_register_writes_it_with_each_message() {
-    // What Neovim 0.12.7 gives (`redir_write` calls `write_reg_contents(redir_reg, .., true)` for each piece), read with `writefile()`: the harness of the corpora loses its redirection to `:redir @r`.
+    // What Neovim 0.13.0 gives (`redir_write` calls `write_reg_contents(redir_reg, .., true)` for each piece), read with `writefile()`: the harness of the corpora loses its redirection to `:redir @r`.
     let mut e = ed("a");
     for c in [
         "let g:seen = []",
@@ -18787,7 +18787,7 @@ fn redir_to_a_register_writes_it_with_each_message() {
 )]
 #[test]
 fn registers_leaves_out_the_register_a_redirection_writes() {
-    // What Neovim 0.12.7 gives (`ex_display`: `name == mb_tolower(redir_reg) || (redir_reg == '"' && yb == y_previous)`), read with
+    // What Neovim 0.13.0 gives (`ex_display`: `name == mb_tolower(redir_reg) || (redir_reg == '"' && yb == y_previous)`), read with
     // `writefile()`: the harness of the corpora loses its redirection to `:redir @r`.
     let mut e = ed("line");
     for c in [
@@ -18825,7 +18825,7 @@ fn registers_leaves_out_the_register_a_redirection_writes() {
 )]
 #[test]
 fn registers_draws_its_title_and_special_chars_in_their_groups() {
-    // As Neovim 0.12.7 draws it (`tools/nvim_ui.py`, 40 x 10): the title in `Title`, `^A`, `^J` and `^I` in `SpecialKey`, the rest plain.
+    // As Neovim 0.13.0 draws it (`tools/nvim_ui.py`, 40 x 10): the title in `Title`, `^A`, `^J` and `^I` in `SpecialKey`, the rest plain.
     let mut e = ed("");
     for c in [
         "call setreg('a', \"x\\x01y\")",
@@ -18888,7 +18888,7 @@ fn registers_draws_its_title_and_special_chars_in_their_groups() {
 )]
 #[test]
 fn autocmd_listing_draws_names_in_title_and_callbacks_in_specialkey() {
-    // As Neovim 0.12.7 draws it (`tools/nvim_ui.py`): title, group and event in `Title`, a callback in `SpecialKey`, its `[desc]` plain.
+    // As Neovim 0.13.0 draws it (`tools/nvim_ui.py`): title, group and event in `Title`, a callback in `SpecialKey`, its `[desc]` plain.
     let mut e = ed("");
     for c in [
         "augroup G",
@@ -18945,7 +18945,7 @@ fn autocmd_listing_draws_names_in_title_and_callbacks_in_specialkey() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn echohl_colors_echo_echon_echomsg_and_the_history() {
-    // As Neovim 0.12.7 draws them (`tools/nvim_ui.py`, 40 columns): each piece of `:echo` and `:echon` (the blank between items too) in
+    // As Neovim 0.13.0 draws them (`tools/nvim_ui.py`, 40 columns): each piece of `:echo` and `:echon` (the blank between items too) in
     // the group `:echohl` set, a char drawn as `^X` in `SpecialKey` without one; `:messages` shows each entry in its own group.
     let mut e = ed("");
     let env = e.buf.opts.env();
@@ -19021,7 +19021,7 @@ fn echohl_colors_echo_echon_echomsg_and_the_history() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn echohl_colors_the_prompt_of_input() {
-    // As Neovim 0.12.7 draws it (`tools/nvim_ui.py`, 40 columns): the lines before the last line break and the prompt of `input()` in
+    // As Neovim 0.13.0 draws it (`tools/nvim_ui.py`, 40 columns): the lines before the last line break and the prompt of `input()` in
     // the group of `:echohl` (`redrawcmdprompt`), the text typed plain. The frames are drawn while `input()` waits for its keys.
     let mut e = ed("");
     let title = Style::Syntax(e.hl_groups.style("Title", e.buf.opts.env()).unwrap());
@@ -19088,7 +19088,7 @@ fn echohl_colors_the_prompt_of_input() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn prompts_for_a_key_are_in_their_groups() {
-    // As Neovim 0.12.7 draws them (`tools/nvim_ui.py`): the question of `:s///c` and of `ask_yesno` in `Question` (`HLF_R`), the message
+    // As Neovim 0.13.0 draws them (`tools/nvim_ui.py`): the question of `:s///c` and of `ask_yesno` in `Question` (`HLF_R`), the message
     // and the buttons of `confirm()` in `MoreMsg` (`HLF_M`).
     let mut e = ed("a\nb");
     let env = e.buf.opts.env();
@@ -19148,7 +19148,7 @@ fn prompts_for_a_key_are_in_their_groups() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn ctrl_e_and_ctrl_y_scroll_while_s_asks() {
-    // Neovim 0.12.7 (8 rows): `:4,$s/a/x/gc`, `^E ^E ^Y ^E y`: the window starts at line 3, line 4 replaced, line 5 asked about.
+    // Neovim 0.13.0 (8 rows): `:4,$s/a/x/gc`, `^E ^E ^Y ^E y`: the window starts at line 3, line 4 replaced, line 5 asked about.
     let mut e = ed(&["a"; 20].join("\n"));
     e.set_size(90, 8);
     let got = at_wait(&mut e, ":4,$s/a/x/gc\n\x05\x05\x19\x05y", |e| {
@@ -19166,7 +19166,7 @@ fn ctrl_e_and_ctrl_y_scroll_while_s_asks() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn s_confirm_waits_and_draws_its_question_as_neovim() {
-    // Recorded from Neovim 0.12.7 (`tools/nvim_ui.py`, 30 x 8): the question wraps over the rows it needs, below a `msgsep` row, in place
+    // Recorded from Neovim 0.13.0 (`tools/nvim_ui.py`, 30 x 8): the question wraps over the rows it needs, below a `msgsep` row, in place
     // of the one before it; the window does not scroll for it.
     let a20 = ["a"; 20].join("\n");
     let q = [
@@ -19268,7 +19268,7 @@ fn a_message_that_scrolls_up_has_the_msgsep_row_above_it() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn typed_lines_and_their_questions_in_a_redirection_as_neovim() {
-    // Recorded from Neovim 0.12.7 with a screen (`tools/nvim_ui.py`, `full_screen`): each typed command line gives a redirection the line
+    // Recorded from Neovim 0.13.0 with a screen (`tools/nvim_ui.py`, `full_screen`): each typed command line gives a redirection the line
     // break it starts with, the column back at 0 (headless Neovim, as the corpora are recorded, does neither). The question of a backwards
     // range is no message: `:redir` gets an Esc as `n` after it (`msg_putchar`), the history nothing.
     let prompt_n = format!("{}n\n", " ".repeat(40));
@@ -19314,7 +19314,7 @@ fn typed_lines_and_their_questions_in_a_redirection_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn the_answer_of_a_question_stays_under_the_ruler_and_the_shown_command() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the question stays with its key until a redraw, each other key on a row
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): the question stays with its key until a redraw, each other key on a row
     // of its own; the ruler of the message row is written over it, the shown command too once a key of Normal mode came.
     let a20 = ["a"; 20].join("\n");
     let q = "Backwards range given, OK to swap (y/n)?";
@@ -21991,7 +21991,7 @@ fn long_typed_lines_and_insert_messages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn message_header_pager_prompt_and_print_rows_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the error header of an option's warning is drawn at once, in
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): the error header of an option's warning is drawn at once, in
     // WarningMsg for the source and LineNr for its line, before the error.
     let a20 = ["a"; 20].join("\n");
     for (fun, want) in [
@@ -22190,7 +22190,7 @@ fn message_header_pager_prompt_and_print_rows_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_typeahead_search_at_hit_enter_keeps_the_message_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): keys typed ahead of the redraw of a hit-enter prompt leave its
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): keys typed ahead of the redraw of a hit-enter prompt leave its
     // message on the screen; the search runs, and the next key redraws.
     let a20 = ["a"; 20].join("\n");
     let press = "Press ENTER or type command to continue";
@@ -22309,7 +22309,7 @@ fn more_rows(text: &str, cmd: &str, keys: &[&str]) -> Vec<MoreShot> {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn colon_at_more_starts_a_command_line_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:` at `-- More --` acts like `q` (`got_int`) but keeps the `:` in
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:` at `-- More --` acts like `q` (`got_int`) but keeps the `:` in
     // the typeahead (`typeahead_noflush`), `cmdline_row = Rows - 1` and `skip_redraw`: the message stays above a command line on the
     // bottom row, and the command it runs writes below it (`:g/a/p`, `:`, `echo 'x'<CR>`, `q`).
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
@@ -22385,7 +22385,7 @@ fn colon_at_more_starts_a_command_line_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn colon_at_more_command_line_does_not_page_again_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (real pty): after `:` at `-- More --`, `lines_left = Rows - 1` lets the command line it
+    // Recorded from Neovim 0.13.0 at 50x6 (real pty): after `:` at `-- More --`, `lines_left = Rows - 1` lets the command line it
     // starts write that many rows before another prompt; `:echo 'x'` joins the kept page without a second `-- More --`, and Enter
     // dismisses the hit-enter prompt to the window (line 5).
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
@@ -22460,7 +22460,7 @@ fn colon_at_more_command_line_does_not_page_again_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn list_buffers_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:ls` typed with five hidden buffers keeps its command line as the first
+    // Recorded from Neovim 0.13.0 at 50x6 (real pty, tmux): `:ls` typed with five hidden buffers keeps its command line as the first
     // row of the message, pauses at `-- More --` before drawing the fifth row (`msg_puts_display`), and `q` ends `buflist_list`:
     // the redirection has the five rows written before the stop.
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
@@ -22540,7 +22540,7 @@ fn list_buffers_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn registers_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:registers` pauses at `-- More --` before drawing the fourth
+    // Recorded from Neovim 0.13.0 at 50x6 (real pty, tmux): `:registers` pauses at `-- More --` before drawing the fourth
     // register (`ex_display` writes the row's pieces before `os_breakcheck` sees `q` at the newline); the redirection has it.
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
     let key_of = |c: char| -> KeyEvent {
@@ -22612,7 +22612,7 @@ fn registers_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn command_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:command` wraps its 57-cell title over two rows, pauses at
+    // Recorded from Neovim 0.13.0 at 50x6 (real pty, tmux): `:command` wraps its 57-cell title over two rows, pauses at
     // `-- More --` right after `msg_putchar('\n')` before Cmd3 (`uc_list` checks `got_int` there): the redirection has that
     // newline alone.
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
@@ -22678,7 +22678,7 @@ fn command_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn autocmd_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:au User` lists the events filtered out of the default group and
+    // Recorded from Neovim 0.13.0 at 50x6 (real pty, tmux): `:au User` lists the events filtered out of the default group and
     // pauses at `-- More --` right after the newline before P3 (`au_show_for_event` checks `got_int` there): the redirection
     // has that newline alone.
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
@@ -22744,7 +22744,7 @@ fn autocmd_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn function_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (real pty, tmux): `:function /^Z/` starts each head with `msg_start()` (the typed
+    // Recorded from Neovim 0.13.0 at 50x6 (real pty, tmux): `:function /^Z/` starts each head with `msg_start()` (the typed
     // command line scrolls away, not kept as a row), pauses at `-- More --` before the sixth head (`list_functions` tests
     // `got_int` at the top of its loop), and the redirection has the sixth head whole (`list_func_head` writes it before the
     // loop sees `got_int`). The order is the slots of `func_hashtab` (recorded from Neovim: Zaops, Zaojr, Zaoje, Zaolh, Zapij,
@@ -22812,7 +22812,7 @@ fn function_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn function_listing_walks_the_hash_table_order_of_neovim() {
-    // Recorded from Neovim 0.12.7 (`--headless -u NONE -n --noplugin`): `:function` lists the functions in the order of the slots
+    // Recorded from Neovim 0.13.0 (`--headless -u NONE -n --noplugin`): `:function` lists the functions in the order of the slots
     // of `func_hashtab` (`list_functions` scans `ht_array`), which here is not the order of their names.
     let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
     e.hl_groups = super::highlight::Highlights::test_palette(false);
@@ -22938,7 +22938,7 @@ fn marks_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn empty_jumps_and_changes_list_title_and_at_end_marker_as_neovim() {
-    // Recorded from Neovim 0.12.7 (`--headless`): both listings always print their title, and the `>` of an index at the end
+    // Recorded from Neovim 0.13.0 (`--headless`): both listings always print their title, and the `>` of an index at the end
     // of an empty list.
     let mut e = Editor::new(Document::new(""), PathBuf::from("scratch"));
     e.hl_groups = super::highlight::Highlights::test_palette(false);
@@ -22955,7 +22955,7 @@ fn empty_jumps_and_changes_list_title_and_at_end_marker_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn jumps_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:jumps` cleans the jump list (`cleanup_jumplist`), keeps its
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:jumps` cleans the jump list (`cleanup_jumplist`), keeps its
     // command line as the first row, pauses at `-- More --` while writing the newline before the fourth entry (`ex_jumps` checks
     // `got_int` right after `msg_putchar('\n')`), and the redirection gets that newline and then the final `>` (`msg_puts("\n>")`
     // after the loop, even when it was interrupted).
@@ -23040,7 +23040,7 @@ fn jumps_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn changes_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:changes` keeps its command line as the first row, pauses at
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:changes` keeps its command line as the first row, pauses at
     // `-- More --` while writing the newline before the fourth entry (`ex_changes` checks `got_int` right after
     // `msg_putchar('\n')`), and the redirection gets that newline and the final `>` (`msg_puts("\n>")`). After `g;` the
     // current entry is marked `>` and no final `>` follows.
@@ -23128,7 +23128,7 @@ fn changes_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn oldfiles_listing_emits_rows_and_stops_on_got_int_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:oldfiles` starts with `msg_start()` (the typed command line
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:oldfiles` starts with `msg_start()` (the typed command line
     // is scrolled away), lists `N: path` rows with the file name translated (`outtrans`), pauses at `-- More --` after the
     // newline of the fifth row (`ex_oldfiles` checks `got_int` at the top of its loop), and the redirection has that newline
     // alone; `:filter` drops the rows whose path does not match, keeping the original numbers; `:oldfiles x` is `E488`;
@@ -23275,9 +23275,104 @@ fn oldfiles_listing_emits_rows_and_stops_on_got_int_as_neovim() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
+fn marks_lists_extmark_namespaces_and_cuts_lines_as_neovim() {
+    // Recorded from Neovim 0.13.0 (`--headless`, and `tools/nvim_ui.py` at 50x8 for the screen): `vim._core.marks` `M.ex_marks`.
+    // `:marks {ns}` lists the extmarks of a namespace (the text trimmed), a namespace without any in the buffer says so, a name of
+    // no namespace is a set of mark names; `:marks` without an argument ends with the namespaces that have extmarks here, also
+    // under a `:filter` that dropped every mark. The line text is cut at `Columns - 15` cells, a Tab stays a Tab: on the screen it
+    // goes to the next tab stop of the message, in `Directory` with the rest.
+    let mut e = ed("  one  \ntwo");
+    e.command("let n = nvim_create_namespace('zz') | let m = nvim_create_namespace('aa')");
+    e.command(
+        "call nvim_buf_set_extmark(0, n, 1, 0, {}) | call nvim_buf_set_extmark(0, n, 0, 2, {})",
+    );
+    e.command("call nvim_buf_set_extmark(0, m, 1, 1, {}) | call nvim_create_namespace('empty')");
+    let redir = |e: &mut Editor, cmd: &str| -> String {
+        e.command("redir => y");
+        e.command(cmd);
+        e.command("redir END");
+        e.eval_text("y").unwrap_or_default()
+    };
+    assert_eq!(
+        redir(&mut e, "marks zz"),
+        "\n    id  line   col text\n     2     1     2 one\n     1     2     0 two"
+    );
+    assert_eq!(
+        redir(&mut e, "filter /qq/ marks zz"),
+        "\n    id  line   col text\n     2     1     2 one\n     1     2     0 two"
+    );
+    assert_eq!(
+        redir(&mut e, "marks empty"),
+        "\nNo extmarks in this buffer for namespace \"empty\""
+    );
+    assert_eq!(
+        redir(&mut e, "filter /qq/ marks"),
+        "\nNo marks set\nExtmark namespaces (use \":marks {ns}\"): aa, zz"
+    );
+    assert!(e.command("marks zza"));
+    assert_eq!(e.msg(), "E283: No marks matching \"zza\"");
+    let mut e = ed(&format!(
+        "\tthird\tline\tend\n  a\n{}\n\tx\ty",
+        "w".repeat(100)
+    ));
+    e.command("set ls=0 nonu nornu ru sc");
+    e.set_size(50, 8);
+    e.frame(50, 8);
+    for c in [
+        "call cursor(3,8) | normal! mb",
+        "call cursor(2,3) | normal! ma",
+        "call cursor(4,1) | normal! md",
+        "normal! gg",
+        "normal! mc",
+    ] {
+        e.command(c);
+    }
+    let w = "w".repeat(34);
+    assert_eq!(
+        redir(&mut e, "marks abcd"),
+        format!(
+            "\n\nmark line  col file/text\n a      2    2 a\n b      3    7 {w}\n c      1    0 third\tline\tend\n d      4    0 x\ty"
+        )
+    );
+    feed(&mut e, ":marks abcd\n");
+    let f = e.frame(50, 8);
+    let dir = Style::Syntax(e.hl_groups.style("Directory", e.buf.opts.env()).unwrap());
+    let rows: Vec<(String, String)> = f.rows[2..7]
+        .iter()
+        .map(|r| {
+            let all: String = r.iter().map(|s| s.text.as_str()).collect();
+            let d: String = r
+                .iter()
+                .filter(|s| s.style == dir)
+                .map(|s| s.text.as_str())
+                .collect();
+            (all.trim_end().to_string(), d)
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            ("mark line  col file/text".to_string(), String::new()),
+            (" a      2    2 a".to_string(), "a".to_string()),
+            (format!(" b      3    7 {w}"), w.clone()),
+            (
+                " c      1    0 third    line    end".to_string(),
+                "third    line    end".to_string()
+            ),
+            (
+                " d      4    0 x        y".to_string(),
+                "x        y".to_string()
+            ),
+        ]
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
 fn marks_filters_args_and_names_as_neovim() {
-    // Recorded from Neovim 0.12.7 (`--headless`): `:marks aB` lists only those marks, a mark past the last line is
-    // `-invalid-`, an argument that matches no mark is `E283`, and a `:filter` that drops every mark prints nothing.
+    // Recorded from Neovim 0.13.0 (`--headless`; `:marks` is `vim._core.marks` `M.ex_marks`): `:marks aB` lists only those marks,
+    // a mark past the last line is `-invalid-`, an argument that matches no mark is `E283`, a `:filter` that drops every mark still
+    // gives `No marks set` (`nvim_echo()` is not filtered), and the line text is as it is (a Tab stays a Tab).
     let _cwd = super::script::golden::CWD_LOCK.write();
     let old = std::env::current_dir().unwrap();
     let dir = std::env::temp_dir().join(format!("rim-marks-args-{}", std::process::id()));
@@ -23319,8 +23414,7 @@ fn marks_filters_args_and_names_as_neovim() {
     );
     assert!(e.command("marks qq"));
     assert_eq!(e.msg(), "E283: No marks matching \"qq\"");
-    // `:filter` drops the `No marks set` message too (`info_whole`).
-    assert_eq!(redir(&mut e, "filter /zzz/ marks"), "");
+    assert_eq!(redir(&mut e, "filter /zzz/ marks"), "\nNo marks set");
     // Visual marks: the pair is sorted (`<' before `>`), and a `'>` alone stands for `<' as `mark_get_visual` gives it.
     e.command("call setpos(\"'>\", [0, 2, 1, 0])");
     assert_eq!(
@@ -23330,7 +23424,7 @@ fn marks_filters_args_and_names_as_neovim() {
     e.command("call setpos(\"'<\", [0, 3, 0, 0])");
     assert_eq!(
         redir(&mut e, "marks <>"),
-        "\n\nmark line  col file/text\n <      2    0 second line\n >      3    0 third^Iline"
+        "\n\nmark line  col file/text\n <      2    0 second line\n >      3    0 third\tline"
     );
     // A `:filter` matching only a line of the current buffer filters the other marks out.
     assert_eq!(

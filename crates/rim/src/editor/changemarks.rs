@@ -589,6 +589,13 @@ impl Editor {
     /// marks of the session, `'` and the special marks, each as a row of the listing with the line text in `Directory`.
     pub(super) fn ex_marks(&mut self, arg: &str) -> Result<(), String> {
         let arg = Some(arg).filter(|a| !a.is_empty());
+        // `:marks {ns}`: the extmarks of a namespace; a name that is none is a set of mark names.
+        if let Some(a) = arg
+            && a.len() > 1
+            && self.show_ns_extmarks(a)
+        {
+            return Ok(());
+        }
         let asked = |c: char| arg.is_none_or(|a| a.contains(c));
         let mut rows: Vec<super::messages::MsgBuf> = Vec::new();
         let mut did_title = false;
@@ -623,7 +630,11 @@ impl Editor {
                     continue;
                 };
                 let current = id == self.buf.id;
-                let Some(name) = self.mark_name(id, lnum_of(mk), 15) else {
+                let Some(name) = (if current {
+                    Some(self.marks_line(lnum_of(mk)))
+                } else {
+                    self.mark_name(id, lnum_of(mk), 15)
+                }) else {
                     continue;
                 };
                 show_one_mark(self, &mut rows, &mut did_title, c, mk, &name, current);
@@ -668,16 +679,117 @@ impl Editor {
             }
         }
         if rows.is_empty() {
-            return match arg {
-                None => {
-                    self.info("No marks set");
-                    Ok(())
-                }
-                Some(a) => Err(format!("E283: No marks matching \"{a}\"")),
-            };
+            match arg {
+                None => self.echo_unfiltered("No marks set".into()),
+                Some(a) => return Err(format!("E283: No marks matching \"{a}\"")),
+            }
+        } else {
+            self.info_rows_each_marked_after_nl(rows);
         }
-        self.info_rows_each_marked_after_nl(rows);
+        if arg.is_none() {
+            let names = self.buf_namespaces();
+            if !names.is_empty() {
+                self.echo_unfiltered(format!(
+                    "Extmark namespaces (use \":marks {{ns}}\"): {}",
+                    names.join(", ")
+                ));
+            }
+        }
         Ok(())
+    }
+
+    /// An `nvim_echo()` of `vim._core.marks`: no `:filter` drops it.
+    fn echo_unfiltered(&mut self, text: String) {
+        let filter = self.scripts.cmod_filter.take();
+        self.info(text);
+        self.scripts.cmod_filter = filter;
+    }
+
+    /// `buf_namespaces` of `vim._core.marks`: the names of the namespaces with extmarks in the current buffer, sorted.
+    fn buf_namespaces(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .ext_ns
+            .iter()
+            .filter(|(_, id)| self.buf.extmarks.iter().any(|m| m.ns == *id))
+            .map(|(n, _)| n.clone())
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// `M.show` of `vim._core.marks`: `:marks {ns}` lists the extmarks of namespace `ns` in the current buffer, in the order of
+    /// `nvim_buf_get_extmarks()`; false when `ns` names no namespace.
+    fn show_ns_extmarks(&mut self, ns: &str) -> bool {
+        let Some(&(_, id)) = self.ext_ns.iter().find(|(n, _)| n == ns) else {
+            return false;
+        };
+        let keys = self.buf.ext_keys();
+        let marks: Vec<(u32, usize, usize)> = keys
+            .iter()
+            .filter(|k| !k.end && self.buf.extmarks[k.mark].ns == id)
+            .map(|k| {
+                let m = &self.buf.extmarks[k.mark];
+                (m.id, m.row, m.col)
+            })
+            .collect();
+        if marks.is_empty() {
+            self.echo_unfiltered(format!("No extmarks in this buffer for namespace \"{ns}\""));
+            return true;
+        }
+        let mut rows = Vec::with_capacity(marks.len() + 1);
+        let mut head = super::messages::MsgBuf::default();
+        head.puts_hl(
+            &format!("{:>6} {:>5}  {:>4} {}", "id", "line", "col", "text"),
+            "Title",
+        );
+        rows.push(head);
+        for (mid, row, col) in marks {
+            let text = self.buf.doc.text().line(row).to_string();
+            let mut r = super::messages::MsgBuf::default();
+            r.puts(&format!(
+                "{mid:6} {:5}  {col:4} {}",
+                row + 1,
+                text.trim_matches(LUA_SPACE)
+            ));
+            rows.push(r);
+        }
+        let filter = self.scripts.cmod_filter.take();
+        self.info_rows_each_marked_after_nl(rows);
+        self.scripts.cmod_filter = filter;
+        true
+    }
+
+    /// `mark_line` of `vim._core.marks`: the line at 1-based `lnum` from its first non-blank, as it is (no char is translated), cut
+    /// before the char that brings its cells (`strdisplaywidth()`) to `Columns - 15`; `-invalid-` when there is no such line.
+    // shortcut: the cut steps over grapheme clusters where `split(text, '\zs')` steps over a char and its composing chars; when an
+    // emoji sequence joined by ZWJ has to be cut in the middle.
+    fn marks_line(&self, lnum: i64) -> String {
+        if lnum <= 0 || lnum > self.line_count() as i64 {
+            return "-invalid-".into();
+        }
+        let line = self.buf.doc.text().line((lnum - 1) as usize).to_string();
+        let text = line.trim_start_matches(LUA_SPACE);
+        let limit = self.cols as i64 - 15;
+        let tabs = self.buf.opts.tabs();
+        let width = |s: &str| {
+            super::graphemes::cells(s, 0, 0, tabs, super::graphemes::Wrap::NONE, usize::MAX)
+                .last()
+                .map_or(0, |c| c.end()) as i64
+        };
+        if width(text) < limit {
+            return text.to_string();
+        }
+        let mut w = 0;
+        let mut end = 0;
+        for c in super::graphemes::cells(text, 0, 0, tabs, super::graphemes::Wrap::NONE, usize::MAX)
+        {
+            w += width(&text[c.a..c.e]);
+            if w >= limit {
+                break;
+            }
+            end = c.e;
+        }
+        text[..end].to_string()
     }
 
     /// `ex_jumps`: the jump list of the window (`cleanup_jumplist` first), the current entry marked `>`, its distance, line
@@ -811,15 +923,7 @@ impl Editor {
         } else {
             mk.line as i64 + 1
         };
-        show_one_mark(
-            self,
-            rows,
-            did_title,
-            c,
-            mk,
-            &self.mark_line(lnum, 15),
-            true,
-        );
+        show_one_mark(self, rows, did_title, c, mk, &self.marks_line(lnum), true);
     }
 
     /// The buffer a file mark is in, when it is not this one.
@@ -1233,6 +1337,9 @@ impl Editor {
     }
 }
 
+/// The chars of Lua's `%s`.
+const LUA_SPACE: [char; 6] = [' ', '\t', '\n', '\x0b', '\x0c', '\r'];
+
 /// `show_one_mark`: the title once, then the row ` %c %6ld %4d <name>`; the name of the current buffer (its line text) in
 /// `Directory`. A mark deleted (`GONE`, lnum 0) or filtered out by `:filter` gives no row.
 fn show_one_mark(
@@ -1257,10 +1364,11 @@ fn show_one_mark(
     }
     let mut row = super::messages::MsgBuf::default();
     row.puts(&format!(" {c} {:6} {:4} ", mk.line + 1, mk.col));
+    // `nvim_echo()` chunks: the text as it is.
     if current {
-        row.outtrans_group(name, "Directory");
+        row.puts_hl(name, "Directory");
     } else {
-        row.outtrans(name);
+        row.puts(name);
     }
     rows.push(row);
 }
