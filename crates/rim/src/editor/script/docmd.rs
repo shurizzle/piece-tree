@@ -144,7 +144,7 @@ pub(super) struct Reader {
     pub base: ReaderBase,
 }
 
-pub(super) enum ReaderBase {
+pub(in crate::editor) enum ReaderBase {
     /// The items of the List of `execute()` number `i` of `State::list_cookies` (`get_list_line`).
     List(usize),
     /// The lines of the user function call number `i` of `State::calls` (`get_func_line`).
@@ -257,7 +257,7 @@ pub(in crate::editor) struct State {
     /// The running calls of user functions, the innermost last (`current_funccal`).
     pub calls: Vec<super::userfunc::FuncCall>,
     /// The line source the next `do_cmdline` reads from, when it is not the file being sourced (`get_func_line`).
-    pub(super) next_base: Option<ReaderBase>,
+    pub(in crate::editor) next_base: Option<ReaderBase>,
     /// `'maxfuncdepth'`.
     pub maxfuncdepth: usize,
     /// `eap->line1` and `line2` of the `:call` that runs: `a:firstline` and `a:lastline`.
@@ -2019,4 +2019,87 @@ pub(in crate::editor) fn expand_env_opt(s: &str, one: bool, halve: bool, keep_un
         i += l;
     }
     out
+}
+
+impl Editor {
+    /// `nvim_parse_cmd(line)` (`parse_cmdline` with `skipmods` false) as far as `exmode.lua` reads it: the full name of the command
+    /// (empty for a range or modifiers alone) and whether `args` has items; `None` where it fails ("Parsing command-line"). The
+    /// range may search or move the cursor: both are put back.
+    pub(in crate::editor) fn nvim_parse_cmd(&mut self, line: &str) -> Option<(String, bool)> {
+        let save = ((self.win.line, self.win.col), self.last_search.clone());
+        let r = self.parse_cmdline_api(line);
+        ((self.win.line, self.win.col), self.last_search) = save;
+        r
+    }
+
+    fn parse_cmdline_api(&mut self, line: &str) -> Option<(String, bool)> {
+        let rest = match cmdline::parse_modifiers(line) {
+            Ok((r, _)) => r,
+            // No command: an empty line or a comment fails, blanks, colons or modifiers alone are a command without a name.
+            // shortcut: modifiers followed by a comment pass (`parse_modifiers` does not say where it stopped), when a caller cares
+            Err(_) => return (!line.is_empty() && !line.trim_start_matches([' ', '\t', ':']).starts_with('"')).then(|| (String::new(), false)),
+        };
+        let name_of = |t: &str| -> usize {
+            if cmdline::one_letter_k(t) || cmdline::one_letter_s(t) {
+                return 1;
+            }
+            let n = t.bytes().take_while(u8::is_ascii_alphabetic).count();
+            if n == 0 && t.starts_with(['@', '!', '=', '>', '<', '&', '~', '#']) { 1 } else { n }
+        };
+        // `find_excmd_after_range`: the command, to know what the range counts.
+        let peek = cmdline::skip_range(rest);
+        let found = cmdline::lookup(&peek[..name_of(peek)]);
+        let ufound = if found.is_none() && peek.starts_with(|c: char| c.is_ascii_uppercase()) {
+            self.find_ucmd(&peek[..peek.bytes().take_while(u8::is_ascii_alphanumeric).count()])
+        } else {
+            super::usercmd::Found::None
+        };
+        let addr_t = match (&found, &ufound) {
+            (Some(d), _) => cmdline::addr_type(d.long),
+            (None, super::usercmd::Found::Cmd(uc, _)) => uc.addr,
+            (None, super::usercmd::Found::Ambiguous) => return None,
+            _ => AddrType::Lines,
+        };
+        let range = self.parse_cmd_address(rest, addr_t, false, matches!(ufound, super::usercmd::Found::Cmd(..)), false).ok()?;
+        let cmd = rest[range.end..].trim_start_matches([' ', '\t', ':']);
+        if cmd.starts_with('"') {
+            return None;
+        }
+        if cmd.is_empty() {
+            return Some((String::new(), false));
+        }
+        let (user, n_full) = match ufound {
+            super::usercmd::Found::Cmd(uc, len) => (Some(uc), len),
+            _ => (None, name_of(peek)),
+        };
+        let dflag = if user.is_some() { None } else { cmdline::delete_flag(&peek[..n_full]) };
+        let def = cmdline::lookup(&peek[..n_full - usize::from(dflag.is_some())]);
+        let (name, argt) = match (def, &user) {
+            (Some(d), _) => (d.long.to_string(), d.argt),
+            (None, Some(u)) => (u.name.clone(), u.argt),
+            (None, None) => return None,
+        };
+        let mut p = &peek[n_full..];
+        // `parse_bang`
+        let forceit = p.starts_with('!') && !matches!(name.as_str(), "substitute" | "&" | "&&" | "~");
+        if forceit {
+            p = &p[1..];
+        }
+        let arg = if name == "!" { p } else { skipwhite(p) };
+        let arg = if argt & TRLBAR != 0 { cmdline::separate_nextcmd(arg, argt, &name).0 } else { arg.to_string() };
+        if (argt & BANG == 0 && forceit && name != "read") || (argt & RANGE == 0 && range.addr_count > 0) {
+            return None;
+        }
+        // `parse_count`: a count of zero (`E939`).
+        if argt & cmdline::COUNT != 0 && arg.starts_with(|c: char| c.is_ascii_digit()) {
+            let after = arg.trim_start_matches(|c: char| c.is_ascii_digit());
+            let counts = argt & cmdline::BUFNAME == 0 || after.is_empty() || after.starts_with([' ', '\t']);
+            if counts && argt & ZEROR == 0 && arg[..arg.len() - after.len()].bytes().all(|c| c == b'0') {
+                return None;
+            }
+        }
+        // `args`: one item with `EX_NOSPC`, else the words.
+        let has_args = if argt & cmdline::NOSPC != 0 { !arg.is_empty() } else { !arg.trim_matches([' ', '\t']).is_empty() };
+        Some((name, has_args))
+    }
 }

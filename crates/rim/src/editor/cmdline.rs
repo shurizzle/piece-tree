@@ -664,7 +664,7 @@ impl Editor {
             KeyCode::Char('c') if ctrl => self.line_leave("\x03", true),
             KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(searching),
             // `ex_normal_busy`: under `:normal` and `feedkeys()` with `x` it is typed as any other key.
-            _ if self.exec_normal == 0 && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
+            _ if !self.ex_normal_busy() && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
                 self.cmdline_open_cmdwin();
                 return;
             }

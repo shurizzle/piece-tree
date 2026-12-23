@@ -1679,6 +1679,9 @@ impl Editor {
 
     /// `eval_to_string_safe`: the value of an expression as a string, none after an error (the message is given).
     fn eval_stl_expr(&mut self, expr: &str) -> Option<String> {
+        if expr.trim() == super::exmode::STC_ITEM {
+            return Some(self.exmode_stc());
+        }
         // `g:actual_curbuf` and `g:actual_curwin` are the current buffer and window, not those of the window the text is for.
         let (cur_win, cur_buf) = self.actual_cur.unwrap_or((self.win.id, self.buf.id));
         self.set_global_var("actual_curbuf", super::script::Value::Str(cur_buf.to_string().into()));

@@ -36,7 +36,11 @@ fn fill_dict(mp: &MapBlock, local: bool) -> Value {
     if let Some(alt) = &mp.alt {
         put("lhsrawalt", string(raw_text(alt)));
     }
-    put("rhs", string(&mp.orig_rhs));
+    // A mapping made by Lua has a "callback" instead of "rhs".
+    // shortcut: rim's Lua callbacks are native, no Funcref stands for them: "callback" is missing, when a script needs to call it
+    if !matches!(mp.rhs[..], [k] if k.code == crate::editor::mapping::K_LUA) {
+        put("rhs", string(&mp.orig_rhs));
+    }
     put("silent", int(i64::from(mp.silent)));
     put("noremap", int(i64::from(mp.noremap != Remap::Yes)));
     put("script", int(i64::from(mp.noremap == Remap::Script)));
@@ -82,6 +86,11 @@ fn get_maparg(e: &mut Editor, a: &[Value], exact: bool) -> Value {
         Ok(Some((mp, local))) => {
             if dict {
                 fill_dict(&mp, local)
+            } else if let [k] = mp.rhs[..]
+                && k.code == crate::editor::mapping::K_LUA
+            {
+                // `rhs_lua`: `nlua_funcref_str`.
+                string(Editor::lua_ref_name(k.mods))
             } else if mp.rhs.is_empty() {
                 string("<Nop>")
             } else {

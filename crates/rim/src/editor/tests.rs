@@ -4323,10 +4323,63 @@ fn command_line_window_from_visual_mode_and_with_a_count() {
     feed(&mut e, "vq/");
     assert_eq!((&e.mode, text(&e).as_str(), e.win.col, e.window_ids().len()), (&Mode::Normal, "", 0, 2));
     feed(&mut e, ":q\n");
-    // `[count]q:` is `:exmode`, no window (Ex mode is not ported: `E492`).
+    // `[count]q:` is `:exmode`: the `[Ex mode]` window in Insert mode (recorded from Neovim 0.13).
     e.msgs.clear();
     feed(&mut e, "3q:");
-    assert_eq!((e.msg(), e.window_ids().len()), ("E492: Not an editor command: exmode", 1));
+    let name = e.buf.name();
+    assert_eq!(
+        (e.window_ids().len(), &e.mode, text(&e).as_str(), name.as_str()),
+        (2, &Mode::Insert, "'<,'>\nq\n", "[Ex mode]")
+    );
+    assert_eq!(
+        script(&mut e, &["echo execute('messages')"]).trim_start(),
+        "Entering Ex mode.  Type \"visual\" to go to Normal mode."
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn dash_e_starts_ex_mode_on_the_last_line() {
+    // `main()` with `-e`: the cursor on the last line, then `:exmode` before the main loop; `1` prints the first line.
+    let mut e = ed("a\nb\nc");
+    e.exmode_start_cursor();
+    e.run_cmdline("exmode");
+    assert_eq!((e.buf.name(), e.window_ids().len()), ("[Ex mode]".to_string(), 2));
+    // The `i` of `M.open` waits in the typeahead: Insert mode starts with the first key.
+    feed(&mut e, "\n");
+    assert_eq!(e.mode, Mode::Insert);
+    assert_eq!(text(&e), "\n\" E501: At end-of-file\n");
+    feed(&mut e, "1\nvisual\n");
+    assert_eq!((e.window_ids().len(), e.win.line, &e.mode), (1, 0, &Mode::Normal));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+#[test]
+fn nvim_parse_cmd_as_ex_mode_reads_it() {
+    // Checked against `nvim_parse_cmd()` of Neovim 0.13: `cmd`, `#args > 0`, or the error.
+    let mut e = ed("a\nb\nc");
+    let cases: &[(&str, Option<(&str, bool)>)] = &[
+        ("2", Some(("", false))),
+        ("  ", Some(("", false))),
+        ("", None),
+        ("\"x", None),
+        ("silent", Some(("", false))),
+        ("silent vi foo", Some(("visual", true))),
+        ("vi", Some(("visual", false))),
+        ("vi | echo 1", Some(("visual", false))),
+        ("1,2vi", None),
+        ("q!", Some(("quit", false))),
+        ("echo! 1", None),
+        ("nosuch", None),
+        ("2\"c", None),
+        ("/b/d", Some(("delete", false))),
+        ("dl", Some(("delete", false))),
+        ("a", Some(("append", false))),
+    ];
+    for (line, want) in cases {
+        assert_eq!(e.nvim_parse_cmd(line), want.map(|(c, a)| (c.to_string(), a)), "{line:?}");
+    }
+    assert_eq!((e.win.line, e.last_search.is_none()), (0, true));
 }
 
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]

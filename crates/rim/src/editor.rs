@@ -31,6 +31,7 @@ mod collate;
 mod builtin;
 mod cmdline;
 mod cmdwin;
+mod exmode;
 mod digraphs;
 mod script;
 pub(crate) use script::delete_tempdir;
@@ -650,6 +651,12 @@ pub struct Editor {
     keys_noremap: bool,
  /// Depth of `run_keys_as`: the keys come from `exec_normal`, not from the terminal.
  exec_normal: usize,
+ /// The levels of `exec_normal` that are `feedkeys(.., 'x!')`: not `ex_normal_busy`.
+ exec_dangerous: usize,
+    /// `Ins.stop_insert_mode`: `:stopinsert` ran, Insert mode ends after the key (`insert_check`).
+    stop_insert_mode: bool,
+ /// Ex mode (`exmode.rs`).
+ exmode: Option<exmode::ExMode>,
  /// 'smoothscroll', which a page scroll turns on while it scrolls (`scroll_with_sms`); no option of it exists.
  sms: bool,
     regs: Registers,
@@ -1273,6 +1280,9 @@ impl Editor {
             key_depth: 0,
             keys_noremap: false,
  exec_normal: 0,
+ exec_dangerous: 0,
+            stop_insert_mode: false,
+ exmode: None,
  sms: false,
             regs: Registers::default(),
             cur_reg: None,

@@ -214,7 +214,7 @@ impl Editor {
     }
 
     /// `discard_current_exception`.
-    pub(super) fn discard_current_exception(&mut self) {
+    pub(in crate::editor) fn discard_current_exception(&mut self) {
         if let Some(ex) = self.scripts.current_exception.clone() {
             self.discard_exception(&ex, false);
         }

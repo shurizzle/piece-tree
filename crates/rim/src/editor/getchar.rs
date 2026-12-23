@@ -731,6 +731,12 @@ impl Editor {
     fn run_tkey(&mut self, t: TKey) -> bool {
         let ev = t.ev.filter(|_| !matches!(t.key.code, K_PLUG | K_SNR | K_IGNORE | K_COMMAND));
         let Some(ev) = ev else {
+            // The callback of a mapping made by Lua, native in rim.
+            if t.key.code == super::mapping::K_LUA {
+                self.exmode_lua();
+                self.may_stop_insert();
+                return !self.quit;
+            }
             // `<Cmd>`: the keys up to the `<CR>` are an Ex command, run in the mode there is.
             if t.key.code == K_COMMAND {
                 let mut text = String::new();
@@ -756,6 +762,7 @@ impl Editor {
                 if one {
                     self.insert_one_done();
                 }
+                self.may_stop_insert();
                 return go && !self.quit;
             }
             // `<Ignore>` is nothing. A `<Plug>` or `<SNR>` that no mapping took is typed as its name where text is typed (a command line, Insert

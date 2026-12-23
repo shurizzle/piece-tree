@@ -72,12 +72,19 @@ fn run() -> io::Result<u8> {
     // `-r`/`-L` recovery mode, `-p[N]` tab pages, `-c`/`+cmd`/`--cmd` commands, `--` ends the options.
     let (mut diff, mut no_swap, mut recovery, mut files, mut options, mut shadafile) = (false, false, false, Vec::<PathBuf>::new(), true, None::<String>);
     let mut tabs: Option<i64> = None;
+    // `-e`/`-E`: Ex mode (`params.exmode`); rim reads stdin only for `-`, so `-E` (`input_istext`) is `-e`.
+    let mut exmode = false;
     let (mut commands, mut pre_commands) = (Vec::<String>::new(), Vec::<String>::new());
     let mut argv = env::args_os().skip(1);
     while let Some(a) = argv.next() {
         let text = a.to_string_lossy().into_owned();
         if options && a == "-d" {
             diff = true;
+        } else if options && (a == "-e" || a == "-E") {
+            exmode = true;
+        } else if options && (a == "-es" || a == "-Es" || (exmode && a == "-")) {
+            // shortcut: `-es` and `-e -` (`silent_mode`, `vim._core.exmode.run()` over stdin) are not ported, when batch Ex scripts are needed
+            return Err(io::Error::new(io::ErrorKind::Unsupported, format!("{text}: silent Ex mode is not supported")));
         } else if options && let Some(n) = parse_dash_p(&text) {
             tabs = Some(n);
         } else if options && a == "-n" {
@@ -181,9 +188,17 @@ fn run() -> io::Result<u8> {
     } else if !editor.swap_after_start() {
         return Ok(1);
     }
+    // Ex starts at the last line of the file.
+    if exmode {
+        editor.exmode_start_cursor();
+    }
     editor.finish_start();
     for c in &commands {
         editor.run_cmdline(c);
+    }
+    // Interactive Ex mode (`-e`/`-E`): the `[Ex mode]` window before the main loop.
+    if exmode && !editor.quitting() {
+        editor.run_cmdline("exmode");
     }
     if editor.quitting() {
         return Ok(editor.exit_status());

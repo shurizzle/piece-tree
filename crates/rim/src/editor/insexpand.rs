@@ -1511,7 +1511,7 @@ impl Editor {
     /// 'complete' is checked. A match asked for by a key (`compl_pending`) is inserted now, before the other matches are found.
     pub(super) fn ins_compl_check_keys(&mut self, frequency: i32, in_func: bool) {
         // Don't check when reading keys from a script, :normal or feedkeys(). That would break the test scripts.
-        if !in_func && self.exec_normal > 0 {
+        if !in_func && self.ex_normal_busy() {
             return;
         }
         // Only do this at regular intervals

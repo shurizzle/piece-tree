@@ -29,6 +29,8 @@ pub(super) const K_SNR: i32 = -21245;
 pub(super) const K_PLUG: i32 = -21501;
 pub(super) const K_IGNORE: i32 = -13821;
 pub(super) const K_COMMAND: i32 = -26877;
+/// `K_LUA`: the callback of a mapping made by Lua (`<Lua N>`); rim's are native, `mods` says which.
+pub(super) const K_LUA: i32 = -26621;
 
 /// A key: a char, or the negative number of a key of its own (`K_UP`), and the modifiers in front of it that are not
 /// part of it (`<M-a>`, `<C-A>` before it is simplified).
@@ -213,7 +215,7 @@ impl MapTable {
 
     /// The part of `do_map` that adds a mapping: the same left side in these modes loses them, and one left with
     /// none is the place of the new one. `Err` is `<unique>` finding one.
-    fn define(&mut self, mode: u16, new: MapBlock, unique: bool) -> Result<(), ()> {
+    pub(super) fn define(&mut self, mode: u16, new: MapBlock, unique: bool) -> Result<(), ()> {
         let h = self.slot(mode, new.lhs[0]);
         let list = self.list_mut(h);
         // The twin of a simplified left side never replaces a mapping that was made by hand, nor is it refused for it.
@@ -650,7 +652,11 @@ fn show_map(mp: &MapBlock, local: bool) -> String {
         Remap::Yes => ' ',
     });
     s.push(if local { '@' } else { ' ' });
-    if mp.rhs.is_empty() {
+    if let [k] = mp.rhs[..]
+        && k.code == K_LUA
+    {
+        s.push_str(Editor::lua_ref_name(k.mods));
+    } else if mp.rhs.is_empty() {
         s.push_str("<Nop>");
     } else {
         s.push_str(&display_keys(&mp.rhs, false));

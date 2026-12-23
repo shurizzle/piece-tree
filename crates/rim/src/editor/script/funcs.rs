@@ -5049,7 +5049,7 @@ pub(super) fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `feedkeys({keys} [, {mode}])`: with 'x' the keys run now, as typed with 't' (an unfinished command or Insert mode ends as
 /// with Esc, as in `:normal`).
-// shortcut: the flags 'L', 'c' and '!' do nothing, when someone needs a mapping or a key that is not run at once
+// shortcut: the flags 'L' and 'c' do nothing; with '!' (no `ex_normal_busy`) Insert mode or a command line still ends when the keys run out, where Neovim waits for typed keys, when someone needs a mapping or a key that is not run at once
 fn f_feedkeys(e: &mut Editor, a: &[Value]) -> Value {
     let Some(keys) = e.str_chk(&a[0]) else { return int(0) };
     let flags = a.get(1).and_then(|v| e.str_chk(v)).unwrap_or_default();
@@ -5064,11 +5064,15 @@ fn f_feedkeys(e: &mut Editor, a: &[Value]) -> Value {
         }
         // `n`: the keys are not mapped.
         e.keys_noremap = noremap;
+        // `!`: not `ex_normal_busy` (`nvim_feedkeys`).
+        let dangerous = usize::from(flags.contains('!'));
+        e.exec_dangerous += dangerous;
         if typed {
             e.run_typed_keys(&all);
         } else {
             e.run_keys_untyped(&all);
         }
+        e.exec_dangerous -= dangerous;
         e.keys_noremap = false;
     } else {
         // The keys wait in the typeahead: they run when the command that is running is done (`run_feedq`).

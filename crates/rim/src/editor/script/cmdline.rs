@@ -224,6 +224,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("e", "edit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
     c("vie", "view", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
+    // `ex_edit` too: no `CMD_visual` case anywhere.
+    c("vi", "visual", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
     c("sv", "sview", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
 
     c("fin", "find", RANGE | BANG | XFILE | EXTRA | NOSPC | CMDARG | ARGOPT | TRLBAR | NEEDARG),
@@ -232,6 +234,8 @@ pub(super) const CMDS: &[CmdDef] = &[
 
     c("int", "intro", TRLBAR),
     c("upt", "uptime", 0),
+    c("exm", "exmode", TRLBAR),
+    c("stopi", "stopinsert", BANG | TRLBAR),
     c("log", "log", EXTRA | TRLBAR),
 
     c("redr", "redraw", BANG | TRLBAR),

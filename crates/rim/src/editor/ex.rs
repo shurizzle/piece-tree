@@ -1048,7 +1048,16 @@ impl Editor {
         let (n, r) = (c.name, c.range.as_ref());
         // `do_exedit` of `:view` and `:sview`: `:edit` and `:split` with `readonlymode` set.
         let view = abbr(n, "vie", "view") || abbr(n, "sv", "sview");
-        let n = if !view { n } else if n.starts_with('s') { "split" } else { "edit" };
+        let n = if abbr(n, "vi", "visual") {
+            // `:visual` is `ex_edit` (`do_exedit`), as `:edit`.
+            "edit"
+        } else if !view {
+            n
+        } else if n.starts_with('s') {
+            "split"
+        } else {
+            "edit"
+        };
         // `:view` of the buffer it has reads it again: `readfile` with `readonlymode` sets 'readonly'.
         let view_reload = view && n == "edit" && (a.is_empty() || self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))));
         let before = self.buf.id;
@@ -1401,6 +1410,16 @@ impl Editor {
             }
             "changes" => {
                 self.ex_changes();
+                Ok(())
+            }
+            _ if abbr(n, "exm", "exmode") => {
+                self.ex_exmode();
+                Ok(())
+            }
+            // `ex_stopinsert`: Insert mode ends after the key that runs it, as with Esc (`insert_check`).
+            _ if abbr(n, "stopi", "stopinsert") => {
+                self.insert_one = None;
+                self.stop_insert_mode = true;
                 Ok(())
             }
             _ if abbr(n, "upt", "uptime") => {

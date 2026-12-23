@@ -204,7 +204,7 @@ impl Editor {
             return self.error(E1292);
         }
         if kind == ':' && count.is_some_and(|c| c > 0) {
-            // shortcut: `:exmode` (Ex mode) is not ported and gives `E492`, port with Ex mode.
+            // `[count]q:`: Ex mode (`E565` on textlock).
             self.command("exmode");
             return;
         }

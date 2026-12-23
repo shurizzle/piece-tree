@@ -104,7 +104,7 @@ impl Editor {
     }
 
     /// `set_buffer_lines`: sets (or appends after) line `lnum` of `buf` to `lines`; 0 is OK, 1 is FAIL.
-    pub(super) fn set_buffer_lines(&mut self, buf: usize, lnum_arg: i64, append: bool, lines: &Value) -> i64 {
+    pub(in crate::editor) fn set_buffer_lines(&mut self, buf: usize, lnum_arg: i64, append: bool, lines: &Value) -> i64 {
         let lnum = lnum_arg + i64::from(append);
         let Some(b) = self.buffer(buf) else { return 1 };
         if (buf != self.buf.id && b.unloaded) || lnum < 1 {

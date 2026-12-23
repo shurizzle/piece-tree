@@ -1802,6 +1802,12 @@ fn sysfuncs_cases_match_neovim() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
 #[test]
+fn exmode_cases_match_neovim() {
+    run("exmode", include_str!("cases/exmode.vim"), include_str!("cases/exmode.golden"));
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; compares scripts with recorded output")]
+#[test]
 fn hlfuncs_cases_match_neovim() {
     run("hlfuncs", include_str!("cases/hlfuncs.vim"), include_str!("cases/hlfuncs.golden"));
 }
