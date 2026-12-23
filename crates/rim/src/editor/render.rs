@@ -1805,6 +1805,16 @@ impl Editor {
             // The line attribute of the cell in the virtual column `x`.
             let line_at = move |x: usize| cul_line_style.filter(|_| dcul_x(x)).or(line_style).or(high_cul.filter(|_| dcul_x(x))).map(|line| LineAttr { line, search: searches.0, cur_search: searches.1 });
             let char_ve_line = (matches!(self.mode, Mode::Visual(VKind::Char)) && self.win.coladd > 0).then_some(self.win.line);
+            // The cell past the end of the line is in the area too where the vcols of the area start and of the line end meet once the cells
+            // extmark-conceal hides are left out (0.13: `fromcol` is `GETVCOL_DISP`, `wlv.vcol` does not count them); a block only on the
+            // lines of its corners (`Visual.start.lnum`, the cursor line).
+            let eol_disp = visual && match &cells {
+                Some(c) => (n == self.anchor.0 || n == self.win.line) && c.start < c.end && self.vcol2disp_vcol(n, c.start) == self.linetabsize_disp(n),
+                None => {
+                    let len = self.line_chars(n);
+                    !sel.is_empty() && sel.start < len && (sel.end > len || n < self.anchor.0.max(self.win.line)) && self.area_starts_at_disp_eol(n, sel.start)
+                }
+            };
             let style_at0 = |i: usize, x0: usize, x1: usize| {
                 // `MATCH_END`: asks whether a window match ends at the cluster `i` (answer `NonTextEdge`, which no text has), for the blanks
                 // 'linebreak' adds after it (`on_last_col`).
@@ -1820,7 +1830,8 @@ impl Editor {
                 // The cell past the end of the line (a query with no cell, `usize::MAX`) is in the area only where the area starts
                 // ("Invert at least one char" of `win_line`: `wlv.vcol == wlv.fromcol`).
                 let eol_ok = x0 != usize::MAX || !visual || sel.start == i || eol_ve;
-                if char_end && eol_ok && (sel.contains(&i) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start)) {
+                let eol_disp = x0 == usize::MAX && eol_disp;
+                if eol_disp || (char_end && eol_ok && (sel.contains(&i) || cells.as_ref().is_some_and(|c| x0 < c.end && x1 > c.start))) {
                     // The colors of a window match under the area are in its cells too (`hl_combine_attr(search_attr, area_attr)`).
                     area_over(confirm, syntax.get(i).copied().flatten(), matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i).map(|(_, s)| *s), line_at(x0))
                 } else if let Some((_, s)) = matches.get(matches.partition_point(|(r, _)| r.end <= i)).filter(|(r, _)| r.start <= i) {
@@ -2018,7 +2029,8 @@ impl Editor {
                                 };
                                 (gap, sbr_style)
                 };
-                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, &cc_at, if wrap { k * ww.rest } else { self.win.left }, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, &|i| ext_hl.iter().find(|e| e.0 == i).map(|e| e.1).or_else(|| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl))).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(h & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
+                    let eol_hidden = || self.decor_conceals_eol(n);
+                    let flow_row = cflow.as_ref().map(|f| conc_row_spans(&f.rows[k], (wrap && k > 0 && ww.head() > 0).then(|| f.breaks.get(k - 1).map(|&b| gap_at(k, Some(b.saturating_sub(1))))).flatten(), s, &style_at, &cc_at, if wrap { k * ww.rest } else { self.win.left }, lctx_flow.as_ref(), tabs, self.win.opts.rightleft, (k + 1 == f.rows.len()).then(|| (graphemes::count(s), if wrap { ww.rest } else { text_w }, &eol_hidden as &dyn Fn() -> bool)), &|i| ext_hl.iter().find(|e| e.0 == i).map(|e| e.1).or_else(|| conc_line.and_then(|segs| segs.iter().find(|s| s.range.contains(&i)).map(|s| s.hl))).filter(|h| *h != 0).map_or(conceal_style, |h| if h & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(h & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(h, e)) })));
                     let emu_row = flow_row.or_else(|| emu.as_ref().map(|e| {
                         let t = &e[k];
                         let (head, body) = if k > 0 && !sbr_shown.is_empty() && t.starts_with(sbr_shown.as_str()) { t.split_at(sbr_shown.len()) } else { ("", t.as_str()) };
@@ -4497,7 +4509,7 @@ pub(super) fn row_spans(line: &str, whole: &str, base: usize, vcol0: usize, styl
 /// `cc(cluster, x, style)` puts 'colorcolumn' and 'cursorcolumn' into the style of a cell at column `x0 + x` (the cells as shown: hidden
 /// text takes none, `vcol_hlc`).
 #[allow(clippy::too_many_arguments)]
-fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str, style_at: &dyn Fn(usize, usize, usize) -> Style, cc: &dyn Fn(usize, usize, Style) -> Style, x0: usize, list: Option<&ListCtx>, tabs: graphemes::Tabs, rl: bool, conceal_style: &dyn Fn(usize) -> Style) -> Vec<Span> {
+fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str, style_at: &dyn Fn(usize, usize, usize) -> Style, cc: &dyn Fn(usize, usize, Style) -> Style, x0: usize, list: Option<&ListCtx>, tabs: graphemes::Tabs, rl: bool, eol: Option<(usize, usize, &dyn Fn() -> bool)>, conceal_style: &dyn Fn(usize) -> Style) -> Vec<Span> {
     use conceal::Item;
     let mut spans: Vec<Span> = Vec::new();
     let mut push = |style: Style, text: &str| {
@@ -4604,6 +4616,26 @@ fn conc_row_spans(items: &[conceal::Item], gap: Option<(Style, Style)>, s: &str,
                     push(cc(usize::MAX, x0 + x, Style::NonText), e.encode_utf8(&mut [0; 4]));
                 }
                 x += 1;
+            }
+        }
+    }
+    // The line break of the last row is a cell of the area as in `row_spans` (`win_line`: "Invert at least one char"), unless the `eol` of
+    // 'listchars' stands there. A conceal that goes on past the end of the line leaves its `conceal_attr` in the cell (`decor_conceal` at
+    // the NUL). A row that fills the window has its last cell colored instead ("just overwrite that one").
+    if let Some((len, w, nul_hidden)) = eol.filter(|_| !items.iter().any(|it| matches!(it, Item::Eol))) {
+        let st = style_at(len, usize::MAX, usize::MAX);
+        if area_cell(st) {
+            let st = if nul_hidden() { conceal_style(len.saturating_sub(1)) } else { st };
+            if x < w {
+                push(st, " ");
+            } else if let Some(last) = spans.last_mut() {
+                // (The cell keeps its char: only its attribute is the one of the line break.)
+                let g = graphemes::iter(&last.text).next_back().unwrap_or("").to_string();
+                last.text.truncate(last.text.len() - g.len());
+                if last.text.is_empty() {
+                    spans.pop();
+                }
+                spans.push(Span { style: st, text: g });
             }
         }
     }

@@ -368,6 +368,24 @@ impl Editor {
         if v == usize::MAX { v } else { self.extconceal_vcol_map(l, v, true, true) }
     }
 
+    /// Whether the cell of cluster `start` of line `l` is where the line ends once the cells extmark-conceal hides are left out (`win_line`:
+    /// `wlv.vcol == wlv.fromcol` at the NUL, both displayed vcols).
+    pub(super) fn area_starts_at_disp_eol(&self, l: usize, start: usize) -> bool {
+        !self.extconceal_spans(l).is_empty() && self.vcol2disp_vcol(l, self.vcols_at((l, start)).0) == self.linetabsize_disp(l)
+    }
+
+    /// Whether a decoration conceals the line break of line `l` too (a range that goes on to the next line): `decor_conceal` at the NUL.
+    pub(super) fn decor_conceals_eol(&self, l: usize) -> bool {
+        let text = self.buf.doc.text().clone();
+        let nl = text.line_end(l);
+        let over = |a: usize, b: usize| a <= nl && b > nl;
+        self.buf.syntax.as_ref().is_some_and(|s| s.conceals(&text, text.line_to_offset(l)..(nl + 1).min(text.len())).iter().any(|(r, _, _)| over(r.start, r.end)))
+            || self.buf.extmarks.iter().any(|m| {
+                let at = |(row, col): (usize, usize)| if row >= text.line_count() { text.len() } else { (text.line_to_offset(row) + col).min(text.line_end(row)) };
+                m.conceal.is_some() && !m.invalid && m.end.is_some_and(|e| over(at((m.row, m.col)), at(e)))
+            })
+    }
+
     /// `linetabsize_disp`: `linetabsize` without the cells extmark-conceal hides.
     pub(super) fn linetabsize_disp(&self, l: usize) -> usize {
         let spans = self.extconceal_spans(l);

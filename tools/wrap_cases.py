@@ -743,6 +743,33 @@ def tsconceal_cases():
             # (A line whose hidden text makes it take more rows than were counted is drawn over the next one by the incremental redraw of Neovim: the screen is drawn whole.)
             b += ["redraw!", "let g:d = Win()", "echo g:r", "echo g:d"]
             cases.append("\n".join(b))
+    # The cell of the line break in a Visual area that starts on text hidden up to the end of the line (`wlv.vcol == wlv.fromcol` in
+    # displayed vcols): in the area's colors, in `Conceal` when the conceal goes on past the line, on the last cell of a full row.
+    EOL = [
+        ("", ['y = "ab"', 'z = 1'], ["call cursor(1, 8)"], "vj"),
+        ("", ['y = "ab"', 'z = 1'], ["call cursor(1, 1)"], "v$"),
+        ("", ['y = "ab"', 'z = 1'], ["call cursor(1, 8)"], "v$"),
+        ("", ['print(z) -- cc', 'z = 1'], ["call cursor(1, 11)"], "vj"),
+        ("", ['z = 1', 'print(z) -- cc'], ["call cursor(1, 1)"], "vjfc"),
+        ("", ['z = 1', 'print(z) -- cc'], ["call cursor(1, 1)"], "vj$"),
+        ("", ['print(z) -- cc', 'print(z) -- cc', 'z'], ["call cursor(1, 11)"], "vjj"),
+        ("set cole=1", ['print(z) -- cc', 'z = 1'], ["call cursor(1, 11)"], "vj"),
+        ("set cole=3", ['y = "ab"', 'z = 1'], ["call cursor(1, 8)"], "vj"),
+        ("set cul", ['print(z) -- cc', 'z = 1'], ["call cursor(1, 11)"], "vj"),
+        ("", ['abcdefghij = 1-- c', 'z = 1'], ["vsplit", "vertical resize 14", "call cursor(1, 16)"], "vj"),
+        ("", ['abcdefghijk = 1-- c', 'z = 1'], ["vsplit", "vertical resize 14", "call cursor(1, 17)"], "vj"),
+        ("set nowrap", ['abcdefghij = 1-- c', 'z = 1'], ["vsplit", "vertical resize 14", "call cursor(1, 16)"], "vj"),
+        ("", ['abcdefghijklm-- c', 'z = 1'], ["vsplit", "vertical resize 14", "call cursor(1, 15)"], "vj"),
+        ("", ['print(z) -- cc', 'print(z) -- cc', 'z'], ["call cursor(1, 11)"], "\\<C-v>j$"),
+        ("", ['print(z)    -- cc', 'z = 1'], ["call cursor(1, 13)"], "vj"),
+        ("", ['--[[x', 'x]] print(x)', 'z'], ["vsplit", "vertical resize 5", "call cursor(1, 5)"], "vj"),
+        ("", ['ab --[[x', 'x]] print(x)'], ["vsplit", "vertical resize 2", "call cursor(1, 4)"], "vj"),
+    ]
+    for extra, lines, pre, keys in EOL:
+        b = ["set nonu noru nosc nosmd tgc", "set cole=2", "set cocu=nv"] + ([extra] if extra else []) + ["set ft=lua"] + HELP2
+        b += ["call setline(1, [%s])" % ", ".join(q(l) for l in lines)] + pre
+        b += ["call feedkeys(\"%s\", 'xt')" % keys, "redraw!", "let g:d = Win()", "echo g:d"]
+        cases.append("\n".join(b))
     return cases
 
 
