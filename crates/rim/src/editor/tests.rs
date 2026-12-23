@@ -11073,7 +11073,7 @@ fn inline_text_before_the_cursor_scrolls_a_nowrap_window_as_neovim_does() {
 #[test]
 #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
 fn clicks_on_inline_text_go_where_neovim_puts_them() {
-    // `inline_mouse.cases` (`tools/inline_mouse_oracle.py`): `mode()`, `getpos('v')`, `getpos('.')` and the wanted column of Neovim 0.12.7 after a
+    // `inline_mouse.cases` (`tools/inline_mouse_oracle.py`): `mode()`, `getpos('v')`, `getpos('.')` and the wanted column of Neovim 0.13.0 after a
     // click, or a click and a drag, on lines with inline virtual text.
     use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use std::time::{Duration, Instant};

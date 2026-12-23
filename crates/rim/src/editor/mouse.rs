@@ -713,28 +713,35 @@ impl Editor {
             return (line, k as isize, below);
         }
         let (mut r, mut line, mut first, mut below) = (row as isize, self.win.top, true, false);
+        let fill_of = |line: usize, first: bool| if first { self.win.topfill as isize } else { self.win_fill(line as isize + 1) };
         while r > 0 {
-            // The filler lines are not part of the rows of the line.
-            r -= if first { self.win.topfill as isize } else { self.win_fill(line as isize + 1) };
+            // The filler lines are not part of the rows of the line, but a row on them is a row of the line.
+            let fill = fill_of(line, first);
             let (n, last, folded) = self.plines_full(line as i64 + 1, false);
             let mut count = n as isize - if folded { 0 } else { self.fill_rows(line as isize + 1) };
             if first {
                 count -= self.skip_rows() as isize;
             }
-            if count > r {
+            if count + fill > r {
                 break;
             }
             if last as usize >= self.line_count() {
                 below = true;
                 break;
             }
-            r -= count;
+            r -= count + fill;
             line = last as usize;
             first = false;
         }
         if below {
             return (line, 0, true);
         }
+        let fill = fill_of(line, first);
+        // A "below" virtual line goes to the line above it, not to the one it is drawn with.
+        if line > 0 && r + self.win_fill(line as isize + 1) - fill < self.virt_below_count(line) as isize {
+            return (line - 1, r - fill, false);
+        }
+        r -= fill;
         (line, r + if first { self.skip_rows() as isize } else { 0 }, false)
     }
 

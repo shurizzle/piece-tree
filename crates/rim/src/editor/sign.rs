@@ -199,9 +199,8 @@ fn isprintc(c: char) -> bool {
     }
 }
 
-/// `init_sign_text` for a defined sign. It writes the chars where `sign_text[cells]` is, as the C does, also past the two cells of the
-/// array: the next ones are `sn_line_hl`, `sn_text_hl`, `sn_cul_hl`, `sn_num_hl` and `sn_priority` of the struct, and a failed text
-/// leaves what it wrote. Past those the C code writes outside the struct: that is not copied.
+/// `init_sign_text` for a defined sign. A char that is not printable or does not fit in the two cells fails before it is written,
+/// leaving the chars written before it.
 fn init_sign_text(d: &mut SignDef, text: &str) -> Result<(), String> {
     // A backslash is taken out, so that a blank can be used; the char after it stays.
     let mut s = String::new();
@@ -213,30 +212,18 @@ fn init_sign_text(d: &mut SignDef, text: &str) -> Result<(), String> {
             s.push(c);
         }
     }
-    let write = |d: &mut SignDef, i: usize, v: u32| match i {
-        0 | 1 => d.text[i] = v,
-        2 => d.line_hl = v as usize,
-        3 => d.text_hl = v as usize,
-        4 => d.cul_hl = v as usize,
-        5 => d.num_hl = v as usize,
-        6 => d.priority = i64::from(v as i32),
-        _ => {}
-    };
     let mut cells = 0;
     for g in super::graphemes::iter(&s) {
         let first = g.chars().next().unwrap_or('\0');
-        write(d, cells, schar(g));
-        if !isprintc(first) {
+        let w = super::graphemes::width(g, 8);
+        if !isprintc(first) || cells + w > 2 {
             return Err(format!("E239: Invalid sign text: {s}"));
         }
-        let w = super::graphemes::width(g, 8);
+        d.text[cells] = schar(g);
         if w == 2 {
-            write(d, cells + 1, 0);
+            d.text[cells + 1] = 0;
         }
         cells += w;
-    }
-    if cells > 2 {
-        return Err(format!("E239: Invalid sign text: {s}"));
     }
     if cells < 1 {
         d.text[0] = 0;

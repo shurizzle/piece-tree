@@ -11,7 +11,8 @@ join moves the mark) and a copy of the text and the highlight groups of its defi
 keeps them, and the name is then shown as `[Deleted]`). The marks of a buffer are kept in the order of Neovim's mark tree: by position, and
 an older mark before a newer one at the same position. `getbufinfo()` has the `signs` of the buffer in that order; `sign_getplaced()`
 and the listing sort them by line, priority, id and age (`sign_row_cmp`, `sign_item_cmp`). A sign without text and without any group is
-placed but not seen by `sign_getplaced()` and the listing (`mt_decor_sign`).
+placed but not seen by `sign_getplaced()` and the listing (`mt_decor_sign`). A `text=` with a char that is not printable or past the two
+cells gives `E239` before writing that char (`init_sign_text`): the chars before it stay in the definition, nothing else changes.
 
 ## Signs follow the text
 

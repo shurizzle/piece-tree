@@ -1544,6 +1544,8 @@ impl Editor {
         let ext_lines: Vec<Vec<(Range<usize>, Style)>> = (0..visible.len()).map(ext_of).collect();
         // `decor_attr`: the colors of the marks are those of the text, with the syntax (`hl_combine_attr(syntax_attr, extmark_attr)`), under
         // the line attribute, the matches and the Visual area.
+        // The colors of the captures alone: the gaps of a row ('showbreak', 'breakindent') take no mark's color but one with `hl_eol`.
+        let syntax_only = syntax.clone();
         let syntax: Rc<Vec<LineStyles>> = if decor.is_empty() { syntax } else { Rc::new(decor.into_iter().map(|(c, _)| c.into()).collect()) };
         let compl_ins = self.ins_compl_col_range().filter(|(line, _, _)| active && *line < text.line_count()).map(|(line, r, g)| {
             let base = text.line_to_offset(line);
@@ -1755,6 +1757,7 @@ impl Editor {
             let ext_here = ext_lines.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
             let styles_rc = syntax.get(n - self.win.top);
             let syntax = styles_rc.map_or(&[][..], |s| &s[..]);
+            let syntax_only = syntax_only.get(n - self.win.top).map_or(&[][..], |s| &s[..]);
             let cells = block.as_ref().filter(|(lines, _)| lines.contains(&n)).map(|(_, c)| c.clone());
             // Diff mode: the `diff_hlf` of each byte of the line, and whether it is the cursor line of a window that shows it.
             // (By cluster column, as `style_at`, the end of the line last.)
@@ -1985,8 +1988,11 @@ impl Editor {
                                     let in_left_text = r.row_vcol(kb) < ww.row_start(kb) && cluster_at(s, first).is_some_and(|c| (ww.row_start(kb) - r.row_vcol(kb)).checked_sub(ww.head() * kb.saturating_sub(ww.row_of(r.row_vcol(kb))).saturating_sub(1)).is_some_and(|gap| gap <= { let (l, r) = tabs.virt_at(c.start); l + r }));
                                     let prev = forced.unwrap_or(if r.row_vcol(kb) < ww.row_start(kb) && !in_left_text { first } else { first.saturating_sub(1) });
                                     let li = n.wrapping_sub(visible.start);
-                                    let ext = ext_lines.get(li).and_then(|v| v.iter().find(|(rg, _)| rg.contains(&prev))).map(|(_, st)| *st);
-                                    let syn = syntax.get(prev).copied().flatten();
+                                    // A gap shows no buffer text: only a mark with `hl_eol` colors it (`gap_attr_save`).
+                                    // shortcut: the combined color of the marks over the char is used when one of them has `hl_eol`, upgrade when a case mixes them.
+                                    let eol_mark = self.buf.extmarks.iter().any(|m| m.hl_eol && m.hl != 0 && !m.invalid && m.end.is_some_and(|e| (m.row, m.col) <= (n, prev) && (n, prev) < e));
+                                    let ext = ext_lines.get(li).and_then(|v| v.iter().find(|(rg, _)| rg.contains(&prev))).map(|(_, st)| *st).filter(|_| eol_mark);
+                                    let syn = if eol_mark { syntax.get(prev) } else { syntax_only.get(prev) }.copied().flatten();
                                     // A hidden char before the break leaves its conceal color (the capture's group, or `Conceal`) in `decor_attr`.
                                     let conc_prev = conc_line.and_then(|segs| segs.iter().position(|sg| sg.range.contains(&prev) && sg.hl & conceal::TS_GROUP != 0).map(|mut j| { while segs[j].ch.is_none() && j > 0 && segs[j - 1].range.end >= segs[j].range.start { j -= 1; } &segs[j] })).map(|sg| if sg.hl == 0 { conceal_style } else if sg.hl & conceal::TS_GROUP != 0 { self.code_planes(|e| self.hl_groups.style_of_id(sg.hl & !conceal::TS_GROUP, e)) } else { self.both_planes(|e| self.hl_groups.style_of_id(sg.hl, e)) });
                                     let (ext, syn) = if conc_prev.is_some() { (conc_prev, None) } else { (ext, syn) };

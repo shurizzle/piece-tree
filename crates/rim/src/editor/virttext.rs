@@ -479,6 +479,14 @@ impl super::Editor {
         self.virt_fill(n).len()
     }
 
+    /// `decor_virt_lines(.., &num_below, ..)`: how many of the virtual lines above line `n` (from 0) belong below the line before it.
+    pub(super) fn virt_below_count(&self, n: usize) -> usize {
+        if n == 0 || self.virt_fill_count(n) == 0 {
+            return 0;
+        }
+        self.buf.extmarks.iter().filter(|m| !m.invalid && m.row + 1 == n).filter_map(|m| m.vl.as_ref()).filter(|l| !l.above).map(|l| l.lines.len()).sum()
+    }
+
     /// The row of a virtual line: blanks to the text column (the first one with `virt_lines_leftcol`), then its chunks up to the window edge.
     /// `gut` is the columns left of the text (`render.rs` `filler_gutter`), none when the line starts in the first column.
     pub(super) fn virt_line_row(&self, line: &VtLine, w: usize, gutter: usize, gut: Option<Vec<Span>>, tabs: graphemes::Tabs) -> Vec<Span> {
