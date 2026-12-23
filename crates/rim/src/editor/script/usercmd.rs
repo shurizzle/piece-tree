@@ -222,7 +222,7 @@ fn white_at(s: &str) -> usize {
 }
 
 /// `uc_mods`: the command modifiers as text, in Neovim's order, in double quotes when `quote`.
-fn uc_mods(m: &Mods, tabnr: i64, quote: bool) -> String {
+pub(super) fn uc_mods(m: &Mods, tabnr: i64, quote: bool) -> String {
     let mut v: Vec<String> = Vec::new();
     let flags = [
         (m.browse, "browse"),

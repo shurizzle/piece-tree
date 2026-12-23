@@ -105,6 +105,37 @@ pub(super) fn f_swapinfo(e: &mut Editor, a: &[Value]) -> Value {
     Value::dict(swapfile_dict(&fname))
 }
 
+/// `format_swap` of `vim._core.swapfile`: a swap file as the rows `vim.ui.select()` shows for it (`:recover`).
+pub(in crate::editor) fn format_swap(e: &mut Editor, path: &str) -> String {
+    let d = swapfile_dict(path);
+    let get = |k: &str| d.get(k).map(Value::text).unwrap_or_default();
+    let base = std::path::Path::new(path).file_name().map_or(path.into(), |s| s.to_string_lossy().into_owned());
+    let mtime = match d.get("mtime") {
+        Some(t) => {
+            let v = super::strfuncs::f_strftime(e, &[Value::Str("%a %b %d %H:%M:%S %Y".into()), t.clone()]);
+            e.tv_str(&v)
+        }
+        None => "?".into(),
+    };
+    let mut lines = vec![base, format!("             dated: {mtime}")];
+    if let Some(err) = d.get("error") {
+        lines.push(format!("         [{}]", err.text()));
+    } else {
+        let fname = get("fname");
+        lines.push(format!("         file name: {}", if fname.is_empty() { "[No Name]" } else { &fname }));
+        lines.push(format!("          modified: {}", if get("dirty") == "1" { "YES" } else { "no" }));
+        let (user, host) = (get("user"), get("host"));
+        let parts: Vec<String> = [("user name", user), ("host name", host)].into_iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| format!("{k}: {v}")).collect();
+        if !parts.is_empty() {
+            lines.push(format!("         {}", parts.join("   ")));
+        }
+        if let Some(Value::Int(pid)) = d.get("pid").filter(|p| matches!(p, Value::Int(n) if *n > 0)) {
+            lines.push(format!("        process ID: {pid} (STILL RUNNING)"));
+        }
+    }
+    lines.join("\n")
+}
+
 /// `swapfile_dict`: block 0 of the swap file `fname` (`ZeroBlock`).
 fn swapfile_dict(fname: &str) -> DictMap {
     use std::io::Read;

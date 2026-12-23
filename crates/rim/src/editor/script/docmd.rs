@@ -1411,7 +1411,8 @@ impl Editor {
                     if let Some(n) = self.scripts.ea.count {
                         (line2, addr_count) = (n as i64, addr_count.max(1));
                     }
-                    self.ex_tag_cmd(long, forceit, if addr_count > 0 { line2 } else { 1 }, rest);
+                    let m = super::usercmd::uc_mods(&mods, self.cur_tabnr() as i64, false);
+                    self.ex_tag_cmd(long, m, forceit, if addr_count > 0 { line2 } else { 1 }, rest);
                     Ok(())
                 }
                 // quickfix.c

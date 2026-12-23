@@ -41,9 +41,11 @@ folds ('foldopen' `tag`) follow.
 ## Commands and keys
 
 `:tag`, `:tselect`, `:tjump`, `:stag`, `:stselect`, `:stjump` (a split, `:vertical` too; 'switchbuf' `useopen`, `vsplit`),
-`:ptag`, `:ptselect`, `:ptjump`, `:ptnext`... and `:ppop` (the preview window, 'previewheight'), `:ltag`. `:tselect` lists the
-matches (`print_tag_list`: priority, kind, name, file, the extra fields and the command, `>` at the current one) and asks a number
-with `Type number and <Enter> (q or empty cancels): ` (`prompt_for_input`: the keys are not mapped, `InputLine::no_mapping`).
+`:ptag`, `:ptselect`, `:ptjump`, `:ptnext`... and `:ppop` (the preview window, 'previewheight'), `:ltag`. `:tselect` and an
+ambiguous `:tjump` hand the matches to `vim.ui.select()` (`select_tag_match`, `select_tag` of `vim._core.tag`; the default
+picker is `script::ui_select`, `inputlist()` of `Select a tag:` and `N: {item}` rows: `>` at the current match, priority, kind
+padded to 4 cells, name padded to the longest plus 2 (at least 18), file), roll back the pending tag stack change, and the
+answer queues `<Cmd>[mods] {N}tag {name}<CR>` (`stag` for `:stselect`/`:stjump`; `feedkeys(…, 'in')`) in the typeahead.
 `Ctrl+]` (with a count, in Visual mode the area), `g]`, `g Ctrl+]`, `CTRL-W ]`, `CTRL-W Ctrl+]`, `CTRL-W }` (preview),
 `CTRL-W g]`, `CTRL-W g Ctrl+]`, `CTRL-W g}` (`nv_ident`, `do_nv_ident`: the identifier under the cursor, `E349`), Ctrl-click
 and Ctrl-right-click.

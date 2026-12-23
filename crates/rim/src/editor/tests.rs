@@ -13310,7 +13310,7 @@ fn oldfiles_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     // is scrolled away), lists `N: path` rows with the file name translated (`outtrans`), pauses at `-- More --` after the
     // newline of the fifth row (`ex_oldfiles` checks `got_int` at the top of its loop), and the redirection has that newline
     // alone; `:filter` drops the rows whose path does not match, keeping the original numbers; `:oldfiles x` is `E488`;
-    // `:browse oldfiles` asks for a number and edits that file.
+    // `:browse oldfiles` picks a file with `vim.ui.select()` (0.13) and edits it.
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
     let key_of = |c: char| -> KeyEvent { match c { '\n' => KeyCode::Enter.into(), c => KeyCode::Char(c).into() } };
     let _cwd = super::script::golden::CWD_LOCK.write();
@@ -13374,9 +13374,9 @@ fn oldfiles_listing_emits_rows_and_stops_on_got_int_as_neovim() {
     e.command("filter! /old_2/ oldfiles");
     e.command("redir END");
     assert_eq!(e.eval_text("y").unwrap(), "\n1: old_1.txt\n3: old_3.txt\n4: old_4.txt\n5: old_5.txt\n6: old_6.txt\n7: old_7.txt\n8: old_8.txt\n");
-    // Empty `v:oldfiles` still writes the `msg_start` newline.
+    // Empty `v:oldfiles`: `No old files` (0.13 `ex_oldfiles` of `vim._core.ex_cmd`).
     e.command("let v:oldfiles = []");
-    assert_eq!(redir(&mut e, "oldfiles"), "\n");
+    assert_eq!(redir(&mut e, "oldfiles"), "\nNo old files");
     // Trailing characters and the bang.
     assert!(e.command("oldfiles x"));
     assert_eq!(e.msg(), "E488: Trailing characters: x");

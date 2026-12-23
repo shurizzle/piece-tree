@@ -1204,10 +1204,10 @@ impl Editor {
         self.vim_vars.borrow_mut().insert("swapcommand".into(), Value::Str(format!(":{command}\r").into()));
     }
 
-    /// `-r` without a file: the text `recover_names(NULL, true)` prints.
+    /// `-r` without a file: `recover_names(NULL, false, list)` handed to `list_swaps`.
     pub fn recover_list_string(&mut self) -> String {
         let matches = self.recover_matches(None);
-        self.recover_list_text(None, &matches)
+        self.recover_list_text(&matches)
     }
 
     /// `recover_names(fname, false, NULL, nr, ..)`: the swap files of the directories of 'directory'.
@@ -1265,63 +1265,15 @@ impl Editor {
         out
     }
 
-    /// The listing of `recover_names(.., true, ..)`.
-    fn recover_list_text(&mut self, fname: Option<&str>, matches: &[String]) -> String {
+    /// `list_swaps` of `vim._core.swapfile`: `N. ` and the `format_swap` rows of each swap file, `-- none --` (no line break)
+    /// when there is none.
+    fn recover_list_text(&mut self, matches: &[String]) -> String {
         let mut out = String::from("Swap files found:\n");
-        if fname.is_some() {
-            // The heading of each directory is printed in the order of 'directory'; the matching names are grouped as
-            // Neovim does (one heading per directory, its files in order).
-            let dirs = self.global_opts.directory.clone();
-            let mut dirp = dirs.as_str();
-            let mut idx = 0usize;
-            while !dirp.is_empty() {
-                let dir = copy_option_part(&mut dirp, ",");
-                let head = if dir == "." { "   Using specified name:\n".to_string() } else { format!("   In directory {}:\n", home_replace(&dir)) };
-                out.push_str(&head);
-                let here: Vec<&String> = matches.iter().filter(|m| {
-                    let parent = std::path::Path::new(m).parent().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
-                    (dir == "." && !m.contains('/')) || dir == "." && parent.is_empty() || dir.trim_end_matches('/') == parent.trim_end_matches('/')
-                }).collect();
-                if here.is_empty() {
-                    out.push_str("      -- none --\n");
-                } else {
-                    for f in here {
-                        idx += 1;
-                        out.push_str(&format!("{idx}.    {}\n", &f[path_tail(f)..]));
-                        out.push_str(&swapfile_info_text(f));
-                    }
-                }
-            }
-        } else {
-            let dirs = self.global_opts.directory.clone();
-            let mut dirp = dirs.as_str();
-            let mut idx = 0usize;
-            while !dirp.is_empty() {
-                let dir = copy_option_part(&mut dirp, ",");
-                if dir == "." {
-                    out.push_str("   In current directory:\n");
-                } else {
-                    out.push_str(&format!("   In directory {}:\n", home_replace(&dir)));
-                }
-                let one_dir = matches.iter().filter(|m| {
-                    if dir == "." {
-                        let p = std::path::Path::new(m);
-                        p.parent().is_none_or(|p| p.as_os_str().is_empty())
-                    } else {
-                        m.starts_with(&format!("{}/", dir.trim_end_matches('/'))) || m.starts_with(&dir)
-                    }
-                });
-                let mut any = false;
-                for f in one_dir {
-                    any = true;
-                    idx += 1;
-                    out.push_str(&format!("{idx}.    {}\n", &f[path_tail(f)..]));
-                    out.push_str(&swapfile_info_text(f));
-                }
-                if !any {
-                    out.push_str("      -- none --\n");
-                }
-            }
+        if matches.is_empty() {
+            out.push_str("   -- none --");
+        }
+        for (i, f) in matches.iter().enumerate() {
+            out.push_str(&format!("{}. {}\n", i + 1, super::script::format_swap(self, f)));
         }
         out
     }
@@ -1354,31 +1306,16 @@ impl Editor {
             if matches.len() == 1 {
                 matches[0].clone()
             } else {
-                let text = self.recover_list_text(Some(&bname), &matches);
-                self.info_whole(text);
-                let prompt = "Enter number of swap file to use (0 to quit): ";
-                self.next_msg_in(prompt, "Question");
-                self.show_echo(prompt.to_string());
-                let mut digits = String::new();
-                while let Some(ev) = self.get_key(None, false) {
-                    use crate::keys::KeyCode;
-                    match ev.code {
-                        KeyCode::Enter => break,
-                        KeyCode::Escape => { digits.clear(); break; }
-                        KeyCode::Char(c)
-                            if !ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL) && c.is_ascii_digit() =>
-                        {
-                            digits.push(c);
-                            if c == '0' { break; }
-                        }
-                        _ => {}
-                    }
+                // Several swap files: `select_swap` of `vim._core.swapfile` lets the user pick one with `vim.ui.select()`, then
+                // `:recover! {swapfile}` waits in the typeahead.
+                let items: Vec<String> = matches.iter().map(|p| super::script::format_swap(self, p)).collect();
+                if let Some(i) = super::script::ui_select(self, "Select a swapfile:", &items) {
+                    let cmd = format!("recover! {}\r", self.fname_escape(&matches[i]));
+                    let k_command = super::mapping::MKey { code: super::mapping::K_COMMAND, mods: 0 };
+                    let keys = super::getchar::event_of(k_command).into_iter().chain(super::parse::text_keys(&cmd)).map(|k| (k, true, false));
+                    self.scripts.feedq.splice(0..0, keys);
                 }
-                let n: usize = digits.parse().unwrap_or(0);
-                if n < 1 || n > matches.len() {
-                    return false;
-                }
-                matches[n - 1].clone()
+                return false;
             }
         };
         let Ok(bytes) = fs::read(&fname_used) else {
@@ -2210,7 +2147,7 @@ mod tests {
         e2.do_cmdline(Some(format!("recover! {}", f.display())), false, false, false);
         let t2 = e2.buf.doc.text();
         assert_eq!(t2.slice(0..t2.len()), "alpha\nbeta\ngamma", "msgs={:?} path={:?}", e2.msgs.text(), e2.buf.path);
-        // The listing of `recover_names(NULL, true)`.
+        // The listing of `list_swaps` (0.13 `nvim -r`): no directory headings, `N. ` and the rows of `format_swap`.
         let sub = dir.join("d");
         fs::create_dir_all(&sub).unwrap();
         fs::write(sub.join("x.swp"), include_bytes!("script/cases/swap_neovim.swp")).unwrap();
@@ -2219,10 +2156,11 @@ mod tests {
         let mut l = ed("");
         l.global_opts.directory = format!("{},{}", sub.display(), empty.display());
         let text = l.recover_list_string();
-        assert!(text.starts_with("Swap files found:\n"), "{text}");
-        assert!(text.contains(&format!("   In directory {}:\n1.    x.swp\n", sub.display())), "{text}");
-        assert!(text.contains(&format!("   In directory {}:\n      -- none --\n", empty.display())), "{text}");
-        assert_eq!(l.recover_list_string().matches("Swap files found:").count(), 1);
+        assert!(text.starts_with("Swap files found:\n1. x.swp\n             dated: "), "{text}");
+        assert!(text.contains("\n          modified: no\n"), "{text}");
+        assert!(text.ends_with('\n') && !text.contains("In directory") && !text.contains("-- none --"), "{text}");
+        l.global_opts.directory = empty.display().to_string();
+        assert_eq!(l.recover_list_string(), "Swap files found:\n   -- none --");
         let _ = fs::remove_dir_all(&dir);
     }
 

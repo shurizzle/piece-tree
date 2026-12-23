@@ -107,3 +107,32 @@ File preserved
 
 File preserved
 1 1 1 ONE
+"---
+
+File preserved
+
+Select a swapfile:
+1: .f.txt.swo
+             dated: D
+         file name: f.txt
+          modified: YES
+2: .f.txt.swp
+             dated: D
+         file name: f.txt
+          modified: YES
+
+f.txt [''] 0
+"---
+
+File preserved
+
+Select a swapfile:
+1: .f.txt.swo
+             dated: D
+         [Cannot read file]
+2: .f.txt.swp
+             dated: D
+         file name: f.txt
+          modified: YES
+
+f.txt [''] 0

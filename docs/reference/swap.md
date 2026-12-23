@@ -27,10 +27,13 @@ leaves. Recovery reads the same tree; block 0 carries the fields `swapinfo()` re
   Open Read-Only, Edit anyway, Recover, Delete it, Quit, Abort; `proc_running` hides Delete it for a running process), `E325`
   message text, and `E768` in `check_overwrite` (`:w!` to another name with a swap file, `:silent!` overrides).
 - CLI `-n` (updatecount 0), `-r`/`-L` (recovery mode), `-c`/`+cmd`/`--cmd` (commands run after startup; the first
-  also sets `v:swapcommand` as `:<cmd>\r`), `rim -r` without files prints the `recover_names` listing on stderr.
+  also sets `v:swapcommand` as `:<cmd>\r`), `rim -r` without files prints on stderr the
+  `list_swaps` listing of `vim._core.swapfile` (`Swap files found:`, `N. ` and the `format_swap` rows, `   -- none --` with no
+  line break; `recover_list_text`).
 - Recovery (`ml_recover` in `Editor::swap_recover`): `:recover[!] [file]`, `rim -r file`, direct `.s[a-w][a-z]` swap file
   names, `recover_names` searches in every directory of 'directory' (`.` names `.f.txt.sw?`/`f.txt.sw?`, `//` percent
-  names, fallback `.swp`), single match or listing + number prompt; messages `Using swap file`, `Original file`, `E308`,
+  names, fallback `.swp`), single match, or for several the `vim.ui.select()` of `select_swap` (`vim._core.swapfile`: `Select a swapfile:`, each
+  item as `format_swap` writes it, `script::format_swap`) whose answer queues `<Cmd>recover! {swapfile}<CR>`; messages `Using swap file`, `Original file`, `E308`,
   `E305`–`E312`, `???` markers for damaged pointer/data blocks and `???END`, negative block numbers read from the
   original file, recovered buffer install, `'modified'` when the recovered lines differ from the original file, `BF_RECOVERED`,
   `Recovery completed...` messages with the diff hint or the equal-contents line, `Note: process STILL RUNNING: pid`,

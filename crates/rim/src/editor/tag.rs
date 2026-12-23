@@ -109,6 +109,8 @@ pub(super) struct TagState {
     pub at_cursor: bool,
     /// The kind and the file of each tag the last completion of `tag_listfiles` found, for its list.
     pub listfiles: Option<Vec<(String, String)>>,
+    /// The full name of the tag command that runs and its modifiers (`eap.name`, `eap.mods` of `nlua_call_excmd`).
+    pub excmd: (String, String),
 }
 
 /// `tagptrs_T`: where the parts of a tag line are (byte offsets in it).
@@ -1313,7 +1315,8 @@ impl Editor {
     }
 
     /// `ex_tag_cmd`: `:tag`, `:tselect`... (`name` without the `s` of `:stag` or the `p` of `:ptag`).
-    pub(super) fn ex_tag_cmd(&mut self, long: &str, forceit: bool, count: i64, arg: &str) {
+    pub(super) fn ex_tag_cmd(&mut self, long: &str, mods: String, forceit: bool, count: i64, arg: &str) {
+        self.tags.excmd = (long.to_string(), mods);
         let (name, split, preview) = match long {
             "ltag" => ("ltag", false, false),
             n if n.starts_with("st") => (&n[1..], true, false),
@@ -1620,29 +1623,21 @@ impl Editor {
                     }
                     self.tags.do_tagpreview = 0;
                 } else {
-                    let mut ask_for_selection = None;
                     if ty == Dt::Tag && !tag.is_empty() {
                         // If a count is supplied to the ":tag <name>" command, then jump to count'th matching tag.
                         cur_match = if count > 0 { count - 1 } else { 0 };
                     } else if ty == Dt::Select || (ty == Dt::Jump && num_matches > 1) {
-                        ask_for_selection = Some(self.print_tag_list(new_tag, use_tagstack));
+                        // Hand off to `vim.ui.select()`. Roll back any pending tagstack changes.
+                        self.select_tag_match(new_tag, use_tagstack, &name);
+                        if use_tagstack {
+                            self.win.tagstack[tagstackidx as usize].fmark = saved_fmark;
+                            tagstackidx = prevtagstackidx;
+                        }
+                        break;
                     } else if ty == Dt::LTag {
                         self.add_llist_tags(tag);
                         // Jump to the first tag
                         cur_match = 0;
-                    }
-                    if let Some(list) = ask_for_selection {
-                        // Ask to select a tag from the list.
-                        let i = self.prompt_for_number(list);
-                        if i <= 0 || i > num_matches || self.interrupted {
-                            // no valid choice: don't change anything
-                            if use_tagstack {
-                                self.win.tagstack[tagstackidx as usize].fmark = saved_fmark;
-                                tagstackidx = prevtagstackidx;
-                            }
-                            break;
-                        }
-                        cur_match = i - 1;
                     }
                     if cur_match >= num_matches {
                         // Avoid giving this error when a file wasn't found and we're looking for a match in another file, which wasn't found.
@@ -1739,79 +1734,15 @@ fn match_tagname(m: &TagMatch) -> &str {
     &m.line[..t.tagname_end.min(m.line.len())]
 }
 
-/// Messages written as `msg_puts`, `msg_putchar` and `msg_advance` do, with the column they are at (`msg_col`, wrapped at `cols`).
-struct Out {
-    text: String,
-    col: usize,
-    cols: usize,
-}
-
-impl Out {
-    fn puts(&mut self, s: &str) {
-        for g in super::graphemes::iter(s) {
-            if g == "\n" {
-                self.text.push('\n');
-                self.col = 0;
-                continue;
-            }
-            let w = super::messages::cells(g);
-            if self.col + w > self.cols {
-                self.col = 0;
-            }
-            self.text.push_str(g);
-            self.col += w;
-        }
-    }
-
-    /// `msg_outtrans`.
-    fn outtrans(&mut self, s: &str) {
-        self.puts(&super::messages::trans(s, false));
-    }
-
-    /// `msg_advance`.
-    fn advance(&mut self, col: usize) {
-        let col = col.min(self.cols.saturating_sub(1));
-        while self.col < col {
-            self.puts(" ");
-        }
-    }
-
-    /// `taglen_advance`.
-    fn taglen_advance(&mut self, l: i64) {
-        if l == MAXCOL {
-            self.puts("\n");
-            self.advance(24);
-        } else {
-            self.advance(13 + l as usize);
-        }
-    }
-}
-
-/// The cells of the char at byte `p` of `s` as `ptr2cells` counts them (a control char is two, `^X`).
-fn ptr2cells(s: &str, p: usize) -> usize {
-    s[p..].chars().next().map_or(1, |c| super::messages::cells(&super::messages::trans(&c.to_string(), false)))
-}
-
 /// The next char boundary after `p`.
 fn next_char(s: &str, p: usize) -> usize {
     p + s[p..].chars().next().map_or(1, char::len_utf8)
 }
 
 impl Editor {
-    /// `print_tag_list`: the matches, with their priority, kind, name, file and the extra fields and the pattern under them.
-    fn print_tag_list(&mut self, new_tag: bool, use_tagstack: bool) -> String {
-        let matches = self.tags.matches.clone();
-        let cols = self.cols;
-        // Assume that the first match indicates how long the tags can be, and align the file names to that.
-        let (t0, _) = parse_match(&matches[0]);
-        let mut taglen = (t0.tagname_end as i64 + 2).max(18);
-        if taglen > cols as i64 - 25 {
-            taglen = MAXCOL;
-        }
-        let mut o = Out { text: String::new(), col: 0, cols };
-        o.puts("  # pri kind tag");
-        o.taglen_advance(taglen);
-        o.puts("file\n");
+    /// `select_tag_match` and `select_tag` of `vim._core.tag`: the user picks a match with `vim.ui.select()`, then
+    /// `:[mods] {N}tag {name}` (`stag` for `:stselect`/`:stjump`) waits in the typeahead.
+    fn select_tag_match(&mut self, new_tag: bool, use_tagstack: bool, name: &str) {
         let cur = if self.tags.do_tagpreview != 0 {
             self.tags.ptag.as_ref().map(|p| p.cur_match)
         } else if use_tagstack {
@@ -1819,130 +1750,36 @@ impl Editor {
         } else {
             None
         };
+        let matches = self.tags.matches.clone();
+        let mut items = Vec::with_capacity(matches.len());
         for (i, m) in matches.iter().enumerate() {
             let (t, _) = parse_match(m);
             let l = m.line.as_str();
-            let mark = if !new_tag && cur == Some(i as i64) { '>' } else { ' ' };
-            o.puts(&format!("{mark}{:2} {} ", i + 1, MT_NAMES[usize::from(m.mtt & MT_MASK)]));
-            if let Some((s, e)) = t.tagkind {
-                o.outtrans(&l[s..e]);
-            }
-            o.advance(13);
-            o.outtrans(&l[..t.tagname_end]);
-            o.puts(" ");
-            o.taglen_advance(taglen);
-            // Find out the actual file name. If it is long, truncate it and put "..." in the middle
-            let full = self.expand_tag_fname(&l[t.fname..t.fname_end], &m.tag_fname, false);
-            o.outtrans(&full);
-            if o.col > 0 {
-                o.puts("\n");
-            }
-            o.advance(15);
-            // print any extra fields
-            let command_end = if let Some(ce) = t.command_end {
-                let b = l.as_bytes();
-                let at = |i: usize| b.get(i).copied().unwrap_or(0);
-                let mut p = ce + 3;
-                while p < b.len() && !matches!(at(p), b'\r' | b'\n') {
-                    while at(p) == b'\t' {
-                        p += 1;
-                    }
-                    // skip "file:" without a value (static tag)
-                    if l[p.min(l.len())..].starts_with("file:") && matches!(at(p + 5), b' ' | b'\t'..=b'\r') {
-                        p += 5;
-                        continue;
-                    }
-                    // skip "kind:<kind>" and "<kind>"
-                    if let Some((ks, ke)) = t.tagkind
-                        && (p == ks || (p + 5 == ks && l[p..].starts_with("kind:")))
-                    {
-                        p = ke;
-                        continue;
-                    }
-                    // print all other extra fields
-                    while p < b.len() && !matches!(at(p), b'\r' | b'\n') {
-                        if o.col + ptr2cells(l, p) >= cols {
-                            o.puts("\n");
-                            o.advance(15);
-                        }
-                        let n = next_char(l, p);
-                        o.outtrans(&l[p..n]);
-                        p = n;
-                        if at(p) == b'\t' {
-                            o.puts(" ");
-                            break;
-                        }
-                    }
-                }
-                if o.col > 15 {
-                    o.puts("\n");
-                    o.advance(15);
-                }
-                ce
-            } else {
-                let b = l.as_bytes();
-                let mut p = t.command;
-                while p < b.len() && !matches!(b[p], b'\r' | b'\n') {
-                    p += 1;
-                }
-                p
-            };
-            // Put the info (in several lines) at column 15.  Don't display "/^" and "?^".
-            let b = l.as_bytes();
-            let at = |i: usize| b.get(i).copied().unwrap_or(0);
-            let c0 = at(t.command);
-            let mut p = t.command;
-            if c0 == b'/' || c0 == b'?' {
-                p += 1;
-                if at(p) == b'^' {
-                    p += 1;
-                }
-            }
-            // Remove leading whitespace from pattern
-            while p != command_end && p < b.len() && matches!(at(p), b' ' | b'\t'..=b'\r') {
-                p += 1;
-            }
-            while p < command_end {
-                let w = if at(p) == b'\t' { 1 } else { ptr2cells(l, p) };
-                if o.col + w > cols {
-                    o.puts("\n");
-                }
-                o.advance(15);
-                // skip backslash used for escaping a command char or a backslash
-                if at(p) == b'\\' && (at(p + 1) == c0 || at(p + 1) == b'\\') {
-                    p += 1;
-                }
-                if at(p) == b'\t' {
-                    o.puts(" ");
-                    p += 1;
-                } else {
-                    let n = next_char(l, p);
-                    o.outtrans(&l[p..n]);
-                    p = n;
-                }
-                // don't display the "$/;\"" and "$?;\""
-                if p + 2 == command_end && at(p) == b'$' && at(p + 1) == c0 {
-                    break;
-                }
-                // don't display matching '/' or '?'
-                if p + 1 == command_end && at(p) == c0 && (c0 == b'/' || c0 == b'?') {
-                    break;
-                }
-            }
-            if o.col > 0 {
-                o.puts("\n");
-            }
+            let kind = t.tagkind.map_or("", |(s, e)| &l[s..e]);
+            let file = self.expand_tag_fname(&l[t.fname..t.fname_end], &m.tag_fname, false);
+            items.push((!new_tag && cur == Some(i as i64), MT_NAMES[usize::from(m.mtt & MT_MASK)], kind, &l[..t.tagname_end], file));
         }
-        o.text
-    }
-
-    /// `prompt_for_input(NULL, 0, false, NULL)` after the list of matches `list`: the number typed (`atoi`), 0 when cancelled.
-    fn prompt_for_number(&mut self, list: String) -> i64 {
-        let prompt = format!("{list}Type number and <Enter> (q or empty cancels): ");
-        match super::script::prompt_line(self, &prompt) {
-            Some(r) => atoi(r.as_bytes()),
-            None => 0,
-        }
+        let cells = super::messages::cells;
+        let taglen = items.iter().map(|it| cells(it.3) + 2).fold(18, usize::max);
+        let lines: Vec<String> = items
+            .iter()
+            .map(|&(cur, pri, kind, tag, ref file)| {
+                let kpad = " ".repeat(4usize.saturating_sub(cells(kind)));
+                let tpad = " ".repeat(taglen.saturating_sub(cells(tag)));
+                format!("{} {pri} {kind}{kpad} {tag}{tpad} {file}", if cur { '>' } else { ' ' })
+            })
+            .collect();
+        let Some(idx) = super::script::ui_select(self, "Select a tag:", &lines) else { return };
+        let (cmd, mods) = &self.tags.excmd;
+        let cmd = if cmd.starts_with('s') { "stag" } else { "tag" };
+        let mods = if mods.is_empty() { String::new() } else { format!("{mods} ") };
+        // `feedkeys(…, 'in')`: the recursive `do_tag` runs from the typeahead.
+        let k_command = super::mapping::MKey { code: super::mapping::K_COMMAND, mods: 0 };
+        let keys = super::getchar::event_of(k_command)
+            .into_iter()
+            .chain(super::parse::text_keys(&format!("{mods}{}{cmd} {name}\r", idx + 1)))
+            .map(|k| (k, true, false));
+        self.scripts.feedq.splice(0..0, keys);
     }
 
     /// `mark_view_restore`.

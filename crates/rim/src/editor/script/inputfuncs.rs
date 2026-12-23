@@ -119,12 +119,6 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
     result
 }
 
-/// `getcmdline_prompt` with `prompt` and no default or completion (`prompt_for_input`): the line typed, none when cancelled.
-pub(in crate::editor) fn prompt_line(e: &mut Editor, prompt: &str) -> Option<String> {
-    let ask = Ask { prompt: prompt.to_string(), default: String::new(), cancel: None, complete: None, no_mapping: true, hl: 0 };
-    typed_line(e, &ask, false)
-}
-
 fn mem_take_mode(e: &mut Editor) -> Mode {
     std::mem::replace(&mut e.mode, Mode::Normal)
 }
@@ -324,6 +318,17 @@ fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
 /// and an empty answer give 0.
 pub(super) fn f_inputlist(e: &mut Editor, a: &[Value]) -> Value {
     in_confirm_mode(e, |e| inputlist(e, a))
+}
+
+/// The default `vim.ui.select()` of `runtime/lua/vim/ui.lua`: `inputlist()` of the prompt and the items as `{N}: {item}`; the
+/// 0-based index of the item picked, none when the answer is out of range.
+pub(in crate::editor) fn ui_select(e: &mut Editor, prompt: &str, items: &[String]) -> Option<usize> {
+    let choices = std::iter::once(prompt.to_string()).chain(items.iter().enumerate().map(|(i, s)| format!("{}: {s}", i + 1)));
+    let list = Value::list(choices.map(|s| Value::Str(s.into())).collect());
+    match f_inputlist(e, &[list]) {
+        Value::Int(n) if n >= 1 && n as usize <= items.len() => Some(n as usize - 1),
+        _ => None,
+    }
 }
 
 fn inputlist(e: &mut Editor, a: &[Value]) -> Value {

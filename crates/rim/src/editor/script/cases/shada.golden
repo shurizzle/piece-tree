@@ -125,3 +125,74 @@ cd ^V2
 echo hi x 1+1 ins dbg
 searchpat
 yx
+"---
+
+No old files
+after
+"---
+
+No old files
+
+"---
+
+1: a.txt
+2: sub/b.txt
+3: c.txt
+
+"---
+
+2: sub/b.txt
+
+1: a.txt
+3: c.txt
+
+end
+"---
+
+'
+1: a.txt
+2: sub/b.txt
+3: c.txt
+'
+"---
+
+'
+No old files'
+"---
+
+Select an oldfile:
+1: a.txt
+2: sub/b.txt
+3: c.txt
+
+sub/b.txt bee
+"---
+
+Select an oldfile:
+1: a.txt
+2: sub/b.txt
+3: c.txt
+
+
+"---
+
+Select an oldfile:
+1: a.txt
+2: sub/b.txt
+3: c.txt
+
+
+"---
+
+Select an oldfile:
+1: a.txt
+2: b.txt
+
+
+"---
+
+'
+Select an oldfile:
+1: a.txt
+2: b.txt
+' a.txt

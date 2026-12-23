@@ -231,3 +231,45 @@ call rename('saved.swp', '.f.txt.swp')
 enew
 let g:out = execute('recover f.txt')
 echo g:out =~# 'Recovery completed. You should check if everything is OK.' g:out =~# 'Note: process STILL RUNNING: ' &modified getline(1)
+"---
+set updatecount=200
+set directory=.
+call writefile(['one', 'two'], 'f.txt')
+e f.txt
+call setline(1, 'ONE')
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+let l = blob2list(readblob('saved.swp'))
+for i in range(24, 107)
+  let l[i] = 0
+endfor
+call writefile(list2blob(l), '.f.txt.swp')
+call writefile(list2blob(l), '.f.txt.swo')
+enew
+call feedkeys("2\r", 't')
+let g:out = execute('recover f.txt')
+echo substitute(substitute(g:out, 'dated: [^\n]*', 'dated: D', 'g'), 'file name: [^\n]*/', 'file name: ', 'g')
+echo bufname() getline(1, '$') &modified
+"---
+set updatecount=200
+set directory=.
+call writefile(['one', 'two'], 'f.txt')
+e f.txt
+call setline(1, 'ONE')
+preserve
+let g:sw = swapname('%')
+call rename(g:sw, 'saved.swp')
+bdelete!
+let l = blob2list(readblob('saved.swp'))
+for i in range(24, 107)
+  let l[i] = 0
+endfor
+call writefile(list2blob(l), '.f.txt.swp')
+call writefile(['not a swap file'], '.f.txt.swo')
+enew
+call feedkeys("\r", 't')
+let g:out = execute('recover f.txt')
+echo substitute(substitute(g:out, 'dated: [^\n]*', 'dated: D', 'g'), 'file name: [^\n]*/', 'file name: ', 'g')
+echo bufname() getline(1, '$') &modified

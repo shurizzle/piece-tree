@@ -563,3 +563,56 @@ echo @/
 call setline(1, ['xx'])
 silent &
 echo getline(1)
+"---
+let v:oldfiles = []
+oldfiles
+echo 'after'
+"---
+let v:oldfiles = []
+browse oldfiles
+echo bufname()
+"---
+let v:oldfiles = ['a.txt', 'sub/b.txt', 'c.txt']
+oldfiles
+"---
+let v:oldfiles = ['a.txt', 'sub/b.txt', 'c.txt']
+filter /b/ oldfiles
+filter! /b/ oldfiles
+filter /zzz/ oldfiles
+echo 'end'
+"---
+let v:oldfiles = ['a.txt', 'sub/b.txt', 'c.txt']
+let g:out = execute('oldfiles')
+echo string(g:out)
+messages
+"---
+let v:oldfiles = []
+let g:out = execute('oldfiles')
+echo string(g:out)
+messages
+"---
+call mkdir('sub', 'p')
+call writefile(['bee'], 'sub/b.txt')
+let v:oldfiles = ['a.txt', 'sub/b.txt', 'c.txt']
+call feedkeys("2\r", 't')
+browse oldfiles
+echo bufname() getline(1)
+"---
+let v:oldfiles = ['a.txt', 'sub/b.txt', 'c.txt']
+call feedkeys("\r", 't')
+browse oldfiles
+echo bufname()
+"---
+let v:oldfiles = ['a.txt', 'sub/b.txt', 'c.txt']
+call feedkeys("q", 't')
+browse oldfiles
+echo bufname()
+"---
+let v:oldfiles = ['a.txt', 'b.txt']
+call feedkeys("5\r", 't')
+browse oldfiles
+echo bufname()
+"---
+let v:oldfiles = ['a.txt', 'b.txt']
+let g:out = execute('call feedkeys("1\r", "t") | browse oldfiles')
+echo string(g:out) bufname()

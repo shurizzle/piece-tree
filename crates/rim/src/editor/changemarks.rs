@@ -596,13 +596,33 @@ impl Editor {
     }
 
     /// `ex_oldfiles`: `v:oldfiles` as `N: path` rows (`msg_outnum`, `": "`, `msg_outtrans`), `:filter` tested on the path
-    /// (the number is the place in the list), `q` at `-- More --` stops and clears `got_int`; `:browse oldfiles` asks for a
-    /// number after the listing and edits that file.
+    /// (the number is the place in the list), `q` at `-- More --` stops and clears `got_int`; `:browse oldfiles` is the
+    /// `vim.ui.select()` of `ex_oldfiles` in `vim._core.ex_cmd`, without the listing, and edits the file picked.
     pub(super) fn ex_oldfiles(&mut self) {
         let items: Vec<super::script::Value> = match self.vim_vars.borrow().get("oldfiles") {
             Some(super::script::Value::List(l)) => l.borrow().items.iter().map(|i| i.tv.clone()).collect(),
             _ => Vec::new(),
         };
+        if items.is_empty() {
+            // `nvim_echo(…, false)`: not kept in the history.
+            self.scripts.cmod_browse = false;
+            self.capture_msg("No old files", false);
+            self.show_echo("No old files".into());
+            return;
+        }
+        if self.scripts.cmod_browse {
+            self.scripts.cmod_browse = false;
+            let names: Vec<String> = items.iter().map(|v| self.tv_str(v)).collect();
+            let Some(i) = super::script::ui_select(self, "Select an oldfile:", &names) else { return };
+            let fname = super::script::evalvars::expand_env_save(&names[i]);
+            if !self.check_can_set_curbuf(false) {
+                return;
+            }
+            if let Err(e) = self.edit_file(&fname, false, true) {
+                self.error(e);
+            }
+            return;
+        }
         let mut rows: Vec<super::messages::MsgBuf> = Vec::new();
         for (i, v) in items.iter().enumerate() {
             let fname = match self.to_string(v) {
@@ -620,26 +640,13 @@ impl Editor {
             row.outtrans(&fname);
             rows.push(row);
         }
+        // Nothing left after `:filter`: no message at all.
+        if rows.is_empty() {
+            return;
+        }
         self.msgs.scroll = true;
         self.info_rows_each_oldfiles(rows);
         self.got_int = false;
-        if !self.scripts.cmod_browse {
-            return;
-        }
-        self.scripts.cmod_browse = false;
-        let typed = super::script::prompt_line(self, "Type number and <Enter> (q or empty cancels): ");
-        let nr = typed.as_deref().map_or(0, atoi);
-        if nr <= 0 || nr as usize > items.len() {
-            return;
-        }
-        let Ok(fname) = self.to_string(&items[nr as usize - 1]) else { return };
-        let fname = super::script::evalvars::expand_env_save(&fname);
-        if !self.check_can_set_curbuf(false) {
-            return;
-        }
-        if let Err(e) = self.edit_file(&fname, false, true) {
-            self.error(e);
-        }
     }
 
     fn show_local_mark(&self, rows: &mut Vec<super::messages::MsgBuf>, did_title: &mut bool, c: char, mk: Mark) {
@@ -961,13 +968,3 @@ fn show_one_mark(
     rows.push(row);
 }
 
-/// `atoi`: blanks, an optional sign, the digits before anything else.
-fn atoi(s: &str) -> i64 {
-    let t = s.trim_start_matches([' ', '\t']);
-    let (neg, t) = match t.strip_prefix('-') {
-        Some(r) => (true, r),
-        None => (false, t.strip_prefix('+').unwrap_or(t)),
-    };
-    let n = t.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| a.wrapping_mul(10).wrapping_add(i64::from(d - b'0')));
-    if neg { n.wrapping_neg() } else { n }
-}
