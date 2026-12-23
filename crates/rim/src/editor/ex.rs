@@ -12,7 +12,18 @@ use std::{
 use crate::keys::{KeyCode, KeyEvent};
 use piece_tree::{Edit, LineEnding, Text};
 
-use super::{graphemes::Tabs, options::{Scope, SetCtx, WinOpts, tabstop_set},  registers::{Reg, RegKind}, script::{AddrType, EXFLAG_LIST, EXFLAG_NR}, Editor, Kind, Mode, windows::Resize, graphemes, parse::{self}, script, search::{self, Search}, substitute};
+use super::{
+    Editor, Kind, Mode, graphemes,
+    graphemes::Tabs,
+    options::{Scope, SetCtx, WinOpts, tabstop_set},
+    parse::{self},
+    registers::{Reg, RegKind},
+    script,
+    script::{AddrType, EXFLAG_LIST, EXFLAG_NR},
+    search::{self, Search},
+    substitute,
+    windows::Resize,
+};
 
 /// Start of a line address.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,7 +38,11 @@ pub(super) enum Base {
     Mark(char),
     /// `/pat/`, or `?pat?` when `back`; an empty pattern is the last search. `off` is the offset `do_search` reads after it (a line
     /// offset only: `get_address` gives no `SEARCH_OPT`), which becomes the one of the last search.
-    Search { pat: String, back: bool, off: search::Offset },
+    Search {
+        pat: String,
+        back: bool,
+        off: search::Offset,
+    },
     /// `\/` and `\?`: the last search pattern; `\&` (`sub`): the last substitute pattern.
     Again { back: bool, sub: bool },
 }
@@ -50,7 +65,17 @@ pub(in crate::editor) struct LineRange {
 impl LineRange {
     /// `%`
     pub fn whole() -> LineRange {
-        LineRange { first: Addr { base: Base::Line(1), offset: 0 }, last: Some(Addr { base: Base::Last, offset: 0 }), semi: false }
+        LineRange {
+            first: Addr {
+                base: Base::Line(1),
+                offset: 0,
+            },
+            last: Some(Addr {
+                base: Base::Last,
+                offset: 0,
+            }),
+            semi: false,
+        }
     }
 }
 
@@ -114,11 +139,26 @@ fn addr(s: &mut &str) -> Result<Option<Addr>, String> {
     } else if let Some(d) = s.chars().next().filter(|c| matches!(c, '/' | '?')) {
         *s = &s[1..];
         let (pat, _) = field(s, d, keep_escape);
-        let off = if s.starts_with(['+', '-']) || s.starts_with(|c: char| c.is_ascii_digit()) { search::Offset::parse(s) } else { search::Offset::None };
-        Some(Base::Search { pat, back: d == '?', off })
-    } else if let Some(c) = s.strip_prefix('\\').and_then(|r| r.chars().next()).filter(|c| matches!(c, '/' | '?' | '&')) {
+        let off = if s.starts_with(['+', '-']) || s.starts_with(|c: char| c.is_ascii_digit()) {
+            search::Offset::parse(s)
+        } else {
+            search::Offset::None
+        };
+        Some(Base::Search {
+            pat,
+            back: d == '?',
+            off,
+        })
+    } else if let Some(c) = s
+        .strip_prefix('\\')
+        .and_then(|r| r.chars().next())
+        .filter(|c| matches!(c, '/' | '?' | '&'))
+    {
         *s = &s[2..];
-        Some(Base::Again { back: c == '?', sub: c == '&' })
+        Some(Base::Again {
+            back: c == '?',
+            sub: c == '&',
+        })
     } else if s.starts_with(|c: char| c.is_ascii_digit()) {
         Some(Base::Line(number(s).ok_or("E16: Invalid range")?))
     } else {
@@ -135,7 +175,10 @@ fn addr(s: &mut &str) -> Result<Option<Addr>, String> {
     Ok(match base {
         Some(base) => Some(Addr { base, offset }),
         // `+2` alone counts from the cursor line.
-        None if any => Some(Addr { base: Base::Current, offset }),
+        None if any => Some(Addr {
+            base: Base::Current,
+            offset,
+        }),
         None => None,
     })
 }
@@ -152,9 +195,17 @@ pub(super) fn parse(cmd: &str) -> Result<ExCmd<'_>, String> {
                 Some(sep) => {
                     s = &s[1..];
                     let last = addr(&mut s)?.ok_or("E16: Invalid range")?;
-                    Some(LineRange { first, last: Some(last), semi: sep == ';' })
+                    Some(LineRange {
+                        first,
+                        last: Some(last),
+                        semi: sep == ';',
+                    })
                 }
-                None => Some(LineRange { first, last: None, semi: false }),
+                None => Some(LineRange {
+                    first,
+                    last: None,
+                    semi: false,
+                }),
             },
         }
     };
@@ -162,13 +213,18 @@ pub(super) fn parse(cmd: &str) -> Result<ExCmd<'_>, String> {
     let n = if script::one_letter_k(s) || script::one_letter_s(s) {
         1
     } else if s.starts_with(|c: char| c.is_ascii_alphabetic()) {
-        s.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(s.len())
+        s.find(|c: char| !c.is_ascii_alphabetic())
+            .unwrap_or(s.len())
     } else {
         usize::from(s.starts_with(['&', '<', '>', '=', '#', '~', '!']))
     };
     // `:dl` and `:delp` are `:delete`; docmd has read the flag already.
     let n = n - usize::from(script::delete_flag(&s[..n]).is_some());
-    Ok(ExCmd { range, name: &s[..n], arg: &s[n..] })
+    Ok(ExCmd {
+        range,
+        name: &s[..n],
+        arg: &s[n..],
+    })
 }
 
 /// `name` is `long` or an abbreviation of it at least as long as `short` (vim's `:d[elete]`).
@@ -182,31 +238,139 @@ pub(super) fn abbr(name: &str, short: &str, long: &str) -> bool {
 
 /// Ex command names, as `Tab` completes them (`Editor::command` takes their vim abbreviations).
 pub(super) const NAMES: &[&str] = &[
-    "bNext", "bdelete", "bnext", "bprevious", "break", "buffer", "buffers", "call", "changes", "clearjumps", "close", "compact", "const", "continue", "copy", "cquit", "defer", "delete", "delmarks", "digraphs", "earlier", "echo", "echoerr",
-    "echomsg", "echon", "edit", "else", "elseif", "endfor", "endif", "endwhile", "enew", "execute", "files", "finish", "for", "global", "colorscheme", "goto", "highlight", "if", "join", "jumps", "later",
-    "let", "lockvar", "ls", "marks", "messages", "move", "new", "nohlsearch", "normal", "only", "print", "qall", "quit", "quitall", "read", "redo", "retab", "saveas", "set", "sort", "source", "split",
-    "stats", "substitute", "syntax", "undo", "undojoin", "undolist", "unlet", "unlockvar", "version", "vglobal", "vnew", "vsplit", "wall", "while", "wq", "wqall", "write", "xall", "xit", "yank",
+    "bNext",
+    "bdelete",
+    "bnext",
+    "bprevious",
+    "break",
+    "buffer",
+    "buffers",
+    "call",
+    "changes",
+    "clearjumps",
+    "close",
+    "compact",
+    "const",
+    "continue",
+    "copy",
+    "cquit",
+    "defer",
+    "delete",
+    "delmarks",
+    "digraphs",
+    "earlier",
+    "echo",
+    "echoerr",
+    "echomsg",
+    "echon",
+    "edit",
+    "else",
+    "elseif",
+    "endfor",
+    "endif",
+    "endwhile",
+    "enew",
+    "execute",
+    "files",
+    "finish",
+    "for",
+    "global",
+    "colorscheme",
+    "goto",
+    "highlight",
+    "if",
+    "join",
+    "jumps",
+    "later",
+    "let",
+    "lockvar",
+    "ls",
+    "marks",
+    "messages",
+    "move",
+    "new",
+    "nohlsearch",
+    "normal",
+    "only",
+    "print",
+    "qall",
+    "quit",
+    "quitall",
+    "read",
+    "redo",
+    "retab",
+    "saveas",
+    "set",
+    "sort",
+    "source",
+    "split",
+    "stats",
+    "substitute",
+    "syntax",
+    "undo",
+    "undojoin",
+    "undolist",
+    "unlet",
+    "unlockvar",
+    "version",
+    "vglobal",
+    "vnew",
+    "vsplit",
+    "wall",
+    "while",
+    "wq",
+    "wqall",
+    "write",
+    "xall",
+    "xit",
+    "yank",
 ];
 
 /// Commands whose argument is a file name, as (shortest abbreviation, name).
-pub(super) const FILE_COMMANDS: &[(&str, &str)] =
-    &[("e", "edit"), ("sp", "split"), ("vs", "vsplit"), ("r", "read"), ("w", "write"), ("sav", "saveas"), ("wq", "wq"), ("x", "xit")];
+pub(super) const FILE_COMMANDS: &[(&str, &str)] = &[
+    ("e", "edit"),
+    ("sp", "split"),
+    ("vs", "vsplit"),
+    ("r", "read"),
+    ("w", "write"),
+    ("sav", "saveas"),
+    ("wq", "wq"),
+    ("x", "xit"),
+];
 
 impl Editor {
     /// `ex_splitview`: when `:split file` worked, the window it came from has the new buffer as its alternate file.
     /// `get_findfunc`: the buffer's 'findfunc', else the global one.
     pub(super) fn get_findfunc(&self) -> (String, Option<script::Value>) {
         let o = &self.buf.opts;
-        if o.local_findfunc.is_empty() { (self.global_opts.findfunc.clone(), self.global_opts.ffu_cb.0.clone()) } else { (o.local_findfunc.clone(), o.ffu_cb.0.clone()) }
+        if o.local_findfunc.is_empty() {
+            (
+                self.global_opts.findfunc.clone(),
+                self.global_opts.ffu_cb.0.clone(),
+            )
+        } else {
+            (o.local_findfunc.clone(), o.ffu_cb.0.clone())
+        }
     }
 
     /// `call_findfunc`: the List 'findfunc' gives for `pat` (`cmdcomplete`: for the completion of the command line); `E1514` when it
     /// gives something else, None when it failed.
-    pub(super) fn call_findfunc(&mut self, pat: &str, cmdcomplete: bool) -> Option<Vec<script::Value>> {
+    pub(super) fn call_findfunc(
+        &mut self,
+        pat: &str,
+        cmdcomplete: bool,
+    ) -> Option<Vec<script::Value>> {
         let cb = self.get_findfunc().1?;
         // Lock the text to prevent weird things from happening.
         self.scripts.textlock += 1;
-        let r = self.call_value(&cb, vec![script::Value::Str(pat.into()), script::Value::Bool(cmdcomplete)], None);
+        let r = self.call_value(
+            &cb,
+            vec![
+                script::Value::Str(pat.into()),
+                script::Value::Bool(cmdcomplete),
+            ],
+            None,
+        );
         self.scripts.textlock -= 1;
         match r {
             Ok(script::Value::List(l)) => Some(l.borrow().to_vec()),
@@ -239,7 +403,14 @@ impl Editor {
 
     /// `ex_find` (`:find`, `:sfind`): the file `arg` in 'path' (the `count`th one: `line2` with a range), or what 'findfunc' gives,
     /// edited; `:sfind` splits first (the range is the size of the new window).
-    pub(super) fn ex_find(&mut self, split: bool, forceit: bool, addr_count: u32, line2: i64, arg: &str) -> Result<(), String> {
+    pub(super) fn ex_find(
+        &mut self,
+        split: bool,
+        forceit: bool,
+        addr_count: u32,
+        line2: i64,
+        arg: &str,
+    ) -> Result<(), String> {
         if !split && !self.check_can_set_curbuf(forceit) {
             return Ok(());
         }
@@ -262,7 +433,14 @@ impl Editor {
             return self.edit_file(&fname, forceit, true);
         }
         let old = self.win.id;
-        if !self.split_window(false, if addr_count > 0 { line2.max(0) as usize } else { 0 }) {
+        if !self.split_window(
+            false,
+            if addr_count > 0 {
+                line2.max(0) as usize
+            } else {
+                0
+            },
+        ) {
             return Ok(());
         }
         self.splitview_binding(arg);
@@ -293,7 +471,13 @@ impl Editor {
 
     /// Runs `f` on the global options, which `filetype` and `buftype` never reach (`noglob` in Neovim).
     pub(super) fn on_global(&mut self, f: impl FnOnce(&mut super::options::Options)) {
-        let (ft, bt, ro, bh, busy) = (self.global_opts.filetype.clone(), self.global_opts.buftype.clone(), self.global_opts.readonly, self.global_opts.bufhidden.clone(), self.global_opts.busy);
+        let (ft, bt, ro, bh, busy) = (
+            self.global_opts.filetype.clone(),
+            self.global_opts.buftype.clone(),
+            self.global_opts.readonly,
+            self.global_opts.bufhidden.clone(),
+            self.global_opts.busy,
+        );
         f(&mut self.global_opts);
         // `did_set_statustabline_rulerformat`: an empty global 'statusline' is the default.
         if self.global_opts.statusline.is_empty() {
@@ -302,7 +486,13 @@ impl Editor {
         self.global_opts.touched.clear();
         // (`parse_winhl_opt` without a window: the global value has no namespace to spoil.)
         self.global_opts.winhl_dead = false;
-        (self.global_opts.filetype, self.global_opts.buftype, self.global_opts.readonly, self.global_opts.bufhidden, self.global_opts.busy) = (ft, bt, ro, bh, busy);
+        (
+            self.global_opts.filetype,
+            self.global_opts.buftype,
+            self.global_opts.readonly,
+            self.global_opts.bufhidden,
+            self.global_opts.busy,
+        ) = (ft, bt, ro, bh, busy);
     }
 
     /// The options of global scope are one value for every buffer, and for the buffers to come (`copy_global`).
@@ -343,10 +533,23 @@ impl Editor {
         self.buf.opts.touched.clear();
         let lines = (self.win.line as i64 + 1, self.line_count() as i64);
         (self.buf.opts.addr_lines, self.global_opts.addr_lines) = (lines, lines);
-        self.buf.opts.autocomplete = self.buf.opts.local_autocomplete.unwrap_or(self.global_opts.autocomplete);
-        self.buf.opts.autoread = self.buf.opts.local_autoread.unwrap_or(self.global_opts.autoread);
+        self.buf.opts.autocomplete = self
+            .buf
+            .opts
+            .local_autocomplete
+            .unwrap_or(self.global_opts.autocomplete);
+        self.buf.opts.autoread = self
+            .buf
+            .opts
+            .local_autoread
+            .unwrap_or(self.global_opts.autoread);
         for n in super::options::GLOBAL_LOCAL {
-            let g = self.global_opts.clone().gl_pair(n).map(|(v, _)| v.clone()).unwrap_or_default();
+            let g = self
+                .global_opts
+                .clone()
+                .gl_pair(n)
+                .map(|(v, _)| v.clone())
+                .unwrap_or_default();
             if let Some((v, l)) = self.buf.opts.gl_pair(n) {
                 *v = if l.is_empty() { g } else { l.clone() };
             }
@@ -354,7 +557,9 @@ impl Editor {
         self.ff_in();
         self.win_in();
         // There can be only one window with 'previewwindow' set (in the tab page).
-        self.buf.opts.pvw_elsewhere = self.win_list().into_iter().any(|w| w != self.win.id && self.window_by_id(w).is_some_and(|w| w.opts.previewwindow));
+        self.buf.opts.pvw_elsewhere = self.win_list().into_iter().any(|w| {
+            w != self.win.id && self.window_by_id(w).is_some_and(|w| w.opts.previewwindow)
+        });
         // `min_rows_for_all_tabpages`: the windows and the command line need these rows.
         let mut min = 0;
         let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
@@ -371,7 +576,13 @@ impl Editor {
     /// After an option was set: the window takes the scratch fields back. `:set` (not `local`, a modeline) writes the
     /// window's global values too, and a `scrolloff` it names clears the local one (the global value is set by
     /// `on_global`); a modeline gives the window its own `scrolloff` and leaves the global one.
-    pub(super) fn win_out(&mut self, local: bool, scrolloff: bool, sidescrolloff: bool, scrolloffpad: bool) {
+    pub(super) fn win_out(
+        &mut self,
+        local: bool,
+        scrolloff: bool,
+        sidescrolloff: bool,
+        scrolloffpad: bool,
+    ) {
         let named = self.buf.opts.touched.clone();
         // `did_set_hlsearch`: setting or resetting 'hlsearch' turns the highlighting on again.
         if named.contains(&"hlsearch") {
@@ -386,12 +597,20 @@ impl Editor {
             self.msgs.vfile = None;
             let name = self.buf.opts.verbosefile.clone();
             if !name.is_empty() {
-                match std::fs::OpenOptions::new().create(true).append(true).open(&name) {
+                match std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&name)
+                {
                     Ok(f) => self.msgs.vfile = Some(f),
                     Err(_) => {
                         self.error(format!("E484: Can't open file {name}"));
                         // The word of the argument that names the option.
-                        let word = self.set_arg.split_whitespace().find(|w| w.starts_with("vfile=") || w.starts_with("verbosefile=")).unwrap_or("verbosefile");
+                        let word = self
+                            .set_arg
+                            .split_whitespace()
+                            .find(|w| w.starts_with("vfile=") || w.starts_with("verbosefile="))
+                            .unwrap_or("verbosefile");
                         self.error(format!("E474: Invalid argument: {word}"));
                         self.buf.opts.verbosefile.clear();
                         self.global_opts.verbosefile.clear();
@@ -411,7 +630,11 @@ impl Editor {
             }
         }
         self.did_set_background();
-        let mut new = WinOpts::load(&self.buf.opts, self.win.opts.scrolloff, self.win.opts.sidescrolloff);
+        let mut new = WinOpts::load(
+            &self.buf.opts,
+            self.win.opts.scrolloff,
+            self.win.opts.sidescrolloff,
+        );
         new.scrolloffpad = self.win.opts.scrolloffpad;
         new.diff_save = self.win.opts.diff_save.clone();
         if scrolloff {
@@ -426,30 +649,54 @@ impl Editor {
         // 'showbreak' is global-local as well.
         new.showbreak = self.win.opts.showbreak.clone();
         if named.contains(&"showbreak") {
-            new.showbreak = if local { self.buf.opts.showbreak.clone() } else { String::new() };
+            new.showbreak = if local {
+                self.buf.opts.showbreak.clone()
+            } else {
+                String::new()
+            };
         }
         // 'virtualedit' too: `:set` leaves the window on the global value, `:setlocal` gives it its own.
         new.ve = self.win.opts.ve.clone();
         if named.contains(&"virtualedit") {
-            new.ve = if local { self.buf.opts.ve.clone() } else { String::new() };
+            new.ve = if local {
+                self.buf.opts.ve.clone()
+            } else {
+                String::new()
+            };
         }
         // 'statusline' is global-local like 'fillchars': `:set` clears the window's own value, `:setlocal` gives it one.
         new.statusline = self.win.opts.statusline.clone();
         if named.contains(&"statusline") {
-            new.statusline = if local { self.buf.opts.statusline.clone() } else { String::new() };
+            new.statusline = if local {
+                self.buf.opts.statusline.clone()
+            } else {
+                String::new()
+            };
         }
         new.winbar = self.win.opts.winbar.clone();
         if named.contains(&"winbar") {
-            new.winbar = if local { self.buf.opts.winbar.clone() } else { String::new() };
+            new.winbar = if local {
+                self.buf.opts.winbar.clone()
+            } else {
+                String::new()
+            };
         }
         // `did_set_global_chars_option`: `:set` leaves the window on the global value, `:setlocal` gives it its own.
         new.fillchars = self.win.opts.fillchars.clone();
         if named.contains(&"fillchars") {
-            new.fillchars = if local { self.buf.opts.fillchars.clone() } else { String::new() };
+            new.fillchars = if local {
+                self.buf.opts.fillchars.clone()
+            } else {
+                String::new()
+            };
         }
         new.listchars = self.win.opts.listchars.clone();
         if named.contains(&"listchars") {
-            new.listchars = if local { self.buf.opts.listchars.clone() } else { String::new() };
+            new.listchars = if local {
+                self.buf.opts.listchars.clone()
+            } else {
+                String::new()
+            };
         }
         if !local {
             // The global value of a window option is written for the options the command named.
@@ -461,11 +708,19 @@ impl Editor {
         let full = self.win.text_w.saturating_add(self.gutter());
         let old = std::mem::replace(&mut self.win.opts, new);
         // `did_set_signcolumn`, `did_set_number_relativenumber`: `check_signcolumn(NULL, win)`.
-        if named.iter().any(|n| matches!(*n, "signcolumn" | "number" | "relativenumber")) {
+        if named
+            .iter()
+            .any(|n| matches!(*n, "signcolumn" | "number" | "relativenumber"))
+        {
             self.check_signcolumn();
         }
         // `w_nrwidth_line_count = 0`: the width of the number column of a 'statuscolumn' is made again.
-        if named.iter().any(|n| matches!(*n, "statuscolumn" | "number" | "relativenumber" | "numberwidth" | "signcolumn")) {
+        if named.iter().any(|n| {
+            matches!(
+                *n,
+                "statuscolumn" | "number" | "relativenumber" | "numberwidth" | "signcolumn"
+            )
+        }) {
             self.reset_nrwidth();
         }
         if self.screen_drawn && self.win.text_w != usize::MAX {
@@ -508,17 +763,89 @@ impl Editor {
         // worked out again.
         // `did_set_option` calls `check_redraw` for any option it sets, changed or not.
         let redraws = [
-            "number", "relativenumber", "numberwidth", "wrap", "list", "listchars", "fillchars", "linebreak", "breakindent", "breakindentopt", "breakat", "smoothscroll", "cpoptions", "foldenable", "foldlevel", "foldmethod", "foldminlines", "foldnestmax", "foldmarker", "foldignore", "foldexpr",
-            "foldtext", "foldcolumn", "foldclose",
+            "number",
+            "relativenumber",
+            "numberwidth",
+            "wrap",
+            "list",
+            "listchars",
+            "fillchars",
+            "linebreak",
+            "breakindent",
+            "breakindentopt",
+            "breakat",
+            "smoothscroll",
+            "cpoptions",
+            "foldenable",
+            "foldlevel",
+            "foldmethod",
+            "foldminlines",
+            "foldnestmax",
+            "foldmarker",
+            "foldignore",
+            "foldexpr",
+            "foldtext",
+            "foldcolumn",
+            "foldclose",
         ];
         // `did_set_option`: an option that redraws the windows or has `curswant` makes the wanted column be worked out again from the
         // cursor (not after `$`).
         const CURSWANT: [&str; 55] = [
-            "ambiwidth", "arabic", "arabicshape", "breakat", "breakindent", "breakindentopt", "cmdheight", "concealcursor", "conceallevel", "cpoptions", "diff",
-            "diffexpr", "diffopt", "display", "emoji", "fileencoding", "fileformat", "fillchars", "foldclose", "foldcolumn", "foldenable", "foldexpr", "foldignore",
-            "foldlevel", "foldlevelstart", "foldmarker", "foldmethod", "foldminlines", "foldnestmax", "foldopen", "foldtext", "guitablabel", "guitabtooltip",
-            "isprint", "keymap", "laststatus", "linebreak", "list", "listchars", "number", "numberwidth", "relativenumber", "rightleft", "rightleftcmd",
-            "scrollback", "showbreak", "showtabline", "signcolumn", "smoothscroll", "statuscolumn", "synmaxcol", "tabstop", "vartabstop", "virtualedit", "wrap",
+            "ambiwidth",
+            "arabic",
+            "arabicshape",
+            "breakat",
+            "breakindent",
+            "breakindentopt",
+            "cmdheight",
+            "concealcursor",
+            "conceallevel",
+            "cpoptions",
+            "diff",
+            "diffexpr",
+            "diffopt",
+            "display",
+            "emoji",
+            "fileencoding",
+            "fileformat",
+            "fillchars",
+            "foldclose",
+            "foldcolumn",
+            "foldenable",
+            "foldexpr",
+            "foldignore",
+            "foldlevel",
+            "foldlevelstart",
+            "foldmarker",
+            "foldmethod",
+            "foldminlines",
+            "foldnestmax",
+            "foldopen",
+            "foldtext",
+            "guitablabel",
+            "guitabtooltip",
+            "isprint",
+            "keymap",
+            "laststatus",
+            "linebreak",
+            "list",
+            "listchars",
+            "number",
+            "numberwidth",
+            "relativenumber",
+            "rightleft",
+            "rightleftcmd",
+            "scrollback",
+            "showbreak",
+            "showtabline",
+            "signcolumn",
+            "smoothscroll",
+            "statuscolumn",
+            "synmaxcol",
+            "tabstop",
+            "vartabstop",
+            "virtualedit",
+            "wrap",
         ];
         if self.win.want_col != usize::MAX && named.iter().any(|n| CURSWANT.contains(n)) {
             self.win.want_set = true;
@@ -532,7 +859,8 @@ impl Editor {
             || (named.contains(&"foldignore") && o.is_indent())
             || (named.contains(&"foldmarker") && o.is_marker())
             || (named.contains(&"foldnestmax") && (o.is_syntax() || o.is_indent()));
-        let new_level = named.contains(&"foldlevel") || (named.contains(&"foldmethod") && o.is_diff());
+        let new_level =
+            named.contains(&"foldlevel") || (named.contains(&"foldmethod") && o.is_diff());
         if named.contains(&"foldmethod") && o.is_syntax() {
             self.syntax_fold_touch();
         }
@@ -544,11 +872,30 @@ impl Editor {
             self.new_fold_level();
         }
         // `OptionSet` of `_fold.lua`: the levels are made again (the event is not given while starting up).
-        if self.scripts.started && (old.fold.minlines, old.fold.nestmax) != (self.win.opts.fold.minlines, self.win.opts.fold.nestmax) {
+        if self.scripts.started
+            && (old.fold.minlines, old.fold.nestmax)
+                != (self.win.opts.fold.minlines, self.win.opts.fold.nestmax)
+        {
             self.syntax_fold_reset();
         }
         let o = &self.win.opts;
-        if named.iter().any(|n| redraws.contains(n)) || (old.number, old.relativenumber, old.numberwidth, old.wrap, old.list, old.smoothscroll) != (o.number, o.relativenumber, o.numberwidth, o.wrap, o.list, o.smoothscroll) {
+        if named.iter().any(|n| redraws.contains(n))
+            || (
+                old.number,
+                old.relativenumber,
+                old.numberwidth,
+                old.wrap,
+                old.list,
+                old.smoothscroll,
+            ) != (
+                o.number,
+                o.relativenumber,
+                o.numberwidth,
+                o.wrap,
+                o.list,
+                o.smoothscroll,
+            )
+        {
             self.changed_window_setting();
         }
     }
@@ -556,7 +903,11 @@ impl Editor {
     /// Before an option is read or set: `opts.fileformat` takes the line ending of the document.
     pub(super) fn ff_in(&mut self) {
         self.buf.opts.fileformat = ff_name(self.buf.doc.eol()).into();
-        let (modified, differs, dirty) = (self.buf.modified, self.buf.ff_differs(), self.buf.is_dirty());
+        let (modified, differs, dirty) = (
+            self.buf.modified,
+            self.buf.ff_differs(),
+            self.buf.is_dirty(),
+        );
         let o = &mut self.buf.opts;
         (o.modified, o.ff_changed, o.modified_set, o.dirty) = (modified, differs, false, dirty);
         self.buf.opts.buflisted = self.buf.listed;
@@ -615,14 +966,19 @@ fn sort_number(key: &str, what: u8) -> Option<i64> {
     };
     // A prefix of the radix is skipped when digits follow it.
     for p in pre {
-        if !p.is_empty() && rest.starts_with(p) && rest[2..].chars().next().is_some_and(|c| c.is_digit(radix)) {
+        if !p.is_empty()
+            && rest.starts_with(p)
+            && rest[2..].chars().next().is_some_and(|c| c.is_digit(radix))
+        {
             rest = &rest[2..];
         }
     }
     let mut v: i64 = 0;
     for c in rest.chars() {
         let Some(d) = c.to_digit(radix) else { break };
-        v = v.saturating_mul(i64::from(radix)).saturating_add(i64::from(d));
+        v = v
+            .saturating_mul(i64::from(radix))
+            .saturating_add(i64::from(d));
     }
     Some(if neg { -v } else { v })
 }
@@ -645,13 +1001,22 @@ fn sort_float(key: &str) -> f64 {
     }
     let lower = s[i..].to_ascii_lowercase();
     if lower.starts_with("inf") {
-        return if b[0] == b'-' { f64::NEG_INFINITY } else { f64::INFINITY };
+        return if b[0] == b'-' {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        };
     }
     if lower.starts_with("nan") {
         return f64::NAN;
     }
     // A hexadecimal float: `0x1F`, `0x1.8p3`.
-    if lower.starts_with("0x") && lower[2..].chars().next().is_some_and(|c| c.is_ascii_hexdigit() || c == '.') {
+    if lower.starts_with("0x")
+        && lower[2..]
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_hexdigit() || c == '.')
+    {
         let neg = b[0] == b'-';
         let mut v = 0.0f64;
         let mut chars = lower[2..].chars().peekable();
@@ -671,7 +1036,12 @@ fn sort_float(key: &str) -> f64 {
         if chars.peek() == Some(&'p') {
             chars.next();
             let rest: String = chars.collect();
-            let digits: String = rest.chars().enumerate().take_while(|(i, c)| c.is_ascii_digit() || (*i == 0 && (*c == '-' || *c == '+'))).map(|(_, c)| c).collect();
+            let digits: String = rest
+                .chars()
+                .enumerate()
+                .take_while(|(i, c)| c.is_ascii_digit() || (*i == 0 && (*c == '-' || *c == '+')))
+                .map(|(_, c)| c)
+                .collect();
             if let Ok(x) = digits.parse::<i32>() {
                 v *= 2f64.powi(x);
             }
@@ -709,7 +1079,14 @@ fn sort_float(key: &str) -> f64 {
 /// `ex_retab` of one line: each run of blanks holding a tab (with `all`, also runs of two or more spaces) is rewritten
 /// for the stops `new`, keeping its width under the stops `old`. Columns are screen cells of the
 /// clusters before the run (a wide char counts 2). `indent_only` stops after the first run.
-fn retab_line(s: &str, old: Tabs, new: Tabs, all: bool, et: bool, indent_only: bool) -> (String, bool) {
+fn retab_line(
+    s: &str,
+    old: Tabs,
+    new: Tabs,
+    all: bool,
+    et: bool,
+    indent_only: bool,
+) -> (String, bool) {
     let mut out = String::with_capacity(s.len());
     let (mut col, mut run, mut run_col, mut tab) = (0, String::new(), 0, false);
     // `ml_replace` runs for a run that is rewritten (also into the same text): that is a changed line.
@@ -771,7 +1148,13 @@ fn retab_line(s: &str, old: Tabs, new: Tabs, all: bool, et: bool, indent_only: b
 
 /// Writes through a temp file renamed over the target, so a failed write never truncates it.
 /// Symlinks are followed so the link survives and the temp file sits on the target's filesystem.
-pub(super) fn write_atomic(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: bool) -> io::Result<u64> {
+pub(super) fn write_atomic(
+    path: &Path,
+    text: &Text,
+    eol: LineEnding,
+    final_eol: bool,
+    empty: bool,
+) -> io::Result<u64> {
     let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mut tmp = target.clone().into_os_string();
     tmp.push(".rim.tmp");
@@ -795,7 +1178,9 @@ pub(super) fn write_atomic(path: &Path, text: &Text, eol: LineEnding, final_eol:
         }
     }
     let n = w.1;
-    w.0.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+    w.0.into_inner()
+        .map_err(io::IntoInnerError::into_error)?
+        .sync_all()?;
     fs::rename(&tmp, &target)?;
     Ok(n)
 }
@@ -815,7 +1200,14 @@ impl<W: Write> Write for Counting<W> {
 }
 
 /// `msg_add_fileformat`, `msg_add_lines` of `bufwrite.c`: what follows the name in the message of a write.
-pub(super) fn written_msg(name: &str, new: bool, eol: LineEnding, noeol: bool, lines: usize, bytes: u64) -> String {
+pub(super) fn written_msg(
+    name: &str,
+    new: bool,
+    eol: LineEnding,
+    noeol: bool,
+    lines: usize,
+    bytes: u64,
+) -> String {
     let ff = match eol {
         LineEnding::Lf => "",
         LineEnding::CrLf => "[dos]",
@@ -823,12 +1215,25 @@ pub(super) fn written_msg(name: &str, new: bool, eol: LineEnding, noeol: bool, l
     };
     let new = if new { "[New]" } else { "" };
     let noeol = if noeol { "[noeol]" } else { "" };
-    let sp = if new.is_empty() && ff.is_empty() && noeol.is_empty() { "" } else { " " };
+    let sp = if new.is_empty() && ff.is_empty() && noeol.is_empty() {
+        ""
+    } else {
+        " "
+    };
     format!("\"{name}\" {new}{noeol}{ff}{sp}{lines}L, {bytes}B written")
 }
 
-fn append_to(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: bool) -> io::Result<u64> {
-    let file = fs::OpenOptions::new().append(true).create(true).open(path)?;
+fn append_to(
+    path: &Path,
+    text: &Text,
+    eol: LineEnding,
+    final_eol: bool,
+    empty: bool,
+) -> io::Result<u64> {
+    let file = fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(path)?;
     let mut w = Counting(BufWriter::new(file), 0);
     if !empty {
         text.write_to(&mut w, eol)?;
@@ -837,7 +1242,9 @@ fn append_to(path: &Path, text: &Text, eol: LineEnding, final_eol: bool, empty: 
         }
     }
     let n = w.1;
-    w.0.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+    w.0.into_inner()
+        .map_err(io::IntoInnerError::into_error)?
+        .sync_all()?;
     Ok(n)
 }
 
@@ -857,8 +1264,20 @@ pub(super) struct LineMarks {
 impl LineMarks {
     fn new(text: &Text, lines: impl Iterator<Item = usize>) -> LineMarks {
         let last = text.line_count() - 1;
-        let end = |l: usize| if l < last { text.line_to_offset(l + 1) } else { text.len() };
-        LineMarks { lines: lines.map(|l| (text.line_to_offset(l), end(l), true)).collect(), next: 0, shift: 0 }
+        let end = |l: usize| {
+            if l < last {
+                text.line_to_offset(l + 1)
+            } else {
+                text.len()
+            }
+        };
+        LineMarks {
+            lines: lines
+                .map(|l| (text.line_to_offset(l), end(l), true))
+                .collect(),
+            next: 0,
+            shift: 0,
+        }
     }
 
     fn at(&self, off: usize) -> usize {
@@ -869,7 +1288,9 @@ impl LineMarks {
     /// is typed into that line (Neovim's mark is a flag of the line, `ml_replace` keeps it), so the line starts where it did.
     pub fn map(&mut self, edits: &[Edit], text: &Text) {
         for ed in edits {
-            let Some(&(s, _, _)) = self.lines.get(self.next) else { return };
+            let Some(&(s, _, _)) = self.lines.get(self.next) else {
+                return;
+            };
             let delta = ed.new_len as isize - ed.old_len as isize;
             let typed_in = edits.len() == 1
                 && ed.old_len == 0
@@ -917,7 +1338,12 @@ enum Print {
 /// `msg_prt_line`: a line as `:print` shows it, by the 'listchars' of the window (`lcs`) when `list` (or 'list') is set. A Tab is
 /// blanks up to the next 'tabstop', or the `tab:` chars; a control character is `^X`; an empty line is one blank, else the next
 /// message would overwrite it.
-pub(super) fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options::ListChars) -> String {
+pub(super) fn msg_prt_line(
+    s: &str,
+    list: bool,
+    tabs: Tabs,
+    lcs: &super::options::ListChars,
+) -> String {
     let b = s.as_bytes();
     let white = |c: u8| c == b' ' || c == b'\t';
     let mut trail = None;
@@ -942,7 +1368,12 @@ pub(super) fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options
     }
     let (mut i, mut col, mut multispace_pos) = (0usize, 0usize, 0usize);
     // What a Tab or a control char still has to put: `n_extra` chars, the middle ones `sc_extra` (or the rest of `p_extra`), the last `sc_final`.
-    let (mut n_extra, mut sc_extra, mut sc_final, mut p_extra): (usize, Option<char>, Option<char>, Vec<char>) = (0, None, None, Vec::new());
+    let (mut n_extra, mut sc_extra, mut sc_final, mut p_extra): (
+        usize,
+        Option<char>,
+        Option<char>,
+        Vec<char>,
+    ) = (0, None, None, Vec::new());
     loop {
         let sc;
         if n_extra > 0 {
@@ -954,7 +1385,10 @@ pub(super) fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options
             } else {
                 (!p_extra.is_empty()).then(|| p_extra.remove(0))
             };
-        } else if let Some(g) = graphemes::iter(&s[i.min(s.len())..]).next().filter(|g| g.len() > 1) {
+        } else if let Some(g) = graphemes::iter(&s[i.min(s.len())..])
+            .next()
+            .filter(|g| g.len() > 1)
+        {
             let c = g.chars().next().unwrap_or(' ');
             col += graphemes::width(c.encode_utf8(&mut [0; 4]), tabs.ts);
             match lcs.nbsp {
@@ -968,7 +1402,9 @@ pub(super) fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options
             i += 1;
             sc_extra = None;
             sc_final = None;
-            let in_multispace = list && c == b' ' && (b.get(i) == Some(&b' ') || (col > 0 && i >= 2 && b[i - 2] == b' '));
+            let in_multispace = list
+                && c == b' '
+                && (b.get(i) == Some(&b' ') || (col > 0 && i >= 2 && b[i - 2] == b' '));
             if !in_multispace {
                 multispace_pos = 0;
             }
@@ -981,8 +1417,17 @@ pub(super) fn msg_prt_line(s: &str, list: bool, tabs: Tabs, lcs: &super::options
                     cur = Some(' ');
                     sc_extra = Some(' ');
                 } else {
-                    let (c1, c2, c3) = if lead_here { lcs.leadtab.or(lcs.tab) } else { lcs.tab }.unwrap_or((' ', ' ', None));
-                    cur = Some(if n_extra == 0 && c3.is_some() { c3.unwrap_or(c1) } else { c1 });
+                    let (c1, c2, c3) = if lead_here {
+                        lcs.leadtab.or(lcs.tab)
+                    } else {
+                        lcs.tab
+                    }
+                    .unwrap_or((' ', ' ', None));
+                    cur = Some(if n_extra == 0 && c3.is_some() {
+                        c3.unwrap_or(c1)
+                    } else {
+                        c1
+                    });
                     sc_extra = Some(c2);
                     sc_final = c3;
                 }
@@ -1059,7 +1504,14 @@ impl Editor {
             "edit"
         };
         // `:view` of the buffer it has reads it again: `readfile` with `readonlymode` sets 'readonly'.
-        let view_reload = view && n == "edit" && (a.is_empty() || self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))));
+        let view_reload = view
+            && n == "edit"
+            && (a.is_empty()
+                || self
+                    .buf
+                    .path
+                    .as_deref()
+                    .is_some_and(|p| super::buffers::same_file(p, &super::fname(a))));
         let before = self.buf.id;
         self.scripts.view_cmd = view;
         let res = match n {
@@ -1105,30 +1557,50 @@ impl Editor {
             // `ex_update`: the same as `:w` when the buffer is changed.
             _ if abbr(n, "up", "update") => {
                 // `ex_update`: a file that is gone is written again too.
-                if self.buf.is_dirty() || (!self.buf.opts.bt_nofilename() && self.buf.path.as_ref().is_some_and(|p| !p.exists())) { self.write_cmd(r, bang, a) } else { Ok(()) }
+                if self.buf.is_dirty()
+                    || (!self.buf.opts.bt_nofilename()
+                        && self.buf.path.as_ref().is_some_and(|p| !p.exists()))
+                {
+                    self.write_cmd(r, bang, a)
+                } else {
+                    Ok(())
+                }
             }
             _ if abbr(n, "q", "quit") => {
                 let wnr = self.window_arg(r);
                 return self.quit(bang, false, wnr);
             }
-            _ if abbr(n, "qa", "qall") || abbr(n, "quita", "quitall") => return self.quit(bang, true, None),
+            _ if abbr(n, "qa", "qall") || abbr(n, "quita", "quitall") => {
+                return self.quit(bang, true, None);
+            }
             _ if abbr(n, "clo", "close") => {
                 let wnr = self.window_arg(r);
                 self.ex_close(bang, wnr)
             }
-            _ if abbr(n, "cd", "cd") || abbr(n, "chd", "chdir") || abbr(n, "lc", "lcd") || abbr(n, "lch", "lchdir") || abbr(n, "tcd", "tcd") || abbr(n, "tch", "tchdir") => {
-                let scope = if n.starts_with('l') { "window" } else if n.starts_with('t') { "tabpage" } else { "global" };
-                self.cd_cmd(a, scope)
+            _ if abbr(n, "cd", "cd")
+                || abbr(n, "chd", "chdir")
+                || abbr(n, "lc", "lcd")
+                || abbr(n, "lch", "lchdir")
+                || abbr(n, "tcd", "tcd")
+                || abbr(n, "tch", "tchdir")
+                || abbr(n, "bc", "bcd")
+                || abbr(n, "bch", "bchdir") =>
+            {
+                let scope = match n.as_bytes()[0] {
+                    b'l' => "window",
+                    b't' => "tabpage",
+                    b'b' => "buffer",
+                    _ => "global",
+                };
+                self.cd_cmd(a, scope, bang)
             }
-            _ if abbr(n, "pw", "pwd") => {
-                match std::env::current_dir() {
-                    Ok(cwd) => {
-                        self.pwd_msg(cwd.display().to_string());
-                        Ok(())
-                    }
-                    Err(e) => Err(format!("E187: Unknown: {e}")),
+            _ if abbr(n, "pw", "pwd") => match std::env::current_dir() {
+                Ok(cwd) => {
+                    self.pwd_msg(cwd.display().to_string());
+                    Ok(())
                 }
-            }
+                Err(e) => Err(format!("E187: Unknown: {e}")),
+            },
             _ if abbr(n, "winc", "wincmd") => {
                 // `ex_wincmd`: one char; the range or count is the count of the window command.
                 let count = self.window_arg(r);
@@ -1207,7 +1679,11 @@ impl Editor {
             _ if abbr(n, "defe", "defer") => self.call_cmd(r, a, true),
             _ if abbr(n, "redi", "redir") => self.redir_cmd(bang, a),
             _ if abbr(n, "dig", "digraphs") => self.digraphs_cmd(a, bang),
-            _ if abbr(n, "res", "resize") => self.resize_cmd(self.scripts.cmod_split & script::cmdline::WSP_VERT != 0, a, r),
+            _ if abbr(n, "res", "resize") => self.resize_cmd(
+                self.scripts.cmod_split & script::cmdline::WSP_VERT != 0,
+                a,
+                r,
+            ),
             // `ex_edit`: `:enew` is always another buffer.
             _ if abbr(n, "ene", "enew") && !self.check_can_set_curbuf(bang) => Ok(()),
             _ if abbr(n, "ene", "enew") => {
@@ -1219,7 +1695,11 @@ impl Editor {
                 let size = std::mem::take(&mut self.scripts.ea_size);
                 if self.split_window(n.starts_with('v'), size) {
                     self.splitview_binding(a);
-                    let r = if a.is_empty() { self.enew(bang, true, true) } else { self.edit_file(a, bang, false) };
+                    let r = if a.is_empty() {
+                        self.enew(bang, true, true)
+                    } else {
+                        self.edit_file(a, bang, false)
+                    };
                     self.old_window_alt(old, a);
                     r
                 } else {
@@ -1245,14 +1725,29 @@ impl Editor {
                 }
             }
             // `ex_edit`: `is_other_file(0, ffname)`.
-            _ if abbr(n, "e", "edit") && !a.is_empty() && !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &super::fname(a))) && !self.check_can_set_curbuf(bang) => Ok(()),
+            _ if abbr(n, "e", "edit")
+                && !a.is_empty()
+                && !self
+                    .buf
+                    .path
+                    .as_deref()
+                    .is_some_and(|p| super::buffers::same_file(p, &super::fname(a)))
+                && !self.check_can_set_curbuf(bang) =>
+            {
+                Ok(())
+            }
             _ if abbr(n, "e", "edit") && !a.is_empty() => self.edit_file(a, bang, true),
-            _ if abbr(n, "ls", "ls") || abbr(n, "buffers", "buffers") || abbr(n, "files", "files") => {
+            _ if abbr(n, "ls", "ls")
+                || abbr(n, "buffers", "buffers")
+                || abbr(n, "files", "files") =>
+            {
                 let rows = self.list_buffers(bang, a);
                 self.info_rows_each(rows);
                 Ok(())
             }
-            _ if abbr(n, "e", "edit") && a.is_empty() && self.buf.opts.buftype.starts_with('p') => Err("cannot :edit a prompt buffer".into()),
+            _ if abbr(n, "e", "edit") && a.is_empty() && self.buf.opts.buftype.starts_with('p') => {
+                Err("cannot :edit a prompt buffer".into())
+            }
             _ if abbr(n, "e", "edit") && a.is_empty() => {
                 self.wait_saves();
                 self.set_jump();
@@ -1346,7 +1841,15 @@ impl Editor {
                 Ok(())
             }
             "go" | "got" | "goto" => self.goto_byte(a),
-            _ if let Some(&(_, long)) = [("ea", "earlier"), ("lat", "later"), ("u", "undo"), ("red", "redo")].iter().find(|(short, long)| abbr(n, short, long)) => {
+            _ if let Some(&(_, long)) = [
+                ("ea", "earlier"),
+                ("lat", "later"),
+                ("u", "undo"),
+                ("red", "redo"),
+            ]
+            .iter()
+            .find(|(short, long)| abbr(n, short, long)) =>
+            {
                 self.time_travel(long, bang, a);
                 Ok(())
             }
@@ -1354,10 +1857,19 @@ impl Editor {
             _ if abbr(n, "sl", "sleep") => {
                 let len = self.window_arg(r).unwrap_or(1) as i64;
                 // The count was parsed off the front already.
-                let a = if self.scripts.ea.count.is_some() { a.trim_start_matches(|c: char| c.is_ascii_digit()).trim_start() } else { a };
+                let a = if self.scripts.ea.count.is_some() {
+                    a.trim_start_matches(|c: char| c.is_ascii_digit())
+                        .trim_start()
+                } else {
+                    a
+                };
                 match a {
                     "m" | "" => {
-                        self.do_sleep(if a.is_empty() { len.saturating_mul(1000) } else { len });
+                        self.do_sleep(if a.is_empty() {
+                            len.saturating_mul(1000)
+                        } else {
+                            len
+                        });
                         Ok(())
                     }
                     _ => Err(format!("E475: Invalid argument: {a}")),
@@ -1392,8 +1904,12 @@ impl Editor {
             _ if abbr(n, "co", "copy") => self.copy_lines(r, a),
             ">" | "<" => self.shift_cmd(r, n == ">", a),
             _ if abbr(n, "fo", "fold") => self.fold_cmd(r),
-            _ if abbr(n, "foldo", "foldopen") || abbr(n, "foldc", "foldclose") => self.foldopen_cmd(r, bang, abbr(n, "foldo", "foldopen")),
-            _ if abbr(n, "foldd", "folddoopen") || abbr(n, "folddoc", "folddoclosed") => self.folddo_cmd(r, a, abbr(n, "folddoc", "folddoclosed")),
+            _ if abbr(n, "foldo", "foldopen") || abbr(n, "foldc", "foldclose") => {
+                self.foldopen_cmd(r, bang, abbr(n, "foldo", "foldopen"))
+            }
+            _ if abbr(n, "foldd", "folddoopen") || abbr(n, "folddoc", "folddoclosed") => {
+                self.folddo_cmd(r, a, abbr(n, "folddoc", "folddoclosed"))
+            }
             _ if abbr(n, "j", "join") => self.join_cmd(r, bang),
             _ if abbr(n, "p", "print") => self.print_cmd(r, Print::Plain),
             "#" => self.print_cmd(r, Print::Number),
@@ -1422,6 +1938,7 @@ impl Editor {
                 self.stop_insert_mode = true;
                 Ok(())
             }
+            _ if n == "lua" && self.ex_lua_session(arg.trim_start()) => Ok(()),
             _ if abbr(n, "upt", "uptime") => {
                 self.ex_uptime();
                 Ok(())
@@ -1440,10 +1957,13 @@ impl Editor {
             }
             // `ex_clearjumps`.
             _ if abbr(n, "cle", "clearjumps") => {
-                (self.win.jumps, self.win.jump_add, self.win.jump_idx) = (Vec::new(), Vec::new(), 0);
+                (self.win.jumps, self.win.jump_add, self.win.jump_idx) =
+                    (Vec::new(), Vec::new(), 0);
                 Ok(())
             }
-            "=" => self.lines(r, (self.line_count(), self.line_count())).map(|(_, b)| self.info(b.to_string())),
+            "=" => self
+                .lines(r, (self.line_count(), self.line_count()))
+                .map(|(_, b)| self.info(b.to_string())),
             _ if abbr(n, "norm", "normal") => {
                 self.keys_noremap = bang;
                 let res = self.normal_cmd(r, arg);
@@ -1483,7 +2003,11 @@ impl Editor {
         };
         self.scripts.view_cmd = false;
         // A buffer visited before does not get 'readonly' from the reading: `:view` wants it, unless another window shows it.
-        if view && res.is_ok() && ((view_reload && self.buf.id == before) || self.win_list_all_tabs_showing(self.buf.id) == 1) {
+        if view
+            && res.is_ok()
+            && ((view_reload && self.buf.id == before)
+                || self.win_list_all_tabs_showing(self.buf.id) == 1)
+        {
             self.buf.opts.readonly = true;
         }
         // An empty message: the error was reported already (a search that found nothing).
@@ -1507,7 +2031,8 @@ impl Editor {
             Base::Search { pat, back, off } => {
                 // `SEARCH_HIS` of the address: a pattern given goes into the search history.
                 if !pat.is_empty() {
-                    self.history.add(super::cmdhist::HIST_SEARCH, pat, '\0', Some(self.maptick));
+                    self.history
+                        .add(super::cmdhist::HIST_SEARCH, pat, '\0', Some(self.maptick));
                 }
                 let r = self.address_search(pat, *back, cur);
                 self.address_search_dir(*back, *off);
@@ -1515,15 +2040,26 @@ impl Editor {
             }
             Base::Again { back, sub } => self.address_again(*back, *sub, cur)?,
         };
-        let l = base.checked_add_signed(a.offset).ok_or("E16: Invalid range")?;
-        if l <= count { Ok(l) } else if clamp { Ok(count) } else { Err("E16: Invalid range".into()) }
+        let l = base
+            .checked_add_signed(a.offset)
+            .ok_or("E16: Invalid range")?;
+        if l <= count {
+            Ok(l)
+        } else if clamp {
+            Ok(count)
+        } else {
+            Err("E16: Invalid range".into())
+        }
     }
 
     /// A pattern of an ex command: `^`/`$` match at line breaks (vim), an empty one is the last
     /// search. It becomes the last search, as in vim.
     pub(super) fn ex_regex(&mut self, pat: &str) -> Result<Search, String> {
         let pat = if pat.is_empty() {
-            self.last_search.as_ref().map(|s| s.pat.clone()).ok_or("E35: No previous regular expression")?
+            self.last_search
+                .as_ref()
+                .map(|s| s.pat.clone())
+                .ok_or("E35: No previous regular expression")?
         } else {
             pat.to_string()
         };
@@ -1549,22 +2085,50 @@ impl Editor {
     /// `/pat/`: the next line (after 1-based `cur`) with a match, wrapping; `?pat?`: the previous.
     /// `\/`, `\?` and `\&`: the line of the next (or previous) match of the last search (`sub`: the
     /// last substitute) pattern after (before) line `cur`.
-    pub(super) fn address_again(&mut self, back: bool, sub: bool, cur: usize) -> Result<usize, String> {
-        let pat = if sub { self.last_sub.as_ref().map(|s| s.pat.clone()) } else { self.last_search.as_ref().map(|s| s.pat.clone()) };
-        let pat = pat.ok_or(if sub { "E33: No previous substitute regular expression" } else { "E35: No previous regular expression" })?;
+    pub(super) fn address_again(
+        &mut self,
+        back: bool,
+        sub: bool,
+        cur: usize,
+    ) -> Result<usize, String> {
+        let pat = if sub {
+            self.last_sub.as_ref().map(|s| s.pat.clone())
+        } else {
+            self.last_search.as_ref().map(|s| s.pat.clone())
+        };
+        let pat = pat.ok_or(if sub {
+            "E33: No previous substitute regular expression"
+        } else {
+            "E35: No previous regular expression"
+        })?;
         self.address_search(&pat, back, cur)
     }
 
-    pub(super) fn address_search(&mut self, pat: &str, back: bool, cur: usize) -> Result<usize, String> {
+    pub(super) fn address_search(
+        &mut self,
+        pat: &str,
+        back: bool,
+        cur: usize,
+    ) -> Result<usize, String> {
         let s = self.ex_regex(pat)?;
         let text = self.buf.doc.text();
         let found = if back {
             search::find_backward(text, &s.re, text.line_to_offset(cur.saturating_sub(1)))
         } else {
-            let from = if cur < text.line_count() { text.line_to_offset(cur) } else { text.len() };
+            let from = if cur < text.line_count() {
+                text.line_to_offset(cur)
+            } else {
+                text.len()
+            };
             search::find_forward(text, &s.re, from, from)
         };
-        let (m, wrapped) = found.ok_or_else(|| if self.buf.opts.wrapscan { format!("E486: Pattern not found: {}", s.pat) } else { search::no_wrap_error(back, &s.pat) })?;
+        let (m, wrapped) = found.ok_or_else(|| {
+            if self.buf.opts.wrapscan {
+                format!("E486: Pattern not found: {}", s.pat)
+            } else {
+                search::no_wrap_error(back, &s.pat)
+            }
+        })?;
         if wrapped && !self.buf.opts.wrapscan {
             return Err(search::no_wrap_error(back, &s.pat));
         }
@@ -1572,11 +2136,20 @@ impl Editor {
     }
 
     /// First and last 1-based lines of `r` (in order), or `default` without a range.
-    pub(super) fn lines(&mut self, r: Option<&LineRange>, default: (usize, usize)) -> Result<(usize, usize), String> {
+    pub(super) fn lines(
+        &mut self,
+        r: Option<&LineRange>,
+        default: (usize, usize),
+    ) -> Result<(usize, usize), String> {
         self.lines_clamped(r, default, false)
     }
 
-    fn lines_clamped(&mut self, r: Option<&LineRange>, default: (usize, usize), clamp: bool) -> Result<(usize, usize), String> {
+    fn lines_clamped(
+        &mut self,
+        r: Option<&LineRange>,
+        default: (usize, usize),
+        clamp: bool,
+    ) -> Result<(usize, usize), String> {
         let Some(r) = r else { return Ok(default) };
         let cur = self.win.line + 1;
         let a = self.resolve(&r.first, cur, clamp)?;
@@ -1589,8 +2162,16 @@ impl Editor {
 
     /// 0-based first and last lines; the default is the cursor line, or every line with `whole`.
     /// Line 0 counts as line 1.
-    pub(super) fn range0(&mut self, r: Option<&LineRange>, whole: bool) -> Result<(usize, usize), String> {
-        let default = if whole { (1, self.line_count()) } else { (self.win.line + 1, self.win.line + 1) };
+    pub(super) fn range0(
+        &mut self,
+        r: Option<&LineRange>,
+        whole: bool,
+    ) -> Result<(usize, usize), String> {
+        let default = if whole {
+            (1, self.line_count())
+        } else {
+            (self.win.line + 1, self.win.line + 1)
+        };
         let (a, b) = self.lines(r, default)?;
         Ok((a.max(1) - 1, b.max(1) - 1))
     }
@@ -1606,7 +2187,12 @@ impl Editor {
     /// The column `beginline(BL_SOL | BL_FIX)` gives line `l`: with 'nostartofline' (Neovim's default) the one the cursor wanted, else the first
     /// non-blank (not on the NUL of a line of blanks).
     pub(in crate::editor) fn sol_col(&self, l: usize) -> usize {
-        if self.global_opts.startofline { self.first_non_blank(l).min(self.line_chars(l).saturating_sub(1)) } else { self.col_wanted(l) }
+        if self.global_opts.startofline {
+            self.first_non_blank(l)
+                .min(self.line_chars(l).saturating_sub(1))
+        } else {
+            self.col_wanted(l)
+        }
     }
 
     /// `beginline(BL_SOL | BL_FIX)`: line `l`; with 'nostartofline' `w_curswant` stays as it is, else it is the new column.
@@ -1623,7 +2209,9 @@ impl Editor {
     /// `beginline(BL_WHITE | BL_FIX)`: the first non-blank, or the last char of a line that is all blanks.
     pub(in crate::editor) fn first_line(&mut self, l: usize) {
         self.win.line = l;
-        let col = self.first_non_blank(l).min(self.line_chars(l).saturating_sub(1));
+        let col = self
+            .first_non_blank(l)
+            .min(self.line_chars(l).saturating_sub(1));
         self.set_col(col);
     }
 
@@ -1670,7 +2258,12 @@ impl Editor {
         // `ex_resize` reads the size with `atol`: a sign, the digits after it, the rest ignored (`:res x` is 0).
         let s = arg.trim_start();
         let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
-        let n = digits.bytes().take_while(u8::is_ascii_digit).fold(0isize, |n, d| n.saturating_mul(10).saturating_add(isize::from(d - b'0')));
+        let n = digits
+            .bytes()
+            .take_while(u8::is_ascii_digit)
+            .fold(0isize, |n, d| {
+                n.saturating_mul(10).saturating_add(isize::from(d - b'0'))
+            });
         let how = match s.as_bytes().first() {
             None => Resize::Max,
             Some(b'+') => Resize::By(n),
@@ -1704,17 +2297,39 @@ impl Editor {
             let rest = line.strip_prefix("  ").unwrap_or(line);
             let word = rest.split(['=', ' ']).next().unwrap_or("");
             let known = |n: &str| super::options::NAMES.iter().any(|o| o.0 == n);
-            let name = [word, word.strip_prefix("no").unwrap_or(word), word.strip_prefix("inv").unwrap_or(word)].into_iter().find(|n| known(n));
+            let name = [
+                word,
+                word.strip_prefix("no").unwrap_or(word),
+                word.strip_prefix("inv").unwrap_or(word),
+            ]
+            .into_iter()
+            .find(|n| known(n));
             let found = name.and_then(|n| {
                 let local = (n.to_string(), true);
                 let global = (n.to_string(), false);
-                if scope == Scope::Global { self.opt_last_set.get(&global) } else { self.opt_last_set.get(&local).or_else(|| self.opt_last_set.get(&global)) }
+                if scope == Scope::Global {
+                    self.opt_last_set.get(&global)
+                } else {
+                    self.opt_last_set
+                        .get(&local)
+                        .or_else(|| self.opt_last_set.get(&global))
+                }
             });
             if let Some(&(sid, lnum)) = found
                 && sid != 0
             {
-                let file = names.get(&sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {sid})"));
-                out.push(format!("\tLast set from {file}{}", if lnum > 0 { format!(" line {lnum}") } else { String::new() }));
+                let file = names
+                    .get(&sid)
+                    .cloned()
+                    .unwrap_or_else(|| format!("anonymous :source (script id {sid})"));
+                out.push(format!(
+                    "\tLast set from {file}{}",
+                    if lnum > 0 {
+                        format!(" line {lnum}")
+                    } else {
+                        String::new()
+                    }
+                ));
             }
         }
         out.join("\n")
@@ -1732,7 +2347,10 @@ impl Editor {
     fn setglobal_one(&mut self, arg: &str) -> Result<(), String> {
         let r = self.with_global_scope(|e| e.set_cmd_one(arg, Scope::Global));
         // `opt<` of a global-local option drops the local value, also with `:setglobal` (the buffer's options came back).
-        if let Some(n) = arg.strip_suffix('<').and_then(|n| super::options::long(n.trim())).filter(|n| *n != "path")
+        if let Some(n) = arg
+            .strip_suffix('<')
+            .and_then(|n| super::options::long(n.trim()))
+            .filter(|n| *n != "path")
             && let Some((_, l)) = self.buf.opts.gl_pair(n)
         {
             l.clear();
@@ -1770,13 +2388,21 @@ impl Editor {
     /// 'completeopt' as the buffer sees it: its own value, else the global one.
     pub(super) fn effective_completeopt(&self) -> String {
         let local = &self.buf.opts.local_completeopt;
-        if local.is_empty() { self.global_opts.completeopt.clone() } else { local.clone() }
+        if local.is_empty() {
+            self.global_opts.completeopt.clone()
+        } else {
+            local.clone()
+        }
     }
 
     /// 'path' as the buffer sees it: its own value, else the global one.
     pub(super) fn effective_path(&self) -> String {
         let local = &self.buf.opts.local_path;
-        if local.is_empty() { self.global_opts.path.clone() } else { local.clone() }
+        if local.is_empty() {
+            self.global_opts.path.clone()
+        } else {
+            local.clone()
+        }
     }
 
     /// 0.13 `opt_to_callback` of an "expr" option (`did_set_optexpr` before it): a value that starts with `s:` or `<SID>` is
@@ -1792,7 +2418,16 @@ impl Editor {
 
     /// `optexpr_sid` of the "expr" options among the ones `:set` just set.
     fn did_set_optexpr(&mut self, names: &[&'static str]) {
-        for n in ["charconvert", "diffexpr", "foldexpr", "foldtext", "formatexpr", "includeexpr", "indentexpr", "patchexpr"] {
+        for n in [
+            "charconvert",
+            "diffexpr",
+            "foldexpr",
+            "foldtext",
+            "formatexpr",
+            "includeexpr",
+            "indentexpr",
+            "patchexpr",
+        ] {
             if names.contains(&n)
                 && let Some(script::Value::Str(v)) = self.buf.opts.lookup(n)
                 && let Some(new) = self.optexpr_sid(&v)
@@ -1815,11 +2450,15 @@ impl Editor {
         let mut words = super::options::set_words(arg, self.opt_modeline);
         if self.opt_nowin {
             // `validate_opt_idx` skips them without a word.
-            words.retain(|w| !super::options::set_word_option(w).is_some_and(super::options::is_window_local));
+            words.retain(|w| {
+                !super::options::set_word_option(w).is_some_and(super::options::is_window_local)
+            });
         } else if words.len() <= 1 {
             return self.set_cmd_one(arg, scope);
         }
-        words.into_iter().try_for_each(|w| self.set_cmd_one(w, scope))
+        words
+            .into_iter()
+            .try_for_each(|w| self.set_cmd_one(w, scope))
     }
 
     /// One argument of `:set` (or the whole line when it has one): set, then its autocommands.
@@ -1833,12 +2472,24 @@ impl Editor {
         // local one. A word that is exactly that is taken out of the arguments.
         let (mut unset_so, mut unset_siso, mut unset_sop) = (false, false, false);
         let args = if local {
-            let words: Vec<&str> = arg.split(' ').filter(|w| match *w {
-                "so=-1" | "scrolloff=-1" => { unset_so = true; false }
-                "siso=-1" | "sidescrolloff=-1" => { unset_siso = true; false }
-                "sop=-1" | "scrolloffpad=-1" => { unset_sop = true; false }
-                _ => true,
-            }).collect();
+            let words: Vec<&str> = arg
+                .split(' ')
+                .filter(|w| match *w {
+                    "so=-1" | "scrolloff=-1" => {
+                        unset_so = true;
+                        false
+                    }
+                    "siso=-1" | "sidescrolloff=-1" => {
+                        unset_siso = true;
+                        false
+                    }
+                    "sop=-1" | "scrolloffpad=-1" => {
+                        unset_sop = true;
+                        false
+                    }
+                    _ => true,
+                })
+                .collect();
             words.join(" ")
         } else {
             arg.to_string()
@@ -1846,16 +2497,30 @@ impl Editor {
         // The global values, window options included, for `opt<` and for `:setglobal` to list.
         let mut global = self.global_opts.clone();
         self.win.all_opts.store(&mut global, &self.global_opts);
-        let ctx = SetCtx { modeline: self.opt_modeline, cols: self.cols, scope, filter: self.scripts.cmod_filter.clone(), sandbox: self.scripts.sandbox > 0 };
+        let ctx = SetCtx {
+            modeline: self.opt_modeline,
+            cols: self.cols,
+            scope,
+            filter: self.scripts.cmod_filter.clone(),
+            sandbox: self.scripts.sandbox > 0,
+        };
         let old_ch = self.buf.opts.cmdheight;
         let old_ea = self.buf.opts.equalalways;
         let (old_rects, old_ls) = (self.win_rects(), self.buf.opts.laststatus);
-        let old_below: Vec<(usize, isize)> = self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect();
+        let old_below: Vec<(usize, isize)> = self
+            .window_ids()
+            .into_iter()
+            .map(|id| (id, self.below_of(id)))
+            .collect();
         let olds = self.options_before(&args, &global, scope);
         let old_ul = self.buf.opts.undolevels;
         let old_uc = self.global_opts.updatecount;
         let old_funcs = self.compl_funcs_save();
-        let (text, mut err) = if args.is_empty() && !arg.is_empty() { (String::new(), None) } else { self.buf.opts.set_all_from(&args, Some(&global), ctx) };
+        let (text, mut err) = if args.is_empty() && !arg.is_empty() {
+            (String::new(), None)
+        } else {
+            self.buf.opts.set_all_from(&args, Some(&global), ctx)
+        };
         // The options that were set: the last one named failed when there is an error.
         // (An option that was refused is not in it: `Options::set_value`.)
         let mut set_names = self.buf.opts.touched.clone();
@@ -1886,7 +2551,10 @@ impl Editor {
             }
         }
         // The global-local options: `:setlocal` gives the buffer its own value, `:set` clears it (`did_set_option`).
-        for n in super::options::GLOBAL_LOCAL.into_iter().filter(|n| set_names.contains(n)) {
+        for n in super::options::GLOBAL_LOCAL
+            .into_iter()
+            .filter(|n| set_names.contains(n))
+        {
             if let Some((v, l)) = self.buf.opts.gl_pair(n) {
                 match scope {
                     Scope::Local => *l = v.clone(),
@@ -1895,7 +2563,12 @@ impl Editor {
                 }
             }
         }
-        self.win_out(local, super::options::Options::names_scrolloff(&args), super::options::Options::names(&args, "sidescrolloff"), super::options::Options::names(&args, "scrolloffpad"));
+        self.win_out(
+            local,
+            super::options::Options::names_scrolloff(&args),
+            super::options::Options::names(&args, "sidescrolloff"),
+            super::options::Options::names(&args, "scrolloffpad"),
+        );
         if unset_so {
             self.win.opts.scrolloff = None;
         }
@@ -1906,7 +2579,17 @@ impl Editor {
             self.win.opts.scrolloffpad = None;
         }
         // `changed_window_setting`: the virtual column worked out for the cursor is not right when what a Tab or a char takes changed.
-        if ["tabstop", "vartabstop", "list", "wrap", "listchars", "showbreak"].iter().any(|n| super::options::Options::names(&args, n)) {
+        if [
+            "tabstop",
+            "vartabstop",
+            "list",
+            "wrap",
+            "listchars",
+            "showbreak",
+        ]
+        .iter()
+        .any(|n| super::options::Options::names(&args, n))
+        {
             self.win.view.valid &= !super::topline::VALID_VIRTCOL;
         }
         // `did_set_laststatus`: the bottom windows get or lose their status row, and so do the floats.
@@ -1926,19 +2609,29 @@ impl Editor {
         if err.is_none() && super::options::Options::names(&args, "keymap") {
             self.did_set_keymap();
         }
-        if super::options::Options::names(&args, "arabicshape") || super::options::Options::names(&args, "termbidi") || super::options::Options::names(&args, "all") {
+        if super::options::Options::names(&args, "arabicshape")
+            || super::options::Options::names(&args, "termbidi")
+            || super::options::Options::names(&args, "all")
+        {
             super::graphemes::set_arshape(self.buf.opts.arabicshape && !self.buf.opts.termbidi);
         }
         // `did_set_display`: the chars that are not printable are `<xx>` with `uhex`.
-        if super::options::Options::names(&args, "display") || super::options::Options::names(&args, "all") {
+        if super::options::Options::names(&args, "display")
+            || super::options::Options::names(&args, "all")
+        {
             super::graphemes::set_uhex(self.buf.opts.dy("uhex"));
         }
-        if err.is_none() && (super::options::Options::names(&args, "lines") || super::options::Options::names(&args, "columns")) {
+        if err.is_none()
+            && (super::options::Options::names(&args, "lines")
+                || super::options::Options::names(&args, "columns"))
+        {
             let (w, h) = (self.buf.opts.columns, self.buf.opts.lines);
             self.screen_resize(w, h);
         }
         // `did_set_showtabline`: `shell_new_rows`, the windows get the rows the tab pages line leaves.
-        if super::options::Options::names(&args, "showtabline") || super::options::Options::names(&args, "all") {
+        if super::options::Options::names(&args, "showtabline")
+            || super::options::Options::names(&args, "all")
+        {
             self.tab_refit();
         }
         // `did_set_cmdheight`: the windows give their rows to the command line.
@@ -1958,12 +2651,17 @@ impl Editor {
             }
         }
         // `did_set_winminheight`: 'winminheight' is reduced until the windows and the command line fit; `E36` once.
-        if self.screen_drawn && err.is_none() && super::options::Options::names(&args, "winminheight") {
+        if self.screen_drawn
+            && err.is_none()
+            && super::options::Options::names(&args, "winminheight")
+        {
             let mut first = true;
             while self.buf.opts.winminheight > 0 {
                 let mut min = 0;
                 let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));
-                let needed = min + isize::from(self.buf.opts.laststatus == 3) + isize::from(self.buf.opts.cmdheight > 0);
+                let needed = min
+                    + isize::from(self.buf.opts.laststatus == 3)
+                    + isize::from(self.buf.opts.cmdheight > 0);
                 if self.term_rows as isize - self.buf.opts.cmdheight as isize >= needed {
                     break;
                 }
@@ -1990,7 +2688,9 @@ impl Editor {
             self.layout_cur = None;
         }
         // `did_set_winheight` and `did_set_winwidth`: the current window is made as big as they say, now.
-        if super::options::Options::names(&args, "winheight") || super::options::Options::names(&args, "winwidth") {
+        if super::options::Options::names(&args, "winheight")
+            || super::options::Options::names(&args, "winwidth")
+        {
             self.enforce_win_size();
         }
         if !local {
@@ -2004,7 +2704,10 @@ impl Editor {
                 let _ = g.set_all_from(&args, Some(&same), SetCtx::default());
                 g.first_error = None;
                 if let Some(from) = from {
-                    for n in names.iter().filter(|n| super::options::GLOBAL_LOCAL.contains(n) || matches!(**n, "iskeyword" | "complete")) {
+                    for n in names.iter().filter(|n| {
+                        super::options::GLOBAL_LOCAL.contains(n)
+                            || matches!(**n, "iskeyword" | "complete")
+                    }) {
                         from.copy_text(n, g);
                     }
                 }
@@ -2036,7 +2739,12 @@ impl Editor {
         }
         if err.is_none() && !self.did_set_compl_funcs(&set_names, scope) {
             self.compl_funcs_restore(old_funcs);
-            set_names.retain(|n| !matches!(*n, "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc"));
+            set_names.retain(|n| {
+                !matches!(
+                    *n,
+                    "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc"
+                )
+            });
             err = Some(format!("E474: Invalid argument: {arg}"));
         }
         // `:setglobal` runs its autocommands once the local values are back (`setglobal_cmd`).
@@ -2111,14 +2819,20 @@ impl Editor {
         }
         let line = self.buf.doc.text().line(l);
         let lcs = super::options::parse_listchars(&self.buf.opts.listchars).unwrap_or_default();
-        out.push_str(&msg_prt_line(&line, list || self.buf.opts.list, self.buf.opts.tabs(), &lcs));
+        out.push_str(&msg_prt_line(
+            &line,
+            list || self.buf.opts.list,
+            self.buf.opts.tabs(),
+            &lcs,
+        ));
         out
     }
 
     /// Lines `a..=b` without the line break after `b`.
     fn lines_text(&self, a: usize, b: usize) -> String {
         let text = self.buf.doc.text();
-        text.slice(text.line_to_offset(a)..self.line_end_offset(b)).into_owned()
+        text.slice(text.line_to_offset(a)..self.line_end_offset(b))
+            .into_owned()
     }
 
     /// Inserts `block` (lines without a final line break) below 1-based line `after` (0: on top).
@@ -2210,8 +2924,17 @@ impl Editor {
             self.marks_manual = false;
             // `extmark_move_region`: the signs of the lines go with them.
             let new_row = if dest > b { dest - n } else { dest };
-            let by = super::sign::By::new(src_byte, block.len() + 1, self.buf.doc.text().line_to_offset(new_row));
-            self.sign_op(super::sign::SignOp::Move { start: a, n, new_row, by });
+            let by = super::sign::By::new(
+                src_byte,
+                block.len() + 1,
+                self.buf.doc.text().line_to_offset(new_row),
+            );
+            self.sign_op(super::sign::SignOp::Move {
+                start: a,
+                n,
+                new_row,
+                by,
+            });
             // `do_move`: the marks of the moved lines go to the end of the text, the lines between the old and the new place
             // move over, then the marks at the end come back to the new place (1-based `line1`, `line2`, `dest` as in C).
             let (l1, l2, last_line) = (a + 1, b + 1, old_count + n);
@@ -2225,7 +2948,14 @@ impl Editor {
                 self.fold_move_range(dest as i64 + 1, l1 as i64 - 1, l2 as i64);
             }
             let extra_c = if dest < l1 { n } else { 0 };
-            self.mark_adjust_ex(last_line - n, n, Some(-((last_line - dest - extra_c) as isize)), 0, true, false);
+            self.mark_adjust_ex(
+                last_line - n,
+                n,
+                Some(-((last_line - dest - extra_c) as isize)),
+                0,
+                true,
+                false,
+            );
             // The last `changed_lines`, with the lines where they went (after `extmark_move_region`: the syntax folds know of the move).
             self.fold_update_off -= 1;
             if l1 < dest {
@@ -2241,8 +2971,16 @@ impl Editor {
         self.line_wanted_col(last);
         if moves {
             // `do_move`: `'[` and `']` are the first and last line moved, `'.` the first line the move touched.
-            let (s, en, dot) = if dest > b { (dest - n, dest - 1, a) } else { (dest, dest + n - 1, dest) };
-            let (so, eo, dof) = (self.mark_off(s, 0), self.mark_off(en, 0), self.mark_off(dot, 0));
+            let (s, en, dot) = if dest > b {
+                (dest - n, dest - 1, a)
+            } else {
+                (dest, dest + n - 1, dest)
+            };
+            let (so, eo, dof) = (
+                self.mark_off(s, 0),
+                self.mark_off(en, 0),
+                self.mark_off(dot, 0),
+            );
             self.set_op_marks(so, eo);
             self.set_dot(dof);
             // `do_move`: `appended_lines_mark`, `deleted_lines_mark` and the `changed_lines` of the range: one tick beyond the two edits.
@@ -2302,7 +3040,8 @@ impl Editor {
         self.win.line = a;
         let b = if a == b {
             // `:2,2join` does nothing: `eap->addr_count` counts the count too.
-            let addr_count = r.map_or(0, |r| 1 + usize::from(r.last.is_some())) + usize::from(ea.count.is_some());
+            let addr_count = r.map_or(0, |r| 1 + usize::from(r.last.is_some()))
+                + usize::from(ea.count.is_some());
             if addr_count >= 2 {
                 return Ok(());
             }
@@ -2346,7 +3085,11 @@ impl Editor {
             if self.message_filtered(&self.buf.doc.text().line(l)) {
                 continue;
             }
-            let text = self.print_line(l, how == Print::Number || ea.flags & EXFLAG_NR != 0, how == Print::List || ea.flags & EXFLAG_LIST != 0);
+            let text = self.print_line(
+                l,
+                how == Print::Number || ea.flags & EXFLAG_NR != 0,
+                how == Print::List || ea.flags & EXFLAG_LIST != 0,
+            );
             self.info_puts(text);
         }
         self.set_jump();
@@ -2372,7 +3115,15 @@ impl Editor {
         // `get_spec_reg` with `errmsg`: what a register that has no value says.
         let none = match name {
             '%' if self.buf.path.is_none() => Some("E32: No file name"),
-            '#' if self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path.as_ref()).is_none() => Some("E23: No alternate file"),
+            '#' if self
+                .win
+                .alt
+                .and_then(|id| self.buffer(id))
+                .and_then(|b| b.path.as_ref())
+                .is_none() =>
+            {
+                Some("E23: No alternate file")
+            }
             '/' if self.last_search.is_none() => Some("E35: No previous regular expression"),
             ':' if self.last_cmdline().is_none() => Some("E30: No previous command line"),
             _ => None,
@@ -2382,21 +3133,28 @@ impl Editor {
         }
         let reg = match name {
             // Nothing is kept in the black hole: one empty line.
-            '_' => Some(Reg { text: String::new(), kind: RegKind::Char }),
+            '_' => Some(Reg {
+                text: String::new(),
+                kind: RegKind::Char,
+            }),
             '.' => {
                 // 0.13 stuffs `<Cmd>put _<CR>` for the empty line, then `i`, the text inserted last and Esc (`stuff_inserted`), then
                 // `g'[`, and runs them before the command ends (`exec_stuffed`); none inserted yet is `E29`, whose `emsg` flushes
                 // what was stuffed before it, the line too, but not the `g'[` after it.
                 let Some(keys) = self.last_insert_keys.clone() else {
                     self.error("E29: No inserted text yet");
-                    let l = self.mark('[').map_or(self.win.line, |off| self.pos_of(off).0);
+                    let l = self
+                        .mark('[')
+                        .map_or(self.win.line, |off| self.pos_of(off).0);
                     self.first_line(l);
                     return Ok(());
                 };
                 let mut stuffed = vec![KeyEvent::from(KeyCode::Char('i'))];
                 stuffed.extend(keys);
                 stuffed.push(KeyCode::Escape.into());
-                self.scripts.stuffed.push((Some(if bang { "put! _" } else { "put _" }), stuffed));
+                self.scripts
+                    .stuffed
+                    .push((Some(if bang { "put! _" } else { "put _" }), stuffed));
                 self.run_stuffed();
                 return Ok(());
             }
@@ -2428,7 +3186,11 @@ impl Editor {
         }
         // A register that was set to an empty string holds one empty line; one never set holds none.
         let Some(Reg { text, .. }) = reg else {
-            let shown = if ea.reg.is_none() || name == '"' { "\"".to_string() } else { super::messages::trans(&name.to_string(), false) };
+            let shown = if ea.reg.is_none() || name == '"' {
+                "\"".to_string()
+            } else {
+                super::messages::trans(&name.to_string(), false)
+            };
             return Err(format!("E353: Nothing in register {shown}"));
         };
         let mut lines: Vec<&str> = text.split('\n').collect();
@@ -2449,7 +3211,11 @@ impl Editor {
         let last_text = lines[lines.len() - 1];
         // `'[` is the first inserted line, `']` the first byte of the last character of the last one.
         let start = self.offset_of((first, 0));
-        let at = if last_text.len() > 1 { last_text.floor_char_boundary(last_text.len() - 1) } else { 0 };
+        let at = if last_text.len() > 1 {
+            last_text.floor_char_boundary(last_text.len() - 1)
+        } else {
+            0
+        };
         let end = self.offset_of((last, 0)) + at;
         self.put_off('[', start);
         self.put_off(']', end);
@@ -2519,7 +3285,11 @@ impl Editor {
             self.mode = Mode::Normal;
         }
         // The typeahead waits while the keys run; `:normal!` and `feedkeys(.., 'n')` give keys that no mapping takes.
-        let saved = self.tb_save(if self.keys_noremap { super::mapping::Remap::None } else { super::mapping::Remap::Yes });
+        let saved = self.tb_save(if self.keys_noremap {
+            super::mapping::Remap::None
+        } else {
+            super::mapping::Remap::Yes
+        });
         // The keys `feedkeys()` queued before wait for the end of the command; the ones the keys queue run with them.
         let queued = mem::take(&mut self.scripts.feedq);
         if self.has_maps() {
@@ -2549,8 +3319,15 @@ impl Editor {
         self.peek_key = None;
         if self.mode != Mode::Normal && !matches!(self.mode, Mode::Visual(_)) {
             // No key is left: Insert mode gets an `<Esc>`, a command line a `Ctrl-C` (`vgetorpeek` with `ex_normal_busy`).
-            let cmdline = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_));
-            self.key_exec(if cmdline { KeyEvent::new(KeyCode::Char('c'), crate::keys::KeyModifiers::CONTROL) } else { KeyCode::Escape.into() });
+            let cmdline = matches!(
+                self.mode,
+                Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
+            );
+            self.key_exec(if cmdline {
+                KeyEvent::new(KeyCode::Char('c'), crate::keys::KeyModifiers::CONTROL)
+            } else {
+                KeyCode::Escape.into()
+            });
         }
         self.tb_restore(saved, false);
         self.pending.clear();
@@ -2576,7 +3353,10 @@ impl Editor {
         // `msg_check` ran when the message on the row was written: once it ran into the shown command a prompt waits, whatever the keys
         // write over it (`need_wait_return`).
         self.msgs.need_wait |= !self.msgs.text().is_empty() && self.msg_runs_into();
-        let (scroll, seq) = (std::mem::replace(&mut self.msgs.scroll, false), self.msgs.seq);
+        let (scroll, seq) = (
+            std::mem::replace(&mut self.msgs.scroll, false),
+            self.msgs.seq,
+        );
         let result = self.normal_cmd_keys(r, &keys);
         // `restore_current_state`: `msg_didout |= save_msg_didout`, what the keys wrote counts for the next message (rim's `didout`
         // follows `msg_scroll`, which the keys run without; the one from before the keys stays as the keys left it, as the corpus
@@ -2614,7 +3394,12 @@ impl Editor {
         let marks = LineMarks::new(self.buf.doc.text(), lines);
         self.line_marks.push(marks);
         self.buf.doc.begin_group();
-        while let Some(s) = self.line_marks.last_mut().expect("pushed above").pop(self.buf.doc.text()) {
+        while let Some(s) = self
+            .line_marks
+            .last_mut()
+            .expect("pushed above")
+            .pop(self.buf.doc.text())
+        {
             (self.win.line, self.win.col) = self.pos_of(s);
             f(self);
             if self.quit || self.got_int {
@@ -2639,14 +3424,24 @@ impl Editor {
             let Some(k) = rest.chars().next().filter(|k| "/?&".contains(*k)) else {
                 return Err("E10: \\ should be followed by /, ? or &".into());
             };
-            let from = if k == '&' { self.last_sub.as_ref().map(|l| l.pat.clone()) } else { self.last_search.as_ref().map(|l| l.pat.clone()) };
+            let from = if k == '&' {
+                self.last_sub.as_ref().map(|l| l.pat.clone())
+            } else {
+                self.last_search.as_ref().map(|l| l.pat.clone())
+            };
             let Some(p) = from else {
-                self.error(if k == '&' { "E33: No previous substitute regular expression" } else { "E35: No previous regular expression" });
+                self.error(if k == '&' {
+                    "E33: No previous substitute regular expression"
+                } else {
+                    "E35: No previous regular expression"
+                });
                 return Err("E476: Invalid command".into());
             };
             (p, &rest[1..])
         } else {
-            let Some(d) = s.chars().next() else { return Err("E148: Regular expression missing from global".into()) };
+            let Some(d) = s.chars().next() else {
+                return Err("E148: Regular expression missing from global".into());
+            };
             if d.is_alphabetic() {
                 return Err("E146: Regular expressions can't be delimited by letters".into());
             }
@@ -2654,10 +3449,15 @@ impl Editor {
             let (pat, _) = field(&mut s, d, keep_escape);
             (pat, s)
         };
-        let cmd = if cmd_text.is_empty() || cmd_text.starts_with('\n') { "p" } else { cmd_text };
+        let cmd = if cmd_text.is_empty() || cmd_text.starts_with('\n') {
+            "p"
+        } else {
+            cmd_text
+        };
         // `search_regcomp(.., SEARCH_HIS)`: a pattern given goes into the search history.
         if !pat.is_empty() {
-            self.history.add(super::cmdhist::HIST_SEARCH, &pat, '\0', Some(self.maptick));
+            self.history
+                .add(super::cmdhist::HIST_SEARCH, &pat, '\0', Some(self.maptick));
         }
         // An empty pattern is the last one used.
         let pat = if pat.is_empty() {
@@ -2672,7 +3472,13 @@ impl Editor {
             pat
         };
         let search = self.ex_regex(&pat)?;
-        self.last_sub = Some(super::substitute::LastSub { pat: pat.clone(), rep: self.last_sub.as_ref().map_or_else(String::new, |l| l.rep.clone()) });
+        self.last_sub = Some(super::substitute::LastSub {
+            pat: pat.clone(),
+            rep: self
+                .last_sub
+                .as_ref()
+                .map_or_else(String::new, |l| l.rep.clone()),
+        });
         // `search_regcomp(.., RE_BOTH, ..)`: the pattern is saved as both search and substitute patterns.
         self.set_sub_search(search.clone());
         if self.scripts.global_busy {
@@ -2680,7 +3486,11 @@ impl Editor {
             let l = self.win.line;
             let text = self.buf.doc.text().clone();
             let (s0, e0) = (text.line_to_offset(l), self.line_end_offset(l));
-            let hit = text.find_iter_in(&search.re, s0..e0).take_while(|m| m.start <= e0).next().is_some();
+            let hit = text
+                .find_iter_in(&search.re, s0..e0)
+                .take_while(|m| m.start <= e0)
+                .next()
+                .is_some();
             if hit != invert && !self.command(cmd) {
                 self.quit = true;
             }
@@ -2690,16 +3500,29 @@ impl Editor {
         let (start, end) = (text.line_to_offset(a), self.line_end_offset(b));
         let mut hit = vec![invert; b - a + 1];
         // The line break after the last line belongs to it (`\\n`).
-        for m in text.find_iter_in(&search.re, start..(end + 1).min(text.len())).take_while(|m| m.start <= end) {
+        for m in text
+            .find_iter_in(&search.re, start..(end + 1).min(text.len()))
+            .take_while(|m| m.start <= end)
+        {
             hit[text.offset_to_line(m.start) - a] = !invert;
         }
         // The last line of the text has a line break for a pattern too (`\n`).
-        if b + 1 == self.line_count() && hit[b - a] == invert && piece_tree::Text::from(format!("{}\n", text.line(b))).find_iter_in(&search.re, 0..text.line(b).len() + 1).next().is_some() {
+        if b + 1 == self.line_count()
+            && hit[b - a] == invert
+            && piece_tree::Text::from(format!("{}\n", text.line(b)))
+                .find_iter_in(&search.re, 0..text.line(b).len() + 1)
+                .next()
+                .is_some()
+        {
             hit[b - a] = !invert;
         }
         if !hit.contains(&true) {
             // `smsg`, not an error.
-            self.info(if invert { format!("Pattern found in every line: {}", search.pat) } else { format!("Pattern not found: {}", search.pat) });
+            self.info(if invert {
+                format!("Pattern found in every line: {}", search.pat)
+            } else {
+                format!("Pattern not found: {}", search.pat)
+            });
             return Ok(());
         }
         self.global_exe((a..=b).filter(|l| hit[l - a]), cmd);
@@ -2713,8 +3536,13 @@ impl Editor {
         // above the messages of the commands.
         if self.screen_drawn && !self.headless {
             let keep = self.buf.opts.msg_history;
-            if let Some((_, _, text)) = self.cmdline_left.take().filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared) {
-                self.msgs.show_with(super::messages::Level::Info, text, keep, false);
+            if let Some((_, _, text)) = self
+                .cmdline_left
+                .take()
+                .filter(|(seq, cl, _)| *seq == self.msgs.seq && *cl == self.msgs.cleared)
+            {
+                self.msgs
+                    .show_with(super::messages::Level::Info, text, keep, false);
             } else if !self.msgs.text().is_empty() {
                 self.msgs.didout = true;
             }
@@ -2745,7 +3573,12 @@ impl Editor {
             // (`set_keep_msg` keeps nothing under `:silent`: then the report is given.)
             if self.ml_empty && old_lines > 1 && self.scripts.msg_silent == 0 {
                 let keep = self.buf.opts.msg_history;
-                self.msgs.show_with(super::messages::Level::Info, "--No lines in buffer--".into(), keep, false);
+                self.msgs.show_with(
+                    super::messages::Level::Info,
+                    "--No lines in buffer--".into(),
+                    keep,
+                    false,
+                );
             } else {
                 self.msgmore(self.line_count() as i64 - old_lines);
             }
@@ -2764,7 +3597,8 @@ impl Editor {
         }
         // `ex_sort` saves the lines before it reads the arguments, so a bad one still makes an undo step.
         self.u_save_lines(first, last);
-        let (mut ic, mut lc, mut rx, mut uniq, mut flt, mut format_found) = (false, false, false, false, false, 0);
+        let (mut ic, mut lc, mut rx, mut uniq, mut flt, mut format_found) =
+            (false, false, false, false, false, 0);
         let (mut nr, mut what, mut pat): (bool, u8, Option<String>) = (false, 0, None);
         let mut p = arg;
         while let Some(c) = p.chars().next() {
@@ -2795,7 +3629,11 @@ impl Editor {
                             break;
                         }
                     }
-                    let Some(end) = end else { return Err(format!("E654: Missing delimiter after search pattern: {next}")) };
+                    let Some(end) = end else {
+                        return Err(format!(
+                            "E654: Missing delimiter after search pattern: {next}"
+                        ));
+                    };
                     let text = &next[..end];
                     pat = Some(if text.is_empty() {
                         match &self.last_search {
@@ -2822,7 +3660,10 @@ impl Editor {
         let (start, end) = (text.line_to_offset(a), self.line_end_offset(b));
         let lines: Vec<std::borrow::Cow<str>> = text.lines_in(start..end).collect();
         let re = match &pat {
-            Some(p) => Some(Search::new(&format!("(?m){}", self.buf.opts.case_pattern(p)))?),
+            Some(p) => Some(Search::new(&format!(
+                "(?m){}",
+                self.buf.opts.case_pattern(p)
+            ))?),
             None => None,
         };
         // The key of every line: a byte range, or a number.
@@ -2860,14 +3701,24 @@ impl Editor {
         let str_cmp = |x: &str, y: &str| {
             if lc {
                 super::collate::strcoll(x, y)
-            } else if ic { x.bytes().map(|b| b.to_ascii_lowercase()).cmp(y.bytes().map(|b| b.to_ascii_lowercase())) } else { x.as_bytes().cmp(y.as_bytes()) }
+            } else if ic {
+                x.bytes()
+                    .map(|b| b.to_ascii_lowercase())
+                    .cmp(y.bytes().map(|b| b.to_ascii_lowercase()))
+            } else {
+                x.as_bytes().cmp(y.as_bytes())
+            }
         };
         let mut order: Vec<usize> = (0..lines.len()).collect();
         order.sort_by(|&x, &y| {
             let r = match (&keys[x], &keys[y]) {
                 (Key::Num(px, vx), Key::Num(py, vy)) => px.cmp(py).then(vx.cmp(vy)),
-                (Key::Flt(vx), Key::Flt(vy)) => vx.partial_cmp(vy).unwrap_or(std::cmp::Ordering::Equal),
-                (Key::Str(sx, ex), Key::Str(sy, ey)) => str_cmp(&lines[x][*sx..*ex], &lines[y][*sy..*ey]),
+                (Key::Flt(vx), Key::Flt(vy)) => {
+                    vx.partial_cmp(vy).unwrap_or(std::cmp::Ordering::Equal)
+                }
+                (Key::Str(sx, ex), Key::Str(sy, ey)) => {
+                    str_cmp(&lines[x][*sx..*ex], &lines[y][*sy..*ey])
+                }
                 _ => std::cmp::Ordering::Equal,
             };
             // Equal keys keep the order of the lines.
@@ -2901,8 +3752,17 @@ impl Editor {
         }
         if moved || deleted > 0 {
             // `extmark_splice` of the lines: the count of rows before and after.
-            let by = super::sign::By::new(start, lines.iter().map(|l| l.len() + 1).sum(), out.iter().map(|l| l.len() + 1).sum());
-            self.sign_op(super::sign::SignOp::Splice { start: (a, 0), old: (lines.len(), 0), new: (lines.len() - deleted, 0), by });
+            let by = super::sign::By::new(
+                start,
+                lines.iter().map(|l| l.len() + 1).sum(),
+                out.iter().map(|l| l.len() + 1).sum(),
+            );
+            self.sign_op(super::sign::SignOp::Splice {
+                start: (a, 0),
+                old: (lines.len(), 0),
+                new: (lines.len() - deleted, 0),
+                by,
+            });
         }
         if !same {
             // `changed_lines(line1, 0, line2 + 1, -deleted)`: `'.` is the first line sorted.
@@ -2918,7 +3778,10 @@ impl Editor {
 
     /// `do_wqall`: every changed buffer is written, in buffer order (`:wall`, then `:wqall` exits); false after an error.
     fn write_all(&mut self, bang: bool) -> bool {
-        let mut ids: Vec<usize> = std::iter::once(&self.buf).chain(&self.buffers).map(|b| b.id).collect();
+        let mut ids: Vec<usize> = std::iter::once(&self.buf)
+            .chain(&self.buffers)
+            .map(|b| b.id)
+            .collect();
         ids.sort_unstable();
         let (mut ok, mut forceit) = (true, bang);
         for id in ids {
@@ -2937,7 +3800,10 @@ impl Editor {
                 ok = false;
                 continue;
             };
-            if self.check_readonly(&mut forceit, id) || !self.check_overwrite(id, &path, &name, false, &mut forceit, false) || !self.save_buffer_in(id, true, true, forceit) {
+            if self.check_readonly(&mut forceit, id)
+                || !self.check_overwrite(id, &path, &name, false, &mut forceit, false)
+                || !self.save_buffer_in(id, true, true, forceit)
+            {
                 ok = false;
             }
         }
@@ -2955,18 +3821,40 @@ impl Editor {
         }
         // `ex_read` saves the line the text goes below before it looks at the file.
         self.u_save(after, after + 1);
-        let path = if file.is_empty() { self.buf.path.clone().ok_or("E32: No file name")? } else { super::fname(file) };
+        let path = if file.is_empty() {
+            self.buf.path.clone().ok_or("E32: No file name")?
+        } else {
+            super::fname(file)
+        };
         // `ex_read`: with 'cpoptions' `a` the file read becomes the alternate one.
         if !file.is_empty() && self.buf.opts.cpoptions.contains('a') {
             self.setaltfname(&path, file);
         }
         use super::script::auevents::{EVENT_FILEREADCMD, EVENT_FILEREADPOST, EVENT_FILEREADPRE};
-        let sfname = if file.is_empty() { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
+        let sfname = if file.is_empty() {
+            self.buf.path_name().unwrap_or_default()
+        } else {
+            file.to_string()
+        };
         let eap = (String::new(), bang);
         // `readfile`: `FileReadCmd` reads instead, with `'[` on the line the text goes below (line 1 when it is 0); the file is not opened.
         let orig_start = self.buf.marks.get(&'[').copied();
-        self.buf.marks.insert('[', super::buffers::Mark { line: after.saturating_sub(1), col: 0, coladd: 0 });
-        if self.apply_autocmds_exarg(EVENT_FILEREADCMD, Some(&sfname), Some(&sfname), false, None, eap.clone()) {
+        self.buf.marks.insert(
+            '[',
+            super::buffers::Mark {
+                line: after.saturating_sub(1),
+                col: 0,
+                coladd: 0,
+            },
+        );
+        if self.apply_autocmds_exarg(
+            EVENT_FILEREADCMD,
+            Some(&sfname),
+            Some(&sfname),
+            false,
+            None,
+            eap.clone(),
+        ) {
             return Ok(());
         }
         let restore = |e: &mut Self| match orig_start {
@@ -2980,7 +3868,14 @@ impl Editor {
         // `readfile` closes the file for `FileReadPre`, which may change it, and opens it again; `'[` is still where the text
         // goes.
         let id = self.buf.id;
-        self.apply_autocmds_exarg(EVENT_FILEREADPRE, Some(&sfname), Some(&sfname), false, None, eap.clone());
+        self.apply_autocmds_exarg(
+            EVENT_FILEREADPRE,
+            Some(&sfname),
+            Some(&sfname),
+            false,
+            None,
+            eap.clone(),
+        );
         restore(self);
         if self.aborting() {
             self.buf.opts.readonly = true;
@@ -2998,7 +3893,14 @@ impl Editor {
         let name = super::short_name(&sfname, &std::env::var("HOME").unwrap_or_default());
         self.filemess_busy(&name, format!("\"{name}\""), true);
         if content.is_empty() {
-            self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
+            self.apply_autocmds_exarg(
+                EVENT_FILEREADPOST,
+                Some(&sfname),
+                Some(&sfname),
+                false,
+                None,
+                eap,
+            );
             return Ok(());
         }
         let (bytes, noeol) = (content.len(), !content.ends_with('\n'));
@@ -3022,20 +3924,43 @@ impl Editor {
             piece_tree::LineEnding::Lf => "",
         };
         let sp = if noeol || !ff.is_empty() { " " } else { "" };
-        self.info(format!("\"{name}\" {}{ff}{sp}{lines}L, {bytes}B", if noeol { "[noeol]" } else { "" }));
-        self.apply_autocmds_exarg(EVENT_FILEREADPOST, Some(&sfname), Some(&sfname), false, None, eap);
+        self.info(format!(
+            "\"{name}\" {}{ff}{sp}{lines}L, {bytes}B",
+            if noeol { "[noeol]" } else { "" }
+        ));
+        self.apply_autocmds_exarg(
+            EVENT_FILEREADPOST,
+            Some(&sfname),
+            Some(&sfname),
+            false,
+            None,
+            eap,
+        );
         Ok(())
     }
 
     /// `setaltfname(.., 1)`: the file `path` (typed as `file`) becomes the alternate one, in a buffer made for it (line 1 in its window
     /// info) when it has none.
     fn setaltfname(&mut self, path: &std::path::Path, file: &str) {
-        let found = self.buffers.iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, path))).map(|b| b.id);
+        let found = self
+            .buffers
+            .iter()
+            .find(|b| {
+                b.path
+                    .as_deref()
+                    .is_some_and(|p| super::buffers::same_file(p, path))
+            })
+            .map(|b| b.id);
         let id = found.unwrap_or_else(|| {
             let id = self.buflist_add_path(path.to_path_buf());
             self.set_sfname(id, file);
             self.au_buf_new(id, false);
-            if let Some(w) = self.buffers.iter_mut().find(|b| b.id == id).and_then(|b| b.wininfo.first_mut()) {
+            if let Some(w) = self
+                .buffers
+                .iter_mut()
+                .find(|b| b.id == id)
+                .and_then(|b| b.wininfo.first_mut())
+            {
                 w.lnum = 1;
             }
             id
@@ -3057,7 +3982,12 @@ impl Editor {
         let mut ins_prev = false;
         loop {
             if ins_prev {
-                new.extend_from_slice(self.prevcmd.as_deref().ok_or("E34: No previous command")?.as_bytes());
+                new.extend_from_slice(
+                    self.prevcmd
+                        .as_deref()
+                        .ok_or("E34: No previous command")?
+                        .as_bytes(),
+                );
             }
             let mut p = new.len();
             new.extend_from_slice(&trail);
@@ -3091,7 +4021,9 @@ impl Editor {
         // `bangredo`: a command line opened by the `!` operator puts its command in the redo buffer, with `%` and `#` escaped (the
         // replay does not take the file name), and a line break; any other `:!` after an aborted one does the same (Neovim's too).
         if self.bangredo {
-            let Some(prev) = self.prevcmd.clone() else { return Ok(cmd) };
+            let Some(prev) = self.prevcmd.clone() else {
+                return Ok(cmd);
+            };
             if !self.replaying
                 && let Some(lc) = &mut self.last_change
             {
@@ -3132,7 +4064,9 @@ impl Editor {
         let (status, out) = super::script::run_command(&argv, None);
         // `do_shell`, `do_filter`: the command may have changed files.
         (self.ts.did, self.ts.need) = (false, true);
-        self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
+        self.vim_vars
+            .borrow_mut()
+            .insert("shell_error".into(), super::script::funcs::int(status));
         let mut text = format!(":!{cmd}\n");
         if let Some(o) = out {
             text.push_str(&String::from_utf8_lossy(&o));
@@ -3154,13 +4088,25 @@ impl Editor {
         self.info_whole_redir(text, at);
         // `do_shell`.
         let id = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_SHELLCMDPOST, None, None, false, Some(id));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_SHELLCMDPOST,
+            None,
+            None,
+            false,
+            Some(id),
+        );
         Ok(())
     }
 
     /// `'shell'` with `-c` and the command.
     pub(super) fn shell_argv(&self, cmd: &str) -> Vec<String> {
-        let mut argv: Vec<String> = self.buf.opts.shell.split_whitespace().map(str::to_string).collect();
+        let mut argv: Vec<String> = self
+            .buf
+            .opts
+            .shell
+            .split_whitespace()
+            .map(str::to_string)
+            .collect();
         if argv.is_empty() {
             argv.push("sh".into());
         }
@@ -3187,7 +4133,9 @@ impl Editor {
         let (status, out) = super::script::run_command(&self.shell_argv(&cmd), Some(input));
         // `do_filter`: the command may have changed files.
         (self.ts.did, self.ts.need) = (false, true);
-        self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
+        self.vim_vars
+            .borrow_mut()
+            .insert("shell_error".into(), super::script::funcs::int(status));
         // `os_call_shell` only looks at `:silent!` here, not `:silent`.
         if status != 0 && self.scripts.emsg_silent == 0 {
             self.info(format!("shell returned {status}"));
@@ -3252,7 +4200,9 @@ impl Editor {
         let (status, out) = super::script::run_command(&argv, None);
         // `do_shell`, `do_filter`: the command may have changed files.
         (self.ts.did, self.ts.need) = (false, true);
-        self.vim_vars.borrow_mut().insert("shell_error".into(), super::script::funcs::int(status));
+        self.vim_vars
+            .borrow_mut()
+            .insert("shell_error".into(), super::script::funcs::int(status));
         // `os_call_shell`: a command that failed says so, unless `:silent!` (`:silent` does not hide it).
         if status != 0 && self.scripts.emsg_silent == 0 {
             self.info(format!("shell returned {status}"));
@@ -3284,18 +4234,33 @@ impl Editor {
 
     /// The window number a `:close`, `:hide`, `:only` or `:quit` has: the count, or the range.
     fn window_arg(&self, r: Option<&LineRange>) -> Option<usize> {
-        self.scripts.ea.count.or_else(|| match r.map(|r| &r.last.as_ref().unwrap_or(&r.first).base) {
-            Some(Base::Line(n)) => Some(*n),
-            _ => None,
+        self.scripts.ea.count.or_else(|| {
+            match r.map(|r| &r.last.as_ref().unwrap_or(&r.first).base) {
+                Some(Base::Line(n)) => Some(*n),
+                _ => None,
+            }
         })
     }
 
-    /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir` (`ex_cd`): none is the home directory.
-    fn cd_cmd(&mut self, arg: &str, scope: &str) -> Result<(), String> {
+    /// `:cd`, `:chdir`, `:lcd`, `:lchdir`, `:tcd`, `:tchdir`, `:bcd`, `:bchdir` (`ex_cd`): none is the home directory; `:lcd!`,
+    /// `:tcd!`, `:bcd!` without a name clear that scope.
+    fn cd_cmd(&mut self, arg: &str, scope: &str, bang: bool) -> Result<(), String> {
+        if bang && arg.is_empty() && scope != "global" {
+            self.chdir_clear(scope);
+            if self.key_typed || self.buf.opts.verbose >= 5 {
+                let cwd = super::buffers::cwd().unwrap_or_default();
+                self.pwd_msg(cwd);
+            }
+            return Ok(());
+        }
         // On Unix `:cd` without an argument goes home.
-        let target = if arg.is_empty() { std::env::var("HOME").unwrap_or_default() } else { arg.to_string() };
+        let target = if arg.is_empty() {
+            std::env::var("HOME").unwrap_or_default()
+        } else {
+            arg.to_string()
+        };
         // A command typed shows the directory.
-        if self.changedir_func(&target, scope) && (self.key_typed || self.buf.opts.verbose >= 5) {
+        if self.do_chdir(&target, scope) && (self.key_typed || self.buf.opts.verbose >= 5) {
             let cwd = super::buffers::cwd().unwrap_or_default();
             self.pwd_msg(cwd);
         }
@@ -3308,7 +4273,9 @@ impl Editor {
             Some(super::script::Value::Int(n)) => *n as i128,
             _ => 0,
         };
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as i128);
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos() as i128);
         let secs = (now - start).div_euclid(1_000_000_000);
         let (unit, one, many) = match secs {
             86400.. => (86400, "1 day", "days"),
@@ -3317,7 +4284,11 @@ impl Editor {
             _ => (1, "1 second", "seconds"),
         };
         let count = secs.div_euclid(unit);
-        let text = if count == 1 { one.to_string() } else { format!("{count} {many}") };
+        let text = if count == 1 {
+            one.to_string()
+        } else {
+            format!("{count} {many}")
+        };
         // `nvim_echo` is not `msg()`: `:filter` does not drop it.
         let filter = self.scripts.cmod_filter.take();
         self.info_whole(format!("Up {text}"));
@@ -3333,7 +4304,11 @@ impl Editor {
             log_dir
         } else {
             let env = std::env::var("NVIM_LOG_FILE").unwrap_or_default();
-            let path = if name == "nvim" && !env.is_empty() { env } else { format!("{}/{name}.log", log_dir.trim_end_matches('/')) };
+            let path = if name == "nvim" && !env.is_empty() {
+                env
+            } else {
+                format!("{}/{name}.log", log_dir.trim_end_matches('/'))
+            };
             if std::fs::metadata(&path).is_err() {
                 // `util.echo_err`: `nvim_echo(.., true, {err = true})` keeps the error in the history, thrown or not.
                 let text = format!("E5200: No such log file: {path}");
@@ -3350,7 +4325,11 @@ impl Editor {
         };
         if let Some(m) = split {
             // `get_buf_by_name` or `nvim_create_buf(true, false)`, then `:sbuffer` with the modifiers.
-            let found = self.all_buffers().iter().find(|b| b.ffname().as_deref() == Some(path.as_str())).map(|b| b.id);
+            let found = self
+                .all_buffers()
+                .iter()
+                .find(|b| b.ffname().as_deref() == Some(path.as_str()))
+                .map(|b| b.id);
             let nr = found.unwrap_or_else(|| self.new_scratch());
             if !self.command(&format!("{m} sbuffer {nr}")) {
                 return;
@@ -3368,13 +4347,15 @@ impl Editor {
         match scope {
             "tabpage" => self.tp_prevdir.clone(),
             "window" => self.win.prevdir.clone(),
+            "buffer" => self.buf.prevdir.clone(),
             _ => self.prev_dir.clone(),
         }
     }
 
-    /// `changedir_func`: `-` is the directory before of the scope; false when it did not change. `scope` is `global`, `tabpage`
-    /// or `window`.
-    pub(super) fn changedir_func(&mut self, arg: &str, scope: &str) -> bool {
+    /// `do_chdir`: `-` is the directory before of the scope; false when it did not change. `scope` is `global`, `tabpage`,
+    /// `window` or `buffer`. With a `:bcd` of the current buffer and another scope, the scope gets the directory but the process
+    /// stays in the one of the buffer, without events.
+    pub(super) fn do_chdir(&mut self, arg: &str, scope: &str) -> bool {
         if self.allbuf_locked() {
             return false;
         }
@@ -3390,15 +4371,24 @@ impl Editor {
             arg.to_string()
         };
         let old = super::buffers::cwd().unwrap_or_default();
+        // The buffer-local directory is never cleared by `:lcd`, `:tcd` or `:cd`: it stays in effect.
+        let bcd_active = scope != "buffer" && self.buf.localdir.is_some();
         // `pathcmp` of the names as they are: `:cd .` is a change for the events.
         let differs = old != target;
         if differs {
-            self.do_autocmd_dirchanged(&target, scope, false, true);
+            if !bcd_active {
+                self.do_autocmd_dirchanged(&target, scope, false, true);
+            }
             // `find_directory_in_path` of an empty name (only `chdir('')` gives one) finds the home directory; `DirChangedPre` got
             // the empty one.
-            let target = if target.is_empty() { std::env::var("HOME").unwrap_or_default() } else { target };
-            // `vim_chdir`: a relative name is looked for in 'cdpath' (`find_directory_in_path` gives `E344`), then `changedir_func` fails.
-            let Some(target) = super::script::filesearch::find_directory_in_path(self, &target) else {
+            let target = if target.is_empty() {
+                std::env::var("HOME").unwrap_or_default()
+            } else {
+                target
+            };
+            // `vim_chdir`: a relative name is looked for in 'cdpath' (`find_directory_in_path` gives `E344`), then `do_chdir` fails.
+            let Some(target) = super::script::filesearch::find_directory_in_path(self, &target)
+            else {
                 self.error("E472: Command failed");
                 return false;
             };
@@ -3416,18 +4406,43 @@ impl Editor {
         match scope {
             "tabpage" => self.tp_prevdir = Some(old),
             "window" => self.win.prevdir = Some(old),
+            "buffer" => self.buf.prevdir = Some(old),
             _ => self.prev_dir = Some(old),
         }
-        self.post_chdir(scope, differs);
+        self.post_chdir(scope, differs && !bcd_active);
+        if bcd_active && let Some(d) = self.buf.localdir.clone() {
+            let _ = std::env::set_current_dir(&d);
+            super::buffers::forget_cwd();
+            self.shorten_fnames();
+        }
+        self.ctx_did_chdir = true;
         true
     }
 
-    /// `post_chdir`: the local directory of the scope is the new one, the narrower ones are gone; the global one is remembered while a
-    /// local one is in use.
+    /// `chdir_clear` (`:lcd!`, `:tcd!`, `:bcd!`): the local directory of the scope is gone, the process goes where the others say.
+    fn chdir_clear(&mut self, scope: &str) {
+        let had = match scope {
+            "buffer" => self.buf.localdir.take(),
+            "window" => self.win.localdir.take(),
+            _ => self.tp_localdir.take(),
+        };
+        if had.is_some() {
+            self.update_cwd(false);
+            self.ctx_did_chdir = true;
+        }
+    }
+
+    /// `post_chdir`: the local directory of the scope is the new one, the narrower ones but the buffer's are gone; the global one is
+    /// remembered while a local one is in use.
     fn post_chdir(&mut self, scope: &str, trigger_dirchanged: bool) {
-        self.win.localdir = None;
-        if scope != "window" {
-            self.tp_localdir = None;
+        // Only `:bcd` overwrites the buffer-local directory.
+        if scope == "buffer" {
+            self.buf.localdir = None;
+        } else {
+            self.win.localdir = None;
+            if scope != "window" {
+                self.tp_localdir = None;
+            }
         }
         if scope != "global"
             && self.globaldir.is_none()
@@ -3435,11 +4450,15 @@ impl Editor {
         {
             self.globaldir = Some(p);
         }
-        let Some(cwd) = super::buffers::cwd() else { return };
+        let Some(cwd) = super::buffers::cwd() else {
+            return;
+        };
         match scope {
             "tabpage" => self.tp_localdir = Some(cwd.clone()),
             "window" => self.win.localdir = Some(cwd.clone()),
-            _ => self.globaldir = None,
+            "buffer" => self.buf.localdir = Some(cwd.clone()),
+            // In the global directory there is no need to remember its name, unless a buffer-local one is in effect.
+            _ => self.globaldir = self.buf.localdir.is_some().then(|| cwd.clone()),
         }
         self.shorten_fnames();
         if trigger_dirchanged {
@@ -3455,12 +4474,14 @@ impl Editor {
         }
     }
 
-    /// `win_fix_current_dir`: after another window became the current one, the process goes to its local directory (or the one of
-    /// the tab page), or back to the global one.
-    pub(super) fn win_fix_current_dir(&mut self) {
-        let (new_dir, scope) = match (&self.win.localdir, &self.tp_localdir) {
-            (Some(d), _) => (Some(d.clone()), "window"),
-            (None, Some(d)) => (Some(d.clone()), "tabpage"),
+    /// `update_cwd`: after another window or buffer became the current one, the process goes to the local directory of the buffer,
+    /// the window or the tab page, or back to the global one. `window`: `kCdCauseWindow` (`v:event.changed_window`), else
+    /// `kCdCauseBuffer` or `kCdCauseManual`.
+    pub(super) fn update_cwd(&mut self, window: bool) {
+        let (new_dir, scope) = match (&self.buf.localdir, &self.win.localdir, &self.tp_localdir) {
+            (Some(d), _, _) => (Some(d.clone()), "buffer"),
+            (None, Some(d), _) => (Some(d.clone()), "window"),
+            (None, None, Some(d)) => (Some(d.clone()), "tabpage"),
             _ => (None, "global"),
         };
         let cwd = super::buffers::cwd();
@@ -3479,12 +4500,12 @@ impl Editor {
         // `p_acd` is always off: rim has no 'autochdir'.
         let differs = cwd.as_deref() != Some(target.as_str());
         if differs {
-            self.do_autocmd_dirchanged(&target, scope, true, true);
+            self.do_autocmd_dirchanged(&target, scope, window, true);
         }
         let ok = std::env::set_current_dir(&target).is_ok();
         super::buffers::forget_cwd();
         if ok && differs {
-            self.do_autocmd_dirchanged(&target, scope, true, false);
+            self.do_autocmd_dirchanged(&target, scope, window, false);
         }
         self.shorten_fnames();
     }
@@ -3492,7 +4513,9 @@ impl Editor {
     /// `ex_pwd`: the directory, with 'verbose' what kind of directory it is.
     fn pwd_msg(&mut self, cwd: String) {
         if self.buf.opts.verbose > 0 {
-            let context = if self.win.localdir.is_some() {
+            let context = if self.buf.localdir.is_some() {
+                "buffer"
+            } else if self.win.localdir.is_some() {
                 "window"
             } else if self.tp_localdir.is_some() {
                 "tabpage"
@@ -3512,11 +4535,17 @@ impl Editor {
         if self.curbuf_locked() || (all && self.buf_nwindows() == 1 && self.buf.locked > 0) {
             return true;
         }
-        let wp = if all { self.win.id } else { self.window_by_number(wnr) };
+        let wp = if all {
+            self.win.id
+        } else {
+            self.window_by_number(wnr)
+        };
         let stay = self.before_quit_autocmds(wp, all, bang) || self.quit_inner(bang, all, wnr);
         // `not_exiting`.
         if stay {
-            self.vim_vars.borrow_mut().insert("exitreason".into(), super::script::Value::Str("".into()));
+            self.vim_vars
+                .borrow_mut()
+                .insert("exitreason".into(), super::script::Value::Str("".into()));
         } else {
             self.exiting_vars();
         }
@@ -3527,16 +4556,33 @@ impl Editor {
     /// autocommands closed the window: no quitting.
     fn before_quit_autocmds(&mut self, wp: usize, all: bool, forceit: bool) -> bool {
         use super::script::auevents::{EVENT_EXITPRE, EVENT_QUITPRE};
-        let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, super::script::Value::Str(s) if s.is_empty()));
+        let empty = self
+            .vim_vars
+            .borrow()
+            .get("exitreason")
+            .is_none_or(|v| matches!(v, super::script::Value::Str(s) if s.is_empty()));
         if empty {
-            self.vim_vars.borrow_mut().insert("exitreason".into(), super::script::Value::Str("quit".into()));
+            self.vim_vars.borrow_mut().insert(
+                "exitreason".into(),
+                super::script::Value::Str("quit".into()),
+            );
         }
-        let buf = if wp == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == wp).map_or(self.buf.id, |w| w.buf) };
+        let buf = if wp == self.win.id {
+            self.buf.id
+        } else {
+            self.windows
+                .iter()
+                .find(|w| w.id == wp)
+                .map_or(self.buf.id, |w| w.buf)
+        };
         self.apply_autocmds(EVENT_QUITPRE, None, None, false, Some(buf));
         // Refused when the autocommands closed the window, or when the buffer of the last window is being closed.
         let refused = |e: &mut Self, b: usize| {
-            let nwindows = usize::from(e.win.buf == b) + e.windows.iter().filter(|w| w.buf == b).count();
-            !e.win_list().contains(&wp) || e.curbuf_locked() || (nwindows == 1 && e.buffer(b).is_some_and(|x| x.locked > 0))
+            let nwindows =
+                usize::from(e.win.buf == b) + e.windows.iter().filter(|w| w.buf == b).count();
+            !e.win_list().contains(&wp)
+                || e.curbuf_locked()
+                || (nwindows == 1 && e.buffer(b).is_some_and(|x| x.locked > 0))
         };
         if refused(self, buf) {
             return true;
@@ -3558,9 +4604,22 @@ impl Editor {
         if !all && !(last && (self.window_ids().len() == 1 || wnr.is_none())) {
             // `ex_quit`: a changed buffer that is not hidden and in no other window refuses (`check_changed`); `!` unloads it.
             let id = self.window_by_number(wnr);
-            let buf = if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(self.buf.id, |w| w.buf) };
+            let buf = if id == self.win.id {
+                self.buf.id
+            } else {
+                self.windows
+                    .iter()
+                    .find(|w| w.id == id)
+                    .map_or(self.buf.id, |w| w.buf)
+            };
             let hide = self.buffer(buf).is_some_and(|b| self.buf_hide_of(b));
-            let flags = self.ccgd_awa() | if bang { super::autowrite::CCGD_FORCEIT } else { 0 } | super::autowrite::CCGD_EXCMD;
+            let flags = self.ccgd_awa()
+                | if bang {
+                    super::autowrite::CCGD_FORCEIT
+                } else {
+                    0
+                }
+                | super::autowrite::CCGD_EXCMD;
             if !hide && self.check_changed(buf, flags) {
                 return true;
             }
@@ -3581,7 +4640,13 @@ impl Editor {
         }
         // `ex_quit` on the last window: the buffer shown refuses when it is not hidden, then more files to edit, then any buffer
         // that is changed.
-        let flags = self.ccgd_awa() | if bang { super::autowrite::CCGD_FORCEIT } else { 0 } | super::autowrite::CCGD_EXCMD;
+        let flags = self.ccgd_awa()
+            | if bang {
+                super::autowrite::CCGD_FORCEIT
+            } else {
+                0
+            }
+            | super::autowrite::CCGD_EXCMD;
         if !self.buf_hide() && self.check_changed(self.buf.id, flags) {
             return true;
         }
@@ -3596,13 +4661,27 @@ impl Editor {
     fn check_more(&mut self, message: bool, forceit: bool) -> bool {
         let count = self.alist().len();
         let n = count as isize - self.win.arg_idx as isize - 1;
-        if !forceit && self.only_one_window() && count > 1 && !self.arg_had_last && n > 0 && self.quitmore == 0 {
+        if !forceit
+            && self.only_one_window()
+            && count > 1
+            && !self.arg_had_last
+            && n > 0
+            && self.quitmore == 0
+        {
             if message {
                 if self.confirm_on() && self.buf.path.is_some() {
-                    let msg = if n == 1 { "1 more file to edit.  Quit anyway?".to_string() } else { format!("{n} more files to edit.  Quit anyway?") };
+                    let msg = if n == 1 {
+                        "1 more file to edit.  Quit anyway?".to_string()
+                    } else {
+                        format!("{n} more files to edit.  Quit anyway?")
+                    };
                     return super::script::inputfuncs::do_dialog(self, &msg, "&Yes\n&No", 1) == 1;
                 }
-                self.error(if n == 1 { "E173: 1 more file to edit".to_string() } else { format!("E173: {n} more files to edit") });
+                self.error(if n == 1 {
+                    "E173: 1 more file to edit".to_string()
+                } else {
+                    format!("E173: {n} more files to edit")
+                });
                 self.quitmore = 2;
             }
             return false;
@@ -3621,12 +4700,19 @@ impl Editor {
         }
         order.extend(self.all_buffers().iter().map(|b| b.id));
         let mut seen = Vec::new();
-        order.retain(|id| !seen.contains(id) && { seen.push(*id); true });
+        order.retain(|id| {
+            !seen.contains(id) && {
+                seen.push(*id);
+                true
+            }
+        });
         let mut found = None;
         for id in order {
             if (!hidden || self.nwindows_of(id) == 0) && self.buf_changed(id) {
                 // Try auto-writing the buffer. If this fails but the buffer no longer exists it's not changed, that's OK.
-                let flags = self.ccgd_awa() | super::autowrite::CCGD_MULTWIN | super::autowrite::CCGD_ALLBUF;
+                let flags = self.ccgd_awa()
+                    | super::autowrite::CCGD_MULTWIN
+                    | super::autowrite::CCGD_ALLBUF;
                 if self.check_changed(id, flags) && self.buffer(id).is_some() {
                     found = Some(id);
                     break;
@@ -3637,12 +4723,19 @@ impl Editor {
         // When ":confirm" used, don't give an error message.
         if !self.confirm_on() {
             let name = self.buffer(id).map_or_else(String::new, |b| b.name());
-            self.error(format!("E162: No write since last change for buffer \"{name}\""));
+            self.error(format!(
+                "E162: No write since last change for buffer \"{name}\""
+            ));
         }
         // The buffer is opened in the current window (a window that shows it gets the cursor first).
         if id != self.buf.id {
             // Try to find a window that contains the buffer (`FOR_ALL_TAB_WINDOWS`).
-            let found = (0..self.tabs.len()).find_map(|i| self.tab_win_list(i).into_iter().find(|&w| self.win_buf(w) == id).map(|w| (i, w)));
+            let found = (0..self.tabs.len()).find_map(|i| {
+                self.tab_win_list(i)
+                    .into_iter()
+                    .find(|&w| self.win_buf(w) == id)
+                    .map(|w| (i, w))
+            });
             if let Some((i, w)) = found {
                 self.goto_tabpage_win(i, w);
             } else {
@@ -3663,7 +4756,12 @@ impl Editor {
     }
 
     /// `do_write`: `write_cmd`, `bang` set when a dialog said yes. A failure that gave its message is an empty error.
-    pub(super) fn write_cmd_ex(&mut self, r: Option<&LineRange>, bang: &mut bool, arg: &str) -> Result<(), String> {
+    pub(super) fn write_cmd_ex(
+        &mut self,
+        r: Option<&LineRange>,
+        bang: &mut bool,
+        arg: &str,
+    ) -> Result<(), String> {
         if self.not_writing() {
             return Err(String::new());
         }
@@ -3673,13 +4771,19 @@ impl Editor {
         };
         // `do_write`: writing the current file (no name, or the name of the buffer) is not allowed for `nofile`, `nowrite` and
         // `prompt` buffers.
-        if (file.is_empty() || self.buf.path.as_ref() == Some(&super::fname(file))) && self.buf.opts.bt_dontwrite() {
+        if (file.is_empty() || self.buf.path.as_ref() == Some(&super::fname(file)))
+            && self.buf.opts.bt_dontwrite()
+        {
             return Err(BT_DONTWRITE.into());
         }
         if file.is_empty() && self.buf.path.is_none() {
             return Err("E32: No file name".into());
         }
-        let path = if file.is_empty() { self.buf.path.clone().expect("checked above") } else { super::fname(file) };
+        let path = if file.is_empty() {
+            self.buf.path.clone().expect("checked above")
+        } else {
+            super::fname(file)
+        };
         // A buffer without a name takes the one it is written to, like vim.
         // `buf_write`: an unnamed buffer takes the name it is written to ('cpoptions' `F`), but not one whose name is no file name.
         if self.buf.path.is_none() && r.is_none() && !append && !self.buf.opts.bt_nofilename() {
@@ -3687,7 +4791,12 @@ impl Editor {
                 return Err(String::new());
             }
             self.buf.path = Some(path);
-            self.buf.opts.filetype = self.buf.path.as_deref().map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text())).into();
+            self.buf.opts.filetype = self
+                .buf
+                .path
+                .as_deref()
+                .map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text()))
+                .into();
             self.save_other(false, *bang);
             return Ok(());
         }
@@ -3705,12 +4814,18 @@ impl Editor {
             if !self.confirm_on() {
                 return Err("E140: Use ! to write partial buffer".into());
             }
-            if super::script::inputfuncs::do_dialog(self, "Write partial file?", "&Yes\n&No", 2) != 1 {
+            if super::script::inputfuncs::do_dialog(self, "Write partial file?", "&Yes\n&No", 2)
+                != 1
+            {
                 return Err(String::new());
             }
             *bang = true;
         }
-        let name = if own { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
+        let name = if own {
+            self.buf.path_name().unwrap_or_default()
+        } else {
+            file.to_string()
+        };
         if !self.check_overwrite(self.buf.id, &path, &name, !own, bang, append) {
             return Err(String::new());
         }
@@ -3725,7 +4840,11 @@ impl Editor {
         let (a, b) = self.range0(r, true)?;
         let whole = a == 0 && b + 1 >= self.line_count();
         let id = self.buf.id;
-        let sfname = if own { self.buf.path_name().unwrap_or_default() } else { file.to_string() };
+        let sfname = if own {
+            self.buf.path_name().unwrap_or_default()
+        } else {
+            file.to_string()
+        };
         match self.write_pre(id, &sfname, append, whole, own, *bang) {
             super::script::autocmd::WriteAu::Write => {}
             super::script::autocmd::WriteAu::Done => return Ok(()),
@@ -3744,12 +4863,21 @@ impl Editor {
         let eol = self.buf.doc.eol();
         let o = &self.buf.opts;
         // The last line of the buffer keeps its break on `'endofline'` alone (`bufwrite.c`).
-        let final_eol = b + 1 < text.line_count() || !((o.binary || !o.fixendofline) && !o.endofline);
+        let final_eol =
+            b + 1 < text.line_count() || !((o.binary || !o.fixendofline) && !o.endofline);
         let empty = self.buf.ml_empty();
         let new = !path.exists();
-        let name = if own { self.buf.path_name().unwrap_or_default() } else { super::buffers::shorten_fname(&path) };
+        let name = if own {
+            self.buf.path_name().unwrap_or_default()
+        } else {
+            super::buffers::shorten_fname(&path)
+        };
         self.filemess_busy(&name, format!("\"{name}\""), false);
-        let res = if append { append_to(&path, &part, eol, final_eol, empty) } else { write_atomic(&path, &part, eol, final_eol, empty) };
+        let res = if append {
+            append_to(&path, &part, eol, final_eol, empty)
+        } else {
+            write_atomic(&path, &part, eol, final_eol, empty)
+        };
         let bytes = res.map_err(|e| format!("Save failed: {e}"))?;
         // If written to the current file, update the timestamp (`ml_timestamp`); an append clears `BF_NEW` only.
         if own {
@@ -3761,14 +4889,21 @@ impl Editor {
         let lines = if empty { 0 } else { b - a + 1 };
         let msg = written_msg(&name, new, eol, !final_eol, lines, bytes);
         // `buf_write`: `_(" appended")` in place of `_(" written")`.
-        self.info(if append { format!("{} appended", msg.trim_end_matches(" written")) } else { msg });
+        self.info(if append {
+            format!("{} appended", msg.trim_end_matches(" written"))
+        } else {
+            msg
+        });
         self.write_post(id, &sfname, append, whole, *bang);
         Ok(())
     }
 
     /// `e_no_matching_autocommands_for_buftype_str_buffer`.
     fn no_autocmds(&self) -> String {
-        format!("E676: No matching autocommands for buftype={} buffer", self.buf.opts.buftype)
+        format!(
+            "E676: No matching autocommands for buftype={} buffer",
+            self.buf.opts.buftype
+        )
     }
 
     /// `:sav[!] file`: writes the buffer there and edits that file from now on.
@@ -3780,7 +4915,10 @@ impl Editor {
         if !bang && self.buf.path.as_ref() != Some(&path) && path.exists() {
             return Err("E13: File exists (add ! to override)".into());
         }
-        let old = (self.buf.path.replace(path), self.buf.sfname.replace(file.to_string()));
+        let old = (
+            self.buf.path.replace(path),
+            self.buf.sfname.replace(file.to_string()),
+        );
         // The names are exchanged before `buf_write`: the buffer now writes its own file.
         if self.buf.opts.bt_nofilename() {
             let m = self.no_autocmds();
@@ -3815,7 +4953,9 @@ impl Editor {
     /// runs of spaces into tabs.
     fn retab(&mut self, r: Option<&LineRange>, all: bool, arg: &str) -> Result<(), String> {
         let (indent_only, arg) = match arg.strip_prefix("-indentonly") {
-            Some(rest) if rest.is_empty() || rest.starts_with([' ', '\t']) => (true, rest.trim_start_matches([' ', '\t'])),
+            Some(rest) if rest.is_empty() || rest.starts_with([' ', '\t']) => {
+                (true, rest.trim_start_matches([' ', '\t']))
+            }
             _ => (false, arg),
         };
         let given = tabstop_set(arg)?;
@@ -3824,12 +4964,34 @@ impl Editor {
         let want = self.win.want_col;
         // The widths are those of the stops now; the new text is made for the stops asked for, or those now when none were.
         let (ts, old_vts) = (self.buf.opts.tabstop, self.buf.opts.vts_array.clone());
-        let new_vts = if given.is_empty() { old_vts.clone() } else { given.clone() };
-        let (old, new) = (Tabs { ts, vts: &old_vts, ctrl: false, eol: false, inl: &[], conc: &[] }, Tabs { ts, vts: &new_vts, ctrl: false, eol: false, inl: &[], conc: &[] });
+        let new_vts = if given.is_empty() {
+            old_vts.clone()
+        } else {
+            given.clone()
+        };
+        let (old, new) = (
+            Tabs {
+                ts,
+                vts: &old_vts,
+                ctrl: false,
+                eol: false,
+                inl: &[],
+                conc: &[],
+            },
+            Tabs {
+                ts,
+                vts: &new_vts,
+                ctrl: false,
+                eol: false,
+                inl: &[],
+                conc: &[],
+            },
+        );
         let mut first = None;
         let snap = self.buf.doc.text().clone();
         for (l, line) in super::lines_between(&snap, a, b) {
-            let (s, touched) = retab_line(&line, old, new, all, self.buf.opts.expandtab, indent_only);
+            let (s, touched) =
+                retab_line(&line, old, new, all, self.buf.opts.expandtab, indent_only);
             if s != line {
                 let start = self.buf.doc.text().line_to_offset(l);
                 self.u_save_line(l);
@@ -3869,7 +5031,9 @@ impl Editor {
         // find "%s"
         let (b, mut p) = (opt.as_bytes(), 0);
         let found = loop {
-            let Some(i) = memchr::memchr(b'%', &b[p..]) else { break false };
+            let Some(i) = memchr::memchr(b'%', &b[p..]) else {
+                break false;
+            };
             let at = p + i;
             match b.get(at + 1) {
                 // found %s
@@ -3882,7 +5046,10 @@ impl Editor {
         if found {
             // not really needed? Not with sh, ksh or bash
             cmd.push(' ');
-            let text = self.f_printf_impl(&super::script::Value::Str(opt.into()), &[super::script::Value::Str(fname.into())]);
+            let text = self.f_printf_impl(
+                &super::script::Value::Str(opt.into()),
+                &[super::script::Value::Str(fname.into())],
+            );
             cmd.push_str(&text);
         } else {
             cmd.push_str(&format!(" {opt} {fname}"));
@@ -3903,33 +5070,146 @@ mod tests {
     }
 
     fn two(a: Addr, b: Addr) -> Result<Option<LineRange>, String> {
-        Ok(Some(LineRange { first: a, last: Some(b), semi: false }))
+        Ok(Some(LineRange {
+            first: a,
+            last: Some(b),
+            semi: false,
+        }))
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn ranges() {
-        let (one, last, cur) = (at(Base::Line(1), 0), at(Base::Last, 0), at(Base::Current, 0));
+        let (one, last, cur) = (
+            at(Base::Line(1), 0),
+            at(Base::Last, 0),
+            at(Base::Current, 0),
+        );
         assert_eq!(range("%d"), two(one, last.clone()));
-        assert_eq!(range("3d"), Ok(Some(LineRange { first: at(Base::Line(3), 0), last: None, semi: false })));
+        assert_eq!(
+            range("3d"),
+            Ok(Some(LineRange {
+                first: at(Base::Line(3), 0),
+                last: None,
+                semi: false
+            }))
+        );
         assert_eq!(range(".,$d"), two(cur, last.clone()));
-        assert_eq!(range("'<,'>d"), two(at(Base::Mark('<'), 0), at(Base::Mark('>'), 0)));
-        assert_eq!(range(".+1,$-2d"), two(at(Base::Current, 1), at(Base::Last, -2)));
-        assert_eq!(range("+,++d"), two(at(Base::Current, 1), at(Base::Current, 2)));
-        assert_eq!(range(" :2,3d"), two(at(Base::Line(2), 0), at(Base::Line(3), 0)));
+        assert_eq!(
+            range("'<,'>d"),
+            two(at(Base::Mark('<'), 0), at(Base::Mark('>'), 0))
+        );
+        assert_eq!(
+            range(".+1,$-2d"),
+            two(at(Base::Current, 1), at(Base::Last, -2))
+        );
+        assert_eq!(
+            range("+,++d"),
+            two(at(Base::Current, 1), at(Base::Current, 2))
+        );
+        assert_eq!(
+            range(" :2,3d"),
+            two(at(Base::Line(2), 0), at(Base::Line(3), 0))
+        );
         assert_eq!(range("d"), Ok(None));
-        let search = |pat: &str, back| at(Base::Search { pat: pat.into(), back, off: search::Offset::None }, 0);
-        assert_eq!(range("/a\\/b/+1;?c?d"), Ok(Some(LineRange { first: at(Base::Search { pat: "a/b".into(), back: false, off: search::Offset::Lines(1) }, 1), last: Some(search("c", true)), semi: true })));
-        assert_eq!(range("/x"), Ok(Some(LineRange { first: search("x", false), last: None, semi: false })));
-        assert_eq!(range(r"\/,\?"), two(at(Base::Again { back: false, sub: false }, 0), at(Base::Again { back: true, sub: false }, 0)));
-        assert_eq!(range(r"\/;\&p"), Ok(Some(LineRange { first: at(Base::Again { back: false, sub: false }, 0), last: Some(at(Base::Again { back: false, sub: true }, 0)), semi: true })));
-        assert_eq!(range(r"\?"), Ok(Some(LineRange { first: at(Base::Again { back: true, sub: false }, 0), last: None, semi: false })));
+        let search = |pat: &str, back| {
+            at(
+                Base::Search {
+                    pat: pat.into(),
+                    back,
+                    off: search::Offset::None,
+                },
+                0,
+            )
+        };
+        assert_eq!(
+            range("/a\\/b/+1;?c?d"),
+            Ok(Some(LineRange {
+                first: at(
+                    Base::Search {
+                        pat: "a/b".into(),
+                        back: false,
+                        off: search::Offset::Lines(1)
+                    },
+                    1
+                ),
+                last: Some(search("c", true)),
+                semi: true
+            }))
+        );
+        assert_eq!(
+            range("/x"),
+            Ok(Some(LineRange {
+                first: search("x", false),
+                last: None,
+                semi: false
+            }))
+        );
+        assert_eq!(
+            range(r"\/,\?"),
+            two(
+                at(
+                    Base::Again {
+                        back: false,
+                        sub: false
+                    },
+                    0
+                ),
+                at(
+                    Base::Again {
+                        back: true,
+                        sub: false
+                    },
+                    0
+                )
+            )
+        );
+        assert_eq!(
+            range(r"\/;\&p"),
+            Ok(Some(LineRange {
+                first: at(
+                    Base::Again {
+                        back: false,
+                        sub: false
+                    },
+                    0
+                ),
+                last: Some(at(
+                    Base::Again {
+                        back: false,
+                        sub: true
+                    },
+                    0
+                )),
+                semi: true
+            }))
+        );
+        assert_eq!(
+            range(r"\?"),
+            Ok(Some(LineRange {
+                first: at(
+                    Base::Again {
+                        back: true,
+                        sub: false
+                    },
+                    0
+                ),
+                last: None,
+                semi: false
+            }))
+        );
         for bad in ["2,d", "'", "99999999999999999999999d", "1,'"] {
             assert_eq!(range(bad), Err("E16: Invalid range".into()), "{bad}");
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn names_and_arguments() {
         let name_arg = |cmd| parse(cmd).map(|c| (c.name, c.arg));
@@ -3939,65 +5219,316 @@ mod tests {
         assert_eq!(name_arg("&&"), Ok(("&", "&")));
         assert_eq!(name_arg("t."), Ok(("t", ".")));
         assert_eq!(name_arg("|"), Ok(("", "|")));
-        assert!(abbr("del", "d", "delete") && !abbr("dx", "d", "delete") && !abbr("n", "norm", "normal"));
+        assert!(
+            abbr("del", "d", "delete")
+                && !abbr("dx", "d", "delete")
+                && !abbr("n", "norm", "normal")
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn registers_and_counts() {
         use super::script::{EXFLAG_LIST, EXFLAG_NR};
         // `:d` takes a register and a count (`_` and `-` are registers), `:p` a count and flags.
-        let prefix = |name, a| crate::editor::script::parse_prefix(crate::editor::script::cmdline_argt(name), a, false).map(|(p, rest)| (p.reg, p.count, p.flags, rest));
+        let prefix = |name, a| {
+            crate::editor::script::parse_prefix(crate::editor::script::cmdline_argt(name), a, false)
+                .map(|(p, rest)| (p.reg, p.count, p.flags, rest))
+        };
         assert_eq!(prefix("delete", ""), Ok((None, None, 0, "")));
         assert_eq!(prefix("delete", "a 3"), Ok((Some('a'), Some(3), 0, "")));
         assert_eq!(prefix("delete", "12"), Ok((None, Some(12), 0, "")));
         assert_eq!(prefix("delete", "_"), Ok((Some('_'), None, 0, "")));
-        assert_eq!(prefix("print", "2 # l"), Ok((None, Some(2), EXFLAG_NR | EXFLAG_LIST, "")));
+        assert_eq!(
+            prefix("print", "2 # l"),
+            Ok((None, Some(2), EXFLAG_NR | EXFLAG_LIST, ""))
+        );
         assert_eq!(prefix("delete", "%"), Ok((None, None, 0, "%")));
         assert_eq!(prefix("delete", "0"), Err("E939: Positive count required"));
         assert_eq!(prefix("delete", "a b"), Ok((Some('a'), None, 0, "b")));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn print_line_text() {
-        let def = || super::super::options::parse_listchars(super::super::options::DEFAULT_LISTCHARS).unwrap();
+        let def = || {
+            super::super::options::parse_listchars(super::super::options::DEFAULT_LISTCHARS)
+                .unwrap()
+        };
         // The Tab is blanks up to 'tabstop', or `>` and blanks with `list`; the empty line is a blank.
-        assert_eq!(msg_prt_line("a\tb", false, Tabs::every(8), &def()), "a       b");
-        assert_eq!(msg_prt_line("\tb", true, Tabs::every(8), &def()), ">       b");
+        assert_eq!(
+            msg_prt_line("a\tb", false, Tabs::every(8), &def()),
+            "a       b"
+        );
+        assert_eq!(
+            msg_prt_line("\tb", true, Tabs::every(8), &def()),
+            ">       b"
+        );
         assert_eq!(msg_prt_line("", false, Tabs::every(8), &def()), " ");
         assert_eq!(msg_prt_line("x  \t", true, Tabs::every(4), &def()), "x-->");
-        assert_eq!(msg_prt_line("a\u{a0}b\x01", true, Tabs::every(4), &def()), "a+b^A");
-        assert_eq!(msg_prt_line("日\tx", false, Tabs::every(4), &def()), "日  x");
+        assert_eq!(
+            msg_prt_line("a\u{a0}b\x01", true, Tabs::every(4), &def()),
+            "a+b^A"
+        );
+        assert_eq!(
+            msg_prt_line("日\tx", false, Tabs::every(4), &def()),
+            "日  x"
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn retab_lines() {
-        assert_eq!(retab_line("\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "    x");
-        assert_eq!(retab_line("\t\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "\tx");
-        assert_eq!(retab_line("ab\t x\t", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "ab\t x\t");
-        assert_eq!(retab_line("\t\tx", Tabs::every(2), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "\tx");
-        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "        x  y");
-        assert_eq!(retab_line("        x  y", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, true, false, false).0, "\t\tx  y");
-        assert_eq!(retab_line("x ", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, true, false, false).0, "x ");
+        assert_eq!(
+            retab_line(
+                "\tx",
+                Tabs::every(4),
+                Tabs {
+                    ts: 8,
+                    vts: &[8],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                false,
+                false
+            )
+            .0,
+            "    x"
+        );
+        assert_eq!(
+            retab_line(
+                "\t\tx",
+                Tabs::every(4),
+                Tabs {
+                    ts: 8,
+                    vts: &[8],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                false,
+                false
+            )
+            .0,
+            "\tx"
+        );
+        assert_eq!(
+            retab_line(
+                "ab\t x\t",
+                Tabs::every(2),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                false,
+                false
+            )
+            .0,
+            "ab\t x\t"
+        );
+        assert_eq!(
+            retab_line(
+                "\t\tx",
+                Tabs::every(2),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                false,
+                false
+            )
+            .0,
+            "\tx"
+        );
+        assert_eq!(
+            retab_line(
+                "        x  y",
+                Tabs::every(4),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                false,
+                false
+            )
+            .0,
+            "        x  y"
+        );
+        assert_eq!(
+            retab_line(
+                "        x  y",
+                Tabs::every(4),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                true,
+                false,
+                false
+            )
+            .0,
+            "\t\tx  y"
+        );
+        assert_eq!(
+            retab_line(
+                "x ",
+                Tabs::every(4),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                true,
+                false,
+                false
+            )
+            .0,
+            "x "
+        );
         // Wide chars and clusters count their screen cells: `日` takes 2, `e` + U+0301 one.
-        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, false, false).0, "日  x");
-        assert_eq!(retab_line("日\tx", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, false, true, false).0, "日  x");
-        assert_eq!(retab_line("e\u{301}\tx", Tabs::every(4), Tabs { ts: 8, vts: &[8], ctrl: false, eol: false, inl: &[], conc: &[] }, false, true, false).0, "e\u{301}   x");
-        assert_eq!(retab_line("日本語  x", Tabs::every(4), Tabs { ts: 4, vts: &[4], ctrl: false, eol: false, inl: &[], conc: &[] }, true, false, false).0, "日本語\tx");
+        assert_eq!(
+            retab_line(
+                "日\tx",
+                Tabs::every(4),
+                Tabs {
+                    ts: 8,
+                    vts: &[8],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                false,
+                false
+            )
+            .0,
+            "日  x"
+        );
+        assert_eq!(
+            retab_line(
+                "日\tx",
+                Tabs::every(4),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                true,
+                false
+            )
+            .0,
+            "日  x"
+        );
+        assert_eq!(
+            retab_line(
+                "e\u{301}\tx",
+                Tabs::every(4),
+                Tabs {
+                    ts: 8,
+                    vts: &[8],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                false,
+                true,
+                false
+            )
+            .0,
+            "e\u{301}   x"
+        );
+        assert_eq!(
+            retab_line(
+                "日本語  x",
+                Tabs::every(4),
+                Tabs {
+                    ts: 4,
+                    vts: &[4],
+                    ctrl: false,
+                    eol: false,
+                    inl: &[],
+                    conc: &[]
+                },
+                true,
+                false,
+                false
+            )
+            .0,
+            "日本語\tx"
+        );
     }
 
     /// `LineMarks::map` against mapping every line through every edit.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn line_marks_match_the_plain_mapping() {
         let text = Text::from("aa\nbb\ncc\ndd\nee");
         let edits = [
-            Edit { start: 0, old_len: 3, new_len: 0 },  // deletes line 0: before the next line
-            Edit { start: 2, old_len: 1, new_len: 1 },  // inside line 1 ("cc" is now at 3)
-            Edit { start: 5, old_len: 4, new_len: 1 },  // removes "\ndd\n": joins and drops "dd"
-            Edit { start: 0, old_len: 0, new_len: 2 },  // insertion on top
+            Edit {
+                start: 0,
+                old_len: 3,
+                new_len: 0,
+            }, // deletes line 0: before the next line
+            Edit {
+                start: 2,
+                old_len: 1,
+                new_len: 1,
+            }, // inside line 1 ("cc" is now at 3)
+            Edit {
+                start: 5,
+                old_len: 4,
+                new_len: 1,
+            }, // removes "\ndd\n": joins and drops "dd"
+            Edit {
+                start: 0,
+                old_len: 0,
+                new_len: 2,
+            }, // insertion on top
         ];
         let mut marks = LineMarks::new(&text, 1..5);
         marks.pop(&text);
@@ -4009,7 +5540,10 @@ mod tests {
                 (*s, *e) = (ed.map(*s), ed.map(*e));
             }
         }
-        let got: Vec<_> = marks.lines[1..].iter().map(|&(s, e, a)| (marks.at(s), marks.at(e), a)).collect();
+        let got: Vec<_> = marks.lines[1..]
+            .iter()
+            .map(|&(s, e, a)| (marks.at(s), marks.at(e), a))
+            .collect();
         assert_eq!(got, plain[1..]);
         let mut marks = LineMarks::new(&text, 0..0);
         marks.map(&edits, &text);

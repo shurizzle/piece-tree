@@ -77,11 +77,20 @@ fn bonus(last: char, c: char, kw: &wordclass::Chartab) -> f64 {
 
 /// `match_positions`: the score of the best alignment of `needle` in `haystack` (which `has_match` found) and, in
 /// `positions`, the index of the character each needle char matched.
-fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32], kw: &wordclass::Chartab) -> f64 {
+fn match_positions(
+    needle: &[char],
+    haystack: &[char],
+    positions: &mut [u32],
+    kw: &wordclass::Chartab,
+) -> f64 {
     if needle.is_empty() {
         return f64::NEG_INFINITY;
     }
-    let lower_needle: Vec<char> = needle.iter().take(MATCH_MAX_LEN).map(|&c| tolower(c)).collect();
+    let lower_needle: Vec<char> = needle
+        .iter()
+        .take(MATCH_MAX_LEN)
+        .map(|&c| tolower(c))
+        .collect();
     let mut lower_haystack = Vec::new();
     let mut match_bonus = Vec::new();
     let mut prev = '/';
@@ -105,12 +114,20 @@ fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32], kw
     let mut d = vec![vec![f64::NEG_INFINITY; m]; n];
     let mut mm = vec![vec![f64::NEG_INFINITY; m]; n];
     for i in 0..n {
-        let gap = if i == n - 1 { SCORE_GAP_TRAILING } else { SCORE_GAP_INNER };
+        let gap = if i == n - 1 {
+            SCORE_GAP_TRAILING
+        } else {
+            SCORE_GAP_INNER
+        };
         let mut prev_score = f64::NEG_INFINITY;
         let (mut prev_d, mut prev_m) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
         for j in 0..m {
             // Row 0 reads its own (still unset) row as the last one, as `match_row(.., D[0], M[0], D[0], M[0])` does.
-            let (last_d, last_m) = if i == 0 { (d[0][j], mm[0][j]) } else { (d[i - 1][j], mm[i - 1][j]) };
+            let (last_d, last_m) = if i == 0 {
+                (d[0][j], mm[0][j])
+            } else {
+                (d[i - 1][j], mm[i - 1][j])
+            };
             if lower_needle[i] == lower_haystack[j] {
                 let mut score = f64::NEG_INFINITY;
                 if i == 0 {
@@ -137,7 +154,8 @@ fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32], kw
         while j >= 0 {
             let ju = j as usize;
             if d[i][ju] != f64::NEG_INFINITY && (match_required || d[i][ju] == mm[i][ju]) {
-                match_required = i > 0 && ju > 0 && mm[i][ju] == d[i - 1][ju - 1] + SCORE_MATCH_CONSECUTIVE;
+                match_required =
+                    i > 0 && ju > 0 && mm[i][ju] == d[i - 1][ju - 1] + SCORE_MATCH_CONSECUTIVE;
                 positions[i] = ju as u32;
                 j -= 1;
                 break;
@@ -150,9 +168,19 @@ fn match_positions(needle: &[char], haystack: &[char], positions: &mut [u32], kw
 
 /// `fuzzy_match`: the score of `pat` in `s` (each blank separated word of it, unless `matchseq`) and the positions
 /// matched; None when a word does not match.
-fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32], kw: &wordclass::Chartab) -> Option<i32> {
+fn fuzzy_match(
+    s: &str,
+    pat: &str,
+    matchseq: bool,
+    positions: &mut [u32],
+    kw: &wordclass::Chartab,
+) -> Option<i32> {
     let hay = chars(s);
-    let words: Vec<&str> = if matchseq { vec![pat] } else { pat.split([' ', '\t']).filter(|w| !w.is_empty()).collect() };
+    let words: Vec<&str> = if matchseq {
+        vec![pat]
+    } else {
+        pat.split([' ', '\t']).filter(|w| !w.is_empty()).collect()
+    };
     let mut out: i32 = 0;
     let mut num = 0usize;
     for w in words {
@@ -188,13 +216,21 @@ fn fuzzy_match(s: &str, pat: &str, matchseq: bool, positions: &mut [u32], kw: &w
 }
 
 /// `fuzzy_match_str`: the score of `pat` in `s` as one sequence, None when it does not match (`FUZZY_SCORE_NONE`).
-pub(in crate::editor) fn fuzzy_match_str(s: &str, pat: &str, kw: &wordclass::Chartab) -> Option<i32> {
+pub(in crate::editor) fn fuzzy_match_str(
+    s: &str,
+    pat: &str,
+    kw: &wordclass::Chartab,
+) -> Option<i32> {
     let mut positions = [0u32; MATCH_MAX_LEN];
     fuzzy_match(s, pat, true, &mut positions, kw)
 }
 
 /// `fuzzy_match(s, pat, false, ...)`: the positions (chars) of the words of `pat` in `s`, as `:vimgrep /pat/f` takes them.
-pub(in crate::editor) fn fuzzy_match_positions(s: &str, pat: &str, kw: &wordclass::Chartab) -> Option<Vec<u32>> {
+pub(in crate::editor) fn fuzzy_match_positions(
+    s: &str,
+    pat: &str,
+    kw: &wordclass::Chartab,
+) -> Option<Vec<u32>> {
     let mut positions = [0u32; MATCH_MAX_LEN];
     fuzzy_match(s, pat, false, &mut positions, kw)?;
     Some(positions.to_vec())
@@ -219,7 +255,11 @@ enum By {
 
 fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
     let kw = e.buf.opts.kw;
-    let name = if retmatchpos { "matchfuzzypos()" } else { "matchfuzzy()" };
+    let name = if retmatchpos {
+        "matchfuzzypos()"
+    } else {
+        "matchfuzzy()"
+    };
     let Value::List(l) = &a[0] else {
         e.error(format!("E686: Argument of {name} must be a List"));
         return int(0);
@@ -238,7 +278,12 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
         };
         let (key, cb, limit, seq) = {
             let d = d.borrow();
-            (d.get("key").cloned(), d.get("text_cb").cloned(), d.get("limit").cloned(), d.contains_key("matchseq"))
+            (
+                d.get("key").cloned(),
+                d.get("text_cb").cloned(),
+                d.get("limit").cloned(),
+                d.contains_key("matchseq"),
+            )
         };
         if let Some(k) = key {
             match &k {
@@ -252,7 +297,11 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
         } else if let Some(cb) = cb {
             // `tv_dict_get_callback` and `callback_from_typval`: a function with the `dict` flag gets the Dictionary of the options as
             // `self` (`set_selfdict`), also for `d.F`, whose `d` was bound by itself.
-            let cb = if matches!(cb, Value::Func(_) | Value::Partial(_) | Value::Str(_)) { e.set_selfdict(cb, d.clone()) } else { cb };
+            let cb = if matches!(cb, Value::Func(_) | Value::Partial(_) | Value::Str(_)) {
+                e.set_selfdict(cb, d.clone())
+            } else {
+                cb
+            };
             let ok = match &cb {
                 Value::Func(_) | Value::Partial(_) => {
                     by = By::Callback(cb.clone());
@@ -297,28 +346,48 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
         let text = match (&item, &by) {
             (Value::Str(s), _) => Some(s.to_string()),
             (Value::Dict(d), By::Key(k)) => d.borrow().get(k).map(Value::text),
-            (Value::Dict(_), By::Callback(cb)) => match e.call_value(cb, vec![item.clone()], None) {
-                Ok(Value::Str(s)) => Some(s.to_string()),
-                Ok(_) => None,
-                Err(m) => {
-                    e.error(m);
-                    None
+            (Value::Dict(_), By::Callback(cb)) => {
+                match e.call_value(cb, vec![item.clone()], None) {
+                    Ok(Value::Str(s)) => Some(s.to_string()),
+                    Ok(_) => None,
+                    Err(m) => {
+                        e.error(m);
+                        None
+                    }
                 }
-            },
+            }
             _ => None,
         };
         let Some(text) = text else { continue };
-        let Some(score) = fuzzy_match(&text, &pat, matchseq, &mut positions, &kw) else { continue };
+        let Some(score) = fuzzy_match(&text, &pat, matchseq, &mut positions, &kw) else {
+            continue;
+        };
         // The positions of the chars of the pattern but its blanks (all of them with `matchseq`).
-        let n = chars(&pat).into_iter().filter(|c| matchseq || !matches!(c, ' ' | '\t')).count().min(MATCH_MAX_LEN);
-        found.push(Item { idx: found.len(), item, score, positions: positions[..n].to_vec(), text, startpos: positions[0] });
+        let n = chars(&pat)
+            .into_iter()
+            .filter(|c| matchseq || !matches!(c, ' ' | '\t'))
+            .count()
+            .min(MATCH_MAX_LEN);
+        found.push(Item {
+            idx: found.len(),
+            item,
+            score,
+            positions: positions[..n].to_vec(),
+            text,
+            startpos: positions[0],
+        });
     }
     l.borrow_mut().lock = prev_lock;
     // `fuzzy_match_item_compare`: the best score first; at the same score an exact match at the first position, then the
     // order of the List.
     found.sort_by(|x, y| {
         y.score.cmp(&x.score).then_with(|| {
-            let exact = |it: &Item| it.text.as_bytes().get(it.startpos as usize..).is_some_and(|t| t.starts_with(pat.as_bytes()));
+            let exact = |it: &Item| {
+                it.text
+                    .as_bytes()
+                    .get(it.startpos as usize..)
+                    .is_some_and(|t| t.starts_with(pat.as_bytes()))
+            };
             exact(y).cmp(&exact(x)).then(x.idx.cmp(&y.idx))
         })
     });
@@ -326,7 +395,10 @@ fn do_fuzzymatch(e: &mut Editor, a: &[Value], retmatchpos: bool) -> Value {
     if !retmatchpos {
         return strings;
     }
-    let pos = found.iter().map(|f| Value::list(f.positions.iter().map(|&p| int(i64::from(p))).collect())).collect();
+    let pos = found
+        .iter()
+        .map(|f| Value::list(f.positions.iter().map(|&p| int(i64::from(p))).collect()))
+        .collect();
     let scores = found.iter().map(|f| int(i64::from(f.score))).collect();
     Value::list(vec![strings, Value::list(pos), Value::list(scores)])
 }

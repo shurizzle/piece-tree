@@ -55,7 +55,27 @@ pub(super) struct Rows {
 impl Rows {
     pub fn new(w: Wrap, tabs: Tabs) -> Self {
         // Without a width limit a line is one row and there is nothing to lay out.
-        Self { w, ts: tabs.ts, vts: tabs.vts.into(), ctrl: tabs.ctrl, eol: tabs.eol, inl: tabs.inl.to_vec(), conc: tabs.conc.to_vec(), off: 0, starts: vec![RowStart { col: 0, b: 0, vcol: 0, prev_end: 0 }], b: 0, i: 0, x: 0, window: 16, done: w.is_none() }
+        Self {
+            w,
+            ts: tabs.ts,
+            vts: tabs.vts.into(),
+            ctrl: tabs.ctrl,
+            eol: tabs.eol,
+            inl: tabs.inl.to_vec(),
+            conc: tabs.conc.to_vec(),
+            off: 0,
+            starts: vec![RowStart {
+                col: 0,
+                b: 0,
+                vcol: 0,
+                prev_end: 0,
+            }],
+            b: 0,
+            i: 0,
+            x: 0,
+            window: 16,
+            done: w.is_none(),
+        }
     }
 
     /// Rows found so far (all of them once `done`).
@@ -75,7 +95,14 @@ impl Rows {
         let (w, vts, bytes) = (self.w, Rc::clone(&self.vts), line.as_bytes());
         let inl = std::mem::take(&mut self.inl);
         let conc = std::mem::take(&mut self.conc);
-        let tabs = Tabs { ts: self.ts, vts: &vts, ctrl: self.ctrl, eol: self.eol, inl: &inl, conc: &conc };
+        let tabs = Tabs {
+            ts: self.ts,
+            vts: &vts,
+            ctrl: self.ctrl,
+            eol: self.eol,
+            inl: &inl,
+            conc: &conc,
+        };
         let (mut b, mut i, mut x, mut window) = (self.b, self.i, self.x, self.window);
         while !self.done {
             if stop(&self.starts) {
@@ -84,7 +111,12 @@ impl Rows {
             if b >= bytes.len() {
                 // The `eol` of 'listchars' is drawn in the cell after the text: in a row of its own when the text fills the last one.
                 if tabs.eol && !w.is_none() && w.row_of(x) >= self.starts.len() {
-                    self.starts.push(RowStart { col: i, b: bytes.len(), vcol: x, prev_end: bytes.len() });
+                    self.starts.push(RowStart {
+                        col: i,
+                        b: bytes.len(),
+                        vcol: x,
+                        prev_end: bytes.len(),
+                    });
                 }
                 // Inline virtual text at the end of the line takes cells of its own, and rows when it goes over the edge.
                 let (vl, vr) = tabs.virt_at(bytes.len());
@@ -92,7 +124,12 @@ impl Rows {
                     // ('showbreak' takes cells of the rows it goes over: `charsize_regular` of the cell after the text.)
                     let (shift, mid) = w.sbr_extra(x, vl + vr);
                     for m in self.starts.len()..=w.row_of(x + shift + mid + vl + vr - 1) {
-                        self.starts.push(RowStart { col: i, b: bytes.len(), vcol: x, prev_end: bytes.len() });
+                        self.starts.push(RowStart {
+                            col: i,
+                            b: bytes.len(),
+                            vcol: x,
+                            prev_end: bytes.len(),
+                        });
                         let _ = m;
                     }
                 }
@@ -103,13 +140,30 @@ impl Rows {
             let mut end = b + 1;
             let room = room.min(64);
             let chunk = &bytes[b..b + room];
-            if inl.is_empty() && conc.is_empty() && w.plain() && chunk.iter().all(|b| (0x20..0x7f).contains(b)) {
+            if inl.is_empty()
+                && conc.is_empty()
+                && w.plain()
+                && chunk.iter().all(|b| (0x20..0x7f).contains(b))
+            {
                 // The last byte may start a cluster with a non-ASCII char after it (`e` + U+0301).
-                let room = if bytes.get(b + room).is_none_or(u8::is_ascii) { room } else { room - 1 };
+                let room = if bytes.get(b + room).is_none_or(u8::is_ascii) {
+                    room
+                } else {
+                    room - 1
+                };
                 if room > 0 {
                     // Every byte is a cell: a row starts at each multiple of `w` inside the chunk.
-                    while let Some(d) = w.row_start(self.starts.len()).checked_sub(x).filter(|&d| d < room) {
-                        self.starts.push(RowStart { col: i + d, b: b + d, vcol: x + d, prev_end: b + d });
+                    while let Some(d) = w
+                        .row_start(self.starts.len())
+                        .checked_sub(x)
+                        .filter(|&d| d < room)
+                    {
+                        self.starts.push(RowStart {
+                            col: i + d,
+                            b: b + d,
+                            vcol: x + d,
+                            prev_end: b + d,
+                        });
                     }
                     (x, b, i, window) = (x + room, b + room, i + room, 16);
                     continue;
@@ -130,7 +184,12 @@ impl Rows {
                 }
                 let (r0, r1) = (w.row_of(c.vcol), w.row_of(c.end() - 1));
                 for m in self.starts.len()..=r1 {
-                    self.starts.push(RowStart { col: i, b: c.a, vcol: c.vcol, prev_end: if r0 < m { c.e } else { c.a } });
+                    self.starts.push(RowStart {
+                        col: i,
+                        b: c.a,
+                        vcol: c.vcol,
+                        prev_end: if r0 < m { c.e } else { c.a },
+                    });
                 }
                 (b, x, i, self.off) = (c.e, c.end(), i + 1, cs.off());
             }
@@ -148,7 +207,10 @@ impl Rows {
     /// Cluster index and text of row `k`; the row must be known (`ensure`).
     pub fn row<'a>(&self, line: &'a str, k: usize) -> (usize, &'a str) {
         let s = self.starts[k];
-        (s.col, &line[s.b..self.starts.get(k + 1).map_or(line.len(), |n| n.prev_end)])
+        (
+            s.col,
+            &line[s.b..self.starts.get(k + 1).map_or(line.len(), |n| n.prev_end)],
+        )
     }
 
     /// The byte of the line row `k` starts at.
@@ -163,7 +225,11 @@ impl Rows {
 
     /// Index of the row showing virtual column `vcol` (the last row when the line ends before it), laid out.
     pub fn row_of(&mut self, line: &str, vcol: usize) -> usize {
-        let k = if self.w.is_none() { 0 } else { self.w.row_of(vcol) };
+        let k = if self.w.is_none() {
+            0
+        } else {
+            self.w.row_of(vcol)
+        };
         self.ensure(line, k);
         k.min(self.starts.len() - 1)
     }
@@ -181,7 +247,8 @@ impl Rows {
             self.starts.pop();
         }
         let s = self.starts[self.starts.len() - 1];
-        (self.b, self.i, self.x, self.window, self.done) = (s.b, s.col, s.vcol, 16, self.w.is_none());
+        (self.b, self.i, self.x, self.window, self.done) =
+            (s.b, s.col, s.vcol, 16, self.w.is_none());
     }
 }
 
@@ -197,18 +264,50 @@ pub(super) struct Layout {
 
 impl Layout {
     /// The cached rows, when they already describe line `n` of `text` at width `w`.
-    pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
-        let hit = self.at.as_ref().is_some_and(|(t, l)| *l == n && t.ptr_eq(text));
-        let rows = self.rows.as_mut().filter(|r| hit && r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl && *r.conc == *tabs.conc)?;
+    pub fn cached(
+        &mut self,
+        text: &Text,
+        n: usize,
+        w: Wrap,
+        tabs: Tabs,
+    ) -> Option<(&str, &mut Rows)> {
+        let hit = self
+            .at
+            .as_ref()
+            .is_some_and(|(t, l)| *l == n && t.ptr_eq(text));
+        let rows = self.rows.as_mut().filter(|r| {
+            hit && r.w == w
+                && r.ts == tabs.ts
+                && *r.vts == *tabs.vts
+                && r.ctrl == tabs.ctrl
+                && r.eol == tabs.eol
+                && r.inl == tabs.inl
+                && *r.conc == *tabs.conc
+        })?;
         Some((&self.line, rows))
     }
 
     /// Makes the cached rows describe `line`, line `n` of `text`, at width `w`: it keeps the rows that
     /// end before the first byte differing from the text they came from, and returns the cached copy
     /// with its rows.
-    pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> (&str, &mut Rows) {
+    pub fn sync(
+        &mut self,
+        line: &str,
+        text: &Text,
+        n: usize,
+        w: Wrap,
+        tabs: Tabs,
+    ) -> (&str, &mut Rows) {
         let rows = match self.rows.take() {
-            Some(mut r) if r.w == w && r.ts == tabs.ts && *r.vts == *tabs.vts && r.ctrl == tabs.ctrl && r.eol == tabs.eol && r.inl == tabs.inl && *r.conc == *tabs.conc => {
+            Some(mut r)
+                if r.w == w
+                    && r.ts == tabs.ts
+                    && *r.vts == *tabs.vts
+                    && r.ctrl == tabs.ctrl
+                    && r.eol == tabs.eol
+                    && r.inl == tabs.inl
+                    && *r.conc == *tabs.conc =>
+            {
                 // With 'linebreak' the cells of a blank depend on the word after it: an edit changes rows before it.
                 // So do the spans of extmark-conceal, which hold bytes of the line.
                 if self.line != line && (w.lbr != 0 || !r.conc.is_empty()) {
@@ -220,7 +319,11 @@ impl Layout {
                         common -= 1;
                     }
                     // Boundaries before `common` are the same in both lines; the one at it may not be.
-                    r.retain(if common == 0 { 0 } else { graphemes::prev(&self.line, common) });
+                    r.retain(if common == 0 {
+                        0
+                    } else {
+                        graphemes::prev(&self.line, common)
+                    });
                     self.line.truncate(common);
                     self.line.push_str(&line[common..]);
                 }
@@ -251,26 +354,51 @@ impl Layouts {
 
     /// Whether some slot has rows of line `n`, of any version of the text.
     pub fn holds(&self, n: usize) -> bool {
-        self.slots.iter().any(|l| l.at.as_ref().is_some_and(|(_, l)| *l == n))
+        self.slots
+            .iter()
+            .any(|l| l.at.as_ref().is_some_and(|(_, l)| *l == n))
     }
 
     /// The cached rows, when some slot already describes line `n` of `text` at width `w`.
-    pub fn cached(&mut self, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> Option<(&str, &mut Rows)> {
-        let i = self.slots.iter_mut().position(|l| l.cached(text, n, w, tabs).is_some())?;
+    pub fn cached(
+        &mut self,
+        text: &Text,
+        n: usize,
+        w: Wrap,
+        tabs: Tabs,
+    ) -> Option<(&str, &mut Rows)> {
+        let i = self
+            .slots
+            .iter_mut()
+            .position(|l| l.cached(text, n, w, tabs).is_some())?;
         let slot = self.slots.remove(i);
         self.slots.push(slot);
         self.slots.last_mut()?.cached(text, n, w, tabs)
     }
 
     /// Slot of line `n` (an older version of it, or the least recently used one), synced to `line`.
-    pub fn sync(&mut self, line: &str, text: &Text, n: usize, w: Wrap, tabs: Tabs) -> (&str, &mut Rows) {
-        let slot = match self.slots.iter().position(|l| l.at.as_ref().is_some_and(|(_, l)| *l == n)) {
+    pub fn sync(
+        &mut self,
+        line: &str,
+        text: &Text,
+        n: usize,
+        w: Wrap,
+        tabs: Tabs,
+    ) -> (&str, &mut Rows) {
+        let slot = match self
+            .slots
+            .iter()
+            .position(|l| l.at.as_ref().is_some_and(|(_, l)| *l == n))
+        {
             Some(i) => self.slots.remove(i),
             None if self.slots.len() == Self::SLOTS => self.slots.remove(0),
             None => Layout::default(),
         };
         self.slots.push(slot);
-        self.slots.last_mut().expect("just pushed").sync(line, text, n, w, tabs)
+        self.slots
+            .last_mut()
+            .expect("just pushed")
+            .sync(line, text, n, w, tabs)
     }
 }
 
@@ -291,7 +419,11 @@ fn common_prefix(a: &[u8], b: &[u8]) -> usize {
                 }
             }
             let j = i + wa.len() * 8;
-            return j + a[j..end].iter().zip(&b[j..end]).take_while(|(x, y)| x == y).count();
+            return j + a[j..end]
+                .iter()
+                .zip(&b[j..end])
+                .take_while(|(x, y)| x == y)
+                .count();
         }
         i = end;
     }
@@ -311,19 +443,28 @@ pub(super) fn segments<'a>(line: &'a str, w: Wrap, tabs: Tabs) -> Vec<(usize, &'
 mod tests {
     use super::common_prefix;
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn the_common_prefix_is_where_the_first_byte_differs() {
         // Around the edges of the words of 8 and of the blocks of 4096, and with one slice the prefix of the other.
         for len in [0, 1, 7, 8, 9, 15, 16, 17, 4095, 4096, 4097, 8200] {
             let a: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
             assert_eq!(common_prefix(&a, &a), len);
-            for at in (0..len).filter(|&i| i < 20 || i % 8 == 0 || i % 8 == 7 || i + 20 > len || i % 4096 < 2) {
+            for at in (0..len)
+                .filter(|&i| i < 20 || i % 8 == 0 || i % 8 == 7 || i + 20 > len || i % 4096 < 2)
+            {
                 let mut b = a.clone();
                 b[at] ^= 0x80;
                 assert_eq!(common_prefix(&a, &b), at, "len {len} at {at}");
                 assert_eq!(common_prefix(&a[..at], &a), at, "len {len} at {at}");
-                assert_eq!(common_prefix(&b, &a[..at.max(1) - 1]), at.max(1) - 1, "len {len} at {at}");
+                assert_eq!(
+                    common_prefix(&b, &a[..at.max(1) - 1]),
+                    at.max(1) - 1,
+                    "len {len} at {at}"
+                );
             }
         }
     }

@@ -9,11 +9,7 @@ use nucleo_matcher::{
     pattern::{AtomKind, CaseMatching, Normalization, Pattern},
 };
 
-use super::{
-    Editor, Mode, ex, filetype,
-    highlight::Highlights,
-    options,
-};
+use super::{Editor, Mode, ex, filetype, highlight::Highlights, options};
 
 // ---- options ----------------------------------------------------------------------------------
 
@@ -26,7 +22,6 @@ pub(super) struct Step {
     /// Buffer names come most recently used first.
     pub lastused: bool,
 }
-
 
 /// `wildmode`: up to four entries of `:`-joined `full`, `longest`, `list`, `lastused` (an empty
 /// entry completes the first match).
@@ -61,7 +56,10 @@ pub(super) fn valid_mode(s: &str) -> bool {
 
 /// A key as written for `wildchar`: `<Tab>`, `<S-Tab>`, `<C-x>`, `<Esc>`, `<CR>`, `<Space>`, or its code.
 pub(super) fn parse_key(s: &str) -> Option<(KeyCode, bool)> {
-    let ctrl_letter = |c: char| c.is_ascii_alphabetic().then(|| (KeyCode::Char(c.to_ascii_lowercase()), true));
+    let ctrl_letter = |c: char| {
+        c.is_ascii_alphabetic()
+            .then(|| (KeyCode::Char(c.to_ascii_lowercase()), true))
+    };
     if let Some(inner) = s.strip_prefix('<').and_then(|r| r.strip_suffix('>')) {
         return match inner.to_ascii_lowercase().as_str() {
             "tab" => Some((KeyCode::Tab, false)),
@@ -81,7 +79,9 @@ pub(super) fn parse_key(s: &str) -> Option<(KeyCode, bool)> {
         27 => Some((KeyCode::Escape, false)),
         13 => Some((KeyCode::Enter, false)),
         1..=26 => ctrl_letter(char::from(b'a' + n as u8 - 1)),
-        n => char::from_u32(n).filter(|c| !c.is_control()).map(|c| (KeyCode::Char(c), false)),
+        n => char::from_u32(n)
+            .filter(|c| !c.is_control())
+            .map(|c| (KeyCode::Char(c), false)),
     }
 }
 
@@ -95,12 +95,17 @@ pub(super) fn key_is_num(n: i64, key: KeyEvent) -> bool {
     if n == -17003 {
         return key.code == KeyCode::BackTab;
     }
-    super::script::key_event(n).is_some_and(|(code, mods)| key.code == code && key.modifiers & (KeyModifiers::SHIFT | KeyModifiers::CONTROL) == mods)
+    super::script::key_event(n).is_some_and(|(code, mods)| {
+        key.code == code && key.modifiers & (KeyModifiers::SHIFT | KeyModifiers::CONTROL) == mods
+    })
 }
 
 pub(super) fn key_is(spec: &str, key: KeyEvent) -> bool {
-    let Some((code, ctrl)) = parse_key(spec) else { return false };
-    key.code == code && (code == KeyCode::BackTab || key.modifiers.contains(KeyModifiers::CONTROL) == ctrl)
+    let Some((code, ctrl)) = parse_key(spec) else {
+        return false;
+    };
+    key.code == code
+        && (code == KeyCode::BackTab || key.modifiers.contains(KeyModifiers::CONTROL) == ctrl)
 }
 
 // ---- globs and matching -----------------------------------------------------------------------
@@ -111,10 +116,15 @@ fn glob(pat: &[char], text: &[char]) -> bool {
     match pat.first() {
         None => text.is_empty(),
         Some('*') if pat.get(1) == Some(&'*') => {
-            let rest = pat.iter().position(|&c| c != '*').map_or(&pat[pat.len()..], |i| &pat[i..]);
+            let rest = pat
+                .iter()
+                .position(|&c| c != '*')
+                .map_or(&pat[pat.len()..], |i| &pat[i..]);
             (0..=text.len()).any(|i| glob(rest, &text[i..]))
         }
-        Some('*') => (0..=text.len()).take_while(|&i| i == 0 || text[i - 1] != '/').any(|i| glob(&pat[1..], &text[i..])),
+        Some('*') => (0..=text.len())
+            .take_while(|&i| i == 0 || text[i - 1] != '/')
+            .any(|i| glob(&pat[1..], &text[i..])),
         Some('?') => text.first().is_some_and(|&c| c != '/') && glob(&pat[1..], &text[1..]),
         Some('[') => {
             let Some(end) = pat[1..].iter().position(|&c| c == ']').map(|i| i + 1) else {
@@ -145,7 +155,11 @@ fn glob(pat: &[char], text: &[char]) -> bool {
 /// Whether `wildignore` (comma separated globs) rules out `dir` + `name`: a glob with a `/` is
 /// matched against the whole path, the others against the name.
 pub(super) fn ignored(wildignore: &str, dir: &str, name: &str, ic: bool) -> bool {
-    let low = |s: &str| -> Vec<char> { if ic { s.to_lowercase() } else { s.to_string() }.chars().collect() };
+    let low = |s: &str| -> Vec<char> {
+        if ic { s.to_lowercase() } else { s.to_string() }
+            .chars()
+            .collect()
+    };
     let (full, name) = (low(&format!("{dir}{name}")), low(name));
     wildignore.split(',').filter(|g| !g.is_empty()).any(|g| {
         let g = low(g);
@@ -155,25 +169,60 @@ pub(super) fn ignored(wildignore: &str, dir: &str, name: &str, ic: bool) -> bool
 
 /// `items` that match `token`: those it is a prefix of, or (`fuzzy`) fuzzy matches, best first;
 /// `anywhere` (buffer names) takes the ones that contain it.
-fn filter(items: impl IntoIterator<Item = String>, token: &str, fuzzy: bool, anywhere: bool, ic: bool) -> Vec<String> {
+fn filter(
+    items: impl IntoIterator<Item = String>,
+    token: &str,
+    fuzzy: bool,
+    anywhere: bool,
+    ic: bool,
+) -> Vec<String> {
     if fuzzy && !token.is_empty() {
         let mut matcher = Matcher::new(Config::DEFAULT);
-        let pattern = Pattern::new(token, CaseMatching::Ignore, Normalization::Smart, AtomKind::Fuzzy);
+        let pattern = Pattern::new(
+            token,
+            CaseMatching::Ignore,
+            Normalization::Smart,
+            AtomKind::Fuzzy,
+        );
         let mut hits = pattern.match_list(items, &mut matcher);
         hits.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         return hits.into_iter().map(|h| h.0).collect();
     }
-    let low = |s: &str| if ic || anywhere { s.to_lowercase() } else { s.to_string() };
+    let low = |s: &str| {
+        if ic || anywhere {
+            s.to_lowercase()
+        } else {
+            s.to_string()
+        }
+    };
     let token = low(token);
-    items.into_iter().filter(|i| if anywhere { low(i).contains(&token) } else { low(i).starts_with(&token) }).collect()
+    items
+        .into_iter()
+        .filter(|i| {
+            if anywhere {
+                low(i).contains(&token)
+            } else {
+                low(i).starts_with(&token)
+            }
+        })
+        .collect()
 }
 
 /// The longest text all `items` start with.
 fn common_prefix(items: &[String]) -> String {
-    let Some((first, rest)) = items.split_first() else { return String::new() };
+    let Some((first, rest)) = items.split_first() else {
+        return String::new();
+    };
     let mut end = first.len();
     for it in rest {
-        end = end.min(first.char_indices().zip(it.chars()).take_while(|&((_, a), b)| a == b).last().map_or(0, |((i, c), _)| i + c.len_utf8()));
+        end = end.min(
+            first
+                .char_indices()
+                .zip(it.chars())
+                .take_while(|&((_, a), b)| a == b)
+                .last()
+                .map_or(0, |((i, c), _)| i + c.len_utf8()),
+        );
     }
     first[..end].to_string()
 }
@@ -196,7 +245,9 @@ fn expand_dir(dir: &str) -> String {
     }
     // `$VAR` up to the next `/`.
     while let Some(i) = d.find('$') {
-        let end = d[i + 1..].find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).map_or(d.len(), |e| i + 1 + e);
+        let end = d[i + 1..]
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .map_or(d.len(), |e| i + 1 + e);
         let value = std::env::var(&d[i + 1..end]).unwrap_or_default();
         d.replace_range(i..end, &value);
     }
@@ -230,7 +281,9 @@ fn unescape_fname(word: &str) -> String {
     let mut it = word.chars().peekable();
     while let Some(c) = it.next() {
         match it.peek() {
-            Some(&n) if c == '\\' && (PATH_ESC.contains(n) || SHELL_ESC.contains(n) || n == '+') => {
+            Some(&n)
+                if c == '\\' && (PATH_ESC.contains(n) || SHELL_ESC.contains(n) || n == '+') =>
+            {
                 out.push(n);
                 it.next();
             }
@@ -251,25 +304,46 @@ impl Editor {
             .unwrap_or_default()
             .into_iter()
             .flat_map(|d| fs::read_dir(d).into_iter().flatten().filter_map(Result::ok))
-            .filter(|e| e.metadata().is_ok_and(|m| m.is_file() && std::os::unix::fs::PermissionsExt::mode(&m.permissions()) & 0o111 != 0))
+            .filter(|e| {
+                e.metadata().is_ok_and(|m| {
+                    m.is_file()
+                        && std::os::unix::fs::PermissionsExt::mode(&m.permissions()) & 0o111 != 0
+                })
+            })
             .filter_map(|e| e.file_name().into_string().ok())
             .collect();
-        names.extend(self.file_candidates(token, start).items.into_iter().filter(|i| i.ends_with('/')));
+        names.extend(
+            self.file_candidates(token, start)
+                .items
+                .into_iter()
+                .filter(|i| i.ends_with('/')),
+        );
         names.sort();
         names.dedup();
-        Cand { start, items: filter(names, token, self.fuzzy(), false, false) }
+        Cand {
+            start,
+            items: filter(names, token, self.fuzzy(), false, false),
+        }
     }
 
     /// How a name chosen for the word at the end of `line` goes on the command line: see `Wild::escape`.
     fn escape_of(&self, line: &str) -> Option<bool> {
         if let Some(i) = &self.input_line {
-            return matches!(i.complete, Some(("file" | "dir" | "file_in_path" | "dir_in_path", _))).then_some(false);
+            return matches!(
+                i.complete,
+                Some(("file" | "dir" | "file_in_path" | "dir_in_path", _))
+            )
+            .then_some(false);
         }
         let (ctx, base) = self.set_cmd_context_at(line);
         if !matches!(ctx.kind, "file" | "dir" | "file_in_path" | "dir_in_path") {
             return None;
         }
-        let shell = line[base..ctx.start.min(line.len())].split([' ', '\t']).any(|w| w.starts_with('!') || super::script::cmdline::find_command(w) == Some("terminal"));
+        let shell = line[base..ctx.start.min(line.len())]
+            .split([' ', '\t'])
+            .any(|w| {
+                w.starts_with('!') || super::script::cmdline::find_command(w) == Some("terminal")
+            });
         Some(shell)
     }
 
@@ -296,14 +370,19 @@ impl Editor {
             .filter_map(|e| {
                 let n = e.file_name().into_string().ok()?;
                 // Hidden files only when asked for.
-                if n.starts_with('.') && !prefix.starts_with('.') || ignored(&o.wildignore, dir, &n, o.wildignorecase) {
+                if n.starts_with('.') && !prefix.starts_with('.')
+                    || ignored(&o.wildignore, dir, &n, o.wildignorecase)
+                {
                     return None;
                 }
                 Some(format!("{n}{}", if e.path().is_dir() { "/" } else { "" }))
             })
             .collect();
         names.sort();
-        let items = filter(names, prefix, self.fuzzy(), false, o.wildignorecase).into_iter().map(|n| format!("{dir}{n}")).collect();
+        let items = filter(names, prefix, self.fuzzy(), false, o.wildignorecase)
+            .into_iter()
+            .map(|n| format!("{dir}{n}"))
+            .collect();
         Cand { start: word, items }
     }
 
@@ -312,27 +391,65 @@ impl Editor {
         let mut opts = self.buf.opts.clone();
         // `.` and `$` of 'diffanchors' are the lines of the current window.
         opts.addr_lines = (self.win.line as i64 + 1, self.line_count() as i64);
-        let try_set = |opts: &mut options::Options, v: &str| opts.set_all_from(&format!("{option}={v}"), Some(&self.global_opts), options::SetCtx::default()).1.is_none();
-        try_set(&mut opts, value) || (value.ends_with([':', '=']) && try_set(&mut opts, &format!("{value}1")))
+        let try_set = |opts: &mut options::Options, v: &str| {
+            opts.set_all_from(
+                &format!("{option}={v}"),
+                Some(&self.global_opts),
+                options::SetCtx::default(),
+            )
+            .1
+            .is_none()
+        };
+        try_set(&mut opts, value)
+            || (value.ends_with([':', '=']) && try_set(&mut opts, &format!("{value}1")))
     }
 
     fn set_candidates(&self, token: &str, word: usize) -> Cand {
         let fuzzy = self.fuzzy();
         if let Some(at) = token.find(['=', ':']) {
-            let (name, value) = (token[..at].trim_end_matches(['+', '-', '^']), &token[at + 1..]);
+            let (name, value) = (
+                token[..at].trim_end_matches(['+', '-', '^']),
+                &token[at + 1..],
+            );
             let after = word + at + 1;
-            let lists = super::setvalues::SET_LISTS.iter().find(|(n, sh, ..)| *n == name || (!sh.is_empty() && *sh == name));
+            let lists = super::setvalues::SET_LISTS
+                .iter()
+                .find(|(n, sh, ..)| *n == name || (!sh.is_empty() && *sh == name));
             let (mut items, start) = match (name, lists) {
                 ("filetype" | "ft", _) => {
                     let part_at = value.rfind([',', '.']).map_or(0, |i| i + 1);
-                    (filter(filetype::ALL.iter().map(|s| s.to_string()), &value[part_at..], fuzzy, false, false), after + part_at)
+                    (
+                        filter(
+                            filetype::ALL.iter().map(|s| s.to_string()),
+                            &value[part_at..],
+                            fuzzy,
+                            false,
+                            false,
+                        ),
+                        after + part_at,
+                    )
                 }
                 // A list of flags: what is typed is not offered again, and the flag goes at the end.
-                (_, Some((_, _, true, all))) => (all.iter().filter(|f| !value.contains(**f)).map(|f| f.to_string()).collect(), after + value.len()),
+                (_, Some((_, _, true, all))) => (
+                    all.iter()
+                        .filter(|f| !value.contains(**f))
+                        .map(|f| f.to_string())
+                        .collect(),
+                    after + value.len(),
+                ),
                 // Words: the one at the end is a prefix (after a `,` or a `:`).
                 (_, Some((_, _, false, all))) => {
                     let part_at = value.rfind([',', ':']).map_or(0, |i| i + 1);
-                    (filter(all.iter().map(|s| s.to_string()), &value[part_at..], fuzzy, false, false), after + part_at)
+                    (
+                        filter(
+                            all.iter().map(|s| s.to_string()),
+                            &value[part_at..],
+                            fuzzy,
+                            false,
+                            false,
+                        ),
+                        after + part_at,
+                    )
                 }
                 _ => (Vec::new(), after),
             };
@@ -354,15 +471,25 @@ impl Editor {
             }
             return Cand { start, items };
         }
-        let mut names: Vec<String> = options::NAMES.iter().map(|n| n.0.to_string()).chain(["fileformat"].map(String::from)).collect();
+        let mut names: Vec<String> = options::NAMES
+            .iter()
+            .map(|n| n.0.to_string())
+            .chain(["fileformat"].map(String::from))
+            .collect();
         let flags: Vec<&str> = options::NAMES.iter().filter(|n| n.2).map(|n| n.0).collect();
-        for (pre, on) in [("no", token.starts_with("no")), ("inv", token.starts_with("inv"))] {
+        for (pre, on) in [
+            ("no", token.starts_with("no")),
+            ("inv", token.starts_with("inv")),
+        ] {
             if on {
                 names.extend(flags.iter().map(|f| format!("{pre}{f}")));
             }
         }
         names.sort();
-        Cand { start: word, items: filter(names, token, fuzzy, false, false) }
+        Cand {
+            start: word,
+            items: filter(names, token, fuzzy, false, false),
+        }
     }
 
     fn highlight_candidates(&self, token: &str, word: usize, done: &[&str]) -> Cand {
@@ -371,38 +498,84 @@ impl Editor {
         let strs = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let first = done.first().copied().unwrap_or("");
         let (pool, start) = match (done.len(), first) {
-            (0, _) => (groups.into_iter().chain(strs(&["clear", "default", "link"])).collect::<Vec<_>>(), word),
+            (0, _) => (
+                groups
+                    .into_iter()
+                    .chain(strs(&["clear", "default", "link"]))
+                    .collect::<Vec<_>>(),
+                word,
+            ),
             (1, "default") => (groups.into_iter().chain(strs(&["link"])).collect(), word),
             (_, "clear") if done.len() == 1 => (groups, word),
             (1 | 2, "link") => (groups, word),
             (2 | 3, "default") if done.get(1) == Some(&"link") => (groups, word),
             _ => match token.split_once('=') {
-                None => (strs(&["ctermfg=", "ctermbg=", "cterm=", "guifg=", "guibg=", "guisp=", "gui="]), word),
+                None => (
+                    strs(&[
+                        "ctermfg=", "ctermbg=", "cterm=", "guifg=", "guibg=", "guisp=", "gui=",
+                    ]),
+                    word,
+                ),
                 Some((key, value)) => {
                     let values: Vec<String> = match key {
-                        "ctermfg" | "ctermbg" | "guifg" | "guibg" | "guisp" => Highlights::color_names().map(String::from).chain(["NONE".into()]).collect(),
-                        "cterm" | "gui" => Highlights::attr_names().map(String::from).chain(["NONE".into()]).collect(),
+                        "ctermfg" | "ctermbg" | "guifg" | "guibg" | "guisp" => {
+                            Highlights::color_names()
+                                .map(String::from)
+                                .chain(["NONE".into()])
+                                .collect()
+                        }
+                        "cterm" | "gui" => Highlights::attr_names()
+                            .map(String::from)
+                            .chain(["NONE".into()])
+                            .collect(),
                         _ => Vec::new(),
                     };
-                    let at = if matches!(key, "cterm" | "gui") { value.rfind(',').map_or(0, |i| i + 1) } else { 0 };
+                    let at = if matches!(key, "cterm" | "gui") {
+                        value.rfind(',').map_or(0, |i| i + 1)
+                    } else {
+                        0
+                    };
                     let start = word + key.len() + 1 + at;
-                    return Cand { start, items: filter(values, &value[at..], fuzzy, false, true) };
+                    return Cand {
+                        start,
+                        items: filter(values, &value[at..], fuzzy, false, true),
+                    };
                 }
             },
         };
-        Cand { start, items: filter(pool, token, fuzzy, false, false) }
+        Cand {
+            start,
+            items: filter(pool, token, fuzzy, false, false),
+        }
     }
 
     fn buffer_candidates(&self, token: &str, word: usize, diff: bool) -> Cand {
         // `BUF_DIFF_FILTER`: the buffers `:diffget` and `:diffput` can take, in diff mode and not the current one.
-        let mut all: Vec<_> = self.all_buffers().into_iter().filter(|b| b.listed && (!diff || (b.id != self.buf.id && self.diff_mode_buf(b.id)))).collect();
+        let mut all: Vec<_> = self
+            .all_buffers()
+            .into_iter()
+            .filter(|b| b.listed && (!diff || (b.id != self.buf.id && self.diff_mode_buf(b.id))))
+            .collect();
         if parse_mode(&self.buf.opts.wildmode).is_some_and(|s| s.iter().any(|st| st.lastused)) {
             // The buffer being edited is the latest one used.
-            all.sort_by_key(|b| std::cmp::Reverse(if b.id == self.buf.id { u64::MAX } else { b.used }));
+            all.sort_by_key(|b| {
+                std::cmp::Reverse(if b.id == self.buf.id {
+                    u64::MAX
+                } else {
+                    b.used
+                })
+            });
         }
         // A buffer with no name has nothing to match a word with.
-        let names = all.into_iter().filter(|b| token.is_empty() || b.path_name().is_some() || b.title.is_some()).map(|b| b.name()).collect::<Vec<_>>();
-        Cand { start: word, items: filter(names, token, self.fuzzy(), true, true) }
+        let names = all
+            .into_iter()
+            .filter(|b| token.is_empty() || b.path_name().is_some() || b.title.is_some())
+            .map(|b| b.name())
+            .collect::<Vec<_>>();
+        Cand {
+            start: word,
+            items: filter(names, token, self.fuzzy(), true, true),
+        }
     }
 
     /// What the word before the cursor (the end of `line`) can become, or none when no command takes anything there: the list the
@@ -416,8 +589,15 @@ impl Editor {
         let by_kind = match ctx.kind {
             "" | "menu" => None,
             "command" => {
-                let names = ex::NAMES.iter().map(|n| n.to_string()).chain(self.ucmd_names()).collect::<Vec<_>>();
-                Some(Cand { start, items: filter(names, token, fuzzy, false, false) })
+                let names = ex::NAMES
+                    .iter()
+                    .map(|n| n.to_string())
+                    .chain(self.ucmd_names())
+                    .collect::<Vec<_>>();
+                Some(Cand {
+                    start,
+                    items: filter(names, token, fuzzy, false, false),
+                })
             }
             "shellcmd" => Some(self.shellcmd_candidates(token, start)),
             "file" | "file_in_path" => Some(self.file_candidates(&unescape_fname(token), start)),
@@ -426,27 +606,61 @@ impl Editor {
                 c.items.retain(|i| i.ends_with('/'));
                 Some(c)
             }
-            "buffer" | "diff_buffer" => Some(self.buffer_candidates(token, start, ctx.kind == "diff_buffer")),
+            "buffer" | "diff_buffer" => {
+                Some(self.buffer_candidates(token, start, ctx.kind == "diff_buffer"))
+            }
             // The groups complete with the events of `:autocmd` and `:doautocmd`.
-            "event" if line[..start].split([' ', '\t', '|']).any(|w| matches!(super::script::cmdline::find_command(w.trim_end_matches('!')), Some("autocmd" | "doautocmd" | "doautoall"))) => {
+            "event"
+                if line[..start].split([' ', '\t', '|']).any(|w| {
+                    matches!(
+                        super::script::cmdline::find_command(w.trim_end_matches('!')),
+                        Some("autocmd" | "doautocmd" | "doautoall")
+                    )
+                }) =>
+            {
                 let mut items = self.expand_generic("augroup", token).unwrap_or_default();
                 items.extend(self.expand_generic("event", token).unwrap_or_default());
                 Some(Cand { start, items })
             }
             "option" => Some(self.set_candidates(token, start)),
             // `:highlight` itself has words of its own (`clear`, `default`, `link`) and its attributes: the first chain.
-            "highlight" if line[base..start].split([' ', '\t']).any(|w| super::script::cmdline::find_command(w.trim_end_matches('!')) == Some("highlight")) => None,
-            "highlight" => Some(Cand { start, items: filter(self.hl_groups.group_names(), token, fuzzy, false, false) }),
-            "color" => Some(Cand { start, items: filter(self.color_scheme_names(), token, fuzzy, false, false) }),
+            "highlight"
+                if line[base..start].split([' ', '\t']).any(|w| {
+                    super::script::cmdline::find_command(w.trim_end_matches('!'))
+                        == Some("highlight")
+                }) =>
+            {
+                None
+            }
+            "highlight" => Some(Cand {
+                start,
+                items: filter(self.hl_groups.group_names(), token, fuzzy, false, false),
+            }),
+            "color" => Some(Cand {
+                start,
+                items: filter(self.color_scheme_names(), token, fuzzy, false, false),
+            }),
             // `custom,Func` calls a function: `ucmd_custom_candidates` does it, the line of a user command is `candidates_legacy`.
             k if k.starts_with("custom,") || k.starts_with("customlist,") => None,
-            k => self.expand_generic(k, token).map(|items| Cand { start, items }).or_else(|| self.ucmd_kind_candidates(k, line, token, start)),
+            k => self
+                .expand_generic(k, token)
+                .map(|items| Cand { start, items })
+                .or_else(|| self.ucmd_kind_candidates(k, line, token, start)),
         };
         // A kind with nothing for the word may still be one the first chain knew (the file types rim has built in).
         // The values of an option: the words of `:set`, `:setlocal` and `:setglobal` (the first chain knows `:set` only).
         let cmd = line[base..].trim_start_matches(|c: char| !c.is_ascii_alphabetic());
-        let cmd = &cmd[..cmd.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(cmd.len())];
-        if by_kind.is_none() && ctx.kind.is_empty() && matches!(super::script::cmdline::find_command(cmd), Some("set" | "setlocal" | "setglobal")) && line.len() > base + cmd.len() {
+        let cmd = &cmd[..cmd
+            .find(|c: char| !c.is_ascii_alphabetic())
+            .unwrap_or(cmd.len())];
+        if by_kind.is_none()
+            && ctx.kind.is_empty()
+            && matches!(
+                super::script::cmdline::find_command(cmd),
+                Some("set" | "setlocal" | "setglobal")
+            )
+            && line.len() > base + cmd.len()
+        {
             let mut w = 0;
             let b = line.as_bytes();
             let mut i = base;
@@ -465,7 +679,10 @@ impl Editor {
         match by_kind {
             Some(c) if !c.items.is_empty() || ctx.kind != "filetype" => Some(c),
             // The first chain knows the command, not the modifiers and the `|` before it.
-            _ => self.candidates_legacy(&line[base..]).map(|c| Cand { start: base + c.start, items: c.items }),
+            _ => self.candidates_legacy(&line[base..]).map(|c| Cand {
+                start: base + c.start,
+                items: c.items,
+            }),
         }
     }
 
@@ -474,44 +691,87 @@ impl Editor {
         let start = line.find(|c: char| c.is_ascii_alphabetic())?;
         let rest = &line[start..];
         let Some(ws) = rest.find(char::is_whitespace) else {
-            let names = ex::NAMES.iter().map(|n| n.to_string()).chain(self.ucmd_names()).collect::<Vec<_>>();
-            return Some(Cand { start, items: filter(names, rest, self.fuzzy(), false, false) });
+            let names = ex::NAMES
+                .iter()
+                .map(|n| n.to_string())
+                .chain(self.ucmd_names())
+                .collect::<Vec<_>>();
+            return Some(Cand {
+                start,
+                items: filter(names, rest, self.fuzzy(), false, false),
+            });
         };
         let name = rest[..ws].trim_end_matches('!');
         let word = line.rfind(char::is_whitespace).map_or(0, |i| i + 1);
         let token = &line[word..];
-        let done: Vec<&str> = rest[ws..][..rest[ws..].len() - token.len().min(rest[ws..].len())].split_whitespace().collect();
-        let menu_cmd = super::script::cmdline::find_command(name.trim_end_matches('!')).filter(|l| super::menu::is_menu_cmd(l) || matches!(*l, "emenu" | "popup"));
+        let done: Vec<&str> = rest[ws..][..rest[ws..].len() - token.len().min(rest[ws..].len())]
+            .split_whitespace()
+            .collect();
+        let menu_cmd = super::script::cmdline::find_command(name.trim_end_matches('!'))
+            .filter(|l| super::menu::is_menu_cmd(l) || matches!(*l, "emenu" | "popup"));
         let long = super::script::cmdline::find_command(name);
         let arg_at = line.len() - rest[ws..].trim_start_matches([' ', '\t']).len();
         let cand = if let Some(long) = menu_cmd {
             // The word is the menu path: its blanks are escaped, so it is not what follows the last blank.
             let at = line.len() - rest[ws..].trim_start_matches([' ', '\t']).len();
             let arg = &line[at..];
-            let (off, items) = self.menu_complete(long, rest[..ws].ends_with('!'), arg, self.fuzzy(), self.buf.opts.ignorecase)?;
-            Cand { start: at + off, items }
+            let (off, items) = self.menu_complete(
+                long,
+                rest[..ws].ends_with('!'),
+                arg,
+                self.fuzzy(),
+                self.buf.opts.ignorecase,
+            )?;
+            Cand {
+                start: at + off,
+                items,
+            }
         } else if long == Some("command") {
             return self.command_candidates(line, arg_at);
         } else if long == Some("delcommand") && done.is_empty() {
-            Cand { start: word, items: filter(self.ucmd_names(), token, self.fuzzy(), false, false) }
+            Cand {
+                start: word,
+                items: filter(self.ucmd_names(), token, self.fuzzy(), false, false),
+            }
         } else if long.is_none() && name.starts_with(|c: char| c.is_ascii_uppercase()) {
             return self.ucmd_arg_candidates(name, line, arg_at, token, word);
-        } else if ex::FILE_COMMANDS.iter().any(|(short, long)| ex::abbr(name, short, long)) {
+        } else if ex::FILE_COMMANDS
+            .iter()
+            .any(|(short, long)| ex::abbr(name, short, long))
+        {
             self.file_candidates(token, word)
         } else if ex::abbr(name, "se", "set") {
             self.set_candidates(token, word)
         } else if ex::abbr(name, "hi", "highlight") {
             self.highlight_candidates(token, word, &done)
         } else if ex::abbr(name, "colo", "colorscheme") && done.is_empty() {
-            Cand { start: word, items: filter(self.color_scheme_names(), token, self.fuzzy(), false, false) }
+            Cand {
+                start: word,
+                items: filter(self.color_scheme_names(), token, self.fuzzy(), false, false),
+            }
         } else if ex::abbr(name, "b", "buffer") || ex::abbr(name, "bd", "bdelete") {
             self.buffer_candidates(token, word, false)
         } else if ex::abbr(name, "sy", "syntax") && done.is_empty() {
-            Cand { start: word, items: filter(["on", "off"].map(String::from), token, false, false, false) }
+            Cand {
+                start: word,
+                items: filter(["on", "off"].map(String::from), token, false, false, false),
+            }
         } else if ex::abbr(name, "mes", "messages") && done.is_empty() {
-            Cand { start: word, items: filter(["clear".to_string()], token, false, false, false) }
+            Cand {
+                start: word,
+                items: filter(["clear".to_string()], token, false, false, false),
+            }
         } else if ex::abbr(name, "vert", "vertical") && done.is_empty() {
-            Cand { start: word, items: filter(["new", "resize", "split"].map(String::from), token, false, false, false) }
+            Cand {
+                start: word,
+                items: filter(
+                    ["new", "resize", "split"].map(String::from),
+                    token,
+                    false,
+                    false,
+                    false,
+                ),
+            }
         } else {
             return None;
         };
@@ -536,39 +796,65 @@ impl Editor {
             let Some(end) = line[p..].find([' ', '\t']).map(|i| p + i) else {
                 // The cursor is in the attribute.
                 let attr = &line[p..];
-                let Some(eq) = attr.find('=') else { return Some(Cand { start: p, items: filter(sorted(ATTRIBUTES), attr, fuzzy, false, false) }) };
+                let Some(eq) = attr.find('=') else {
+                    return Some(Cand {
+                        start: p,
+                        items: filter(sorted(ATTRIBUTES), attr, fuzzy, false, false),
+                    });
+                };
                 let pool = match &attr[..eq] {
                     a if is_prefix_of(a, "complete") => sorted(COMPLETE),
                     a if is_prefix_of(a, "nargs") => sorted(&["0", "1", "*", "?", "+"]),
                     a if is_prefix_of(a, "addr") => sorted(ADDR_NAMES),
                     _ => return None,
                 };
-                return Some(Cand { start: p + eq + 1, items: filter(pool, &attr[eq + 1..], fuzzy, false, false) });
+                return Some(Cand {
+                    start: p + eq + 1,
+                    items: filter(pool, &attr[eq + 1..], fuzzy, false, false),
+                });
             };
             p = line.len() - line[end..].trim_start_matches([' ', '\t']).len();
         }
         match line[p..].find([' ', '\t']) {
-            None => Some(Cand { start: p, items: filter(self.ucmd_names(), &line[p..], fuzzy, false, false) }),
+            None => Some(Cand {
+                start: p,
+                items: filter(self.ucmd_names(), &line[p..], fuzzy, false, false),
+            }),
             // The new command's definition is a command line of its own.
             Some(i) => {
                 let q = line.len() - line[p + i..].trim_start_matches([' ', '\t']).len();
                 let c = self.candidates_legacy(&line[q..])?;
-                Some(Cand { start: q + c.start, items: c.items })
+                Some(Cand {
+                    start: q + c.start,
+                    items: c.items,
+                })
             }
         }
     }
 
     /// The argument of the user command `name` by its `-complete` (`set_context_in_user_cmdarg`); `custom` and
     /// `customlist` are `ucmd_custom_candidates`.
-    fn ucmd_arg_candidates(&self, name: &str, line: &str, arg_at: usize, token: &str, word: usize) -> Option<Cand> {
-        let super::script::usercmd::Found::Cmd(uc, len) = self.find_ucmd(name) else { return None };
+    fn ucmd_arg_candidates(
+        &self,
+        name: &str,
+        line: &str,
+        arg_at: usize,
+        token: &str,
+        word: usize,
+    ) -> Option<Cand> {
+        let super::script::usercmd::Found::Cmd(uc, len) = self.find_ucmd(name) else {
+            return None;
+        };
         if len != name.len() {
             return None;
         }
         let kind = uc.compl?;
         if kind == "command" {
             let c = self.candidates_legacy(&line[arg_at..])?;
-            return Some(Cand { start: arg_at + c.start, items: c.items });
+            return Some(Cand {
+                start: arg_at + c.start,
+                items: c.items,
+            });
         }
         if let Some(items) = self.expand_generic(kind, token) {
             return Some(Cand { start: word, items });
@@ -577,17 +863,32 @@ impl Editor {
     }
 
     /// The kinds of `-complete` that are not lists of names (`ExpandFromContext`): files, buffers, options, color schemes, menus.
-    pub(in crate::editor) fn ucmd_kind_candidates(&self, kind: &str, line: &str, token: &str, word: usize) -> Option<Cand> {
+    pub(in crate::editor) fn ucmd_kind_candidates(
+        &self,
+        kind: &str,
+        line: &str,
+        token: &str,
+        word: usize,
+    ) -> Option<Cand> {
         let fuzzy = self.fuzzy();
         Some(match kind {
-            "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmdline" | "shellcmd" => self.file_candidates(token, word),
+            "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmdline" | "shellcmd" => {
+                self.file_candidates(token, word)
+            }
             "buffer" | "diff_buffer" => self.buffer_candidates(token, word, kind == "diff_buffer"),
             "option" => self.set_candidates(token, word),
-            "color" => Cand { start: word, items: filter(self.color_scheme_names(), token, fuzzy, false, false) },
+            "color" => Cand {
+                start: word,
+                items: filter(self.color_scheme_names(), token, fuzzy, false, false),
+            },
             "menu" => {
                 let at = line.len() - token.len();
-                let (off, items) = self.menu_complete("menu", false, token, fuzzy, self.buf.opts.ignorecase)?;
-                Cand { start: at + off, items }
+                let (off, items) =
+                    self.menu_complete("menu", false, token, fuzzy, self.buf.opts.ignorecase)?;
+                Cand {
+                    start: at + off,
+                    items,
+                }
             }
             "command" => self.candidates_legacy(token)?,
             _ => return None,
@@ -596,7 +897,11 @@ impl Editor {
 
     /// The kinds of `set_cmd_context` whose list needs `&mut self` (they search or call): `file_in_path`, `dir_in_path`, `findfunc`.
     /// `keep_all`: `WILD_KEEP_ALL` (`getcompletion()` without `filtered`): 'wildignore' and 'suffixes' are not applied to the list.
-    pub(in crate::editor) fn path_candidates(&mut self, line: &str, keep_all: bool) -> Option<Cand> {
+    pub(in crate::editor) fn path_candidates(
+        &mut self,
+        line: &str,
+        keep_all: bool,
+    ) -> Option<Cand> {
         let ctx = self.set_cmd_context(line);
         let start = ctx.start.min(line.len());
         self.path_kind_candidates(ctx.kind, &line[start..], start, keep_all)
@@ -604,29 +909,61 @@ impl Editor {
 
     /// `ExpandFromContext` of `EXPAND_FILES_IN_PATH`, `EXPAND_DIRS_IN_CDPATH` (`expand_wildcards` with `EW_PATH` or `EW_CDPATH` of the
     /// pattern with a `*` added) and `EXPAND_FINDFUNC` (the List 'findfunc' gives for the text as typed).
-    pub(in crate::editor) fn path_kind_candidates(&mut self, kind: &str, token: &str, start: usize, keep_all: bool) -> Option<Cand> {
-        use super::script::expand::{EW_ADDSLASH, EW_CDPATH, EW_DIR, EW_FILE, EW_KEEPALL, EW_NOERROR, EW_PATH, EW_SILENT};
+    pub(in crate::editor) fn path_kind_candidates(
+        &mut self,
+        kind: &str,
+        token: &str,
+        start: usize,
+        keep_all: bool,
+    ) -> Option<Cand> {
+        use super::script::expand::{
+            EW_ADDSLASH, EW_CDPATH, EW_DIR, EW_FILE, EW_KEEPALL, EW_NOERROR, EW_PATH, EW_SILENT,
+        };
         let items = match kind {
             "findfunc" => {
                 let list = self.call_findfunc(token, true).unwrap_or_default();
-                list.into_iter().filter_map(|v| if let super::script::Value::Str(s) = v { Some(s.to_string()) } else { None }).collect()
+                list.into_iter()
+                    .filter_map(|v| {
+                        if let super::script::Value::Str(s) = v {
+                            Some(s.to_string())
+                        } else {
+                            None
+                        }
+                    })
+                    .collect()
             }
             "file_in_path" | "dir_in_path" => {
                 let pat = unescape_fname(token);
                 // `addstar`: no `*` after one, after `~` alone, a `$` in the tail or a backtick.
                 let tail = &pat[pat.rfind('/').map_or(0, |i| i + 1)..];
-                let star = !(pat.starts_with('~') && tail.len() == pat.len()) && !pat.ends_with('*') && !tail.contains('$') && !pat.contains('`');
+                let star = !(pat.starts_with('~') && tail.len() == pat.len())
+                    && !pat.ends_with('*')
+                    && !tail.contains('$')
+                    && !pat.contains('`');
                 let pat = if star { format!("{pat}*") } else { pat };
-                let base = EW_DIR | EW_SILENT | EW_NOERROR | EW_ADDSLASH | if keep_all { EW_KEEPALL } else { 0 };
-                let flags = if kind == "file_in_path" { base | EW_FILE | EW_PATH } else { (base | EW_CDPATH) & !EW_FILE };
+                let base = EW_DIR
+                    | EW_SILENT
+                    | EW_NOERROR
+                    | EW_ADDSLASH
+                    | if keep_all { EW_KEEPALL } else { 0 };
+                let flags = if kind == "file_in_path" {
+                    base | EW_FILE | EW_PATH
+                } else {
+                    (base | EW_CDPATH) & !EW_FILE
+                };
                 self.expand_wildcards_eval(&pat, flags).unwrap_or_default()
             }
             // `EXPAND_TAGS`, `EXPAND_TAGS_LISTFILES`: `addstar` makes the pattern a regexp unless it is one (`/`).
             "tag" | "tag_listfiles" => {
-                let pat = if token.starts_with('/') { token.to_string() } else { super::script::cmdexpand::addstar(token, false) };
+                let pat = if token.starts_with('/') {
+                    token.to_string()
+                } else {
+                    super::script::cmdexpand::addstar(token, false)
+                };
                 let found = self.expand_tags(kind == "tag", &pat);
                 if kind == "tag_listfiles" {
-                    self.tags.listfiles = Some(found.iter().map(|f| (f.1.clone(), f.2.clone())).collect());
+                    self.tags.listfiles =
+                        Some(found.iter().map(|f| (f.1.clone(), f.2.clone())).collect());
                 }
                 found.into_iter().map(|f| f.0).collect()
             }
@@ -643,17 +980,23 @@ impl Editor {
         let rest = &line[start..];
         let ws = rest.find(char::is_whitespace)?;
         let name = rest[..ws].trim_end_matches('!');
-        if super::script::cmdline::find_command(name).is_some() || !name.starts_with(|c: char| c.is_ascii_uppercase()) {
+        if super::script::cmdline::find_command(name).is_some()
+            || !name.starts_with(|c: char| c.is_ascii_uppercase())
+        {
             return None;
         }
-        let super::script::usercmd::Found::Cmd(uc, len) = self.find_ucmd(name) else { return None };
+        let super::script::usercmd::Found::Cmd(uc, len) = self.find_ucmd(name) else {
+            return None;
+        };
         let (kind, func) = (uc.compl?, uc.compl_arg.clone()?);
         if len != name.len() || !matches!(kind, "custom" | "customlist") {
             return None;
         }
         let word = line.rfind(char::is_whitespace).map_or(0, |i| i + 1);
         let lead = line[word..].to_string();
-        let items = self.expand_user(kind == "customlist", &func, &lead, line, line.len()).unwrap_or_default();
+        let items = self
+            .expand_user(kind == "customlist", &func, &lead, line, line.len())
+            .unwrap_or_default();
         Some(Cand { start: word, items })
     }
 }
@@ -698,10 +1041,14 @@ impl Editor {
         let c = if self.input_line.is_some() {
             self.input_candidates(&line[..pos])
         } else {
-            self.ucmd_custom_candidates(&line[..pos]).or_else(|| self.path_candidates(&line[..pos], false)).or_else(|| self.candidates(&line[..pos]))
+            self.ucmd_custom_candidates(&line[..pos])
+                .or_else(|| self.path_candidates(&line[..pos], false))
+                .or_else(|| self.candidates(&line[..pos]))
         };
         let details = self.tags.listfiles.take();
-        let Some(mut c) = c.filter(|c| !c.items.is_empty()) else { return false };
+        let Some(mut c) = c.filter(|c| !c.items.is_empty()) else {
+            return false;
+        };
         let typed = line[c.start..pos].to_string();
         let escape = self.escape_of(&line[..pos]);
         // `ExpandEscape`: a backslash before what would end a tag name of `:tag`.
@@ -736,11 +1083,20 @@ impl Editor {
     /// The candidates for the line of `input()` by its `{completion}`: names of files complete the last word, the other kinds the line.
     fn input_candidates(&mut self, line: &str) -> Option<Cand> {
         let (kind, func) = self.input_line.as_ref()?.complete.clone()?;
-        let file = matches!(kind, "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmd" | "shellcmdline");
-        let word = if file { line.rfind([' ', '\t']).map_or(0, |i| i + 1) } else { 0 };
+        let file = matches!(
+            kind,
+            "file" | "dir" | "file_in_path" | "dir_in_path" | "shellcmd" | "shellcmdline"
+        );
+        let word = if file {
+            line.rfind([' ', '\t']).map_or(0, |i| i + 1)
+        } else {
+            0
+        };
         let token = &line[word..];
         if let (true, Some(f)) = (matches!(kind, "custom" | "customlist"), func) {
-            let items = self.expand_user(kind == "customlist", &f, token, line, line.len()).unwrap_or_default();
+            let items = self
+                .expand_user(kind == "customlist", &f, token, line, line.len())
+                .unwrap_or_default();
             return Some(Cand { start: word, items });
         }
         if let Some(items) = self.expand_generic(kind, token) {
@@ -753,13 +1109,19 @@ impl Editor {
     pub(super) fn wild_apply(&mut self) {
         let Some(w) = &self.wild else { return };
         // A match goes on the line with its escapes; the word as it was typed (Esc, `Ctrl+E`) as it was.
-        let esc = |s: &str| w.escape.map_or_else(|| s.to_string(), |shell| escape_fname(s, shell));
+        let esc = |s: &str| {
+            w.escape
+                .map_or_else(|| s.to_string(), |shell| escape_fname(s, shell))
+        };
         let word = match w.sel {
             Some(i) => esc(&w.items[i]),
             None if w.word == w.typed => w.typed.clone(),
             None => esc(&w.word),
         };
-        let (head, line) = (format!("{}{word}", w.before), format!("{}{word}{}", w.before, w.after));
+        let (head, line) = (
+            format!("{}{word}", w.before),
+            format!("{}{word}{}", w.before, w.after),
+        );
         *self.line_buf() = line;
         self.line_pos = head.len();
     }
@@ -785,8 +1147,17 @@ impl Editor {
         if self.wild.is_none() && !self.start_wild() {
             return;
         }
-        let steps = parse_mode(&self.buf.opts.wildmode).unwrap_or_else(|| vec![Step { full: true, ..Step::default() }]);
-        let at = self.wild.as_ref().map_or(0, |w| w.step).min(steps.len() - 1);
+        let steps = parse_mode(&self.buf.opts.wildmode).unwrap_or_else(|| {
+            vec![Step {
+                full: true,
+                ..Step::default()
+            }]
+        });
+        let at = self
+            .wild
+            .as_ref()
+            .map_or(0, |w| w.step)
+            .min(steps.len() - 1);
         if let Some(w) = &mut self.wild {
             w.step += 1;
         }
@@ -797,11 +1168,21 @@ impl Editor {
     /// menu is up, no match chosen). Nothing happens when keys are waiting, a completion is going on, or the first step of
     /// `'wildmode'` is `longest` or `list`.
     pub(super) fn wild_trigger(&mut self) {
-        let waiting = !self.tb.is_empty() || !self.scripts.feedq.is_empty() || !self.rest.is_empty();
-        if !matches!(self.mode, Mode::Command(_)) || self.input_line.is_some() || self.wild.is_some() || waiting {
+        let waiting =
+            !self.tb.is_empty() || !self.scripts.feedq.is_empty() || !self.rest.is_empty();
+        if !matches!(self.mode, Mode::Command(_))
+            || self.input_line.is_some()
+            || self.wild.is_some()
+            || waiting
+        {
             return;
         }
-        let steps = parse_mode(&self.buf.opts.wildmode).unwrap_or_else(|| vec![Step { full: true, ..Step::default() }]);
+        let steps = parse_mode(&self.buf.opts.wildmode).unwrap_or_else(|| {
+            vec![Step {
+                full: true,
+                ..Step::default()
+            }]
+        });
         if steps[0].longest || steps[0].list || !self.start_wild() {
             return;
         }
@@ -813,7 +1194,11 @@ impl Editor {
 
     fn wild_step(&mut self, steps: &[Step], at: usize, back: bool) {
         let step = steps[at];
-        let (n, fuzzy, menu) = (self.wild.as_ref().map_or(0, |w| w.items.len()), self.fuzzy(), self.buf.opts.wildmenu);
+        let (n, fuzzy, menu) = (
+            self.wild.as_ref().map_or(0, |w| w.items.len()),
+            self.fuzzy(),
+            self.buf.opts.wildmenu,
+        );
         if n == 0 {
             return;
         }
@@ -899,7 +1284,11 @@ impl Editor {
         {
             let common = common_prefix(&w.items);
             if common.len() > w.word.len() || w.items.len() == 1 {
-                w.word = if w.items.len() == 1 { w.items[0].clone() } else { common };
+                w.word = if w.items.len() == 1 {
+                    w.items[0].clone()
+                } else {
+                    common
+                };
                 self.wild_apply();
             }
         }
@@ -911,7 +1300,12 @@ impl Editor {
     /// goes on as usual.
     pub(super) fn wild_key(&mut self, key: KeyEvent) -> bool {
         // The line of `input()` completes with its `{completion}`; without one a Tab is typed.
-        if !matches!(self.mode, Mode::Command(_)) || self.input_line.as_ref().is_some_and(|i| i.complete.is_none()) {
+        if !matches!(self.mode, Mode::Command(_))
+            || self
+                .input_line
+                .as_ref()
+                .is_some_and(|i| i.complete.is_none())
+        {
             self.wild = None;
             return false;
         }
@@ -962,7 +1356,12 @@ impl Editor {
 
 /// `showmatches` of `EXPAND_TAGS_LISTFILES`: a title, then each tag on a row of its own with its kind and its file (`maxlen` is the widest
 /// name), at most `rows` rows.
-pub(super) fn listfiles_rows(items: &[String], details: &[(String, String)], width: usize, rows: usize) -> Vec<String> {
+pub(super) fn listfiles_rows(
+    items: &[String],
+    details: &[(String, String)],
+    width: usize,
+    rows: usize,
+) -> Vec<String> {
     let w = |s: &str| unicode_width::UnicodeWidthStr::width(s);
     let maxlen = items.iter().map(|i| w(i)).max().unwrap_or(0);
     let pad = |s: &mut String, col: usize| {
@@ -992,11 +1391,27 @@ pub(super) fn listfiles_rows(items: &[String], details: &[(String, String)], wid
 
 /// Rows of `items` in columns, like `:ls` in vim: `width` cells wide, at most `rows` rows.
 pub(super) fn list_rows(items: &[String], width: usize, rows: usize) -> Vec<String> {
-    let col = items.iter().map(|i| unicode_width::UnicodeWidthStr::width(i.as_str())).max().unwrap_or(0) + 2;
+    let col = items
+        .iter()
+        .map(|i| unicode_width::UnicodeWidthStr::width(i.as_str()))
+        .max()
+        .unwrap_or(0)
+        + 2;
     let per_row = (width / col).max(1);
     let mut out: Vec<String> = items
         .chunks(per_row)
-        .map(|row| row.iter().map(|i| format!("{i}{}", " ".repeat(col - unicode_width::UnicodeWidthStr::width(i.as_str())))).collect::<String>().trim_end().to_string())
+        .map(|row| {
+            row.iter()
+                .map(|i| {
+                    format!(
+                        "{i}{}",
+                        " ".repeat(col - unicode_width::UnicodeWidthStr::width(i.as_str()))
+                    )
+                })
+                .collect::<String>()
+                .trim_end()
+                .to_string()
+        })
         .collect();
     out.truncate(rows);
     out
@@ -1007,32 +1422,78 @@ mod tests {
     use super::*;
 
     /// A key with a code of its own as the number 'wildchar' holds, against the key the terminal reports.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn wildchar_keys_with_a_code_of_their_own() {
         use super::super::options::string_to_key;
         let k = |code, mods| KeyEvent::new(code, mods);
         let none = KeyModifiers::NONE;
-        assert!(key_is_num(string_to_key("<F5>"), k(KeyCode::Function(5), none)));
-        assert!(!key_is_num(string_to_key("<F5>"), k(KeyCode::Function(6), none)));
-        assert!(key_is_num(string_to_key("<S-F5>"), k(KeyCode::Function(5), KeyModifiers::SHIFT)));
-        assert!(!key_is_num(string_to_key("<S-F5>"), k(KeyCode::Function(5), none)));
-        assert!(key_is_num(string_to_key("<C-Left>"), k(KeyCode::Left, KeyModifiers::CONTROL)));
+        assert!(key_is_num(
+            string_to_key("<F5>"),
+            k(KeyCode::Function(5), none)
+        ));
+        assert!(!key_is_num(
+            string_to_key("<F5>"),
+            k(KeyCode::Function(6), none)
+        ));
+        assert!(key_is_num(
+            string_to_key("<S-F5>"),
+            k(KeyCode::Function(5), KeyModifiers::SHIFT)
+        ));
+        assert!(!key_is_num(
+            string_to_key("<S-F5>"),
+            k(KeyCode::Function(5), none)
+        ));
+        assert!(key_is_num(
+            string_to_key("<C-Left>"),
+            k(KeyCode::Left, KeyModifiers::CONTROL)
+        ));
         assert!(key_is_num(string_to_key("<Up>"), k(KeyCode::Up, none)));
-        assert!(key_is_num(string_to_key("<S-Tab>"), k(KeyCode::BackTab, KeyModifiers::SHIFT)));
+        assert!(key_is_num(
+            string_to_key("<S-Tab>"),
+            k(KeyCode::BackTab, KeyModifiers::SHIFT)
+        ));
         assert!(key_is_num(string_to_key("<Tab>"), k(KeyCode::Tab, none)));
         assert!(key_is_num(string_to_key("<Del>"), k(KeyCode::Delete, none)));
-        assert_eq!(string_to_key("<M-a>"), 0, "a modifier that stays makes it no key");
+        assert_eq!(
+            string_to_key("<M-a>"),
+            0,
+            "a modifier that stays makes it no key"
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn modes_keys_globs_and_prefixes() {
-        let s = |full, longest, list| Step { full, longest, list, lastused: false };
-        assert_eq!(parse_mode("lastused"), Some(vec![Step { full: true, lastused: true, ..Step::default() }]));
+        let s = |full, longest, list| Step {
+            full,
+            longest,
+            list,
+            lastused: false,
+        };
+        assert_eq!(
+            parse_mode("lastused"),
+            Some(vec![Step {
+                full: true,
+                lastused: true,
+                ..Step::default()
+            }])
+        );
         assert_eq!(parse_mode("full"), Some(vec![s(true, false, false)]));
-        assert_eq!(parse_mode("longest:full,full"), Some(vec![s(true, true, false), s(true, false, false)]));
-        assert_eq!(parse_mode("list:longest,list:full"), Some(vec![s(false, true, true), s(true, false, true)]));
+        assert_eq!(
+            parse_mode("longest:full,full"),
+            Some(vec![s(true, true, false), s(true, false, false)])
+        );
+        assert_eq!(
+            parse_mode("list:longest,list:full"),
+            Some(vec![s(false, true, true), s(true, false, true)])
+        );
         assert_eq!(parse_mode(""), Some(vec![Step::default()]));
         assert!(parse_mode("a,b,c,d,e").is_none() && parse_mode("fast").is_none());
         assert_eq!(parse_key("<Tab>"), Some((KeyCode::Tab, false)));
@@ -1041,12 +1502,45 @@ mod tests {
         assert_eq!(parse_key("26"), Some((KeyCode::Char('z'), true)));
         assert_eq!(parse_key("9"), Some((KeyCode::Tab, false)));
         assert_eq!(parse_key("120"), Some((KeyCode::Char('x'), false)));
-        assert!(parse_key("<Foo>").is_none() && parse_key("zz").is_none() && parse_key("<C-ab>").is_none());
-        let g = |p: &str, t: &str| glob(&p.chars().collect::<Vec<_>>(), &t.chars().collect::<Vec<_>>());
-        assert!(g("*.o", "a.o") && !g("*.o", "a.c") && g("a?c", "abc") && g("[a-c]x", "bx") && !g("[!a-c]x", "bx") && g("target/**", "target/debug/x") && g("[ab", "[ab"));
-        assert!(!g("src/*", "src/a/b") && g("src/**", "src/a/b") && g("**/b", "src/a/b") && !g("a?c", "a/c") && g("*", "") && g("a**", "a"));
-        assert!(ignored("*.o,*~", "src/", "a.o", false) && !ignored("*.o", "src/", "a.c", false) && ignored("src/*", "src/", "a.c", false) && ignored("*.O", "", "a.o", true) && !ignored("*.O", "", "a.o", false));
-        assert_eq!(common_prefix(&["foobar".into(), "foobaz".into(), "foo".into()]), "foo");
+        assert!(
+            parse_key("<Foo>").is_none()
+                && parse_key("zz").is_none()
+                && parse_key("<C-ab>").is_none()
+        );
+        let g = |p: &str, t: &str| {
+            glob(
+                &p.chars().collect::<Vec<_>>(),
+                &t.chars().collect::<Vec<_>>(),
+            )
+        };
+        assert!(
+            g("*.o", "a.o")
+                && !g("*.o", "a.c")
+                && g("a?c", "abc")
+                && g("[a-c]x", "bx")
+                && !g("[!a-c]x", "bx")
+                && g("target/**", "target/debug/x")
+                && g("[ab", "[ab")
+        );
+        assert!(
+            !g("src/*", "src/a/b")
+                && g("src/**", "src/a/b")
+                && g("**/b", "src/a/b")
+                && !g("a?c", "a/c")
+                && g("*", "")
+                && g("a**", "a")
+        );
+        assert!(
+            ignored("*.o,*~", "src/", "a.o", false)
+                && !ignored("*.o", "src/", "a.c", false)
+                && ignored("src/*", "src/", "a.c", false)
+                && ignored("*.O", "", "a.o", true)
+                && !ignored("*.O", "", "a.o", false)
+        );
+        assert_eq!(
+            common_prefix(&["foobar".into(), "foobaz".into(), "foo".into()]),
+            "foo"
+        );
         assert_eq!(common_prefix(&["héllo".into(), "hélp".into()]), "hél");
         assert_eq!(common_prefix(&[]), "");
         let names = || ["alpha".to_string(), "beta".into(), "Alps".into()];
@@ -1055,7 +1549,17 @@ mod tests {
         assert_eq!(filter(names(), "ph", false, true, false), ["alpha"]);
         assert_eq!(filter(names(), "apa", true, false, false), ["alpha"]);
         assert_eq!(filter(names(), "", true, false, false).len(), 3);
-        assert_eq!(list_rows(&["a".into(), "bb".into(), "c".into(), "d".into(), "e".into()], 12, 9), ["a   bb  c", "d   e"]);
-        assert_eq!(list_rows(&["a".into(), "b".into(), "c".into()], 6, 2), ["a  b", "c"]);
+        assert_eq!(
+            list_rows(
+                &["a".into(), "bb".into(), "c".into(), "d".into(), "e".into()],
+                12,
+                9
+            ),
+            ["a   bb  c", "d   e"]
+        );
+        assert_eq!(
+            list_rows(&["a".into(), "b".into(), "c".into()], 6, 2),
+            ["a  b", "c"]
+        );
     }
 }

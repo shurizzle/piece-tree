@@ -79,7 +79,19 @@ pub(in crate::editor) struct Cstack {
 
 impl Cstack {
     pub fn new() -> Self {
-        Self { idx: -1, flags: [0; CSTACK_LEN], line: [0; CSTACK_LEN], lflags: 0, looplevel: 0, forinfo: [const { None }; CSTACK_LEN], pending: [0; CSTACK_LEN], exception: [const { None }; CSTACK_LEN], rettv: [const { None }; CSTACK_LEN], trylevel: 0, emsg_silent_list: Vec::new() }
+        Self {
+            idx: -1,
+            flags: [0; CSTACK_LEN],
+            line: [0; CSTACK_LEN],
+            lflags: 0,
+            looplevel: 0,
+            forinfo: [const { None }; CSTACK_LEN],
+            pending: [0; CSTACK_LEN],
+            exception: [const { None }; CSTACK_LEN],
+            rettv: [const { None }; CSTACK_LEN],
+            trylevel: 0,
+            emsg_silent_list: Vec::new(),
+        }
     }
 
     fn top(&self) -> usize {
@@ -112,7 +124,12 @@ impl Editor {
     /// `cleanup_conditionals`: makes the conditionals inactive up to the one searched for (`searched` flags), or the try that
     /// is not in its finally clause; what a try has pending is discarded after an error or in a finally clause. Returns the
     /// index it stopped at.
-    pub(super) fn cleanup_conditionals(&mut self, cs: &mut Cstack, searched: u32, inclusive: bool) -> isize {
+    pub(super) fn cleanup_conditionals(
+        &mut self,
+        cs: &mut Cstack,
+        searched: u32,
+        inclusive: bool,
+    ) -> isize {
         let mut idx = cs.idx;
         let mut stop = false;
         while idx >= 0 {
@@ -149,7 +166,10 @@ impl Editor {
                 }
                 // Stop at a try not in its finally clause. In an active catch clause the caught exception is finished.
                 if cs.flags[i] & CSF_FINALLY == 0 {
-                    if cs.flags[i] & CSF_ACTIVE != 0 && cs.flags[i] & CSF_CAUGHT != 0 && cs.flags[i] & CSF_FINISHED == 0 {
+                    if cs.flags[i] & CSF_ACTIVE != 0
+                        && cs.flags[i] & CSF_CAUGHT != 0
+                        && cs.flags[i] & CSF_FINISHED == 0
+                    {
                         if let Some(ex) = cs.exception[i].clone() {
                             self.finish_exception(&ex);
                         }
@@ -228,7 +248,12 @@ impl Editor {
     }
 
     /// `ex_else` for `:else` and `:elseif`.
-    pub(in crate::editor) fn ex_else(&mut self, cs: &mut Cstack, is_elseif: bool, arg: &str) -> Res<()> {
+    pub(in crate::editor) fn ex_else(
+        &mut self,
+        cs: &mut Cstack,
+        is_elseif: bool,
+        arg: &str,
+    ) -> Res<()> {
         let mut skip = cs.check_skip(self.scripts.did_emsg || self.scripts.did_throw);
         let mut errmsg = None;
         if cs.idx < 0 || cs.flags[cs.top()] & (CSF_WHILE | CSF_FOR | CSF_TRY) != 0 {
@@ -301,18 +326,29 @@ impl Editor {
         };
         let expr = skipwhite(&arg[varend..]);
         let b = expr.as_bytes();
-        if b.first() != Some(&b'i') || b.get(1) != Some(&b'n') || !(b.len() == 2 || b[2] == b' ' || b[2] == b'\t') {
+        if b.first() != Some(&b'i')
+            || b.get(1) != Some(&b'n')
+            || !(b.len() == 2 || b[2] == b' ' || b[2] == b'\t')
+        {
             self.error("E690: Missing \"in\" after :for");
             return None;
         }
         let expr = skipwhite(&expr[2..]);
         if skip {
-            return Some(ForInfo { vars: arg.to_string(), var_count, semicolon, source: ForSource::Str(String::new().into(), 0) });
+            return Some(ForInfo {
+                vars: arg.to_string(),
+                var_count,
+                semicolon,
+                source: ForSource::Str(String::new().into(), 0),
+            });
         }
         let source = match self.eval(expr) {
             Ok(Value::List(l)) => {
                 let next = std::rc::Rc::new(std::cell::Cell::new(0));
-                self.scripts.for_watch.push((dumpster::unsync::Gc::as_ptr(&l) as usize, std::rc::Rc::downgrade(&next)));
+                self.scripts.for_watch.push((
+                    dumpster::unsync::Gc::as_ptr(&l) as usize,
+                    std::rc::Rc::downgrade(&next),
+                ));
                 ForSource::List(l, next)
             }
             Ok(Value::Str(s)) => ForSource::Str(s.clone(), 0),
@@ -328,7 +364,12 @@ impl Editor {
                 return None;
             }
         };
-        Some(ForInfo { vars: arg.to_string(), var_count, semicolon, source })
+        Some(ForInfo {
+            vars: arg.to_string(),
+            var_count,
+            semicolon,
+            source,
+        })
     }
 
     /// `next_for_item`: assigns the next item; false when there is none (or the assignment failed).
@@ -336,17 +377,27 @@ impl Editor {
         let item = match &mut fi.source {
             ForSource::List(l, i) => {
                 let list = l.borrow();
-                let Some(v) = list.get(i.get()).cloned() else { return false };
-                i.set(if i.get() + 1 < list.len() { i.get() + 1 } else { usize::MAX });
+                let Some(v) = list.get(i.get()).cloned() else {
+                    return false;
+                };
+                i.set(if i.get() + 1 < list.len() {
+                    i.get() + 1
+                } else {
+                    usize::MAX
+                });
                 v
             }
             ForSource::Blob(bytes, at) => {
-                let Some(&b) = bytes.get(*at) else { return false };
+                let Some(&b) = bytes.get(*at) else {
+                    return false;
+                };
                 *at += 1;
                 Value::Int(i64::from(b))
             }
             ForSource::Str(s, at) => {
-                let Some(g) = graphemes::iter(&s[*at..]).next() else { return false };
+                let Some(g) = graphemes::iter(&s[*at..]).next() else {
+                    return false;
+                };
                 *at += g.len();
                 Value::Str(g.into())
             }
@@ -356,7 +407,12 @@ impl Editor {
     }
 
     /// `ex_while` for `:while` and `:for`.
-    pub(in crate::editor) fn ex_while(&mut self, cs: &mut Cstack, is_for: bool, arg: &str) -> Res<()> {
+    pub(in crate::editor) fn ex_while(
+        &mut self,
+        cs: &mut Cstack,
+        is_for: bool,
+        arg: &str,
+    ) -> Res<()> {
         if cs.idx == CSTACK_LEN as isize - 1 {
             return Err("E585: :while/:for nesting too deep".into());
         }
@@ -373,7 +429,11 @@ impl Editor {
         if !is_for {
             (result, error) = self.eval_to_bool(arg, skip);
         } else {
-            let mut fi = if cs.lflags & CSL_HAD_LOOP != 0 { cs.forinfo[top].take() } else { self.eval_for_line(arg, skip) };
+            let mut fi = if cs.lflags & CSL_HAD_LOOP != 0 {
+                cs.forinfo[top].take()
+            } else {
+                self.eval_for_line(arg, skip)
+            };
             let err = fi.is_none();
             result = match &mut fi {
                 Some(f) if !skip => self.next_for_item(f),
@@ -426,7 +486,11 @@ impl Editor {
 
     /// `ex_endwhile` for `:endwhile` and `:endfor`.
     pub(in crate::editor) fn ex_endwhile(&mut self, cs: &mut Cstack, is_for: bool) -> Res<()> {
-        let (err, csf) = if is_for { ("E588: :endfor without :for", CSF_FOR) } else { ("E588: :endwhile without :while", CSF_WHILE) };
+        let (err, csf) = if is_for {
+            ("E588: :endfor without :for", CSF_FOR)
+        } else {
+            ("E588: :endwhile without :while", CSF_WHILE)
+        };
         if cs.looplevel == 0 || cs.idx < 0 {
             return Err(err.into());
         }

@@ -23,7 +23,12 @@ pub(super) fn f_sha256(e: &mut Editor, a: &[Value]) -> Value {
         Value::Blob(b) => Sha256::digest(&b.borrow().bytes),
         v => Sha256::digest(e.tv_str(v).as_bytes()),
     };
-    Value::Str(hash.iter().map(|b| format!("{b:02x}")).collect::<String>().into())
+    Value::Str(
+        hash.iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+            .into(),
+    )
 }
 
 /// `getfsize({fname})`: the size, 0 for a directory, -1 for none.
@@ -38,7 +43,12 @@ pub(super) fn f_getfsize(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `str2list({string})`: the code points.
 pub(super) fn f_str2list(e: &mut Editor, a: &[Value]) -> Value {
-    Value::list(e.tv_str(&a[0]).chars().map(|c| int(i64::from(u32::from(c)))).collect())
+    Value::list(
+        e.tv_str(&a[0])
+            .chars()
+            .map(|c| int(i64::from(u32::from(c))))
+            .collect(),
+    )
 }
 
 /// `list2str({list})`.
@@ -56,7 +66,12 @@ pub(super) fn f_list2str(e: &mut Editor, a: &[Value]) -> Value {
         if n as i32 == 0 {
             break;
         }
-        out.push(u32::try_from(n as i32).ok().and_then(char::from_u32).unwrap_or('\u{fffd}'));
+        out.push(
+            u32::try_from(n as i32)
+                .ok()
+                .and_then(char::from_u32)
+                .unwrap_or('\u{fffd}'),
+        );
     }
     Value::Str(out.into())
 }
@@ -64,7 +79,10 @@ pub(super) fn f_list2str(e: &mut Editor, a: &[Value]) -> Value {
 /// `slice({expr}, {start} [, {end}])` (`f_slice`, `eval_index_inner` with `exclusive`): like `expr[start:end - 1]`, a String by characters.
 pub(super) fn f_slice(e: &mut Editor, a: &[Value]) -> Value {
     // `check_can_index`: a Funcref, a Float and a special value are not sliced.
-    if matches!(a[0], Value::Func(_) | Value::Partial(_) | Value::Float(_) | Value::Bool(_) | Value::None) {
+    if matches!(
+        a[0],
+        Value::Func(_) | Value::Partial(_) | Value::Float(_) | Value::Bool(_) | Value::None
+    ) {
         return int(0);
     }
     let is_dict = matches!(a[0], Value::Dict(_));
@@ -94,7 +112,11 @@ pub(super) fn f_slice(e: &mut Editor, a: &[Value]) -> Value {
                 n2 = len;
             }
             n2 -= 1;
-            if n1 >= len || n2 < 0 || n1 > n2 { Value::null_blob() } else { Value::blob(bytes[n1 as usize..=n2 as usize].to_vec()) }
+            if n1 >= len || n2 < 0 || n1 > n2 {
+                Value::null_blob()
+            } else {
+                Value::blob(bytes[n1 as usize..=n2 as usize].to_vec())
+            }
         }
         Value::List(l) => {
             let items = l.borrow().to_vec();
@@ -114,7 +136,11 @@ pub(super) fn f_slice(e: &mut Editor, a: &[Value]) -> Value {
             if n2 < 0 || n2 + 1 < n1 {
                 n2 = -1;
             }
-            Value::list(if n2 < n1 { Vec::new() } else { items[n1 as usize..=n2 as usize].to_vec() })
+            Value::list(if n2 < n1 {
+                Vec::new()
+            } else {
+                items[n1 as usize..=n2 as usize].to_vec()
+            })
         }
         _ => a[0].clone(),
     }
@@ -125,9 +151,19 @@ fn string_slice(s: &str, first: i64, last: i64) -> String {
     let chars: Vec<&str> = graphemes_or_chars(s);
     let len = chars.len() as i64;
     // `char_idx2byte`: negative counts from the end, past the end is the end, before the start is none.
-    let idx = |i: i64| -> Option<i64> { if i < 0 { (len + i >= 0).then_some(len + i) } else { Some(i.min(len)) } };
+    let idx = |i: i64| -> Option<i64> {
+        if i < 0 {
+            (len + i >= 0).then_some(len + i)
+        } else {
+            Some(i.min(len))
+        }
+    };
     let start = idx(first).unwrap_or(0);
-    let end = if last == i64::MAX { len } else { idx(last).unwrap_or(-1) };
+    let end = if last == i64::MAX {
+        len
+    } else {
+        idx(last).unwrap_or(-1)
+    };
     if start >= len || end <= start {
         return String::new();
     }
@@ -151,14 +187,27 @@ pub(super) fn f_readfile(e: &mut Editor, a: &[Value]) -> Value {
         }
     }
     let fname = e.tv_str(&a[0]);
-    let none = || if as_blob { Value::blob(Vec::new()) } else { Value::list(Vec::new()) };
+    let none = || {
+        if as_blob {
+            Value::blob(Vec::new())
+        } else {
+            Value::list(Vec::new())
+        }
+    };
     if std::path::Path::new(&fname).is_dir() {
         e.error(format!("E17: \"{fname}\" is a directory"));
         return none();
     }
-    let data = if fname.is_empty() { None } else { std::fs::read(&fname).ok() };
+    let data = if fname.is_empty() {
+        None
+    } else {
+        std::fs::read(&fname).ok()
+    };
     let Some(mut data) = data else {
-        e.error(format!("E484: Can't open file {}", if fname.is_empty() { "<empty>" } else { &fname }));
+        e.error(format!(
+            "E484: Can't open file {}",
+            if fname.is_empty() { "<empty>" } else { &fname }
+        ));
         return none();
     };
     if as_blob {
@@ -181,7 +230,13 @@ pub(super) fn f_readfile(e: &mut Editor, a: &[Value]) -> Value {
     let mut lines: Vec<Vec<u8>> = Vec::new();
     // A NUL stays in its line as a NL, which is how Vimscript holds one.
     // shortcut: bytes that are not UTF-8 become U+FFFD (Neovim keeps them), strings being valid UTF-8; when they may hold any bytes
-    let text = |b: &[u8]| Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&b.iter().map(|&c| if c == 0 { b'\n' } else { c }).collect::<Vec<u8>>()));
+    let text = |b: &[u8]| {
+        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+            &b.iter()
+                .map(|&c| if c == 0 { b'\n' } else { c })
+                .collect::<Vec<u8>>(),
+        ))
+    };
     let mut start = 0;
     let mut done = maxline == 0;
     let push = |lines: &mut Vec<Vec<u8>>, line: Vec<u8>, done: &mut bool| {
@@ -227,7 +282,12 @@ fn input_text(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
             let text = b.doc.text();
             let mut out = Vec::new();
             for i in 0..text.line_count() {
-                out.extend(text.line(i).to_string().bytes().map(|c| if c == b'\n' { 0 } else { c }));
+                out.extend(
+                    text.line(i)
+                        .to_string()
+                        .bytes()
+                        .map(|c| if c == b'\n' { 0 } else { c }),
+                );
                 out.push(b'\n');
             }
             Ok((!out.is_empty()).then_some(out))
@@ -253,11 +313,16 @@ fn input_text(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
 /// `os_can_exe`: `name` is a file that can be run, or is found in `$PATH`.
 pub(super) fn find_exe(name: &str) -> Option<std::path::PathBuf> {
     use std::os::unix::fs::PermissionsExt;
-    let ok = |p: &std::path::Path| p.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0);
+    let ok = |p: &std::path::Path| {
+        p.metadata()
+            .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    };
     if name.contains('/') {
         return ok(std::path::Path::new(name)).then(|| name.into());
     }
-    std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(name)).find(|p| ok(p))
+    std::env::split_paths(&std::env::var_os("PATH")?)
+        .map(|d| d.join(name))
+        .find(|p| ok(p))
 }
 
 /// `system({cmd} [, {input}])` and `systemlist({cmd} [, {input} [, {keepempty}]])` (`get_system_output_as_rettv`): the output of the
@@ -280,10 +345,16 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
                 e.error("E474: Invalid argument");
                 return none();
             }
-            let Some(prog) = e.str_chk(&items[0]) else { return none() };
+            let Some(prog) = e.str_chk(&items[0]) else {
+                return none();
+            };
             let Some(exe) = find_exe(&prog) else {
-                e.error(format!("E475: Invalid value for argument cmd: '{prog}' is not executable"));
-                e.vim_vars.borrow_mut().insert("shell_error".into(), super::funcs::int(-1));
+                e.error(format!(
+                    "E475: Invalid value for argument cmd: '{prog}' is not executable"
+                ));
+                e.vim_vars
+                    .borrow_mut()
+                    .insert("shell_error".into(), super::funcs::int(-1));
                 return none();
             };
             let mut v = vec![exe.to_string_lossy().into_owned()];
@@ -296,7 +367,13 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
         Value::Str(_) => {
             // "shell semantics": 'shell' and 'shellcmdflag' with the command.
             let cmd = e.tv_str(&a[0]);
-            let mut v: Vec<String> = e.buf.opts.shell.split_whitespace().map(str::to_string).collect();
+            let mut v: Vec<String> = e
+                .buf
+                .opts
+                .shell
+                .split_whitespace()
+                .map(str::to_string)
+                .collect();
             if v.is_empty() {
                 v.push("sh".into());
             }
@@ -311,7 +388,11 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
     };
     // `p_verbose > 3`: the command (`shell_argv_to_str`: each word in quotes, at most 255 bytes).
     if e.buf.opts.verbose > 3 {
-        let mut joined = argv.iter().map(|w| format!("'{w}'")).collect::<Vec<_>>().join(" ");
+        let mut joined = argv
+            .iter()
+            .map(|w| format!("'{w}'"))
+            .collect::<Vec<_>>()
+            .join(" ");
         if joined.len() > 255 {
             let mut cut = 252;
             while !joined.is_char_boundary(cut) {
@@ -323,8 +404,16 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
         e.verbose_msg(format!("Executing command: \"{joined}\"\n\n"));
     }
     let (status, out) = run_command(&argv, input);
-    e.vim_vars.borrow_mut().insert("shell_error".into(), super::funcs::int(status));
-    let Some(out) = out.filter(|o| !o.is_empty()) else { return if list { Value::list(Vec::new()) } else { none() } };
+    e.vim_vars
+        .borrow_mut()
+        .insert("shell_error".into(), super::funcs::int(status));
+    let Some(out) = out.filter(|o| !o.is_empty()) else {
+        return if list {
+            Value::list(Vec::new())
+        } else {
+            none()
+        };
+    };
     if list {
         let keepempty = a.len() > 2 && e.nr(&a[2]) != 0;
         let mut data = out.as_slice();
@@ -332,7 +421,13 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
             data = &data[..data.len() - 1];
         }
         // `encode_list_write`: the lines, a NUL in one is a NL, and an empty one after a final line break.
-        let line = |b: &[u8]| Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&b.iter().map(|&c| if c == 0 { b'\n' } else { c }).collect::<Vec<u8>>()));
+        let line = |b: &[u8]| {
+            Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+                &b.iter()
+                    .map(|&c| if c == 0 { b'\n' } else { c })
+                    .collect::<Vec<u8>>(),
+            ))
+        };
         let mut items: Vec<Value> = Vec::new();
         if !data.is_empty() {
             items.extend(data.split(|&c| c == b'\n').map(line));
@@ -340,20 +435,41 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
         Value::list(items)
     } else {
         // A NUL would end the String: it is SOH.
-        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&out.iter().map(|&c| if c == 0 { 1 } else { c }).collect::<Vec<u8>>()))
+        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+            &out.iter()
+                .map(|&c| if c == 0 { 1 } else { c })
+                .collect::<Vec<u8>>(),
+        ))
     }
 }
 
 /// `os_system`: runs the command with `input` on its standard input and gives the exit status (`128 + n` for the signal `n`) and what
 /// it wrote to its standard output and error.
-pub(in crate::editor) fn run_command(argv: &[String], input: Option<Vec<u8>>) -> (i64, Option<Vec<u8>>) {
-    use std::{io::{Read, Write}, os::unix::process::ExitStatusExt, process::{Command, Stdio}};
-    let Ok((mut reader, writer)) = std::io::pipe() else { return (-1, None) };
+pub(in crate::editor) fn run_command(
+    argv: &[String],
+    input: Option<Vec<u8>>,
+) -> (i64, Option<Vec<u8>>) {
+    use std::{
+        io::{Read, Write},
+        os::unix::process::ExitStatusExt,
+        process::{Command, Stdio},
+    };
+    let Ok((mut reader, writer)) = std::io::pipe() else {
+        return (-1, None);
+    };
     let mut cmd = Command::new(&argv[0]);
     cmd.args(&argv[1..]);
-    let Ok(err) = writer.try_clone() else { return (-1, None) };
-    cmd.stdout(writer).stderr(err).stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() });
-    let Ok(mut child) = cmd.spawn() else { return (-1, None) };
+    let Ok(err) = writer.try_clone() else {
+        return (-1, None);
+    };
+    cmd.stdout(writer).stderr(err).stdin(if input.is_some() {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    });
+    let Ok(mut child) = cmd.spawn() else {
+        return (-1, None);
+    };
     // The writers of the pipe in `cmd` must go, or the read never ends.
     drop(cmd);
     let feeder = input.map(|bytes| {
@@ -367,7 +483,10 @@ pub(in crate::editor) fn run_command(argv: &[String], input: Option<Vec<u8>>) ->
     if let Some(f) = feeder {
         let _ = f.join();
     }
-    let status = child.wait().map_or(-1, |s| s.code().map_or_else(|| 128 + i64::from(s.signal().unwrap_or(0)), i64::from));
+    let status = child.wait().map_or(-1, |s| {
+        s.code()
+            .map_or_else(|| 128 + i64::from(s.signal().unwrap_or(0)), i64::from)
+    });
     (status, Some(out))
 }
 

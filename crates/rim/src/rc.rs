@@ -2,7 +2,7 @@
 //! an `Rc<str>` without copying its text: the strong count sits in front of the bytes, so the
 //! allocation is already the one `Rc<str>` wants.
 
-use std::alloc::{handle_alloc_error, Allocator, Global, Layout};
+use std::alloc::{Allocator, Global, Layout, handle_alloc_error};
 use std::borrow::{Borrow, Cow};
 use std::cell::Cell;
 use std::cmp::Ordering;
@@ -13,9 +13,7 @@ use std::hash::{Hash, Hasher};
 use std::iter::FusedIterator;
 use std::marker::PhantomData;
 use std::mem::ManuallyDrop;
-use std::ops::{
-    Add, AddAssign, Bound, Deref, DerefMut, Index, IndexMut, RangeBounds,
-};
+use std::ops::{Add, AddAssign, Bound, Deref, DerefMut, Index, IndexMut, RangeBounds};
 use std::ptr::{self, NonNull};
 use std::str::{FromStr, Utf8Error};
 
@@ -57,8 +55,20 @@ impl<T, A: Allocator> Rc<T, A> {
             Err(_) => handle_alloc_error(layout),
         };
         // SAFETY: `ptr` is a fresh allocation of the layout of `RcBox<T>`.
-        unsafe { ptr::write(ptr.as_ptr(), RcBox { strong: Cell::new(1), value }) };
-        Self { ptr, alloc, _marker: PhantomData }
+        unsafe {
+            ptr::write(
+                ptr.as_ptr(),
+                RcBox {
+                    strong: Cell::new(1),
+                    value,
+                },
+            )
+        };
+        Self {
+            ptr,
+            alloc,
+            _marker: PhantomData,
+        }
     }
 }
 
@@ -88,7 +98,11 @@ impl<A: Allocator> Rc<str, A> {
             // `str` share size, alignment and byte-length metadata: the pointer of a
             // `RcBox<[u8]>` is the pointer of the `RcBox<str>` of the same bytes.
             let boxed = bytes as *mut RcBox<[u8]> as *mut RcBox<str>;
-            Self { ptr: NonNull::new_unchecked(boxed), alloc, _marker: PhantomData }
+            Self {
+                ptr: NonNull::new_unchecked(boxed),
+                alloc,
+                _marker: PhantomData,
+            }
         }
     }
 }
@@ -132,7 +146,11 @@ impl<T: ?Sized, A: Allocator + Clone> Clone for Rc<T, A> {
     fn clone(&self) -> Self {
         // SAFETY: a live `Rc` owns a valid box.
         unsafe { self.ptr.as_ref().strong.set(self.strong_count() + 1) };
-        Self { ptr: self.ptr, alloc: self.alloc.clone(), _marker: PhantomData }
+        Self {
+            ptr: self.ptr,
+            alloc: self.alloc.clone(),
+            _marker: PhantomData,
+        }
     }
 }
 
@@ -330,12 +348,16 @@ impl<A: Allocator> RcString<A> {
         if need <= self.cap {
             return Ok(());
         }
-        let cap = if exact { need } else { need.max(self.cap.saturating_mul(2)) };
+        let cap = if exact {
+            need
+        } else {
+            need.max(self.cap.saturating_mul(2))
+        };
         let (old, _) = string_layout(self.cap).ok_or(Reserve::Overflow)?;
         let (new, offset) = string_layout(cap).ok_or(Reserve::Overflow)?;
         // SAFETY: the allocation is the box of `self.cap` bytes, and `new` is larger.
-        let block = unsafe { self.alloc.grow(self.block(), old, new) }
-            .map_err(|_| Reserve::Alloc(new))?;
+        let block =
+            unsafe { self.alloc.grow(self.block(), old, new) }.map_err(|_| Reserve::Alloc(new))?;
         // SAFETY: `block` is the resized allocation, and its bytes start `offset` past its header.
         self.data = unsafe { NonNull::new_unchecked(block.cast::<u8>().as_ptr().add(offset)) };
         self.cap = cap;
@@ -423,7 +445,8 @@ impl<A: Allocator> RcString<A> {
     ///
     /// When the capacity overflows or the allocator fails.
     pub fn try_reserve(&mut self, additional: usize) -> Result<(), TryReserveError> {
-        self.reserve_into(additional, false).map_err(TryReserveError::from)
+        self.reserve_into(additional, false)
+            .map_err(TryReserveError::from)
     }
 
     /// Room for `additional` more bytes, no more.
@@ -432,7 +455,8 @@ impl<A: Allocator> RcString<A> {
     ///
     /// When the capacity overflows or the allocator fails.
     pub fn try_reserve_exact(&mut self, additional: usize) -> Result<(), TryReserveError> {
-        self.reserve_into(additional, true).map_err(TryReserveError::from)
+        self.reserve_into(additional, true)
+            .map_err(TryReserveError::from)
     }
 
     /// Shrinks the allocation to the text.
@@ -466,7 +490,10 @@ impl<A: Allocator> RcString<A> {
         if new_len >= self.len {
             return;
         }
-        assert!(self.as_str().is_char_boundary(new_len), "not a char boundary");
+        assert!(
+            self.as_str().is_char_boundary(new_len),
+            "not a char boundary"
+        );
         self.len = new_len;
     }
 
@@ -484,7 +511,10 @@ impl<A: Allocator> RcString<A> {
     /// When `idx` is past the end or not a char boundary.
     pub fn remove(&mut self, idx: usize) -> char {
         let s = self.as_str();
-        assert!(idx < s.len(), "cannot remove a char from the end of a string");
+        assert!(
+            idx < s.len(),
+            "cannot remove a char from the end of a string"
+        );
         assert!(s.is_char_boundary(idx), "not a char boundary");
         let c = s[idx..].chars().next().expect("a char at a char boundary");
         let n = c.len_utf8();
@@ -518,7 +548,11 @@ impl<A: Allocator> RcString<A> {
                 if write != read {
                     // SAFETY: `write` is at or before `read`, inside the allocation.
                     unsafe {
-                        ptr::copy(self.data.as_ptr().add(read), self.data.as_ptr().add(write), n);
+                        ptr::copy(
+                            self.data.as_ptr().add(read),
+                            self.data.as_ptr().add(write),
+                            n,
+                        );
                     }
                 }
                 write += n;
@@ -598,7 +632,12 @@ impl<A: Allocator> RcString<A> {
         }
         self.len = len - (end - start);
         let back = text.len();
-        Drain { text, front: 0, back, _borrow: PhantomData }
+        Drain {
+            text,
+            front: 0,
+            back,
+            _borrow: PhantomData,
+        }
     }
 
     /// Replaces the chars of `range` with `replace_with`.
@@ -633,7 +672,11 @@ impl<A: Allocator> RcString<A> {
         let len = self.len;
         // SAFETY: the copy may overlap, and the space after `len` has room for `count` bytes.
         unsafe {
-            ptr::copy(self.data.as_ptr().add(start), self.data.as_ptr().add(len), count);
+            ptr::copy(
+                self.data.as_ptr().add(start),
+                self.data.as_ptr().add(len),
+                count,
+            );
         }
         self.len = len + count;
     }
@@ -655,7 +698,10 @@ impl<A: Allocator> RcString<A> {
             Bound::Unbounded => self.len,
         };
         if start > end || end > self.len {
-            panic!("range {start}..{end} out of bounds for `RcString` of length {}", self.len);
+            panic!(
+                "range {start}..{end} out of bounds for `RcString` of length {}",
+                self.len
+            );
         }
         if !self.as_str().is_char_boundary(start) || !self.as_str().is_char_boundary(end) {
             panic!("range {start}..{end} is not on char boundaries");
@@ -764,7 +810,9 @@ impl RcString {
     pub fn from_utf16le(v: &[u8]) -> Result<Self, FromUtf16Error> {
         let (chunks, rest) = v.as_chunks::<2>();
         if !rest.is_empty() {
-            return Err(FromUtf16Error { kind: FromUtf16ErrorKind::OddBytes });
+            return Err(FromUtf16Error {
+                kind: FromUtf16ErrorKind::OddBytes,
+            });
         }
         Self::from_utf16_units(chunks.iter().copied().map(u16::from_le_bytes))
     }
@@ -772,8 +820,7 @@ impl RcString {
     /// The text of the little-endian UTF-16 bytes of `v`, replacing the errors with `U+FFFD`.
     pub fn from_utf16le_lossy(v: &[u8]) -> Self {
         let (chunks, rest) = v.as_chunks::<2>();
-        let mut text =
-            Self::from_utf16_units_lossy(chunks.iter().copied().map(u16::from_le_bytes));
+        let mut text = Self::from_utf16_units_lossy(chunks.iter().copied().map(u16::from_le_bytes));
         if !rest.is_empty() {
             text.push(char::REPLACEMENT_CHARACTER);
         }
@@ -788,7 +835,9 @@ impl RcString {
     pub fn from_utf16be(v: &[u8]) -> Result<Self, FromUtf16Error> {
         let (chunks, rest) = v.as_chunks::<2>();
         if !rest.is_empty() {
-            return Err(FromUtf16Error { kind: FromUtf16ErrorKind::OddBytes });
+            return Err(FromUtf16Error {
+                kind: FromUtf16ErrorKind::OddBytes,
+            });
         }
         Self::from_utf16_units(chunks.iter().copied().map(u16::from_be_bytes))
     }
@@ -796,8 +845,7 @@ impl RcString {
     /// The text of the big-endian UTF-16 bytes of `v`, replacing the errors with `U+FFFD`.
     pub fn from_utf16be_lossy(v: &[u8]) -> Self {
         let (chunks, rest) = v.as_chunks::<2>();
-        let mut text =
-            Self::from_utf16_units_lossy(chunks.iter().copied().map(u16::from_be_bytes));
+        let mut text = Self::from_utf16_units_lossy(chunks.iter().copied().map(u16::from_be_bytes));
         if !rest.is_empty() {
             text.push(char::REPLACEMENT_CHARACTER);
         }
@@ -810,7 +858,9 @@ impl RcString {
             match unit {
                 Ok(c) => text.push(c),
                 Err(_) => {
-                    return Err(FromUtf16Error { kind: FromUtf16ErrorKind::LoneSurrogate })
+                    return Err(FromUtf16Error {
+                        kind: FromUtf16ErrorKind::LoneSurrogate,
+                    });
                 }
             }
         }
@@ -980,7 +1030,11 @@ impl<A: Allocator> From<RcString<A>> for Rc<str, A> {
         unsafe {
             let bytes = ptr::slice_from_raw_parts_mut(block.as_ptr(), len);
             let boxed = bytes as *mut RcBox<[u8]> as *mut RcBox<str>;
-            Rc { ptr: NonNull::new_unchecked(boxed), alloc, _marker: PhantomData }
+            Rc {
+                ptr: NonNull::new_unchecked(boxed),
+                alloc,
+                _marker: PhantomData,
+            }
         }
     }
 }
@@ -988,7 +1042,12 @@ impl<A: Allocator> From<RcString<A>> for Rc<str, A> {
 impl<A: Allocator> Drop for RcString<A> {
     fn drop(&mut self) {
         // SAFETY: the allocation is the box of `self.cap` bytes, and nothing else uses it.
-        unsafe { self.alloc.deallocate(self.block().cast(), string_layout(self.cap).expect("size overflow").0) }
+        unsafe {
+            self.alloc.deallocate(
+                self.block().cast(),
+                string_layout(self.cap).expect("size overflow").0,
+            )
+        }
     }
 }
 

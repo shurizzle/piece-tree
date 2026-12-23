@@ -48,12 +48,12 @@ const CLASSES: &[(u32, u32, u32)] = &[
     (0x202f, 0x202f, 0),
     (0x2030, 0x205e, 1), // punctuation and symbols
     (0x205f, 0x205f, 0),
-    (0x2060, 0x206f, 1), // punctuation and symbols
+    (0x2060, 0x206f, 1),      // punctuation and symbols
     (0x2070, 0x207f, 0x2070), // superscript
     (0x2080, 0x2094, 0x2080), // subscript
-    (0x20a0, 0x27ff, 1), // all kinds of symbols
+    (0x20a0, 0x27ff, 1),      // all kinds of symbols
     (0x2800, 0x28ff, 0x2800), // braille
-    (0x2900, 0x2998, 1), // arrows, brackets, etc.
+    (0x2900, 0x2998, 1),      // arrows, brackets, etc.
     (0x29d8, 0x29db, 1),
     (0x29fc, 0x29fd, 1),
     (0x2e00, 0x2e7f, 1), // supplemental punctuation
@@ -67,15 +67,15 @@ const CLASSES: &[(u32, u32, u32)] = &[
     (0xac00, 0xd7a3, 0xac00), // Hangul Syllables
     (0xf900, 0xfaff, 0x4e00), // CJK Ideographs
     (0xfd3e, 0xfd3f, 1),
-    (0xfe30, 0xfe6b, 1), // punctuation forms
-    (0xff00, 0xff0f, 1), // half/fullwidth ASCII
-    (0xff1a, 0xff20, 1), // half/fullwidth ASCII
-    (0xff3b, 0xff40, 1), // half/fullwidth ASCII
-    (0xff5b, 0xff65, 1), // half/fullwidth ASCII
-    (0x1d000, 0x1d24f, 1), // Musical notation
-    (0x1d400, 0x1d7ff, 1), // Mathematical Alphanumeric Symbols
-    (0x1f000, 0x1f2ff, 1), // Game pieces; enclosed characters
-    (0x1f300, 0x1f9ff, 1), // Many symbol blocks
+    (0xfe30, 0xfe6b, 1),        // punctuation forms
+    (0xff00, 0xff0f, 1),        // half/fullwidth ASCII
+    (0xff1a, 0xff20, 1),        // half/fullwidth ASCII
+    (0xff3b, 0xff40, 1),        // half/fullwidth ASCII
+    (0xff5b, 0xff65, 1),        // half/fullwidth ASCII
+    (0x1d000, 0x1d24f, 1),      // Musical notation
+    (0x1d400, 0x1d7ff, 1),      // Mathematical Alphanumeric Symbols
+    (0x1f000, 0x1f2ff, 1),      // Game pieces; enclosed characters
+    (0x1f300, 0x1f9ff, 1),      // Many symbol blocks
     (0x20000, 0x2a6df, 0x4e00), // CJK Ideographs
     (0x2a700, 0x2b73f, 0x4e00), // CJK Ideographs
     (0x2b740, 0x2b81f, 0x4e00), // CJK Ideographs
@@ -84,7 +84,9 @@ const CLASSES: &[(u32, u32, u32)] = &[
 
 /// `prop_is_emojilike`: Extended_Pictographic or Regional_Indicator (the properties of `utf8proc`, here those of
 /// `regex-syntax`).
-static EMOJI: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})$").expect("valid pattern"));
+static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})$").expect("valid pattern")
+});
 
 /// First char above Latin-1 that is Extended_Pictographic (U+203C); a Regional_Indicator is U+1F1E6 and up.
 const FIRST_EMOJI: u32 = 0x203c;
@@ -129,7 +131,9 @@ pub(super) fn parse_isopt(opt: &str, tab: &mut [bool; 256]) -> bool {
     let num = |p: &mut usize| -> i64 {
         let mut n: i64 = 0;
         while c.get(*p).is_some_and(char::is_ascii_digit) {
-            n = n.saturating_mul(10).saturating_add(i64::from(c[*p] as u8 - b'0'));
+            n = n
+                .saturating_mul(10)
+                .saturating_add(i64::from(c[*p] as u8 - b'0'));
             *p += 1;
         }
         n
@@ -156,7 +160,12 @@ pub(super) fn parse_isopt(opt: &str, tab: &mut [bool; 256]) -> bool {
                 i64::from(c[p - 1] as u32)
             };
         }
-        if lo <= 0 || lo >= 256 || (hi < lo && hi != -1) || hi >= 256 || !(p >= c.len() || c[p] == ',') {
+        if lo <= 0
+            || lo >= 256
+            || (hi < lo && hi != -1)
+            || hi >= 256
+            || !(p >= c.len() || c[p] == ',')
+        {
             return false;
         }
         let trail = p < c.len() && c[p] == ',';
@@ -181,7 +190,11 @@ pub(super) fn parse_isopt(opt: &str, tab: &mut [bool; 256]) -> bool {
             // `@`: the letters (`mb_islower`/`mb_isupper`).
             let letter = || {
                 let chr = char::from_u32(ch as u32).unwrap_or('\0');
-                chr.is_ascii_alphabetic() || (ch >= 0x80 && (chr.to_uppercase().next() != Some(chr) || chr.to_lowercase().next() != Some(chr) || ch == 0xDF))
+                chr.is_ascii_alphabetic()
+                    || (ch >= 0x80
+                        && (chr.to_uppercase().next() != Some(chr)
+                            || chr.to_lowercase().next() != Some(chr)
+                            || ch == 0xDF))
             };
             if !alpha || letter() {
                 tab[ch as usize] = !tilde;
@@ -194,7 +207,11 @@ pub(super) fn parse_isopt(opt: &str, tab: &mut [bool; 256]) -> bool {
 /// `vim_iswordc_tab`: a keyword char of `'iskeyword'` (above Latin-1 the class decides).
 pub(super) fn iswordc(c: char, tab: &Chartab) -> bool {
     let n = u32::from(c);
-    if n >= 0x100 { class(c, tab) >= 2 } else { n > 0 && tab.has(n) }
+    if n >= 0x100 {
+        class(c, tab) >= 2
+    } else {
+        n > 0 && tab.has(n)
+    }
 }
 
 /// `utf_class_tab` (`utf_class_buf` of the buffer whose table is `tab`).
@@ -208,7 +225,9 @@ pub(super) fn class(c: char, tab: &Chartab) -> u32 {
             _ => 1,
         };
     }
-    if (c >= FIRST_EMOJI) && char::from_u32(c).is_some_and(|ch| EMOJI.is_match(ch.encode_utf8(&mut [0; 4]))) {
+    if (c >= FIRST_EMOJI)
+        && char::from_u32(c).is_some_and(|ch| EMOJI.is_match(ch.encode_utf8(&mut [0; 4])))
+    {
         return 3;
     }
     let i = CLASSES.partition_point(|&(_, last, _)| last < c);
@@ -230,11 +249,24 @@ mod tests {
     /// Where the data differs on purpose: emoji that the Unicode version of `regex-syntax` has and the `utf8proc` of Neovim does
     /// not (class 3 here, 2 there; the reserved pictographic blocks too), and the skin tone modifiers, which Neovim's probe takes
     /// as composing with the `a` before them.
-    const DIFFERENT: &[(u32, u32)] = &[(0x1f3fb, 0x1f3ff), (0x1fa00, 0x1fa6f), (0x1fa7d, 0x1fa7f), (0x1fac7, 0x1fac7), (0x1fac9, 0x1facb), (0x1fade, 0x1fade), (0x1faec, 0x1faee), (0x1fafb, 0x1faff), (0x1fc00, 0x1fffd)];
+    const DIFFERENT: &[(u32, u32)] = &[
+        (0x1f3fb, 0x1f3ff),
+        (0x1fa00, 0x1fa6f),
+        (0x1fa7d, 0x1fa7f),
+        (0x1fac7, 0x1fac7),
+        (0x1fac9, 0x1facb),
+        (0x1fade, 0x1fade),
+        (0x1faec, 0x1faee),
+        (0x1fafb, 0x1faff),
+        (0x1fc00, 0x1fffd),
+    ];
 
     /// The chars from U+0100 to U+2FFFF that Neovim keeps in the same word as `a` (class 2), recorded with
     /// `tools/wordclass_probe.vim` (`e` from `a<char>a`): the table, the emoji and the default case all have to agree.
-    #[cfg_attr(miri, ignore = "safe logic over 200k chars; the regex matcher is slow under Miri")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe logic over 200k chars; the regex matcher is slow under Miri"
+    )]
     #[test]
     fn class_two_is_what_neovim_calls_a_word_char() {
         let ranges: Vec<(u32, u32)> = include_str!("script/cases/wordclass.ranges")
@@ -244,29 +276,79 @@ mod tests {
                 (a.parse().expect("number"), b.parse().expect("number"))
             })
             .collect();
-        let in_set = |c: u32| ranges.binary_search_by(|&(a, b)| if b < c { std::cmp::Ordering::Less } else if a > c { std::cmp::Ordering::Greater } else { std::cmp::Ordering::Equal }).is_ok();
-        let bad: Vec<String> = (0x100..=0x2ffff_u32).filter_map(|c| char::from_u32(c).map(|ch| (c, ch, class(ch))))
+        let in_set = |c: u32| {
+            ranges
+                .binary_search_by(|&(a, b)| {
+                    if b < c {
+                        std::cmp::Ordering::Less
+                    } else if a > c {
+                        std::cmp::Ordering::Greater
+                    } else {
+                        std::cmp::Ordering::Equal
+                    }
+                })
+                .is_ok()
+        };
+        let bad: Vec<String> = (0x100..=0x2ffff_u32)
+            .filter_map(|c| char::from_u32(c).map(|ch| (c, ch, class(ch))))
             // The probe cannot tell blanks (`e` skips them) and chars of no width (they compose with the `a` before them).
             .filter(|&(_, ch, k)| k != 0 && unicode_width::UnicodeWidthChar::width(ch) != Some(0))
             .map(|(c, _, k)| (c, k))
             .filter(|&(c, _)| !DIFFERENT.iter().any(|&(a, b)| (a..=b).contains(&c)))
-            .filter(|&(c, k)| (k == 2) != in_set(c)).take(100000).map(|(c, k)| format!("U+{c:04X} class {k}")).collect();
+            .filter(|&(c, k)| (k == 2) != in_set(c))
+            .take(100000)
+            .map(|(c, k)| format!("U+{c:04X} class {k}"))
+            .collect();
         let mut spans: Vec<(String, String)> = Vec::new();
         for b in &bad {
             let n = u32::from_str_radix(&b[2..b.find(" ").unwrap()], 16).unwrap();
-            match spans.last_mut() { Some((_, e)) if u32::from_str_radix(e, 16).unwrap() + 1 == n => *e = format!("{n:X}"), _ => spans.push((format!("{n:X}"), format!("{n:X}"))) }
+            match spans.last_mut() {
+                Some((_, e)) if u32::from_str_radix(e, 16).unwrap() + 1 == n => {
+                    *e = format!("{n:X}")
+                }
+                _ => spans.push((format!("{n:X}"), format!("{n:X}"))),
+            }
         }
         assert!(bad.is_empty(), "{} mismatches: {spans:?}", bad.len());
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn latin1_and_the_numbers_of_the_scripts() {
-        assert_eq!([class(' '), class('\t'), class('\u{a0}'), class('\u{b5}'), class('\u{aa}'), class('\u{d7}'), class('.')], [0, 0, 0, 2, 1, 2, 1]);
-        assert_eq!([class('日'), class('ひ'), class('カ'), class('한'), class('😀'), class('🇮'), class('⠁'), class('\u{3000}')], [0x4e00, 0x3040, 0x30a0, 0xac00, 3, 3, 0x2800, 0]);
+        assert_eq!(
+            [
+                class(' '),
+                class('\t'),
+                class('\u{a0}'),
+                class('\u{b5}'),
+                class('\u{aa}'),
+                class('\u{d7}'),
+                class('.')
+            ],
+            [0, 0, 0, 2, 1, 2, 1]
+        );
+        assert_eq!(
+            [
+                class('日'),
+                class('ひ'),
+                class('カ'),
+                class('한'),
+                class('😀'),
+                class('🇮'),
+                class('⠁'),
+                class('\u{3000}')
+            ],
+            [0x4e00, 0x3040, 0x30a0, 0xac00, 3, 3, 0x2800, 0]
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn iskeyword_values() {
         let tab = |v: &str| Chartab::parse(v).expect(v);
@@ -274,7 +356,13 @@ mod tests {
         assert!(iswordc('-', &isk) && iswordc('a', &isk) && !iswordc('.', &isk));
         // `^` takes chars out, `@-@` is the char `@`, a number is a char code.
         let isk = tab("@,^a,48-57,@-@,45");
-        assert!(!iswordc('a', &isk) && iswordc('b', &isk) && iswordc('@', &isk) && iswordc('-', &isk) && !iswordc('_', &isk));
+        assert!(
+            !iswordc('a', &isk)
+                && iswordc('b', &isk)
+                && iswordc('@', &isk)
+                && iswordc('-', &isk)
+                && !iswordc('_', &isk)
+        );
         // A char of 'iskeyword' can be a blank for `iswordc`, never for `class`.
         let isk = tab("32");
         assert!(iswordc(' ', &isk) && class_of(' ', &isk) == 0);

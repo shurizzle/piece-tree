@@ -4,8 +4,7 @@
 //! the mark (`overlay`, `right_align`, `win_col`). It takes no cell of the text, so the rows of a line do not change.
 
 use super::{
-    graphemes,
-    highlight as hl,
+    graphemes, highlight as hl,
     render::{Span, Style, str_width, take_cols},
     script::extmarkapi::{Extmark, VPos},
 };
@@ -65,19 +64,47 @@ impl super::Editor {
 
     /// The cells the inline virtual text of line `n` adds, for the char layout (`Tabs::inl`); none for the commonest case, a line without any.
     pub(super) fn inline_of(&self, n: usize) -> Vec<graphemes::Inl> {
-        if !self.buf.extmarks.iter().any(|m| m.row == n && !m.invalid && m.vt.as_ref().is_some_and(|t| t.pos == VPos::Inline)) {
+        if !self.buf.extmarks.iter().any(|m| {
+            m.row == n && !m.invalid && m.vt.as_ref().is_some_and(|t| t.pos == VPos::Inline)
+        }) {
             return Vec::new();
         }
-        let mut marks: Vec<&Extmark> = self.buf.extmarks.iter().filter(|m| m.row == n && !m.invalid && m.vt.as_ref().is_some_and(|t| t.pos == VPos::Inline)).collect();
+        let mut marks: Vec<&Extmark> = self
+            .buf
+            .extmarks
+            .iter()
+            .filter(|m| {
+                m.row == n && !m.invalid && m.vt.as_ref().is_some_and(|t| t.pos == VPos::Inline)
+            })
+            .collect();
         marks.sort_by_key(|m| m.col);
         let line = self.buf.doc.text().line(n);
         let mut out: Vec<graphemes::Inl> = Vec::new();
         for m in marks {
             let Some(t) = m.vt.as_ref() else { continue };
             // (A Tab in inline text is the two cells of `^I`.)
-            let width: usize = t.chunks.iter().filter_map(|c| c.text.as_ref()).map(|s| s.chars().map(|ch| if ch == '\t' { 2 } else { graphemes::width(ch.encode_utf8(&mut [0; 4]), 1) }).sum::<usize>()).sum();
+            let width: usize = t
+                .chunks
+                .iter()
+                .filter_map(|c| c.text.as_ref())
+                .map(|s| {
+                    s.chars()
+                        .map(|ch| {
+                            if ch == '\t' {
+                                2
+                            } else {
+                                graphemes::width(ch.encode_utf8(&mut [0; 4]), 1)
+                            }
+                        })
+                        .sum::<usize>()
+                })
+                .sum();
             let byte = m.col.min(line.len());
-            let (left, right) = if m.right_gravity { (0, width) } else { (width, 0) };
+            let (left, right) = if m.right_gravity {
+                (0, width)
+            } else {
+                (width, 0)
+            };
             match out.last_mut() {
                 Some(l) if l.byte == byte => {
                     l.left += left;
@@ -90,7 +117,18 @@ impl super::Editor {
     }
 
     fn vt_items(&self, n: usize, inline: bool) -> Vec<VtItem> {
-        let mut marks: Vec<&Extmark> = self.buf.extmarks.iter().filter(|m| m.row == n && !m.invalid && m.vt.as_ref().is_some_and(|t| (t.pos == VPos::Inline) == inline)).collect();
+        let mut marks: Vec<&Extmark> = self
+            .buf
+            .extmarks
+            .iter()
+            .filter(|m| {
+                m.row == n
+                    && !m.invalid
+                    && m.vt
+                        .as_ref()
+                        .is_some_and(|t| (t.pos == VPos::Inline) == inline)
+            })
+            .collect();
         marks.sort_by_key(|m| (m.priority, m.ord[0]));
         let line = self.buf.doc.text().line(n);
         marks
@@ -103,10 +141,20 @@ impl super::Editor {
                 for c in &t.chunks {
                     let own = (c.hl >= 0).then(|| {
                         let both = |e| {
-                            if c.hl > 0 { self.hl_groups.style_of_id(c.hl as usize, e) } else { hl::Style::default() }
+                            if c.hl > 0 {
+                                self.hl_groups.style_of_id(c.hl as usize, e)
+                            } else {
+                                hl::Style::default()
+                            }
                         };
                         let env = self.buf.opts.env();
-                        (both(env), both(hl::Env { gui: !env.gui, ..env }))
+                        (
+                            both(env),
+                            both(hl::Env {
+                                gui: !env.gui,
+                                ..env
+                            }),
+                        )
                     });
                     let merged = match (pending.take(), own) {
                         (Some(a), Some(b)) => Some((a.0.combine_gui(b.0), a.1.combine_gui(b.1))),
@@ -114,11 +162,38 @@ impl super::Editor {
                     };
                     match &c.text {
                         None => pending = merged,
-                        Some(text) => chunks.push(VtChunk { text: text.clone(), style: merged }),
+                        Some(text) => chunks.push(VtChunk {
+                            text: text.clone(),
+                            style: merged,
+                        }),
                     }
                 }
-                let width = chunks.iter().map(|c| c.text.chars().map(|ch| if ch == '\t' { if inline { 2 } else { 1 } } else { graphemes::width(ch.encode_utf8(&mut [0; 4]), 1) }).sum::<usize>()).sum();
-                Some(VtItem { pos: t.pos, col: t.col, hl_mode: t.hl_mode, repeat: t.repeat, hide: t.hide, byte: m.col.min(line.len()), width, chunks, draw: None })
+                let width = chunks
+                    .iter()
+                    .map(|c| {
+                        c.text
+                            .chars()
+                            .map(|ch| {
+                                if ch == '\t' {
+                                    if inline { 2 } else { 1 }
+                                } else {
+                                    graphemes::width(ch.encode_utf8(&mut [0; 4]), 1)
+                                }
+                            })
+                            .sum::<usize>()
+                    })
+                    .sum();
+                Some(VtItem {
+                    pos: t.pos,
+                    col: t.col,
+                    hl_mode: t.hl_mode,
+                    repeat: t.repeat,
+                    hide: t.hide,
+                    byte: m.col.min(line.len()),
+                    width,
+                    chunks,
+                    draw: None,
+                })
             })
             .collect()
     }
@@ -133,7 +208,11 @@ fn pair_at(spans: &[Span], col: usize) -> ((hl::Style, hl::Style), bool) {
             let pair = match s.style {
                 Style::Syntax(st) => (st, st),
                 Style::Code(a, b) => (a, b),
-                Style::Dual(a, b) | Style::Virt(a, b) | Style::VisualOver(a, b) | Style::DecorUnder(a, b, _) | Style::DecorVisual(a, b, _) => (a, b),
+                Style::Dual(a, b)
+                | Style::Virt(a, b)
+                | Style::VisualOver(a, b)
+                | Style::DecorUnder(a, b, _)
+                | Style::DecorVisual(a, b, _) => (a, b),
                 _ => (hl::Style::default(), hl::Style::default()),
             };
             return (pair, !matches!(s.style, Style::Virt(..)));
@@ -178,30 +257,48 @@ fn draw_item(spans: &mut Vec<Span>, item: &VtItem, col: usize, row: &VtRow) -> u
             }
             let maxcells = row.w - at;
             let is_tab = g == "\t";
-            let cells = if is_tab { row.tabs.pad(at.saturating_sub(row.gutter)).min(maxcells) } else { graphemes::width(g, 1) };
+            let cells = if is_tab {
+                row.tabs.pad(at.saturating_sub(row.gutter)).min(maxcells)
+            } else {
+                graphemes::width(g, 1)
+            };
             // `combine` goes over what the cell had (the background of 'cursorline' too, when the text of the row is there); `replace` has nothing of it.
-            let own = c.style.unwrap_or((hl::Style::default(), hl::Style::default()));
+            let own = c
+                .style
+                .unwrap_or((hl::Style::default(), hl::Style::default()));
             // `hl_blend_attrs`: a group with `blend` mixes with the cell under it, and a blank of it shows the char there; without one it replaces.
             if let (3, Some((ui, alt, gui))) = (item.hl_mode, row.ui)
                 && own.0.blend > 0
                 && !is_tab
             {
                 let under = cell_style(spans, at).unwrap_or(Style::Plain);
-                let (mut b0, mut b1) = (super::screen::plane(under, ui, false), super::screen::plane(under, alt, true));
+                let (mut b0, mut b1) = (
+                    super::screen::plane(under, ui, false),
+                    super::screen::plane(under, alt, true),
+                );
                 // (The cell under it has the background of 'cursorline' as `screen.rs` `resolve` gives it.)
                 if row.cul && !matches!(under, Style::Virt(..) | Style::NonTextEdge) {
                     let over = b0.bg.is_none();
                     b0.bg = b0.bg.or(ui.cursor_line.bg);
-                    b1.bg = if over { alt.cursor_line.bg.or(b1.bg) } else { b1.bg.or(alt.cursor_line.bg) };
+                    b1.bg = if over {
+                        alt.cursor_line.bg.or(b1.bg)
+                    } else {
+                        b1.bg.or(alt.cursor_line.bg)
+                    };
                 }
                 let ratio = i32::from(own.0.blend);
                 let through = g == " ";
-                let blend = |b, f, rgb, ui: &hl::Ui| super::pum::blend_plane(ratio, b, f, through, rgb, ui.normal);
+                let blend = |b, f, rgb, ui: &hl::Ui| {
+                    super::pum::blend_plane(ratio, b, f, through, rgb, ui.normal)
+                };
                 // (`Virt`: what is drawn is all there is, 'cursorline' does not go over it.)
                 let style = Style::Virt(blend(b0, own.0, gui, ui), blend(b1, own.1, !gui, alt));
                 // (The char under a blank stays; a wide one cut by it is a blank.)
                 let text = if through {
-                    let t: String = take_cols(spans, at, at + 1).into_iter().map(|s| s.text).collect();
+                    let t: String = take_cols(spans, at, at + 1)
+                        .into_iter()
+                        .map(|s| s.text)
+                        .collect();
                     if t.is_empty() { " ".into() } else { t }
                 } else {
                     g.to_string()
@@ -217,14 +314,30 @@ fn draw_item(spans: &mut Vec<Span>, item: &VtItem, col: usize, row: &VtRow) -> u
             }
             let style = if item.hl_mode == 3 {
                 Style::Virt(own.0, own.1)
-            } else if item.hl_mode >= 2 && c.style.is_none() && matches!(cell_style(spans, at), Some(Style::NonText | Style::NonTextEdge | Style::SpecialKey | Style::Whitespace)) {
+            } else if item.hl_mode >= 2
+                && c.style.is_none()
+                && matches!(
+                    cell_style(spans, at),
+                    Some(
+                        Style::NonText | Style::NonTextEdge | Style::SpecialKey | Style::Whitespace
+                    )
+                )
+            {
                 // A chunk without a group over the cells of a char of 'listchars' leaves them as they are (`combine` of nothing).
                 cell_style(spans, at).unwrap_or(Style::Plain)
             } else if item.hl_mode >= 2 {
                 let ((a, b), _) = pair_at(spans, at);
-                let (a, b) = if c.style.is_some() { (a.combine_gui(own.0), b.combine_gui(own.1)) } else { (a, b) };
+                let (a, b) = if c.style.is_some() {
+                    (a.combine_gui(own.0), b.combine_gui(own.1))
+                } else {
+                    (a, b)
+                };
                 // (Over another virtual text, the cell has no background of 'cursorline' to combine with: it stays `Virt`.)
-                if over_virt(spans, at) { Style::Virt(a, b) } else { Style::Dual(a, b) }
+                if over_virt(spans, at) {
+                    Style::Virt(a, b)
+                } else {
+                    Style::Dual(a, b)
+                }
             } else {
                 Style::Virt(own.0, own.1)
             };
@@ -234,7 +347,14 @@ fn draw_item(spans: &mut Vec<Span>, item: &VtItem, col: usize, row: &VtRow) -> u
                 at += 1;
                 break 'chunks;
             }
-            pieces.push((if is_tab { " ".repeat(cells) } else { g.to_string() }, style));
+            pieces.push((
+                if is_tab {
+                    " ".repeat(cells)
+                } else {
+                    g.to_string()
+                },
+                style,
+            ));
             at += cells;
         }
     }
@@ -242,7 +362,10 @@ fn draw_item(spans: &mut Vec<Span>, item: &VtItem, col: usize, row: &VtRow) -> u
         let mut out = take_cols(spans, 0, col);
         let have: usize = out.iter().map(|s| str_width(&s.text)).sum();
         if have < col {
-            out.push(Span { style: Style::Plain, text: " ".repeat(col - have) });
+            out.push(Span {
+                style: Style::Plain,
+                text: " ".repeat(col - have),
+            });
         }
         out.extend(pieces.into_iter().map(|(text, style)| Span { style, text }));
         out.extend(take_cols(spans, at, usize::MAX));
@@ -274,18 +397,37 @@ impl VtItem {
 
     /// The cells of the text (a Tab is the two of `^I`).
     pub(super) fn width(&self) -> usize {
-        self.chunks.iter().map(|c| graphemes::iter(&c.text).map(|g| if g == "\t" { 2 } else { graphemes::width(g, 1) }).sum::<usize>()).sum()
+        self.chunks
+            .iter()
+            .map(|c| {
+                graphemes::iter(&c.text)
+                    .map(|g| if g == "\t" { 2 } else { graphemes::width(g, 1) })
+                    .sum::<usize>()
+            })
+            .sum()
     }
 }
 
 pub(super) fn paint_inline(spans: &mut Vec<Span>, item: &VtItem, p: &InlinePaint) {
-    let InlinePaint { start, lo, hi, base, wrap: w, base_style, from_match } = *p;
+    let InlinePaint {
+        start,
+        lo,
+        hi,
+        base,
+        wrap: w,
+        base_style,
+        from_match,
+    } = *p;
     let mut pieces: Vec<(String, Style)> = Vec::new();
     let mut first: Option<usize> = None;
     let mut v = start;
     for c in item.chunks.iter() {
         for g in graphemes::iter(&c.text) {
-            let (g, cw) = if g == "\t" { ("^I", 2) } else { (g, graphemes::width(g, 1)) };
+            let (g, cw) = if g == "\t" {
+                ("^I", 2)
+            } else {
+                (g, graphemes::width(g, 1))
+            };
             // The glyph goes where the drawing is: a row after the first starts with the cells of 'showbreak' and 'breakindent'.
             if !w.is_none() {
                 let r = w.row_of(v);
@@ -311,15 +453,27 @@ pub(super) fn paint_inline(spans: &mut Vec<Span>, item: &VtItem, p: &InlinePaint
                             base_style
                         }
                         (Some(own), Style::Plain) => Style::Dual(own.0, own.1),
-                        (Some(own), Style::Code(a, b)) => Style::Dual(a.combine_gui(own.0), b.combine_gui(own.1)),
-                        (Some(own), Style::Dual(a, b)) => Style::Dual(a.combine_gui(own.0), b.combine_gui(own.1)),
+                        (Some(own), Style::Code(a, b)) => {
+                            Style::Dual(a.combine_gui(own.0), b.combine_gui(own.1))
+                        }
+                        (Some(own), Style::Dual(a, b)) => {
+                            Style::Dual(a.combine_gui(own.0), b.combine_gui(own.1))
+                        }
                         _ => base_style,
                     }
                 } else {
                     // (A replaced text keeps the colors of the line, 'cursorline' too, but not a match or the Visual area.)
-                    c.style.map_or(Style::Plain, |own| Style::Dual(own.0, own.1))
+                    c.style
+                        .map_or(Style::Plain, |own| Style::Dual(own.0, own.1))
                 };
-                pieces.push((if (s, e) != (v, v + cw) { " ".repeat(e - s) } else { g.to_string() }, style));
+                pieces.push((
+                    if (s, e) != (v, v + cw) {
+                        " ".repeat(e - s)
+                    } else {
+                        g.to_string()
+                    },
+                    style,
+                ));
             }
             v += cw;
         }
@@ -329,7 +483,10 @@ pub(super) fn paint_inline(spans: &mut Vec<Span>, item: &VtItem, p: &InlinePaint
     let mut out = take_cols(spans, 0, col);
     let have: usize = out.iter().map(|s| str_width(&s.text)).sum();
     if have < col {
-        out.push(Span { style: Style::Plain, text: " ".repeat(col - have) });
+        out.push(Span {
+            style: Style::Plain,
+            text: " ".repeat(col - have),
+        });
     }
     out.extend(pieces.into_iter().map(|(text, style)| Span { style, text }));
     out.extend(take_cols(spans, col + n, usize::MAX));
@@ -338,7 +495,12 @@ pub(super) fn paint_inline(spans: &mut Vec<Span>, item: &VtItem, p: &InlinePaint
 
 /// The virtual column each inline item of a line starts at: the cells of its char (the first of them is its own), after the items before it
 /// at that char.
-pub(super) fn inline_starts(line: &str, items: &[VtItem], tabs: graphemes::Tabs, w: graphemes::Wrap) -> Vec<usize> {
+pub(super) fn inline_starts(
+    line: &str,
+    items: &[VtItem],
+    tabs: graphemes::Tabs,
+    w: graphemes::Wrap,
+) -> Vec<usize> {
     let all: Vec<graphemes::Cell> = graphemes::cells(line, 0, 0, tabs, w, usize::MAX).collect();
     // Per byte, the column the next item starts at: after the cells of the ones before it and the 'showbreak' cells of the rows they went over.
     let mut next: Vec<(usize, usize)> = Vec::new();
@@ -362,7 +524,12 @@ pub(super) fn inline_starts(line: &str, items: &[VtItem], tabs: graphemes::Tabs,
 }
 
 /// `draw_virt_text` for one row of a line: the items that are active now and have no place yet get one, and are drawn.
-pub(super) fn draw_virt_row(spans: &mut Vec<Span>, items: &mut [VtItem], eol_col: &mut Option<usize>, row: &VtRow) {
+pub(super) fn draw_virt_row(
+    spans: &mut Vec<Span>,
+    items: &mut [VtItem],
+    eol_col: &mut Option<usize>,
+    row: &VtRow,
+) {
     let do_eol = row.last;
     if do_eol && eol_col.is_none() {
         // `decor_redraw_eol`: the cell after the text, and one more (`eol_skip`).
@@ -385,7 +552,10 @@ pub(super) fn draw_virt_row(spans: &mut Vec<Span>, items: &mut [VtItem], eol_col
                     let right_pos = right_pos.max(0) as usize;
                     if total_eol_right == 0 {
                         for it in &items[i..] {
-                            if it.draw.is_none() && it.pos == VPos::EolRightAlign && (row.last || it.byte < row.end_byte) {
+                            if it.draw.is_none()
+                                && it.pos == VPos::EolRightAlign
+                                && (row.last || it.byte < row.end_byte)
+                            {
                                 total_eol_right += it.width + 1;
                             }
                         }
@@ -404,7 +574,11 @@ pub(super) fn draw_virt_row(spans: &mut Vec<Span>, items: &mut [VtItem], eol_col
                 VPos::Eol if eol_now.is_some() => Some(eol_now),
                 VPos::WinCol => Some(Some((row.gutter as i64 + items[i].col).max(0) as usize)),
                 // (`decor_init_draw_col`: on a char the window does not show, at the first cell drawn, or not at all with `virt_text_hide`.)
-                VPos::Overlay if items[i].byte < row.start_byte => Some((!items[i].hide).then(|| (row.cell_of)(row.start_byte)).flatten()),
+                VPos::Overlay if items[i].byte < row.start_byte => Some(
+                    (!items[i].hide)
+                        .then(|| (row.cell_of)(row.start_byte))
+                        .flatten(),
+                ),
                 VPos::Overlay => (row.cell_of)(items[i].byte).map(Some),
                 _ => None,
             };
@@ -413,7 +587,9 @@ pub(super) fn draw_virt_row(spans: &mut Vec<Span>, items: &mut [VtItem], eol_col
                 items[i].draw = Some(d.filter(|&c| c < row.w));
             }
         }
-        let Some(Some(col)) = items[i].draw else { continue };
+        let Some(Some(col)) = items[i].draw else {
+            continue;
+        };
         let end = draw_item(spans, &items[i], col, row);
         if do_eol && matches!(items[i].pos, VPos::Eol | VPos::EolRightAlign) {
             *eol_col = Some(end + 1);
@@ -437,25 +613,51 @@ impl super::Editor {
     /// `decor_virt_lines(wp, lnum, lnum + 1, ..)` of line `n` (from 0): the virtual lines drawn above it, those of the marks above it that
     /// ask for `virt_lines_above` and those of the marks of the line before it that do not. None for a line a fold or a mark hides.
     pub(super) fn virt_fill(&self, n: usize) -> Vec<VtLine> {
-        if self.buf.extmarks.iter().all(|m| m.vl.is_none()) || (n < self.line_count() && (self.has_folding(n as i64 + 1).is_some() || self.decor_conceal_line(n, false))) {
+        if self.buf.extmarks.iter().all(|m| m.vl.is_none())
+            || (n < self.line_count()
+                && (self.has_folding(n as i64 + 1).is_some() || self.decor_conceal_line(n, false)))
+        {
             return Vec::new();
         }
-        let mut marks: Vec<&Extmark> = self.buf.extmarks.iter().filter(|m| !m.invalid && m.vl.as_ref().is_some_and(|l| if l.above { m.row == n } else { m.row + 1 == n })).collect();
+        let mut marks: Vec<&Extmark> = self
+            .buf
+            .extmarks
+            .iter()
+            .filter(|m| {
+                !m.invalid
+                    && m.vl
+                        .as_ref()
+                        .is_some_and(|l| if l.above { m.row == n } else { m.row + 1 == n })
+            })
+            .collect();
         marks.sort_by_key(|m| m.ord[0]);
         let env = self.buf.opts.env();
         marks
             .into_iter()
             .flat_map(|m| {
                 let l = m.vl.as_ref();
-                l.into_iter().flat_map(move |l| l.lines.iter().map(move |c| (l, c)))
+                l.into_iter()
+                    .flat_map(move |l| l.lines.iter().map(move |c| (l, c)))
             })
             .map(|(l, c)| {
                 let mut chunks = Vec::new();
                 let mut pending: Option<(hl::Style, hl::Style)> = None;
                 for ch in c {
                     let own = (ch.hl >= 0).then(|| {
-                        let g = |e| if ch.hl > 0 { self.hl_groups.style_of_id(ch.hl as usize, e) } else { hl::Style::default() };
-                        (g(env), g(hl::Env { gui: !env.gui, ..env }))
+                        let g = |e| {
+                            if ch.hl > 0 {
+                                self.hl_groups.style_of_id(ch.hl as usize, e)
+                            } else {
+                                hl::Style::default()
+                            }
+                        };
+                        (
+                            g(env),
+                            g(hl::Env {
+                                gui: !env.gui,
+                                ..env
+                            }),
+                        )
                     });
                     let merged = match (pending.take(), own) {
                         (Some(a), Some(b)) => Some((a.0.combine_gui(b.0), a.1.combine_gui(b.1))),
@@ -463,10 +665,18 @@ impl super::Editor {
                     };
                     match &ch.text {
                         None => pending = merged,
-                        Some(text) => chunks.push(VtChunk { text: text.clone(), style: merged }),
+                        Some(text) => chunks.push(VtChunk {
+                            text: text.clone(),
+                            style: merged,
+                        }),
                     }
                 }
-                VtLine { chunks, leftcol: l.leftcol, scroll: l.scroll, below: !l.above }
+                VtLine {
+                    chunks,
+                    leftcol: l.leftcol,
+                    scroll: l.scroll,
+                    below: !l.above,
+                }
             })
             .collect()
     }
@@ -484,12 +694,26 @@ impl super::Editor {
         if n == 0 || self.virt_fill_count(n) == 0 {
             return 0;
         }
-        self.buf.extmarks.iter().filter(|m| !m.invalid && m.row + 1 == n).filter_map(|m| m.vl.as_ref()).filter(|l| !l.above).map(|l| l.lines.len()).sum()
+        self.buf
+            .extmarks
+            .iter()
+            .filter(|m| !m.invalid && m.row + 1 == n)
+            .filter_map(|m| m.vl.as_ref())
+            .filter(|l| !l.above)
+            .map(|l| l.lines.len())
+            .sum()
     }
 
     /// The row of a virtual line: blanks to the text column (the first one with `virt_lines_leftcol`), then its chunks up to the window edge.
     /// `gut` is the columns left of the text (`render.rs` `filler_gutter`), none when the line starts in the first column.
-    pub(super) fn virt_line_row(&self, line: &VtLine, w: usize, gutter: usize, gut: Option<Vec<Span>>, tabs: graphemes::Tabs) -> Vec<Span> {
+    pub(super) fn virt_line_row(
+        &self,
+        line: &VtLine,
+        w: usize,
+        gutter: usize,
+        gut: Option<Vec<Span>>,
+        tabs: graphemes::Tabs,
+    ) -> Vec<Span> {
         let start = if line.leftcol { 0 } else { gutter };
         let mut spans = gut.unwrap_or_default();
         let skip = if line.scroll { self.win.left } else { 0 };
@@ -509,8 +733,28 @@ impl super::Editor {
             }
             c.text = kept;
         }
-        let item = VtItem { pos: VPos::Eol, col: 0, hl_mode: 1, repeat: false, hide: false, byte: 0, width: 0, chunks, draw: None };
-        let row = VtRow { end_byte: usize::MAX, start_byte: 0, last: true, w, gutter: start, cell_of: &|_| None, tabs, ui: None, cul: false };
+        let item = VtItem {
+            pos: VPos::Eol,
+            col: 0,
+            hl_mode: 1,
+            repeat: false,
+            hide: false,
+            byte: 0,
+            width: 0,
+            chunks,
+            draw: None,
+        };
+        let row = VtRow {
+            end_byte: usize::MAX,
+            start_byte: 0,
+            last: true,
+            w,
+            gutter: start,
+            cell_of: &|_| None,
+            tabs,
+            ui: None,
+            cul: false,
+        };
         draw_item(&mut spans, &item, start, &row);
         spans
     }

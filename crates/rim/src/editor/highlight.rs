@@ -16,7 +16,6 @@ pub enum Color {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Attrs(u8);
 
-
 impl Attrs {
     pub const BOLD: Attrs = Attrs(1);
     pub const ITALIC: Attrs = Attrs(2);
@@ -49,7 +48,12 @@ pub struct Style {
 
 impl Default for Style {
     fn default() -> Style {
-        Style { fg: None, bg: None, attrs: Attrs::default(), blend: -1 }
+        Style {
+            fg: None,
+            bg: None,
+            attrs: Attrs::default(),
+            blend: -1,
+        }
     }
 }
 
@@ -65,7 +69,16 @@ impl Style {
         } else {
             self.attrs.0
         };
-        Style { fg: prim.fg.or(self.fg), bg: prim.bg.or(self.bg), attrs: Attrs(base | prim.attrs.0), blend: if prim.blend >= 0 { prim.blend } else { self.blend } }
+        Style {
+            fg: prim.fg.or(self.fg),
+            bg: prim.bg.or(self.bg),
+            attrs: Attrs(base | prim.attrs.0),
+            blend: if prim.blend >= 0 {
+                prim.blend
+            } else {
+                self.blend
+            },
+        }
     }
 }
 
@@ -77,7 +90,11 @@ impl Style {
             (Some(Color::Rgb(..)), Some(Color::Ansi(_))) => s,
             _ => p.or(s),
         };
-        Style { fg: keep(self.fg, prim.fg), bg: keep(self.bg, prim.bg), ..self.combine(prim) }
+        Style {
+            fg: keep(self.fg, prim.fg),
+            bg: keep(self.bg, prim.bg),
+            ..self.combine(prim)
+        }
     }
 }
 
@@ -90,9 +107,15 @@ pub struct Env {
 
 impl Env {
     #[cfg(test)]
-    pub const DARK: Env = Env { light: false, gui: false };
+    pub const DARK: Env = Env {
+        light: false,
+        gui: false,
+    };
     #[cfg(test)]
-    pub const LIGHT: Env = Env { light: true, gui: false };
+    pub const LIGHT: Env = Env {
+        light: true,
+        gui: false,
+    };
 }
 
 // `SG_SET`: what was given by a `:highlight` command and so is not changed by the defaults.
@@ -241,7 +264,14 @@ impl HlGroup {
 
     /// `highlight_clear`: the settings go, the link is the default one.
     fn clear(&mut self) {
-        let (name, parent, deflink, deflink_sid, deflink_lnum, set) = (std::mem::take(&mut self.name), self.parent, self.deflink, self.deflink_sid, self.deflink_lnum, self.set);
+        let (name, parent, deflink, deflink_sid, deflink_lnum, set) = (
+            std::mem::take(&mut self.name),
+            self.parent,
+            self.deflink,
+            self.deflink_sid,
+            self.deflink_lnum,
+            self.set,
+        );
         *self = HlGroup::new(&name, parent);
         self.link = deflink;
         self.deflink = deflink;
@@ -273,12 +303,24 @@ impl HlGroup {
 
     /// What the group draws: the `gui` values with `termguicolors` (the `cterm` colors where no `gui` color is given; the attributes are the `gui` ones only), the `cterm` ones without.
     fn style(&self, gui: bool) -> Style {
-        let gfg = (gui && self.fg_idx != IDX_NONE && self.rgb_fg >= 0).then(|| rgb_color(self.rgb_fg));
-        let gbg = (gui && self.bg_idx != IDX_NONE && self.rgb_bg >= 0).then(|| rgb_color(self.rgb_bg));
-        let cterm_color = |c: i32| (c > 0).then(|| u8::try_from(c - 1).ok().map(Color::Ansi)).flatten();
+        let gfg =
+            (gui && self.fg_idx != IDX_NONE && self.rgb_fg >= 0).then(|| rgb_color(self.rgb_fg));
+        let gbg =
+            (gui && self.bg_idx != IDX_NONE && self.rgb_bg >= 0).then(|| rgb_color(self.rgb_bg));
+        let cterm_color = |c: i32| {
+            (c > 0)
+                .then(|| u8::try_from(c - 1).ok().map(Color::Ansi))
+                .flatten()
+        };
         let flags = if gui { self.gui } else { self.cterm };
         let mut attrs = 0;
-        for (flag, a) in [(HL_BOLD, 1), (HL_ITALIC, 2), (HL_STRIKETHROUGH, 16), (HL_INVERSE, 32), (HL_NOCOMBINE, 64)] {
+        for (flag, a) in [
+            (HL_BOLD, 1),
+            (HL_ITALIC, 2),
+            (HL_STRIKETHROUGH, 16),
+            (HL_INVERSE, 32),
+            (HL_NOCOMBINE, 64),
+        ] {
             if flags & flag != 0 {
                 attrs |= a;
             }
@@ -288,7 +330,12 @@ impl HlGroup {
             HL_UNDERCURL => attrs |= 8,
             _ => {}
         }
-        Style { fg: gfg.or_else(|| cterm_color(self.cterm_fg)), bg: gbg.or_else(|| cterm_color(self.cterm_bg)), attrs: Attrs(attrs), blend: self.blend.clamp(-1, 100) as i16 }
+        Style {
+            fg: gfg.or_else(|| cterm_color(self.cterm_fg)),
+            bg: gbg.or_else(|| cterm_color(self.cterm_bg)),
+            attrs: Attrs(attrs),
+            blend: self.blend.clamp(-1, 100) as i16,
+        }
     }
 }
 
@@ -298,7 +345,9 @@ fn rgb_color(c: i32) -> Color {
 
 /// `vim_stricmp`.
 fn stricmp(a: &str, b: &str) -> std::cmp::Ordering {
-    a.bytes().map(|c| c.to_ascii_lowercase()).cmp(b.bytes().map(|c| c.to_ascii_lowercase()))
+    a.bytes()
+        .map(|c| c.to_ascii_lowercase())
+        .cmp(b.bytes().map(|c| c.to_ascii_lowercase()))
 }
 
 /// `name_to_color`'s lookup in `color_name_table`.
@@ -443,7 +492,11 @@ impl Highlights {
         };
         // The numbers Neovim has given at the start: a group with a parent comes after it.
         for name in GROUPS {
-            let parent = name.strip_prefix('@').and_then(|_| name.rfind('.')).and_then(|d| h.unames.get(&name[..d].to_ascii_uppercase()).copied()).unwrap_or(0);
+            let parent = name
+                .strip_prefix('@')
+                .and_then(|_| name.rfind('.'))
+                .and_then(|d| h.unames.get(&name[..d].to_ascii_uppercase()).copied())
+                .unwrap_or(0);
             h.groups.push(HlGroup::new(name, parent));
             h.unames.insert(name.to_ascii_uppercase(), h.groups.len());
         }
@@ -469,7 +522,10 @@ impl Highlights {
         if name.is_empty() || name.len() > MAX_SYN_NAME {
             return 0;
         }
-        self.unames.get(&name.to_ascii_uppercase()).copied().unwrap_or(0)
+        self.unames
+            .get(&name.to_ascii_uppercase())
+            .copied()
+            .unwrap_or(0)
     }
 
     /// `syn_check_group`: the number of group `name`, made (cleared) when it is not there; the message when the name is too long or
@@ -495,7 +551,10 @@ impl Highlights {
             }
         }
         let mut parent = 0;
-        if name.len() > 1 && name.starts_with('@') && let Some(dot) = name.rfind('.') {
+        if name.len() > 1
+            && name.starts_with('@')
+            && let Some(dot) = name.rfind('.')
+        {
             parent = self.syn_check_group(&name[..dot])?;
         }
         self.groups.push(HlGroup::new(name, parent));
@@ -515,7 +574,11 @@ impl Highlights {
 
     /// The name of group number `id` (`1 <= id <= highlight_num_groups()`).
     pub fn group_name(&self, id: i64) -> Option<&str> {
-        usize::try_from(id).ok().filter(|&i| i >= 1).and_then(|i| self.groups.get(i - 1)).map(|g| g.name.as_str())
+        usize::try_from(id)
+            .ok()
+            .filter(|&i| i >= 1)
+            .and_then(|i| self.groups.get(i - 1))
+            .map(|g| g.name.as_str())
     }
 
     /// Every group name, sorted (for completion).
@@ -588,7 +651,11 @@ impl Highlights {
                 let _ = self.do_highlight(cmd, reset, true, 80, false);
             }
         }
-        for cmd in if self.light { INIT_LIGHT.iter() } else { INIT_DARK.iter() } {
+        for cmd in if self.light {
+            INIT_LIGHT.iter()
+        } else {
+            INIT_DARK.iter()
+        } {
             let _ = self.do_highlight(cmd, reset, true, 80, false);
         }
         self.syn_init_cmdline_highlight(false, false);
@@ -649,8 +716,16 @@ impl Highlights {
     /// `synIDattr()`'s switch on `what` (`highlight_has_attr`, `highlight_color`, `get_highlight_name_ext`); `modec` is `c`, `g`
     /// or 0 (the `cterm` attributes, no color); `rgb` is `ui_rgb_attached()`.
     pub fn syn_id_attr(&self, id: i64, what: &str, modec: u8, rgb: bool) -> Option<String> {
-        let g = usize::try_from(id).ok().filter(|&i| i >= 1).and_then(|i| self.groups.get(i - 1))?;
-        let w: Vec<u8> = what.bytes().map(|c| c.to_ascii_lowercase()).chain(std::iter::repeat(0)).take(what.len().max(8) + 1).collect();
+        let g = usize::try_from(id)
+            .ok()
+            .filter(|&i| i >= 1)
+            .and_then(|i| self.groups.get(i - 1))?;
+        let w: Vec<u8> = what
+            .bytes()
+            .map(|c| c.to_ascii_lowercase())
+            .chain(std::iter::repeat(0))
+            .take(what.len().max(8) + 1)
+            .collect();
         let has = |flag: u32| {
             let attr = match modec {
                 b'g' => g.gui,
@@ -658,11 +733,19 @@ impl Highlights {
                 // `modec` 0: `sg_cterm`, as the C code reads it for anything but `g`.
                 _ => g.cterm,
             };
-            let on = if flag & HL_UNDERLINE_MASK != 0 { attr & HL_UNDERLINE_MASK == flag } else { attr & flag != 0 };
+            let on = if flag & HL_UNDERLINE_MASK != 0 {
+                attr & HL_UNDERLINE_MASK == flag
+            } else {
+                attr & flag != 0
+            };
             on.then(|| "1".to_string())
         };
         let color = || {
-            let (fg, font, sp) = (w[0] == b'f' && w[1] == b'g', w.starts_with(b"font"), w[0] == b's' && w[1] == b'p');
+            let (fg, font, sp) = (
+                w[0] == b'f' && w[1] == b'g',
+                w.starts_with(b"font"),
+                w[0] == b's' && w[1] == b'p',
+            );
             if !fg && !font && !sp && !(w[0] == b'b' && w[1] == b'g') {
                 return None;
             }
@@ -675,7 +758,9 @@ impl Highlights {
                     (g.bg_idx, g.rgb_bg)
                 };
                 if w[2] == b'#' && rgb {
-                    return (0..=0xff_ffff).contains(&val).then(|| format!("#{val:06x}"));
+                    return (0..=0xff_ffff)
+                        .contains(&val)
+                        .then(|| format!("#{val:06x}"));
                 }
                 // `coloridx_to_name`.
                 return match idx {
@@ -723,7 +808,11 @@ impl Highlights {
     /// What group number `id` draws.
     pub fn style_of_id(&self, id: usize, env: Env) -> Style {
         let id = self.final_id(id);
-        if id == 0 { Style::default() } else { self.groups[id - 1].style(env.gui) }
+        if id == 0 {
+            Style::default()
+        } else {
+            self.groups[id - 1].style(env.gui)
+        }
     }
 
     /// `syn_name2attr(name) != 0`: group `name` sets something (a group without settings, or `NONE`, draws nothing of its own).
@@ -746,8 +835,16 @@ impl Highlights {
         if id == 0 || !g.has_settings(false) {
             return super::cursor::Color::Default;
         }
-        let bg = (g.bg_idx != IDX_NONE && g.rgb_bg >= 0).then_some(((g.rgb_bg >> 16) as u8, (g.rgb_bg >> 8) as u8, g.rgb_bg as u8));
-        super::cursor::Color::Group { invisible: g.blend == 100, inverse: g.gui & HL_INVERSE != 0, bg }
+        let bg = (g.bg_idx != IDX_NONE && g.rgb_bg >= 0).then_some((
+            (g.rgb_bg >> 16) as u8,
+            (g.rgb_bg >> 8) as u8,
+            g.rgb_bg as u8,
+        ));
+        super::cursor::Color::Group {
+            invisible: g.blend == 100,
+            inverse: g.gui & HL_INVERSE != 0,
+            bg,
+        }
     }
 
     /// What a capture is drawn with: group `@name`, else the one of the longest prefix that has one
@@ -779,7 +876,15 @@ impl Highlights {
 
     /// `:highlight[!] args`: what it shows (rows, each starting with a line break), or its message. `columns` is the width of the screen
     /// and `sourcing` is true while a script, a function or `:execute` runs.
-    pub fn command(&mut self, args: &str, forceit: bool, columns: usize, sourcing: bool, sctx: (usize, usize), verbose: Option<&HashMap<usize, String>>) -> Result<String, String> {
+    pub fn command(
+        &mut self,
+        args: &str,
+        forceit: bool,
+        columns: usize,
+        sourcing: bool,
+        sctx: (usize, usize),
+        verbose: Option<&HashMap<usize, String>>,
+    ) -> Result<String, String> {
         (self.sid, self.lnum) = sctx;
         self.verbose = verbose.cloned();
         let r = self.do_highlight(args, forceit, false, columns, sourcing);
@@ -792,16 +897,29 @@ impl Highlights {
     fn list_one(&self, id: usize, columns: usize) -> (String, Option<String>) {
         let g = &self.groups[id - 1];
         // Not a specialized group if a parent is used instead.
-        if g.parent != 0 && g.cleared || self.filter.as_ref().is_some_and(|(re, force)| re.is_match(&g.name) == *force) {
+        if g.parent != 0 && g.cleared
+            || self
+                .filter
+                .as_ref()
+                .is_some_and(|(re, force)| re.is_match(&g.name) == *force)
+        {
             return (String::new(), None);
         }
-        let mut o = Out { text: String::new(), col: 0, columns };
+        let mut o = Out {
+            text: String::new(),
+            col: 0,
+            columns,
+        };
         let mut set_here: Option<String> = None;
         let mut didh = false;
         let attr_text = |mut flags: u32| {
             let mut s = String::new();
             for (name, flag) in ATTR_NAMES.iter().take_while(|a| a.1 != 0) {
-                let hit = if flag & HL_UNDERLINE_MASK != 0 { flags & HL_UNDERLINE_MASK == *flag } else { flags & flag != 0 };
+                let hit = if flag & HL_UNDERLINE_MASK != 0 {
+                    flags & HL_UNDERLINE_MASK == *flag
+                } else {
+                    flags & flag != 0
+                };
                 if hit {
                     if !s.is_empty() {
                         s.push(',');
@@ -826,8 +944,14 @@ impl Highlights {
         };
         let items: [(&str, Option<String>); 8] = [
             ("cterm", (g.cterm != 0).then(|| attr_text(g.cterm))),
-            ("ctermfg", (g.cterm_fg != 0).then(|| (g.cterm_fg - 1).to_string())),
-            ("ctermbg", (g.cterm_bg != 0).then(|| (g.cterm_bg - 1).to_string())),
+            (
+                "ctermfg",
+                (g.cterm_fg != 0).then(|| (g.cterm_fg - 1).to_string()),
+            ),
+            (
+                "ctermbg",
+                (g.cterm_bg != 0).then(|| (g.cterm_bg - 1).to_string()),
+            ),
             ("gui", (g.gui != 0).then(|| attr_text(g.gui))),
             ("guifg", color_text(g.fg_idx, g.rgb_fg)),
             ("guibg", color_text(g.bg_idx, g.rgb_bg)),
@@ -858,7 +982,10 @@ impl Highlights {
         if let Some(names) = &self.verbose
             && g.script_sid != 0
         {
-            let name = names.get(&g.script_sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", g.script_sid));
+            let name = names
+                .get(&g.script_sid)
+                .cloned()
+                .unwrap_or_else(|| format!("anonymous :source (script id {})", g.script_sid));
             let mut seg = format!("\n\tLast set from {name}");
             if g.script_lnum > 0 {
                 seg.push_str(&format!(" line {}", g.script_lnum));
@@ -877,7 +1004,11 @@ impl Highlights {
         if !init {
             self.groups[idx].set |= SG_GUI;
         }
-        let (color, cidx) = if arg != "NONE" { self.name_to_color(arg) } else { (-1, IDX_NONE) };
+        let (color, cidx) = if arg != "NONE" {
+            self.name_to_color(arg)
+        } else {
+            (-1, IDX_NONE)
+        };
         let g = &mut self.groups[idx];
         let (c, i) = match which {
             'f' => (&mut g.rgb_fg, &mut g.fg_idx),
@@ -909,7 +1040,14 @@ impl Highlights {
 
     /// `do_highlight`: the `:highlight` command. `init` is for the defaults, which never override what was set.
     #[allow(clippy::too_many_lines)]
-    fn do_highlight(&mut self, line: &str, forceit: bool, init: bool, columns: usize, sourcing: bool) -> Result<String, String> {
+    fn do_highlight(
+        &mut self,
+        line: &str,
+        forceit: bool,
+        init: bool,
+        columns: usize,
+        sourcing: bool,
+    ) -> Result<String, String> {
         let b = line.as_bytes();
         let at = |i: usize| b.get(i).copied().unwrap_or(0);
         // With no argument: every group.
@@ -939,7 +1077,10 @@ impl Highlights {
         if !doclear && !dolink && ends_excmd(at(linep)) {
             let id = self.name2id(word);
             if id == 0 {
-                return Err(format!("E411: Highlight group not found: {}", &line[line_i..]));
+                return Err(format!(
+                    "E411: Highlight group not found: {}",
+                    &line[line_i..]
+                ));
             }
             let (rows, set) = self.list_one(id, columns);
             self.verbose_out.extend(set);
@@ -952,13 +1093,23 @@ impl Highlights {
             let to_start = skipwhite(b, from_end);
             let to_end = skiptowhite(b, to_start);
             if ends_excmd(at(from_start)) || ends_excmd(at(to_start)) {
-                return Err(format!("E412: Not enough arguments: \":highlight link {}\"", &line[from_start.min(line.len())..]));
+                return Err(format!(
+                    "E412: Not enough arguments: \":highlight link {}\"",
+                    &line[from_start.min(line.len())..]
+                ));
             }
             if !ends_excmd(at(skipwhite(b, to_end))) {
-                return Err(format!("E413: Too many arguments: \":highlight link {}\"", &line[from_start..]));
+                return Err(format!(
+                    "E413: Too many arguments: \":highlight link {}\"",
+                    &line[from_start..]
+                ));
             }
             let from_id = self.syn_check_group(&line[from_start..from_end])?;
-            let to_id = if line[to_start..].starts_with("NONE") { 0 } else { self.syn_check_group(&line[to_start..to_end])? };
+            let to_id = if line[to_start..].starts_with("NONE") {
+                0
+            } else {
+                self.syn_check_group(&line[to_start..to_end])?
+            };
             if from_id > 0 {
                 let g = &mut self.groups[from_id - 1];
                 if dodefault && (forceit || g.deflink == 0) {
@@ -969,11 +1120,18 @@ impl Highlights {
             }
             if from_id > 0 && (!init || self.groups[from_id - 1].set == 0) {
                 // A group that has settings is not linked, unless there is a `!`.
-                if to_id > 0 && !forceit && !init && self.groups[from_id - 1].has_settings(dodefault) {
+                if to_id > 0
+                    && !forceit
+                    && !init
+                    && self.groups[from_id - 1].has_settings(dodefault)
+                {
                     if !sourcing && !dodefault {
                         return Err("E414: Group has settings, highlight link ignored".into());
                     }
-                } else if self.groups[from_id - 1].link != to_id || self.groups[from_id - 1].script_sid != self.sid || self.groups[from_id - 1].cleared {
+                } else if self.groups[from_id - 1].link != to_id
+                    || self.groups[from_id - 1].script_sid != self.sid
+                    || self.groups[from_id - 1].cleared
+                {
                     let g = &mut self.groups[from_id - 1];
                     if !init {
                         g.set |= SG_LINK;
@@ -1090,7 +1248,11 @@ impl Highlights {
                     "TERM" | "CTERM" | "GUI" => {
                         let (mut attr, mut off) = (0u32, 0usize);
                         while off < arg.len() {
-                            let hit = ATTR_NAMES.iter().rev().find(|(n, _)| arg.as_bytes()[off..].len() >= n.len() && arg.as_bytes()[off..off + n.len()].eq_ignore_ascii_case(n.as_bytes()));
+                            let hit = ATTR_NAMES.iter().rev().find(|(n, _)| {
+                                arg.as_bytes()[off..].len() >= n.len()
+                                    && arg.as_bytes()[off..off + n.len()]
+                                        .eq_ignore_ascii_case(n.as_bytes())
+                            });
                             let Some((n, flag)) = hit else {
                                 error = Some(format!("E418: Illegal value: {arg}"));
                                 break;
@@ -1139,7 +1301,12 @@ impl Highlights {
                             }
                             let color: i32;
                             if arg.as_bytes()[0].is_ascii_digit() {
-                                color = arg.bytes().take_while(u8::is_ascii_digit).fold(0i32, |n, d| n.wrapping_mul(10).wrapping_add(i32::from(d - b'0')));
+                                color = arg
+                                    .bytes()
+                                    .take_while(u8::is_ascii_digit)
+                                    .fold(0i32, |n, d| {
+                                        n.wrapping_mul(10).wrapping_add(i32::from(d - b'0'))
+                                    });
                             } else if arg.eq_ignore_ascii_case("fg") {
                                 if self.cterm_normal_fg != 0 {
                                     color = self.cterm_normal_fg - 1;
@@ -1155,10 +1322,17 @@ impl Highlights {
                                     break;
                                 }
                             } else {
-                                match CTERM_COLORS.iter().rev().find(|(n, _)| n.eq_ignore_ascii_case(arg)) {
+                                match CTERM_COLORS
+                                    .iter()
+                                    .rev()
+                                    .find(|(n, _)| n.eq_ignore_ascii_case(arg))
+                                {
                                     Some((_, n)) => color = *n,
                                     None => {
-                                        error = Some(format!("E421: Color name or number not recognized: {}", rest(key_start)));
+                                        error = Some(format!(
+                                            "E421: Color name or number not recognized: {}",
+                                            rest(key_start)
+                                        ));
                                         break;
                                     }
                                 }
@@ -1235,7 +1409,12 @@ fn c_strtol(s: &str) -> i32 {
         Some(r) => (true, r),
         None => (false, t.strip_prefix('+').unwrap_or(t)),
     };
-    let n = digits.bytes().take_while(u8::is_ascii_digit).fold(0i64, |n, d| n.wrapping_mul(10).wrapping_add(i64::from(d - b'0')));
+    let n = digits
+        .bytes()
+        .take_while(u8::is_ascii_digit)
+        .fold(0i64, |n, d| {
+            n.wrapping_mul(10).wrapping_add(i64::from(d - b'0'))
+        });
     (if neg { -n } else { n }) as i32
 }
 
@@ -1316,7 +1495,10 @@ impl Ui {
             pmenu_extra: s("Pmenu").combine(s("PmenuExtra")),
             pmenu_extra_sel: s("Pmenu").combine(s("PmenuExtraSel")),
             pmenu_match: s("Pmenu").combine(s("PmenuMatch")),
-            pmenu_match_sel: s("Pmenu").combine(s("PmenuSel")).combine(s("PmenuMatch")).combine(s("PmenuMatchSel")),
+            pmenu_match_sel: s("Pmenu")
+                .combine(s("PmenuSel"))
+                .combine(s("PmenuMatch"))
+                .combine(s("PmenuMatchSel")),
             question: s("Question"),
             pmenu_sbar: s("PmenuSbar"),
             pmenu_thumb: s("PmenuThumb"),
@@ -1336,62 +1518,65 @@ pub(super) mod test_palette {
 
     /// Default colors of the capture groups, as xterm 256 indexes (dark, light).
     const CAPTURE_COLORS: &[(&str, (u8, u8))] = &[
-    ("keyword", (176, 127)),
-    ("function", (75, 25)),
-    ("constructor", (179, 94)),
-    ("type", (179, 94)),
-    ("namespace", (179, 94)),
-    ("module", (179, 94)),
-    ("string", (114, 28)),
-    ("comment", (244, 245)),
-    ("constant", (209, 166)),
-    ("number", (209, 166)),
-    ("variable.builtin", (209, 166)),
-    ("property", (110, 31)),
-    ("variable.other.member", (110, 31)),
-    ("variable.parameter", (216, 130)),
-    ("parameter", (216, 130)),
-    ("operator", (146, 60)),
-    ("repeat", (176, 127)),
-    ("keyframes", (176, 127)),
-    ("media", (176, 127)),
-    ("import", (176, 127)),
-    ("charset", (176, 127)),
-    ("supports", (176, 127)),
-    ("conditional", (176, 127)),
-    ("exception", (176, 127)),
-    ("include", (176, 127)),
-    ("define", (176, 127)),
-    ("preproc", (176, 127)),
-    ("storageclass", (176, 127)),
-    ("boolean", (209, 166)),
-    ("float", (209, 166)),
-    ("character", (114, 28)),
-    ("field", (110, 31)),
-    ("method", (75, 25)),
-    ("text.title", (75, 25)),
-    ("text.strong", (209, 166)),
-    ("text.emphasis", (176, 127)),
-    ("text.literal", (114, 28)),
-    ("text.uri", (110, 31)),
-    ("text.reference", (110, 31)),
-    ("attribute", (179, 94)),
-    ("tag", (168, 125)),
-    ("label", (75, 25)),
-    ("escape", (73, 30)),
-    ("markup.heading", (75, 25)),
-    ("markup.bold", (209, 166)),
-    ("markup.italic", (176, 127)),
-    ("markup.raw", (114, 28)),
-    ("markup.link", (110, 31)),
-    ("markup.quote", (244, 245)),
-];
+        ("keyword", (176, 127)),
+        ("function", (75, 25)),
+        ("constructor", (179, 94)),
+        ("type", (179, 94)),
+        ("namespace", (179, 94)),
+        ("module", (179, 94)),
+        ("string", (114, 28)),
+        ("comment", (244, 245)),
+        ("constant", (209, 166)),
+        ("number", (209, 166)),
+        ("variable.builtin", (209, 166)),
+        ("property", (110, 31)),
+        ("variable.other.member", (110, 31)),
+        ("variable.parameter", (216, 130)),
+        ("parameter", (216, 130)),
+        ("operator", (146, 60)),
+        ("repeat", (176, 127)),
+        ("keyframes", (176, 127)),
+        ("media", (176, 127)),
+        ("import", (176, 127)),
+        ("charset", (176, 127)),
+        ("supports", (176, 127)),
+        ("conditional", (176, 127)),
+        ("exception", (176, 127)),
+        ("include", (176, 127)),
+        ("define", (176, 127)),
+        ("preproc", (176, 127)),
+        ("storageclass", (176, 127)),
+        ("boolean", (209, 166)),
+        ("float", (209, 166)),
+        ("character", (114, 28)),
+        ("field", (110, 31)),
+        ("method", (75, 25)),
+        ("text.title", (75, 25)),
+        ("text.strong", (209, 166)),
+        ("text.emphasis", (176, 127)),
+        ("text.literal", (114, 28)),
+        ("text.uri", (110, 31)),
+        ("text.reference", (110, 31)),
+        ("attribute", (179, 94)),
+        ("tag", (168, 125)),
+        ("label", (75, 25)),
+        ("escape", (73, 30)),
+        ("markup.heading", (75, 25)),
+        ("markup.bold", (209, 166)),
+        ("markup.italic", (176, 127)),
+        ("markup.raw", (114, 28)),
+        ("markup.link", (110, 31)),
+        ("markup.quote", (244, 245)),
+    ];
 
     impl Highlights {
         /// The groups of Neovim with the palette of rim before `light` or not (the user's commands, so a change of `'background'` keeps them).
         pub fn test_palette(light: bool) -> Highlights {
             // Made once for each background: every test editor gets a copy.
-            static PALETTES: [std::sync::LazyLock<Highlights>; 2] = [std::sync::LazyLock::new(|| Highlights::make_palette(false)), std::sync::LazyLock::new(|| Highlights::make_palette(true))];
+            static PALETTES: [std::sync::LazyLock<Highlights>; 2] = [
+                std::sync::LazyLock::new(|| Highlights::make_palette(false)),
+                std::sync::LazyLock::new(|| Highlights::make_palette(true)),
+            ];
             PALETTES[usize::from(light)].clone()
         }
 
@@ -1400,7 +1585,15 @@ pub(super) mod test_palette {
             let i = usize::from(light);
             let pick = |c: (u8, u8)| [c.0, c.1][i];
             for (n, c) in CAPTURE_COLORS {
-                h.command(&format!("@{n} ctermfg={}", pick(*c)), false, 80, false, (0, 0), None).unwrap();
+                h.command(
+                    &format!("@{n} ctermfg={}", pick(*c)),
+                    false,
+                    80,
+                    false,
+                    (0, 0),
+                    None,
+                )
+                .unwrap();
             }
             let ui = [
                 format!("LineNr ctermfg={}", [243, 244][i]),
@@ -1412,7 +1605,10 @@ pub(super) mod test_palette {
                 format!("Search ctermfg=16 ctermbg={}", [220, 228][i]),
                 "Visual cterm=reverse ctermfg=NONE ctermbg=NONE".to_string(),
                 "StatusLine cterm=reverse ctermfg=NONE ctermbg=NONE".to_string(),
-                format!("StatusLineNC ctermfg={} cterm=NONE ctermbg=NONE", [243, 244][i]),
+                format!(
+                    "StatusLineNC ctermfg={} cterm=NONE ctermbg=NONE",
+                    [243, 244][i]
+                ),
                 format!("VertSplit ctermfg={}", [243, 244][i]),
                 "ErrorMsg ctermfg=15 ctermbg=1".to_string(),
                 format!("WarningMsg ctermfg={}", [203, 160][i]),
@@ -1440,67 +1636,147 @@ mod tests {
         h.command(a, false, 80, false, (0, 0), None)
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn group_numbers_are_neovims() {
         let mut h = Highlights::default();
         // `hlID()` of Neovim v0.13.0 started with `-u NONE`.
-        assert_eq!([h.check_group("Normal"), h.check_group("Folded"), h.check_group("Search"), h.check_group("Comment"), h.check_group("@variable"), h.check_group("Visual")], [97, 28, 8, 125, 162, 24]);
-        assert_eq!((h.group_name(1), h.group_name(407), h.group_name(0), h.group_name(-1)), (Some("SpecialKey"), None, None, None));
+        assert_eq!(
+            [
+                h.check_group("Normal"),
+                h.check_group("Folded"),
+                h.check_group("Search"),
+                h.check_group("Comment"),
+                h.check_group("@variable"),
+                h.check_group("Visual")
+            ],
+            [97, 28, 8, 125, 162, 24]
+        );
+        assert_eq!(
+            (
+                h.group_name(1),
+                h.group_name(407),
+                h.group_name(0),
+                h.group_name(-1)
+            ),
+            (Some("SpecialKey"), None, None, None)
+        );
         // The case does not matter, the first spelling stays.
         assert_eq!(h.check_group("folded"), 28);
         // A new group takes the next number, and is cleared.
         assert_eq!(h.check_group("Mine"), 407);
         assert_eq!(h.check_group("MINE"), 407);
         assert_eq!(h.group_name(407), Some("Mine"));
-        assert_eq!(cmd(&mut h, "Mine"), Ok("\nMine           xxx cleared".into()));
+        assert_eq!(
+            cmd(&mut h, "Mine"),
+            Ok("\nMine           xxx cleared".into())
+        );
         // A name with a character it cannot have, or too long, makes nothing.
-        assert_eq!((h.check_group("a b"), h.check_group("a;b"), h.check_group(&"x".repeat(201))), (0, 0, 0));
+        assert_eq!(
+            (
+                h.check_group("a b"),
+                h.check_group("a;b"),
+                h.check_group(&"x".repeat(201))
+            ),
+            (0, 0, 0)
+        );
         assert_eq!(h.check_group("x-y.z@"), 408);
         // `@a.b.c` makes `@a.b` and `@a` first.
         assert_eq!(h.check_group("@s.t.u"), 411);
-        assert_eq!((h.group_name(409), h.group_name(410)), (Some("@s"), Some("@s.t")));
+        assert_eq!(
+            (h.group_name(409), h.group_name(410)),
+            (Some("@s"), Some("@s.t"))
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn groups_resolve_to_what_they_draw() {
         let mut h = Highlights::default();
-        let (dark, gui) = (Env { light: false, gui: false }, Env { light: false, gui: true });
+        let (dark, gui) = (
+            Env {
+                light: false,
+                gui: false,
+            },
+            Env {
+                light: false,
+                gui: true,
+            },
+        );
         // `Folded` has `guifg`/`guibg` only: a terminal without `termguicolors` draws nothing.
         assert_eq!(h.style("Folded", dark), Some(Style::default()));
         let g = h.style("Folded", gui).unwrap();
-        assert_eq!((g.fg, g.bg), (Some(Color::Rgb(0x9b, 0x9e, 0xa4)), Some(Color::Rgb(0x07, 0x08, 0x0d))));
+        assert_eq!(
+            (g.fg, g.bg),
+            (
+                Some(Color::Rgb(0x9b, 0x9e, 0xa4)),
+                Some(Color::Rgb(0x07, 0x08, 0x0d))
+            )
+        );
         // A link is followed, a cleared `@a.b` is its parent.
         assert_eq!(h.style("VertSplit", dark), h.style("Normal", dark));
         cmd(&mut h, "@x ctermfg=1").unwrap();
-        assert_eq!(h.capture("x.y.z", dark).and_then(|s| s.fg), Some(Color::Ansi(1)));
+        assert_eq!(
+            h.capture("x.y.z", dark).and_then(|s| s.fg),
+            Some(Color::Ansi(1))
+        );
         assert_eq!(h.capture("nothing.at.all", dark), None);
         // The `gui` values win under `termguicolors`, the `cterm` colors fill in the ones they do not give.
         cmd(&mut h, "Foo ctermfg=1 ctermbg=2 cterm=bold guifg=#010203").unwrap();
         let (c, g) = (h.style("Foo", dark).unwrap(), h.style("Foo", gui).unwrap());
-        assert_eq!((c.fg, c.bg, c.attrs), (Some(Color::Ansi(1)), Some(Color::Ansi(2)), Attrs::BOLD));
+        assert_eq!(
+            (c.fg, c.bg, c.attrs),
+            (Some(Color::Ansi(1)), Some(Color::Ansi(2)), Attrs::BOLD)
+        );
         // The attributes are the `gui` ones only: `cterm=bold` is not drawn under `termguicolors`.
-        assert_eq!((g.fg, g.bg, g.attrs), (Some(Color::Rgb(1, 2, 3)), Some(Color::Ansi(2)), Attrs(0)));
+        assert_eq!(
+            (g.fg, g.bg, g.attrs),
+            (Some(Color::Rgb(1, 2, 3)), Some(Color::Ansi(2)), Attrs(0))
+        );
         cmd(&mut h, "Foo gui=italic").unwrap();
         assert_eq!(h.style("Foo", gui).unwrap().attrs, Attrs::ITALIC);
         assert_eq!(h.style("Foo", dark).unwrap().attrs, Attrs::BOLD);
         assert_eq!(h.style("Nope", dark), None);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn the_background_picks_the_defaults_the_user_did_not_change() {
         let mut h = Highlights::default();
-        let dark = Env { light: false, gui: false };
+        let dark = Env {
+            light: false,
+            gui: false,
+        };
         let search = |h: &Highlights| h.style("Search", dark).map(|s| (s.fg, s.bg));
-        assert_eq!(search(&h), Some((Some(Color::Ansi(0)), Some(Color::Ansi(11)))));
+        assert_eq!(
+            search(&h),
+            Some((Some(Color::Ansi(0)), Some(Color::Ansi(11))))
+        );
         cmd(&mut h, "Visual ctermfg=5").unwrap();
         h.set_background(true);
-        assert_eq!(search(&h), Some((Some(Color::Ansi(15)), Some(Color::Ansi(3)))));
-        assert_eq!(h.style("Visual", dark).unwrap().fg, Some(Color::Ansi(5)), "the user's group stays");
+        assert_eq!(
+            search(&h),
+            Some((Some(Color::Ansi(15)), Some(Color::Ansi(3))))
+        );
+        assert_eq!(
+            h.style("Visual", dark).unwrap().fg,
+            Some(Color::Ansi(5)),
+            "the user's group stays"
+        );
         h.set_background(false);
-        assert_eq!(search(&h), Some((Some(Color::Ansi(0)), Some(Color::Ansi(11)))));
+        assert_eq!(
+            search(&h),
+            Some((Some(Color::Ansi(0)), Some(Color::Ansi(11))))
+        );
         // `Normal ctermbg=` says what the background is.
         cmd(&mut h, "Normal ctermbg=15").unwrap();
         assert_eq!(h.take_background_request(), Some(false));

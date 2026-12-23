@@ -143,14 +143,24 @@ fn pathcmp(p: &str, q: &str) -> Ordering {
             (None, None) => return Ordering::Equal,
             (None, Some(_)) => break true,
             (Some(_), None) => break false,
-            (Some(&a), Some(&b)) if if FIC { a.to_uppercase().next() != b.to_uppercase().next() } else { a != b } => {
+            (Some(&a), Some(&b))
+                if if FIC {
+                    a.to_uppercase().next() != b.to_uppercase().next()
+                } else {
+                    a != b
+                } =>
+            {
                 if a == '/' {
                     return Ordering::Less;
                 }
                 if b == '/' {
                     return Ordering::Greater;
                 }
-                return if FIC { a.to_uppercase().next().cmp(&b.to_uppercase().next()) } else { a.cmp(&b) };
+                return if FIC {
+                    a.to_uppercase().next().cmp(&b.to_uppercase().next())
+                } else {
+                    a.cmp(&b)
+                };
             }
             _ => i += 1,
         }
@@ -160,14 +170,22 @@ fn pathcmp(p: &str, q: &str) -> Ordering {
     if s.get(i + 1).is_none() && i > 0 && s[i - 1] != '/' && s.get(i) == Some(&'/') {
         return Ordering::Equal;
     }
-    if q_is_longer { Ordering::Less } else { Ordering::Greater }
+    if q_is_longer {
+        Ordering::Less
+    } else {
+        Ordering::Greater
+    }
 }
 
 impl Editor {
     /// `addfile`: `f` goes into the list when it exists (or `EW_NOTFOUND`) and is a file or a directory as asked.
     fn addfile(&self, ga: &mut Vec<String>, f: &str, flags: u32) {
         let path = std::path::Path::new(f);
-        let exists = if flags & EW_ALLLINKS != 0 { std::fs::symlink_metadata(path).is_ok() } else { path.exists() };
+        let exists = if flags & EW_ALLLINKS != 0 {
+            std::fs::symlink_metadata(path).is_ok()
+        } else {
+            path.exists()
+        };
         if flags & EW_NOTFOUND == 0 && !exists {
             return;
         }
@@ -183,7 +201,15 @@ impl Editor {
     }
 
     /// `do_path_expand`: the names that match the wildcards of `path`, from `wildoff` on, added to `ga` sorted.
-    fn do_path_expand(&mut self, ga: &mut Vec<String>, path: &str, wildoff: usize, flags: u32, didstar: bool, stardepth: &mut u32) -> usize {
+    fn do_path_expand(
+        &mut self,
+        ga: &mut Vec<String>,
+        path: &str,
+        wildoff: usize,
+        flags: u32,
+        didstar: bool,
+        stardepth: &mut u32,
+    ) -> usize {
         let start_len = ga.len();
         let pb = path.as_bytes();
         // The first component with a wildcard, with what comes before it.
@@ -200,7 +226,9 @@ impl Editor {
                     break;
                 }
                 s = buf.len() + 1;
-            } else if i >= wildoff && (b"*?[{~$".contains(&pb[i]) || (ic && (pb[i] as char).is_alphabetic())) {
+            } else if i >= wildoff
+                && (b"*?[{~$".contains(&pb[i]) || (ic && (pb[i] as char).is_alphabetic()))
+            {
                 e = Some(buf.len());
             }
             let l = path[i..].chars().next().map_or(1, char::len_utf8);
@@ -245,15 +273,23 @@ impl Editor {
             *stardepth -= 1;
         }
         let dirpart = String::from_utf8_lossy(&buf[..s]).into_owned();
-        let dirpath = if dirpart.is_empty() { "." } else { dirpart.as_str() };
+        let dirpath = if dirpart.is_empty() {
+            "."
+        } else {
+            dirpart.as_str()
+        };
         if let Ok(rd) = std::fs::read_dir(dirpath) {
-            let mut names: Vec<String> = rd.filter_map(|d| d.ok()).map(|d| d.file_name().to_string_lossy().into_owned()).collect();
+            let mut names: Vec<String> = rd
+                .filter_map(|d| d.ok())
+                .map(|d| d.file_name().to_string_lossy().into_owned())
+                .collect();
             // `scandir_next_with_dots`: `.` and `..` too.
             names.push(".".into());
             names.push("..".into());
             for name in names {
                 // `path_fnamencmp(path + len, name, e - s)`: the name starts with the component.
-                let hit = re.as_ref().is_some_and(|re| re.is_match(&name)) || (notwild && name.starts_with(comp.as_str()));
+                let hit = re.as_ref().is_some_and(|re| re.is_match(&name))
+                    || (notwild && name.starts_with(comp.as_str()));
                 if (name.starts_with('.') && !starts_with_dot) || !hit {
                     continue;
                 }
@@ -273,9 +309,17 @@ impl Editor {
                         *stardepth -= 1;
                     }
                 } else {
-                    let full = if rest.is_empty() { full } else { format!("{base}{}", backslash_halve(rest)) };
+                    let full = if rest.is_empty() {
+                        full
+                    } else {
+                        format!("{base}{}", backslash_halve(rest))
+                    };
                     let std_path = std::path::Path::new(&full);
-                    let there = if flags & EW_ALLLINKS != 0 { std::fs::symlink_metadata(std_path).is_ok() } else { std_path.exists() };
+                    let there = if flags & EW_ALLLINKS != 0 {
+                        std::fs::symlink_metadata(std_path).is_ok()
+                    } else {
+                        std_path.exists()
+                    };
                     if there {
                         self.addfile(ga, &full, flags);
                     }
@@ -316,7 +360,12 @@ impl Editor {
 
     /// `get_cmd_output`: what the shell writes for `cmd`, errors included.
     fn get_cmd_output(&self, cmd: &str) -> Option<String> {
-        let out = std::process::Command::new(self.shell()).arg("-c").arg(format!("({cmd}) 2>&1")).stdin(std::process::Stdio::null()).output().ok()?;
+        let out = std::process::Command::new(self.shell())
+            .arg("-c")
+            .arg(format!("({cmd}) 2>&1"))
+            .stdin(std::process::Stdio::null())
+            .output()
+            .ok()?;
         Some(String::from_utf8_lossy(&out.stdout).into_owned())
     }
 
@@ -344,7 +393,11 @@ impl Editor {
             GlobStar,
         }
         let mut style = Style::Echo;
-        if pats.len() == 1 && pats[0].starts_with('`') && pats[0].len() > 2 && pats[0].ends_with('`') {
+        if pats.len() == 1
+            && pats[0].starts_with('`')
+            && pats[0].len() > 2
+            && pats[0].ends_with('`')
+        {
             style = Style::Bt;
         } else if sh.len() >= 3 {
             if sh.ends_with("csh") {
@@ -360,7 +413,8 @@ impl Editor {
                 style = Style::VimGlob;
             }
         }
-        let tempname = std::env::temp_dir().join(format!("rim-glob-{}-{}", std::process::id(), self.next_buf));
+        let tempname =
+            std::env::temp_dir().join(format!("rim-glob-{}-{}", std::process::id(), self.next_buf));
         let temp = tempname.to_string_lossy().into_owned();
         let vimglob = "vimglob() { while [ $# -ge 1 ]; do echo \"$1\"; shift; done }; vimglob >";
         let globstar = "[[ ${BASH_VERSINFO[0]} -ge 4 ]] && shopt -s globstar; ";
@@ -375,7 +429,11 @@ impl Editor {
             command.push('>');
         } else {
             if style == Style::Glob {
-                command.push_str(if flags & EW_NOTFOUND != 0 { "set nonomatch; " } else { "unset nonomatch; " });
+                command.push_str(if flags & EW_NOTFOUND != 0 {
+                    "set nonomatch; "
+                } else {
+                    "unset nonomatch; "
+                });
             }
             command.push_str(match style {
                 Style::Glob => "glob >",
@@ -400,11 +458,17 @@ impl Editor {
                         intick = !intick;
                     } else if c == '\\' && j + 1 < b.len() {
                         // A backslash is dropped and the char taken literally; kept inside backticks, before a special char and before a backtick.
-                        if intick || SHELL_SPECIAL.as_bytes().contains(&b[j + 1]) || b[j + 1] == b'`' {
+                        if intick
+                            || SHELL_SPECIAL.as_bytes().contains(&b[j + 1])
+                            || b[j + 1] == b'`'
+                        {
                             command.push('\\');
                         }
                         j += 1;
-                    } else if !intick && (flags & EW_KEEPDOLLAR == 0 || c != '$') && SHELL_SPECIAL.as_bytes().contains(&b[j]) {
+                    } else if !intick
+                        && (flags & EW_KEEPDOLLAR == 0 || c != '$')
+                        && SHELL_SPECIAL.as_bytes().contains(&b[j])
+                    {
                         command.push('\\');
                     }
                     let l = p[j..].chars().next().map_or(1, char::len_utf8);
@@ -422,21 +486,54 @@ impl Editor {
         } else if style == Style::Glob && !pats.iter().any(|p| p.contains('$')) {
             cmd.arg("-f");
         }
-        let status = cmd.arg("-c").arg(&command).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).status();
+        let status = cmd
+            .arg("-c")
+            .arg(&command)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
         let _ = ampersand;
-        let notfound = |s: &Self| if flags & EW_NOTFOUND != 0 { Some(save(pats)) } else { let _ = s; None };
+        let notfound = |s: &Self| {
+            if flags & EW_NOTFOUND != 0 {
+                Some(save(pats))
+            } else {
+                let _ = s;
+                None
+            }
+        };
         let ok = status.is_ok_and(|s| s.success());
         if !ok {
             let _ = std::fs::remove_file(&tempname);
-            return if style == Style::Bt { None } else { notfound(self) };
+            return if style == Style::Bt {
+                None
+            } else {
+                notfound(self)
+            };
         }
-        let Ok(raw) = std::fs::read(&tempname) else { return notfound(self) };
+        let Ok(raw) = std::fs::read(&tempname) else {
+            return notfound(self);
+        };
         let _ = std::fs::remove_file(&tempname);
         let text = String::from_utf8_lossy(&raw).into_owned();
         let names: Vec<String> = match style {
-            Style::Echo => text.trim_end_matches('\n').split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect(),
-            Style::Bt | Style::VimGlob | Style::GlobStar => text.split('\n').map(|l| l.trim_start_matches([' ', '\t'])).filter(|l| !l.is_empty()).map(str::to_string).collect(),
-            _ => text.split('\0').filter(|s| !s.is_empty()).map(str::to_string).collect(),
+            Style::Echo => text
+                .trim_end_matches('\n')
+                .split(' ')
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect(),
+            Style::Bt | Style::VimGlob | Style::GlobStar => text
+                .split('\n')
+                .map(|l| l.trim_start_matches([' ', '\t']))
+                .filter(|l| !l.is_empty())
+                .map(str::to_string)
+                .collect(),
+            _ => text
+                .split('\0')
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect(),
         };
         if names.is_empty() {
             return notfound(self);
@@ -457,14 +554,20 @@ impl Editor {
             }
             out.push(p);
         }
-        if out.is_empty() { notfound(self) } else { Some(out) }
+        if out.is_empty() {
+            notfound(self)
+        } else {
+            Some(out)
+        }
     }
 
     /// `gen_expand_wildcards`.
     fn gen_expand_wildcards(&mut self, pats: &[&str], flags: u32) -> Option<Vec<String>> {
         // A char only the shell can handle: it expands everything.
         for p in pats {
-            if has_special_wildchar(p, flags) && !(vim_backtick(p) && p.as_bytes().get(1) == Some(&b'=')) {
+            if has_special_wildchar(p, flags)
+                && !(vim_backtick(p) && p.as_bytes().get(1) == Some(&b'='))
+            {
                 return self.os_expand_wildcards(pats, flags);
             }
         }
@@ -488,7 +591,11 @@ impl Editor {
                     p = e;
                 }
                 if path_has_exp_wildcard(&p) || flags & EW_ICASE != 0 {
-                    if flags & (EW_PATH | EW_CDPATH) != 0 && !p.starts_with(['/', '~']) && !p.starts_with("./") && !p.starts_with("../") {
+                    if flags & (EW_PATH | EW_CDPATH) != 0
+                        && !p.starts_with(['/', '~'])
+                        && !p.starts_with("./")
+                        && !p.starts_with("../")
+                    {
                         // :find completion where 'path' is used.
                         let found = self.expand_in_path(&p, flags, flags & EW_CDPATH != 0);
                         add_pat = found.len() as i32;
@@ -496,13 +603,22 @@ impl Editor {
                         did_expand_in_path = true;
                     } else {
                         let mut depth = 0;
-                        add_pat = self.do_path_expand(&mut ga, &p, 0, flags, false, &mut depth) as i32;
+                        add_pat =
+                            self.do_path_expand(&mut ga, &p, 0, flags, false, &mut depth) as i32;
                     }
                 }
             }
             if add_pat == -1 || (add_pat == 0 && flags & EW_NOTFOUND != 0) {
                 let t = backslash_halve(&p);
-                self.addfile(&mut ga, &t, if flags & EW_NOTFOUND != 0 { flags | EW_DIR | EW_FILE } else { flags });
+                self.addfile(
+                    &mut ga,
+                    &t,
+                    if flags & EW_NOTFOUND != 0 {
+                        flags | EW_DIR | EW_FILE
+                    } else {
+                        flags
+                    },
+                );
             }
             if did_expand_in_path && !ga.is_empty() && flags & (EW_PATH | EW_CDPATH) != 0 {
                 self.uniquefy_paths(&mut ga, &p, flags & EW_CDPATH != 0);
@@ -528,7 +644,11 @@ impl Editor {
     }
 
     /// `expand_wildcards`: `gen_expand_wildcards`, then the names of `'wildignore'` go and those of `'suffixes'` move to the end.
-    pub(in crate::editor) fn expand_wildcards(&mut self, pats: &[&str], flags: u32) -> Option<Vec<String>> {
+    pub(in crate::editor) fn expand_wildcards(
+        &mut self,
+        pats: &[&str],
+        flags: u32,
+    ) -> Option<Vec<String>> {
         let mut files = self.gen_expand_wildcards(pats, flags)?;
         if flags & EW_KEEPALL != 0 {
             return Some(files);
@@ -542,19 +662,26 @@ impl Editor {
             });
         }
         if files.len() > 1 {
-            let (plain, suffixed): (Vec<String>, Vec<String>) = files.into_iter().partition(|f| !self.match_suffix(f));
+            let (plain, suffixed): (Vec<String>, Vec<String>) =
+                files.into_iter().partition(|f| !self.match_suffix(f));
             files = plain.into_iter().chain(suffixed).collect();
         }
         if files.is_empty() { None } else { Some(files) }
     }
 
     /// `expand_wildcards_eval`: the pattern first goes through `eval_vars` when it starts with `%`, `#` or `<`.
-    pub(in crate::editor) fn expand_wildcards_eval(&mut self, pat: &str, flags: u32) -> Option<Vec<String>> {
+    pub(in crate::editor) fn expand_wildcards_eval(
+        &mut self,
+        pat: &str,
+        flags: u32,
+    ) -> Option<Vec<String>> {
         let mut exp = pat.to_string();
         let mut eval_pat = None;
         let mut star_follows = false;
         let cur_alt = pat.starts_with(['%', '#']);
-        if (cur_alt || pat.starts_with('<')) && let super::evalvars::Vars::Repl { text, used, .. } = self.eval_vars(pat, 0, true) {
+        if (cur_alt || pat.starts_with('<'))
+            && let super::evalvars::Vars::Repl { text, used, .. } = self.eval_vars(pat, 0, true)
+        {
             star_follows = &pat[used..] == "*";
             exp = format!("{text}{}", &pat[used..]);
             eval_pat = Some(text);
@@ -576,7 +703,15 @@ impl Editor {
             }
             return None;
         };
-        let non_suf = if files.len() > 1 { files.iter().take(2).filter(|f| self.match_suffix(f)).count() } else { 1 };
+        let non_suf = if files.len() > 1 {
+            files
+                .iter()
+                .take(2)
+                .filter(|f| self.match_suffix(f))
+                .count()
+        } else {
+            1
+        };
         if non_suf != 1 {
             self.error("E77: Too many file names (glob not allowed)");
             return None;
@@ -585,16 +720,39 @@ impl Editor {
     }
 
     /// `expand()` of a string that is no special one: `ExpandOne(WILD_ALL)` or the list of matches.
-    pub(in crate::editor) fn expand_files_list(&mut self, pat: &str, keep_all: bool, notfound: bool) -> Vec<String> {
-        let flags = EW_FILE | EW_DIR | if notfound { EW_NOTFOUND } else { 0 } | if keep_all { EW_KEEPALL } else { 0 } | EW_SILENT;
+    pub(in crate::editor) fn expand_files_list(
+        &mut self,
+        pat: &str,
+        keep_all: bool,
+        notfound: bool,
+    ) -> Vec<String> {
+        let flags = EW_FILE
+            | EW_DIR
+            | if notfound { EW_NOTFOUND } else { 0 }
+            | if keep_all { EW_KEEPALL } else { 0 }
+            | EW_SILENT;
         self.expand_wildcards_eval(pat, flags).unwrap_or_default()
     }
 }
 
 impl Editor {
     /// `glob()`: `ExpandOne(WILD_ALL)` with no `WILD_LIST_NOTFOUND`.
-    pub(in crate::editor) fn expand_glob(&mut self, pat: &str, keep_all: bool, alllinks: bool) -> Vec<String> {
-        let flags = EW_FILE | EW_DIR | EW_SILENT | if keep_all { EW_KEEPALL } else { 0 } | if alllinks { EW_ALLLINKS } else { 0 } | if self.buf.opts.wildignorecase { EW_ICASE } else { 0 };
+    pub(in crate::editor) fn expand_glob(
+        &mut self,
+        pat: &str,
+        keep_all: bool,
+        alllinks: bool,
+    ) -> Vec<String> {
+        let flags = EW_FILE
+            | EW_DIR
+            | EW_SILENT
+            | if keep_all { EW_KEEPALL } else { 0 }
+            | if alllinks { EW_ALLLINKS } else { 0 }
+            | if self.buf.opts.wildignorecase {
+                EW_ICASE
+            } else {
+                0
+            };
         self.expand_wildcards_eval(pat, flags).unwrap_or_default()
     }
 }

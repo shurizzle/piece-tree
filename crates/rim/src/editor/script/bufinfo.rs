@@ -60,24 +60,52 @@ impl Editor {
         }
         let Some(b) = self.buffer(id) else { return 1 };
         // `find_wininfo`: this window's entry, else the first one; none is line 1.
-        b.wininfo.iter().find(|w| w.win == Some(self.win.id)).or(b.wininfo.first()).map_or(1, |w| w.lnum as i64)
+        b.wininfo
+            .iter()
+            .find(|w| w.win == Some(self.win.id))
+            .or(b.wininfo.first())
+            .map_or(1, |w| w.lnum as i64)
     }
 
     /// `get_buffer_info`.
     fn get_buffer_info(&self, id: usize) -> Value {
         let b = self.buffer(id).expect("a known buffer");
-        let windows: Vec<Value> = self.all_tab_windows().into_iter().filter(|w| self.win_buf(*w) == id).map(|w| int(w as i64)).collect();
+        let windows: Vec<Value> = self
+            .all_tab_windows()
+            .into_iter()
+            .filter(|w| self.win_buf(*w) == id)
+            .map(|w| int(w as i64))
+            .collect();
         let mut items = vec![
             ("bufnr", int(id as i64)),
-            ("name", Value::Str(b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default().into())),
+            (
+                "name",
+                Value::Str(
+                    b.path
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default()
+                        .into(),
+                ),
+            ),
             ("lnum", int(self.buflist_findlnum(id))),
-            ("linecount", int(if b.unloaded { 1 } else { b.doc.text().line_count() as i64 })),
+            (
+                "linecount",
+                int(if b.unloaded {
+                    1
+                } else {
+                    b.doc.text().line_count() as i64
+                }),
+            ),
             ("loaded", int(i64::from(!b.unloaded))),
             ("listed", int(i64::from(b.listed))),
             ("changed", int(i64::from(b.is_dirty()))),
             ("changedtick", int(b.changedtick as i64)),
             ("hidden", int(i64::from(!b.unloaded && windows.is_empty()))),
-            ("command", int(i64::from(self.cmdwin.as_ref().is_some_and(|c| c.buf == id)))),
+            (
+                "command",
+                int(i64::from(self.cmdwin.as_ref().is_some_and(|c| c.buf == id))),
+            ),
             ("variables", {
                 b.sync_tick();
                 Value::Dict(b.vars.clone())
@@ -93,7 +121,14 @@ impl Editor {
     }
 
     fn win_ref(&self, id: usize) -> &crate::editor::windows::Window {
-        if id == self.win.id { &self.win } else { self.windows.iter().find(|w| w.id == id).expect("a known window") }
+        if id == self.win.id {
+            &self.win
+        } else {
+            self.windows
+                .iter()
+                .find(|w| w.id == id)
+                .expect("a known window")
+        }
     }
 
     fn win_view_of(&self, id: usize) -> (usize, usize) {
@@ -142,7 +177,14 @@ impl Editor {
 
     /// The buffer window `id` shows.
     pub(in crate::editor) fn win_buf(&self, id: usize) -> usize {
-        if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.buf) }
+        if id == self.win.id {
+            self.buf.id
+        } else {
+            self.windows
+                .iter()
+                .find(|w| w.id == id)
+                .map_or(0, |w| w.buf)
+        }
     }
 }
 
@@ -153,7 +195,15 @@ pub(super) fn f_bufadd(e: &mut Editor, a: &[Value]) -> Value {
     }
     let path = crate::editor::fname(&name);
     // `buflist_new`: a name that is in the list gives its buffer.
-    let found = e.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| crate::editor::buffers::same_file(p, &path))).map(|b| b.id);
+    let found = e
+        .all_buffers()
+        .iter()
+        .find(|b| {
+            b.path
+                .as_deref()
+                .is_some_and(|p| crate::editor::buffers::same_file(p, &path))
+        })
+        .map(|b| b.id);
     int(found.unwrap_or_else(|| {
         let id = e.buflist_add(&path.display().to_string());
         e.set_sfname(id, &name);
@@ -175,7 +225,11 @@ pub(super) fn f_bufload(e: &mut Editor, a: &[Value]) -> Value {
 /// `get_var_from` for a buffer: the variable, the option or all of them; `default` when there is none.
 pub(super) fn f_getbufvar(e: &mut Editor, a: &[Value]) -> Value {
     let name = e.str_chk(&a[1]);
-    let buf = if check_str_or_nr(e, &a[0]) { e.tv_get_buf(&a[0]) } else { None };
+    let buf = if check_str_or_nr(e, &a[0]) {
+        e.tv_get_buf(&a[0])
+    } else {
+        None
+    };
     let found = match (name, buf) {
         (Some(name), Some(id)) => e.with_buffer(id, |e| {
             if let Some(opt) = name.strip_prefix('&') {
@@ -193,7 +247,11 @@ pub(super) fn f_getbufvar(e: &mut Editor, a: &[Value]) -> Value {
         }),
         _ => None,
     };
-    found.unwrap_or_else(|| a.get(2).cloned().unwrap_or_else(|| Value::Str(String::new().into())))
+    found.unwrap_or_else(|| {
+        a.get(2)
+            .cloned()
+            .unwrap_or_else(|| Value::Str(String::new().into()))
+    })
 }
 
 pub(super) fn f_setbufvar(e: &mut Editor, a: &[Value]) -> Value {
@@ -202,7 +260,9 @@ pub(super) fn f_setbufvar(e: &mut Editor, a: &[Value]) -> Value {
     }
     let name = e.str_chk(&a[1]);
     let buf = e.tv_get_buf(&a[0]);
-    let (Some(name), Some(id)) = (name, buf) else { return int(0) };
+    let (Some(name), Some(id)) = (name, buf) else {
+        return int(0);
+    };
     let value = a[2].clone();
     e.with_buffer(id, |e| {
         if let Some(opt) = name.strip_prefix('&') {
@@ -227,7 +287,11 @@ pub(super) fn f_getbufinfo(e: &mut Editor, a: &[Value]) -> Value {
         Some(Value::Dict(d)) => {
             filtered = true;
             let get = |k: &str| d.borrow().get(k).cloned();
-            for (k, flag) in [("buflisted", &mut listed), ("bufloaded", &mut loaded), ("bufmodified", &mut modified)] {
+            for (k, flag) in [
+                ("buflisted", &mut listed),
+                ("bufloaded", &mut loaded),
+                ("bufmodified", &mut modified),
+            ] {
                 if let Some(v) = get(k) {
                     *flag = e.nr(&v) != 0;
                 }
@@ -250,7 +314,9 @@ pub(super) fn f_getbufinfo(e: &mut Editor, a: &[Value]) -> Value {
             continue;
         }
         let b = e.buffer(id).expect("listed");
-        if filtered && ((loaded && b.unloaded) || (listed && !b.listed) || (modified && !b.is_dirty())) {
+        if filtered
+            && ((loaded && b.unloaded) || (listed && !b.listed) || (modified && !b.is_dirty()))
+        {
             continue;
         }
         out.push(e.get_buffer_info(id));
@@ -263,7 +329,10 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
         None => None,
         Some(v) => {
             let id = e.nr(v);
-            match usize::try_from(id).ok().filter(|&i| e.tab_of_win(i).is_some()) {
+            match usize::try_from(id)
+                .ok()
+                .filter(|&i| e.tab_of_win(i).is_some())
+            {
                 Some(w) => Some(w),
                 None => return Value::list(Vec::new()),
             }
@@ -284,43 +353,57 @@ pub(super) fn f_getwininfo(e: &mut Editor, a: &[Value]) -> Value {
 
 impl Editor {
     /// `get_win_info` of the windows `ids` of tab page `tp`, which is current.
-    fn wininfo_of_tab(&mut self, tp: usize, ids: &[usize], want: Option<usize>, out: &mut Vec<Value>) {
-    let e = self;
-    let mut winnr = 0;
-    for &id in ids {
-        winnr += i64::from(e.win_has_winnr(id));
-        if want.is_some_and(|w| w != id) {
-            continue;
+    fn wininfo_of_tab(
+        &mut self,
+        tp: usize,
+        ids: &[usize],
+        want: Option<usize>,
+        out: &mut Vec<Value>,
+    ) {
+        let e = self;
+        let mut winnr = 0;
+        for &id in ids {
+            winnr += i64::from(e.win_has_winnr(id));
+            if want.is_some_and(|w| w != id) {
+                continue;
+            }
+            let Some((row, col, width, height)) = e.win_box(id) else {
+                continue;
+            };
+            // A float has its own status line when its 'statusline' is set.
+            let status = e.status_height(id);
+            let (top, left) = e.win_view_of(id);
+            let buf = e.win_buf(id);
+            let lines = e.buffer(buf).map_or(0, |b| b.doc.text().line_count());
+            let textoff = e.win_col_off_of(id, lines, height);
+            let botline = e.win_botline(id, height, width.saturating_sub(textoff));
+            let vars = e.win_vars_of(id);
+            out.push(dict(vec![
+                ("tabnr", int(tp as i64 + 1)),
+                ("winnr", int(if e.win_has_winnr(id) { winnr } else { 0 })),
+                ("winid", int(id as i64)),
+                ("height", int(height as i64)),
+                ("status_height", int(status as i64)),
+                ("winrow", int(row + 1)),
+                ("topline", int(top as i64 + 1)),
+                ("botline", int(botline as i64)),
+                ("leftcol", int(left as i64)),
+                ("winbar", int(e.above_of(id) as i64)),
+                ("width", int(width as i64)),
+                ("bufnr", int(buf as i64)),
+                ("wincol", int(col + 1)),
+                ("textoff", int(textoff as i64)),
+                ("terminal", int(0)),
+                ("quickfix", int(i64::from(e.win_shows_qf(id)))),
+                (
+                    "loclist",
+                    int(i64::from(
+                        e.win_shows_qf(id)
+                            && e.window_by_id(id).is_some_and(|w| w.llist_ref.is_some()),
+                    )),
+                ),
+                ("variables", Value::Dict(vars)),
+            ]));
         }
-        let Some((row, col, width, height)) = e.win_box(id) else { continue };
-        // A float has its own status line when its 'statusline' is set.
-        let status = e.status_height(id);
-        let (top, left) = e.win_view_of(id);
-        let buf = e.win_buf(id);
-        let lines = e.buffer(buf).map_or(0, |b| b.doc.text().line_count());
-        let textoff = e.win_col_off_of(id, lines, height);
-        let botline = e.win_botline(id, height, width.saturating_sub(textoff));
-        let vars = e.win_vars_of(id);
-        out.push(dict(vec![
-            ("tabnr", int(tp as i64 + 1)),
-            ("winnr", int(if e.win_has_winnr(id) { winnr } else { 0 })),
-            ("winid", int(id as i64)),
-            ("height", int(height as i64)),
-            ("status_height", int(status as i64)),
-            ("winrow", int(row + 1)),
-            ("topline", int(top as i64 + 1)),
-            ("botline", int(botline as i64)),
-            ("leftcol", int(left as i64)),
-            ("winbar", int(e.above_of(id) as i64)),
-            ("width", int(width as i64)),
-            ("bufnr", int(buf as i64)),
-            ("wincol", int(col + 1)),
-            ("textoff", int(textoff as i64)),
-            ("terminal", int(0)),
-            ("quickfix", int(i64::from(e.win_shows_qf(id)))),
-            ("loclist", int(i64::from(e.win_shows_qf(id) && e.window_by_id(id).is_some_and(|w| w.llist_ref.is_some())))),
-            ("variables", Value::Dict(vars)),
-        ]));
-    }
     }
 }

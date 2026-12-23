@@ -4,7 +4,10 @@
 //! Lua); a Funcref reaches the API as nil, as in Neovim.
 
 use super::auevents::EVENT_NAMES;
-use super::autocmd::{AUGROUP_ALL, AUGROUP_DEFAULT, AUGROUP_ERROR, NUM_EVENTS, aucmd_span_pattern, event_nr2name, is_buflocal};
+use super::autocmd::{
+    AUGROUP_ALL, AUGROUP_DEFAULT, AUGROUP_ERROR, NUM_EVENTS, aucmd_span_pattern, event_nr2name,
+    is_buflocal,
+};
 use super::usercmd::{api_bool, api_err, api_type, find_buffer, keydict};
 use super::value::{DictMap, Value};
 use crate::editor::Editor;
@@ -20,13 +23,29 @@ fn get<'a>(o: &'a Opts, k: &str) -> Option<&'a Value> {
 
 /// The type a Funcref has once it is an API object: nil.
 fn obj_type(v: &Value) -> &'static str {
-    if matches!(v, Value::Func(_) | Value::Partial(_)) { "nil" } else { api_type(v) }
+    if matches!(v, Value::Func(_) | Value::Partial(_)) {
+        "nil"
+    } else {
+        api_type(v)
+    }
 }
 
 /// The keys of a `Dict(...)` argument, with the typed ones checked (`api_dict_to_keydict`).
-fn opts(a: &Value, keys: &[(&str, &str)], fname: &str, argn: usize, set: &str) -> Result<Opts, String> {
+fn opts(
+    a: &Value,
+    keys: &[(&str, &str)],
+    fname: &str,
+    argn: usize,
+    set: &str,
+) -> Result<Opts, String> {
     let names: Vec<&str> = keys.iter().map(|k| k.0).collect();
-    let o = keydict(a, &names).map_err(|m| if m.is_empty() { format!("Wrong type for argument {argn} when calling {fname}, expecting Dict({set}) *") } else { m })?;
+    let o = keydict(a, &names).map_err(|m| {
+        if m.is_empty() {
+            format!("Wrong type for argument {argn} when calling {fname}, expecting Dict({set}) *")
+        } else {
+            m
+        }
+    })?;
     for (k, v) in &o {
         let ty = keys.iter().find(|n| n.0 == k).map_or("", |n| n.1);
         let ok = match ty {
@@ -51,18 +70,27 @@ fn flag(o: &Opts, k: &str) -> bool {
 
 /// `GET_ONE_EVENT`: `event_name2nr_str`, the whole string is the name.
 fn one_event(s: &str) -> Result<usize, String> {
-    EVENT_NAMES.iter().find(|e| e.0.eq_ignore_ascii_case(s)).map(|e| e.1).ok_or_else(|| format!("Invalid 'event': '{s}'"))
+    EVENT_NAMES
+        .iter()
+        .find(|e| e.0.eq_ignore_ascii_case(s))
+        .map(|e| e.1)
+        .ok_or_else(|| format!("Invalid 'event': '{s}'"))
 }
 
 /// `check_string_array`.
 fn string_array(v: &Value, name: &str) -> Result<Vec<String>, String> {
-    let Value::List(l) = v else { unreachable!("an Array") };
+    let Value::List(l) = v else {
+        unreachable!("an Array")
+    };
     l.borrow()
         .iter()
         .map(|i| match i {
             Value::Str(s) if s.contains('\n') => Err(format!("'{name}' item contains newlines")),
             Value::Str(s) => Ok(s.to_string()),
-            _ => Err(format!("Invalid '{name}' item: expected String, got {}", obj_type(i))),
+            _ => Err(format!(
+                "Invalid '{name}' item: expected String, got {}",
+                obj_type(i)
+            )),
         })
         .collect()
 }
@@ -73,7 +101,10 @@ fn string_or_array(v: Option<&Value>, k: &str, required: bool) -> Result<Vec<Str
         Some(Value::Str(s)) => Ok(vec![s.to_string()]),
         Some(l @ Value::List(_)) => string_array(l, k),
         None if !required => Ok(Vec::new()),
-        v => Err(format!("Invalid '{k}': expected Array or String, got {}", v.map_or("nil", obj_type))),
+        v => Err(format!(
+            "Invalid '{k}': expected Array or String, got {}",
+            v.map_or("nil", obj_type)
+        )),
     }
 }
 
@@ -112,8 +143,14 @@ fn handle(v: &Option<Value>) -> i64 {
 impl Editor {
     /// `augroup_exists(augroup_name(n))`.
     fn group_by_nr(&self, n: i64) -> bool {
-        let Ok(g) = i32::try_from(n) else { return false };
-        g != 0 && self.au.augroup_name(g).is_some_and(|name| self.au.augroup_find(name) > 0)
+        let Ok(g) = i32::try_from(n) else {
+            return false;
+        };
+        g != 0
+            && self
+                .au
+                .augroup_name(g)
+                .is_some_and(|name| self.au.augroup_find(name) > 0)
     }
 
     /// `get_augroup_from_object`.
@@ -126,12 +163,21 @@ impl Editor {
             },
             Some(Value::Int(n)) if self.group_by_nr(*n) => Ok(*n as i32),
             Some(Value::Int(n)) => Err(format!("Invalid 'group': {n}")),
-            Some(v) => Err(format!("Invalid 'group': expected String or Integer, got {}", obj_type(v))),
+            Some(v) => Err(format!(
+                "Invalid 'group': expected String or Integer, got {}",
+                obj_type(v)
+            )),
         }
     }
 
     /// `get_patterns_from_pattern_or_buf`.
-    fn patterns_or_buf(&self, pattern: Option<&Value>, has_buf: bool, buf: i64, fallback: &str) -> Result<Vec<String>, String> {
+    fn patterns_or_buf(
+        &self,
+        pattern: Option<&Value>,
+        has_buf: bool,
+        buf: i64,
+        fallback: &str,
+    ) -> Result<Vec<String>, String> {
         let mut out = Vec::new();
         match pattern {
             None if has_buf => out.push(format!("<buffer={}>", find_buffer(self, buf)?)),
@@ -142,7 +188,12 @@ impl Editor {
                     span_patterns(&s, &mut out);
                 }
             }
-            Some(v) => return Err(format!("Invalid 'pattern': expected String or Table, got {}", obj_type(v))),
+            Some(v) => {
+                return Err(format!(
+                    "Invalid 'pattern': expected String or Table, got {}",
+                    obj_type(v)
+                ));
+            }
         }
         if out.is_empty() {
             out.push(fallback.to_string());
@@ -170,7 +221,12 @@ impl Editor {
         }
         let (cmd, func) = match (callback, command) {
             (Some(Value::Str(f)), _) => (String::new(), Some(f.to_string())),
-            (Some(v), _) => return Err(format!("Invalid 'callback': expected Lua function or Vim function name, got {}", obj_type(v))),
+            (Some(v), _) => {
+                return Err(format!(
+                    "Invalid 'callback': expected Lua function or Vim function name, got {}",
+                    obj_type(v)
+                ));
+            }
             (None, Some(Value::Str(c))) => (c.to_string(), None),
             _ => return Err("Required: 'command' or 'callback'".into()),
         };
@@ -190,7 +246,17 @@ impl Editor {
         for ev in &events {
             let event = one_event(ev)?;
             for p in &patterns {
-                if !self.autocmd_register_id(id, event, p, group, once, nested, desc.as_deref(), &cmd, func.as_deref()) {
+                if !self.autocmd_register_id(
+                    id,
+                    event,
+                    p,
+                    group,
+                    once,
+                    nested,
+                    desc.as_deref(),
+                    &cmd,
+                    func.as_deref(),
+                ) {
                     return Err("Failed to set autocmd".into());
                 }
             }
@@ -199,7 +265,14 @@ impl Editor {
     }
 
     fn get_autocmds(&mut self, a: &[Value]) -> Result<Value, String> {
-        let keys = [("event", ""), ("group", ""), ("pattern", ""), ("buffer", ""), ("buf", ""), ("id", "Integer")];
+        let keys = [
+            ("event", ""),
+            ("group", ""),
+            ("pattern", ""),
+            ("buffer", ""),
+            ("buf", ""),
+            ("id", "Integer"),
+        ];
         let o = opts(&a[0], &keys, "nvim_get_autocmds", 1, "get_autocmds")?;
         let group = match get(&o, "group") {
             None => 0,
@@ -209,7 +282,12 @@ impl Editor {
             },
             Some(Value::Int(n)) if self.group_by_nr(*n) => *n as i32,
             Some(Value::Int(n)) => return Err(format!("Invalid 'group': {n}")),
-            Some(v) => return Err(format!("Invalid 'group': expected String or Integer, got {}", obj_type(v))),
+            Some(v) => {
+                return Err(format!(
+                    "Invalid 'group': expected String or Integer, got {}",
+                    obj_type(v)
+                ));
+            }
         };
         let id = match get(&o, "id") {
             Some(Value::Int(n)) => *n,
@@ -223,7 +301,10 @@ impl Editor {
                     .iter()
                     .map(|v| match v {
                         Value::Str(s) => one_event(s),
-                        v => Err(format!("Invalid 'event item': expected String, got {}", obj_type(v))),
+                        v => Err(format!(
+                            "Invalid 'event item': expected String, got {}",
+                            obj_type(v)
+                        )),
                     })
                     .collect::<Result<_, _>>()?,
             ),
@@ -242,11 +323,21 @@ impl Editor {
                 for v in l.iter() {
                     match v {
                         Value::Str(s) => filters.push(s.to_string()),
-                        v => return Err(format!("Invalid 'pattern': expected String, got {}", obj_type(v))),
+                        v => {
+                            return Err(format!(
+                                "Invalid 'pattern': expected String, got {}",
+                                obj_type(v)
+                            ));
+                        }
                     }
                 }
             }
-            Some(v) => return Err(format!("Invalid 'pattern': expected String or Array, got {}", obj_type(v))),
+            Some(v) => {
+                return Err(format!(
+                    "Invalid 'pattern': expected String or Array, got {}",
+                    obj_type(v)
+                ));
+            }
         }
         match &buf {
             Some(Value::Int(n)) => filters.push(format!("<buffer={}>", find_buffer(self, *n)?)),
@@ -257,15 +348,36 @@ impl Editor {
                 }
                 for v in l.iter() {
                     match v {
-                        Value::Int(n) => filters.push(format!("<buffer={}>", find_buffer(self, *n)?)),
-                        v => return Err(format!("Invalid 'buffer': expected Integer, got {}", obj_type(v))),
+                        Value::Int(n) => {
+                            filters.push(format!("<buffer={}>", find_buffer(self, *n)?))
+                        }
+                        v => {
+                            return Err(format!(
+                                "Invalid 'buffer': expected Integer, got {}",
+                                obj_type(v)
+                            ));
+                        }
                     }
                 }
             }
-            Some(v) if has_buf => return Err(format!("Invalid 'buffer': expected Integer or Array, got {}", obj_type(v))),
+            Some(v) if has_buf => {
+                return Err(format!(
+                    "Invalid 'buffer': expected Integer or Array, got {}",
+                    obj_type(v)
+                ));
+            }
             _ => {}
         }
-        let filters: Vec<String> = filters.into_iter().map(|p| if is_buflocal(&p) { self.normalize_buflocal(&p).0 } else { p }).collect();
+        let filters: Vec<String> = filters
+            .into_iter()
+            .map(|p| {
+                if is_buflocal(&p) {
+                    self.normalize_buflocal(&p).0
+                } else {
+                    p
+                }
+            })
+            .collect();
         let s = |t: &str| Value::Str(t.into());
         let mut out = Vec::new();
         for event in 0..NUM_EVENTS {
@@ -282,7 +394,10 @@ impl Editor {
                 let mut d = DictMap::new();
                 if ac.group != AUGROUP_DEFAULT {
                     d.insert("group".into(), Value::Int(ac.group.into()));
-                    d.insert("group_name".into(), s(self.au.augroup_name(ac.group).unwrap_or_default()));
+                    d.insert(
+                        "group_name".into(),
+                        s(self.au.augroup_name(ac.group).unwrap_or_default()),
+                    );
                 }
                 if ac.id > 0 {
                     d.insert("id".into(), Value::Int(ac.id));
@@ -309,14 +424,27 @@ impl Editor {
     }
 
     fn clear_autocmds(&mut self, a: &[Value]) -> Result<(), String> {
-        let keys = [("buffer", "Buffer"), ("buf", "Buffer"), ("event", ""), ("group", ""), ("pattern", "")];
+        let keys = [
+            ("buffer", "Buffer"),
+            ("buf", "Buffer"),
+            ("event", ""),
+            ("group", ""),
+            ("pattern", ""),
+        ];
         let o = opts(&a[0], &keys, "nvim_clear_autocmds", 1, "clear_autocmds")?;
         let events = string_or_array(get(&o, "event"), "event", false)?;
         let (has_buf, buf) = buf_key(&o)?;
         let group = self.augroup_from_object(get(&o, "group"))?;
         // Clearing without a pattern clears every pattern: the fallback is empty.
         let patterns = self.patterns_or_buf(get(&o, "pattern"), has_buf, handle(&buf), "")?;
-        let events: Vec<usize> = if events.is_empty() { (0..NUM_EVENTS).collect() } else { events.iter().map(|e| one_event(e)).collect::<Result<_, _>>()? };
+        let events: Vec<usize> = if events.is_empty() {
+            (0..NUM_EVENTS).collect()
+        } else {
+            events
+                .iter()
+                .map(|e| one_event(e))
+                .collect::<Result<_, _>>()?
+        };
         for event in events {
             for p in &patterns {
                 if !self.do_autocmd_event(event, p, false, false, "", true, group) {
@@ -328,7 +456,14 @@ impl Editor {
     }
 
     fn exec_autocmds(&mut self, a: &[Value]) -> Result<(), String> {
-        let keys = [("buffer", "Buffer"), ("buf", "Buffer"), ("group", ""), ("modeline", "Boolean"), ("pattern", ""), ("data", "")];
+        let keys = [
+            ("buffer", "Buffer"),
+            ("buf", "Buffer"),
+            ("group", ""),
+            ("modeline", "Boolean"),
+            ("pattern", ""),
+            ("data", ""),
+        ];
         let o = opts(&a[1], &keys, "nvim_exec_autocmds", 2, "exec_autocmds")?;
         let events = string_or_array(Some(&a[0]), "event", true)?;
         let group = match get(&o, "group") {
@@ -358,6 +493,48 @@ impl Editor {
     }
 }
 
+impl Editor {
+    /// `:lua` of the one statement 0.13's `:mksession` writes for a buffer-local directory (`ex_session.c`, `:bcd`): a one-shot
+    /// `BufEnter` autocommand of `bufadd(name)` that runs `:bcd {dir}` literally (`magic = { file = false, bar = false }`), run
+    /// natively. False for any other input.
+    // shortcut: rim has no Lua (permanent), any other `:lua` is `E492`; never.
+    pub(in crate::editor) fn ex_lua_session(&mut self, arg: &str) -> bool {
+        const HEAD: &str =
+            "vim.api.nvim_create_autocmd('BufEnter', { once = true, buffer = vim.fn.bufadd([==[";
+        const MID: &str = "]==]), callback = function() vim.cmd.bcd({ [==[";
+        const TAIL: &str = "]==], magic = { file = false, bar = false } }) end })";
+        let Some((name, dir)) = arg
+            .strip_prefix(HEAD)
+            .and_then(|r| r.strip_suffix(TAIL))
+            .and_then(|r| r.split_once(MID))
+        else {
+            return false;
+        };
+        let Value::Int(buf) = super::bufinfo::f_bufadd(self, &[Value::Str(name.into())]) else {
+            return false;
+        };
+        let Ok(group) = self.augroup_from_object(None) else {
+            return false;
+        };
+        let id = self.au.next_autocmd_id;
+        self.au.next_autocmd_id += 1;
+        // `fnameescape()` makes the expansion of `:bcd` give the name back as it is.
+        let cmd = format!("bcd {}", self.fname_escape(dir));
+        self.autocmd_register_id(
+            id,
+            super::auevents::EVENT_BUFENTER,
+            &format!("<buffer={buf}>"),
+            group,
+            true,
+            false,
+            None,
+            &cmd,
+            None,
+        );
+        true
+    }
+}
+
 /// `nvim_create_autocmd({event}, {opts})`.
 pub(in crate::editor) fn f_nvim_create_autocmd(e: &mut Editor, a: &[Value]) -> Value {
     match e.create_autocmd(a) {
@@ -373,7 +550,12 @@ pub(in crate::editor) fn f_nvim_get_autocmds(e: &mut Editor, a: &[Value]) -> Val
 
 /// `nvim_del_autocmd({id})`: `autocmd_delete_id`.
 pub(in crate::editor) fn f_nvim_del_autocmd(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Int(id) = a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_del_autocmd, expecting Integer") };
+    let Value::Int(id) = a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_del_autocmd, expecting Integer",
+        );
+    };
     if id <= 0 {
         return api_err(e, format!("Invalid autocmd id: {id}"));
     }
@@ -393,8 +575,19 @@ pub(in crate::editor) fn f_nvim_clear_autocmds(e: &mut Editor, a: &[Value]) -> V
 
 /// `nvim_create_augroup({name}, {opts})`: the group, emptied unless `clear` is false.
 pub(in crate::editor) fn f_nvim_create_augroup(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Str(name) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_create_augroup, expecting String") };
-    let o = match opts(&a[1], &[("clear", "Boolean")], "nvim_create_augroup", 2, "create_augroup") {
+    let Value::Str(name) = &a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_create_augroup, expecting String",
+        );
+    };
+    let o = match opts(
+        &a[1],
+        &[("clear", "Boolean")],
+        "nvim_create_augroup",
+        2,
+        "create_augroup",
+    ) {
         Ok(o) => o,
         Err(m) => return api_err(e, m),
     };
@@ -417,10 +610,19 @@ fn del_augroup(e: &mut Editor, name: Option<String>, id_for_error: i32) -> Value
 
 /// `nvim_del_augroup_by_id({id})`.
 pub(in crate::editor) fn f_nvim_del_augroup_by_id(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Int(id) = a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_del_augroup_by_id, expecting Integer") };
+    let Value::Int(id) = a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_del_augroup_by_id, expecting Integer",
+        );
+    };
     // `augroup_del_by_id`: the id is an `int`.
     let id = id as i32;
-    let Some(name) = (id > 0).then(|| e.au.augroup_name(id)).flatten().map(String::from) else {
+    let Some(name) = (id > 0)
+        .then(|| e.au.augroup_name(id))
+        .flatten()
+        .map(String::from)
+    else {
         return api_err(e, format!("Vim:E367: No such group id: {id}"));
     };
     del_augroup(e, Some(name), id)
@@ -428,7 +630,12 @@ pub(in crate::editor) fn f_nvim_del_augroup_by_id(e: &mut Editor, a: &[Value]) -
 
 /// `nvim_del_augroup_by_name({name})`.
 pub(in crate::editor) fn f_nvim_del_augroup_by_name(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Str(name) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_del_augroup_by_name, expecting String") };
+    let Value::Str(name) = &a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_del_augroup_by_name, expecting String",
+        );
+    };
     del_augroup(e, Some(name.to_string()), -1)
 }
 

@@ -14,7 +14,13 @@ use std::{
 
 use piece_tree::{Document, LineEnding};
 
-use super::{Editor, ex, undo::UndoTree, graphemes::LineIndex, filetype, options::{Options, WinOpts}, read_doc};
+use super::{
+    Editor, ex, filetype,
+    graphemes::LineIndex,
+    options::{Options, WinOpts},
+    read_doc,
+    undo::UndoTree,
+};
 
 /// The order of the turns of 'modified' over all the buffers (the order of Neovim's queue of deferred events).
 static MODIFIED_TURN: AtomicU64 = AtomicU64::new(0);
@@ -90,6 +96,9 @@ pub(super) struct Buffer {
     pub abbrs: super::mapping::MapTable,
     /// `b_ucmds`: the user commands made with `-buffer`, sorted by name.
     pub ucmds: Vec<super::script::usercmd::Ucmd>,
+    /// `b_localdir` and `b_prevdir`: the directory of `:bcd` and the one before it.
+    pub localdir: Option<String>,
+    pub prevdir: Option<String>,
     pub doc: Document,
     /// The file; none for a buffer made by `:enew` or started without one (`[No Name]`).
     pub path: Option<PathBuf>,
@@ -223,15 +232,48 @@ pub struct WinInfo {
 impl Buffer {
     /// `b_ffname`: the full name of the file, when it has one.
     pub(in crate::editor) fn ffname(&self) -> Option<String> {
-        self.path.as_ref().map(|p| super::script::full_name(&p.display().to_string(), false))
+        self.path
+            .as_ref()
+            .map(|p| super::script::full_name(&p.display().to_string(), false))
     }
 
     pub fn new(id: usize, doc: Document, path: Option<PathBuf>, mut opts: Options) -> Self {
-        opts.filetype = path.as_deref().map_or("", |p| filetype::detect_text(p, doc.text())).into();
+        opts.filetype = path
+            .as_deref()
+            .map_or("", |p| filetype::detect_text(p, doc.text()))
+            .into();
         let modelines_pending = path.is_some();
-        let mut read_marks = if path.is_some() && !doc.text().is_empty() { HashMap::from([('[', Mark { line: 0, col: 0, coladd: 0 }), (']', Mark { line: doc.text().line_count() - 1, col: 0, coladd: 0 })]) } else { HashMap::new() };
+        let mut read_marks = if path.is_some() && !doc.text().is_empty() {
+            HashMap::from([
+                (
+                    '[',
+                    Mark {
+                        line: 0,
+                        col: 0,
+                        coladd: 0,
+                    },
+                ),
+                (
+                    ']',
+                    Mark {
+                        line: doc.text().line_count() - 1,
+                        col: 0,
+                        coladd: 0,
+                    },
+                ),
+            ])
+        } else {
+            HashMap::new()
+        };
         // `buflist_new` calls `clrallmarks`, which puts `'"` on the first line.
-        read_marks.insert('"', Mark { line: 0, col: 0, coladd: 0 });
+        read_marks.insert(
+            '"',
+            Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            },
+        );
         let doc_empty = doc.text().is_empty();
         Self {
             id,
@@ -243,6 +285,8 @@ impl Buffer {
             maps: Default::default(),
             abbrs: super::mapping::MapTable::flat(),
             ucmds: Vec::new(),
+            localdir: None,
+            prevdir: None,
             modified: false,
             modified_was_set: false,
             modified_turns: Vec::new(),
@@ -308,7 +352,12 @@ impl Buffer {
 
     /// `buflist_new`: the buffer is created for window `win`, which has no options for it yet.
     pub fn for_window(mut self, win: usize) -> Self {
-        self.wininfo.push(WinInfo { win: Some(win), opts: None, lnum: 0, col: 0 });
+        self.wininfo.push(WinInfo {
+            win: Some(win),
+            opts: None,
+            lnum: 0,
+            col: 0,
+        });
         self
     }
 
@@ -338,7 +387,11 @@ impl Buffer {
     pub fn load(&mut self, doc: Document, endofline: bool, had_bytes: bool) {
         self.install(doc, endofline, had_bytes);
         // A buffer that was never loaded counts the read once, one that was loaded before twice (`ml_open` and `unchanged()`).
-        self.changedtick += if std::mem::take(&mut self.never_loaded) { 1 } else { 2 };
+        self.changedtick += if std::mem::take(&mut self.never_loaded) {
+            1
+        } else {
+            2
+        };
         self.read_ticks();
     }
 
@@ -356,8 +409,22 @@ impl Buffer {
         self.unloaded = false;
         // `readfile`: `'[` is the first line read and `']` the last.
         let last = self.doc.text().line_count().saturating_sub(1);
-        self.marks.insert('[', Mark { line: 0, col: 0, coladd: 0 });
-        self.marks.insert(']', Mark { line: last, col: 0, coladd: 0 });
+        self.marks.insert(
+            '[',
+            Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            },
+        );
+        self.marks.insert(
+            ']',
+            Mark {
+                line: last,
+                col: 0,
+                coladd: 0,
+            },
+        );
     }
 
     /// `readfile`: a buffer just read has no `TextChanged` or `TextChangedI` to give.
@@ -382,18 +449,26 @@ impl Buffer {
     /// `b:changedtick` is an item of the buffer's own dictionary, read-only and fixed: the counter is copied into it before the
     /// dictionary is read.
     pub fn sync_tick(&self) {
-        self.vars.borrow_mut().insert_fixed("changedtick".into(), super::script::Value::Int(self.changedtick as i64), super::script::Lock::Fixed);
+        self.vars.borrow_mut().insert_fixed(
+            "changedtick".into(),
+            super::script::Value::Int(self.changedtick as i64),
+            super::script::Lock::Fixed,
+        );
     }
 
     pub fn ff_differs(&self) -> bool {
         // `file_ff_differs`: a buffer that was never loaded has no file format to differ from.
-        !self.unloaded && (self.doc.eol() != self.start_eol || ((self.opts.binary || !self.opts.fixendofline) && self.opts.endofline != self.start_endofline))
+        !self.unloaded
+            && (self.doc.eol() != self.start_eol
+                || ((self.opts.binary || !self.opts.fixendofline)
+                    && self.opts.endofline != self.start_endofline))
     }
 
     /// `changed_internal()` and `unchanged()`: the flag, and the turn for `OptionSet modified` when it turns.
     pub fn set_modified(&mut self, on: bool) {
         if self.modified != on {
-            self.modified_turns.push((MODIFIED_TURN.fetch_add(1, Ordering::Relaxed), on));
+            self.modified_turns
+                .push((MODIFIED_TURN.fetch_add(1, Ordering::Relaxed), on));
         }
         self.modified = on;
     }
@@ -421,7 +496,9 @@ impl Buffer {
 
     /// `b_fname`: the name of the file as typed (or shortened), none for a buffer without one.
     pub fn path_name(&self) -> Option<String> {
-        self.path.as_ref().map(|p| self.sfname.clone().unwrap_or_else(|| shorten_fname(p)))
+        self.path
+            .as_ref()
+            .map(|p| self.sfname.clone().unwrap_or_else(|| shorten_fname(p)))
     }
 
     /// The file name as shown to the user.
@@ -429,7 +506,8 @@ impl Buffer {
         if self.opts.buftype.starts_with('q') {
             return self.special_name();
         }
-        self.path_name().unwrap_or_else(|| self.title.map_or_else(|| self.special_name(), String::from))
+        self.path_name()
+            .unwrap_or_else(|| self.title.map_or_else(|| self.special_name(), String::from))
     }
 }
 
@@ -468,7 +546,9 @@ pub(super) fn cwd() -> Option<String> {
     CWD.with(|c| {
         let mut c = c.borrow_mut();
         if c.is_none() {
-            *c = std::env::current_dir().ok().map(|d| d.display().to_string());
+            *c = std::env::current_dir()
+                .ok()
+                .map(|d| d.display().to_string());
         }
         c.clone()
     })
@@ -483,7 +563,9 @@ pub(super) fn forget_cwd() {
 pub(super) fn shorten_fname(p: &Path) -> String {
     let full = p.display().to_string();
     if let Some(cwd) = cwd()
-        && let Some(rest) = full.strip_prefix(&cwd).filter(|r| r.starts_with('/') && cwd != "/")
+        && let Some(rest) = full
+            .strip_prefix(&cwd)
+            .filter(|r| r.starts_with('/') && cwd != "/")
     {
         return rest.trim_start_matches('/').to_string();
     }
@@ -496,11 +578,19 @@ pub(super) fn same_file(a: &Path, b: &Path) -> bool {
 
 impl Editor {
     pub(super) fn buffer(&self, id: usize) -> Option<&Buffer> {
-        if self.buf.id == id { Some(&self.buf) } else { self.buffers.iter().find(|b| b.id == id) }
+        if self.buf.id == id {
+            Some(&self.buf)
+        } else {
+            self.buffers.iter().find(|b| b.id == id)
+        }
     }
 
     pub(super) fn buffer_mut(&mut self, id: usize) -> Option<&mut Buffer> {
-        if self.buf.id == id { Some(&mut self.buf) } else { self.buffers.iter_mut().find(|b| b.id == id) }
+        if self.buf.id == id {
+            Some(&mut self.buf)
+        } else {
+            self.buffers.iter_mut().find(|b| b.id == id)
+        }
     }
 
     /// Every buffer, by id.
@@ -510,12 +600,13 @@ impl Editor {
         all
     }
 
-
     /// A new empty buffer without a file, not shown yet; returns its id.
     pub(super) fn new_scratch(&mut self) -> usize {
         self.next_buf += 1;
         let opts = self.global_opts.clone();
-        self.buffers.push(Buffer::new(self.next_buf, Document::new(""), None, opts).for_window(self.win.id));
+        self.buffers.push(
+            Buffer::new(self.next_buf, Document::new(""), None, opts).for_window(self.win.id),
+        );
         self.next_buf
     }
 
@@ -527,7 +618,13 @@ impl Editor {
     /// `buflist_add` for a name that is a path already.
     pub(super) fn buflist_add_path(&mut self, path: PathBuf) -> usize {
         self.next_buf += 1;
-        let mut b = Buffer::new(self.next_buf, Document::new(""), Some(path), self.global_opts.clone()).for_window(self.win.id);
+        let mut b = Buffer::new(
+            self.next_buf,
+            Document::new(""),
+            Some(path),
+            self.global_opts.clone(),
+        )
+        .for_window(self.win.id);
         (b.listed, b.unloaded, b.changedtick, b.never_loaded) = (false, true, 1, true);
         self.buffers.push(b);
         let id = self.next_buf;
@@ -538,7 +635,11 @@ impl Editor {
     /// Loads `text` into a new modified buffer without a file, not shown (`rim - -`).
     pub fn add_text(&mut self, text: &str) -> usize {
         let id = self.new_scratch();
-        let b = self.buffers.iter_mut().find(|b| b.id == id).expect("just added");
+        let b = self
+            .buffers
+            .iter_mut()
+            .find(|b| b.id == id)
+            .expect("just added");
         b.doc = Document::from_string(text.to_string());
         b.set_modified(true);
         id
@@ -551,7 +652,14 @@ impl Editor {
     pub(super) fn read_stdin_events(&mut self, id: usize) {
         use super::script::auevents::{EVENT_STDINREADPOST, EVENT_STDINREADPRE};
         self.with_buffer(id, |e| {
-            e.apply_autocmds_exarg(EVENT_STDINREADPRE, None, None, false, Some(id), (String::new(), false));
+            e.apply_autocmds_exarg(
+                EVENT_STDINREADPRE,
+                None,
+                None,
+                false,
+                Some(id),
+                (String::new(), false),
+            );
             (e.win.line, e.win.col) = (0, 0);
             e.apply_autocmds(EVENT_STDINREADPOST, None, None, false, Some(id));
         });
@@ -593,7 +701,11 @@ impl Editor {
     }
 
     /// What `close_buffer` does to buffer `id` that leaves its last window: 'bufhidden' forces its end, else `action`.
-    pub(super) fn leave_action(&self, id: usize, action: Option<super::bufdel::BufAction>) -> Option<super::bufdel::BufAction> {
+    pub(super) fn leave_action(
+        &self,
+        id: usize,
+        action: Option<super::bufdel::BufAction>,
+    ) -> Option<super::bufdel::BufAction> {
         match self.buffer(id).map(|b| b.opts.bufhidden.as_str()) {
             Some("delete") => Some(super::bufdel::BufAction::Del),
             Some("wipe") => Some(super::bufdel::BufAction::Wipe),
@@ -616,7 +728,13 @@ impl Editor {
     }
 
     /// `:file`, `:file name`, `:0file`: `ex_file` and `rename_buffer`.
-    pub(super) fn ex_file(&mut self, bang: bool, addr_count: u32, line2: i64, arg: &str) -> Result<(), String> {
+    pub(super) fn ex_file(
+        &mut self,
+        bang: bool,
+        addr_count: u32,
+        line2: i64,
+        arg: &str,
+    ) -> Result<(), String> {
         if addr_count > 0 && (!arg.is_empty() || line2 > 0 || addr_count > 1) {
             return Err("E474: Invalid argument".into());
         }
@@ -669,7 +787,13 @@ impl Editor {
         } else {
             let path = super::fname(new);
             // `setfname`: a name another buffer has: refused when it is loaded or in a window, else that buffer goes.
-            let other = self.all_buffers().iter().find(|b| b.id != self.buf.id && b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id);
+            let other = self
+                .all_buffers()
+                .iter()
+                .find(|b| {
+                    b.id != self.buf.id && b.path.as_deref().is_some_and(|p| same_file(p, &path))
+                })
+                .map(|b| b.id);
             if let Some(o) = other {
                 if self.buffer(o).is_some_and(|b| !b.unloaded) || self.shown_in_a_window(o) {
                     return Err("E95: Buffer with this name already exists".into());
@@ -692,7 +816,11 @@ impl Editor {
             // `buflist_new(.., lnum, 0)`: the buffer of that name (this one, when the name did not change) and the line the
             // cursor is on for this window.
             let lnum = self.win.line + 1;
-            let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &old))).map(|b| b.id);
+            let found = self
+                .all_buffers()
+                .iter()
+                .find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &old)))
+                .map(|b| b.id);
             let id = found.unwrap_or_else(|| {
                 let id = self.buflist_add_path(old);
                 self.set_sfname(id, &old_name);
@@ -700,7 +828,10 @@ impl Editor {
                 id
             });
             let win = self.win.id;
-            if let Some(w) = self.buffer_mut(id).and_then(|b| b.wininfo.iter_mut().find(|w| w.win == Some(win))) {
+            if let Some(w) = self
+                .buffer_mut(id)
+                .and_then(|b| b.wininfo.iter_mut().find(|w| w.win == Some(win)))
+            {
                 w.lnum = lnum;
             }
             self.win.alt = Some(id);
@@ -719,10 +850,16 @@ impl Editor {
         let path = super::fname(file);
         // `atol(command)`: the line the buffer starts at; none gives 0, and a command that is not a number 1.
         let lnum = cmd.map(|c| {
-            let n: i64 = c.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| a.saturating_mul(10).saturating_add(i64::from(d - b'0')));
+            let n: i64 = c.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| {
+                a.saturating_mul(10).saturating_add(i64::from(d - b'0'))
+            });
             n.max(1) as usize
         });
-        let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id);
+        let found = self
+            .all_buffers()
+            .iter()
+            .find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path)))
+            .map(|b| b.id);
         let id = match found {
             Some(id) => {
                 self.list_buffer(id);
@@ -764,30 +901,56 @@ impl Editor {
     /// `readfile` of a file that does not exist: `[New]`, or `[New DIRECTORY]` when its directory is not there either (`filemess`, which
     /// a redirection does not get).
     pub(super) fn new_file_message(&mut self) {
-        let (Some(path), Some(name)) = (self.buf.path.clone(), self.buf.path_name()) else { return };
+        let (Some(path), Some(name)) = (self.buf.path.clone(), self.buf.path_name()) else {
+            return;
+        };
         if self.buf.opts.shortmess('F') || path.exists() {
             return;
         }
-        let dir_exists = path.parent().is_none_or(|d| d.as_os_str().is_empty() || d.exists());
-        self.show_echo(format!("\"{name}\" {}", if dir_exists { "[New]" } else { "[New DIRECTORY]" }));
+        let dir_exists = path
+            .parent()
+            .is_none_or(|d| d.as_os_str().is_empty() || d.exists());
+        self.show_echo(format!(
+            "\"{name}\" {}",
+            if dir_exists {
+                "[New]"
+            } else {
+                "[New DIRECTORY]"
+            }
+        ));
     }
 
     /// The file messages of `readfile` for a file that was read (`filemess` first, then the name with the flags and the count
     /// replacing it): none with 'shortmess' `F`.
     // shortcut: no `[fifo]`, `[CR missing]`, `[long lines split]`, `[converted]`, `[ILLEGAL BYTE in line N]` and the other flags, and 'fileformats'
     // is not an option (the format is the one `LineEnding::detect` finds), when more of `readfile` gets ported
-    pub(super) fn read_file_messages(&mut self, path: &std::path::Path, endofline: bool, had_bytes: bool) {
+    pub(super) fn read_file_messages(
+        &mut self,
+        path: &std::path::Path,
+        endofline: bool,
+        had_bytes: bool,
+    ) {
         if self.buf.opts.shortmess('F') {
             return;
         }
-        let Some(name) = self.buf.path_name() else { return };
+        let Some(name) = self.buf.path_name() else {
+            return;
+        };
         let bytes = std::fs::metadata(path).map_or(0, |m| m.len());
-        let lines = if had_bytes { self.buf.doc.text().line_count() } else { 0 };
+        let lines = if had_bytes {
+            self.buf.doc.text().line_count()
+        } else {
+            0
+        };
         self.filemess_busy(&name, format!("\"{name}\""), true);
         let mut text = format!("\"{name}\" ");
         let mut c = false;
         if self.buf.opts.readonly || self.scripts.view_cmd {
-            text.push_str(if self.buf.opts.shortmess('r') { "[RO]" } else { "[readonly]" });
+            text.push_str(if self.buf.opts.shortmess('r') {
+                "[RO]"
+            } else {
+                "[readonly]"
+            });
             c = true;
         }
         if !endofline && had_bytes {
@@ -806,7 +969,11 @@ impl Editor {
             text.push_str(&format!("{sp}{lines}L, {bytes}B"));
         } else {
             let plural = |n: u64, w: &str| format!("{n} {w}{}", if n == 1 { "" } else { "s" });
-            text.push_str(&format!("{sp}{}, {}", plural(lines as u64, "line"), plural(bytes, "byte")));
+            text.push_str(&format!(
+                "{sp}{}, {}",
+                plural(lines as u64, "line"),
+                plural(bytes, "byte")
+            ));
         }
         if self.scripts.msg_silent == 0 {
             self.capture_msg("\r", true);
@@ -820,20 +987,35 @@ impl Editor {
         }
         let nofileread = self.buf.opts.bt_nofileread();
         // `readfile`: `BufReadCmd` reads the file instead (`read_pre`).
-        let read_cmd = self.buf.path_name().is_some_and(|f| self.bufreadcmd_wanted(&f, Some(self.buf.id)));
+        let read_cmd = self
+            .buf
+            .path_name()
+            .is_some_and(|f| self.bufreadcmd_wanted(&f, Some(self.buf.id)));
         if read_cmd {
             self.buf.load(Document::new(""), true, false);
             self.buf.read_cmd = true;
             return;
         }
-        match self.buf.path.clone().map(|p| if nofileread { Ok((Document::new(""), true, false)) } else { read_doc(&p) }) {
+        match self.buf.path.clone().map(|p| {
+            if nofileread {
+                Ok((Document::new(""), true, false))
+            } else {
+                read_doc(&p)
+            }
+        }) {
             Some(Ok((doc, endofline, had_bytes))) => {
                 self.buf.load(doc, endofline, had_bytes);
                 if !nofileread {
                     self.buf.read_stamp();
                 }
                 // `readfile` with `BF_CHECK_RO`: a file this process may not write makes the buffer 'readonly'.
-                if !nofileread && self.buf.path.as_deref().is_some_and(|p| p.is_file() && super::script::sysfuncs::file_readonly(p)) {
+                if !nofileread
+                    && self
+                        .buf
+                        .path
+                        .as_deref()
+                        .is_some_and(|p| p.is_file() && super::script::sysfuncs::file_readonly(p))
+                {
                     self.buf.opts.readonly = true;
                 }
                 if !nofileread && let Some(p) = self.buf.path.clone().filter(|p| p.is_file()) {
@@ -880,7 +1062,14 @@ impl Editor {
         }
         let name = self.buf_short_name();
         // `filemess`: with `O` in 'shortmess' the message overwrites the line a message left (`msg_scroll` off: `\r`).
-        let cr = if self.msgs.redir_col != 0 && self.buf.opts.shortmess('O') && self.scripts.listdo_overwrite == 0 { "\r" } else { "" };
+        let cr = if self.msgs.redir_col != 0
+            && self.buf.opts.shortmess('O')
+            && self.scripts.listdo_overwrite == 0
+        {
+            "\r"
+        } else {
+            ""
+        };
         self.info(format!("{cr}\"{name}\" [Permission Denied]"));
     }
 
@@ -891,7 +1080,11 @@ impl Editor {
 
     /// `curbuf_reusable`: a file takes the buffer over when it has no name, no text, no change and one window.
     pub(super) fn curbuf_reusable(&self) -> bool {
-        self.buf.path.is_none() && self.buf.title.is_none() && self.buf_nwindows() <= 1 && self.buf.doc.text().is_empty() && !self.buf.is_dirty()
+        self.buf.path.is_none()
+            && self.buf.title.is_none()
+            && self.buf_nwindows() <= 1
+            && self.buf.doc.text().is_empty()
+            && !self.buf.is_dirty()
     }
 
     /// `buflist_new(.., BLN_CURBUF)` for a buffer that stays reusable: the same number, nothing else kept.
@@ -903,7 +1096,8 @@ impl Editor {
         // with none before, the buffer is its own alternate.
         self.win.alt = self.win.alt.or(Some(self.buf.id));
         let tick = self.buf.changedtick;
-        self.buf = Buffer::new(self.buf.id, doc, path, self.global_opts.clone()).for_window(self.win.id);
+        self.buf =
+            Buffer::new(self.buf.id, doc, path, self.global_opts.clone()).for_window(self.win.id);
         // `buf_freeall` and `readfile` of the reused buffer count twice.
         self.buf.changedtick = tick + 2;
         self.buf.read_ticks();
@@ -939,7 +1133,11 @@ impl Editor {
         let prev = self.buf.id;
         let id = self.new_scratch();
         self.au_buf_new(id, true);
-        self.switch_buffer_as(id, !split, (!hide).then_some(super::bufdel::BufAction::Unload));
+        self.switch_buffer_as(
+            id,
+            !split,
+            (!hide).then_some(super::bufdel::BufAction::Unload),
+        );
         self.unload_if_unused(prev, !hide);
         self.enter_events();
         Ok(())
@@ -953,7 +1151,12 @@ impl Editor {
     /// `switch_buffer`; without `leave` the window does not remember what it had in the buffer it leaves (`do_ecmd` with no
     /// `oldwin`, after a split). `action`: what the caller does to the buffer left when no window shows it (`close_buffer`); its
     /// events run here, while it is still current, and the caller frees it after.
-    pub(super) fn switch_buffer_as(&mut self, id: usize, leave: bool, action: Option<super::bufdel::BufAction>) {
+    pub(super) fn switch_buffer_as(
+        &mut self,
+        id: usize,
+        leave: bool,
+        action: Option<super::bufdel::BufAction>,
+    ) {
         if id == self.buf.id {
             return;
         }
@@ -983,7 +1186,11 @@ impl Editor {
             // `set_curbuf`: an error turned into an exception (`aborting()`) enters no buffer.
             return;
         }
-        let i = self.buffers.iter().position(|b| b.id == id).expect("switch to a known buffer");
+        let i = self
+            .buffers
+            .iter()
+            .position(|b| b.id == id)
+            .expect("switch to a known buffer");
         self.buf.last = self.offset();
         self.clock += 1;
         self.buf.used = self.clock;
@@ -997,10 +1204,20 @@ impl Editor {
         self.win.buf = id;
         // `close_buffer` of the buffer left and `get_winopts` of the one entered.
         if leave {
-            self.save_winopts(self.buffers[i].id, self.win.id, self.win.opts.clone(), (self.win.line + 1, self.win.col));
+            self.save_winopts(
+                self.buffers[i].id,
+                self.win.id,
+                self.win.opts.clone(),
+                (self.win.line + 1, self.win.col),
+            );
         }
         // 'winfixheight' and 'winfixwidth' belong to the window, not to the buffer it shows.
-        let fixed = (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow, self.win.opts.winfixbuf);
+        let fixed = (
+            self.win.opts.winfixheight,
+            self.win.opts.winfixwidth,
+            self.win.opts.previewwindow,
+            self.win.opts.winfixbuf,
+        );
         // 'scroll' is the window's own (`w_p_scr` is not in `winopt_T`): it stays.
         let scroll = self.win.opts.scroll;
         self.win.opts = self.get_winopts(self.win.id, id);
@@ -1008,7 +1225,12 @@ impl Editor {
         if self.win.config.minimal {
             self.win_set_minimal_style(self.win.id);
         }
-        (self.win.opts.winfixheight, self.win.opts.winfixwidth, self.win.opts.previewwindow, self.win.opts.winfixbuf) = fixed;
+        (
+            self.win.opts.winfixheight,
+            self.win.opts.winfixwidth,
+            self.win.opts.previewwindow,
+            self.win.opts.winfixbuf,
+        ) = fixed;
         // `get_winopts` ends with `didset_window_options(curwin, false)`: the bar of the window follows the 'winbar' it got.
         self.sync_winbar_no_room(self.win.id);
         self.sync_float_status(self.win.id);
@@ -1025,11 +1247,19 @@ impl Editor {
         self.win.reset_view();
         // `do_ecmd`: `w_scbind_pos` is the top line `update_topline` gives, which rim works out when it is needed.
         self.win.scbind_pos = super::bind::SCBIND_AT_TOP;
-        (self.win.line, self.win.col) = self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
+        (self.win.line, self.win.col) =
+            self.pos_of(self.buf.doc.text().floor_char_boundary(self.buf.last));
         // `buflist_getfpos`: on line 1 in the indent, the line the window (else the first one) last had in the buffer.
         if self.win.line == 0 && self.inindent() {
             let win = self.win.id;
-            if let Some(&WinInfo { lnum, col, .. }) = self.buf.wininfo.iter().find(|w| w.win == Some(win)).or(self.buf.wininfo.first()).filter(|w| w.lnum > 0) {
+            if let Some(&WinInfo { lnum, col, .. }) = self
+                .buf
+                .wininfo
+                .iter()
+                .find(|w| w.win == Some(win))
+                .or(self.buf.wininfo.first())
+                .filter(|w| w.lnum > 0)
+            {
                 self.win.line = (lnum - 1).min(self.line_count() - 1);
                 self.win.col = if self.global_opts.startofline { 0 } else { col };
                 self.win.want_set = true;
@@ -1044,12 +1274,25 @@ impl Editor {
 
     /// `buflist_setfpos` with `copy_options`: window `win` leaves buffer `buf` and its options are kept for it.
     /// `buflist_setfpos(buf, win, lnum, col, true)`: the window leaves the buffer with its options and cursor.
-    pub(super) fn save_winopts(&mut self, buf: usize, win: usize, opts: WinOpts, (lnum, col): (usize, usize)) {
-        let Some(b) = self.buffer_mut(buf) else { return };
+    pub(super) fn save_winopts(
+        &mut self,
+        buf: usize,
+        win: usize,
+        opts: WinOpts,
+        (lnum, col): (usize, usize),
+    ) {
+        let Some(b) = self.buffer_mut(buf) else {
+            return;
+        };
         let mut wip = match b.wininfo.iter().position(|w| w.win == Some(win)) {
             Some(i) => b.wininfo.remove(i),
             // A new entry has line 1 even when the window gives 0.
-            None => WinInfo { win: Some(win), opts: None, lnum: 1, col: 0 },
+            None => WinInfo {
+                win: Some(win),
+                opts: None,
+                lnum: 1,
+                col: 0,
+            },
         };
         // A new entry sets its line even when it is 0.
         if lnum != 0 {
@@ -1061,15 +1304,27 @@ impl Editor {
 
     /// The window `id`, wherever it is parked.
     pub(super) fn window_by_id(&self, id: usize) -> Option<&super::windows::Window> {
-        if self.win.id == id { Some(&self.win) } else { self.windows.iter().find(|w| w.id == id) }
+        if self.win.id == id {
+            Some(&self.win)
+        } else {
+            self.windows.iter().find(|w| w.id == id)
+        }
     }
 
     /// `get_winopts`: the window-local options window `win` gets for `buf`, which it enters: those it had there last
     /// time or, if it never was in it, those of the window that has it now or had it last, else its own global ones.
     pub(super) fn get_winopts(&self, win: usize, buf: usize) -> WinOpts {
-        let all = self.window_by_id(win).map(|w| w.all_opts.clone()).unwrap_or_default();
-        let Some(b) = self.buffer(buf) else { return all };
-        let shows = |w: Option<usize>| w.and_then(|w| self.window_by_id(w)).is_some_and(|w| w.buf == buf);
+        let all = self
+            .window_by_id(win)
+            .map(|w| w.all_opts.clone())
+            .unwrap_or_default();
+        let Some(b) = self.buffer(buf) else {
+            return all;
+        };
+        let shows = |w: Option<usize>| {
+            w.and_then(|w| self.window_by_id(w))
+                .is_some_and(|w| w.buf == buf)
+        };
         // `find_wininfo`: this window's entry with options, else the first one with options or whose window shows the buffer.
         let wip = b
             .wininfo
@@ -1077,10 +1332,20 @@ impl Editor {
             .find(|w| w.win == Some(win) && w.opts.is_some())
             .or_else(|| b.wininfo.iter().find(|w| w.opts.is_some() || shows(w.win)));
         // A window of `style` `minimal` gives no options.
-        let minimal = |w: Option<usize>| w.and_then(|w| self.window_by_id(w)).is_some_and(|w| w.config.minimal);
+        let minimal = |w: Option<usize>| {
+            w.and_then(|w| self.window_by_id(w))
+                .is_some_and(|w| w.config.minimal)
+        };
         match wip {
-            Some(w) if w.win != Some(win) && shows(w.win) && !minimal(w.win) => self.window_by_id(w.win.expect("shows a window")).map(|w| w.opts.clone()).unwrap_or(all),
-            Some(WinInfo { opts: Some(o), win: w, .. }) if w.is_none() || *w == Some(win) || !minimal(*w) => o.clone(),
+            Some(w) if w.win != Some(win) && shows(w.win) && !minimal(w.win) => self
+                .window_by_id(w.win.expect("shows a window"))
+                .map(|w| w.opts.clone())
+                .unwrap_or(all),
+            Some(WinInfo {
+                opts: Some(o),
+                win: w,
+                ..
+            }) if w.is_none() || *w == Some(win) || !minimal(*w) => o.clone(),
             _ => all,
         }
     }
@@ -1113,7 +1378,13 @@ impl Editor {
     }
 
     /// `edit_file`; `leave`: the window remembers its place in the buffer it leaves (`do_ecmd` with an `oldwin`).
-    pub(super) fn edit_file_ex(&mut self, file: &str, bang: bool, reload: bool, leave: bool) -> Result<(), String> {
+    pub(super) fn edit_file_ex(
+        &mut self,
+        file: &str,
+        bang: bool,
+        reload: bool,
+        leave: bool,
+    ) -> Result<(), String> {
         // `do_exedit`: `setpcmark()` before `do_ecmd`.
         self.set_jump();
         let r = self.edit_file_inner(file, bang, reload, leave);
@@ -1147,12 +1418,22 @@ impl Editor {
         r
     }
 
-    fn edit_file_inner(&mut self, file: &str, bang: bool, reload: bool, leave: bool) -> Result<(), String> {
+    fn edit_file_inner(
+        &mut self,
+        file: &str,
+        bang: bool,
+        reload: bool,
+        leave: bool,
+    ) -> Result<(), String> {
         let path = super::fname(file);
         // `expand_filename` expands wildcards for `:e`/`:sp`: a `~user` there is no user for leaves
         // nothing to open, and Neovim says `E79` after a bare newline, with a plain message (no error,
         // the line goes on).
-        if path.to_str().and_then(|s| s.strip_prefix('~')).is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/')) {
+        if path
+            .to_str()
+            .and_then(|s| s.strip_prefix('~'))
+            .is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/'))
+        {
             // `msg_putchar('\n')`, `msg(...)`, `msg_start()`: a line before and after in a redirection.
             self.capture_msg("", false);
             self.info("E79: Cannot expand wildcards");
@@ -1161,7 +1442,11 @@ impl Editor {
         }
         // `do_ecmd`: the buffer left is unloaded when it is not hidden (`ECMD_HIDE`), and refuses to go when it is changed.
         let (hide, prev) = (self.buf_hide() || self.ecmd_hide, self.buf.id);
-        let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id);
+        let found = self
+            .all_buffers()
+            .iter()
+            .find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path)))
+            .map(|b| b.id);
         if found != Some(prev) && self.ecmd_check_changed(true, hide, bang) {
             // `setaltfname`: the file the command wanted becomes the alternate one, in a buffer made for it when it has none.
             let alt = found.unwrap_or_else(|| {
@@ -1221,10 +1506,21 @@ impl Editor {
             if !loaded {
                 self.swap_state.exists_action = super::swap::SEA_DIALOG;
             }
-            self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
+            self.switch_buffer_as(
+                id,
+                leave,
+                (!hide).then_some(super::bufdel::BufAction::Unload),
+            );
             // `do_ecmd`: `curwin->w_pcmark` goes back to line 1, column 0 on another file.
             if self.buf.id == id {
-                self.buf.marks.insert('\'', Mark { line: 0, col: 0, coladd: 0 });
+                self.buf.marks.insert(
+                    '\'',
+                    Mark {
+                        line: 0,
+                        col: 0,
+                        coladd: 0,
+                    },
+                );
             }
             // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
             if self.buf.id != id && self.aborting() {
@@ -1232,7 +1528,7 @@ impl Editor {
                 return Err(String::new());
             }
             self.unload_if_unused(prev, !hide);
-            self.enter_events();
+            self.enter_events_nocwd();
             if !loaded {
                 let quit = self.swap_state.exists_action == super::swap::SEA_QUIT;
                 self.handle_swap_exists(Some(prev));
@@ -1244,17 +1540,27 @@ impl Editor {
             if loaded {
                 self.oldbuf_message();
             }
+            // `do_ecmd`: to the directory of the new current buffer after the file message.
+            self.update_cwd(false);
             return Ok(());
         }
         // `readfile`: `BufReadCmd` reads the file instead.
         let read_cmd = self.bufreadcmd_wanted(file, None);
-        let (doc, endofline, had_bytes, denied) = match if read_cmd { Ok((Document::new(""), true, false)) } else { read_doc(&path) } {
+        let (doc, endofline, had_bytes, denied) = match if read_cmd {
+            Ok((Document::new(""), true, false))
+        } else {
+            read_doc(&path)
+        } {
             Ok((d, e, h)) => (d, e, h, false),
             Err(_) => (Document::new(""), true, false, true),
         };
         let path_exists = path.exists();
         // (`readfile` with `BF_CHECK_RO`: a file this process may not write makes the buffer 'readonly'.)
-        let file_ro = !read_cmd && !denied && path_exists && !path.is_dir() && super::script::sysfuncs::file_readonly(&path);
+        let file_ro = !read_cmd
+            && !denied
+            && path_exists
+            && !path.is_dir()
+            && super::script::sysfuncs::file_readonly(&path);
         if self.curbuf_reusable() {
             // `buflist_new(.., BLN_CURBUF)`: the buffer is freed and made again, with its number.
             let id = self.buf.id;
@@ -1265,16 +1571,28 @@ impl Editor {
             self.au_buf_new(id, true);
         } else {
             self.next_buf += 1;
-            let mut b = Buffer::new(self.next_buf, doc, Some(path), self.global_opts.clone()).for_window(self.win.id);
+            let mut b = Buffer::new(self.next_buf, doc, Some(path), self.global_opts.clone())
+                .for_window(self.win.id);
             b.sfname = Some(file.to_string());
             self.buffers.push(b);
             let id = self.next_buf;
             self.fmarks_check_names(id);
             self.au_buf_new(id, true);
             if self.buffer(id).is_some() {
-                self.switch_buffer_as(id, leave, (!hide).then_some(super::bufdel::BufAction::Unload));
+                self.switch_buffer_as(
+                    id,
+                    leave,
+                    (!hide).then_some(super::bufdel::BufAction::Unload),
+                );
                 if self.buf.id == id {
-                    self.buf.marks.insert('\'', Mark { line: 0, col: 0, coladd: 0 });
+                    self.buf.marks.insert(
+                        '\'',
+                        Mark {
+                            line: 0,
+                            col: 0,
+                            coladd: 0,
+                        },
+                    );
                 }
             }
             if self.buf.id != id && self.aborting() {
@@ -1282,7 +1600,11 @@ impl Editor {
             }
             self.unload_if_unused(prev, !hide);
         }
-        (self.buf.opts.endofline, self.buf.empty_at_open, self.buf.chunks) = (endofline, !had_bytes, had_bytes);
+        (
+            self.buf.opts.endofline,
+            self.buf.empty_at_open,
+            self.buf.chunks,
+        ) = (endofline, !had_bytes, had_bytes);
         self.buf.undo.empty = self.buf.doc.text().is_empty() && !had_bytes;
         self.buf.save_file_ff();
         if denied {
@@ -1309,7 +1631,11 @@ impl Editor {
         if file_ro {
             self.buf.opts.readonly = true;
         }
-        if !read_cmd && !denied && path_exists && let Some(p) = self.buf.path.clone().filter(|p| p.is_file()) {
+        if !read_cmd
+            && !denied
+            && path_exists
+            && let Some(p) = self.buf.path.clone().filter(|p| p.is_file())
+        {
             let eol = self.buf.opts.endofline;
             self.read_file_messages(&p, eol, had_bytes);
         }
@@ -1338,6 +1664,7 @@ impl Editor {
         if self.read_pre() {
             self.enter_after_read();
             self.handle_swap_exists(Some(prev));
+            self.update_cwd(false);
             return Ok(());
         }
         self.dir_message();
@@ -1345,22 +1672,38 @@ impl Editor {
         self.read_post();
         self.enter_after_read();
         self.handle_swap_exists(Some(prev));
+        // `do_ecmd`: `update_cwd(kCdCauseBuffer)` at the end.
+        self.update_cwd(false);
         Ok(())
     }
 
     /// Loads `path` into a new buffer without showing it (`rim a b`); a file already loaded is skipped. Returns its buffer.
     pub fn open_more(&mut self, path: PathBuf) -> io::Result<usize> {
-        if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path))).map(|b| b.id) {
+        if let Some(id) = self
+            .all_buffers()
+            .iter()
+            .find(|b| b.path.as_deref().is_some_and(|p| same_file(p, &path)))
+            .map(|b| b.id)
+        {
             return Ok(id);
         }
         // The buffer is not loaded until it is entered, as Neovim's arguments are; a file that cannot be read is reported then.
         self.next_buf += 1;
         // `shorten_fnames(false)` at the start only shortens an absolute name: a relative one stays as typed.
         let typed = (!path.is_absolute()).then(|| path.display().to_string());
-        let mut b = Buffer::new(self.next_buf, Document::new(""), Some(path), self.global_opts.clone()).for_window(self.win.id);
+        let mut b = Buffer::new(
+            self.next_buf,
+            Document::new(""),
+            Some(path),
+            self.global_opts.clone(),
+        )
+        .for_window(self.win.id);
         b.sfname = typed;
         b.unload();
-        self.arglist.push(super::arglist::ArgEntry { fname: b.name(), fnum: b.id });
+        self.arglist.push(super::arglist::ArgEntry {
+            fname: b.name(),
+            fnum: b.id,
+        });
         let id = b.id;
         self.buffers.push(b);
         self.fmarks_check_names(id);
@@ -1369,12 +1712,26 @@ impl Editor {
 
     /// `do_buffer_ext(DOBUF_GOTO / DOBUF_SPLIT, ..)`: go to a buffer, `start` says where the search begins and `count` how
     /// far it goes. Errors are given here (`emsg`); false after one.
-    pub(super) fn do_buffer_goto(&mut self, split: bool, start: BufStart, forward: bool, count: i64, forceit: bool) -> bool {
+    pub(super) fn do_buffer_goto(
+        &mut self,
+        split: bool,
+        start: BufStart,
+        forward: bool,
+        count: i64,
+        forceit: bool,
+    ) -> bool {
         let ids: Vec<usize> = self.all_buffers().iter().map(|b| b.id).collect();
         let listed = |e: &Editor, id: usize| e.buffer(id).is_some_and(|b| b.listed);
         let next = |id: usize, fwd: bool| {
-            let i = ids.iter().position(|&x| x == id).expect("a buffer in the list");
-            if fwd { ids[(i + 1) % ids.len()] } else { ids[(i + ids.len() - 1) % ids.len()] }
+            let i = ids
+                .iter()
+                .position(|&x| x == id)
+                .expect("a buffer in the list");
+            if fwd {
+                ids[(i + 1) % ids.len()]
+            } else {
+                ids[(i + ids.len() - 1) % ids.len()]
+            }
         };
         let cur = self.buf.id;
         let mut buf = Some(match start {
@@ -1462,7 +1819,10 @@ impl Editor {
         }
         // `set_curbuf(.., update_jumplist = true)`: the buffer left is unloaded when it is not hidden, only for `:b` (not `:sb`).
         self.set_jump();
-        let (prev, unload) = (self.buf.id, !split && !self.buf_hide() && !self.buf.is_dirty());
+        let (prev, unload) = (
+            self.buf.id,
+            !split && !self.buf_hide() && !self.buf.is_dirty(),
+        );
         self.switch_buffer(buf, unload);
         self.unload_if_unused(prev, unload);
         self.enter_events();
@@ -1498,7 +1858,9 @@ impl Editor {
             while k < list.len() {
                 let wp = list[k];
                 k += 1;
-                let Some(w) = self.window_by_id(wp) else { continue };
+                let Some(w) = self.window_by_id(wp) else {
+                    continue;
+                };
                 let (bid, floating) = (w.buf, w.float.is_some());
                 let nwin = self.win_list_all_tabs_showing(bid);
                 let firstwin = self.window_ids().first().copied();
@@ -1506,12 +1868,17 @@ impl Editor {
                 let narrow = if vertical {
                     let h = self.window_by_id(wp).map_or(0, |w| w.rows);
                     let below = self.below_of(wp).max(0) as usize;
-                    let avail = self
-                        .term_rows
-                        .saturating_sub(self.buf.opts.cmdheight + self.tabline_height() + usize::from(self.buf.opts.laststatus == 3));
+                    let avail = self.term_rows.saturating_sub(
+                        self.buf.opts.cmdheight
+                            + self.tabline_height()
+                            + usize::from(self.buf.opts.laststatus == 3),
+                    );
                     h + below < avail
                 } else {
-                    self.win_rects().into_iter().find(|(id, _)| *id == wp).is_some_and(|(_, r)| r.w != self.cols)
+                    self.win_rects()
+                        .into_iter()
+                        .find(|(id, _)| *id == wp)
+                        .is_some_and(|(_, r)| r.w != self.cols)
                 };
                 let cond = nwin > 1 || floating || narrow || (had_tab > 0 && Some(wp) != firstwin);
                 let one_window = self.window_ids().len() == 1 && self.floats.is_empty();
@@ -1547,13 +1914,19 @@ impl Editor {
             if open_wins >= count {
                 break;
             }
-            let Some(listed) = self.buffer(bid).map(|b| b.listed) else { continue };
+            let Some(listed) = self.buffer(bid).map(|b| b.listed) else {
+                continue;
+            };
             if !listed {
                 continue;
             }
             let need_window = if had_tab != 0 {
                 self.win_list_all_tabs_showing(bid) == 0
-            } else if let Some(w) = self.window_ids().into_iter().find(|&w| self.win_buf(w) == bid) {
+            } else if let Some(w) = self
+                .window_ids()
+                .into_iter()
+                .find(|&w| self.win_buf(w) == bid)
+            {
                 self.win_move_after(w);
                 false
             } else {
@@ -1561,7 +1934,10 @@ impl Editor {
             };
             if need_window && split_ok {
                 // `set_curbuf(buf, DOBUF_GOTO, !clean)`: the buffer is entered without hiding the one left.
-                let (ea, gea) = (mem::replace(&mut self.buf.opts.equalalways, true), mem::replace(&mut self.global_opts.equalalways, true));
+                let (ea, gea) = (
+                    mem::replace(&mut self.buf.opts.equalalways, true),
+                    mem::replace(&mut self.global_opts.equalalways, true),
+                );
                 split_ok = self.split_window_flags(false, 0, WSP_ROOM | WSP_BELOW);
                 (self.buf.opts.equalalways, self.global_opts.equalalways) = (ea, gea);
                 open_wins += 1;
@@ -1617,7 +1993,11 @@ impl Editor {
                 cur = order(self).last().copied();
             } else {
                 let ord = order(self);
-                cur = ord.iter().position(|&x| x == wp).and_then(|i| i.checked_sub(1)).map(|i| ord[i]);
+                cur = ord
+                    .iter()
+                    .position(|&x| x == wp)
+                    .and_then(|i| i.checked_sub(1))
+                    .map(|i| ord[i]);
                 if cur.is_none() {
                     break;
                 }
@@ -1628,7 +2008,14 @@ impl Editor {
     /// `:b`, `:bn`, `:bp`, `:bN`, `:bfirst`, `:brewind`, `:blast`, `:bmodified` and their `:sb` forms (`ex_buffer`, `ex_bnext`,
     /// `ex_bprevious`, `ex_brewind`, `ex_blast`, `ex_bmodified`). `addr_count` and `line2` are the range or the count.
     // shortcut: no `+cmd` argument (`CMDARG`), when `:e +cmd` has it
-    pub(super) fn ex_buffer_family(&mut self, long: &str, forceit: bool, mut addr_count: u32, mut line2: i64, arg: &str) -> Result<(), String> {
+    pub(super) fn ex_buffer_family(
+        &mut self,
+        long: &str,
+        forceit: bool,
+        mut addr_count: u32,
+        mut line2: i64,
+        arg: &str,
+    ) -> Result<(), String> {
         let split = long.starts_with("sb");
         let name = long.strip_prefix('s').filter(|_| split).unwrap_or(long);
         let name = if name == "bfirst" { "brewind" } else { name };
@@ -1644,7 +2031,13 @@ impl Editor {
             } else if !arg.is_empty() {
                 return Err(format!("E488: Trailing characters: {arg}"));
             }
-            self.goto_buffer(split, |e| if addr_count == 0 { e.do_buffer_goto(split, BufStart::Current, true, 0, forceit) } else { e.do_buffer_goto(split, BufStart::First, true, line2, forceit) });
+            self.goto_buffer(split, |e| {
+                if addr_count == 0 {
+                    e.do_buffer_goto(split, BufStart::Current, true, 0, forceit)
+                } else {
+                    e.do_buffer_goto(split, BufStart::First, true, line2, forceit)
+                }
+            });
             return Ok(());
         }
         // `ADDR_OTHER`: the default is 1, not the cursor line.
@@ -1654,7 +2047,9 @@ impl Editor {
         let line2 = i64::from(line2 as i32);
         self.goto_buffer(split, |e| match name {
             "bnext" => e.do_buffer_goto(split, BufStart::Current, true, line2, forceit),
-            "bprevious" | "bNext" => e.do_buffer_goto(split, BufStart::Current, false, line2, forceit),
+            "bprevious" | "bNext" => {
+                e.do_buffer_goto(split, BufStart::Current, false, line2, forceit)
+            }
             "bmodified" => e.do_buffer_goto(split, BufStart::Mod, true, line2, forceit),
             "brewind" => e.do_buffer_goto(split, BufStart::First, true, 0, forceit),
             _ => e.do_buffer_goto(split, BufStart::Last, false, 0, forceit),
@@ -1695,9 +2090,17 @@ impl Editor {
 
     /// `buflist_getfile(n, 0, GETF_ALT, false)`, with `GETF_SETMARK` when `setpm`.
     pub(super) fn alternate_buffer_ext(&mut self, n: usize, setpm: bool) {
-        let id = if n == 0 { self.win.alt.filter(|&id| self.buffer(id).is_some()) } else { self.buffer(n).map(|b| b.id) };
+        let id = if n == 0 {
+            self.win.alt.filter(|&id| self.buffer(id).is_some())
+        } else {
+            self.buffer(n).map(|b| b.id)
+        };
         let Some(id) = id else {
-            return self.error(if n == 0 { "E23: No alternate file".to_string() } else { format!("E92: Buffer {n} not found") });
+            return self.error(if n == 0 {
+                "E23: No alternate file".to_string()
+            } else {
+                format!("E92: Buffer {n} not found")
+            });
         };
         // `getfile`: the same buffer is nothing to do; another one may not leave a changed buffer behind.
         if id == self.buf.id || !self.check_can_set_curbuf(false) {
@@ -1734,10 +2137,11 @@ impl Editor {
         self.switch_buffer(id, unload);
         // `do_ecmd`: `set_buflisted(true)` once the buffer is current, before `BufEnter`.
         self.list_buffer(id);
-        self.enter_events();
+        self.enter_events_nocwd();
         if loaded {
             self.oldbuf_message();
         }
+        self.update_cwd(false);
         true
     }
 
@@ -1754,7 +2158,9 @@ impl Editor {
         // `t`: the buffer used last first (`buf_time_compare` for `qsort`, whose order for equal times is the one of the libc).
         if has('t') {
             let mut idx: Vec<usize> = (0..all.len()).collect();
-            super::script::bsd_qsort(&mut idx, &mut |x, y| all[y].last_used.cmp(&all[x].last_used));
+            super::script::bsd_qsort(&mut idx, &mut |x, y| {
+                all[y].last_used.cmp(&all[x].last_used)
+            });
             all = idx.into_iter().map(|i| all[i]).collect();
         }
         for b in all {
@@ -1781,9 +2187,43 @@ impl Editor {
                 continue;
             }
             // `buflist_findlnum`: the line the current window (else the last one) had in the buffer; 0 before it was left.
-            let lnum = if b.id == self.buf.id { self.win.line + 1 } else { b.wininfo.iter().find(|w| w.win == Some(self.win.id)).or(b.wininfo.first()).map_or(1, |w| w.lnum) };
-            let mark = if b.id == self.buf.id { '%' } else if alt { '#' } else { ' ' };
-            let mut row = format!("{:>3}{}{}{}{}{} \"{name}\"", b.id, if b.listed { ' ' } else { 'u' }, mark, if b.unloaded { ' ' } else if shown { 'a' } else { 'h' }, if !b.opts.modifiable { '-' } else if b.opts.readonly { '=' } else { ' ' }, if dirty { '+' } else { ' ' });
+            let lnum = if b.id == self.buf.id {
+                self.win.line + 1
+            } else {
+                b.wininfo
+                    .iter()
+                    .find(|w| w.win == Some(self.win.id))
+                    .or(b.wininfo.first())
+                    .map_or(1, |w| w.lnum)
+            };
+            let mark = if b.id == self.buf.id {
+                '%'
+            } else if alt {
+                '#'
+            } else {
+                ' '
+            };
+            let mut row = format!(
+                "{:>3}{}{}{}{}{} \"{name}\"",
+                b.id,
+                if b.listed { ' ' } else { 'u' },
+                mark,
+                if b.unloaded {
+                    ' '
+                } else if shown {
+                    'a'
+                } else {
+                    'h'
+                },
+                if !b.opts.modifiable {
+                    '-'
+                } else if b.opts.readonly {
+                    '='
+                } else {
+                    ' '
+                },
+                if dirty { '+' } else { ' ' }
+            );
             let pad = 40usize.saturating_sub(super::messages::cells(&row)).max(1);
             row.push_str(&" ".repeat(pad));
             if has('t') && b.last_used != 0 {
@@ -1796,12 +2236,16 @@ impl Editor {
         out
     }
 
-
-
     /// Starts writing buffer `id` on a thread, after any running write of the same file; with `wait`, also waits for it.
     /// Returns false when a write that was waited for failed. `check_bt` is false when the buffer is written under another name (`do_write` with `other`), which a
     /// `nofile`, `nowrite` or `prompt` buffer may do. `bang`: `v:cmdbang` of the autocommands.
-    pub(super) fn save_buffer_in(&mut self, id: usize, wait: bool, check_bt: bool, bang: bool) -> bool {
+    pub(super) fn save_buffer_in(
+        &mut self,
+        id: usize,
+        wait: bool,
+        check_bt: bool,
+        bang: bool,
+    ) -> bool {
         let b = self.buffer(id).expect("save a known buffer");
         if check_bt && b.opts.bt_dontwrite() {
             self.error(super::ex::BT_DONTWRITE);
@@ -1817,25 +2261,42 @@ impl Editor {
             super::script::autocmd::WriteAu::Fail => return false,
         }
         // `get_fileinfo`: without `!`, the file must not have changed since it was read (`check_mtime`).
-        if check_bt && !bang && let Some(p) = self.buffer(id).and_then(|b| b.path.clone()) && !self.check_mtime(id, &p) {
+        if check_bt
+            && !bang
+            && let Some(p) = self.buffer(id).and_then(|b| b.path.clone())
+            && !self.check_mtime(id, &p)
+        {
             return false;
         }
         // `BufWritePost` comes after the file is written: the thread is waited for.
         let post = self.has_write_post(&sfname, false, true);
         // What collects the messages gets the one of the write where Neovim, which writes at once, gives it (`execute('silent update')`).
         let wait = wait || post || self.msgs.redirecting();
-        let Some(b) = self.buffer(id) else { return false };
-        let Some(path) = b.path.clone() else { return false };
+        let Some(b) = self.buffer(id) else {
+            return false;
+        };
+        let Some(path) = b.path.clone() else {
+            return false;
+        };
         let (text, eol) = (b.doc.text().clone(), b.doc.eol());
         let name = b.path_name().unwrap_or_default();
         // The last line gets its line break unless `'binary'`/`'nofixendofline'` leave it to `'endofline'`.
         let final_eol = !((b.opts.binary || !b.opts.fixendofline) && !b.opts.endofline);
         let empty = b.ml_empty();
         let mut ok = self.wait_saves_where(|s| same_file(&s.path, &path));
-        let (new, noeol, lines) = (!path.exists(), !final_eol, if empty { 0 } else { text.line_count() });
+        let (new, noeol, lines) = (
+            !path.exists(),
+            !final_eol,
+            if empty { 0 } else { text.line_count() },
+        );
         let done = Arc::new(AtomicBool::new(false));
         let handle = {
-            let (path, text, done, waker) = (path.clone(), text.clone(), Arc::clone(&done), self.waker.clone());
+            let (path, text, done, waker) = (
+                path.clone(),
+                text.clone(),
+                Arc::clone(&done),
+                self.waker.clone(),
+            );
             thread::spawn(move || {
                 let r = ex::write_atomic(&path, &text, eol, final_eol, empty);
                 done.store(true, Ordering::Release);
@@ -1849,7 +2310,19 @@ impl Editor {
         // A write is a command of its own in Neovim (`msg_scroll`): its message is never cut.
         self.filemess_busy(&sfname, writing_msg(&path), false);
         let seq = self.msgs.seq;
-        self.saves.push(Saving { buf: id, path, name, eol, silent: self.scripts.msg_silent > 0, new, noeol, lines, handle, done, seq });
+        self.saves.push(Saving {
+            buf: id,
+            path,
+            name,
+            eol,
+            silent: self.scripts.msg_silent > 0,
+            new,
+            noeol,
+            lines,
+            handle,
+            done,
+            seq,
+        });
         // `u_update_save_nr`: the change this text ends with is the one of this write (`:earlier 1f`).
         // `unchanged()`, `save_file_ff()` and `u_unchanged()` as the write begins (`bufwrite.c`): later edits and the steps they
         // make count from here; a write that fails gives the flag back.
@@ -1906,7 +2379,9 @@ impl Editor {
     /// version written, so edits made meanwhile keep it modified. False if one failed.
     fn wait_saves_where(&mut self, pick: impl Fn(&Saving) -> bool) -> bool {
         let mut ok = true;
-        let (done, running) = mem::take(&mut self.saves).into_iter().partition(|s| pick(s));
+        let (done, running) = mem::take(&mut self.saves)
+            .into_iter()
+            .partition(|s| pick(s));
         self.saves = running;
         // The outcome of a write belongs to the command that started it, not to the one running now: it
         // replaces the row instead of going below what that command shows.
@@ -1915,14 +2390,20 @@ impl Editor {
             match s.handle.join().expect("the save thread does not panic") {
                 Ok(bytes) => {
                     // If written to the current file, update the timestamp (`ml_timestamp`).
-                    if self.buffer(s.buf).and_then(|b| b.path.as_deref()).is_some_and(|p| same_file(p, &s.path)) {
+                    if self
+                        .buffer(s.buf)
+                        .and_then(|b| b.path.as_deref())
+                        .is_some_and(|p| same_file(p, &s.path))
+                    {
                         self.ml_timestamp(s.buf);
                     }
                     // Success does not cover what a later command reported; a failure does.
                     // Under `:silent` the message is not shown, but a redirection gets it (`msg_silent` only hides).
                     if self.msgs.seq == s.seq {
                         self.scripts.msg_silent += u32::from(s.silent);
-                        self.info_whole(ex::written_msg(&s.name, s.new, s.eol, s.noeol, s.lines, bytes));
+                        self.info_whole(ex::written_msg(
+                            &s.name, s.new, s.eol, s.noeol, s.lines, bytes,
+                        ));
                         self.scripts.msg_silent -= u32::from(s.silent);
                     }
                 }

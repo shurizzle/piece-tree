@@ -81,7 +81,11 @@ pub(super) fn translate_ext(pat: &str, fclass: Option<&str>) -> Option<String> {
                 let n = *cs.get(i)?;
                 i += 1;
                 if let Some((set, neg)) = class_of(n) {
-                    out.push_str(&format!("[{}{}]", if neg { "^" } else { "" }, set.replace('\t', "\\t")));
+                    out.push_str(&format!(
+                        "[{}{}]",
+                        if neg { "^" } else { "" },
+                        set.replace('\t', "\\t")
+                    ));
                     continue;
                 }
                 match n {
@@ -120,14 +124,24 @@ pub(super) fn translate_ext(pat: &str, fclass: Option<&str>) -> Option<String> {
                         let body = body.trim_start_matches('-');
                         out.push_str(&match (body.is_empty(), body) {
                             (true, _) => "*".to_string(),
-                            (_, b) if b.bytes().all(|x| x.is_ascii_digit() || x == b',') => format!("{{{}}}", if b.starts_with(',') { format!("0{b}") } else { b.to_string() }),
+                            (_, b) if b.bytes().all(|x| x.is_ascii_digit() || x == b',') => {
+                                format!(
+                                    "{{{}}}",
+                                    if b.starts_with(',') {
+                                        format!("0{b}")
+                                    } else {
+                                        b.to_string()
+                                    }
+                                )
+                            }
                             _ => return None,
                         });
                         if lazy {
                             out.push('?');
                         }
                     }
-                    '.' | '*' | '[' | ']' | '\\' | '/' | '^' | '$' | '~' | ' ' | '-' | ':' | ';' | ',' | '#' | '"' | '\'' | '!' | '@' | '&' | '}' | '_' => {
+                    '.' | '*' | '[' | ']' | '\\' | '/' | '^' | '$' | '~' | ' ' | '-' | ':'
+                    | ';' | ',' | '#' | '"' | '\'' | '!' | '@' | '&' | '}' | '_' => {
                         if n == '&' || n == '~' {
                             return None;
                         }
@@ -141,7 +155,9 @@ pub(super) fn translate_ext(pat: &str, fclass: Option<&str>) -> Option<String> {
                 out.push('^');
                 at_start = true;
             }
-            '$' if i == cs.len() || (cs[i] == '\\' && matches!(cs.get(i + 1), Some(')' | '|'))) => out.push('$'),
+            '$' if i == cs.len() || (cs[i] == '\\' && matches!(cs.get(i + 1), Some(')' | '|'))) => {
+                out.push('$')
+            }
             '.' => out.push('.'),
             '*' if !was_start => out.push('*'),
             '[' => {
@@ -224,7 +240,10 @@ mod tests {
     const DEFAULT: &str = "^\\s*\\d\\+[\\]:.)}\\t ]\\s*";
 
     #[test]
-    #[cfg_attr(miri, ignore = "safe pattern logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe pattern logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     fn the_default_pattern_finds_the_header() {
         let id = id(DEFAULT);
         assert_eq!(find(id, "  12. text"), Some((0, 6)));
@@ -235,7 +254,10 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(miri, ignore = "safe pattern logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe pattern logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     fn other_patterns() {
         let t = |p: &str, l: &str| find(id(p), l);
         assert_eq!(t("^\\s*[-*+]\\s\\+", "  - item"), Some((0, 4)));

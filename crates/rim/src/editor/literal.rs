@@ -32,20 +32,30 @@ impl Lit {
             'U' => (16, 8, Some(first), String::new()),
             _ => return None,
         };
-        Some(Lit { radix, max, prefix, digits })
+        Some(Lit {
+            radix,
+            max,
+            prefix,
+            digits,
+        })
     }
 
     pub fn push(&mut self, c: char) -> Push {
         if c.to_digit(self.radix).is_none() {
             return Push::End;
         }
-        let value = u32::from_str_radix(&format!("{}{c}", self.digits), self.radix).unwrap_or(u32::MAX);
+        let value =
+            u32::from_str_radix(&format!("{}{c}", self.digits), self.radix).unwrap_or(u32::MAX);
         // A byte at most: `256` is `25` and a `6`, `0o400` is `0o40` and a `0`.
         if (self.radix == 10 && value > 255) || (self.radix == 8 && value > 0o377) {
             return Push::End;
         }
         self.digits.push(c);
-        if self.digits.len() == self.max { Push::Full } else { Push::More }
+        if self.digits.len() == self.max {
+            Push::Full
+        } else {
+            Push::More
+        }
     }
 
     /// The character the digits stand for; the letter that started the code when there is none.
@@ -76,7 +86,10 @@ mod tests {
         (lit.finish(), used)
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn codes_end_at_their_length_or_at_a_non_digit() {
         assert_eq!(code("065"), (Some('A'), 3));
@@ -91,7 +104,11 @@ mod tests {
         assert_eq!(code("U0001F6001"), (Some('😀'), 9));
         assert_eq!(code("o101"), (Some('A'), 4));
         assert_eq!(code("O377"), (Some('ÿ'), 4));
-        assert_eq!(code("o400"), (Some('\u{20}'), 3), "0o400 is too big: 0o40 then 0");
+        assert_eq!(
+            code("o400"),
+            (Some('\u{20}'), 3),
+            "0o400 is too big: 0o40 then 0"
+        );
         assert_eq!(code("ud800"), (None, 5), "a surrogate is no character");
         assert!(Lit::begin('a').is_none() && Lit::begin('-').is_none());
     }

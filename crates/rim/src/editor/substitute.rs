@@ -46,7 +46,16 @@ pub(super) struct SubFlags {
 
 impl Default for SubFlags {
     fn default() -> Self {
-        Self { all: false, ask: false, count: false, error: true, print: false, list: false, number: false, ic: None }
+        Self {
+            all: false,
+            ask: false,
+            count: false,
+            error: true,
+            print: false,
+            list: false,
+            number: false,
+            ic: None,
+        }
     }
 }
 
@@ -88,9 +97,27 @@ impl Sub {
     /// `&` (cursor line) or `g&` (whole text, `:%s//~/&`): the last substitute again.
     pub fn again(whole: bool) -> Sub {
         if whole {
-            Sub { range: Some(LineRange::whole()), pat: Some(String::new()), raw_rep: Some("~".into()), backslash: None, rep: Some("~".into()), flags: "&".into(), tilde: false, second_delim: true }
+            Sub {
+                range: Some(LineRange::whole()),
+                pat: Some(String::new()),
+                raw_rep: Some("~".into()),
+                backslash: None,
+                rep: Some("~".into()),
+                flags: "&".into(),
+                tilde: false,
+                second_delim: true,
+            }
         } else {
-            Sub { range: None, pat: None, raw_rep: None, backslash: None, rep: None, flags: String::new(), tilde: false, second_delim: false }
+            Sub {
+                range: None,
+                pat: None,
+                raw_rep: None,
+                backslash: None,
+                rep: None,
+                flags: String::new(),
+                tilde: false,
+                second_delim: false,
+            }
         }
     }
 }
@@ -99,10 +126,23 @@ impl Sub {
 const E146: &str = "E146: Regular expressions can't be delimited by letters";
 
 /// Parses `:s`, `:&` and `:~`; `None` for other commands.
-pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<Result<Sub, String>> {
+pub(super) fn parse(
+    range: Option<LineRange>,
+    name: &str,
+    arg: &str,
+) -> Option<Result<Sub, String>> {
     let tilde = name == "~";
     if matches!(name, "&" | "~") {
-        return Some(Ok(Sub { range, pat: None, raw_rep: None, backslash: None, rep: None, flags: arg.to_string(), tilde, second_delim: false }));
+        return Some(Ok(Sub {
+            range,
+            pat: None,
+            raw_rep: None,
+            backslash: None,
+            rep: None,
+            flags: arg.to_string(),
+            tilde,
+            second_delim: false,
+        }));
     }
     if !ex::abbr(name, "s", "substitute") {
         return None;
@@ -111,7 +151,16 @@ pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<R
     // A new pattern and replacement, unless the argument starts with a blank, a flag, a digit, `|` or `"`.
     let new_pat = first.is_some_and(|c| !c.is_whitespace() && !"0123456789cegriIp|\"".contains(c));
     if !new_pat {
-        return Some(Ok(Sub { range, pat: None, raw_rep: None, backslash: None, rep: None, flags: arg.to_string(), tilde: false, second_delim: false }));
+        return Some(Ok(Sub {
+            range,
+            pat: None,
+            raw_rep: None,
+            backslash: None,
+            rep: None,
+            flags: arg.to_string(),
+            tilde: false,
+            second_delim: false,
+        }));
     }
     let d = first.expect("a first char");
     if d.is_alphabetic() {
@@ -165,7 +214,16 @@ pub(super) fn parse(range: Option<LineRange>, name: &str, arg: &str) -> Option<R
     } else {
         sub_text(&mut s, delim)
     };
-    Some(Ok(Sub { range, pat: Some(pat), raw_rep: Some(raw_rep), backslash, rep: Some(rep), flags: s.to_string(), tilde: false, second_delim }))
+    Some(Ok(Sub {
+        range,
+        pat: Some(pat),
+        raw_rep: Some(raw_rep),
+        backslash,
+        rep: Some(rep),
+        flags: s.to_string(),
+        tilde: false,
+        second_delim,
+    }))
 }
 
 /// What a replacement starts with when it is the expression after `\=` (no typed char is a private-use one).
@@ -233,7 +291,6 @@ fn sub_text(s: &mut &str, delim: char) -> String {
     rep
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::{super::ex, *};
@@ -245,29 +302,44 @@ mod tests {
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn patterns_replacements_and_the_text_of_the_flags() {
         let sub = |c: &str| parse(c).unwrap().unwrap();
         let s = sub("s/a/b/gi");
-        assert_eq!((s.pat.as_deref(), s.rep.as_deref(), s.flags.as_str()), (Some("a"), Some("b"), "gi"));
+        assert_eq!(
+            (s.pat.as_deref(), s.rep.as_deref(), s.flags.as_str()),
+            (Some("a"), Some("b"), "gi")
+        );
         assert_eq!(sub("s#a/b#c#g").pat.as_deref(), Some("a/b"));
         assert_eq!(sub(r"s/a\/b/c\/d/").rep.as_deref(), Some("c/d"));
         // `\r` is a line break, `\n` a NUL, `$` is doubled, `\~` is kept apart from `~`.
-        assert_eq!(sub(r"s/a/1\r2\n3\t4\$5\~/").rep.as_deref(), Some("1\n2\x003\t4$$5\u{E000}"));
+        assert_eq!(
+            sub(r"s/a/1\r2\n3\t4\$5\~/").rep.as_deref(),
+            Some("1\n2\x003\t4$$5\u{E000}")
+        );
         // No new pattern: a flag, a blank, a digit, `|` or `"` after the name.
         for c in ["s", "sg", "sI", "s 1", "&&g", "~"] {
             assert_eq!(sub(c).pat, None, "{c}");
         }
         // `\=`: the expression as typed, backslashes and all, up to the delimiter; the flags after it.
         let s = sub(r#"s/a/\=submatch(0) . "\/"/g"#);
-        assert_eq!((s.rep.as_deref(), s.flags.as_str()), (Some("\u{E001}submatch(0) . \"\\/\""), "g"));
+        assert_eq!(
+            (s.rep.as_deref(), s.flags.as_str()),
+            (Some("\u{E001}submatch(0) . \"\\/\""), "g")
+        );
         assert_eq!(sub(r"s/a/\=1").rep.as_deref(), Some("\u{E001}1"));
         assert_eq!(parse("set nu"), None);
         assert!(sub("~").tilde);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn flags_toggle_and_stay() {
         let mut f = SubFlags::default();

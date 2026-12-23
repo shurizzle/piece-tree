@@ -17,7 +17,21 @@ pub(super) struct OptCb(pub Option<super::script::Value>);
 
 /// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
 pub(super) const GLOBAL_LOCAL: [&str; 15] = [
-    "diffanchors", "path", "completeopt", "dictionary", "thesaurus", "thesaurusfunc", "findfunc", "tags", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "equalprg",
+    "diffanchors",
+    "path",
+    "completeopt",
+    "dictionary",
+    "thesaurus",
+    "thesaurusfunc",
+    "findfunc",
+    "tags",
+    "tagcase",
+    "errorformat",
+    "grepformat",
+    "grepprg",
+    "makeprg",
+    "makeencoding",
+    "equalprg",
 ];
 
 impl Options {
@@ -90,7 +104,11 @@ impl Eq for OptCb {}
 
 impl std::fmt::Debug for OptCb {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(if self.0.is_some() { "OptCb(Some)" } else { "OptCb(None)" })
+        f.write_str(if self.0.is_some() {
+            "OptCb(Some)"
+        } else {
+            "OptCb(None)"
+        })
     }
 }
 
@@ -667,7 +685,10 @@ impl Default for Options {
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
             runtimepath: String::new(),
             verbosefile: String::new(),
-            shell: std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "sh".into()),
+            shell: std::env::var("SHELL")
+                .ok()
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| "sh".into()),
             suffixes: ".bak,~,.o,.h,.info,.swp,.obj".into(),
             path: ".,,".into(),
             local_path: String::new(),
@@ -814,7 +835,8 @@ impl Default for Options {
             buftype: String::new(),
             mopt: "hit-enter,history:500,progress:c".into(),
             guicursor: super::cursor::DEFAULT.into(),
-            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT, &mut Vec::new()).unwrap_or(None),
+            cursor_shapes: super::cursor::parse(super::cursor::DEFAULT, &mut Vec::new())
+                .unwrap_or(None),
             modifiable: true,
             readonly: false,
             bufhidden: String::new(),
@@ -915,11 +937,21 @@ pub(super) fn tabstop_set(arg: &str) -> Result<Vec<usize>, String> {
     let mut count = 1;
     for (i, &c) in b.iter().enumerate() {
         if i == 0 || b[i - 1] == b',' {
-            let digits = arg[i..].trim_start_matches(['+', '-']).bytes().take_while(u8::is_ascii_digit).count();
+            let digits = arg[i..]
+                .trim_start_matches(['+', '-'])
+                .bytes()
+                .take_while(u8::is_ascii_digit)
+                .count();
             let sign_len = arg[i..].len() - arg[i..].trim_start_matches(['+', '-']).len();
-            let v: i64 = arg[i..i + sign_len + digits].parse().unwrap_or(if arg[i..].starts_with('-') { -1 } else { 0 });
+            let v: i64 = arg[i..i + sign_len + digits]
+                .parse()
+                .unwrap_or(if arg[i..].starts_with('-') { -1 } else { 0 });
             if v <= 0 {
-                return Err(if digits > 0 { "E487: Argument must be positive".into() } else { format!("E475: Invalid argument: {}", &arg[i..]) });
+                return Err(if digits > 0 {
+                    "E487: Argument must be positive".into()
+                } else {
+                    format!("E475: Invalid argument: {}", &arg[i..])
+                });
             }
         }
         if c.is_ascii_digit() {
@@ -933,7 +965,12 @@ pub(super) fn tabstop_set(arg: &str) -> Result<Vec<usize>, String> {
     }
     let _ = count;
     arg.split(',')
-        .map(|n| n.parse::<usize>().ok().filter(|&n| (1..=9999).contains(&n)).ok_or_else(|| format!("E475: Invalid argument: {n}")))
+        .map(|n| {
+            n.parse::<usize>()
+                .ok()
+                .filter(|&n| (1..=9999).contains(&n))
+                .ok_or_else(|| format!("E475: Invalid argument: {n}"))
+        })
         .collect()
 }
 
@@ -1207,16 +1244,17 @@ pub(super) fn long(name: &str) -> Option<&'static str> {
     }
     // Each `&opt` of the default 'statusline' asks at every build, which is every frame while the buffer changes: a scan of `NAMES` was a
     // third of the evaluation of its expressions (`feel_check`, `x2000 u2000 ^R2000`). The first entry that has the name wins, as the scan did.
-    static BY_NAME: std::sync::LazyLock<std::collections::HashMap<&'static str, &'static str>> = std::sync::LazyLock::new(|| {
-        let mut m = std::collections::HashMap::new();
-        for &(l, s, _) in NAMES {
-            m.entry(l).or_insert(l);
-            if let Some(s) = s {
-                m.entry(s).or_insert(l);
+    static BY_NAME: std::sync::LazyLock<std::collections::HashMap<&'static str, &'static str>> =
+        std::sync::LazyLock::new(|| {
+            let mut m = std::collections::HashMap::new();
+            for &(l, s, _) in NAMES {
+                m.entry(l).or_insert(l);
+                if let Some(s) = s {
+                    m.entry(s).or_insert(l);
+                }
             }
-        }
-        m
-    });
+            m
+        });
     BY_NAME.get(name).copied()
 }
 
@@ -1230,7 +1268,12 @@ pub(super) fn culopt_flags(val: &str) -> Option<u8> {
     let mut p = val;
     let mut flags = 0;
     while !p.is_empty() {
-        for (name, f) in [("line", CULOPT_LINE), ("both", CULOPT_LINE | CULOPT_NUMBER), ("number", CULOPT_NUMBER), ("screenline", CULOPT_SCREENLINE)] {
+        for (name, f) in [
+            ("line", CULOPT_LINE),
+            ("both", CULOPT_LINE | CULOPT_NUMBER),
+            ("number", CULOPT_NUMBER),
+            ("screenline", CULOPT_SCREENLINE),
+        ] {
             if let Some(rest) = p.strip_prefix(name) {
                 p = rest;
                 flags |= f;
@@ -1258,7 +1301,10 @@ pub(super) fn check_colorcolumn(cc: &str, tw: i64) -> Option<Vec<i64>> {
             *i += 1;
         }
         // `getdigits_int(&s, true, 0)`: a number past `int` is clamped.
-        cc[st..*i].parse::<i64>().unwrap_or(i64::from(i32::MAX)).min(i64::from(i32::MAX))
+        cc[st..*i]
+            .parse::<i64>()
+            .unwrap_or(i64::from(i32::MAX))
+            .min(i64::from(i32::MAX))
     };
     while i < b.len() && cols.len() < 255 {
         let col = if b[i] == b'-' || b[i] == b'+' {
@@ -1296,15 +1342,35 @@ pub(super) fn check_colorcolumn(cc: &str, tw: i64) -> Option<Vec<i64>> {
 
 /// String options whose value can be all digits (`:set fdc=2`): their value stays a String.
 const STR_DIGITS: &[&str] = &[
-    "vartabstop", "varsofttabstop", "foldcolumn", "foldexpr", "iskeyword", "tags", "tagfunc", "tagcase", "errorformat", "grepformat", "grepprg", "makeprg", "makeencoding", "makeef",
-    "errorfile", "shellpipe", "shellredir", "shellquote", "quickfixtextfunc", "colorcolumn", "diffanchors",
+    "vartabstop",
+    "varsofttabstop",
+    "foldcolumn",
+    "foldexpr",
+    "iskeyword",
+    "tags",
+    "tagfunc",
+    "tagcase",
+    "errorformat",
+    "grepformat",
+    "grepprg",
+    "makeprg",
+    "makeencoding",
+    "makeef",
+    "errorfile",
+    "shellpipe",
+    "shellredir",
+    "shellquote",
+    "quickfixtextfunc",
+    "colorcolumn",
+    "diffanchors",
 ];
 
 impl Options {
     /// `can_bs`: Backspace may delete over `what` (`indent`, `eol`, `start`, `nostop`).
     pub fn can_bs(&self, what: &str) -> bool {
         // `can_bs`: `2` is "indent,eol,start".
-        (self.backspace.starts_with('2') && what != "nostop") || self.backspace.split(',').any(|w| w == what)
+        (self.backspace.starts_with('2') && what != "nostop")
+            || self.backspace.split(',').any(|w| w == what)
     }
 
     /// Whether `args` of `:set` name `scrolloff`.
@@ -1315,27 +1381,86 @@ impl Options {
     /// Whether `args` of `:set` name the option `name` (a long name).
     pub fn names(args: &str, name: &str) -> bool {
         args.split_whitespace().any(|a| {
-            let a = a.strip_prefix("no").or_else(|| a.strip_prefix("inv")).unwrap_or(a);
-            let end = a.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(a.len());
+            let a = a
+                .strip_prefix("no")
+                .or_else(|| a.strip_prefix("inv"))
+                .unwrap_or(a);
+            let end = a
+                .find(|c: char| !c.is_ascii_alphabetic())
+                .unwrap_or(a.len());
             // `:set so?` and a bare `:set so` only show the value.
-            let shows = a[end..].starts_with('?') || (end == a.len() && matches!(long(a), Some("scrolloff" | "sidescrolloff" | "scrolloffpad")));
+            let shows = a[end..].starts_with('?')
+                || (end == a.len()
+                    && matches!(
+                        long(a),
+                        Some("scrolloff" | "sidescrolloff" | "scrolloffpad")
+                    ));
             !shows && long(&a[..end]) == Some(name)
         })
     }
 
     /// Copies the options of global scope in Neovim (`scope = { 'global' }` in `options.lua`) to `to`.
     pub fn copy_global(&self, to: &mut Options) {
-        (to.background, to.termguicolors, to.report, to.modelines, to.verbose) = (self.background, self.termguicolors, self.report, self.modelines, self.verbose);
+        (
+            to.background,
+            to.termguicolors,
+            to.report,
+            to.modelines,
+            to.verbose,
+        ) = (
+            self.background,
+            self.termguicolors,
+            self.report,
+            self.modelines,
+            self.verbose,
+        );
         (to.maxsearchcount, to.history) = (self.maxsearchcount, self.history);
-        (to.hlsearch, to.incsearch, to.ignorecase, to.smartcase, to.wrapscan) = (self.hlsearch, self.incsearch, self.ignorecase, self.smartcase, self.wrapscan);
+        (
+            to.hlsearch,
+            to.incsearch,
+            to.ignorecase,
+            to.smartcase,
+            to.wrapscan,
+        ) = (
+            self.hlsearch,
+            self.incsearch,
+            self.ignorecase,
+            self.smartcase,
+            self.wrapscan,
+        );
         (to.laststatus, to.showmode, to.showcmd) = (self.laststatus, self.showmode, self.showcmd);
-        (to.showtabline, to.tabpagemax, to.tabline, to.tabclose) = (self.showtabline, self.tabpagemax, self.tabline.clone(), self.tabclose.clone());
-        (to.showmatch, to.matchtime, to.selection) = (self.showmatch, self.matchtime, self.selection);
-        (to.autocompletedelay, to.autocompletetimeout, to.completetimeout) = (self.autocompletedelay, self.autocompletetimeout, self.completetimeout);
-        (to.belloff, to.visualbell, to.mousemodel, to.backspace) = (self.belloff.clone(), self.visualbell, self.mousemodel.clone(), self.backspace.clone());
+        (to.showtabline, to.tabpagemax, to.tabline, to.tabclose) = (
+            self.showtabline,
+            self.tabpagemax,
+            self.tabline.clone(),
+            self.tabclose.clone(),
+        );
+        (to.showmatch, to.matchtime, to.selection) =
+            (self.showmatch, self.matchtime, self.selection);
+        (
+            to.autocompletedelay,
+            to.autocompletetimeout,
+            to.completetimeout,
+        ) = (
+            self.autocompletedelay,
+            self.autocompletetimeout,
+            self.completetimeout,
+        );
+        (to.belloff, to.visualbell, to.mousemodel, to.backspace) = (
+            self.belloff.clone(),
+            self.visualbell,
+            self.mousemodel.clone(),
+            self.backspace.clone(),
+        );
         (to.selectmode, to.keymodel) = (self.selectmode.clone(), self.keymodel.clone());
-        (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (self.ruler, self.rulerformat.clone(), self.ru_wid, self.showcmdloc.clone());
-        (to.msg_hit_enter, to.msg_wait, to.msg_history) = (self.msg_hit_enter, self.msg_wait, self.msg_history);
+        (to.ruler, to.rulerformat, to.ru_wid, to.showcmdloc) = (
+            self.ruler,
+            self.rulerformat.clone(),
+            self.ru_wid,
+            self.showcmdloc.clone(),
+        );
+        (to.msg_hit_enter, to.msg_wait, to.msg_history) =
+            (self.msg_hit_enter, self.msg_wait, self.msg_history);
         to.mopt = self.mopt.clone();
         (to.guicursor, to.cursor_shapes) = (self.guicursor.clone(), self.cursor_shapes.clone());
         to.shortmess = self.shortmess.clone();
@@ -1343,47 +1468,147 @@ impl Options {
         to.smarttab = self.smarttab;
         to.startofline = self.startofline;
         to.hidden = self.hidden;
-        (to.autowrite, to.autowriteall, to.write, to.confirm, to.writeany) = (self.autowrite, self.autowriteall, self.write, self.confirm, self.writeany);
+        (
+            to.autowrite,
+            to.autowriteall,
+            to.write,
+            to.confirm,
+            to.writeany,
+        ) = (
+            self.autowrite,
+            self.autowriteall,
+            self.write,
+            self.confirm,
+            self.writeany,
+        );
         to.modelineexpr = self.modelineexpr;
-        (to.tagbsearch, to.taglength, to.tagrelative, to.tagstack, to.showfulltag) = (self.tagbsearch, self.taglength, self.tagrelative, self.tagstack, self.showfulltag);
-        (to.shell, to.suffixes, to.isfname, to.runtimepath, to.verbosefile) = (self.shell.clone(), self.suffixes.clone(), self.isfname.clone(), self.runtimepath.clone(), self.verbosefile.clone());
+        (
+            to.tagbsearch,
+            to.taglength,
+            to.tagrelative,
+            to.tagstack,
+            to.showfulltag,
+        ) = (
+            self.tagbsearch,
+            self.taglength,
+            self.tagrelative,
+            self.tagstack,
+            self.showfulltag,
+        );
+        (
+            to.shell,
+            to.suffixes,
+            to.isfname,
+            to.runtimepath,
+            to.verbosefile,
+        ) = (
+            self.shell.clone(),
+            self.suffixes.clone(),
+            self.isfname.clone(),
+            self.runtimepath.clone(),
+            self.verbosefile.clone(),
+        );
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.undoreload = self.undoreload;
         (to.cmdwinheight, to.previewheight) = (self.cmdwinheight, self.previewheight);
         (to.inccommand, to.redrawtime) = (self.inccommand.clone(), self.redrawtime);
         to.cmdheight = self.cmdheight;
         (to.lines, to.columns) = (self.lines, self.columns);
-        (to.sidescroll, to.scrolljump, to.window, to.window_set) = (self.sidescroll, self.scrolljump, self.window, self.window_set);
+        (to.sidescroll, to.scrolljump, to.window, to.window_set) = (
+            self.sidescroll,
+            self.scrolljump,
+            self.window,
+            self.window_set,
+        );
         to.more = self.more;
-        (to.wildmenu, to.wildmode, to.wildoptions) = (self.wildmenu, self.wildmode.clone(), self.wildoptions.clone());
+        (to.wildmenu, to.wildmode, to.wildoptions) = (
+            self.wildmenu,
+            self.wildmode.clone(),
+            self.wildoptions.clone(),
+        );
         to.jumpoptions = self.jumpoptions.clone();
-        (to.makeef, to.errorfile, to.shellpipe, to.shellredir, to.shellquote) = (self.makeef.clone(), self.errorfile.clone(), self.shellpipe.clone(), self.shellredir.clone(), self.shellquote.clone());
+        (
+            to.makeef,
+            to.errorfile,
+            to.shellpipe,
+            to.shellredir,
+            to.shellquote,
+        ) = (
+            self.makeef.clone(),
+            self.errorfile.clone(),
+            self.shellpipe.clone(),
+            self.shellredir.clone(),
+            self.shellquote.clone(),
+        );
         (to.quickfixtextfunc, to.chistory) = (self.quickfixtextfunc.clone(), self.chistory);
         to.switchbuf = self.switchbuf.clone();
         to.scrollopt = self.scrollopt.clone();
-        (to.diffopt, to.diffexpr, to.patchexpr) = (self.diffopt.clone(), self.diffexpr.clone(), self.patchexpr.clone());
+        (to.diffopt, to.diffexpr, to.patchexpr) = (
+            self.diffopt.clone(),
+            self.diffexpr.clone(),
+            self.patchexpr.clone(),
+        );
         (to.viewdir, to.viewoptions) = (self.viewdir.clone(), self.viewoptions.clone());
         to.sessionoptions = self.sessionoptions.clone();
         to.undodir = self.undodir.clone();
-        (to.directory, to.shada, to.shadafile) = (self.directory.clone(), self.shada.clone(), self.shadafile.clone());
-        (to.wildignore, to.wildignorecase, to.cdpath) = (self.wildignore.clone(), self.wildignorecase, self.cdpath.clone());
+        (to.directory, to.shada, to.shadafile) = (
+            self.directory.clone(),
+            self.shada.clone(),
+            self.shadafile.clone(),
+        );
+        (to.wildignore, to.wildignorecase, to.cdpath) = (
+            self.wildignore.clone(),
+            self.wildignorecase,
+            self.cdpath.clone(),
+        );
         to.eventignore = self.eventignore.clone();
-        (to.timeout, to.ttimeout, to.timeoutlen, to.ttimeoutlen, to.maxmapdepth) = (self.timeout, self.ttimeout, self.timeoutlen, self.ttimeoutlen, self.maxmapdepth);
+        (
+            to.timeout,
+            to.ttimeout,
+            to.timeoutlen,
+            to.ttimeoutlen,
+            to.maxmapdepth,
+        ) = (
+            self.timeout,
+            self.ttimeout,
+            self.timeoutlen,
+            self.ttimeoutlen,
+            self.maxmapdepth,
+        );
         to.updatetime = self.updatetime;
         to.updatecount = self.updatecount;
         (to.iminsert, to.imsearch) = (self.iminsert, self.imsearch);
-        (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) = (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
-        (to.pummaxwidth, to.pumblend, to.pumborder) = (self.pummaxwidth, self.pumblend, self.pumborder.clone());
+        (to.wildchar, to.wildcharm, to.pumheight, to.pumwidth) =
+            (self.wildchar, self.wildcharm, self.pumheight, self.pumwidth);
+        (to.pummaxwidth, to.pumblend, to.pumborder) =
+            (self.pummaxwidth, self.pumblend, self.pumborder.clone());
         (to.completeitemalign, to.cia_flags) = (self.completeitemalign.clone(), self.cia_flags);
-        (to.foldopen, to.foldclose, to.foldlevelstart) = (self.foldopen.clone(), self.foldclose.clone(), self.foldlevelstart);
+        (to.foldopen, to.foldclose, to.foldlevelstart) = (
+            self.foldopen.clone(),
+            self.foldclose.clone(),
+            self.foldlevelstart,
+        );
         to.display = self.display.clone();
-        (to.arabicshape, to.termbidi, to.delcombine) = (self.arabicshape, self.termbidi, self.delcombine);
+        (to.arabicshape, to.termbidi, to.delcombine) =
+            (self.arabicshape, self.termbidi, self.delcombine);
         to.breakat = self.breakat.clone();
         to.cedit = self.cedit.clone();
         (to.mouse, to.mousescroll) = (self.mouse.clone(), self.mousescroll.clone());
         to.eadirection = self.eadirection.clone();
         to.whichwrap = self.whichwrap.clone();
-        (to.equalalways, to.winheight, to.winminheight, to.winwidth, to.winminwidth) = (self.equalalways, self.winheight, self.winminheight, self.winwidth, self.winminwidth);
+        (
+            to.equalalways,
+            to.winheight,
+            to.winminheight,
+            to.winwidth,
+            to.winminwidth,
+        ) = (
+            self.equalalways,
+            self.winheight,
+            self.winminheight,
+            self.winwidth,
+            self.winminwidth,
+        );
     }
 
     /// The value of the String option `name` in `to`.
@@ -1402,7 +1627,9 @@ impl Options {
             return Some(Value::Int(self.num_value(n)));
         }
         Some(match shown.split_once('=') {
-            Some((_, v)) if long(name).is_some_and(|n| STR_DIGITS.contains(&n)) => Value::Str(v.into()),
+            Some((_, v)) if long(name).is_some_and(|n| STR_DIGITS.contains(&n)) => {
+                Value::Str(v.into())
+            }
             Some((_, v)) => v.parse().map_or_else(|_| Value::Str(v.into()), Value::Int),
             None => Value::Int(i64::from(!shown.starts_with("no"))),
         })
@@ -1411,7 +1638,11 @@ impl Options {
     /// Whether `name` is a Number option (a String option can hold digits only: `'vartabstop'` set to `5`).
     fn is_number(&self, name: &str) -> bool {
         matches!(name, "wildchar" | "wildcharm")
-            || (!STR_DIGITS.contains(&name) && self.show(name).split_once('=').is_some_and(|(_, v)| v.parse::<i64>().is_ok()))
+            || (!STR_DIGITS.contains(&name)
+                && self
+                    .show(name)
+                    .split_once('=')
+                    .is_some_and(|(_, v)| v.parse::<i64>().is_ok()))
     }
 
     /// The value of a Number option.
@@ -1419,15 +1650,55 @@ impl Options {
         match name {
             "wildchar" => self.wildchar,
             "wildcharm" => self.wildcharm,
-            _ => self.show(name).split_once('=').and_then(|(_, v)| v.parse().ok()).unwrap_or(0),
+            _ => self
+                .show(name)
+                .split_once('=')
+                .and_then(|(_, v)| v.parse().ok())
+                .unwrap_or(0),
         }
     }
 
     /// `set all&`: every option back to its default value (what a buffer holds apart from the options stays).
     fn reset_all(&mut self) {
-        *self = Options { modified: self.modified, ff_changed: self.ff_changed, modified_set: self.modified_set, dirty: self.dirty, buftype: self.buftype.clone(), ..Options::default() };
+        *self = Options {
+            modified: self.modified,
+            ff_changed: self.ff_changed,
+            modified_set: self.modified_set,
+            dirty: self.dirty,
+            buftype: self.buftype.clone(),
+            ..Options::default()
+        };
         // The window options named: their global values go back too.
-        self.touched.extend(["number", "relativenumber", "numberwidth", "scroll", "cursorline", "cursorlineopt", "cursorcolumn", "colorcolumn", "wrap", "list", "winfixheight", "winfixwidth", "winfixbuf", "winpinned", "smoothscroll", "scrollbind", "cursorbind", "diff", "rightleft", "rightleftcmd", "linebreak", "breakindent", "breakindentopt", "arabic", "conceallevel", "concealcursor", "winhighlight", "virtualedit"]);
+        self.touched.extend([
+            "number",
+            "relativenumber",
+            "numberwidth",
+            "scroll",
+            "cursorline",
+            "cursorlineopt",
+            "cursorcolumn",
+            "colorcolumn",
+            "wrap",
+            "list",
+            "winfixheight",
+            "winfixwidth",
+            "winfixbuf",
+            "winpinned",
+            "smoothscroll",
+            "scrollbind",
+            "cursorbind",
+            "diff",
+            "rightleft",
+            "rightleftcmd",
+            "linebreak",
+            "breakindent",
+            "breakindentopt",
+            "arabic",
+            "conceallevel",
+            "concealcursor",
+            "winhighlight",
+            "virtualedit",
+        ]);
     }
 
     /// `:let &name`: the kind of the option, None when there is none.
@@ -1486,10 +1757,18 @@ impl Options {
             return;
         }
         if on {
-            (self.nobin_textwidth, self.nobin_expandtab, self.nobin_modeline) = (self.textwidth, self.expandtab, self.modeline);
+            (
+                self.nobin_textwidth,
+                self.nobin_expandtab,
+                self.nobin_modeline,
+            ) = (self.textwidth, self.expandtab, self.modeline);
             (self.textwidth, self.expandtab, self.modeline) = (0, false, false);
         } else {
-            (self.textwidth, self.expandtab, self.modeline) = (self.nobin_textwidth, self.nobin_expandtab, self.nobin_modeline);
+            (self.textwidth, self.expandtab, self.modeline) = (
+                self.nobin_textwidth,
+                self.nobin_expandtab,
+                self.nobin_modeline,
+            );
         }
         self.binary = on;
     }
@@ -1518,7 +1797,17 @@ impl Options {
     pub fn start() -> Self {
         #[cfg(test)]
         {
-            Self { number: true, relativenumber: true, numberwidth: 1, cursorline: true, tabstop: 4, shiftwidth: 0, expandtab: true, laststatus: 1, ..Self::default() }
+            Self {
+                number: true,
+                relativenumber: true,
+                numberwidth: 1,
+                cursorline: true,
+                tabstop: 4,
+                shiftwidth: 0,
+                expandtab: true,
+                laststatus: 1,
+                ..Self::default()
+            }
         }
         #[cfg(not(test))]
         Self::default()
@@ -1546,17 +1835,32 @@ impl Options {
 
     /// `get_sw_value`: the size of a shift: 'shiftwidth', else 'tabstop' (the first stop of 'vartabstop').
     pub fn sw_value(&self) -> usize {
-        if self.shiftwidth != 0 { self.shiftwidth } else { self.tabs_plain().at(0, false) }
+        if self.shiftwidth != 0 {
+            self.shiftwidth
+        } else {
+            self.tabs_plain().at(0, false)
+        }
     }
 
     /// `get_sts_value`: 'softtabstop', or the shift size when it is negative.
     pub fn sts_value(&self) -> usize {
-        if self.softtabstop < 0 { self.sw_value() } else { self.softtabstop as usize }
+        if self.softtabstop < 0 {
+            self.sw_value()
+        } else {
+            self.softtabstop as usize
+        }
     }
 
     /// The stops 'softtabstop' and 'varsofttabstop' make.
     pub fn sts_tabs(&self) -> super::graphemes::Tabs<'_> {
-        super::graphemes::Tabs { ts: self.sts_value(), vts: &self.vsts_array, ctrl: false, eol: false, inl: &[], conc: &[] }
+        super::graphemes::Tabs {
+            ts: self.sts_value(),
+            vts: &self.vsts_array,
+            ctrl: false,
+            eol: false,
+            inl: &[],
+            conc: &[],
+        }
     }
 
     /// Whether 'display' has the flag `f`.
@@ -1566,20 +1870,40 @@ impl Options {
 
     /// The tab stops of the buffer, as the window shows them: with 'list' and no `tab:` in 'listchars' a Tab is the two cells of `^I`.
     pub fn tabs(&self) -> super::graphemes::Tabs<'_> {
-        let lcs = if self.list { parse_listchars(&self.listchars).ok() } else { None };
+        let lcs = if self.list {
+            parse_listchars(&self.listchars).ok()
+        } else {
+            None
+        };
         let (ctrl, eol) = lcs.map_or((false, false), |l| (l.tab.is_none(), l.eol.is_some()));
-        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl, eol, inl: &[], conc: &[] }
+        super::graphemes::Tabs {
+            ts: self.tabstop,
+            vts: &self.vts_array,
+            ctrl,
+            eol,
+            inl: &[],
+            conc: &[],
+        }
     }
 
     /// The tab stops of the buffer for what is typed and computed from the indent: they do not depend on 'list'.
     pub fn tabs_plain(&self) -> super::graphemes::Tabs<'_> {
-        super::graphemes::Tabs { ts: self.tabstop, vts: &self.vts_array, ctrl: false, eol: false, inl: &[], conc: &[] }
+        super::graphemes::Tabs {
+            ts: self.tabstop,
+            vts: &self.vts_array,
+            ctrl: false,
+            eol: false,
+            inl: &[],
+            conc: &[],
+        }
     }
 
     /// `indent_size_ts`: the cells of `blanks` (spaces and Tabs) from the start of a line.
     pub fn indent_width(&self, blanks: &str) -> usize {
         let tabs = self.tabs_plain();
-        blanks.bytes().fold(0, |col, b| col + if b == b'\t' { tabs.pad(col) } else { 1 })
+        blanks
+            .bytes()
+            .fold(0, |col, b| col + if b == b'\t' { tabs.pad(col) } else { 1 })
     }
 
     /// `shift_line`: the indent a line of `cols` cells gets from `amount` shifts to the right or left. 'shiftwidth' is the
@@ -1587,13 +1911,26 @@ impl Options {
     pub fn shift_indent(&self, cols: usize, right: bool, amount: usize) -> usize {
         if self.shiftwidth != 0 || self.vts_array.is_empty() {
             let sw = self.sw() * amount;
-            return if right { cols + sw } else { cols.saturating_sub(sw) };
+            return if right {
+                cols + sw
+            } else {
+                cols.saturating_sub(sw)
+            };
         }
         let stops = &self.vts_array;
         // `get_vts`: the stop with index `i` (from 1), the last one for any beyond.
-        let get_vts = |i: usize| if i < 1 { 0 } else { stops[(i - 1).min(stops.len() - 1)] };
+        let get_vts = |i: usize| {
+            if i < 1 {
+                0
+            } else {
+                stops[(i - 1).min(stops.len() - 1)]
+            }
+        };
         // `get_vts_sum`: the columns up to the stop with index `i`.
-        let sum = |i: usize| stops.iter().take(i).sum::<usize>() + stops[stops.len() - 1] * i.saturating_sub(stops.len());
+        let sum = |i: usize| {
+            stops.iter().take(i).sum::<usize>()
+                + stops[stops.len() - 1] * i.saturating_sub(stops.len())
+        };
         // The stop at or left of the indent.
         let (mut at, mut stop_col, mut width) = (0, 0, 0);
         while stop_col <= cols {
@@ -1615,7 +1952,11 @@ impl Options {
 
     /// Effective shift width (`shiftwidth`, or `tabstop` when 0).
     pub fn sw(&self) -> usize {
-        if self.shiftwidth == 0 { self.tabstop } else { self.shiftwidth }
+        if self.shiftwidth == 0 {
+            self.tabstop
+        } else {
+            self.shiftwidth
+        }
     }
 
     /// Indent of `width` columns: spaces with `expandtab`, else tabs then spaces.
@@ -1631,12 +1972,19 @@ impl Options {
     /// `pat` as the regex to search: case-insensitive under `ignorecase`, unless `smartcase` and
     /// the pattern has an uppercase letter.
     pub fn case_pattern(&self, pat: &str) -> String {
-        if self.ignorecase && !(self.smartcase && pat.chars().any(char::is_uppercase)) { format!("(?i){pat}") } else { pat.to_string() }
+        if self.ignorecase && !(self.smartcase && pat.chars().any(char::is_uppercase)) {
+            format!("(?i){pat}")
+        } else {
+            pat.to_string()
+        }
     }
 
     /// How `:highlight` groups are resolved for these options.
     pub fn env(&self) -> Env {
-        Env { light: self.background == Background::Light, gui: self.termguicolors }
+        Env {
+            light: self.background == Background::Light,
+            gui: self.termguicolors,
+        }
     }
 
     /// `validate_messagesopt` after `opt_strings_check`, then `did_set_messagesopt`: `hit-enter` or `wait` and `history` are
@@ -1650,10 +1998,14 @@ impl Options {
             return Err("E474: Invalid argument".into());
         }
         let history = history.unwrap_or(0);
-        if history > 10_000 || wait.unwrap_or(0) > 10_000 || opt_key_num(value, "maxheight").unwrap_or(0) > 100 {
+        if history > 10_000
+            || wait.unwrap_or(0) > 10_000
+            || opt_key_num(value, "maxheight").unwrap_or(0) > 100
+        {
             return Err("E474: Invalid argument".into());
         }
-        (self.msg_hit_enter, self.msg_wait, self.msg_history) = (hit, wait.map(|n| n as usize), history as usize);
+        (self.msg_hit_enter, self.msg_wait, self.msg_history) =
+            (hit, wait.map(|n| n as usize), history as usize);
         self.mopt = value.to_string();
         Ok(())
     }
@@ -1981,7 +2333,14 @@ impl Options {
             "matchpairs" => format!("matchpairs={}", self.matchpairs),
             "keymap" => format!("keymap={}", self.keymap),
             "verbose" => format!("verbose={}", self.verbose),
-            "background" => format!("background={}", if self.background == Background::Dark { "dark" } else { "light" }),
+            "background" => format!(
+                "background={}",
+                if self.background == Background::Dark {
+                    "dark"
+                } else {
+                    "light"
+                }
+            ),
             "compactat" => format!("compactat={}", self.compactat),
             "filetype" => format!("filetype={}", self.filetype),
             "commentstring" => format!("commentstring={}", self.commentstring),
@@ -2011,7 +2370,11 @@ impl Options {
         r
     }
 
-    fn set_value_inner(&mut self, name: &'static str, value: &str) -> Result<(), Cow<'static, str>> {
+    fn set_value_inner(
+        &mut self,
+        name: &'static str,
+        value: &str,
+    ) -> Result<(), Cow<'static, str>> {
         let invalid = || Cow::Borrowed("E474: Invalid argument");
         match name {
             "tabstop" => self.tabstop = value.parse().map_err(|_| invalid())?,
@@ -2019,13 +2382,19 @@ impl Options {
                 // `did_set_vartabstop`: digits and commas, a comma only after a digit; then `tabstop_set`.
                 if !(value.is_empty() || value == "0") {
                     let b = value.as_bytes();
-                    if b.iter().enumerate().any(|(i, &c)| !(c.is_ascii_digit() || (c == b',' && i > 0 && b[i - 1] != b','))) {
+                    if b.iter().enumerate().any(|(i, &c)| {
+                        !(c.is_ascii_digit() || (c == b',' && i > 0 && b[i - 1] != b','))
+                    }) {
                         return Err(invalid());
                     }
                 }
                 match tabstop_set(value) {
-                    Ok(stops) if name == "vartabstop" => (self.vartabstop, self.vts_array) = (value.to_string(), stops),
-                    Ok(stops) => (self.varsofttabstop, self.vsts_array) = (value.to_string(), stops),
+                    Ok(stops) if name == "vartabstop" => {
+                        (self.vartabstop, self.vts_array) = (value.to_string(), stops)
+                    }
+                    Ok(stops) => {
+                        (self.varsofttabstop, self.vsts_array) = (value.to_string(), stops)
+                    }
                     // (`validate_vartabstop` returns the message of `tabstop_set`: `do_set` puts the argument after it.)
                     Err(m) => return Err(m.into()),
                 }
@@ -2038,7 +2407,11 @@ impl Options {
             "undoreload" => self.undoreload = value.parse().map_err(|_| invalid())?,
             "background" => {
                 opt_strings_flags(value, &["light", "dark"], false)?;
-                self.background = if value == "dark" { Background::Dark } else { Background::Light };
+                self.background = if value == "dark" {
+                    Background::Dark
+                } else {
+                    Background::Light
+                };
             }
             "compactat" => self.compactat = value.parse().map_err(|_| invalid())?,
             "commentstring" => self.commentstring = value.to_string(),
@@ -2055,7 +2428,10 @@ impl Options {
                 while at(s) != 0 {
                     let mut err: Option<String> = None;
                     while at(s) != 0 && at(s) != b':' {
-                        if !b"nbsmexflrO".contains(&at(s)) && !at(s).is_ascii_digit() && at(s) != b'-' {
+                        if !b"nbsmexflrO".contains(&at(s))
+                            && !at(s).is_ascii_digit()
+                            && at(s) != b'-'
+                        {
                             err = Some(format!("E539: Illegal character <{}>", at(s) as char));
                             break;
                         }
@@ -2084,13 +2460,22 @@ impl Options {
             }
             // `did_set_formatoptions`: `did_set_option_listflag` with `FO_ALL`.
             "formatoptions" => {
-                if let Some(c) = value.chars().find(|c| !"tcro/q2vlb1mMBn,aw]jp".contains(*c)) {
+                if let Some(c) = value
+                    .chars()
+                    .find(|c| !"tcro/q2vlb1mMBn,aw]jp".contains(*c))
+                {
                     return Err(format!("E539: Illegal character <{c}>").into());
                 }
                 self.formatoptions = value.to_string();
             }
             // `valid_filetype`: letters, digits and `.-_`.
-            "filetype" => self.filetype = value.bytes().all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c)).then(|| value.to_string()).ok_or_else(invalid)?,
+            "filetype" => {
+                self.filetype = value
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c))
+                    .then(|| value.to_string())
+                    .ok_or_else(invalid)?
+            }
             "shiftwidth" => self.shiftwidth = value.parse().map_err(|_| invalid())?,
             "scrolloff" => self.scrolloff = value.parse().map_err(|_| invalid())?,
             "scrolloffpad" => self.scrolloffpad = value.parse().map_err(|_| invalid())?,
@@ -2101,7 +2486,14 @@ impl Options {
                 // `did_set_window`: out of the screen it is `Rows - 1`.
                 let n: isize = value.parse().map_err(|_| invalid())?;
                 let rows = self.term_rows.max(2);
-                (self.window, self.window_set) = (if n < 1 || n as usize >= rows { rows - 1 } else { n as usize }, true);
+                (self.window, self.window_set) = (
+                    if n < 1 || n as usize >= rows {
+                        rows - 1
+                    } else {
+                        n as usize
+                    },
+                    true,
+                );
             }
             "scroll" => self.scroll = value.parse().map_err(|_| invalid())?,
             "report" => self.report = value.parse().map_err(|_| invalid())?,
@@ -2109,7 +2501,9 @@ impl Options {
             "history" => self.history = value.parse().map_err(|_| invalid())?,
             "matchtime" => self.matchtime = value.parse().map_err(|_| invalid())?,
             "autocompletedelay" => self.autocompletedelay = value.parse().map_err(|_| invalid())?,
-            "autocompletetimeout" => self.autocompletetimeout = value.parse().map_err(|_| invalid())?,
+            "autocompletetimeout" => {
+                self.autocompletetimeout = value.parse().map_err(|_| invalid())?
+            }
             "completetimeout" => self.completetimeout = value.parse().map_err(|_| invalid())?,
             // `did_set_backspace`: `indent`, `eol`, `start` and `nostop`.
             "backspace" => {
@@ -2130,7 +2524,11 @@ impl Options {
             }
             // `did_set_selectmode`, `did_set_keymodel`: comma separated words of `opt_slm_values` and `opt_km_values`.
             "selectmode" | "keymodel" => {
-                let allowed: &[&str] = if name == "selectmode" { &["mouse", "key", "cmd"] } else { &["startsel", "stopsel"] };
+                let allowed: &[&str] = if name == "selectmode" {
+                    &["mouse", "key", "cmd"]
+                } else {
+                    &["startsel", "stopsel"]
+                };
                 opt_strings_flags(value, allowed, true)?;
                 if name == "selectmode" {
                     self.selectmode = value.to_string();
@@ -2140,7 +2538,28 @@ impl Options {
             }
             // `did_set_belloff`: the values of `opt_bo_values`.
             "belloff" => {
-                const VALUES: [&str; 20] = ["all", "backspace", "cursor", "complete", "copy", "ctrlg", "error", "esc", "ex", "hangul", "insertmode", "lang", "mess", "showmatch", "operator", "register", "shell", "spell", "term", "wildmode"];
+                const VALUES: [&str; 20] = [
+                    "all",
+                    "backspace",
+                    "cursor",
+                    "complete",
+                    "copy",
+                    "ctrlg",
+                    "error",
+                    "esc",
+                    "ex",
+                    "hangul",
+                    "insertmode",
+                    "lang",
+                    "mess",
+                    "showmatch",
+                    "operator",
+                    "register",
+                    "shell",
+                    "spell",
+                    "term",
+                    "wildmode",
+                ];
                 opt_strings_flags(value, &VALUES, true)?;
                 self.belloff = value.to_string();
             }
@@ -2154,8 +2573,13 @@ impl Options {
             "matchpairs" => {
                 let mut chars = value.chars().peekable();
                 while chars.peek().is_some() {
-                    let (a, colon, b, sep) = (chars.next(), chars.next(), chars.next(), chars.next());
-                    if a.is_none() || colon != Some(':') || b.is_none() || !matches!(sep, None | Some(',')) {
+                    let (a, colon, b, sep) =
+                        (chars.next(), chars.next(), chars.next(), chars.next());
+                    if a.is_none()
+                        || colon != Some(':')
+                        || b.is_none()
+                        || !matches!(sep, None | Some(','))
+                    {
                         return Err(invalid());
                     }
                     if sep.is_none() {
@@ -2167,12 +2591,16 @@ impl Options {
             "verbose" => self.verbose = value.parse().map_err(|_| invalid())?,
             "messagesopt" => self.set_messagesopt(value)?,
             "guicursor" => {
-                self.cursor_shapes = super::cursor::parse(value, &mut self.new_groups).map_err(Cow::Borrowed)?;
+                self.cursor_shapes =
+                    super::cursor::parse(value, &mut self.new_groups).map_err(Cow::Borrowed)?;
                 self.guicursor = value.to_string();
             }
             "cpoptions" => {
                 // `did_set_cpoptions`: every char is one of `CPO_VI`.
-                if let Some(c) = value.chars().find(|c| !"aAbBcCdDeEfFiIJKlLmMnoOpPqrRsStuvWxXyZ$!%+>;~_".contains(*c)) {
+                if let Some(c) = value
+                    .chars()
+                    .find(|c| !"aAbBcCdDeEfFiIJKlLmMnoOpPqrRsStuvWxXyZ$!%+>;~_".contains(*c))
+                {
                     return Err(format!("E539: Illegal character <{c}>").into());
                 }
                 self.cpoptions = value.to_string();
@@ -2184,12 +2612,25 @@ impl Options {
                 }
                 self.shortmess = value.to_string();
             }
-            "wildmode" => self.wildmode = super::wild::valid_mode(value).then(|| value.to_string()).ok_or_else(invalid)?,
+            "wildmode" => {
+                self.wildmode = super::wild::valid_mode(value)
+                    .then(|| value.to_string())
+                    .ok_or_else(invalid)?
+            }
             "shell" => self.shell = value.to_string(),
             "runtimepath" => self.runtimepath = value.to_string(),
             "verbosefile" => self.verbosefile = value.to_string(),
-            "bufhidden" => self.bufhidden = opt_strings_flags(value, &["", "hide", "unload", "delete", "wipe"], false).map(|()| value.to_string())?,
-            "isfname" => self.isfname = super::script::isfname_table(value).is_some().then(|| value.to_string()).ok_or_else(invalid)?,
+            "bufhidden" => {
+                self.bufhidden =
+                    opt_strings_flags(value, &["", "hide", "unload", "delete", "wipe"], false)
+                        .map(|()| value.to_string())?
+            }
+            "isfname" => {
+                self.isfname = super::script::isfname_table(value)
+                    .is_some()
+                    .then(|| value.to_string())
+                    .ok_or_else(invalid)?
+            }
             "suffixes" => self.suffixes = value.to_string(),
             "path" => self.path = value.to_string(),
             "complete" => {
@@ -2199,7 +2640,21 @@ impl Options {
             // `did_set_completeopt`: the values of `opt_cot_values`.
             "completeopt" => {
                 // shortcut: `pathopt` and `preselect` are accepted and do nothing yet, port them with the completion of 0.13.
-                const VALUES: [&str; 13] = ["fuzzy", "longest", "menu", "menuone", "nearest", "noinsert", "noselect", "nosort", "pathopt", "popup", "preinsert", "preselect", "preview"];
+                const VALUES: [&str; 13] = [
+                    "fuzzy",
+                    "longest",
+                    "menu",
+                    "menuone",
+                    "nearest",
+                    "noinsert",
+                    "noselect",
+                    "nosort",
+                    "pathopt",
+                    "popup",
+                    "preinsert",
+                    "preselect",
+                    "preview",
+                ];
                 opt_strings_flags(value, &VALUES, true)?;
                 self.completeopt = value.to_string();
             }
@@ -2215,7 +2670,11 @@ impl Options {
             "cinwords" => self.cinwords = value.to_string(),
             "cinscopedecls" => self.cinscopedecls = value.to_string(),
             // `check_illegal_path_names` (`kOptFlagNDname`): no wildcards and no chars a file name seldom has.
-            "dictionary" | "thesaurus" if value.contains(['*', '?', '[', '|', ';', '&', '<', '>', '\r', '\n']) => return Err(invalid()),
+            "dictionary" | "thesaurus"
+                if value.contains(['*', '?', '[', '|', ';', '&', '<', '>', '\r', '\n']) =>
+            {
+                return Err(invalid());
+            }
             "dictionary" => self.dictionary = value.to_string(),
             "thesaurus" => self.thesaurus = value.to_string(),
             "thesaurusfunc" => self.thesaurusfunc = value.to_string(),
@@ -2258,19 +2717,31 @@ impl Options {
             }
             "shadafile" => self.shadafile = value.to_string(),
             // `did_set_str_generic` with the values of 'sessionoptions'.
-            "viewoptions" => self.viewoptions = opt_strings_flags(value, SESSION_VALUES, true).map(|()| value.to_string())?,
+            "viewoptions" => {
+                self.viewoptions =
+                    opt_strings_flags(value, SESSION_VALUES, true).map(|()| value.to_string())?
+            }
             // `did_set_sessionoptions`: "sesdir" and "curdir" together are refused.
             "sessionoptions" => {
                 opt_strings_flags(value, SESSION_VALUES, true)?;
-                let ok = !(value.split(',').any(|f| f == "curdir") && value.split(',').any(|f| f == "sesdir"));
+                let ok = !(value.split(',').any(|f| f == "curdir")
+                    && value.split(',').any(|f| f == "sesdir"));
                 self.sessionoptions = ok.then(|| value.to_string()).ok_or_else(invalid)?
             }
-            "jumpoptions" => self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true).map(|()| value.to_string())?,
-            "scrollopt" => self.scrollopt = opt_strings_flags(value, &["ver", "hor", "jump"], true).map(|()| value.to_string())?,
+            "jumpoptions" => {
+                self.jumpoptions = opt_strings_flags(value, &["stack", "view", "clean"], true)
+                    .map(|()| value.to_string())?
+            }
+            "scrollopt" => {
+                self.scrollopt = opt_strings_flags(value, &["ver", "hor", "jump"], true)
+                    .map(|()| value.to_string())?
+            }
             // `did_set_diffopt`: `diffopt_changed` refuses what it cannot parse (it is applied by `Editor::diffopt_changed`).
             "diffopt" => {
                 opt_strings_check(value, SCHEMA_DIP)?;
-                self.diffopt = super::diff::parse_diffopt(value).map(|_| value.to_string()).ok_or_else(invalid)?;
+                self.diffopt = super::diff::parse_diffopt(value)
+                    .map(|_| value.to_string())
+                    .ok_or_else(invalid)?;
             }
             "diffexpr" => self.diffexpr = value.to_string(),
             "patchexpr" => self.patchexpr = value.to_string(),
@@ -2284,20 +2755,43 @@ impl Options {
                     return Err(invalid());
                 }
             },
-            "switchbuf" => self.switchbuf = opt_strings_flags(value, &["useopen", "usetab", "split", "newtab", "vsplit", "uselast"], true).map(|()| value.to_string())?,
-            "wildoptions" => self.wildoptions = opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true).map(|()| value.to_string())?,
+            "switchbuf" => {
+                self.switchbuf = opt_strings_flags(
+                    value,
+                    &["useopen", "usetab", "split", "newtab", "vsplit", "uselast"],
+                    true,
+                )
+                .map(|()| value.to_string())?
+            }
+            "wildoptions" => {
+                self.wildoptions =
+                    opt_strings_flags(value, &["fuzzy", "tagfile", "pum", "exacttext"], true)
+                        .map(|()| value.to_string())?
+            }
             "wildignore" => self.wildignore = value.to_string(),
             "cdpath" => self.cdpath = value.to_string(),
             // `did_set_eventignore`: `check_ei`.
-            "eventignore" => self.eventignore = super::script::autocmd::check_ei(value, false).then(|| value.to_string()).ok_or_else(invalid)?,
-            "eventignorewin" => self.fold.eventignorewin = super::script::autocmd::check_ei(value, true).then(|| value.to_string()).ok_or_else(invalid)?,
+            "eventignore" => {
+                self.eventignore = super::script::autocmd::check_ei(value, false)
+                    .then(|| value.to_string())
+                    .ok_or_else(invalid)?
+            }
+            "eventignorewin" => {
+                self.fold.eventignorewin = super::script::autocmd::check_ei(value, true)
+                    .then(|| value.to_string())
+                    .ok_or_else(invalid)?
+            }
             // `did_set_wildchar`: keys that would not work as a completion key.
             "wildchar" | "wildcharm" => {
                 let n: i64 = value.parse().map_err(|_| invalid())?;
                 if matches!(n, 3 | 10 | 13 | K_KENTER) {
                     return Err(invalid());
                 }
-                if name == "wildchar" { self.wildchar = n } else { self.wildcharm = n }
+                if name == "wildchar" {
+                    self.wildchar = n
+                } else {
+                    self.wildcharm = n
+                }
             }
             // `did_set_cedit`: a key that is not a printable char.
             "cedit" => {
@@ -2341,10 +2835,19 @@ impl Options {
             "foldlevelstart" => self.foldlevelstart = value.parse().map_err(|_| invalid())?,
             "foldminlines" => self.fold.minlines = value.parse().map_err(|_| invalid())?,
             "foldnestmax" => self.fold.nestmax = value.parse().map_err(|_| invalid())?,
-            "foldmethod" => self.fold.method = opt_strings_flags(value, &["manual", "expr", "marker", "indent", "syntax", "diff"], false).map(|()| value.to_string())?,
+            "foldmethod" => {
+                self.fold.method = opt_strings_flags(
+                    value,
+                    &["manual", "expr", "marker", "indent", "syntax", "diff"],
+                    false,
+                )
+                .map(|()| value.to_string())?
+            }
             // `did_set_foldmarker`: a comma, with something on both sides of it.
             "foldmarker" => {
-                let Some(p) = value.find(',') else { return Err("E536: Comma required".into()) };
+                let Some(p) = value.find(',') else {
+                    return Err("E536: Comma required".into());
+                };
                 if p == 0 || p + 1 == value.len() {
                     return Err(invalid());
                 }
@@ -2379,7 +2882,11 @@ impl Options {
                     return Err(m.into());
                 }
                 // An empty 'rulerformat' is its default (it is global only).
-                let value = if ruf && value.is_empty() { DEFAULT_RULERFORMAT } else { value };
+                let value = if ruf && value.is_empty() {
+                    DEFAULT_RULERFORMAT
+                } else {
+                    value
+                };
                 if ruf {
                     let r = value.strip_prefix('%').unwrap_or("");
                     let r = r.strip_prefix('-').unwrap_or(r);
@@ -2392,12 +2899,17 @@ impl Options {
                     self.statusline = value.to_string();
                 }
             }
-            "showcmdloc" => self.showcmdloc = opt_strings_flags(value, &["last", "statusline", "tabline"], false).map(|()| value.to_string())?,
+            "showcmdloc" => {
+                self.showcmdloc =
+                    opt_strings_flags(value, &["last", "statusline", "tabline"], false)
+                        .map(|()| value.to_string())?
+            }
             "statuscolumn" => {
                 if !(value.starts_with("%!"))
-                    && let Some(m) = super::stl::check_stl_option(value) {
-                        return Err(m.into());
-                    }
+                    && let Some(m) = super::stl::check_stl_option(value)
+                {
+                    return Err(m.into());
+                }
                 self.fold.statuscolumn = value.to_string();
             }
             // `did_set_signcolumn`: `check_signcolumn`.
@@ -2408,19 +2920,30 @@ impl Options {
                 self.fold.signcolumn = value.to_string();
             }
             "foldcolumn" => {
-                let ok = ["auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7", "auto:8", "auto:9", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-                self.fold.column = opt_strings_flags(value, &ok, false).map(|()| value.to_string())?;
+                let ok = [
+                    "auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7",
+                    "auto:8", "auto:9", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+                ];
+                self.fold.column =
+                    opt_strings_flags(value, &ok, false).map(|()| value.to_string())?;
             }
             // `did_set_showbreak`: every char takes one cell and is printable.
             "showbreak" => {
-                if value.chars().any(|c| c.is_control() || super::render::str_width(&c.to_string()) != 1) {
+                if value
+                    .chars()
+                    .any(|c| c.is_control() || super::render::str_width(&c.to_string()) != 1)
+                {
                     self.touched.pop();
                     return Err("E595: 'showbreak' contains unprintable or wide character".into());
                 }
                 self.showbreak = value.to_string();
             }
             "virtualedit" => {
-                if let Err(e) = opt_strings_flags(value, &["block", "insert", "all", "onemore", "none", "NONE"], true) {
+                if let Err(e) = opt_strings_flags(
+                    value,
+                    &["block", "insert", "all", "onemore", "none", "NONE"],
+                    true,
+                ) {
                     self.touched.pop();
                     return Err(e);
                 }
@@ -2442,7 +2965,10 @@ impl Options {
                 self.listchars = value.to_string();
             }
             "foldopen" => {
-                let ok = ["all", "block", "hor", "mark", "percent", "quickfix", "search", "tag", "insert", "undo", "jump"];
+                let ok = [
+                    "all", "block", "hor", "mark", "percent", "quickfix", "search", "tag",
+                    "insert", "undo", "jump",
+                ];
                 self.foldopen = opt_strings_flags(value, &ok, true).map(|()| value.to_string())?;
             }
             // `enc_canonize`: UTF-8 is the only encoding there is.
@@ -2451,27 +2977,53 @@ impl Options {
                     return Err(invalid());
                 }
             }
-            "display" => self.display = opt_strings_flags(value, &["lastline", "truncate", "uhex", "msgsep"], true).map(|()| value.to_string())?,
-            "foldclose" => self.foldclose = opt_strings_flags(value, &["all"], true).map(|()| value.to_string())?,
+            "display" => {
+                self.display =
+                    opt_strings_flags(value, &["lastline", "truncate", "uhex", "msgsep"], true)
+                        .map(|()| value.to_string())?
+            }
+            "foldclose" => {
+                self.foldclose =
+                    opt_strings_flags(value, &["all"], true).map(|()| value.to_string())?
+            }
             "winheight" => self.winheight = value.parse().map_err(|_| invalid())?,
             "winwidth" => self.winwidth = value.parse().map_err(|_| invalid())?,
             "winminheight" => self.winminheight = value.parse().map_err(|_| invalid())?,
             "winminwidth" => self.winminwidth = value.parse().map_err(|_| invalid())?,
             "modelines" => self.modelines = value.parse().map_err(|_| invalid())?,
             // `opt_ff_values`
-            "fileformat" => self.fileformat = opt_strings_flags(value, &["unix", "dos", "mac"], false).map(|()| value.to_string())?,
+            "fileformat" => {
+                self.fileformat = opt_strings_flags(value, &["unix", "dos", "mac"], false)
+                    .map(|()| value.to_string())?
+            }
             "pumheight" => self.pumheight = value.parse().map_err(|_| invalid())?,
             "timeoutlen" => self.timeoutlen = value.parse().map_err(|_| invalid())?,
             "ttimeoutlen" => self.ttimeoutlen = value.parse().map_err(|_| invalid())?,
             "maxmapdepth" => self.maxmapdepth = value.parse().map_err(|_| invalid())?,
             "updatetime" => self.updatetime = value.parse().map_err(|_| invalid())?,
             "updatecount" => self.updatecount = value.parse().map_err(|_| invalid())?,
-            "iminsert" => self.iminsert = value.parse().ok().filter(|n| (0..=1).contains(n)).ok_or_else(invalid)?,
-            "imsearch" => self.imsearch = value.parse().ok().filter(|n| (-1..=1).contains(n)).ok_or_else(invalid)?,
+            "iminsert" => {
+                self.iminsert = value
+                    .parse()
+                    .ok()
+                    .filter(|n| (0..=1).contains(n))
+                    .ok_or_else(invalid)?
+            }
+            "imsearch" => {
+                self.imsearch = value
+                    .parse()
+                    .ok()
+                    .filter(|n| (-1..=1).contains(n))
+                    .ok_or_else(invalid)?
+            }
             "pumwidth" => self.pumwidth = value.parse().map_err(|_| invalid())?,
             "conceallevel" => self.conceallevel = value.parse().map_err(|_| invalid())?,
             // `did_set_colorcolumn`: `check_colorcolumn` parses the value.
-            "colorcolumn" => self.colorcolumn = check_colorcolumn(value, 0).map(|_| value.to_string()).ok_or_else(invalid)?,
+            "colorcolumn" => {
+                self.colorcolumn = check_colorcolumn(value, 0)
+                    .map(|_| value.to_string())
+                    .ok_or_else(invalid)?
+            }
             // `did_set_option_listflag` with `COCU_ALL`.
             "concealcursor" => {
                 if let Some(c) = value.chars().find(|c| !"nvic".contains(*c)) {
@@ -2480,7 +3032,12 @@ impl Options {
                 self.concealcursor = value.to_string();
             }
             // `did_set_cursorlineopt`: `fill_culopt_flags` reads the value, an empty one is no value.
-            "cursorlineopt" => self.cursorlineopt = culopt_flags(value).filter(|_| !value.is_empty()).map(|_| value.to_string()).ok_or_else(invalid)?,
+            "cursorlineopt" => {
+                self.cursorlineopt = culopt_flags(value)
+                    .filter(|_| !value.is_empty())
+                    .map(|_| value.to_string())
+                    .ok_or_else(invalid)?
+            }
             // `did_set_winhighlight`: `parse_winhl_opt`, pairs of group names, the second one may be empty.
             // A group name `syn_check_group` refuses gives its error first, then `E474`.
             "winhighlight" => match winhl_check(value, &mut self.new_groups) {
@@ -2496,10 +3053,19 @@ impl Options {
                 self.breakindentopt = value.to_string();
             }
             "breakat" => self.breakat = value.to_string(),
-            "rightleftcmd" => self.rightleftcmd = if value.is_empty() { Ok(()) } else { opt_strings_flags(value, &["search"], false) }.map(|()| value.to_string())?,
+            "rightleftcmd" => {
+                self.rightleftcmd = if value.is_empty() {
+                    Ok(())
+                } else {
+                    opt_strings_flags(value, &["search"], false)
+                }
+                .map(|()| value.to_string())?
+            }
             "pummaxwidth" => self.pummaxwidth = value.parse().map_err(|_| invalid())?,
             // `check_num_option_bounds`: 'pumblend' is kept between 0 and 100.
-            "pumblend" => self.pumblend = value.parse::<i64>().map_err(|_| invalid())?.clamp(0, 100),
+            "pumblend" => {
+                self.pumblend = value.parse::<i64>().map_err(|_| invalid())?.clamp(0, 100)
+            }
             "pumborder" => {
                 parse_border(value).ok_or_else(invalid)?;
                 self.pumborder = value.to_string();
@@ -2510,7 +3076,10 @@ impl Options {
                 let mut seen = [false; 3];
                 let mut count = 0;
                 for part in value.split(',').filter(|p| !p.is_empty()) {
-                    let i = ["abbr", "kind", "menu"].iter().position(|n| *n == part).ok_or_else(invalid)?;
+                    let i = ["abbr", "kind", "menu"]
+                        .iter()
+                        .position(|n| *n == part)
+                        .ok_or_else(invalid)?;
                     if count >= 3 || seen[i] {
                         return Err(invalid());
                     }
@@ -2523,7 +3092,10 @@ impl Options {
             }
             "cmdwinheight" => self.cmdwinheight = value.parse().map_err(|_| invalid())?,
             "previewheight" => self.previewheight = value.parse().map_err(|_| invalid())?,
-            "inccommand" => self.inccommand = opt_strings_flags(value, &["nosplit", "split", ""], false).map(|()| value.to_string())?,
+            "inccommand" => {
+                self.inccommand = opt_strings_flags(value, &["nosplit", "split", ""], false)
+                    .map(|()| value.to_string())?
+            }
             "redrawtime" => self.redrawtime = value.parse().map_err(|_| invalid())?,
             "cmdheight" => self.cmdheight = value.parse().map_err(|_| invalid())?,
             "lines" => self.lines = value.parse().map_err(|_| invalid())?,
@@ -2531,7 +3103,14 @@ impl Options {
             "busy" => self.busy = value.parse().map_err(|_| invalid())?,
             // `opt_bt_values`; `terminal` is for a buffer that is one (`did_set_buftype`), and rim has none.
             "buftype" => {
-                opt_strings_flags(value, &["", "acwrite", "help", "nofile", "nowrite", "quickfix", "terminal", "prompt"], false)?;
+                opt_strings_flags(
+                    value,
+                    &[
+                        "", "acwrite", "help", "nofile", "nowrite", "quickfix", "terminal",
+                        "prompt",
+                    ],
+                    false,
+                )?;
                 if value.starts_with('t') {
                     return Err(invalid());
                 }
@@ -2549,7 +3128,10 @@ impl Options {
                 }
                 self.tabline = value.to_string();
             }
-            "tabclose" => self.tabclose = opt_strings_flags(value, &["left", "uselast"], true).map(|()| value.to_string())?,
+            "tabclose" => {
+                self.tabclose = opt_strings_flags(value, &["left", "uselast"], true)
+                    .map(|()| value.to_string())?
+            }
             _ => return Err(invalid()),
         }
         Ok(())
@@ -2566,7 +3148,11 @@ impl Options {
         };
         let mut names: Vec<&str> = NAMES.iter().map(|n| n.0).collect();
         names.sort_unstable();
-        let mut src = if ctx.scope == Scope::Global { global.cloned().unwrap_or_else(|| self.clone()) } else { self.clone() };
+        let mut src = if ctx.scope == Scope::Global {
+            global.cloned().unwrap_or_else(|| self.clone())
+        } else {
+            self.clone()
+        };
         if ctx.scope == Scope::Local {
             src.fillchars = src.local_fillchars.clone();
             // An unset local value is listed empty when the default is not (`listchars=`, `statusline=`).
@@ -2581,14 +3167,21 @@ impl Options {
         let mut items = Vec::new();
         for n in names {
             // `message_filtered(opt->fullname)`
-            if ctx.filter.as_ref().is_some_and(|(re, force)| re.is_match(n) == *force) {
+            if ctx
+                .filter
+                .as_ref()
+                .is_some_and(|(re, force)| re.is_match(n) == *force)
+            {
                 continue;
             }
             // `optval_default`: an unset local value is never the default: a window value of 'scrolloff', 'sidescrolloff' or
             // 'scrolloffpad' is listed as -1, a global-local flag as `--name`.
             let unset = if ctx.scope != Scope::Local {
                 None
-            } else if let Some(i) = ["scrolloff", "sidescrolloff", "scrolloffpad"].iter().position(|x| *x == n) {
+            } else if let Some(i) = ["scrolloff", "sidescrolloff", "scrolloffpad"]
+                .iter()
+                .position(|x| *x == n)
+            {
                 src.local_win_nums[i].is_none().then(|| format!("  {n}=-1"))
             } else {
                 match n {
@@ -2598,14 +3191,24 @@ impl Options {
                 }
             };
             // The default of 'scroll' is 0 (`win_default_scroll` sets the window value, not the global one), so any window lists it.
-            let is_default = if n == "scroll" && ctx.scope != Scope::Global { src.scroll == 0 } else { src.show(n) == default.show(n) };
-            if ctx.scope != Scope::Both && !has_local_value(n) || (!all && unset.is_none() && is_default) {
+            let is_default = if n == "scroll" && ctx.scope != Scope::Global {
+                src.scroll == 0
+            } else {
+                src.show(n) == default.show(n)
+            };
+            if ctx.scope != Scope::Both && !has_local_value(n)
+                || (!all && unset.is_none() && is_default)
+            {
                 continue;
             }
             let flag = src.flag(n).is_some();
             let text = unset.unwrap_or_else(|| src.showoneopt(n));
             // A flag always fits; the others take their name, the value and one more.
-            let len = if flag { 1 } else { n.len() + text.split_once('=').map_or(0, |(_, v)| v.width()) + 1 };
+            let len = if flag {
+                1
+            } else {
+                n.len() + text.split_once('=').map_or(0, |(_, v)| v.width()) + 1
+            };
             items.push((text, len));
         }
         layout_options(title, &items, ctx.cols)
@@ -2618,11 +3221,27 @@ impl Options {
         if meta(name).expand
             && let Some((n, v)) = text.split_once('=')
         {
-            text = format!("{n}={}", super::short_name(v, &std::env::var("HOME").unwrap_or_default()));
+            text = format!(
+                "{n}={}",
+                super::short_name(v, &std::env::var("HOME").unwrap_or_default())
+            );
         }
         // `msg_outtrans`: every control char is shown as `^X`, a Tab too.
-        let text: String = text.chars().map(|c| if c == '\t' { "^I".to_string() } else { super::graphemes::transchar(c).unwrap_or_else(|| c.to_string()) }).collect();
-        if self.flag(name).is_some() && text.starts_with("no") { text } else { format!("  {text}") }
+        let text: String = text
+            .chars()
+            .map(|c| {
+                if c == '\t' {
+                    "^I".to_string()
+                } else {
+                    super::graphemes::transchar(c).unwrap_or_else(|| c.to_string())
+                }
+            })
+            .collect();
+        if self.flag(name).is_some() && text.starts_with("no") {
+            text
+        } else {
+            format!("  {text}")
+        }
     }
 
     /// `validate_num_option` for the number options: the message when `n` is out of range.
@@ -2643,7 +3262,9 @@ impl Options {
             "scrolloffpad" if n < 0 => Err("E474: Invalid argument"),
             "scrolljump" if n < -100 || n >= self.term_rows as i64 => Err(E_SCROLL),
             "scroll" if n == 0 => Ok((self.win_height as i64 / 2).max(1)),
-            "scroll" if n < 0 || (n > self.win_height as i64 && self.win_height > 0) => Err(E_SCROLL),
+            "scroll" if n < 0 || (n > self.win_height as i64 && self.win_height > 0) => {
+                Err(E_SCROLL)
+            }
             "winheight" if n < 1 => Err(POSITIVE),
             "winheight" if min_h > n => Err(WINHEIGHT),
             "winminheight" if n < 0 => Err(POSITIVE),
@@ -2666,15 +3287,27 @@ impl Options {
             "maxsearchcount" if n > 9999 => Err("E474: Invalid argument"),
             "history" if n < 0 => Err(POSITIVE),
             "history" if n > 10000 => Err("E474: Invalid argument"),
-            "chistory" | "lhistory" if n < 1 => Err("E1542: Cannot have a negative or zero number of quickfix/location lists"),
-            "chistory" | "lhistory" if n > 100 => Err("E1543: Cannot have more than a hundred quickfix/location lists"),
+            "chistory" | "lhistory" if n < 1 => {
+                Err("E1542: Cannot have a negative or zero number of quickfix/location lists")
+            }
+            "chistory" | "lhistory" if n > 100 => {
+                Err("E1543: Cannot have more than a hundred quickfix/location lists")
+            }
             _ => Ok(n),
         }
     }
 
     /// `do_one_set_option`: one argument of `:set`, `s` from its first character. The text it shows goes to `shown`. Returns
     /// where `do_set` goes on from (`*argp`) and the error message (the argument is added by the caller).
-    fn set_one(&mut self, s: &str, shown: &mut Vec<String>, global: Option<&Options>, scope: Scope, sandbox: bool, modeline: bool) -> (usize, Result<(), Cow<'static, str>>) {
+    fn set_one(
+        &mut self,
+        s: &str,
+        shown: &mut Vec<String>,
+        global: Option<&Options>,
+        scope: Scope,
+        sandbox: bool,
+        modeline: bool,
+    ) -> (usize, Result<(), Cow<'static, str>>) {
         const E_INVARG: &str = "E474: Invalid argument";
         const E_TRAILING: &str = "E488: Trailing characters";
         let at = |i: usize| s.as_bytes().get(i).copied().unwrap_or(0);
@@ -2691,8 +3324,13 @@ impl Options {
         if find_tty_option_end(&s[argp..]).is_some() {
             return (argp, Ok(()));
         }
-        let name_len = s[argp..].bytes().take_while(u8::is_ascii_alphabetic).count();
-        let Some(name) = long(&s[argp..argp + name_len]).filter(|_| name_len > 0) else { return (argp, Err("E518: Unknown option".into())) };
+        let name_len = s[argp..]
+            .bytes()
+            .take_while(u8::is_ascii_alphabetic)
+            .count();
+        let Some(name) = long(&s[argp..argp + name_len]).filter(|_| name_len > 0) else {
+            return (argp, Err("E518: Unknown option".into()));
+        };
         let option_end = argp + name_len;
         let afterchar = at(option_end);
         // Skip white space, allow ":set ai  ?".
@@ -2721,7 +3359,10 @@ impl Options {
             return (argp, Err("E520: Not allowed in a modeline".into()));
         }
         if modeline && MODELINE_EXPR.contains(&name) && !self.modelineexpr {
-            return (argp, Err("E992: Not allowed in a modeline when 'modelineexpr' is off".into()));
+            return (
+                argp,
+                Err("E992: Not allowed in a modeline when 'modelineexpr' is off".into()),
+            );
         }
         // In diff mode some options are overruled. This avoids that 'foldmethod' becomes "marker" instead of "diff" and that "wrap"
         // gets set.
@@ -2747,13 +3388,25 @@ impl Options {
         if nextchar == b'?' || (prefix == Prefix::None && !one_of("=:&<") && !is_flag) {
             // `:setglobal` shows the global value of an option that has a local one too.
             match global {
-                Some(g) if scope == Scope::Global && has_local_value(name) => shown.push(g.clone().showoneopt(name)),
+                Some(g) if scope == Scope::Global && has_local_value(name) => {
+                    shown.push(g.clone().showoneopt(name))
+                }
                 // The local value of a global-local option: empty until it is set.
                 // `:setlocal so?` of a window without its own value: the unset value.
-                _ if scope == Scope::Local && let Some(i) = ["scrolloff", "sidescrolloff", "scrolloffpad"].iter().position(|n| *n == name) && self.local_win_nums[i].is_none() => {
+                _ if scope == Scope::Local
+                    && let Some(i) = ["scrolloff", "sidescrolloff", "scrolloffpad"]
+                        .iter()
+                        .position(|n| *n == name)
+                    && self.local_win_nums[i].is_none() =>
+                {
                     shown.push(format!("  {name}=-1"));
                 }
-                _ if scope == Scope::Local && (GLOBAL_LOCAL.contains(&name) || name == "showbreak" || name == "virtualedit" || name == "winbar") => {
+                _ if scope == Scope::Local
+                    && (GLOBAL_LOCAL.contains(&name)
+                        || name == "showbreak"
+                        || name == "virtualedit"
+                        || name == "winbar") =>
+                {
                     let mut local = self.clone();
                     local.gl_show_local();
                     local.showbreak = local.local_showbreak.clone();
@@ -2782,7 +3435,11 @@ impl Options {
         let default = Options::default();
         if matches!(nextchar, b'&' | b'<') {
             // `opt&`: the default value; `opt<`: the global value.
-            let mut from = if nextchar == b'<' { global.unwrap_or(&default).clone() } else { default.clone() };
+            let mut from = if nextchar == b'<' {
+                global.unwrap_or(&default).clone()
+            } else {
+                default.clone()
+            };
             if is_flag {
                 self.set_flag(name, *from.flag(name).expect("a flag"));
                 return (argp, Ok(()));
@@ -2797,10 +3454,25 @@ impl Options {
         }
         if is_flag {
             // `:set modified!` flips what `&modified` says, `:set invmodified` the raw flag.
-            let cur = if name == "modified" && nextchar == b'!' { self.dirty } else { *self.flag(name).expect("a flag") };
-            self.set_flag(name, if nextchar == b'!' || prefix == Prefix::Inv { !cur } else { prefix != Prefix::No });
+            let cur = if name == "modified" && nextchar == b'!' {
+                self.dirty
+            } else {
+                *self.flag(name).expect("a flag")
+            };
+            self.set_flag(
+                name,
+                if nextchar == b'!' || prefix == Prefix::Inv {
+                    !cur
+                } else {
+                    prefix != Prefix::No
+                },
+            );
             // `did_set_previewwindow`: there can be only one window with 'previewwindow' set.
-            if name == "previewwindow" && scope != Scope::Global && self.previewwindow && self.pvw_elsewhere {
+            if name == "previewwindow"
+                && scope != Scope::Global
+                && self.previewwindow
+                && self.pvw_elsewhere
+            {
                 self.previewwindow = false;
                 return (argp, Err("E590: A preview window already exists".into()));
             }
@@ -2813,7 +3485,13 @@ impl Options {
             let vb = value.as_bytes();
             let first = vb.first().copied().unwrap_or(0);
             let is_wc = matches!(name, "wildchar" | "wildcharm");
-            let n = if is_wc && (first == b'<' || first == b'^' || (first != 0 && vb.get(1).is_none_or(|&c| white(c)) && !first.is_ascii_digit())) {
+            let n = if is_wc
+                && (first == b'<'
+                    || first == b'^'
+                    || (first != 0
+                        && vb.get(1).is_none_or(|&c| white(c))
+                        && !first.is_ascii_digit()))
+            {
                 let key = string_to_key(value.split([' ', '\t']).next().unwrap_or(""));
                 if key == 0 {
                     return (argp, Err(E_INVARG.into()));
@@ -2837,7 +3515,11 @@ impl Options {
             };
             return (argp, self.set_checked(name, n));
         }
-        let old = self.show(name).split_once('=').map(|x| x.1.to_string()).unwrap_or_default();
+        let old = self
+            .show(name)
+            .split_once('=')
+            .map(|x| x.1.to_string())
+            .unwrap_or_default();
         let (new, used) = stropt_get_newval(meta(name), &old, value, op);
         argp = p + 1 + used;
         // `did_set_tagcase`: an empty global value goes through `opt_strings_flags`, which refuses it.
@@ -2852,7 +3534,11 @@ impl Options {
     pub fn set(&mut self, args: &str) -> Result<String, String> {
         match self.set_all(args) {
             (text, None) => Ok(text),
-            (text, Some(e)) => Err(if text.is_empty() { e } else { format!("{text}\n{e}") }),
+            (text, Some(e)) => Err(if text.is_empty() {
+                e
+            } else {
+                format!("{text}\n{e}")
+            }),
         }
     }
 
@@ -2863,7 +3549,12 @@ impl Options {
     }
 
     /// `do_set`: applies the arguments of `:set`: the text to show (queried values) and the error that stopped it, if any.
-    pub fn set_all_from(&mut self, args: &str, global: Option<&Options>, ctx: SetCtx) -> (String, Option<String>) {
+    pub fn set_all_from(
+        &mut self,
+        args: &str,
+        global: Option<&Options>,
+        ctx: SetCtx,
+    ) -> (String, Option<String>) {
         let mut shown = Vec::new();
         let args = args.trim_start_matches([' ', '\t']);
         let white = |c: u8| c == b' ' || c == b'\t';
@@ -2879,7 +3570,10 @@ impl Options {
         };
         let mut arg = 0;
         while arg < b.len() {
-            if !ctx.modeline && args[arg..].starts_with("all") && !b.get(arg + 3).is_some_and(u8::is_ascii_alphabetic) {
+            if !ctx.modeline
+                && args[arg..].starts_with("all")
+                && !b.get(arg + 3).is_some_and(u8::is_ascii_alphabetic)
+            {
                 // ":set all" shows every option, ":set all&" sets them to their default value.
                 arg += 3;
                 if b.get(arg) == Some(&b'&') {
@@ -2890,7 +3584,14 @@ impl Options {
                 }
             } else {
                 let startarg = arg;
-                let (argp, res) = self.set_one(&args[arg..], &mut shown, global, ctx.scope, ctx.sandbox, ctx.modeline);
+                let (argp, res) = self.set_one(
+                    &args[arg..],
+                    &mut shown,
+                    global,
+                    ctx.scope,
+                    ctx.sandbox,
+                    ctx.modeline,
+                );
                 arg += argp;
                 // Advance: skip to a blank, taking care of backslashes, and skip the blanks; and one "=val" argument.
                 for _ in 0..2 {
@@ -2902,19 +3603,33 @@ impl Options {
                 }
                 // `set_option`: a value set from a modeline or in the sandbox is marked insecure.
                 let word = &args[startarg..];
-                if res.is_ok() && matches!(set_word_option(word), Some("includeexpr" | "formatexpr" | "indentexpr")) {
-                    let n = word.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(word.len());
+                if res.is_ok()
+                    && matches!(
+                        set_word_option(word),
+                        Some("includeexpr" | "formatexpr" | "indentexpr")
+                    )
+                {
+                    let n = word
+                        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                        .unwrap_or(word.len());
                     if word[n..].starts_with(['=', ':', '+', '-', '^', '&', '<']) {
                         match set_word_option(word) {
-                            Some("includeexpr") => self.includeexpr_insecure = ctx.modeline || ctx.sandbox,
-                            Some("formatexpr") => self.formatexpr_insecure = ctx.modeline || ctx.sandbox,
+                            Some("includeexpr") => {
+                                self.includeexpr_insecure = ctx.modeline || ctx.sandbox
+                            }
+                            Some("formatexpr") => {
+                                self.formatexpr_insecure = ctx.modeline || ctx.sandbox
+                            }
                             _ => self.indentexpr_insecure = ctx.modeline || ctx.sandbox,
                         }
                     }
                 }
                 if let Err(m) = res {
                     // The message is followed by the argument as it was typed, with the blanks that follow it.
-                    return (shown.join("\n"), Some(format!("{m}: {}", &args[startarg..arg])));
+                    return (
+                        shown.join("\n"),
+                        Some(format!("{m}: {}", &args[startarg..arg])),
+                    );
                 }
             }
             arg = skipwhite(arg);
@@ -2946,14 +3661,25 @@ pub(super) struct SetCtx {
 
 impl Default for SetCtx {
     fn default() -> Self {
-        Self { modeline: false, cols: 80, scope: Scope::Both, filter: None, sandbox: false }
+        Self {
+            modeline: false,
+            cols: 80,
+            scope: Scope::Both,
+            filter: None,
+            sandbox: false,
+        }
     }
 }
 
 /// `set_init_default_cdpath`: ",," unless `$CDPATH` is set, then the current directory and its directories (a blank or a comma in
 /// them escaped).
 fn default_cdpath() -> String {
-    let Some(env) = std::env::var_os("CDPATH").map(|v| v.to_string_lossy().into_owned()).filter(|v| !v.is_empty()) else { return ",,".into() };
+    let Some(env) = std::env::var_os("CDPATH")
+        .map(|v| v.to_string_lossy().into_owned())
+        .filter(|v| !v.is_empty())
+    else {
+        return ",,".into();
+    };
     let mut out = String::from(",");
     for c in env.chars() {
         if c == ':' {
@@ -2970,18 +3696,73 @@ fn default_cdpath() -> String {
 
 /// `kOptFlagMLE` (`modelineexpr = true` in `options.lua`): a modeline sets them only with 'modelineexpr'.
 const MODELINE_EXPR: &[&str] = &[
-    "complete", "foldexpr", "foldtext", "formatexpr", "guitablabel", "guitabtooltip", "iconstring", "includeexpr", "indentexpr", "rulerformat",
-    "statusline", "tabline", "titlestring", "winbar",
+    "complete",
+    "foldexpr",
+    "foldtext",
+    "formatexpr",
+    "guitablabel",
+    "guitabtooltip",
+    "iconstring",
+    "includeexpr",
+    "indentexpr",
+    "rulerformat",
+    "statusline",
+    "tabline",
+    "titlestring",
+    "winbar",
 ];
 
 /// `kOptFlagSecure` (`secure = true` in `options.lua`): the option cannot be changed in the sandbox or from a modeline.
 pub(super) fn is_secure(name: &str) -> bool {
     const SECURE: &[&str] = &[
-        "backupdir", "cdhome", "cdpath", "charconvert", "completefunc", "diffexpr", "directory", "equalprg", "errorfile", "exrc", "findfunc", "formatprg",
-        "fsync", "grepprg", "helpfile", "keywordprg", "langmap", "makeef", "makeprg", "mkspellmem", "modelineexpr", "omnifunc", "operatorfunc", "packpath",
-        "patchexpr", "pyxversion", "quickfixtextfunc", "runtimepath", "secure", "shada", "shadafile", "shell", "shellcmdflag", "shellpipe", "shellquote",
-        "shellredir", "shellxescape", "shellxquote", "spellfile", "spelloptions", "spellsuggest", "statuscolumn", "tagfunc", "thesaurusfunc", "titleold",
-        "undodir", "verbosefile", "viewdir",
+        "backupdir",
+        "cdhome",
+        "cdpath",
+        "charconvert",
+        "completefunc",
+        "diffexpr",
+        "directory",
+        "equalprg",
+        "errorfile",
+        "exrc",
+        "findfunc",
+        "formatprg",
+        "fsync",
+        "grepprg",
+        "helpfile",
+        "keywordprg",
+        "langmap",
+        "makeef",
+        "makeprg",
+        "mkspellmem",
+        "modelineexpr",
+        "omnifunc",
+        "operatorfunc",
+        "packpath",
+        "patchexpr",
+        "pyxversion",
+        "quickfixtextfunc",
+        "runtimepath",
+        "secure",
+        "shada",
+        "shadafile",
+        "shell",
+        "shellcmdflag",
+        "shellpipe",
+        "shellquote",
+        "shellredir",
+        "shellxescape",
+        "shellxquote",
+        "spellfile",
+        "spelloptions",
+        "spellsuggest",
+        "statuscolumn",
+        "tagfunc",
+        "thesaurusfunc",
+        "titleold",
+        "undodir",
+        "verbosefile",
+        "viewdir",
     ];
     long(name).is_some_and(|n| SECURE.contains(&n))
 }
@@ -2990,10 +3771,124 @@ pub(super) fn is_secure(name: &str) -> bool {
 fn has_local_value(name: &str) -> bool {
     matches!(
         name,
-        "number" | "relativenumber" | "numberwidth" | "cursorline" | "cursorlineopt" | "cursorcolumn" | "colorcolumn" | "wrap" | "winfixheight" | "previewwindow" | "winfixwidth" | "winfixbuf" | "winpinned" | "scrolloffpad" | "scrollbind" | "cursorbind" | "diff" | "rightleft" | "rightleftcmd" | "linebreak" | "arabic" | "breakindent" | "breakindentopt" | "conceallevel" | "concealcursor" | "winhighlight" | "foldenable" | "foldlevel" | "foldmethod" | "foldminlines" | "foldnestmax" | "foldmarker" | "foldignore" | "foldexpr" | "foldtext" | "foldcolumn" | "signcolumn" | "statuscolumn" | "eventignorewin" | "list" | "smoothscroll" | "fillchars" | "listchars" | "scrolloff" | "sidescrolloff" | "scroll" | "tabstop" | "vartabstop" | "modifiable" | "readonly"
-            | "bufhidden" | "softtabstop" | "textwidth" | "undolevels" | "varsofttabstop" | "expandtab" | "shiftwidth" | "filetype" | "commentstring" | "completefunc" | "omnifunc" | "comments" | "formatoptions" | "quoteescape" | "formatlistpat" | "matchpairs" | "keymap" | "buftype"
-            | "modeline" | "endofline" | "fixendofline" | "binary" | "modified" | "buflisted" | "fileformat" | "busy" | "swapfile" | "statusline" | "winbar" | "showbreak" | "virtualedit" | "iminsert" | "imsearch" | "suffixesadd" | "includeexpr" | "formatexpr" | "formatprg" | "equalprg" | "indentexpr" | "indentkeys" | "autoindent" | "cindent" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" | "tags" | "tagcase" | "tagfunc" | "autocomplete" | "autoread" | "path" | "dictionary" | "thesaurus" | "thesaurusfunc" | "findfunc" | "iskeyword" | "complete" | "completeopt" | "infercase"
-            | "follow" | "errorformat" | "grepformat" | "grepprg" | "makeprg" | "makeencoding" | "lhistory" | "diffanchors"
+        "number"
+            | "relativenumber"
+            | "numberwidth"
+            | "cursorline"
+            | "cursorlineopt"
+            | "cursorcolumn"
+            | "colorcolumn"
+            | "wrap"
+            | "winfixheight"
+            | "previewwindow"
+            | "winfixwidth"
+            | "winfixbuf"
+            | "winpinned"
+            | "scrolloffpad"
+            | "scrollbind"
+            | "cursorbind"
+            | "diff"
+            | "rightleft"
+            | "rightleftcmd"
+            | "linebreak"
+            | "arabic"
+            | "breakindent"
+            | "breakindentopt"
+            | "conceallevel"
+            | "concealcursor"
+            | "winhighlight"
+            | "foldenable"
+            | "foldlevel"
+            | "foldmethod"
+            | "foldminlines"
+            | "foldnestmax"
+            | "foldmarker"
+            | "foldignore"
+            | "foldexpr"
+            | "foldtext"
+            | "foldcolumn"
+            | "signcolumn"
+            | "statuscolumn"
+            | "eventignorewin"
+            | "list"
+            | "smoothscroll"
+            | "fillchars"
+            | "listchars"
+            | "scrolloff"
+            | "sidescrolloff"
+            | "scroll"
+            | "tabstop"
+            | "vartabstop"
+            | "modifiable"
+            | "readonly"
+            | "bufhidden"
+            | "softtabstop"
+            | "textwidth"
+            | "undolevels"
+            | "varsofttabstop"
+            | "expandtab"
+            | "shiftwidth"
+            | "filetype"
+            | "commentstring"
+            | "completefunc"
+            | "omnifunc"
+            | "comments"
+            | "formatoptions"
+            | "quoteescape"
+            | "formatlistpat"
+            | "matchpairs"
+            | "keymap"
+            | "buftype"
+            | "modeline"
+            | "endofline"
+            | "fixendofline"
+            | "binary"
+            | "modified"
+            | "buflisted"
+            | "fileformat"
+            | "busy"
+            | "swapfile"
+            | "statusline"
+            | "winbar"
+            | "showbreak"
+            | "virtualedit"
+            | "iminsert"
+            | "imsearch"
+            | "suffixesadd"
+            | "includeexpr"
+            | "formatexpr"
+            | "formatprg"
+            | "equalprg"
+            | "indentexpr"
+            | "indentkeys"
+            | "autoindent"
+            | "cindent"
+            | "cinkeys"
+            | "cinoptions"
+            | "cinwords"
+            | "cinscopedecls"
+            | "tags"
+            | "tagcase"
+            | "tagfunc"
+            | "autocomplete"
+            | "autoread"
+            | "path"
+            | "dictionary"
+            | "thesaurus"
+            | "thesaurusfunc"
+            | "findfunc"
+            | "iskeyword"
+            | "complete"
+            | "completeopt"
+            | "infercase"
+            | "follow"
+            | "errorformat"
+            | "grepformat"
+            | "grepprg"
+            | "makeprg"
+            | "makeencoding"
+            | "lhistory"
+            | "diffanchors"
     )
 }
 
@@ -3005,8 +3900,16 @@ fn layout_options(title: &str, items: &[(String, usize)], cols: usize) -> String
     const GAP: usize = 3;
     let mut out = format!("\n{title}");
     for run in 1..=2 {
-        let sel: Vec<&str> = items.iter().filter(|(_, l)| (*l <= INC - GAP) == (run == 1)).map(|(t, _)| t.as_str()).collect();
-        let rows = if run == 1 { sel.len().div_ceil(((cols + GAP - 3) / INC).max(1)) } else { sel.len() };
+        let sel: Vec<&str> = items
+            .iter()
+            .filter(|(_, l)| (*l <= INC - GAP) == (run == 1))
+            .map(|(t, _)| t.as_str())
+            .collect();
+        let rows = if run == 1 {
+            sel.len().div_ceil(((cols + GAP - 3) / INC).max(1))
+        } else {
+            sel.len()
+        };
         for row in 0..rows {
             out.push('\n');
             let (mut col, mut at) = (0, 0);
@@ -3033,8 +3936,20 @@ fn opt_strings_flags(val: &str, values: &[&str], list: bool) -> Result<(), Cow<'
     let mut val = val;
     let mut iter_one = val.is_empty() && !list;
     while !val.is_empty() || iter_one {
-        let Some(len) = values.iter().find(|v| val.starts_with(**v) && ((list && val[v.len()..].starts_with(',')) || val.len() == v.len())).map(|v| v.len()) else {
-            return Err(opt_values_err("E474: Invalid value '", "', expected one of:", &val[..val.find(',').unwrap_or(val.len())], values));
+        let Some(len) = values
+            .iter()
+            .find(|v| {
+                val.starts_with(**v)
+                    && ((list && val[v.len()..].starts_with(',')) || val.len() == v.len())
+            })
+            .map(|v| v.len())
+        else {
+            return Err(opt_values_err(
+                "E474: Invalid value '",
+                "', expected one of:",
+                &val[..val.find(',').unwrap_or(val.len())],
+                values,
+            ));
         };
         val = &val[len + usize::from(val[len..].starts_with(',')).min(val.len() - len)..];
         if std::mem::take(&mut iter_one) {
@@ -3067,7 +3982,11 @@ fn item63(item: &str) -> &str {
 
 /// `opt_values_err`: the message with the item, then the values, separated by commas.
 fn opt_values_err(head: &str, tail: &str, item: &str, values: &[&str]) -> Cow<'static, str> {
-    errbuf(format!("{head}{}{tail} {}", item63(item), values.join(", ")))
+    errbuf(format!(
+        "{head}{}{tail} {}",
+        item63(item),
+        values.join(", ")
+    ))
 }
 
 /// A key of a dict option and what its value is (`OptSchemaItem`, `schema.dict` of `options.lua`).
@@ -3080,7 +3999,13 @@ enum Sk {
     Enum(&'static [&'static str]),
 }
 
-const SCHEMA_BRIOPT: &[(&str, Sk)] = &[("shift", Sk::SNum), ("min", Sk::Num), ("sbr", Sk::Flag), ("list", Sk::SNum), ("column", Sk::SNum)];
+const SCHEMA_BRIOPT: &[(&str, Sk)] = &[
+    ("shift", Sk::SNum),
+    ("min", Sk::Num),
+    ("sbr", Sk::Flag),
+    ("list", Sk::SNum),
+    ("column", Sk::SNum),
+];
 const SCHEMA_DIP: &[(&str, Sk)] = &[
     ("filler", Sk::Flag),
     ("anchor", Sk::Flag),
@@ -3098,26 +4023,43 @@ const SCHEMA_DIP: &[(&str, Sk)] = &[
     ("followwrap", Sk::Flag),
     ("internal", Sk::Flag),
     ("indent-heuristic", Sk::Flag),
-    ("algorithm", Sk::Enum(&["myers", "minimal", "patience", "histogram"])),
+    (
+        "algorithm",
+        Sk::Enum(&["myers", "minimal", "patience", "histogram"]),
+    ),
     ("inline", Sk::Enum(&["none", "simple", "char", "word"])),
     ("linematch", Sk::Num),
 ];
-const SCHEMA_MOPT: &[(&str, Sk)] = &[("hit-enter", Sk::Flag), ("history", Sk::Num), ("maxheight", Sk::Num), ("pager", Sk::Str), ("progress", Sk::Enum(&["", "c"])), ("timeout", Sk::Num), ("wait", Sk::Num)];
+const SCHEMA_MOPT: &[(&str, Sk)] = &[
+    ("hit-enter", Sk::Flag),
+    ("history", Sk::Num),
+    ("maxheight", Sk::Num),
+    ("pager", Sk::Str),
+    ("progress", Sk::Enum(&["", "c"])),
+    ("timeout", Sk::Num),
+    ("wait", Sk::Num),
+];
 const SCHEMA_MOUSESCROLL: &[(&str, Sk)] = &[("hor", Sk::Num), ("ver", Sk::Num)];
 
 /// `option_next_keyval` over a whole value: each part up to a comma, split at its first colon (a part with none has no value).
 pub(super) fn keyvals(v: &str) -> impl Iterator<Item = (&str, Option<&str>)> {
     // ("a," has one part, "," one empty one: `option_next_keyval` stops at the end of the string.)
     let parts = (!v.is_empty()).then(|| v.strip_suffix(',').unwrap_or(v).split(','));
-    parts.into_iter().flatten().map(|p| match p.split_once(':') {
-        Some((k, val)) => (k, Some(val)),
-        None => (p, None),
-    })
+    parts
+        .into_iter()
+        .flatten()
+        .map(|p| match p.split_once(':') {
+            Some((k, val)) => (k, Some(val)),
+            None => (p, None),
+        })
 }
 
 /// The value of `key` in a dict option, the last one given (`opt_keyset`: a repeated key is "last wins"); `Some(None)` for a flag.
 pub(super) fn opt_key<'a>(v: &'a str, key: &str) -> Option<Option<&'a str>> {
-    keyvals(v).filter(|(k, _)| *k == key).last().map(|(_, val)| val)
+    keyvals(v)
+        .filter(|(k, _)| *k == key)
+        .last()
+        .map(|(_, val)| val)
 }
 
 /// The number of `key` in a validated dict option (`getdigits_int`).
@@ -3192,7 +4134,15 @@ fn did_set_complete(value: &str) -> Result<(), Cow<'static, str>> {
         }
         let first = item.first().copied().unwrap_or('\0');
         if first == '\0' || !".wbuksid]tUfFo".contains(first) {
-            return Err(format!("E539: Illegal character <{}>", if first == '\0' { "^@".into() } else { first.to_string() }).into());
+            return Err(format!(
+                "E539: Illegal character <{}>",
+                if first == '\0' {
+                    "^@".into()
+                } else {
+                    first.to_string()
+                }
+            )
+            .into());
         }
         let mut before = None;
         if !"ksF".contains(first) && item.len() > 1 && item[1] != '^' {
@@ -3216,7 +4166,24 @@ fn did_set_complete(value: &str) -> Result<(), Cow<'static, str>> {
 
 /// The values of 'sessionoptions' and 'viewoptions' (`options.lua`).
 const SESSION_VALUES: &[&str] = &[
-    "buffers", "winpos", "resize", "winsize", "localoptions", "options", "help", "blank", "globals", "slash", "unix", "sesdir", "curdir", "folds", "cursor", "tabpages", "terminal", "skiprtp",
+    "buffers",
+    "winpos",
+    "resize",
+    "winsize",
+    "localoptions",
+    "options",
+    "help",
+    "blank",
+    "globals",
+    "slash",
+    "unix",
+    "sesdir",
+    "curdir",
+    "folds",
+    "cursor",
+    "tabpages",
+    "terminal",
+    "skiprtp",
 ];
 
 /// The default of 'viewdir': `stdpath('state')/view//`, with the state directory of rim (Neovim's is `nvim`).
@@ -3285,23 +4252,44 @@ pub(super) fn find_shada_parameter(shada: &str, ty: u8) -> Option<&str> {
 pub(super) fn shada_parameter(shada: &str, ty: u8) -> Option<i64> {
     let p = find_shada_parameter(shada, ty)?;
     let digits = p.bytes().take_while(u8::is_ascii_digit).count();
-    Some(if digits == 0 { -1 } else { p[..digits].parse().unwrap_or(i64::MAX) })
+    Some(if digits == 0 {
+        -1
+    } else {
+        p[..digits].parse().unwrap_or(i64::MAX)
+    })
 }
 
 /// `stdpath('state')/<name>//`, the default of 'viewdir' and 'undodir'.
 fn default_state_dir(name: &str) -> String {
-    let state = std::env::var("XDG_STATE_HOME").ok().filter(|d| !d.is_empty()).or_else(|| std::env::var("HOME").ok().map(|h| format!("{h}/.local/state"))).unwrap_or_default();
+    let state = std::env::var("XDG_STATE_HOME")
+        .ok()
+        .filter(|d| !d.is_empty())
+        .or_else(|| {
+            std::env::var("HOME")
+                .ok()
+                .map(|h| format!("{h}/.local/state"))
+        })
+        .unwrap_or_default();
     format!("{state}/rim/{name}//")
 }
 
 /// `check_signcolumn` without a window: the value is one of `opt_scl_values`, or `auto:<min>-<max>`.
 fn signcolumn_valid(v: &str) -> bool {
-    let words = ["yes", "no", "auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7", "auto:8", "auto:9", "yes:1", "yes:2", "yes:3", "yes:4", "yes:5", "yes:6", "yes:7", "yes:8", "yes:9", "number"];
+    let words = [
+        "yes", "no", "auto", "auto:1", "auto:2", "auto:3", "auto:4", "auto:5", "auto:6", "auto:7",
+        "auto:8", "auto:9", "yes:1", "yes:2", "yes:3", "yes:4", "yes:5", "yes:6", "yes:7", "yes:8",
+        "yes:9", "number",
+    ];
     if opt_strings_flags(v, &words, false).is_ok() {
         return !v.is_empty();
     }
     let b = v.as_bytes();
-    if !v.starts_with("auto:") || b.len() != 8 || !b[5].is_ascii_digit() || b[6] != b'-' || !b[7].is_ascii_digit() {
+    if !v.starts_with("auto:")
+        || b.len() != 8
+        || !b[5].is_ascii_digit()
+        || b[6] != b'-'
+        || !b[7].is_ascii_digit()
+    {
         return false;
     }
     let (min, max) = (i32::from(b[5] - b'0'), i32::from(b[7] - b'0'));
@@ -3367,43 +4355,209 @@ pub(super) fn meta(name: &str) -> Meta {
     let m = Meta::default();
     match name {
         "vartabstop" | "varsofttabstop" | "mousescroll" => Meta { comma: true, ..m },
-        "foldmarker" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "foldopen" | "foldclose" | "display" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "fillchars" | "listchars" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "isfname" | "iskeyword" => Meta { comma: true, nodup: true, ..m },
+        "foldmarker" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "foldopen" | "foldclose" | "display" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "fillchars" | "listchars" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            nodup: true,
+            ..m
+        },
+        "isfname" | "iskeyword" => Meta {
+            comma: true,
+            nodup: true,
+            ..m
+        },
         "shell" => Meta { expand: true, ..m },
         "verbosefile" => Meta { expand: true, ..m },
-        "runtimepath" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
+        "runtimepath" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            expand: true,
+            ..m
+        },
         "viewdir" => Meta { expand: true, ..m },
-        "undodir" | "directory" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
-        "shada" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "undodir" | "directory" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            expand: true,
+            ..m
+        },
+        "shada" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
         "shadafile" => Meta { expand: true, ..m },
-        "viewoptions" | "sessionoptions" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "path" | "cdpath" => Meta { comma: true, nodup: true, expand: true, ..m },
-        "tags" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
-        "errorformat" | "grepformat" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "viewoptions" | "sessionoptions" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "path" | "cdpath" => Meta {
+            comma: true,
+            nodup: true,
+            expand: true,
+            ..m
+        },
+        "tags" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            expand: true,
+            ..m
+        },
+        "errorformat" | "grepformat" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
         "grepprg" | "makeprg" | "makeef" | "errorfile" => Meta { expand: true, ..m },
-        "dictionary" | "thesaurus" => Meta { comma: true, onecomma: true, nodup: true, expand: true, ..m },
-        "complete" | "completeopt" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "virtualedit" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "suffixesadd" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "diffanchors" => Meta { comma: true, onecomma: true, ..m },
-        "diffopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "suffixes" | "wildoptions" | "jumpoptions" | "switchbuf" | "scrollopt" | "wildignore" | "eventignore" | "eventignorewin" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "messagesopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "guicursor" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "wildmode" => Meta { comma: true, onecomma: true, colon: true, ..m },
-        "shortmess" | "mouse" | "cpoptions" | "breakat" | "concealcursor" => Meta { flaglist: true, ..m },
-        "breakindentopt" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "cursorlineopt" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "winhighlight" => Meta { comma: true, onecomma: true, colon: true, nodup: true, ..m },
-        "whichwrap" => Meta { comma: true, flaglist: true, ..m },
-        "comments" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "formatoptions" => Meta { flaglist: true, ..m },
-        "matchpairs" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "belloff" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "tabclose" => Meta { comma: true, onecomma: true, nodup: true, ..m },
-        "backspace" => Meta { comma: true, onecomma: true, nodup: true, ..m },
+        "dictionary" | "thesaurus" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            expand: true,
+            ..m
+        },
+        "complete" | "completeopt" | "cinkeys" | "cinoptions" | "cinwords" | "cinscopedecls" => {
+            Meta {
+                comma: true,
+                onecomma: true,
+                nodup: true,
+                ..m
+            }
+        }
+        "virtualedit" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "suffixesadd" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "diffanchors" => Meta {
+            comma: true,
+            onecomma: true,
+            ..m
+        },
+        "diffopt" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            nodup: true,
+            ..m
+        },
+        "suffixes" | "wildoptions" | "jumpoptions" | "switchbuf" | "scrollopt" | "wildignore"
+        | "eventignore" | "eventignorewin" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "messagesopt" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            nodup: true,
+            ..m
+        },
+        "guicursor" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            nodup: true,
+            ..m
+        },
+        "wildmode" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            ..m
+        },
+        "shortmess" | "mouse" | "cpoptions" | "breakat" | "concealcursor" => Meta {
+            flaglist: true,
+            ..m
+        },
+        "breakindentopt" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            nodup: true,
+            ..m
+        },
+        "cursorlineopt" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "winhighlight" => Meta {
+            comma: true,
+            onecomma: true,
+            colon: true,
+            nodup: true,
+            ..m
+        },
+        "whichwrap" => Meta {
+            comma: true,
+            flaglist: true,
+            ..m
+        },
+        "comments" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "formatoptions" => Meta {
+            flaglist: true,
+            ..m
+        },
+        "matchpairs" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "belloff" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "tabclose" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
+        "backspace" => Meta {
+            comma: true,
+            onecomma: true,
+            nodup: true,
+            ..m
+        },
         _ => m,
     }
 }
@@ -3433,9 +4587,16 @@ fn opt_ve_flags(value: &str) -> Option<u8> {
             }
             return None;
         }
-        let (bit, _) = [(VE_BLOCK, "block"), (VE_INSERT, "insert"), (VE_ALL, "all"), (VE_ONEMORE, "onemore"), (VE_NONE, "none"), (VE_NONE_U, "NONE")]
-            .into_iter()
-            .find(|(_, w)| w == part)?;
+        let (bit, _) = [
+            (VE_BLOCK, "block"),
+            (VE_INSERT, "insert"),
+            (VE_ALL, "all"),
+            (VE_ONEMORE, "onemore"),
+            (VE_NONE, "none"),
+            (VE_NONE_U, "NONE"),
+        ]
+        .into_iter()
+        .find(|(_, w)| w == part)?;
         flags |= bit;
     }
     Some(flags)
@@ -3461,19 +4622,62 @@ pub(super) fn skip_to_white_esc(b: &[u8], mut i: usize) -> usize {
 /// `option_is_window_local`: the options of `options.lua` whose only scope is the window.
 pub(super) fn is_window_local(name: &str) -> bool {
     const WIN: &[&str] = &[
-        "arabic", "breakindent", "breakindentopt", "colorcolumn", "concealcursor", "conceallevel", "cursorbind", "cursorcolumn", "cursorline",
-        "cursorlineopt", "diff", "eventignorewin", "foldcolumn", "foldenable", "foldexpr", "foldignore", "foldlevel", "foldmarker", "foldmethod",
-        "foldminlines", "foldnestmax", "foldtext", "lhistory", "linebreak", "list", "number", "numberwidth", "previewwindow", "relativenumber",
-        "rightleft", "rightleftcmd", "scroll", "scrollbind", "signcolumn", "smoothscroll", "spell", "statuscolumn", "winblend", "winfixbuf",
-        "winfixheight", "winfixwidth", "winhighlight", "winpinned", "wrap",
+        "arabic",
+        "breakindent",
+        "breakindentopt",
+        "colorcolumn",
+        "concealcursor",
+        "conceallevel",
+        "cursorbind",
+        "cursorcolumn",
+        "cursorline",
+        "cursorlineopt",
+        "diff",
+        "eventignorewin",
+        "foldcolumn",
+        "foldenable",
+        "foldexpr",
+        "foldignore",
+        "foldlevel",
+        "foldmarker",
+        "foldmethod",
+        "foldminlines",
+        "foldnestmax",
+        "foldtext",
+        "lhistory",
+        "linebreak",
+        "list",
+        "number",
+        "numberwidth",
+        "previewwindow",
+        "relativenumber",
+        "rightleft",
+        "rightleftcmd",
+        "scroll",
+        "scrollbind",
+        "signcolumn",
+        "smoothscroll",
+        "spell",
+        "statuscolumn",
+        "winblend",
+        "winfixbuf",
+        "winfixheight",
+        "winfixwidth",
+        "winhighlight",
+        "winpinned",
+        "wrap",
     ];
     WIN.contains(&name)
 }
 
 /// The long name of the option an argument of `:set` sets (`nowrap`, `invlist`, `ts=4`), if it is one.
 pub(super) fn set_word_option(word: &str) -> Option<&'static str> {
-    let n = &word[..word.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(word.len())];
-    long(n).or_else(|| n.strip_prefix("no").and_then(long)).or_else(|| n.strip_prefix("inv").and_then(long))
+    let n = &word[..word
+        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .unwrap_or(word.len())];
+    long(n)
+        .or_else(|| n.strip_prefix("no").and_then(long))
+        .or_else(|| n.strip_prefix("inv").and_then(long))
 }
 
 /// The arguments of a `:set` line, each one an option `do_set` sets before it reads the next (`OptionSet` runs between them),
@@ -3492,12 +4696,23 @@ pub(super) fn set_words(args: &str, modeline: bool) -> Vec<&str> {
     let mut arg = skipwhite(0);
     while arg < b.len() {
         let start = arg;
-        if !modeline && args[arg..].starts_with("all") && !b.get(arg + 3).is_some_and(u8::is_ascii_alphabetic) {
+        if !modeline
+            && args[arg..].starts_with("all")
+            && !b.get(arg + 3).is_some_and(u8::is_ascii_alphabetic)
+        {
             arg = skipwhite(arg + 3 + usize::from(b.get(arg + 3) == Some(&b'&')));
         } else {
             // `do_one_set_option` leaves the pointer on what follows a known name and blanks (`:set ai  ?`).
-            let name = arg + [2, 3].into_iter().find(|&n| args[arg..].starts_with(["no", "inv"][n - 2])).unwrap_or(0);
-            let end = name + b[name..].iter().take_while(|c| c.is_ascii_alphabetic()).count();
+            let name = arg
+                + [2, 3]
+                    .into_iter()
+                    .find(|&n| args[arg..].starts_with(["no", "inv"][n - 2]))
+                    .unwrap_or(0);
+            let end = name
+                + b[name..]
+                    .iter()
+                    .take_while(|c| c.is_ascii_alphabetic())
+                    .count();
             if long(&args[name..end]).is_some() {
                 let mut p = skipwhite(end);
                 if matches!(b.get(p), Some(b'+' | b'^' | b'-')) && b.get(p + 1) == Some(&b'=') {
@@ -3612,7 +4827,9 @@ fn find_dup_item(orig: &str, new: &str, comma: bool) -> Option<usize> {
 /// `find_key_item`: the item of `src` that starts with `key` (up to and with its colon): where it is and how long.
 fn find_key_item(src: &str, key: &str) -> Option<(usize, usize)> {
     let b = src.as_bytes();
-    (0..b.len()).find(|&p| (p == 0 || b[p - 1] == b',') && b[p..].starts_with(key.as_bytes())).map(|p| (p, src[p..].find(',').unwrap_or(src.len() - p)))
+    (0..b.len())
+        .find(|&p| (p == 0 || b[p - 1] == b',') && b[p..].starts_with(key.as_bytes()))
+        .map(|p| (p, src[p..].find(',').unwrap_or(src.len() - p)))
 }
 
 /// `remove_comma_item`: the item and the comma after it, or before it for the last one.
@@ -3651,7 +4868,14 @@ fn append_item(s: &mut String, item: &str) {
 }
 
 fn prepend_item(s: &mut String, item: &str) {
-    s.insert_str(0, &if s.is_empty() { item.to_string() } else { format!("{item},") });
+    s.insert_str(
+        0,
+        &if s.is_empty() {
+            item.to_string()
+        } else {
+            format!("{item},")
+        },
+    );
 }
 
 /// `stropt_handle_keymatch`: the items of `new` one by one, a `key:value` one replacing the item of `orig` with its key. False
@@ -3662,13 +4886,21 @@ fn stropt_handle_keymatch(orig: &str, new: &mut String, op: Op) -> bool {
     }
     let copy = std::mem::replace(new, orig.to_string());
     for item in copy.split(',').filter(|i| !i.is_empty()) {
-        let add = |new: &mut String| if op == Op::Prepend { prepend_item(new, item) } else { append_item(new, item) };
+        let add = |new: &mut String| {
+            if op == Op::Prepend {
+                prepend_item(new, item)
+            } else {
+                append_item(new, item)
+            }
+        };
         if let Some(colon) = item.find(':') {
             let key = &item[..=colon];
             match op {
                 Op::Add | Op::Prepend => match find_key_item(new, key) {
                     // An exact duplicate stays where it is, the other items with its key go.
-                    Some((found, len)) if len == item.len() && &new[found..found + len] == item => remove_key_item(new, key, Some(found)),
+                    Some((found, len)) if len == item.len() && &new[found..found + len] == item => {
+                        remove_key_item(new, key, Some(found))
+                    }
                     Some(_) => {
                         remove_key_item(new, key, None);
                         add(new);
@@ -3750,7 +4982,12 @@ fn stropt_get_newval(m: Meta, orig: &str, value: &str, mut op: Op) -> (String, u
                 if op == Op::Add {
                     let mut len = orig.len();
                     // Strip a trailing comma, would get 2.
-                    if comma && len > 1 && m.onecomma && orig.ends_with(',') && orig.as_bytes()[len - 2] != b'\\' {
+                    if comma
+                        && len > 1
+                        && m.onecomma
+                        && orig.ends_with(',')
+                        && orig.as_bytes()[len - 2] != b'\\'
+                    {
                         len -= 1;
                     }
                     new = format!("{}{sep}{new}", &orig[..len]);
@@ -3846,7 +5083,48 @@ pub struct WinOpts {
 impl Default for WinOpts {
     fn default() -> Self {
         let o = Options::start();
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, winpinned: o.winpinned, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff: None, sidescrolloff: None, scrolloffpad: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), winbar: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
+        Self {
+            number: o.number,
+            relativenumber: o.relativenumber,
+            numberwidth: o.numberwidth,
+            cursorline: o.cursorline,
+            cursorcolumn: o.cursorcolumn,
+            colorcolumn: o.colorcolumn.clone(),
+            wrap: o.wrap,
+            list: o.list,
+            smoothscroll: o.smoothscroll,
+            scrollbind: o.scrollbind,
+            cursorbind: o.cursorbind,
+            diff: o.diff,
+            diff_save: Default::default(),
+            winfixheight: o.winfixheight,
+            winfixwidth: o.winfixwidth,
+            winfixbuf: o.winfixbuf,
+            winpinned: o.winpinned,
+            previewwindow: o.previewwindow,
+            rightleft: o.rightleft,
+            rightleftcmd: o.rightleftcmd.clone(),
+            linebreak: o.linebreak,
+            arabic: o.arabic,
+            breakindent: o.breakindent,
+            breakindentopt: o.breakindentopt.clone(),
+            conceallevel: o.conceallevel,
+            concealcursor: o.concealcursor.clone(),
+            cursorlineopt: o.cursorlineopt.clone(),
+            winhighlight: o.winhighlight.clone(),
+            winhl_dead: o.winhl_dead,
+            scrolloff: None,
+            sidescrolloff: None,
+            scrolloffpad: None,
+            scroll: o.scroll,
+            fillchars: String::new(),
+            listchars: String::new(),
+            statusline: String::new(),
+            winbar: String::new(),
+            showbreak: String::new(),
+            ve: String::new(),
+            fold: o.fold.clone(),
+        }
     }
 }
 
@@ -3868,7 +5146,48 @@ impl WinOpts {
 
     /// The scratch fields of `o` as window values; `scrolloff` is not read (see `Editor::win_out`).
     pub fn load(o: &Options, scrolloff: Option<usize>, sidescrolloff: Option<usize>) -> Self {
-        Self { number: o.number, relativenumber: o.relativenumber, numberwidth: o.numberwidth, cursorline: o.cursorline, cursorcolumn: o.cursorcolumn, colorcolumn: o.colorcolumn.clone(), wrap: o.wrap, list: o.list, smoothscroll: o.smoothscroll, scrollbind: o.scrollbind, cursorbind: o.cursorbind, diff: o.diff, diff_save: Default::default(), winfixheight: o.winfixheight, winfixwidth: o.winfixwidth, winfixbuf: o.winfixbuf, winpinned: o.winpinned, previewwindow: o.previewwindow, rightleft: o.rightleft, rightleftcmd: o.rightleftcmd.clone(), linebreak: o.linebreak, arabic: o.arabic, breakindent: o.breakindent, breakindentopt: o.breakindentopt.clone(), conceallevel: o.conceallevel, concealcursor: o.concealcursor.clone(), cursorlineopt: o.cursorlineopt.clone(), winhighlight: o.winhighlight.clone(), winhl_dead: o.winhl_dead, scrolloff, sidescrolloff, scrolloffpad: None, scroll: o.scroll, fillchars: String::new(), listchars: String::new(), statusline: String::new(), winbar: String::new(), showbreak: String::new(), ve: String::new(), fold: o.fold.clone() }
+        Self {
+            number: o.number,
+            relativenumber: o.relativenumber,
+            numberwidth: o.numberwidth,
+            cursorline: o.cursorline,
+            cursorcolumn: o.cursorcolumn,
+            colorcolumn: o.colorcolumn.clone(),
+            wrap: o.wrap,
+            list: o.list,
+            smoothscroll: o.smoothscroll,
+            scrollbind: o.scrollbind,
+            cursorbind: o.cursorbind,
+            diff: o.diff,
+            diff_save: Default::default(),
+            winfixheight: o.winfixheight,
+            winfixwidth: o.winfixwidth,
+            winfixbuf: o.winfixbuf,
+            winpinned: o.winpinned,
+            previewwindow: o.previewwindow,
+            rightleft: o.rightleft,
+            rightleftcmd: o.rightleftcmd.clone(),
+            linebreak: o.linebreak,
+            arabic: o.arabic,
+            breakindent: o.breakindent,
+            breakindentopt: o.breakindentopt.clone(),
+            conceallevel: o.conceallevel,
+            concealcursor: o.concealcursor.clone(),
+            cursorlineopt: o.cursorlineopt.clone(),
+            winhighlight: o.winhighlight.clone(),
+            winhl_dead: o.winhl_dead,
+            scrolloff,
+            sidescrolloff,
+            scrolloffpad: None,
+            scroll: o.scroll,
+            fillchars: String::new(),
+            listchars: String::new(),
+            statusline: String::new(),
+            winbar: String::new(),
+            showbreak: String::new(),
+            ve: String::new(),
+            fold: o.fold.clone(),
+        }
     }
 
     /// The fields `from` has for the options in `names` (what `:set` writes to the global values of a window).
@@ -3920,7 +5239,11 @@ impl WinOpts {
             self.previewwindow = from.previewwindow;
         }
         for (n, copy) in [
-            ("foldenable", &(|a: &mut FoldOpts, b: &FoldOpts| a.enable = b.enable) as &dyn Fn(&mut FoldOpts, &FoldOpts)),
+            (
+                "foldenable",
+                &(|a: &mut FoldOpts, b: &FoldOpts| a.enable = b.enable)
+                    as &dyn Fn(&mut FoldOpts, &FoldOpts),
+            ),
             ("foldlevel", &|a, b| a.level = b.level),
             ("foldmethod", &|a, b| a.method = b.method.clone()),
             ("foldminlines", &|a, b| a.minlines = b.minlines),
@@ -3931,8 +5254,12 @@ impl WinOpts {
             ("foldtext", &|a, b| a.text = b.text.clone()),
             ("foldcolumn", &|a, b| a.column = b.column.clone()),
             ("signcolumn", &|a, b| a.signcolumn = b.signcolumn.clone()),
-            ("statuscolumn", &|a, b| a.statuscolumn = b.statuscolumn.clone()),
-            ("eventignorewin", &|a, b| a.eventignorewin = b.eventignorewin.clone()),
+            ("statuscolumn", &|a, b| {
+                a.statuscolumn = b.statuscolumn.clone()
+            }),
+            ("eventignorewin", &|a, b| {
+                a.eventignorewin = b.eventignorewin.clone()
+            }),
             ("lhistory", &|a, b| a.lhistory = b.lhistory),
         ] {
             if has(n) {
@@ -3983,12 +5310,24 @@ impl WinOpts {
 
     /// Fills the scratch fields of `o`; `scrolloff`, `sidescrolloff` and `fillchars` are the local value or else the one of `global`.
     pub fn store(&self, o: &mut Options, global: &Options) {
-        (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (self.number, self.relativenumber, self.cursorline, self.wrap, self.list);
+        (o.number, o.relativenumber, o.cursorline, o.wrap, o.list) = (
+            self.number,
+            self.relativenumber,
+            self.cursorline,
+            self.wrap,
+            self.list,
+        );
         (o.cursorcolumn, o.colorcolumn) = (self.cursorcolumn, self.colorcolumn.clone());
-        (o.winfixheight, o.winfixwidth, o.numberwidth) = (self.winfixheight, self.winfixwidth, self.numberwidth);
-        (o.previewwindow, o.winfixbuf, o.winpinned) = (self.previewwindow, self.winfixbuf, self.winpinned);
+        (o.winfixheight, o.winfixwidth, o.numberwidth) =
+            (self.winfixheight, self.winfixwidth, self.numberwidth);
+        (o.previewwindow, o.winfixbuf, o.winpinned) =
+            (self.previewwindow, self.winfixbuf, self.winpinned);
         (o.rightleft, o.rightleftcmd) = (self.rightleft, self.rightleftcmd.clone());
-        (o.linebreak, o.breakindent, o.breakindentopt) = (self.linebreak, self.breakindent, self.breakindentopt.clone());
+        (o.linebreak, o.breakindent, o.breakindentopt) = (
+            self.linebreak,
+            self.breakindent,
+            self.breakindentopt.clone(),
+        );
         (o.conceallevel, o.concealcursor) = (self.conceallevel, self.concealcursor.clone());
         o.cursorlineopt.clone_from(&self.cursorlineopt);
         o.winhighlight.clone_from(&self.winhighlight);
@@ -4001,17 +5340,41 @@ impl WinOpts {
         o.scrolloffpad = self.scrolloffpad.unwrap_or(global.scrolloffpad);
         o.local_fillchars = self.fillchars.clone();
         o.local_win_nums = [self.scrolloff, self.sidescrolloff, self.scrolloffpad];
-        o.fillchars = if self.fillchars.is_empty() { global.fillchars.clone() } else { self.fillchars.clone() };
+        o.fillchars = if self.fillchars.is_empty() {
+            global.fillchars.clone()
+        } else {
+            self.fillchars.clone()
+        };
         o.local_listchars = self.listchars.clone();
-        o.listchars = if self.listchars.is_empty() { global.listchars.clone() } else { self.listchars.clone() };
+        o.listchars = if self.listchars.is_empty() {
+            global.listchars.clone()
+        } else {
+            self.listchars.clone()
+        };
         o.local_showbreak = self.showbreak.clone();
-        o.showbreak = if self.showbreak.is_empty() { global.showbreak.clone() } else { self.showbreak.clone() };
+        o.showbreak = if self.showbreak.is_empty() {
+            global.showbreak.clone()
+        } else {
+            self.showbreak.clone()
+        };
         o.local_ve = self.ve.clone();
-        o.ve = if self.ve.is_empty() { global.ve.clone() } else { self.ve.clone() };
+        o.ve = if self.ve.is_empty() {
+            global.ve.clone()
+        } else {
+            self.ve.clone()
+        };
         o.local_statusline = self.statusline.clone();
-        o.statusline = if self.statusline.is_empty() { global.statusline.clone() } else { self.statusline.clone() };
+        o.statusline = if self.statusline.is_empty() {
+            global.statusline.clone()
+        } else {
+            self.statusline.clone()
+        };
         o.local_winbar = self.winbar.clone();
-        o.winbar = if self.winbar.is_empty() { global.winbar.clone() } else { self.winbar.clone() };
+        o.winbar = if self.winbar.is_empty() {
+            global.winbar.clone()
+        } else {
+            self.winbar.clone()
+        };
         o.scroll = self.scroll;
         o.fold = self.fold.clone();
     }
@@ -4060,8 +5423,27 @@ pub const DEFAULT_RULERFORMAT: &str = "%18(%l,%c%V%= %P%)%<";
 
 /// The items of 'fillchars' (`fcs_tab`).
 const FCS_ITEMS: &[&str] = &[
-    "stl", "stlnc", "wbr", "horiz", "horizup", "horizdown", "vert", "vertleft", "vertright", "verthoriz", "fold", "foldopen", "foldclose", "foldsep", "foldinner", "diff",
-    "msgsep", "eob", "lastline", "trunc", "truncrl",
+    "stl",
+    "stlnc",
+    "wbr",
+    "horiz",
+    "horizup",
+    "horizdown",
+    "vert",
+    "vertleft",
+    "vertright",
+    "verthoriz",
+    "fold",
+    "foldopen",
+    "foldclose",
+    "foldsep",
+    "foldinner",
+    "diff",
+    "msgsep",
+    "eob",
+    "lastline",
+    "trunc",
+    "truncrl",
 ];
 
 /// `get_encoded_char_adv`: the char at the start of `s` (or the one a `\x`, `\u` or `\U` escape gives), and the rest.
@@ -4073,9 +5455,15 @@ fn encoded_char(s: &str) -> Option<(char, &str)> {
             b'u' => 4,
             _ => 8,
         };
-        let digits: String = s[2..].chars().take_while(char::is_ascii_hexdigit).take(n).collect();
+        let digits: String = s[2..]
+            .chars()
+            .take_while(char::is_ascii_hexdigit)
+            .take(n)
+            .collect();
         if !digits.is_empty() {
-            let c = u32::from_str_radix(&digits, 16).ok().and_then(char::from_u32)?;
+            let c = u32::from_str_radix(&digits, 16)
+                .ok()
+                .and_then(char::from_u32)?;
             return Some((c, &s[2 + digits.len()..]));
         }
     }
@@ -4087,14 +5475,19 @@ fn encoded_char(s: &str) -> Option<(char, &str)> {
 pub(in crate::editor) fn check_fillchars(value: &str) -> Result<(), Cow<'static, str>> {
     let mut p = value;
     while !p.is_empty() {
-        let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else {
+        let Some(name) = FCS_ITEMS
+            .iter()
+            .find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':')))
+        else {
             return Err("E474: Invalid argument".into());
         };
         let s = &p[name.len() + 1..];
         if s.is_empty() {
             return Err(format!("E1511: Wrong number of characters for field \"{name}\"").into());
         }
-        let (c, rest) = encoded_char(s).ok_or_else(|| Cow::Owned(format!("E1512: Wrong character width for field \"{name}\"")))?;
+        let (c, rest) = encoded_char(s).ok_or_else(|| {
+            Cow::Owned(format!("E1512: Wrong character width for field \"{name}\""))
+        })?;
         if super::render::cell_width(c, 1) != 1 {
             return Err(format!("E1512: Wrong character width for field \"{name}\"").into());
         }
@@ -4118,7 +5511,13 @@ pub struct Briopt {
 
 impl Default for Briopt {
     fn default() -> Self {
-        Self { shift: 0, min: 20, sbr: false, list: 0, column: 0 }
+        Self {
+            shift: 0,
+            min: 20,
+            sbr: false,
+            list: 0,
+            column: 0,
+        }
     }
 }
 
@@ -4126,7 +5525,13 @@ impl Default for Briopt {
 pub fn briopt_check(value: &str) -> Option<Briopt> {
     opt_strings_check(value, SCHEMA_BRIOPT).ok()?;
     let n = |k: &str, d: i32| opt_key_num(value, k).map_or(d, |n| n as i32);
-    Some(Briopt { shift: n("shift", 0), min: n("min", 20), sbr: opt_key(value, "sbr").is_some(), list: n("list", 0), column: n("column", 0) })
+    Some(Briopt {
+        shift: n("shift", 0),
+        min: n("min", 20),
+        sbr: opt_key(value, "sbr").is_some(),
+        list: n("list", 0),
+        column: n("column", 0),
+    })
 }
 
 /// The default 'listchars'.
@@ -4155,9 +5560,26 @@ pub struct ListChars {
 
 /// `set_chars_option` for 'listchars': the value in the form `name:chars` items, every char one cell wide.
 pub(in crate::editor) fn parse_listchars(value: &str) -> Result<ListChars, Cow<'static, str>> {
-    const NAMES: [&str; 12] = ["eol", "extends", "nbsp", "precedes", "space", "tab", "leadtab", "lead", "trail", "conceal", "multispace", "leadmultispace"];
+    const NAMES: [&str; 12] = [
+        "eol",
+        "extends",
+        "nbsp",
+        "precedes",
+        "space",
+        "tab",
+        "leadtab",
+        "lead",
+        "trail",
+        "conceal",
+        "multispace",
+        "leadmultispace",
+    ];
     let width_err = |n: &str| Cow::Owned(format!("E1512: Wrong character width for field \"{n}\""));
-    let count_err = |n: &str| Cow::Owned(format!("E1511: Wrong number of characters for field \"{n}\""));
+    let count_err = |n: &str| {
+        Cow::Owned(format!(
+            "E1511: Wrong number of characters for field \"{n}\""
+        ))
+    };
     // One char one cell wide.
     let one = |s: &str, n: &str| -> Result<(char, usize), Cow<'static, str>> {
         let (c, rest) = encoded_char(s).ok_or_else(|| width_err(n))?;
@@ -4170,7 +5592,10 @@ pub(in crate::editor) fn parse_listchars(value: &str) -> Result<ListChars, Cow<'
     let (mut has_tab, mut has_leadtab) = (false, false);
     let mut p = value;
     while !p.is_empty() {
-        let Some(name) = NAMES.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else {
+        let Some(name) = NAMES
+            .iter()
+            .find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':')))
+        else {
             return Err("E474: Invalid argument".into());
         };
         let mut s = &p[name.len() + 1..];
@@ -4185,7 +5610,11 @@ pub(in crate::editor) fn parse_listchars(value: &str) -> Result<ListChars, Cow<'
                 return Err(count_err(name));
             }
             // The last one named counts.
-            if *name == "multispace" { out.multispace = list } else { out.leadmultispace = list }
+            if *name == "multispace" {
+                out.multispace = list
+            } else {
+                out.leadmultispace = list
+            }
             p = s.strip_prefix(',').unwrap_or(s);
             continue;
         }
@@ -4218,8 +5647,13 @@ pub(in crate::editor) fn parse_listchars(value: &str) -> Result<ListChars, Cow<'
             "lead" => out.lead = Some(c1),
             "trail" => out.trail = Some(c1),
             "conceal" => out.conceal = Some(c1),
-            "tab" => (out.tab, has_tab) = (Some((c1, c2.expect("tab has a second char"), c3)), true),
-            _ => (out.leadtab, has_leadtab) = (Some((c1, c2.expect("leadtab has a second char"), c3)), true),
+            "tab" => {
+                (out.tab, has_tab) = (Some((c1, c2.expect("tab has a second char"), c3)), true)
+            }
+            _ => {
+                (out.leadtab, has_leadtab) =
+                    (Some((c1, c2.expect("leadtab has a second char"), c3)), true)
+            }
         }
         p = s.strip_prefix(',').unwrap_or(s);
     }
@@ -4234,8 +5668,15 @@ pub fn fillchar(spec: &str, item: &str, default: char) -> char {
     let mut found = default;
     let mut p = spec;
     while !p.is_empty() {
-        let Some(name) = FCS_ITEMS.iter().find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':'))) else { break };
-        let Some((c, rest)) = encoded_char(&p[name.len() + 1..]) else { break };
+        let Some(name) = FCS_ITEMS
+            .iter()
+            .find(|n| p.strip_prefix(**n).is_some_and(|r| r.starts_with(':')))
+        else {
+            break;
+        };
+        let Some((c, rest)) = encoded_char(&p[name.len() + 1..]) else {
+            break;
+        };
         if *name == item {
             found = c;
         }
@@ -4248,10 +5689,22 @@ pub fn fillchar(spec: &str, item: &str, default: char) -> char {
 mod tests {
     use super::*;
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn the_long_name_of_an_option_is_the_one_of_the_first_entry_that_has_it() {
-        let scan = |name: &str| if matches!(name, "vi" | "viminfo") { Some("shada") } else { NAMES.iter().find(|&&(l, s, _)| l == name || s == Some(name)).map(|n| n.0) };
+        let scan = |name: &str| {
+            if matches!(name, "vi" | "viminfo") {
+                Some("shada")
+            } else {
+                NAMES
+                    .iter()
+                    .find(|&&(l, s, _)| l == name || s == Some(name))
+                    .map(|n| n.0)
+            }
+        };
         let names = NAMES.iter().flat_map(|&(l, s, _)| [Some(l), s]).flatten();
         for name in names.chain(["vi", "viminfo", "", "nonesuch", "nu ", "NU"]) {
             assert_eq!(long(name), scan(name), "{name:?}");
@@ -4260,20 +5713,44 @@ mod tests {
 
     /// `:set all` of Neovim 0.12.6 in 80 columns (`script/cases/set_all.nvim.txt`, recorded with `nvim --headless -u NONE`): the cells
     /// are taken apart again and `layout_options` has to give the same text back.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn the_option_list_has_the_layout_of_neovim() {
         use unicode_width::UnicodeWidthStr;
         let recorded = include_str!("script/cases/set_all.nvim.txt");
         let lines: Vec<&str> = recorded.lines().skip(2).collect();
         // The length that decides the run of an item: a flag is 1, the others name, value and one.
-        let len = |t: &str| if t.contains('=') { t.trim_start().split_once('=').map_or(0, |(n, v)| n.len() + v.width() + 1) } else { 1 };
+        let len = |t: &str| {
+            if t.contains('=') {
+                t.trim_start()
+                    .split_once('=')
+                    .map_or(0, |(n, v)| n.len() + v.width() + 1)
+            } else {
+                1
+            }
+        };
         let cells = |l: &str| -> Vec<String> {
             let chars: Vec<char> = l.chars().collect();
-            (0..chars.len()).step_by(20).map(|c| chars[c..(c + 20).min(chars.len())].iter().collect::<String>().trim_end().to_string()).filter(|c| !c.is_empty()).collect()
+            (0..chars.len())
+                .step_by(20)
+                .map(|c| {
+                    chars[c..(c + 20).min(chars.len())]
+                        .iter()
+                        .collect::<String>()
+                        .trim_end()
+                        .to_string()
+                })
+                .filter(|c| !c.is_empty())
+                .collect()
         };
         // A row of the first run has the gap between its cells (or is one short item); a long item is a row of its own.
-        let run1_rows = lines.iter().take_while(|l| l.trim_start().contains("  ") || len(l.trim_end()) <= 17).count();
+        let run1_rows = lines
+            .iter()
+            .take_while(|l| l.trim_start().contains("  ") || len(l.trim_end()) <= 17)
+            .count();
         let mut items: Vec<(String, usize)> = Vec::new();
         let cols = 4;
         // Run 1 goes down the columns first: the item `i` is in row `i % rows`, column `i / rows`.
@@ -4288,14 +5765,24 @@ mod tests {
         for l in &lines[run1_rows..] {
             items.push((l.to_string(), len(l)));
         }
-        assert_eq!(layout_options("--- Options ---", &items, 80), recorded.trim_end_matches('\n'));
+        assert_eq!(
+            layout_options("--- Options ---", &items, 80),
+            recorded.trim_end_matches('\n')
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn set_flags_values_and_queries() {
         let mut o = Options::default();
-        assert_eq!(o.set("nu? rnu? cul?"), Ok("nonumber\nnorelativenumber\nnocursorline".into()), "the defaults of Neovim");
+        assert_eq!(
+            o.set("nu? rnu? cul?"),
+            Ok("nonumber\nnorelativenumber\nnocursorline".into()),
+            "the defaults of Neovim"
+        );
         assert_eq!(o.set("nu rnu cul"), Ok(String::new()));
         assert_eq!(o.set("nonu norelativenumber"), Ok(String::new()));
         assert!(!o.number && !o.relativenumber);
@@ -4307,32 +5794,62 @@ mod tests {
         assert_eq!(o.set("ts"), Ok("  tabstop=8".into()));
         assert_eq!(o.set("bg?"), Ok("  background=light".into()));
         assert_eq!(o.env(), Env::LIGHT);
-        assert_eq!(o.set("tgc tgc? bg=dark bg?"), Ok("  termguicolors\n  background=dark".into()));
-        assert_eq!(o.env(), Env { light: false, gui: true });
+        assert_eq!(
+            o.set("tgc tgc? bg=dark bg?"),
+            Ok("  termguicolors\n  background=dark".into())
+        );
+        assert_eq!(
+            o.env(),
+            Env {
+                light: false,
+                gui: true
+            }
+        );
         // A bare `:set` lists what is not at its default (the list itself is `showoptions`).
         assert!(o.set("").unwrap().starts_with("\n--- Options ---\n"));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn new_options_and_helpers() {
         let mut o = Options::default();
         assert_eq!(o.set("et? sw? ts? ls? list? ic? scs? hls? is? so?"), Ok("noexpandtab\n  shiftwidth=8\n  tabstop=8\n  laststatus=2\nnolist\nnoignorecase\nnosmartcase\n  hlsearch\n  incsearch\n  scrolloff=0".into()));
-        assert_eq!((o.sw(), o.indent(6), o.indent(9)), (8, "      ".into(), "\t ".into()));
-        assert_eq!(o.set("noet sw=2 list ic scs nohls nois so=3"), Ok(String::new()));
+        assert_eq!(
+            (o.sw(), o.indent(6), o.indent(9)),
+            (8, "      ".into(), "\t ".into())
+        );
+        assert_eq!(
+            o.set("noet sw=2 list ic scs nohls nois so=3"),
+            Ok(String::new())
+        );
         assert_eq!((o.sw(), o.indent(9), o.scrolloff), (2, "\t ".into(), 3));
-        assert_eq!((o.case_pattern("ab"), o.case_pattern("aB")), ("(?i)ab".into(), "aB".into()));
+        assert_eq!(
+            (o.case_pattern("ab"), o.case_pattern("aB")),
+            ("(?i)ab".into(), "aB".into())
+        );
         o.set("noscs").unwrap();
         assert_eq!(o.case_pattern("aB"), "(?i)aB");
         assert!(o.list && !o.hlsearch && !o.incsearch);
-        assert_eq!(o.set("ft? ft=rust ft?"), Ok("  filetype=\n  filetype=rust".into()));
+        assert_eq!(
+            o.set("ft? ft=rust ft?"),
+            Ok("  filetype=\n  filetype=rust".into())
+        );
         assert_eq!(o.set("ft="), Ok(String::new()));
         assert!(o.filetype.is_empty());
         assert_eq!(o.set("sw=33"), Ok(String::new()));
-        assert_eq!(o.set("so=x"), Err("E521: Number required after =: so=x".into()));
+        assert_eq!(
+            o.set("so=x"),
+            Err("E521: Number required after =: so=x".into())
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn set_errors() {
         let mut o = Options::default();
@@ -4343,7 +5860,10 @@ mod tests {
             ("foo?", "E518: Unknown option: foo?"),
             ("ts=0", "E487: Argument must be positive: ts=0"),
             ("ts=x", "E521: Number required after =: ts=x"),
-            ("bg=blue", "E474: Invalid value 'blue', expected one of: light, dark: bg=blue"),
+            (
+                "bg=blue",
+                "E474: Invalid value 'blue', expected one of: light, dark: bg=blue",
+            ),
             ("nu=1", "E474: Invalid argument: nu=1"),
         ] {
             assert_eq!(o.set(arg), Err(err.into()), "{arg}");
@@ -4365,7 +5885,9 @@ pub(super) struct Border {
 impl Border {
     /// The chars, as strings.
     pub fn chars(&self) -> [String; 8] {
-        self.custom.clone().unwrap_or_else(|| self.chars.map(String::from))
+        self.custom
+            .clone()
+            .unwrap_or_else(|| self.chars.map(String::from))
     }
 }
 
@@ -4374,7 +5896,10 @@ impl Border {
 /// of a pair, then its source), also those before a part that is wrong.
 pub(super) fn winhl_check(s: &str, groups: &mut Vec<String>) -> Result<bool, String> {
     let name = |n: &str| -> Result<(), String> {
-        if !n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'@' || b == b'-') {
+        if !n
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.' || b == b'@' || b == b'-')
+        {
             return Err("E5248: Invalid character in group name".into());
         }
         if n.len() >= 200 {
@@ -4411,16 +5936,33 @@ pub(super) fn parse_border(s: &str) -> Option<Option<Border>> {
     ];
     if s.contains(',') {
         let parts: Vec<&str> = s.split(',').collect();
-        if parts.len() != 8 || parts.iter().any(|p| p.is_empty() || super::render::str_width(p) > 1) {
+        if parts.len() != 8
+            || parts
+                .iter()
+                .any(|p| p.is_empty() || super::render::str_width(p) > 1)
+        {
             return None;
         }
         let chars: [String; 8] = std::array::from_fn(|i| parts[i].to_string());
-        return Some(Some(Border { chars: [""; 8], custom: Some(chars), shadow: false }));
+        return Some(Some(Border {
+            chars: [""; 8],
+            custom: Some(chars),
+            shadow: false,
+        }));
     }
     if s.is_empty() || s == "none" {
         return Some(None);
     }
-    NAMED.iter().find(|(n, ..)| *n == s).map(|&(_, chars, shadow)| Some(Border { chars, custom: None, shadow }))
+    NAMED
+        .iter()
+        .find(|(n, ..)| *n == s)
+        .map(|&(_, chars, shadow)| {
+            Some(Border {
+                chars,
+                custom: None,
+                shadow,
+            })
+        })
 }
 
 /// `DFLT_EFM`: the default 'errorformat'.
@@ -4448,8 +5990,23 @@ pub(super) fn enc_canonize(enc: &str) -> String {
     if enc == "default" {
         return "utf-8".into();
     }
-    let r: String = enc.chars().map(|c| if c == '_' { '-' } else { c.to_ascii_lowercase() }).collect();
-    let skip = if r.starts_with("2byte-") { 6 } else if r.starts_with("8bit-") { 5 } else { 0 };
+    let r: String = enc
+        .chars()
+        .map(|c| {
+            if c == '_' {
+                '-'
+            } else {
+                c.to_ascii_lowercase()
+            }
+        })
+        .collect();
+    let skip = if r.starts_with("2byte-") {
+        6
+    } else if r.starts_with("8bit-") {
+        5
+    } else {
+        0
+    };
     let mut p = r[skip..].to_string();
     if let Some(rest) = p.strip_prefix("microsoft-cp") {
         p = format!("cp{rest}");
@@ -4477,27 +6034,130 @@ pub(super) fn enc_canonize(enc: &str) -> String {
 
 /// `enc_canon_table`: the canonical encoding names.
 const ENC_CANON: &[&str] = &[
-    "latin1", "iso-8859-2", "iso-8859-3", "iso-8859-4", "iso-8859-5", "iso-8859-6", "iso-8859-7", "iso-8859-8",
-    "iso-8859-9", "iso-8859-10", "iso-8859-11", "iso-8859-13", "iso-8859-14", "iso-8859-15", "koi8-r", "koi8-u",
-    "utf-8", "ucs-2", "ucs-2le", "utf-16", "utf-16le", "ucs-4", "ucs-4le", "debug",
-    "euc-jp", "sjis", "euc-kr", "euc-cn", "euc-tw", "big5", "cp437", "cp737",
-    "cp775", "cp850", "cp852", "cp855", "cp857", "cp860", "cp861", "cp862",
-    "cp863", "cp865", "cp866", "cp869", "cp874", "cp932", "cp936", "cp949",
-    "cp950", "cp1250", "cp1251", "cp1253", "cp1254", "cp1255", "cp1256", "cp1257",
-    "cp1258", "macroman", "hp-roman8",
+    "latin1",
+    "iso-8859-2",
+    "iso-8859-3",
+    "iso-8859-4",
+    "iso-8859-5",
+    "iso-8859-6",
+    "iso-8859-7",
+    "iso-8859-8",
+    "iso-8859-9",
+    "iso-8859-10",
+    "iso-8859-11",
+    "iso-8859-13",
+    "iso-8859-14",
+    "iso-8859-15",
+    "koi8-r",
+    "koi8-u",
+    "utf-8",
+    "ucs-2",
+    "ucs-2le",
+    "utf-16",
+    "utf-16le",
+    "ucs-4",
+    "ucs-4le",
+    "debug",
+    "euc-jp",
+    "sjis",
+    "euc-kr",
+    "euc-cn",
+    "euc-tw",
+    "big5",
+    "cp437",
+    "cp737",
+    "cp775",
+    "cp850",
+    "cp852",
+    "cp855",
+    "cp857",
+    "cp860",
+    "cp861",
+    "cp862",
+    "cp863",
+    "cp865",
+    "cp866",
+    "cp869",
+    "cp874",
+    "cp932",
+    "cp936",
+    "cp949",
+    "cp950",
+    "cp1250",
+    "cp1251",
+    "cp1253",
+    "cp1254",
+    "cp1255",
+    "cp1256",
+    "cp1257",
+    "cp1258",
+    "macroman",
+    "hp-roman8",
 ];
 
 /// `enc_alias_table`: other names of the encodings.
 const ENC_ALIAS: &[(&str, &str)] = &[
-    ("ansi", "latin1"), ("iso-8859-1", "latin1"), ("latin2", "iso-8859-2"), ("latin3", "iso-8859-3"), ("latin4", "iso-8859-4"), ("cyrillic", "iso-8859-5"),
-    ("arabic", "iso-8859-6"), ("greek", "iso-8859-7"), ("hebrew", "iso-8859-8"), ("latin5", "iso-8859-9"), ("turkish", "iso-8859-9"), ("latin6", "iso-8859-10"),
-    ("nordic", "iso-8859-10"), ("thai", "iso-8859-11"), ("latin7", "iso-8859-13"), ("latin8", "iso-8859-14"), ("latin9", "iso-8859-15"), ("utf8", "utf-8"),
-    ("unicode", "ucs-2"), ("ucs2", "ucs-2"), ("ucs2be", "ucs-2"), ("ucs-2be", "ucs-2"), ("ucs2le", "ucs-2le"), ("utf16", "utf-16"),
-    ("utf16be", "utf-16"), ("utf-16be", "utf-16"), ("utf16le", "utf-16le"), ("ucs4", "ucs-4"), ("ucs4be", "ucs-4"), ("ucs-4be", "ucs-4"),
-    ("ucs4le", "ucs-4le"), ("utf32", "ucs-4"), ("utf-32", "ucs-4"), ("utf32be", "ucs-4"), ("utf-32be", "ucs-4"), ("utf32le", "ucs-4le"),
-    ("utf-32le", "ucs-4le"), ("932", "cp932"), ("949", "cp949"), ("936", "cp936"), ("gbk", "cp936"), ("950", "cp950"),
-    ("eucjp", "euc-jp"), ("unix-jis", "euc-jp"), ("ujis", "euc-jp"), ("shift-jis", "sjis"), ("pck", "sjis"), ("euckr", "euc-kr"),
-    ("5601", "euc-kr"), ("euccn", "euc-cn"), ("gb2312", "euc-cn"), ("euctw", "euc-tw"), ("japan", "euc-jp"), ("korea", "euc-kr"),
-    ("prc", "euc-cn"), ("zh-cn", "euc-cn"), ("chinese", "euc-cn"), ("zh-tw", "euc-tw"), ("taiwan", "euc-tw"), ("cp950", "big5"),
-    ("950", "big5"), ("mac", "macroman"), ("mac-roman", "macroman"),
+    ("ansi", "latin1"),
+    ("iso-8859-1", "latin1"),
+    ("latin2", "iso-8859-2"),
+    ("latin3", "iso-8859-3"),
+    ("latin4", "iso-8859-4"),
+    ("cyrillic", "iso-8859-5"),
+    ("arabic", "iso-8859-6"),
+    ("greek", "iso-8859-7"),
+    ("hebrew", "iso-8859-8"),
+    ("latin5", "iso-8859-9"),
+    ("turkish", "iso-8859-9"),
+    ("latin6", "iso-8859-10"),
+    ("nordic", "iso-8859-10"),
+    ("thai", "iso-8859-11"),
+    ("latin7", "iso-8859-13"),
+    ("latin8", "iso-8859-14"),
+    ("latin9", "iso-8859-15"),
+    ("utf8", "utf-8"),
+    ("unicode", "ucs-2"),
+    ("ucs2", "ucs-2"),
+    ("ucs2be", "ucs-2"),
+    ("ucs-2be", "ucs-2"),
+    ("ucs2le", "ucs-2le"),
+    ("utf16", "utf-16"),
+    ("utf16be", "utf-16"),
+    ("utf-16be", "utf-16"),
+    ("utf16le", "utf-16le"),
+    ("ucs4", "ucs-4"),
+    ("ucs4be", "ucs-4"),
+    ("ucs-4be", "ucs-4"),
+    ("ucs4le", "ucs-4le"),
+    ("utf32", "ucs-4"),
+    ("utf-32", "ucs-4"),
+    ("utf32be", "ucs-4"),
+    ("utf-32be", "ucs-4"),
+    ("utf32le", "ucs-4le"),
+    ("utf-32le", "ucs-4le"),
+    ("932", "cp932"),
+    ("949", "cp949"),
+    ("936", "cp936"),
+    ("gbk", "cp936"),
+    ("950", "cp950"),
+    ("eucjp", "euc-jp"),
+    ("unix-jis", "euc-jp"),
+    ("ujis", "euc-jp"),
+    ("shift-jis", "sjis"),
+    ("pck", "sjis"),
+    ("euckr", "euc-kr"),
+    ("5601", "euc-kr"),
+    ("euccn", "euc-cn"),
+    ("gb2312", "euc-cn"),
+    ("euctw", "euc-tw"),
+    ("japan", "euc-jp"),
+    ("korea", "euc-kr"),
+    ("prc", "euc-cn"),
+    ("zh-cn", "euc-cn"),
+    ("chinese", "euc-cn"),
+    ("zh-tw", "euc-tw"),
+    ("taiwan", "euc-tw"),
+    ("cp950", "big5"),
+    ("950", "big5"),
+    ("mac", "macroman"),
+    ("mac-roman", "macroman"),
 ];

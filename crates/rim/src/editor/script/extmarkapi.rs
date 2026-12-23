@@ -36,7 +36,14 @@ pub(in crate::editor) enum VPos {
 
 impl VPos {
     pub(in crate::editor) fn name(self) -> &'static str {
-        ["eol", "eol_right_align", "inline", "overlay", "right_align", "win_col"][self as usize]
+        [
+            "eol",
+            "eol_right_align",
+            "inline",
+            "overlay",
+            "right_align",
+            "win_col",
+        ][self as usize]
     }
 }
 
@@ -91,10 +98,41 @@ pub(in crate::editor) struct Extmark {
 
 /// The keys of `Dict(set_extmark)`.
 const SET_KEYS: &[&str] = &[
-    "id", "end_line", "end_row", "end_col", "hl_group", "virt_text", "virt_text_pos", "virt_text_win_col", "virt_text_hide", "virt_text_repeat_linebreak",
-    "hl_eol", "hl_mode", "invalidate", "ephemeral", "priority", "right_gravity", "end_right_gravity", "virt_lines", "virt_lines_above", "virt_lines_leftcol",
-    "virt_lines_overflow", "strict", "sign_text", "sign_hl_group", "number_hl_group", "line_hl_group", "cursorline_hl_group", "conceal", "conceal_lines",
-    "spell", "ui_watched", "undo_restore", "url", "scoped", "_subpriority",
+    "id",
+    "end_line",
+    "end_row",
+    "end_col",
+    "hl_group",
+    "virt_text",
+    "virt_text_pos",
+    "virt_text_win_col",
+    "virt_text_hide",
+    "virt_text_repeat_linebreak",
+    "hl_eol",
+    "hl_mode",
+    "invalidate",
+    "ephemeral",
+    "priority",
+    "right_gravity",
+    "end_right_gravity",
+    "virt_lines",
+    "virt_lines_above",
+    "virt_lines_leftcol",
+    "virt_lines_overflow",
+    "strict",
+    "sign_text",
+    "sign_hl_group",
+    "number_hl_group",
+    "line_hl_group",
+    "cursorline_hl_group",
+    "conceal",
+    "conceal_lines",
+    "spell",
+    "ui_watched",
+    "undo_restore",
+    "url",
+    "scoped",
+    "_subpriority",
 ];
 
 const MAXCOL: i64 = 0x7fff_ffff;
@@ -127,8 +165,24 @@ fn int_of(v: &Value) -> Option<i64> {
 fn typed(o: &[(String, Value)]) -> Result<(), String> {
     for (k, v) in o {
         let want = match k.as_str() {
-            "id" | "end_line" | "end_row" | "end_col" | "virt_text_win_col" | "priority" | "_subpriority" | "sign_hl_group" | "number_hl_group" | "line_hl_group" | "cursorline_hl_group" => "Integer",
-            "virt_text_pos" | "hl_mode" | "virt_lines_overflow" | "sign_text" | "conceal" | "conceal_lines" | "url" => "String",
+            "id"
+            | "end_line"
+            | "end_row"
+            | "end_col"
+            | "virt_text_win_col"
+            | "priority"
+            | "_subpriority"
+            | "sign_hl_group"
+            | "number_hl_group"
+            | "line_hl_group"
+            | "cursorline_hl_group" => "Integer",
+            "virt_text_pos"
+            | "hl_mode"
+            | "virt_lines_overflow"
+            | "sign_text"
+            | "conceal"
+            | "conceal_lines"
+            | "url" => "String",
             "virt_text" | "virt_lines" => "Array",
             "hl_group" => "",
             _ => "Boolean",
@@ -141,7 +195,10 @@ fn typed(o: &[(String, Value)]) -> Result<(), String> {
             _ => true,
         };
         if !ok {
-            return Err(format!("Invalid '{k}': expected {want}, got {}", typename(v)));
+            return Err(format!(
+                "Invalid '{k}': expected {want}, got {}",
+                typename(v)
+            ));
         }
     }
     Ok(())
@@ -163,25 +220,48 @@ impl Editor {
         match v {
             Value::Str(s) if s.is_empty() => Ok(0),
             Value::Str(s) => self.hl_groups.syn_check_group_pub(s),
-            Value::Int(n) => Ok(usize::try_from(*n).ok().filter(|n| self.hl_groups.group_name(*n as i64).is_some()).unwrap_or(0)),
+            Value::Int(n) => Ok(usize::try_from(*n)
+                .ok()
+                .filter(|n| self.hl_groups.group_name(*n as i64).is_some())
+                .unwrap_or(0)),
             _ => Err(format!("Invalid 'hl_group': '{what}'")),
         }
     }
 
     /// `hl_group_name`.
     fn hl_name_of(&self, id: usize, name: bool) -> Value {
-        if name { Value::Str(self.hl_groups.group_name(id as i64).unwrap_or("").into()) } else { Value::Int(id as i64) }
+        if name {
+            Value::Str(self.hl_groups.group_name(id as i64).unwrap_or("").into())
+        } else {
+            Value::Int(id as i64)
+        }
     }
 
     /// `parse_virt_text`: the chunks `[text]` or `[text, hl]` (`hl` a group or an Array of them).
-    pub(in crate::editor) fn parse_extmark_virt_text(&mut self, v: &Value) -> Result<Vec<VChunk>, String> {
-        let Value::List(l) = v else { return Err(format!("Invalid 'virt_text': expected Array, got {}", typename(v))) };
+    pub(in crate::editor) fn parse_extmark_virt_text(
+        &mut self,
+        v: &Value,
+    ) -> Result<Vec<VChunk>, String> {
+        let Value::List(l) = v else {
+            return Err(format!(
+                "Invalid 'virt_text': expected Array, got {}",
+                typename(v)
+            ));
+        };
         let items: Vec<Value> = l.borrow().iter().cloned().collect();
         let mut out = Vec::new();
         for c in items {
-            let Value::List(chunk) = &c else { return Err(format!("Invalid 'chunk': expected Array, got {}", typename(&c))) };
+            let Value::List(chunk) = &c else {
+                return Err(format!(
+                    "Invalid 'chunk': expected Array, got {}",
+                    typename(&c)
+                ));
+            };
             let parts: Vec<Value> = chunk.borrow().iter().cloned().collect();
-            let (true, Some(Value::Str(text))) = ((1..=2).contains(&parts.len()), parts.first()) else { return Err("Invalid chunk: expected Array with 1 or 2 Strings".into()) };
+            let (true, Some(Value::Str(text))) = ((1..=2).contains(&parts.len()), parts.first())
+            else {
+                return Err("Invalid chunk: expected Array with 1 or 2 Strings".into());
+            };
             let mut hl = -1i64;
             if let Some(h) = parts.get(1) {
                 if let Value::List(arr) = h {
@@ -197,14 +277,32 @@ impl Editor {
                 }
             }
             // `transstr(str, false)`: control characters as `^X`, a Tab stays.
-            let text: String = text.chars().map(|c| if c == '\t' { "\t".to_string() } else { super::super::graphemes::transchar(c).unwrap_or_else(|| c.to_string()) }).collect();
-            out.push(VChunk { text: Some(text), hl });
+            let text: String = text
+                .chars()
+                .map(|c| {
+                    if c == '\t' {
+                        "\t".to_string()
+                    } else {
+                        super::super::graphemes::transchar(c).unwrap_or_else(|| c.to_string())
+                    }
+                })
+                .collect();
+            out.push(VChunk {
+                text: Some(text),
+                hl,
+            });
         }
         Ok(out)
     }
 
     fn set_extmark(&mut self, a: &[Value]) -> Result<i64, String> {
-        let (Some(Value::Int(h)), Some(Value::Int(ns)), Some(Value::Int(line)), Some(Value::Int(col))) = (a.first(), a.get(1), a.get(2), a.get(3)) else {
+        let (
+            Some(Value::Int(h)),
+            Some(Value::Int(ns)),
+            Some(Value::Int(line)),
+            Some(Value::Int(col)),
+        ) = (a.first(), a.get(1), a.get(2), a.get(3))
+        else {
             return Err("Wrong type for an argument when calling nvim_buf_set_extmark".into());
         };
         let b = find_buffer(self, *h)?;
@@ -281,7 +379,14 @@ impl Editor {
         if let Some(v) = get(&o, "virt_text") {
             let chunks = self.parse_extmark_virt_text(v)?;
             if !chunks.is_empty() {
-                vt = Some(VirtText { chunks, pos: VPos::Eol, col: 0, hide: false, repeat: false, hl_mode: 0 });
+                vt = Some(VirtText {
+                    chunks,
+                    pos: VPos::Eol,
+                    col: 0,
+                    hide: false,
+                    repeat: false,
+                    hl_mode: 0,
+                });
             }
         }
         let pos_given = if let Some(Value::Str(s)) = get(&o, "virt_text_pos") {
@@ -297,14 +402,18 @@ impl Editor {
             None
         };
         let win_col = get(&o, "virt_text_win_col").and_then(int_of);
-        let hide = get(&o, "virt_text_hide").is_some_and(|v| api_bool("virt_text_hide", v).unwrap_or(false));
-        let repeat = get(&o, "virt_text_repeat_linebreak").is_some_and(|v| api_bool("virt_text_repeat_linebreak", v).unwrap_or(false));
+        let hide = get(&o, "virt_text_hide")
+            .is_some_and(|v| api_bool("virt_text_hide", v).unwrap_or(false));
+        let repeat = get(&o, "virt_text_repeat_linebreak")
+            .is_some_and(|v| api_bool("virt_text_repeat_linebreak", v).unwrap_or(false));
         let mut hl_mode = 0u8;
         if let Some(Value::Str(s)) = get(&o, "hl_mode") {
             hl_mode = match &**s {
                 "replace" => 1,
                 "combine" => 2,
-                "blend" if pos_given == Some(VPos::Inline) && win_col.is_none() => return Err("cannot use 'blend' hl_mode with inline virtual text".into()),
+                "blend" if pos_given == Some(VPos::Inline) && win_col.is_none() => {
+                    return Err("cannot use 'blend' hl_mode with inline virtual text".into());
+                }
                 "blend" => 3,
                 other => return Err(format!("Invalid 'hl_mode': '{other}'")),
             };
@@ -321,30 +430,48 @@ impl Editor {
         // (`virt_lines_overflow` is looked at before the lines are.)
         let scroll = match get(&o, "virt_lines_overflow") {
             Some(Value::Str(s)) if &**s == "scroll" => true,
-            Some(Value::Str(s)) if &**s != "trunc" => return Err(format!("Invalid 'virt_lines_overflow': '{s}'")),
+            Some(Value::Str(s)) if &**s != "trunc" => {
+                return Err(format!("Invalid 'virt_lines_overflow': '{s}'"));
+            }
             _ => false,
         };
         if let Some(v) = get(&o, "virt_lines") {
-            let Value::List(l) = v else { return Err(format!("Invalid 'virt_lines': expected Array, got {}", typename(v))) };
+            let Value::List(l) = v else {
+                return Err(format!(
+                    "Invalid 'virt_lines': expected Array, got {}",
+                    typename(v)
+                ));
+            };
             let items: Vec<Value> = l.borrow().iter().cloned().collect();
             let mut lines = Vec::new();
             for it in &items {
                 if !matches!(it, Value::List(_)) {
-                    return Err(format!("Invalid 'virt_text_line': expected Array, got {}", typename(it)));
+                    return Err(format!(
+                        "Invalid 'virt_text_line': expected Array, got {}",
+                        typename(it)
+                    ));
                 }
                 lines.push(self.parse_extmark_virt_text(it)?);
             }
             let flag = |k: &str| get(&o, k).is_some_and(|v| api_bool(k, v).unwrap_or(false));
             if !lines.is_empty() {
-                vl = Some(VirtLines { lines, above: flag("virt_lines_above"), leftcol: flag("virt_lines_leftcol"), scroll });
+                vl = Some(VirtLines {
+                    lines,
+                    above: flag("virt_lines_above"),
+                    leftcol: flag("virt_lines_leftcol"),
+                    scroll,
+                });
             }
         }
-        let right_gravity = get(&o, "right_gravity").is_none_or(|v| api_bool("right_gravity", v).unwrap_or(true));
-        let end_right_gravity = get(&o, "end_right_gravity").is_some_and(|v| api_bool("end_right_gravity", v).unwrap_or(false));
+        let right_gravity =
+            get(&o, "right_gravity").is_none_or(|v| api_bool("right_gravity", v).unwrap_or(true));
+        let end_right_gravity = get(&o, "end_right_gravity")
+            .is_some_and(|v| api_bool("end_right_gravity", v).unwrap_or(false));
         if line2 == -1 && col2 == -1 && get(&o, "end_right_gravity").is_some() {
             return Err("cannot set end_right_gravity without end_row or end_col".into());
         }
-        let ephemeral = get(&o, "ephemeral").is_some_and(|v| api_bool("ephemeral", v).unwrap_or(false));
+        let ephemeral =
+            get(&o, "ephemeral").is_some_and(|v| api_bool("ephemeral", v).unwrap_or(false));
         let mut priority = PRIORITY_BASE;
         if let Some(v) = get(&o, "priority") {
             let p = int_of(v).unwrap_or(0);
@@ -365,7 +492,11 @@ impl Editor {
             }
             line = count;
         } else if line < count {
-            len = if ephemeral { MAXCOL } else { self.line_bytes(b, line as usize) };
+            len = if ephemeral {
+                MAXCOL
+            } else {
+                self.line_bytes(b, line as usize)
+            };
         }
         let mut col = *col;
         if col == -1 {
@@ -380,7 +511,11 @@ impl Editor {
         }
         if col2 >= 0 {
             if line2 >= 0 && line2 < count {
-                len = if ephemeral { MAXCOL } else { self.line_bytes(b, line2 as usize) };
+                len = if ephemeral {
+                    MAXCOL
+                } else {
+                    self.line_bytes(b, line2 as usize)
+                };
             } else if line2 == count {
                 len = 0;
             } else {
@@ -412,8 +547,10 @@ impl Editor {
             priority,
             conceal,
             conceal_lines,
-            no_undo: !get(&o, "undo_restore").is_none_or(|v| api_bool("undo_restore", v).unwrap_or(true)),
-            invalidate: get(&o, "invalidate").is_some_and(|v| api_bool("invalidate", v).unwrap_or(false)),
+            no_undo: !get(&o, "undo_restore")
+                .is_none_or(|v| api_bool("undo_restore", v).unwrap_or(true)),
+            invalidate: get(&o, "invalidate")
+                .is_some_and(|v| api_bool("invalidate", v).unwrap_or(false)),
             invalid: false,
             ord: [0; 2],
             vt,
@@ -428,7 +565,38 @@ impl Editor {
 
     /// The marks with `conceal_lines`, virtual lines or inline virtual text of a buffer (the ones that change the rows of a window), as a number that changes when one is added, moved or removed.
     fn conceal_lines_sig(&self, b: usize) -> u64 {
-        self.buffer(b).map_or(0, |buf| buf.extmarks.iter().filter(|m| (m.conceal_lines || m.vl.is_some() || m.vt.as_ref().is_some_and(|t| t.pos == VPos::Inline)) && !m.invalid).fold(0u64, |h, m| h.wrapping_mul(1_000_003).wrapping_add(((m.row as u64) << 20) ^ m.col as u64 ^ m.end.map_or(0, |e| ((e.0 as u64) << 40) ^ ((e.1 as u64) << 10)) ^ m.vl.as_ref().map_or(0, |l| (l.lines.len() as u64) << 50 ^ u64::from(l.above) << 60) ^ m.vt.as_ref().filter(|t| t.pos == VPos::Inline).map_or(0, |t| t.chunks.iter().filter_map(|c| c.text.as_ref()).map(|s| s.len() as u64).sum::<u64>() << 45))))
+        self.buffer(b).map_or(0, |buf| {
+            buf.extmarks
+                .iter()
+                .filter(|m| {
+                    (m.conceal_lines
+                        || m.vl.is_some()
+                        || m.vt.as_ref().is_some_and(|t| t.pos == VPos::Inline))
+                        && !m.invalid
+                })
+                .fold(0u64, |h, m| {
+                    h.wrapping_mul(1_000_003).wrapping_add(
+                        ((m.row as u64) << 20)
+                            ^ m.col as u64
+                            ^ m.end
+                                .map_or(0, |e| ((e.0 as u64) << 40) ^ ((e.1 as u64) << 10))
+                            ^ m.vl.as_ref().map_or(0, |l| {
+                                (l.lines.len() as u64) << 50 ^ u64::from(l.above) << 60
+                            })
+                            ^ m.vt
+                                .as_ref()
+                                .filter(|t| t.pos == VPos::Inline)
+                                .map_or(0, |t| {
+                                    t.chunks
+                                        .iter()
+                                        .filter_map(|c| c.text.as_ref())
+                                        .map(|s| s.len() as u64)
+                                        .sum::<u64>()
+                                        << 45
+                                }),
+                    )
+                })
+        })
     }
 
     /// `decor_redraw_sh`: a mark that conceals lines changes the rows of the windows of its buffer (shortcut: the current window only).
@@ -472,14 +640,20 @@ impl Editor {
                 put("hl_eol", Value::Bool(m.hl_eol));
             }
             if let Some(c) = m.conceal {
-                put("conceal", Value::Str(c.map(String::from).unwrap_or_default().as_str().into()));
+                put(
+                    "conceal",
+                    Value::Str(c.map(String::from).unwrap_or_default().as_str().into()),
+                );
             }
             if m.conceal_lines {
                 put("conceal_lines", Value::Str("".into()));
             }
             if let Some(t) = &m.vt {
                 if t.hl_mode != 0 {
-                    put("hl_mode", Value::Str(["", "replace", "combine", "blend"][t.hl_mode as usize].into()));
+                    put(
+                        "hl_mode",
+                        Value::Str(["", "replace", "combine", "blend"][t.hl_mode as usize].into()),
+                    );
                 }
                 put("virt_text", self.virt_text_array(&t.chunks, hl_name));
                 put("virt_text_hide", Value::Bool(t.hide));
@@ -490,10 +664,21 @@ impl Editor {
                 put("virt_text_pos", Value::Str(t.pos.name().into()));
             }
             if let Some(l) = &m.vl {
-                put("virt_lines", Value::list(l.lines.iter().map(|c| self.virt_text_array(c, hl_name)).collect()));
+                put(
+                    "virt_lines",
+                    Value::list(
+                        l.lines
+                            .iter()
+                            .map(|c| self.virt_text_array(c, hl_name))
+                            .collect(),
+                    ),
+                );
                 put("virt_lines_above", Value::Bool(l.above));
                 put("virt_lines_leftcol", Value::Bool(l.leftcol));
-                put("virt_lines_overflow", Value::Str(if l.scroll { "scroll" } else { "trunc" }.into()));
+                put(
+                    "virt_lines_overflow",
+                    Value::Str(if l.scroll { "scroll" } else { "trunc" }.into()),
+                );
             }
             if m.hl != 0 || m.vt.is_some() || m.vl.is_some() {
                 put("priority", Value::Int(m.priority));
@@ -512,9 +697,15 @@ impl Editor {
             while j < chunks.len() && chunks[j].text.is_none() {
                 j += 1;
             }
-            let mut hls: Vec<Value> = chunks[i..j.min(chunks.len())].iter().filter(|c| c.hl >= 0).map(|c| self.hl_name_of(c.hl as usize, hl_name)).collect();
+            let mut hls: Vec<Value> = chunks[i..j.min(chunks.len())]
+                .iter()
+                .filter(|c| c.hl >= 0)
+                .map(|c| self.hl_name_of(c.hl as usize, hl_name))
+                .collect();
             let Some(last) = chunks.get(j) else { break };
-            let mut chunk = vec![Value::Str(last.text.clone().unwrap_or_default().as_str().into())];
+            let mut chunk = vec![Value::Str(
+                last.text.clone().unwrap_or_default().as_str().into(),
+            )];
             if !hls.is_empty() {
                 if last.hl >= 0 {
                     hls.push(self.hl_name_of(last.hl as usize, hl_name));
@@ -537,14 +728,21 @@ impl Editor {
             Value::Int(n) if *n < 0 => Err(format!("Invalid mark id: {n}")),
             Value::Int(n) => {
                 let buf = self.buffer(b).ok_or("Invalid buffer id")?;
-                let m = buf.extmarks.iter().find(|m| i64::from(m.id) == *n && i64::from(m.ns) == ns).ok_or_else(|| format!("Invalid mark id (not found): {n}"))?;
+                let m = buf
+                    .extmarks
+                    .iter()
+                    .find(|m| i64::from(m.id) == *n && i64::from(m.ns) == ns)
+                    .ok_or_else(|| format!("Invalid mark id (not found): {n}"))?;
                 Ok((m.row as i64, m.col as i64))
             }
             Value::List(l) => {
                 let l = l.borrow();
                 let items: Vec<&Value> = l.iter().collect();
                 match items.as_slice() {
-                    [Value::Int(r), Value::Int(c)] => Ok((if *r >= 0 { *r } else { i64::from(i32::MAX) }, if *c >= 0 { *c } else { MAXCOL })),
+                    [Value::Int(r), Value::Int(c)] => Ok((
+                        if *r >= 0 { *r } else { i64::from(i32::MAX) },
+                        if *c >= 0 { *c } else { MAXCOL },
+                    )),
                     _ => Err("Invalid mark position: expected 2 Integer items".into()),
                 }
             }
@@ -553,7 +751,9 @@ impl Editor {
     }
 
     fn get_extmarks(&mut self, a: &[Value]) -> Result<Value, String> {
-        let (Some(Value::Int(h)), Some(Value::Int(ns))) = (a.first(), a.get(1)) else { return Err("Wrong type for an argument when calling nvim_buf_get_extmarks".into()) };
+        let (Some(Value::Int(h)), Some(Value::Int(ns))) = (a.first(), a.get(1)) else {
+            return Err("Wrong type for an argument when calling nvim_buf_get_extmarks".into());
+        };
         let b = find_buffer(self, *h)?;
         if *ns != -1 && !self.ns_ok(*ns) {
             return Err(format!("Invalid 'ns_id': {ns}"));
@@ -562,8 +762,16 @@ impl Editor {
         let details = get(&o, "details").is_some_and(|v| api_bool("details", v).unwrap_or(false));
         let hl_name = get(&o, "hl_name").is_none_or(|v| api_bool("hl_name", v).unwrap_or(true));
         let ty = match get(&o, "type") {
-            Some(Value::Str(s)) if matches!(&**s, "sign" | "virt_text" | "virt_lines" | "highlight") => Some(s.to_string()),
-            Some(Value::Str(s)) => return Err(format!("Invalid 'type': expected sign, virt_text, virt_lines or highlight, got '{s}'")),
+            Some(Value::Str(s))
+                if matches!(&**s, "sign" | "virt_text" | "virt_lines" | "highlight") =>
+            {
+                Some(s.to_string())
+            }
+            Some(Value::Str(s)) => {
+                return Err(format!(
+                    "Invalid 'type': expected sign, virt_text, virt_lines or highlight, got '{s}'"
+                ));
+            }
             _ => None,
         };
         let mut limit = get(&o, "limit").and_then(int_of).unwrap_or(-1);
@@ -572,7 +780,10 @@ impl Editor {
         } else if limit < 0 {
             limit = i64::MAX;
         }
-        let (mut l, mut u) = (self.ext_index(b, *ns, &a[2])?, self.ext_index(b, *ns, &a[3])?);
+        let (mut l, mut u) = (
+            self.ext_index(b, *ns, &a[2])?,
+            self.ext_index(b, *ns, &a[3])?,
+        );
         let rv_limit = limit;
         let reverse = l > u;
         if reverse {
@@ -588,7 +799,8 @@ impl Editor {
             .filter(|m| {
                 let p = (m.row as i64, m.col as i64);
                 let inside = p >= l && p <= u;
-                let overlaps = overlap && m.end.is_some_and(|e| p < l && (e.0 as i64, e.1 as i64) > l);
+                let overlaps =
+                    overlap && m.end.is_some_and(|e| p < l && (e.0 as i64, e.1 as i64) > l);
                 inside || overlaps
             })
             .filter(|m| match ty.as_deref() {
@@ -599,10 +811,19 @@ impl Editor {
                 None => true,
             })
             .collect();
-        let rank: std::collections::HashMap<(u32, u32), usize> = buf.ext_keys().iter().filter(|k| !k.end).enumerate().map(|(i, k)| ((buf.extmarks[k.mark].ns, buf.extmarks[k.mark].id), i)).collect();
+        let rank: std::collections::HashMap<(u32, u32), usize> = buf
+            .ext_keys()
+            .iter()
+            .filter(|k| !k.end)
+            .enumerate()
+            .map(|(i, k)| ((buf.extmarks[k.mark].ns, buf.extmarks[k.mark].id), i))
+            .collect();
         marks.sort_by_key(|m| rank[&(m.ns, m.id)]);
         marks.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
-        let mut out: Vec<Value> = marks.iter().map(|m| self.extmark_array(m, true, details, hl_name)).collect();
+        let mut out: Vec<Value> = marks
+            .iter()
+            .map(|m| self.extmark_array(m, true, details, hl_name))
+            .collect();
         if reverse {
             out.reverse();
         }
@@ -613,7 +834,12 @@ impl Editor {
 
 /// `nvim_create_namespace({name})`.
 pub(in crate::editor) fn f_nvim_create_namespace(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(Value::Str(name)) = a.first() else { return api_err(e, "Wrong type for argument 1 when calling nvim_create_namespace, expecting String") };
+    let Some(Value::Str(name)) = a.first() else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_create_namespace, expecting String",
+        );
+    };
     if !name.is_empty()
         && let Some((_, id)) = e.ext_ns.iter().find(|(n, _)| n == &**name)
     {
@@ -629,7 +855,12 @@ pub(in crate::editor) fn f_nvim_create_namespace(e: &mut Editor, a: &[Value]) ->
 
 /// `nvim_get_namespaces()`.
 pub(in crate::editor) fn f_nvim_get_namespaces(e: &mut Editor, _: &[Value]) -> Value {
-    Value::dict(e.ext_ns.iter().map(|(n, id)| (n.as_str().into(), Value::Int(i64::from(*id)))).collect())
+    Value::dict(
+        e.ext_ns
+            .iter()
+            .map(|(n, id)| (n.as_str().into(), Value::Int(i64::from(*id))))
+            .collect(),
+    )
 }
 
 /// `nvim_buf_set_extmark({buf}, {ns_id}, {line}, {col}, {opts})`.
@@ -648,7 +879,13 @@ pub(in crate::editor) fn f_nvim_buf_get_extmarks(e: &mut Editor, a: &[Value]) ->
 /// `nvim_buf_get_extmark_by_id({buf}, {ns_id}, {id}, {opts})`.
 pub(in crate::editor) fn f_nvim_buf_get_extmark_by_id(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| -> Result<Value, String> {
-        let (Some(Value::Int(h)), Some(Value::Int(ns)), Some(Value::Int(id))) = (a.first(), a.get(1), a.get(2)) else { return Err("Wrong type for an argument when calling nvim_buf_get_extmark_by_id".into()) };
+        let (Some(Value::Int(h)), Some(Value::Int(ns)), Some(Value::Int(id))) =
+            (a.first(), a.get(1), a.get(2))
+        else {
+            return Err(
+                "Wrong type for an argument when calling nvim_buf_get_extmark_by_id".into(),
+            );
+        };
         let b = find_buffer(e, *h)?;
         if !e.ns_ok(*ns) {
             return Err(format!("Invalid 'ns_id': {ns}"));
@@ -657,10 +894,16 @@ pub(in crate::editor) fn f_nvim_buf_get_extmark_by_id(e: &mut Editor, a: &[Value
         let details = get(&o, "details").is_some_and(|v| api_bool("details", v).unwrap_or(false));
         let hl_name = get(&o, "hl_name").is_none_or(|v| api_bool("hl_name", v).unwrap_or(true));
         let buf = e.buffer(b).ok_or("Invalid buffer id")?;
-        Ok(match buf.extmarks.iter().find(|m| i64::from(m.ns) == *ns && i64::from(m.id) == *id) {
-            Some(m) => e.extmark_array(m, false, details, hl_name),
-            None => Value::list(Vec::new()),
-        })
+        Ok(
+            match buf
+                .extmarks
+                .iter()
+                .find(|m| i64::from(m.ns) == *ns && i64::from(m.id) == *id)
+            {
+                Some(m) => e.extmark_array(m, false, details, hl_name),
+                None => Value::list(Vec::new()),
+            },
+        )
     })();
     r.unwrap_or_else(|m| api_err(e, m))
 }
@@ -668,7 +911,11 @@ pub(in crate::editor) fn f_nvim_buf_get_extmark_by_id(e: &mut Editor, a: &[Value
 /// `nvim_buf_del_extmark({buf}, {ns_id}, {id})`.
 pub(in crate::editor) fn f_nvim_buf_del_extmark(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| -> Result<bool, String> {
-        let (Some(Value::Int(h)), Some(Value::Int(ns)), Some(Value::Int(id))) = (a.first(), a.get(1), a.get(2)) else { return Err("Wrong type for an argument when calling nvim_buf_del_extmark".into()) };
+        let (Some(Value::Int(h)), Some(Value::Int(ns)), Some(Value::Int(id))) =
+            (a.first(), a.get(1), a.get(2))
+        else {
+            return Err("Wrong type for an argument when calling nvim_buf_del_extmark".into());
+        };
         let b = find_buffer(e, *h)?;
         if !e.ns_ok(*ns) {
             return Err(format!("Invalid 'ns_id': {ns}"));
@@ -676,7 +923,8 @@ pub(in crate::editor) fn f_nvim_buf_del_extmark(e: &mut Editor, a: &[Value]) -> 
         let before = e.conceal_lines_sig(b);
         let buf = e.buffer_mut(b).ok_or("Invalid buffer id")?;
         let n = buf.extmarks.len();
-        buf.extmarks.retain(|m| !(i64::from(m.ns) == *ns && i64::from(m.id) == *id));
+        buf.extmarks
+            .retain(|m| !(i64::from(m.ns) == *ns && i64::from(m.id) == *id));
         let removed = buf.extmarks.len() != n;
         e.conceal_lines_changed(b, before);
         Ok(removed)
@@ -693,17 +941,32 @@ pub(in crate::editor) fn f_nvim_buf_del_extmark(e: &mut Editor, a: &[Value]) -> 
 /// `nvim_buf_clear_namespace({buf}, {ns_id}, {line_start}, {line_end})`.
 pub(in crate::editor) fn f_nvim_buf_clear_namespace(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| -> Result<(), String> {
-        let (Some(Value::Int(h)), Some(Value::Int(ns)), Some(Value::Int(start)), Some(Value::Int(end))) = (a.first(), a.get(1), a.get(2), a.get(3)) else { return Err("Wrong type for an argument when calling nvim_buf_clear_namespace".into()) };
+        let (
+            Some(Value::Int(h)),
+            Some(Value::Int(ns)),
+            Some(Value::Int(start)),
+            Some(Value::Int(end)),
+        ) = (a.first(), a.get(1), a.get(2), a.get(3))
+        else {
+            return Err("Wrong type for an argument when calling nvim_buf_clear_namespace".into());
+        };
         let b = find_buffer(e, *h)?;
         if !(*start >= 0 && *start < i64::from(i32::MAX)) {
             return Err("Invalid line number: out of range".into());
         }
-        let end = if *end < 0 || *end > i64::from(i32::MAX) { i64::from(i32::MAX) } else { *end };
+        let end = if *end < 0 || *end > i64::from(i32::MAX) {
+            i64::from(i32::MAX)
+        } else {
+            *end
+        };
         let before = e.conceal_lines_sig(b);
         let buf = e.buffer_mut(b).ok_or("Invalid buffer id")?;
         // (`extmark_clear` walks every key: a mark goes when its start or its end is in the rows.)
         let inside = |r: usize| (r as i64) >= *start && (r as i64) < end;
-        buf.extmarks.retain(|m| !((*ns <= 0 || i64::from(m.ns) == *ns) && (inside(m.row) || m.end.is_some_and(|e| inside(e.0)))));
+        buf.extmarks.retain(|m| {
+            !((*ns <= 0 || i64::from(m.ns) == *ns)
+                && (inside(m.row) || m.end.is_some_and(|e| inside(e.0))))
+        });
         e.conceal_lines_changed(b, before);
         Ok(())
     })();
@@ -726,15 +989,28 @@ impl crate::editor::buffers::Buffer {
         };
         mark.id = id;
         // Inside an open undo block an explicit set is recorded: replaying the splices around it reproduces only the shifts they caused.
-        let open = (!mark.no_undo && !self.undo.synced).then(|| self.undo.curhead.or(self.undo.newhead)).flatten();
+        let open = (!mark.no_undo && !self.undo.synced)
+            .then(|| self.undo.curhead.or(self.undo.newhead))
+            .flatten();
         let ns = mark.ns;
         let save = |b: &mut Self, end: bool, undo: Option<(usize, usize)>, redo: (usize, usize)| {
             if let Some(h) = open.and_then(|h| b.undo.headers.get_mut(h)) {
-                h.signs.push(crate::editor::sign::SignOp::SavePos { ns, id, end, undo, redo: Some(redo), invalidated: false });
+                h.signs.push(crate::editor::sign::SignOp::SavePos {
+                    ns,
+                    id,
+                    end,
+                    undo,
+                    redo: Some(redo),
+                    invalidated: false,
+                });
             }
         };
         let created = !self.extmarks.iter().any(|m| m.ns == mark.ns && m.id == id);
-        if let Some(i) = self.extmarks.iter().position(|m| m.ns == mark.ns && m.id == id) {
+        if let Some(i) = self
+            .extmarks
+            .iter()
+            .position(|m| m.ns == mark.ns && m.id == id)
+        {
             let old = &self.extmarks[i];
             if (old.row, old.col) != (mark.row, mark.col) {
                 let undo = (old.row, old.col);
@@ -742,7 +1018,8 @@ impl crate::editor::buffers::Buffer {
             }
             let old = &self.extmarks[i];
             // An unpaired mark that stays where it is is revised in place: its key keeps its place, whatever its gravity says now.
-            if old.end.is_none() && mark.end.is_none() && (old.row, old.col) == (mark.row, mark.col) {
+            if old.end.is_none() && mark.end.is_none() && (old.row, old.col) == (mark.row, mark.col)
+            {
                 mark.ord = old.ord;
                 self.extmarks[i] = mark;
                 return id;
@@ -752,11 +1029,31 @@ impl crate::editor::buffers::Buffer {
         let mut keys = self.ext_keys();
         self.extmarks.push(mark);
         let m = self.extmarks.len() - 1;
-        let (end, row, col) = (self.extmarks[m].end, self.extmarks[m].row, self.extmarks[m].col);
+        let (end, row, col) = (
+            self.extmarks[m].end,
+            self.extmarks[m].row,
+            self.extmarks[m].col,
+        );
         let right = self.extmarks[m].right_gravity;
-        put_key(&mut keys, Key { mark: m, end: false, pos: (row, col), right });
+        put_key(
+            &mut keys,
+            Key {
+                mark: m,
+                end: false,
+                pos: (row, col),
+                right,
+            },
+        );
         if let Some(pos) = end {
-            put_key(&mut keys, Key { mark: m, end: true, pos, right: self.extmarks[m].end_right_gravity });
+            put_key(
+                &mut keys,
+                Key {
+                    mark: m,
+                    end: true,
+                    pos,
+                    right: self.extmarks[m].end_right_gravity,
+                },
+            );
         }
         self.ext_store(&keys);
         // Created there: undo leaves it to the splices (it did not exist before the edit), redo puts it back where it was set.
@@ -774,9 +1071,25 @@ impl crate::editor::buffers::Buffer {
     pub(in crate::editor) fn ext_keys(&self) -> Vec<Key> {
         let mut keys: Vec<(u32, Key)> = Vec::with_capacity(self.extmarks.len() * 2);
         for (i, m) in self.extmarks.iter().enumerate() {
-            keys.push((m.ord[0], Key { mark: i, end: false, pos: (m.row, m.col), right: m.right_gravity }));
+            keys.push((
+                m.ord[0],
+                Key {
+                    mark: i,
+                    end: false,
+                    pos: (m.row, m.col),
+                    right: m.right_gravity,
+                },
+            ));
             if let Some(pos) = m.end {
-                keys.push((m.ord[1], Key { mark: i, end: true, pos, right: m.end_right_gravity }));
+                keys.push((
+                    m.ord[1],
+                    Key {
+                        mark: i,
+                        end: true,
+                        pos,
+                        right: m.end_right_gravity,
+                    },
+                ));
             }
         }
         keys.sort_by_key(|(ord, _)| *ord);
@@ -784,7 +1097,11 @@ impl crate::editor::buffers::Buffer {
     }
 
     /// `extmark_splice_delete` with the undo vector: the keys a delete from `l` to `u` takes along, to be put back by an undo.
-    pub(in crate::editor) fn ext_savepos(&self, l: (usize, usize), u: (usize, usize)) -> Vec<crate::editor::sign::SignOp> {
+    pub(in crate::editor) fn ext_savepos(
+        &self,
+        l: (usize, usize),
+        u: (usize, usize),
+    ) -> Vec<crate::editor::sign::SignOp> {
         let keys = self.ext_keys();
         let first = lower_bound(&keys, |k| k.pos < l);
         let mut out = Vec::new();
@@ -812,7 +1129,14 @@ impl crate::editor::buffers::Buffer {
                 }
             }
             if copy && !m.no_undo {
-                out.push(crate::editor::sign::SignOp::SavePos { ns: m.ns, id: m.id, end: k.end, undo: Some(k.pos), redo: None, invalidated });
+                out.push(crate::editor::sign::SignOp::SavePos {
+                    ns: m.ns,
+                    id: m.id,
+                    end: k.end,
+                    undo: Some(k.pos),
+                    redo: None,
+                    invalidated,
+                });
             }
         }
         out
@@ -820,13 +1144,24 @@ impl crate::editor::buffers::Buffer {
 
     /// `extmark_setraw`: a key goes back to a position (`marktree_move`: it keeps its place when it is the same), and the mark is valid again
     /// when it was invalidated by the delete.
-    pub(in crate::editor) fn ext_setraw(&mut self, ns: u32, id: u32, end: bool, pos: (usize, usize), invalid: bool) {
-        let Some(mi) = self.extmarks.iter().position(|m| m.ns == ns && m.id == id) else { return };
+    pub(in crate::editor) fn ext_setraw(
+        &mut self,
+        ns: u32,
+        id: u32,
+        end: bool,
+        pos: (usize, usize),
+        invalid: bool,
+    ) {
+        let Some(mi) = self.extmarks.iter().position(|m| m.ns == ns && m.id == id) else {
+            return;
+        };
         if end && self.extmarks[mi].end.is_none() {
             return;
         }
         let mut keys = self.ext_keys();
-        let Some(at) = keys.iter().position(|k| k.mark == mi && k.end == end) else { return };
+        let Some(at) = keys.iter().position(|k| k.mark == mi && k.end == end) else {
+            return;
+        };
         let moved = keys[at].pos != pos;
         if !moved && !invalid {
             return;
@@ -865,26 +1200,50 @@ impl crate::editor::buffers::Buffer {
     /// `marktree_splice`: the marks follow the text from `start` with `old` rows and columns of extent replaced by one with `new`, over the
     /// array of keys (the tree of Neovim is one leaf up to 19 of them: keys of one position swap places as it does there).
     // shortcut: the order of keys with the same position and flags is the one of a single leaf, when more than 19 keys, upgrade by a tree.
-    pub(in crate::editor) fn extmarks_splice(&mut self, start: (usize, usize), old: (usize, usize), new: (usize, usize)) {
+    pub(in crate::editor) fn extmarks_splice(
+        &mut self,
+        start: (usize, usize),
+        old: (usize, usize),
+        new: (usize, usize),
+    ) {
         if self.extmarks.is_empty() {
             return;
         }
         let deleting = old != (0, 0);
-        let end_of = |s: (usize, usize), ext: (usize, usize)| if ext.0 == 0 { (s.0, s.1 + ext.1) } else { (s.0 + ext.0, ext.1) };
+        let end_of = |s: (usize, usize), ext: (usize, usize)| {
+            if ext.0 == 0 {
+                (s.0, s.1 + ext.1)
+            } else {
+                (s.0 + ext.0, ext.1)
+            }
+        };
         let (old_end, new_end) = (end_of(start, old), end_of(start, new));
         // `extmark_splice_delete`: an `invalidate` mark that loses all of its range (or its row, when it is a point) is marked invalid.
         for m in &mut self.extmarks {
             let s = (m.row, m.col);
             // (The walk over the keys stops at the first one past `old_end` plus one column: a mark that starts beyond is not looked at.)
             let reached = s.0 < old_end.0 || (s.0 == old_end.0 && s.1 <= old_end.1 + 1);
-            if m.invalidate && !m.invalid && deleting && s >= start && reached && m.end.map_or(s.0 < old_end.0, |e| e <= old_end) {
+            if m.invalidate
+                && !m.invalid
+                && deleting
+                && s >= start
+                && reached
+                && m.end.map_or(s.0 < old_end.0, |e| e <= old_end)
+            {
                 m.invalid = true;
             }
         }
         // (A mark that is not restored by undo is deleted instead.)
         self.extmarks.retain(|m| !(m.invalid && m.no_undo));
         let mut keys = self.ext_keys();
-        splice_keys(&mut keys, start, old_end, new_end, deleting, old.0 == 0 && new.0 == 0);
+        splice_keys(
+            &mut keys,
+            start,
+            old_end,
+            new_end,
+            deleting,
+            old.0 == 0 && new.0 == 0,
+        );
         self.ext_store(&keys);
     }
 
@@ -896,12 +1255,22 @@ impl crate::editor::buffers::Buffer {
         let keys = self.ext_keys();
         let end = (start + n, 0);
         let first = lower_bound(&keys, |k| (k.pos, k.flags()) < ((start, 0), RIGHT));
-        let len = keys[first..].iter().take_while(|k| k.pos < end || (k.pos == end && !k.right)).count();
+        let len = keys[first..]
+            .iter()
+            .take_while(|k| k.pos < end || (k.pos == end && !k.right))
+            .count();
         let mut saved: Vec<Key> = keys[first..first + len].to_vec();
         let mut rest = keys;
         rest.drain(first..first + len);
         splice_keys(&mut rest, (start, 0), end, (start, 0), true, false);
-        splice_keys(&mut rest, (new_row, 0), (new_row, 0), (new_row + n, 0), false, false);
+        splice_keys(
+            &mut rest,
+            (new_row, 0),
+            (new_row, 0),
+            (new_row + n, 0),
+            false,
+            false,
+        );
         for k in &mut saved {
             k.pos.0 = new_row + (k.pos.0 - start);
             put_key(&mut rest, *k);
@@ -954,7 +1323,14 @@ fn put_key(keys: &mut Vec<Key>, k: Key) {
 }
 
 /// The body of `marktree_splice` over the sorted array (`old_end` and `new_end` are absolute).
-fn splice_keys(keys: &mut [Key], start: (usize, usize), old_end: (usize, usize), new_end: (usize, usize), mut may_delete: bool, same_line: bool) {
+fn splice_keys(
+    keys: &mut [Key],
+    start: (usize, usize),
+    old_end: (usize, usize),
+    new_end: (usize, usize),
+    mut may_delete: bool,
+    same_line: bool,
+) {
     // `marktree_itr_get_ext(start, last = false, gravity = true)`: the first key after `start`, or at it with right gravity.
     let first = lower_bound(keys, |k| (k.pos, k.flags()) < (start, RIGHT));
     let n = keys.len();

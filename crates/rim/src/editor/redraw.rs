@@ -24,7 +24,11 @@ const MIN_MOVED: usize = 2;
 /// Lines of a buffer replaced by an edit (`changed_lines`: the first, how many it had, how many it has).
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Change {
-    Lines { line: usize, old: usize, new: usize },
+    Lines {
+        line: usize,
+        old: usize,
+        new: usize,
+    },
     /// An edit of which the lines are not known (several at once).
     Unknown,
 }
@@ -59,7 +63,14 @@ pub(super) fn change_of(edits: &[Edit], before: &Text, after: &Text) -> Change {
         hi_after = hi_after.max(forward(e.start + e.new_len));
     }
     let line = before.offset_to_line(lo.min(before.len()));
-    Change::Lines { line, old: before.offset_to_line(hi_before.min(before.len())) - line + 1, new: after.offset_to_line(hi_after.min(after.len())).saturating_sub(line) + 1 }
+    Change::Lines {
+        line,
+        old: before.offset_to_line(hi_before.min(before.len())) - line + 1,
+        new: after
+            .offset_to_line(hi_after.min(after.len()))
+            .saturating_sub(line)
+            + 1,
+    }
 }
 
 /// The edits of a buffer since a position, to map the rows a window showed. It keeps the last `MAX_LOG`.
@@ -87,7 +98,8 @@ impl ChangeLog {
 
     /// The edits since `pos`; none when the log no longer goes back that far.
     pub(super) fn since(&self, pos: usize) -> Option<&[Change]> {
-        pos.checked_sub(self.start).and_then(|i| self.entries.get(i..))
+        pos.checked_sub(self.start)
+            .and_then(|i| self.entries.get(i..))
     }
 }
 
@@ -141,14 +153,29 @@ fn color_word(c: Option<hl::Color>) -> u64 {
     match c {
         None => 0,
         Some(hl::Color::Ansi(n)) => 0x0100_0000 | u64::from(n),
-        Some(hl::Color::Rgb(r, g, b)) => 0x0200_0000 | u64::from(r) << 16 | u64::from(g) << 8 | u64::from(b),
+        Some(hl::Color::Rgb(r, g, b)) => {
+            0x0200_0000 | u64::from(r) << 16 | u64::from(g) << 8 | u64::from(b)
+        }
     }
 }
 
 /// The colors, attributes and blend of a highlight as two words.
 fn hl_words(st: hl::Style) -> (u64, u64) {
-    let attrs = [Attrs::BOLD, Attrs::ITALIC, Attrs::UNDERLINE, Attrs::UNDERCURL, Attrs::STRIKETHROUGH, Attrs::REVERSE].iter().enumerate().fold(0u64, |m, (i, &a)| m | u64::from(st.attrs.has(a)) << i);
-    (color_word(st.fg), attrs << 32 | u64::from(st.blend as u16) << 48 | color_word(st.bg))
+    let attrs = [
+        Attrs::BOLD,
+        Attrs::ITALIC,
+        Attrs::UNDERLINE,
+        Attrs::UNDERCURL,
+        Attrs::STRIKETHROUGH,
+        Attrs::REVERSE,
+    ]
+    .iter()
+    .enumerate()
+    .fold(0u64, |m, (i, &a)| m | u64::from(st.attrs.has(a)) << i);
+    (
+        color_word(st.fg),
+        attrs << 32 | u64::from(st.blend as u16) << 48 | color_word(st.bg),
+    )
 }
 
 /// What a style says, as words (the group it is, or the colors it carries with the kind of style that carries them), and how many there are.
@@ -201,22 +228,51 @@ pub(super) fn row_hash(spans: &[Span]) -> u64 {
 /// terminal is told: first and last row, how many rows, up) has moved them: the window was where it is now in the frame before the last one
 /// drawn (`base`) with a gutter as wide, and its rows with the cursor line's background (`cursor_rows`, now and before) are never the same.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn same_rows(old: Option<&RowHashes>, rect: (usize, usize, usize, usize), gutter_w: usize, base: u64, gutter: &[u64], text: &[u64], scroll: Option<(usize, usize, usize, bool)>, gshift: isize, cursor_rows: &Range<usize>) -> Vec<Same> {
-    let Some(old) = old.filter(|o| o.rect == rect && o.gutter_w == gutter_w && o.seq == base) else { return vec![Same::No; text.len()] };
+pub(super) fn same_rows(
+    old: Option<&RowHashes>,
+    rect: (usize, usize, usize, usize),
+    gutter_w: usize,
+    base: u64,
+    gutter: &[u64],
+    text: &[u64],
+    scroll: Option<(usize, usize, usize, bool)>,
+    gshift: isize,
+    cursor_rows: &Range<usize>,
+) -> Vec<Same> {
+    let Some(old) = old.filter(|o| o.rect == rect && o.gutter_w == gutter_w && o.seq == base)
+    else {
+        return vec![Same::No; text.len()];
+    };
     (0..text.len())
         .map(|y| {
             // The row the terminal has at `y` once the scroll is done; none for one that came in.
             let from = match scroll {
                 Some((top, bottom, n, up)) if (top..=bottom).contains(&y) => {
-                    if up { (y + n <= bottom).then_some(y + n) } else { y.checked_sub(n).filter(|&o| o >= top) }
+                    if up {
+                        (y + n <= bottom).then_some(y + n)
+                    } else {
+                        y.checked_sub(n).filter(|&o| o >= top)
+                    }
                 }
                 _ => Some(y),
             };
             match from {
-                Some(o) if old.text.get(o) == Some(&text[y]) && !cursor_rows.contains(&y) && !old.cursor_rows.contains(&o) => {
+                Some(o)
+                    if old.text.get(o) == Some(&text[y])
+                        && !cursor_rows.contains(&y)
+                        && !old.cursor_rows.contains(&o) =>
+                {
                     // With the gutter scrolled alone (`gutter_shift`) the terminal has at `y` the gutter that was `gshift` rows above.
-                    let g = if gshift == 0 { Some(o) } else { y.checked_add_signed(-gshift) };
-                    if g.and_then(|g| old.gutter.get(g)) == Some(&gutter[y]) { Same::All } else { Same::Text }
+                    let g = if gshift == 0 {
+                        Some(o)
+                    } else {
+                        y.checked_add_signed(-gshift)
+                    };
+                    if g.and_then(|g| old.gutter.get(g)) == Some(&gutter[y]) {
+                        Same::All
+                    } else {
+                        Same::Text
+                    }
                 }
                 _ => Same::No,
             }
@@ -227,8 +283,19 @@ pub(super) fn same_rows(old: Option<&RowHashes>, rect: (usize, usize, usize, usi
 /// How many rows the gutter of a window moved since the last frame drawn (down when positive), when it is worth scrolling its columns
 /// alone: with `'relativenumber'` a move of the cursor by `d` rows changes every number, and the number at `y` is the one that was at
 /// `y - d`. 0 when the rows that hold the gutter they had `d` rows above are not more than those that hold it where it was.
-pub(super) fn gutter_shift(old: Option<&RowHashes>, rect: (usize, usize, usize, usize), gutter_w: usize, base: u64, gutter: &[u64], cursor_y: usize) -> isize {
-    let Some(old) = old.filter(|o| o.rect == rect && o.gutter_w == gutter_w && o.seq == base && gutter_w > 0) else { return 0 };
+pub(super) fn gutter_shift(
+    old: Option<&RowHashes>,
+    rect: (usize, usize, usize, usize),
+    gutter_w: usize,
+    base: u64,
+    gutter: &[u64],
+    cursor_y: usize,
+) -> isize {
+    let Some(old) =
+        old.filter(|o| o.rect == rect && o.gutter_w == gutter_w && o.seq == base && gutter_w > 0)
+    else {
+        return 0;
+    };
     let d = cursor_y as isize - old.cursor_y as isize;
     if d == 0 {
         return 0;
@@ -238,7 +305,11 @@ pub(super) fn gutter_shift(old: Option<&RowHashes>, rect: (usize, usize, usize, 
         stayed += usize::from(old.gutter.get(y) == Some(g));
         moved += usize::from(y.checked_add_signed(-d).and_then(|o| old.gutter.get(o)) == Some(g));
     }
-    if moved >= MIN_MOVED && moved > stayed { d } else { 0 }
+    if moved >= MIN_MOVED && moved > stayed {
+        d
+    } else {
+        0
+    }
 }
 
 /// What a window drew last: for the buffer, the text and the place in its log, in this geometry, the key of each row (none: a blank
@@ -274,7 +345,13 @@ fn map_line(mut line: usize, log: &[Change]) -> Option<usize> {
 impl Drawn {
     /// Where the rows of this are now: for each (line, row) of the text `text` of buffer `buf` that this showed, in this geometry, the
     /// screen row it was on, through the edits since. None when nothing is known of how the text changed.
-    pub fn index(&self, geometry: (usize, usize, usize, bool, usize), buf: usize, text: &Text, log: &ChangeLog) -> Option<HashMap<RowKey, usize>> {
+    pub fn index(
+        &self,
+        geometry: (usize, usize, usize, bool, usize),
+        buf: usize,
+        text: &Text,
+        log: &ChangeLog,
+    ) -> Option<HashMap<RowKey, usize>> {
         if self.buf != buf || self.geometry != geometry {
             return None;
         }
@@ -301,11 +378,16 @@ impl Drawn {
 
     /// How the rows that stay moved: the rows `top..=bottom` moved `n` rows up (or down), when that is a scroll worth telling. `index` is
     /// `index()` of this, `keys` those of the rows now.
-    pub fn scroll_from(index: &HashMap<RowKey, usize>, keys: &[Option<RowKey>]) -> Option<(usize, usize, usize, bool)> {
+    pub fn scroll_from(
+        index: &HashMap<RowKey, usize>,
+        keys: &[Option<RowKey>],
+    ) -> Option<(usize, usize, usize, bool)> {
         // How many rows moved by each distance, and the first and the last of them.
         let mut votes: Vec<(isize, usize, usize, usize)> = Vec::new();
         for (y, k) in keys.iter().enumerate() {
-            let Some(&o) = k.as_ref().and_then(|k| index.get(k)) else { continue };
+            let Some(&o) = k.as_ref().and_then(|k| index.get(k)) else {
+                continue;
+            };
             let delta = o as isize - y as isize;
             if delta == 0 {
                 continue;
@@ -322,13 +404,24 @@ impl Drawn {
         let n = delta.unsigned_abs();
         let rows = keys.len();
         // Up: the row at `first` came from `first + n`, so the region starts there and ends below the last one; down: it starts above.
-        let (top, bottom) = if delta > 0 { (first, (last + n).min(rows - 1)) } else { (first.saturating_sub(n), last) };
+        let (top, bottom) = if delta > 0 {
+            (first, (last + n).min(rows - 1))
+        } else {
+            (first.saturating_sub(n), last)
+        };
         (bottom + 1 - top > n).then_some((top, bottom, n, delta > 0))
     }
 
     /// The scroll from this to rows with `keys` (see `index` and `scroll_from`).
     #[cfg(test)]
-    pub fn scroll_to(&self, keys: &[Option<RowKey>], geometry: (usize, usize, usize, bool, usize), buf: usize, text: &Text, log: &ChangeLog) -> Option<(usize, usize, usize, bool)> {
+    pub fn scroll_to(
+        &self,
+        keys: &[Option<RowKey>],
+        geometry: (usize, usize, usize, bool, usize),
+        buf: usize,
+        text: &Text,
+        log: &ChangeLog,
+    ) -> Option<(usize, usize, usize, bool)> {
         Drawn::scroll_from(&self.index(geometry, buf, text, log)?, keys)
     }
 }
@@ -343,42 +436,90 @@ mod tests {
     }
 
     fn drawn(v: &[(usize, u16)]) -> Drawn {
-        Drawn { buf: 1, text: Text::from("a\nb"), log_pos: 0, geometry: (80, v.len(), 4, true, 0), text_sig: TextSig::default(), keys: keys(v), text_rows: Vec::new() }
+        Drawn {
+            buf: 1,
+            text: Text::from("a\nb"),
+            log_pos: 0,
+            geometry: (80, v.len(), 4, true, 0),
+            text_sig: TextSig::default(),
+            keys: keys(v),
+            text_rows: Vec::new(),
+        }
     }
 
     fn lines(a: usize, n: usize) -> Vec<(usize, u16)> {
         (a..a + n).map(|l| (l, 0)).collect()
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn rows_that_moved_up_or_down_are_a_scroll() {
         let d = drawn(&lines(10, 20));
         let (g, t, log) = ((80, 20, 4, true, 0), d.text.clone(), ChangeLog::default());
         // Three lines further down the text: the rows move up, the last three are new.
-        assert_eq!(d.scroll_to(&keys(&lines(13, 20)), g, 1, &t, &log), Some((0, 19, 3, true)));
-        assert_eq!(d.scroll_to(&keys(&lines(7, 20)), g, 1, &t, &log), Some((0, 19, 3, false)));
+        assert_eq!(
+            d.scroll_to(&keys(&lines(13, 20)), g, 1, &t, &log),
+            Some((0, 19, 3, true))
+        );
+        assert_eq!(
+            d.scroll_to(&keys(&lines(7, 20)), g, 1, &t, &log),
+            Some((0, 19, 3, false))
+        );
         // Nothing moved, or too far to share a row: no scroll.
         assert_eq!(d.scroll_to(&keys(&lines(10, 20)), g, 1, &t, &log), None);
         assert_eq!(d.scroll_to(&keys(&lines(100, 20)), g, 1, &t, &log), None);
         // Another buffer or another geometry.
         assert_eq!(d.scroll_to(&keys(&lines(13, 20)), g, 2, &t, &log), None);
-        assert_eq!(d.scroll_to(&keys(&lines(13, 20)), (80, 20, 5, true, 0), 1, &t, &log), None);
+        assert_eq!(
+            d.scroll_to(&keys(&lines(13, 20)), (80, 20, 5, true, 0), 1, &t, &log),
+            None
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn rows_of_a_wrapped_line_and_a_fold_have_their_own_keys() {
-        let rows = vec![(1, 0), (1, 1), (2, 0), (3, FOLD), (6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0)];
+        let rows = vec![
+            (1, 0),
+            (1, 1),
+            (2, 0),
+            (3, FOLD),
+            (6, 0),
+            (7, 0),
+            (8, 0),
+            (9, 0),
+            (10, 0),
+            (11, 0),
+        ];
         let d = drawn(&rows);
         let g = (80, 10, 4, true, 0);
         let (t, log) = (d.text.clone(), ChangeLog::default());
         // The fold of the lines 3 to 5 is opened: its rows come in, what follows moves down by two rows, from where the fold was.
-        let new = keys(&[(1, 0), (1, 1), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0), (8, 0), (9, 0)]);
+        let new = keys(&[
+            (1, 0),
+            (1, 1),
+            (2, 0),
+            (3, 0),
+            (4, 0),
+            (5, 0),
+            (6, 0),
+            (7, 0),
+            (8, 0),
+            (9, 0),
+        ]);
         assert_eq!(d.scroll_to(&new, g, 1, &t, &log), Some((4, 9, 2, false)));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn a_deleted_line_moves_the_rows_below_it_up() {
         let mut d = drawn(&lines(10, 20));
@@ -386,19 +527,33 @@ mod tests {
         let t = Text::from("a\nb\nc");
         d.log_pos = log.pos();
         // Line 14 was deleted: the rows from its place on show the next lines.
-        log.push(Change::Lines { line: 14, old: 1, new: 0 });
+        log.push(Change::Lines {
+            line: 14,
+            old: 1,
+            new: 0,
+        });
         let mut new = lines(10, 4);
         new.extend(lines(14, 16));
         let g = (80, 20, 4, true, 0);
-        assert_eq!(d.scroll_to(&keys(&new), g, 1, &t, &log), Some((4, 19, 1, true)));
+        assert_eq!(
+            d.scroll_to(&keys(&new), g, 1, &t, &log),
+            Some((4, 19, 1, true))
+        );
         // Lines inserted: the rows below move down.
         let mut log = ChangeLog::default();
         d.log_pos = log.pos();
-        log.push(Change::Lines { line: 14, old: 1, new: 3 });
+        log.push(Change::Lines {
+            line: 14,
+            old: 1,
+            new: 3,
+        });
         let mut new = lines(10, 4);
         new.extend([(14, 0), (15, 0), (16, 0)]);
         new.extend(lines(17, 13));
-        assert_eq!(d.scroll_to(&keys(&new), g, 1, &t, &log), Some((5, 19, 2, false)));
+        assert_eq!(
+            d.scroll_to(&keys(&new), g, 1, &t, &log),
+            Some((5, 19, 2, false))
+        );
         // The text changed and nothing says how, or the log was left behind, or an edit is not known: nothing is known.
         let log = ChangeLog::default();
         assert_eq!(d.scroll_to(&keys(&new), g, 1, &t, &log), None);
@@ -414,69 +569,245 @@ mod tests {
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn the_lines_of_edits_made_in_order_are_combined() {
         let before = Text::from("a\nb\nc\nd\ne\nf");
         // One edit: "c\n" deleted; two lines opened after "a\n" in two edits, as an undo of `2O` does.
         let mut after = before.clone();
         after.delete(4..6);
-        assert_eq!(lines_of(change_of(&[Edit { start: 4, old_len: 2, new_len: 0 }], &before, &after)), (2, 2, 1));
+        assert_eq!(
+            lines_of(change_of(
+                &[Edit {
+                    start: 4,
+                    old_len: 2,
+                    new_len: 0
+                }],
+                &before,
+                &after
+            )),
+            (2, 2, 1)
+        );
         let mut after = before.clone();
         after.insert(2, "x\n");
         after.insert(4, "y\n");
-        let edits = [Edit { start: 2, old_len: 0, new_len: 2 }, Edit { start: 4, old_len: 0, new_len: 2 }];
+        let edits = [
+            Edit {
+                start: 2,
+                old_len: 0,
+                new_len: 2,
+            },
+            Edit {
+                start: 4,
+                old_len: 0,
+                new_len: 2,
+            },
+        ];
         assert_eq!(lines_of(change_of(&edits, &before, &after)), (1, 1, 3));
         // The same two lines taken away again.
-        let edits = [Edit { start: 4, old_len: 2, new_len: 0 }, Edit { start: 2, old_len: 2, new_len: 0 }];
+        let edits = [
+            Edit {
+                start: 4,
+                old_len: 2,
+                new_len: 0,
+            },
+            Edit {
+                start: 2,
+                old_len: 2,
+                new_len: 0,
+            },
+        ];
         assert_eq!(lines_of(change_of(&edits, &after, &before)), (1, 3, 1));
         // A change inside a line is that line; no edit or many are not known.
         let mut after = before.clone();
         after.insert(1, "zz");
-        assert_eq!(lines_of(change_of(&[Edit { start: 1, old_len: 0, new_len: 2 }], &before, &after)), (0, 1, 1));
+        assert_eq!(
+            lines_of(change_of(
+                &[Edit {
+                    start: 1,
+                    old_len: 0,
+                    new_len: 2
+                }],
+                &before,
+                &after
+            )),
+            (0, 1, 1)
+        );
         assert!(matches!(change_of(&[], &before, &before), Change::Unknown));
-        assert!(matches!(change_of(&[Edit { start: 0, old_len: 0, new_len: 0 }; MAX_EDITS + 1], &before, &before), Change::Unknown));
+        assert!(matches!(
+            change_of(
+                &[Edit {
+                    start: 0,
+                    old_len: 0,
+                    new_len: 0
+                }; MAX_EDITS + 1],
+                &before,
+                &before
+            ),
+            Change::Unknown
+        ));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn rows_are_the_same_where_the_terminal_has_them_after_the_scroll() {
         use Same::{All, No, Text};
-        let old = RowHashes { rect: (0, 0, 10, 6), seq: 4, gutter_w: 3, gutter: vec![0, 1, 2, 3, 4, 5], text: vec![10, 11, 12, 13, 14, 15], cursor_y: 2, cursor_rows: 2..3 };
+        let old = RowHashes {
+            rect: (0, 0, 10, 6),
+            seq: 4,
+            gutter_w: 3,
+            gutter: vec![0, 1, 2, 3, 4, 5],
+            text: vec![10, 11, 12, 13, 14, 15],
+            cursor_y: 2,
+            cursor_rows: 2..3,
+        };
         let r = (0, 0, 10, 6);
         let g = [0, 1, 2, 3, 4, 5];
         // Nothing moved: the rows that hash the same are the same, but the cursor line's.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &g, &[10, 11, 99, 13, 14, 98], None, 0, &(0..0)), [All, All, No, All, All, No]);
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &g, &[10, 11, 12, 13, 14, 15], None, 0, &(4..5)), [All, All, No, All, No, All]);
+        assert_eq!(
+            same_rows(
+                Some(&old),
+                r,
+                3,
+                4,
+                &g,
+                &[10, 11, 99, 13, 14, 98],
+                None,
+                0,
+                &(0..0)
+            ),
+            [All, All, No, All, All, No]
+        );
+        assert_eq!(
+            same_rows(
+                Some(&old),
+                r,
+                3,
+                4,
+                &g,
+                &[10, 11, 12, 13, 14, 15],
+                None,
+                0,
+                &(4..5)
+            ),
+            [All, All, No, All, No, All]
+        );
         // The number column changed (relative numbers), the text did not: the text is the same.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &[9, 8, 7, 6, 5, 4], &[10, 11, 12, 13, 14, 99], None, 0, &(0..0)), [Text, Text, No, Text, Text, No]);
+        assert_eq!(
+            same_rows(
+                Some(&old),
+                r,
+                3,
+                4,
+                &[9, 8, 7, 6, 5, 4],
+                &[10, 11, 12, 13, 14, 99],
+                None,
+                0,
+                &(0..0)
+            ),
+            [Text, Text, No, Text, Text, No]
+        );
         // Two rows up: the row now at `y` was at `y + 2`; the last two are new.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &[2, 3, 4, 5, 8, 9], &[12, 13, 14, 15, 70, 71], Some((0, 5, 2, true)), 0, &(0..0)), [No, All, All, All, No, No]);
+        assert_eq!(
+            same_rows(
+                Some(&old),
+                r,
+                3,
+                4,
+                &[2, 3, 4, 5, 8, 9],
+                &[12, 13, 14, 15, 70, 71],
+                Some((0, 5, 2, true)),
+                0,
+                &(0..0)
+            ),
+            [No, All, All, All, No, No]
+        );
         // One row down inside the rows 1 to 4: the row at 2 came from 1; the ones outside stay (the row that was the cursor line is not).
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &[0, 9, 1, 2, 3, 5], &[10, 99, 11, 12, 13, 15], Some((1, 4, 1, false)), 0, &(0..0)), [All, No, All, No, All, All]);
+        assert_eq!(
+            same_rows(
+                Some(&old),
+                r,
+                3,
+                4,
+                &[0, 9, 1, 2, 3, 5],
+                &[10, 99, 11, 12, 13, 15],
+                Some((1, 4, 1, false)),
+                0,
+                &(0..0)
+            ),
+            [All, No, All, No, All, All]
+        );
         // Another window place or gutter width, another frame than the last drawn, or none before: nothing is known.
-        assert_eq!(same_rows(Some(&old), (0, 0, 9, 6), 3, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
-        assert_eq!(same_rows(Some(&old), r, 4, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
-        assert_eq!(same_rows(Some(&old), r, 3, 5, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
-        assert_eq!(same_rows(None, r, 3, 4, &g, &[10; 6], None, 0, &(0..0)), [No; 6]);
+        assert_eq!(
+            same_rows(
+                Some(&old),
+                (0, 0, 9, 6),
+                3,
+                4,
+                &g,
+                &[10; 6],
+                None,
+                0,
+                &(0..0)
+            ),
+            [No; 6]
+        );
+        assert_eq!(
+            same_rows(Some(&old), r, 4, 4, &g, &[10; 6], None, 0, &(0..0)),
+            [No; 6]
+        );
+        assert_eq!(
+            same_rows(Some(&old), r, 3, 5, &g, &[10; 6], None, 0, &(0..0)),
+            [No; 6]
+        );
+        assert_eq!(
+            same_rows(None, r, 3, 4, &g, &[10; 6], None, 0, &(0..0)),
+            [No; 6]
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn a_gutter_that_moved_with_the_cursor_is_found_and_its_rows_are_the_same_after_it() {
         use Same::{All, Text};
         // Relative numbers: the distance to the cursor line (10 + distance), 100 for the cursor line itself.
-        let old = RowHashes { rect: (0, 0, 10, 6), seq: 4, gutter_w: 3, gutter: vec![12, 11, 100, 11, 12, 13], text: vec![10, 11, 12, 13, 14, 15], cursor_y: 2, cursor_rows: 0..0 };
+        let old = RowHashes {
+            rect: (0, 0, 10, 6),
+            seq: 4,
+            gutter_w: 3,
+            gutter: vec![12, 11, 100, 11, 12, 13],
+            text: vec![10, 11, 12, 13, 14, 15],
+            cursor_y: 2,
+            cursor_rows: 0..0,
+        };
         let r = (0, 0, 10, 6);
         let (down, up) = ([13, 12, 11, 100, 11, 12], [11, 100, 11, 12, 13, 14]);
         assert_eq!(gutter_shift(Some(&old), r, 3, 4, &down, 3), 1);
         assert_eq!(gutter_shift(Some(&old), r, 3, 4, &up, 1), -1);
         // The number at `y` is the one that was at `y - gshift`: the row that came in is not known, the others are all the same.
         let text = [10, 11, 12, 13, 14, 15];
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &down, &text, None, 1, &(0..0)), [Text, All, All, All, All, All]);
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &up, &text, None, -1, &(0..0)), [All, All, All, All, All, Text]);
+        assert_eq!(
+            same_rows(Some(&old), r, 3, 4, &down, &text, None, 1, &(0..0)),
+            [Text, All, All, All, All, All]
+        );
+        assert_eq!(
+            same_rows(Some(&old), r, 3, 4, &up, &text, None, -1, &(0..0)),
+            [All, All, All, All, All, Text]
+        );
         // Without it the gutter in place is another one.
-        assert_eq!(same_rows(Some(&old), r, 3, 4, &down, &text, None, 0, &(0..0)), [Text; 6]);
+        assert_eq!(
+            same_rows(Some(&old), r, 3, 4, &down, &text, None, 0, &(0..0)),
+            [Text; 6]
+        );
         // The cursor did not move, the gutter did not either, nothing moves together, or it is not what the last frame left.
         assert_eq!(gutter_shift(Some(&old), r, 3, 4, &down, 2), 0);
         assert_eq!(gutter_shift(Some(&old), r, 3, 4, &old.gutter, 3), 0);
@@ -488,30 +819,117 @@ mod tests {
         assert_eq!(gutter_shift(None, r, 3, 4, &down, 3), 0);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn rows_hash_alike_only_when_their_spans_are_alike() {
-        let sp = |style: Style, t: &str| Span { style, text: t.into() };
-        let st = |n: u8| Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(n)), bg: None, attrs: Attrs::default(), blend: -1 });
-        let base = [sp(Style::Number, "  12 "), sp(st(1), "let x = 1;"), sp(Style::Plain, "  ")];
+        let sp = |style: Style, t: &str| Span {
+            style,
+            text: t.into(),
+        };
+        let st = |n: u8| {
+            Style::Syntax(hl::Style {
+                fg: Some(hl::Color::Ansi(n)),
+                bg: None,
+                attrs: Attrs::default(),
+                blend: -1,
+            })
+        };
+        let base = [
+            sp(Style::Number, "  12 "),
+            sp(st(1), "let x = 1;"),
+            sp(Style::Plain, "  "),
+        ];
         assert_eq!(row_hash(&base), row_hash(&base.clone()));
         let mut seen = std::collections::HashSet::from([row_hash(&base)]);
         let variants: Vec<Vec<Span>> = vec![
-            vec![sp(Style::CurrentNumber, "  12 "), sp(st(1), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  13 "), sp(st(1), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(st(2), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(st(1), "let x = 2;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(st(1), "let x = 1;"), sp(Style::Plain, "   ")],
-            vec![sp(Style::Number, "  12 "), sp(st(1), "let x = "), sp(st(1), "1;"), sp(Style::Plain, "  ")],
+            vec![
+                sp(Style::CurrentNumber, "  12 "),
+                sp(st(1), "let x = 1;"),
+                sp(Style::Plain, "  "),
+            ],
+            vec![
+                sp(Style::Number, "  13 "),
+                sp(st(1), "let x = 1;"),
+                sp(Style::Plain, "  "),
+            ],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(st(2), "let x = 1;"),
+                sp(Style::Plain, "  "),
+            ],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(st(1), "let x = 2;"),
+                sp(Style::Plain, "  "),
+            ],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(st(1), "let x = 1;"),
+                sp(Style::Plain, "   "),
+            ],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(st(1), "let x = "),
+                sp(st(1), "1;"),
+                sp(Style::Plain, "  "),
+            ],
             vec![sp(Style::Number, "  12 "), sp(st(1), "let x = 1;")],
-            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Rgb(0, 0, 1)), bg: None, attrs: Attrs::default(), blend: -1 }), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(1)), bg: Some(hl::Color::Ansi(1)), attrs: Attrs::default(), blend: -1 }), "let x = 1;"), sp(Style::Plain, "  ")],
-            vec![sp(Style::Number, "  12 "), sp(Style::Syntax(hl::Style { fg: Some(hl::Color::Ansi(1)), bg: None, attrs: Attrs::BOLD, blend: -1 }), "let x = 1;"), sp(Style::Plain, "  ")],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(
+                    Style::Syntax(hl::Style {
+                        fg: Some(hl::Color::Rgb(0, 0, 1)),
+                        bg: None,
+                        attrs: Attrs::default(),
+                        blend: -1,
+                    }),
+                    "let x = 1;",
+                ),
+                sp(Style::Plain, "  "),
+            ],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(
+                    Style::Syntax(hl::Style {
+                        fg: Some(hl::Color::Ansi(1)),
+                        bg: Some(hl::Color::Ansi(1)),
+                        attrs: Attrs::default(),
+                        blend: -1,
+                    }),
+                    "let x = 1;",
+                ),
+                sp(Style::Plain, "  "),
+            ],
+            vec![
+                sp(Style::Number, "  12 "),
+                sp(
+                    Style::Syntax(hl::Style {
+                        fg: Some(hl::Color::Ansi(1)),
+                        bg: None,
+                        attrs: Attrs::BOLD,
+                        blend: -1,
+                    }),
+                    "let x = 1;",
+                ),
+                sp(Style::Plain, "  "),
+            ],
             vec![],
             vec![sp(Style::Plain, "")],
         ];
         // The styles that carry two highlights: each kind, each of the two, what they are over, and the blend (they hashed as `CurrentNumber`).
-        let (a, b) = (hl::Style { fg: Some(hl::Color::Ansi(1)), ..Default::default() }, hl::Style { fg: Some(hl::Color::Ansi(2)), ..Default::default() });
+        let (a, b) = (
+            hl::Style {
+                fg: Some(hl::Color::Ansi(1)),
+                ..Default::default()
+            },
+            hl::Style {
+                fg: Some(hl::Color::Ansi(2)),
+                ..Default::default()
+            },
+        );
         let blended = hl::Style { blend: 30, ..a };
         let composites = [
             Style::Dual(a, b),
@@ -525,24 +943,44 @@ mod tests {
             Style::DecorOver(a, b, Top::SpecialKey),
             Style::DecorOver(a, b, Top::NonText),
         ];
-        let variants: Vec<Vec<Span>> = variants.into_iter().chain(composites.iter().map(|&s| vec![sp(Style::Number, "  12 "), sp(s, "let x = 1;"), sp(Style::Plain, "  ")])).collect();
+        let variants: Vec<Vec<Span>> = variants
+            .into_iter()
+            .chain(composites.iter().map(|&s| {
+                vec![
+                    sp(Style::Number, "  12 "),
+                    sp(s, "let x = 1;"),
+                    sp(Style::Plain, "  "),
+                ]
+            }))
+            .collect();
         for v in &variants {
             assert!(seen.insert(row_hash(v)), "{v:?}");
         }
         // The same characters cut in other places, in each position of a long row.
-        let long: String = (0..200).map(|i| char::from(b'a' + (i % 26) as u8)).collect();
+        let long: String = (0..200)
+            .map(|i| char::from(b'a' + (i % 26) as u8))
+            .collect();
         let mut hashes = std::collections::HashSet::new();
         for i in 0..long.len() {
             let mut t = long.clone().into_bytes();
             t[i] ^= 1;
-            assert!(hashes.insert(row_hash(&[sp(Style::Plain, &String::from_utf8(t).unwrap())])));
+            assert!(hashes.insert(row_hash(&[sp(
+                Style::Plain,
+                &String::from_utf8(t).unwrap()
+            )])));
         }
         for cut in 1..long.len() {
-            assert!(hashes.insert(row_hash(&[sp(Style::Plain, &long[..cut]), sp(Style::Plain, &long[cut..])])));
+            assert!(hashes.insert(row_hash(&[
+                sp(Style::Plain, &long[..cut]),
+                sp(Style::Plain, &long[cut..])
+            ])));
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn the_log_forgets_its_oldest_entries() {
         let mut log = ChangeLog::default();
@@ -550,6 +988,10 @@ mod tests {
             log.push(Change::Unknown);
         }
         assert_eq!(log.pos(), MAX_LOG + 10);
-        assert!(log.since(0).is_none() && log.since(MAX_LOG).is_some() && log.since(log.pos()).unwrap().is_empty());
+        assert!(
+            log.since(0).is_none()
+                && log.since(MAX_LOG).is_some()
+                && log.since(log.pos()).unwrap().is_empty()
+        );
     }
 }

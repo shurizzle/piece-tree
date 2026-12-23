@@ -89,7 +89,8 @@ impl Editor {
             first = first.max(graphemes::byte_of(&line, ic));
         }
         // `getvcol` of a byte: the first cell of its cluster.
-        let vcol_of = |b: usize| graphemes::cell_range(&line, graphemes::col_of(&line, b), tabs, wrap).0;
+        let vcol_of =
+            |b: usize| graphemes::cell_range(&line, graphemes::col_of(&line, b), tabs, wrap).0;
         let (want, mut vcol) = (vcol_of(cursor), vcol_of(first));
         let mut out = line.as_bytes().to_vec();
         let (mut ptr, mut changed) = (first, None);
@@ -121,7 +122,10 @@ impl Editor {
         }
         // The spaces that are needed stay; the rest of the blanks before the cursor goes.
         let mut kept = 0;
-        let rest_wrap = wrap.resolve(std::str::from_utf8(&out[ptr..]).unwrap_or(""), self.buf.opts.tabs());
+        let rest_wrap = wrap.resolve(
+            std::str::from_utf8(&out[ptr..]).unwrap_or(""),
+            self.buf.opts.tabs(),
+        );
         while vcol < want && ptr < out.len() && out[ptr] == b' ' {
             let (shift, mid) = rest_wrap.sbr_extra(vcol, 1);
             vcol += 1 + shift + mid;
@@ -156,7 +160,9 @@ impl Editor {
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let cursor = graphemes::byte_of(&line, self.win.col);
         let prev = line.as_bytes()[cursor - 1];
-        if !((sta && in_indent) || (sts && (prev == b'\t' || (prev == b' ' && !self.inserted_space)))) {
+        if !((sta && in_indent)
+            || (sts && (prev == b'\t' || (prev == b' ' && !self.inserted_space))))
+        {
             return false;
         }
         self.inserted_space = false;
@@ -181,8 +187,20 @@ impl Editor {
             want = o.sts_tabs().start(want);
         }
         // Where to stop deleting: the last blank that still ends before it.
-        while space_at < cursor && space_vcol + if line.as_bytes()[space_at] == b'\t' { tabs.pad(space_vcol) } else { 1 } <= want {
-            space_vcol += if line.as_bytes()[space_at] == b'\t' { tabs.pad(space_vcol) } else { 1 };
+        while space_at < cursor
+            && space_vcol
+                + if line.as_bytes()[space_at] == b'\t' {
+                    tabs.pad(space_vcol)
+                } else {
+                    1
+                }
+                <= want
+        {
+            space_vcol += if line.as_bytes()[space_at] == b'\t' {
+                tabs.pad(space_vcol)
+            } else {
+                1
+            };
             space_at += 1;
         }
         let extra = want.saturating_sub(space_vcol);
@@ -192,7 +210,10 @@ impl Editor {
             let want_col = graphemes::col_of(&line, space_at);
             while self.win.col > want_col {
                 self.move_left();
-                if self.ins_start.is_none_or(|(il, ic)| il != self.win.line || self.win.col >= ic) {
+                if self
+                    .ins_start
+                    .is_none_or(|(il, ic)| il != self.win.line || self.win.col >= ic)
+                {
                     self.replace_do_bs();
                 }
             }

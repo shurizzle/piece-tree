@@ -30,12 +30,17 @@ impl Editor {
 
     /// `p_awa ? CCGD_AW : 0`.
     pub(super) fn ccgd_awa(&self) -> u8 {
-        if self.buf.opts.autowriteall { CCGD_AW } else { 0 }
+        if self.buf.opts.autowriteall {
+            CCGD_AW
+        } else {
+            0
+        }
     }
 
     /// `bufIsChanged` of buffer `id`; false when it is gone.
     pub(super) fn buf_changed(&self, id: usize) -> bool {
-        self.buffer(id).is_some_and(super::buffers::Buffer::is_dirty)
+        self.buffer(id)
+            .is_some_and(super::buffers::Buffer::is_dirty)
     }
 
     /// `b_nwindows` of buffer `id`: the windows of every tab page that show it.
@@ -56,8 +61,14 @@ impl Editor {
     /// `autowrite`: with 'autowrite' or 'autowriteall' (and 'write') buffer `id` is written, unless it is `nofile`, `nowrite`, has no
     /// name or is 'readonly' without `forceit`. True when it was written and is no longer changed.
     pub(super) fn autowrite(&mut self, id: usize, forceit: bool) -> bool {
-        let Some(b) = self.buffer(id) else { return false };
-        if !self.aw_on() || b.opts.bt_dontwrite() || (!forceit && b.opts.readonly) || b.path.is_none() {
+        let Some(b) = self.buffer(id) else {
+            return false;
+        };
+        if !self.aw_on()
+            || b.opts.bt_dontwrite()
+            || (!forceit && b.opts.readonly)
+            || b.path.is_none()
+        {
             return false;
         }
         let r = self.buf_write_all(id, forceit);
@@ -82,15 +93,26 @@ impl Editor {
 
     /// `can_abandon`: buffer `id` may be left: it is hidden, not changed, in another window, written by 'autowrite', or `forceit`.
     pub(super) fn can_abandon(&mut self, id: usize, forceit: bool) -> bool {
-        let Some(b) = self.buffer(id) else { return true };
-        self.buf_hide_of(b) || !b.is_dirty() || self.nwindows_of(id) > 1 || self.autowrite(id, forceit) || forceit
+        let Some(b) = self.buffer(id) else {
+            return true;
+        };
+        self.buf_hide_of(b)
+            || !b.is_dirty()
+            || self.nwindows_of(id) > 1
+            || self.autowrite(id, forceit)
+            || forceit
     }
 
     /// `getfile` before it goes to another file: a changed buffer in no other window, not hidden, is written by 'autowrite'; 'confirm'
     /// (the option, not `:confirm`) asks; else `E37` with "add ! to override". False then.
     pub(super) fn getfile_abandon(&mut self, forceit: bool) -> bool {
         let id = self.buf.id;
-        if forceit || self.nwindows_of(id) != 1 || self.buf_hide() || !self.buf.is_dirty() || self.autowrite(id, forceit) {
+        if forceit
+            || self.nwindows_of(id) != 1
+            || self.buf_hide()
+            || !self.buf.is_dirty()
+            || self.autowrite(id, forceit)
+        {
             return true;
         }
         if self.buf.opts.confirm && self.buf.opts.write {
@@ -121,21 +143,35 @@ impl Editor {
     /// the dialog of 'confirm'); the message is `E37` (with "add ! to override" for `CCGD_EXCMD`).
     pub(super) fn check_changed(&mut self, id: usize, flags: u8) -> bool {
         let forceit = flags & CCGD_FORCEIT != 0;
-        if forceit || !self.buf_changed(id) || (flags & CCGD_MULTWIN == 0 && self.nwindows_of(id) > 1) {
+        if forceit
+            || !self.buf_changed(id)
+            || (flags & CCGD_MULTWIN == 0 && self.nwindows_of(id) > 1)
+        {
             return false;
         }
         if flags & CCGD_AW != 0 && self.autowrite(id, forceit) {
             return false;
         }
         if self.confirm_on() && self.buf.opts.write {
-            let count = if flags & CCGD_ALLBUF != 0 { self.all_buffers().iter().filter(|b| b.is_dirty() && b.path.is_some()).count() } else { 0 };
+            let count = if flags & CCGD_ALLBUF != 0 {
+                self.all_buffers()
+                    .iter()
+                    .filter(|b| b.is_dirty() && b.path.is_some())
+                    .count()
+            } else {
+                0
+            };
             if self.buffer(id).is_none() {
                 return false;
             }
             self.dialog_changed(id, count > 1);
             return self.buf_changed(id);
         }
-        self.error(if flags & CCGD_EXCMD != 0 { super::ex::DIRTY } else { DIRTY_NOBANG });
+        self.error(if flags & CCGD_EXCMD != 0 {
+            super::ex::DIRTY
+        } else {
+            DIRTY_NOBANG
+        });
         true
     }
 
@@ -143,8 +179,15 @@ impl Editor {
     /// Save All writes every changed buffer that is not 'readonly', Discard All makes them all unchanged. Check 'write' first.
     pub(super) fn dialog_changed(&mut self, id: usize, checkall: bool) {
         let Some(b) = self.buffer(id) else { return };
-        let msg = format!("Save changes to \"{}\"?", b.path_name().unwrap_or_else(|| "Untitled".into()));
-        let buttons = if checkall { "&Yes\n&No\nSave &All\n&Discard All\n&Cancel" } else { "&Yes\n&No\n&Cancel" };
+        let msg = format!(
+            "Save changes to \"{}\"?",
+            b.path_name().unwrap_or_else(|| "Untitled".into())
+        );
+        let buttons = if checkall {
+            "&Yes\n&No\nSave &All\n&Discard All\n&Cancel"
+        } else {
+            "&Yes\n&No\n&Cancel"
+        };
         let ret = super::script::inputfuncs::do_dialog(self, &msg, buttons, 1);
         match (ret, checkall) {
             (1, _) => {
@@ -167,7 +210,11 @@ impl Editor {
                 ids.sort_unstable();
                 for id in ids {
                     let Some(b) = self.buffer(id) else { continue };
-                    if b.is_dirty() && b.path.is_some() && !b.opts.readonly && self.check_overwrite_own(id, &mut false) {
+                    if b.is_dirty()
+                        && b.path.is_some()
+                        && !b.opts.readonly
+                        && self.check_overwrite_own(id, &mut false)
+                    {
                         self.buf_write_all(id, false);
                     }
                 }
@@ -196,9 +243,19 @@ impl Editor {
     /// `check_overwrite(eap, buf, fname, ffname, other)`: a file that exists is not written over without `!` (or `append`) when it
     /// is not the buffer's own (`other`), or the buffer was not edited from it or is new; 'confirm' asks ("Overwrite existing
     /// file"), a yes sets `forceit`. 'writeany' skips the check. True to go on.
-    pub(super) fn check_overwrite(&mut self, id: usize, path: &std::path::Path, fname: &str, other: bool, forceit: &mut bool, append: bool) -> bool {
+    pub(super) fn check_overwrite(
+        &mut self,
+        id: usize,
+        path: &std::path::Path,
+        fname: &str,
+        other: bool,
+        forceit: &mut bool,
+        append: bool,
+    ) -> bool {
         // shortcut: no `BF_READERR` (a buffer whose file could not be read is not asked about before it is written over)
-        let fresh = self.buffer(id).is_some_and(|b| !b.opts.bt_nofilename() && (b.notedited || b.new_file));
+        let fresh = self
+            .buffer(id)
+            .is_some_and(|b| !b.opts.bt_nofilename() && (b.notedited || b.new_file));
         if !(other || fresh) || self.buf.opts.writeany || !path.exists() {
             return true;
         }
@@ -208,7 +265,13 @@ impl Editor {
                 return false;
             }
             if self.confirm_on() {
-                if super::script::inputfuncs::do_dialog(self, &format!("Overwrite existing file \"{fname}\"?"), "&Yes\n&No", 2) != 1 {
+                if super::script::inputfuncs::do_dialog(
+                    self,
+                    &format!("Overwrite existing file \"{fname}\"?"),
+                    "&Yes\n&No",
+                    2,
+                ) != 1
+                {
                     return false;
                 }
                 *forceit = true;
@@ -222,12 +285,20 @@ impl Editor {
             let swapname = self.swap_name_for_write(fname);
             if std::path::Path::new(&swapname).exists() {
                 if self.confirm_on() {
-                    if super::script::inputfuncs::do_dialog(self, &format!("Swap file \"{swapname}\" exists, overwrite anyway?"), "&Yes\n&No", 2) != 1 {
+                    if super::script::inputfuncs::do_dialog(
+                        self,
+                        &format!("Swap file \"{swapname}\" exists, overwrite anyway?"),
+                        "&Yes\n&No",
+                        2,
+                    ) != 1
+                    {
                         return false;
                     }
                     *forceit = true;
                 } else {
-                    self.error(format!("E768: Swap file exists: {swapname} (:silent! overrides)"));
+                    self.error(format!(
+                        "E768: Swap file exists: {swapname} (:silent! overrides)"
+                    ));
                     return false;
                 }
             }
@@ -237,8 +308,12 @@ impl Editor {
 
     /// `check_overwrite` of a write of buffer `id` to its own file (`dialog_changed`, `:wall`).
     fn check_overwrite_own(&mut self, id: usize, forceit: &mut bool) -> bool {
-        let Some(b) = self.buffer(id) else { return false };
-        let (Some(path), name) = (b.path.clone(), b.path_name().unwrap_or_default()) else { return true };
+        let Some(b) = self.buffer(id) else {
+            return false;
+        };
+        let (Some(path), name) = (b.path.clone(), b.path_name().unwrap_or_default()) else {
+            return true;
+        };
         self.check_overwrite(id, &path, &name, false, forceit, false)
     }
 
@@ -254,9 +329,14 @@ impl Editor {
     /// `check_readonly(&forceit, buf)`: a 'readonly' buffer, or one whose file may not be written, is not written without `!`;
     /// 'confirm' asks, a yes sets `forceit`. True when it may not be written.
     pub(super) fn check_readonly(&mut self, forceit: &mut bool, id: usize) -> bool {
-        let Some(b) = self.buffer(id) else { return true };
+        let Some(b) = self.buffer(id) else {
+            return true;
+        };
         let ro = b.opts.readonly;
-        let perm = b.path.as_deref().is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.permissions().readonly()));
+        let perm = b
+            .path
+            .as_deref()
+            .is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.permissions().readonly()));
         if *forceit || !(ro || perm) {
             return false;
         }
@@ -265,7 +345,9 @@ impl Editor {
             let msg = if ro {
                 format!("'readonly' option is set for \"{name}\".\nDo you wish to write anyway?")
             } else {
-                format!("File permissions of \"{name}\" are read-only.\nIt may still be possible to write it.\nDo you wish to try?")
+                format!(
+                    "File permissions of \"{name}\" are read-only.\nIt may still be possible to write it.\nDo you wish to try?"
+                )
             };
             if super::script::inputfuncs::do_dialog(self, &msg, "&Yes\n&No", 2) == 1 {
                 // Set forceit, to force the writing of a readonly file

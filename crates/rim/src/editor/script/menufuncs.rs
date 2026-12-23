@@ -18,7 +18,10 @@ fn rhs(keys: &[crate::editor::mapping::MKey]) -> String {
 
 /// The character of a mnemonic (a byte, as Neovim keeps it).
 fn mnemonic(m: u32) -> String {
-    char::from_u32(m).filter(|_| m != 0).map(String::from).unwrap_or_default()
+    char::from_u32(m)
+        .filter(|_| m != 0)
+        .map(String::from)
+        .unwrap_or_default()
 }
 
 /// `menu_get_recursive`: the item as a Dictionary, none when it is not there in the modes.
@@ -39,7 +42,14 @@ fn get_recursive(m: &Menu, modes: u32) -> Option<Value> {
     if m.modes & menu::TIP != 0
         && let Some(tip) = &m.strings[7]
     {
-        d.insert("tooltip".into(), string(tip.iter().map(|k| k.display(false, false)).collect::<String>()));
+        d.insert(
+            "tooltip".into(),
+            string(
+                tip.iter()
+                    .map(|k| k.display(false, false))
+                    .collect::<String>(),
+            ),
+        );
     }
     if m.children.is_empty() {
         let mut commands = DictMap::new();
@@ -48,17 +58,35 @@ fn get_recursive(m: &Menu, modes: u32) -> Option<Value> {
                 continue;
             }
             let mut i = DictMap::new();
-            i.insert("rhs".into(), string(m.strings[bit].as_deref().map(rhs).unwrap_or_default()));
+            i.insert(
+                "rhs".into(),
+                string(m.strings[bit].as_deref().map(rhs).unwrap_or_default()),
+            );
             i.insert("silent".into(), int(i64::from(m.silent[bit])));
-            i.insert("enabled".into(), int(i64::from(m.enabled & (1 << bit) != 0)));
-            i.insert("noremap".into(), int(i64::from(m.noremap[bit] == Remap::None)));
-            i.insert("sid".into(), int(i64::from(m.noremap[bit] == Remap::Script)));
+            i.insert(
+                "enabled".into(),
+                int(i64::from(m.enabled & (1 << bit) != 0)),
+            );
+            i.insert(
+                "noremap".into(),
+                int(i64::from(m.noremap[bit] == Remap::None)),
+            );
+            i.insert(
+                "sid".into(),
+                int(i64::from(m.noremap[bit] == Remap::Script)),
+            );
             // `tv_dict_add_dict(commands, menu_mode_chars[bit], strlen(..), ...)`: the whole name (0.13), `tl` for the terminal, `t` for the tips.
-            commands.entry(MODE_CHARS[bit].into()).or_insert_with(|| Value::dict(i));
+            commands
+                .entry(MODE_CHARS[bit].into())
+                .or_insert_with(|| Value::dict(i));
         }
         d.insert("mappings".into(), Value::dict(commands));
     } else {
-        let children: Vec<Value> = m.children.iter().filter_map(|c| get_recursive(c, modes)).collect();
+        let children: Vec<Value> = m
+            .children
+            .iter()
+            .filter_map(|c| get_recursive(c, modes))
+            .collect();
         d.insert("submenus".into(), Value::list(children));
     }
     Some(Value::dict(d))
@@ -70,7 +98,9 @@ pub(super) fn f_menu_get(e: &mut Editor, a: &[Value]) -> Value {
         Some(Value::Str(s)) => menu::cmd_modes(s, false).0,
         _ => menu::ALL_MODES,
     };
-    let Some(path) = e.str_chk(&a[0]) else { return Value::list(Vec::new()) };
+    let Some(path) = e.str_chk(&a[0]) else {
+        return Value::list(Vec::new());
+    };
     let mut list = Vec::new();
     if path.is_empty() {
         list.extend(e.menus.root.iter().filter_map(|m| get_recursive(m, modes)));
@@ -87,7 +117,11 @@ pub(super) fn f_menu_get(e: &mut Editor, a: &[Value]) -> Value {
 fn getinfo(name: &str, m: &Menu, modes: u32, roots: &[Menu]) -> DictMap {
     let mut d = DictMap::new();
     if name.is_empty() {
-        let names = roots.iter().filter(|t| !menu::is_hidden(&t.dname)).map(|t| string(&t.dname)).collect();
+        let names = roots
+            .iter()
+            .filter(|t| !menu::is_hidden(&t.dname))
+            .map(|t| string(&t.dname))
+            .collect();
         d.insert("submenus".into(), Value::list(names));
         return d;
     }
@@ -102,15 +136,31 @@ fn getinfo(name: &str, m: &Menu, modes: u32, roots: &[Menu]) -> DictMap {
     if m.children.is_empty() {
         if let Some(bit) = (0..8).find(|b| (1 << b) & modes != 0) {
             if let Some(keys) = &m.strings[bit] {
-                d.insert("rhs".into(), string(if keys.is_empty() { "<Nop>".to_string() } else { rhs(keys) }));
+                d.insert(
+                    "rhs".into(),
+                    string(if keys.is_empty() {
+                        "<Nop>".to_string()
+                    } else {
+                        rhs(keys)
+                    }),
+                );
             }
-            d.insert("noremenu".into(), Value::Bool(m.noremap[bit] == Remap::None));
-            d.insert("script".into(), Value::Bool(m.noremap[bit] == Remap::Script));
+            d.insert(
+                "noremenu".into(),
+                Value::Bool(m.noremap[bit] == Remap::None),
+            );
+            d.insert(
+                "script".into(),
+                Value::Bool(m.noremap[bit] == Remap::Script),
+            );
             d.insert("silent".into(), Value::Bool(m.silent[bit]));
             d.insert("enabled".into(), Value::Bool(m.enabled & (1 << bit) != 0));
         }
     } else {
-        d.insert("submenus".into(), Value::list(m.children.iter().map(|c| string(&c.dname)).collect()));
+        d.insert(
+            "submenus".into(),
+            Value::list(m.children.iter().map(|c| string(&c.dname)).collect()),
+        );
     }
     d
 }
@@ -118,7 +168,9 @@ fn getinfo(name: &str, m: &Menu, modes: u32, roots: &[Menu]) -> DictMap {
 /// `menu_info({name} [, {mode}])`.
 pub(super) fn f_menu_info(e: &mut Editor, a: &[Value]) -> Value {
     let empty = || Value::dict(DictMap::new());
-    let Some(name) = e.str_chk(&a[0]) else { return empty() };
+    let Some(name) = e.str_chk(&a[0]) else {
+        return empty();
+    };
     let which = match a.get(1) {
         Some(v) => match e.str_chk(v) {
             Some(s) => s,
@@ -127,7 +179,9 @@ pub(super) fn f_menu_info(e: &mut Editor, a: &[Value]) -> Value {
         None => String::new(),
     };
     let modes = menu::cmd_modes(&which, which.starts_with('!')).0;
-    let Some(m) = e.menus.find_for_info(&name) else { return empty() };
+    let Some(m) = e.menus.find_for_info(&name) else {
+        return empty();
+    };
     if m.modes & modes == 0 {
         return empty();
     }

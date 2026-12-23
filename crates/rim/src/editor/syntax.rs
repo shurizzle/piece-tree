@@ -21,9 +21,9 @@ use std::{
     cell::RefCell,
     collections::{HashMap, HashSet},
     iter, mem,
-    slice,
     ops::Range,
     rc::Rc,
+    slice,
     time::{Duration, Instant},
 };
 
@@ -32,16 +32,17 @@ use std::ops::ControlFlow;
 
 use tree_sitter::{InputEdit, ParseOptions, Parser, Point, QueryCursor, StreamingIterator, Tree};
 
-pub(super) use lang::{Lang, Queries};
 #[cfg(test)]
 pub(super) use lang::known_capture;
+pub(super) use lang::{Lang, Queries};
 use layers::{Layer, build, discover};
 use query::{CHUNK_MAX, ChunkCache, Chunks, DefColors, Nodes, Refs, colors, local_chunks, resolve};
 
 use super::{
-    Editor, builtin, filetype, graphemes, sign,
+    Editor, builtin, filetype, graphemes,
     highlight::{self as hl, Env, Highlights},
     layout::LONG_LINE,
+    sign,
 };
 
 /// Bytes highlighted at most per frame: the rest of a huge visible region stays plain.
@@ -50,7 +51,10 @@ const MAX_HL: usize = 1 << 18;
 
 fn point(text: &Text, off: usize) -> Point {
     let row = text.offset_to_line(off);
-    Point { row, column: off - text.line_to_offset(row) }
+    Point {
+        row,
+        column: off - text.line_to_offset(row),
+    }
 }
 
 /// Hands the parser the bytes of a `Text` from any offset on, one piece at a time and without copying.
@@ -63,18 +67,29 @@ pub(super) struct Reader<'t> {
 
 impl<'t> Reader<'t> {
     pub(super) fn new(text: &'t Text) -> Self {
-        Reader { text, cur: text.cursor_at(0), newline: false }
+        Reader {
+            text,
+            cur: text.cursor_at(0),
+            newline: false,
+        }
     }
 
     /// As `new`, with a line break after the text.
     pub(super) fn with_newline(text: &'t Text) -> Self {
-        Reader { newline: true, ..Reader::new(text) }
+        Reader {
+            newline: true,
+            ..Reader::new(text)
+        }
     }
 
     /// The rest of the piece holding `byte`; empty from the end of the text on.
     pub(super) fn read(&mut self, byte: usize) -> &'t [u8] {
         if byte >= self.text.len() {
-            return if self.newline && byte == self.text.len() { b"\n" } else { &[] };
+            return if self.newline && byte == self.text.len() {
+                b"\n"
+            } else {
+                &[]
+            };
         }
         if byte < self.cur.offset() || byte >= self.cur.offset() + self.cur.chunk().len() {
             self.cur = self.text.cursor_at(byte);
@@ -101,14 +116,27 @@ fn parse_with(parser: &mut Parser, mut reader: Reader, old: Option<&Tree>) -> Op
 
 /// [`parse`] that gives up at `deadline`: the second value is true when it did (no tree then; the parser resumes where it stopped at
 /// its next call over the same text, so an edit must `reset` it).
-fn parse_until(parser: &mut Parser, text: &Text, old: Option<&Tree>, deadline: Instant) -> (Option<Tree>, bool) {
+fn parse_until(
+    parser: &mut Parser,
+    text: &Text,
+    old: Option<&Tree>,
+    deadline: Instant,
+) -> (Option<Tree>, bool) {
     let mut reader = Reader::with_newline(text);
     let mut halted = false;
     let mut stop = |_: &_| {
         halted = Instant::now() >= deadline;
-        if halted { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
+        if halted {
+            ControlFlow::Break(())
+        } else {
+            ControlFlow::Continue(())
+        }
     };
-    let tree = parser.parse_with_options(&mut |byte, _| reader.read(byte), old, Some(ParseOptions::new().progress_callback(&mut stop)));
+    let tree = parser.parse_with_options(
+        &mut |byte, _| reader.read(byte),
+        old,
+        Some(ParseOptions::new().progress_callback(&mut stop)),
+    );
     (tree, halted)
 }
 
@@ -147,7 +175,12 @@ pub(super) struct Syntax {
     conc: RefCell<Option<ConcCache>>,
 }
 
-type ConcCache = (usize, Text, Range<usize>, Vec<(Range<usize>, Option<char>, String)>);
+type ConcCache = (
+    usize,
+    Text,
+    Range<usize>,
+    Vec<(Range<usize>, Option<char>, String)>,
+);
 
 /// The locals of one parse: the queried chunks, and the references resolved for the ranges of bytes drawn (scrolling resolves the new ones
 /// only; each window of the buffer has its own).
@@ -205,7 +238,34 @@ impl Syntax {
         let mut parser = Parser::new();
         // A grammar built for another tree-sitter ABI is refused: parsing then yields no tree and the text stays plain.
         let _ = parser.set_language(&lang.language);
-        Syntax { lang, parser, tree: None, text: Text::new(), stale: true, halted: false, layers: Vec::new(), next_layer: 0, dirty: Vec::new(), full: true, version: 0, refs: RefCell::new(None), defs: RefCell::new((0, 0, Env { light: false, gui: false }, DefColors::new())), chunks: RefCell::default(), layer_chunks: RefCell::default(), frame: RefCell::new(None), fold: None, conc: RefCell::new(None) }
+        Syntax {
+            lang,
+            parser,
+            tree: None,
+            text: Text::new(),
+            stale: true,
+            halted: false,
+            layers: Vec::new(),
+            next_layer: 0,
+            dirty: Vec::new(),
+            full: true,
+            version: 0,
+            refs: RefCell::new(None),
+            defs: RefCell::new((
+                0,
+                0,
+                Env {
+                    light: false,
+                    gui: false,
+                },
+                DefColors::new(),
+            )),
+            chunks: RefCell::default(),
+            layer_chunks: RefCell::default(),
+            frame: RefCell::new(None),
+            fold: None,
+            conc: RefCell::new(None),
+        }
     }
 
     /// Tells the tree that `edits` (one `Document` call) turned `before` into `after`. This is the edit the text diff gives, the one that
@@ -213,7 +273,11 @@ impl Syntax {
     pub fn edit(&mut self, before: &Text, edits: &[Edit], after: &Text) {
         let Some(first) = edits.first() else { return };
         // The changed region as (start, end in the old text, end in the new one), grown by each edit in turn.
-        let (mut start, mut old_end, mut new_end) = (first.start, first.start + first.old_len, first.start + first.new_len);
+        let (mut start, mut old_end, mut new_end) = (
+            first.start,
+            first.start + first.old_len,
+            first.start + first.new_len,
+        );
         for e in &edits[1..] {
             let e_end = e.start + e.old_len;
             if e_end <= new_end {
@@ -245,13 +309,34 @@ impl Syntax {
     /// `LanguageTree:_on_bytes`, for the tree of the folds: the text from `start` (row, column) of extent `old` (rows, columns; bytes
     /// `by.old`) became one of extent `new` (`by.new` bytes). The offsets are those of a buffer with a line break after its last line,
     /// which is the text the tree is parsed from. `changed_ranges` of the next parse is taken against this tree, edited as Neovim edits its own.
-    pub(super) fn splice(&mut self, start: (usize, usize), old: (usize, usize), new: (usize, usize), by: sign::By) {
-        let end = |ext: (usize, usize)| if ext.0 == 0 { Point { row: start.0, column: start.1 + ext.1 } } else { Point { row: start.0 + ext.0, column: ext.1 } };
+    pub(super) fn splice(
+        &mut self,
+        start: (usize, usize),
+        old: (usize, usize),
+        new: (usize, usize),
+        by: sign::By,
+    ) {
+        let end = |ext: (usize, usize)| {
+            if ext.0 == 0 {
+                Point {
+                    row: start.0,
+                    column: start.1 + ext.1,
+                }
+            } else {
+                Point {
+                    row: start.0 + ext.0,
+                    column: ext.1,
+                }
+            }
+        };
         let ie = InputEdit {
             start_byte: by.start,
             old_end_byte: by.start + by.old,
             new_end_byte: by.start + by.new,
-            start_position: Point { row: start.0, column: start.1 },
+            start_position: Point {
+                row: start.0,
+                column: start.1,
+            },
             old_end_position: end(old),
             new_end_position: end(new),
         };
@@ -262,7 +347,9 @@ impl Syntax {
 
     /// The edit goes to the tree and the injected layers.
     fn apply_edit(&mut self, ie: &InputEdit) {
-        let Some(tree) = self.tree.as_mut() else { return };
+        let Some(tree) = self.tree.as_mut() else {
+            return;
+        };
         tree.edit(ie);
         self.stale = true;
         if self.lang.injections.is_none() {
@@ -287,7 +374,9 @@ impl Syntax {
                 // Wholly before the edit: nothing moves.
             } else if l.ranges.first().is_some_and(|r| r.start > old_end) {
                 l.tree.edit(ie);
-                l.ranges.iter_mut().for_each(|r| *r = shift(r.start)..shift(r.end));
+                l.ranges
+                    .iter_mut()
+                    .for_each(|r| *r = shift(r.start)..shift(r.end));
             } else {
                 l.tree.edit(ie);
                 l.dirty = true;
@@ -303,7 +392,12 @@ impl Syntax {
 
     /// [`Syntax::sync`] that gives up an incremental parse after `budget`: false then, with the tree as the edits left it (draw from it
     /// with `line_colors_stale`) and the parse to be resumed by the next call. A first parse, and one without a budget, always finish.
-    pub fn sync_within(&mut self, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>, budget: Option<Duration>) -> bool {
+    pub fn sync_within(
+        &mut self,
+        text: &Text,
+        resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>,
+        budget: Option<Duration>,
+    ) -> bool {
         if !self.text.ptr_eq(text) {
             self.text = text.clone();
             (self.tree, self.stale, self.full) = (None, true, true);
@@ -316,7 +410,12 @@ impl Syntax {
         }
         let tree = match budget.filter(|_| self.tree.is_some()) {
             Some(b) => {
-                let (tree, halted) = parse_until(&mut self.parser, text, self.tree.as_ref(), Instant::now() + b);
+                let (tree, halted) = parse_until(
+                    &mut self.parser,
+                    text,
+                    self.tree.as_ref(),
+                    Instant::now() + b,
+                );
                 if halted {
                     self.halted = true;
                     return false;
@@ -332,11 +431,27 @@ impl Syntax {
         if let (Some(info), Some(t)) = (self.fold.as_mut(), &tree) {
             let all = |t: &Tree| {
                 let r = t.root_node().range();
-                vec![(r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)]
+                vec![(
+                    r.start_point.row as i64,
+                    r.end_point.row as i64,
+                    r.end_point.column,
+                )]
             };
-            let sound = |o: &Tree| o.root_node().end_byte() == text.len() + 1 && o.root_node().end_position().row == text.line_count();
+            let sound = |o: &Tree| {
+                o.root_node().end_byte() == text.len() + 1
+                    && o.root_node().end_position().row == text.line_count()
+            };
             let batch = match &info.tree {
-                Some(o) if sound(o) => o.changed_ranges(t).map(|r| (r.start_point.row as i64, r.end_point.row as i64, r.end_point.column)).collect(),
+                Some(o) if sound(o) => o
+                    .changed_ranges(t)
+                    .map(|r| {
+                        (
+                            r.start_point.row as i64,
+                            r.end_point.row as i64,
+                            r.end_point.column,
+                        )
+                    })
+                    .collect(),
                 _ => all(t),
             };
             info.tree = Some(t.clone());
@@ -360,27 +475,57 @@ impl Syntax {
     }
 
     /// Finds the injections of `tree` again and parses them all.
-    fn rebuild_layers(&mut self, tree: &Tree, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>) {
+    fn rebuild_layers(
+        &mut self,
+        tree: &Tree,
+        text: &Text,
+        resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>,
+    ) {
         self.layers.clear();
-        build(discover(&self.lang, tree, text, None), 0, text, resolve, 0, &mut self.next_layer, &mut self.layers, &mut Vec::new());
+        build(
+            discover(&self.lang, tree, text, None),
+            0,
+            text,
+            resolve,
+            0,
+            &mut self.next_layer,
+            &mut self.layers,
+            &mut Vec::new(),
+        );
     }
 
     /// Updates the layers after edits that changed the bytes `dirty`: the injections met there are found again, the
     /// layers they replace (and what is injected in these) dropped. Layers elsewhere were kept by `edit`.
-    fn refresh_layers(&mut self, tree: &Tree, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>, mut dirty: Vec<Range<usize>>) {
+    fn refresh_layers(
+        &mut self,
+        tree: &Tree,
+        text: &Text,
+        resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>,
+        mut dirty: Vec<Range<usize>>,
+    ) {
         // A byte of margin makes edits next to a node count as touching it.
         dirty.sort_by_key(|r| r.start);
         let mut cut: Vec<Range<usize>> = Vec::new();
-        for r in dirty.into_iter().map(|r| r.start.saturating_sub(1)..r.end + 1) {
+        for r in dirty
+            .into_iter()
+            .map(|r| r.start.saturating_sub(1)..r.end + 1)
+        {
             match cut.last_mut() {
                 Some(l) if r.start <= l.end => l.end = l.end.max(r.end),
                 _ => cut.push(r),
             }
         }
         let found = discover(&self.lang, tree, text, Some(&cut));
-        let meets = |r: &Range<usize>, cut: &[Range<usize>]| cut.iter().any(|c| r.start < c.end && c.start < r.end);
+        let meets = |r: &Range<usize>, cut: &[Range<usize>]| {
+            cut.iter().any(|c| r.start < c.end && c.start < r.end)
+        };
         // Combined layers gather regions from all over the text.
-        if found.iter().any(|f| f.combined) || self.layers.iter().any(|l| l.combined && l.ranges.iter().any(|r| meets(r, &cut))) {
+        if found.iter().any(|f| f.combined)
+            || self
+                .layers
+                .iter()
+                .any(|l| l.combined && l.ranges.iter().any(|r| meets(r, &cut)))
+        {
             return self.rebuild_layers(tree, text, resolve);
         }
         cut.extend(found.iter().map(|f| f.span.clone()));
@@ -395,14 +540,26 @@ impl Syntax {
                 self.layers.push(l);
             }
         }
-        build(found, 0, text, resolve, 0, &mut self.next_layer, &mut self.layers, &mut reuse);
+        build(
+            found,
+            0,
+            text,
+            resolve,
+            0,
+            &mut self.next_layer,
+            &mut self.layers,
+            &mut reuse,
+        );
     }
 
     /// The resolved references of the main tree for `range`, kept while the parse and the range stay inside what was resolved.
     fn refs_in(&self, tree: &Tree, text: &Text, range: &Range<usize>) -> Rc<Refs> {
         let mut slot = self.refs.borrow_mut();
         if let Some(c) = slot.as_mut().filter(|c| c.version == self.version)
-            && let Some(i) = c.resolved.iter().position(|(w, _)| w.start <= range.start && range.end <= w.end)
+            && let Some(i) = c
+                .resolved
+                .iter()
+                .position(|(w, _)| w.start <= range.start && range.end <= w.end)
         {
             // The last one used goes last, so the oldest is the one dropped.
             let hit = c.resolved.remove(i);
@@ -420,7 +577,14 @@ impl Syntax {
         if chunks.is_none() || upto < want.end {
             // Doubling: a scroll down a big file queries the chunks a few times, not at every screen.
             upto = want.end.max(upto.saturating_mul(2));
-            chunks = Some(Rc::new(local_chunks(&self.lang, tree, text, &mut self.chunks.borrow_mut(), CHUNK_MAX, upto)));
+            chunks = Some(Rc::new(local_chunks(
+                &self.lang,
+                tree,
+                text,
+                &mut self.chunks.borrow_mut(),
+                CHUNK_MAX,
+                upto,
+            )));
         }
         let chunks = chunks.expect("set above");
         let refs = Rc::new(resolve(&chunks, &want));
@@ -428,13 +592,24 @@ impl Syntax {
             resolved.remove(0);
         }
         resolved.push((want, refs.clone()));
-        *slot = Some(LocalsCache { version: self.version, chunks, upto, resolved });
+        *slot = Some(LocalsCache {
+            version: self.version,
+            chunks,
+            upto,
+            resolved,
+        });
         refs
     }
 
     /// Style of each byte of `range` (a synced tree): the bands of [`Syntax::highlight_bands`] combined.
     #[cfg(test)]
-    pub fn highlight(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> Vec<Option<SynColor>> {
+    pub fn highlight(
+        &self,
+        text: &Text,
+        range: Range<usize>,
+        hl: &Highlights,
+        env: Env,
+    ) -> Vec<Option<SynColor>> {
         let mut out: Vec<Option<SynColor>> = vec![None; range.len()];
         for (_, at, b) in self.highlight_bands(text, range, hl, env) {
             for (o, c) in out[at..].iter_mut().zip(b) {
@@ -448,17 +623,38 @@ impl Syntax {
 
     /// The colors of each byte of `range` (a synced tree) by the key the highlighter's ranges are sorted by (`priority_internal`: the
     /// `priority` of the capture, then the tree, `_subpriority`: 1 for the main one, the injected layers after it), lowest first.
-    pub fn highlight_bands(&self, text: &Text, range: Range<usize>, hl: &Highlights, env: Env) -> SpanBands {
-        let Some(tree) = &self.tree else { return Vec::new() };
+    pub fn highlight_bands(
+        &self,
+        text: &Text,
+        range: Range<usize>,
+        hl: &Highlights,
+        env: Env,
+    ) -> SpanBands {
+        let Some(tree) = &self.tree else {
+            return Vec::new();
+        };
         let refs = self.refs_in(tree, text, &range);
         let mut defs = self.defs.borrow_mut();
         if (defs.0, defs.1, defs.2) != (self.version, hl.generation(), env) {
             *defs = (self.version, hl.generation(), env, DefColors::new());
         }
-        let mut out: SpanBands = colors(&self.lang, tree, text, range.clone(), &self.lang.capture_styles(hl, env), &refs, &mut defs.3).into_iter().map(|(p, b)| (band_key(p, 1), 0, b)).collect();
+        let mut out: SpanBands = colors(
+            &self.lang,
+            tree,
+            text,
+            range.clone(),
+            &self.lang.capture_styles(hl, env),
+            &refs,
+            &mut defs.3,
+        )
+        .into_iter()
+        .map(|(p, b)| (band_key(p, 1), 0, b))
+        .collect();
         drop(defs);
         for (j, l) in self.layers.iter().enumerate() {
-            let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else { continue };
+            let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else {
+                continue;
+            };
             let r = first.start.max(range.start)..last.end.min(range.end);
             if r.start >= r.end {
                 continue;
@@ -470,15 +666,31 @@ impl Syntax {
             if cache.len() > MAX_LAYER_CHUNKS {
                 cache.clear();
             }
-            let refs = resolve(&local_chunks(&l.lang, &l.tree, text, cache, CHUNK_MAX, r.end), &r);
+            let refs = resolve(
+                &local_chunks(&l.lang, &l.tree, text, cache, CHUNK_MAX, r.end),
+                &r,
+            );
             drop(caches);
-            for (p, b) in colors(&l.lang, &l.tree, text, r, &l.lang.capture_styles(hl, env), &refs, &mut DefColors::new()) {
+            for (p, b) in colors(
+                &l.lang,
+                &l.tree,
+                text,
+                r,
+                &l.lang.capture_styles(hl, env),
+                &refs,
+                &mut DefColors::new(),
+            ) {
                 // Over the band of the main tree of its priority, where it is (a mark is never between them): no band of its own.
-                match out.iter_mut().find(|(k, from, _)| *k == band_key(p, 1) && *from == 0) {
+                match out
+                    .iter_mut()
+                    .find(|(k, from, _)| *k == band_key(p, 1) && *from == 0)
+                {
                     Some((_, _, main)) => {
                         for (o, c) in main[at..].iter_mut().zip(b) {
                             if let Some((c0, c1)) = c {
-                                *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                                *o = Some(o.map_or((c0, c1), |(o0, o1)| {
+                                    (o0.combine_gui(c0), o1.combine(c1))
+                                }));
                             }
                         }
                     }
@@ -492,8 +704,14 @@ impl Syntax {
     }
 
     /// The ranges the queries conceal over `range` (`(#set! conceal "x")`): the char of each, and the order they apply in (later wins).
-    pub fn conceals(&self, text: &Text, range: Range<usize>) -> Vec<(Range<usize>, Option<char>, String)> {
-        let Some(tree) = &self.tree else { return Vec::new() };
+    pub fn conceals(
+        &self,
+        text: &Text,
+        range: Range<usize>,
+    ) -> Vec<(Range<usize>, Option<char>, String)> {
+        let Some(tree) = &self.tree else {
+            return Vec::new();
+        };
         if let Some((v, t, r, out)) = &*self.conc.borrow()
             && *v == self.version
             && t.ptr_eq(text)
@@ -501,9 +719,12 @@ impl Syntax {
         {
             return out.clone();
         }
-        let mut all: Vec<(Range<usize>, Option<char>, usize, String)> = query::conceals(&self.lang, tree, text, range.clone());
+        let mut all: Vec<(Range<usize>, Option<char>, usize, String)> =
+            query::conceals(&self.lang, tree, text, range.clone());
         for l in &self.layers {
-            let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else { continue };
+            let (Some(first), Some(last)) = (l.ranges.first(), l.ranges.last()) else {
+                continue;
+            };
             let r = first.start.max(range.start)..last.end.min(range.end);
             if r.start < r.end {
                 all.extend(query::conceals(&l.lang, &l.tree, text, r));
@@ -518,17 +739,44 @@ impl Syntax {
     /// Styles per cluster of each of `lines` (empty for a line not highlighted), each line kept while the text, the highlight groups and
     /// the `Env` stay as they are: a window that scrolls, or another one on the same buffer, asks only for the lines nobody did.
     #[cfg(test)]
-    pub fn line_colors(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
-        Rc::new(self.line_entries(text, lines, hl, env).into_iter().map(|(c, _)| c).collect())
+    pub fn line_colors(
+        &self,
+        text: &Text,
+        lines: Range<usize>,
+        hl: &Highlights,
+        env: Env,
+    ) -> Rc<Vec<LineStyles>> {
+        Rc::new(
+            self.line_entries(text, lines, hl, env)
+                .into_iter()
+                .map(|(c, _)| c)
+                .collect(),
+        )
     }
 
     /// [`Syntax::line_colors`] and the bands they combine.
-    pub fn line_entries(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Vec<(LineStyles, LineBands)> {
+    pub fn line_entries(
+        &self,
+        text: &Text,
+        lines: Range<usize>,
+        hl: &Highlights,
+        env: Env,
+    ) -> Vec<(LineStyles, LineBands)> {
         let mut cache = self.frame.borrow_mut();
         let stamp = (self.version, hl.generation(), env);
-        let c = cache.get_or_insert_with(|| LineColors { version: stamp.0, generation: stamp.1, env, lines: HashMap::new() });
+        let c = cache.get_or_insert_with(|| LineColors {
+            version: stamp.0,
+            generation: stamp.1,
+            env,
+            lines: HashMap::new(),
+        });
         if (c.version, c.generation, c.env) != stamp || c.lines.len() > MAX_LINES {
-            *c = LineColors { version: stamp.0, generation: stamp.1, env, lines: HashMap::new() };
+            *c = LineColors {
+                version: stamp.0,
+                generation: stamp.1,
+                env,
+                lines: HashMap::new(),
+            };
         }
         // The runs of lines nobody asked for yet are highlighted together.
         let mut l = lines.start;
@@ -537,13 +785,16 @@ impl Syntax {
                 l += 1;
                 continue;
             }
-            let run_end = (l..lines.end).find(|k| c.lines.contains_key(k)).unwrap_or(lines.end);
+            let run_end = (l..lines.end)
+                .find(|k| c.lines.contains_key(k))
+                .unwrap_or(lines.end);
             let start = text.line_to_offset(l);
             let end = text.line_end(run_end - 1).min(start + MAX_HL);
             let bands = self.highlight_bands(text, start..end, hl, env);
             let at = band_lines(text, start, l..run_end, &bands);
             for k in l..run_end {
-                c.lines.insert(k, line_entry(text, k, start, &bands, reach(&at, k - l)));
+                c.lines
+                    .insert(k, line_entry(text, k, start, &bands, reach(&at, k - l)));
             }
             l = run_end;
         }
@@ -559,42 +810,98 @@ impl Syntax {
     /// the shifted nodes, which are right away from the edits and approximate at them. Nothing is kept: the lines of the cache are those
     /// of the last parse. A frame drawn while more keys wait, so that the parse (the cost of an edit in a big file) runs once for them.
     #[cfg(test)]
-    pub fn line_colors_stale(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Rc<Vec<LineStyles>> {
-        Rc::new(self.line_entries_stale(text, lines, hl, env).into_iter().map(|(c, _)| c).collect())
+    pub fn line_colors_stale(
+        &self,
+        text: &Text,
+        lines: Range<usize>,
+        hl: &Highlights,
+        env: Env,
+    ) -> Rc<Vec<LineStyles>> {
+        Rc::new(
+            self.line_entries_stale(text, lines, hl, env)
+                .into_iter()
+                .map(|(c, _)| c)
+                .collect(),
+        )
     }
 
     /// [`Syntax::line_colors_stale`] and the bands they combine.
-    pub fn line_entries_stale(&self, text: &Text, lines: Range<usize>, hl: &Highlights, env: Env) -> Vec<(LineStyles, LineBands)> {
+    pub fn line_entries_stale(
+        &self,
+        text: &Text,
+        lines: Range<usize>,
+        hl: &Highlights,
+        env: Env,
+    ) -> Vec<(LineStyles, LineBands)> {
         *self.frame.borrow_mut() = None;
-        let Some(tree) = &self.tree else { return lines.map(|_| (LineStyles::default(), LineBands::default())).collect() };
+        let Some(tree) = &self.tree else {
+            return lines
+                .map(|_| (LineStyles::default(), LineBands::default()))
+                .collect();
+        };
         let start = text.line_to_offset(lines.start);
         let end = text.line_end(lines.end - 1).min(start + MAX_HL);
-        let bands: SpanBands = query::captured_stale(&self.lang, tree, text, start..end, &self.lang.capture_styles(hl, env)).into_iter().map(|(p, b)| (band_key(p, 1), 0, b)).collect();
+        let bands: SpanBands = query::captured_stale(
+            &self.lang,
+            tree,
+            text,
+            start..end,
+            &self.lang.capture_styles(hl, env),
+        )
+        .into_iter()
+        .map(|(p, b)| (band_key(p, 1), 0, b))
+        .collect();
         let at = band_lines(text, start, lines.clone(), &bands);
-        lines.clone().map(|k| line_entry(text, k, start, &bands, reach(&at, k - lines.start))).collect()
+        lines
+            .clone()
+            .map(|k| line_entry(text, k, start, &bands, reach(&at, k - lines.start)))
+            .collect()
     }
 
     /// The `n`th smallest `kind` object (`function`, `class`, `parameter`) holding byte `off`, from the main tree and
     /// the layers holding it (the captures of a match joined into one); a parameter `around` takes its comma.
-    pub fn object(&self, text: &Text, kind: &str, around: bool, off: usize, n: usize) -> Option<Range<usize>> {
+    pub fn object(
+        &self,
+        text: &Text,
+        kind: &str,
+        around: bool,
+        off: usize,
+        n: usize,
+    ) -> Option<Range<usize>> {
         let name = format!("{kind}.{}", if around { "around" } else { "inside" });
-        let trees = iter::once((&*self.lang, self.tree.as_ref()?)).chain(self.layers.iter().filter(|l| l.ranges.iter().any(|r| r.start <= off && off < r.end)).map(|l| (&*l.lang, &l.tree)));
+        let trees = iter::once((&*self.lang, self.tree.as_ref()?)).chain(
+            self.layers
+                .iter()
+                .filter(|l| l.ranges.iter().any(|r| r.start <= off && off < r.end))
+                .map(|l| (&*l.lang, &l.tree)),
+        );
         let mut found = Vec::new();
         for (lang, tree) in trees {
             let Some(query) = &lang.objects else { continue };
-            let Some(idx) = query.capture_index_for_name(&name) else { continue };
+            let Some(idx) = query.capture_index_for_name(&name) else {
+                continue;
+            };
             let mut cursor = QueryCursor::new();
             let mut it = cursor.matches(query, tree.root_node(), Nodes(text));
             while let Some(m) = it.next() {
                 // The captures of one match are one object (a quantified `item: _+ @function.inside`), as helix and nvim-treesitter join them.
-                let r = m.captures().iter().filter(|c| c.index == idx).map(|c| c.node.byte_range()).reduce(|a, b| a.start.min(b.start)..a.end.max(b.end));
+                let r = m
+                    .captures()
+                    .iter()
+                    .filter(|c| c.index == idx)
+                    .map(|c| c.node.byte_range())
+                    .reduce(|a, b| a.start.min(b.start)..a.end.max(b.end));
                 found.extend(r.filter(|r| r.start <= off && off < r.end));
             }
         }
         found.sort_by_key(|r| (r.len(), r.start));
         found.dedup();
         let r = found.into_iter().nth(n - 1)?;
-        Some(if around && kind == "parameter" { with_comma(text, r) } else { r })
+        Some(if around && kind == "parameter" {
+            with_comma(text, r)
+        } else {
+            r
+        })
     }
 }
 
@@ -604,7 +911,8 @@ fn with_comma(text: &Text, r: Range<usize>) -> Range<usize> {
     let after = text.slice(r.end..text.floor_char_boundary((r.end + 256).min(len)));
     let rest = after.trim_start();
     if let Some(tail) = rest.strip_prefix(',') {
-        let end = r.end + after.len() - tail.len() + (tail.len() - tail.trim_start_matches([' ', '\t']).len());
+        let end = r.end + after.len() - tail.len()
+            + (tail.len() - tail.trim_start_matches([' ', '\t']).len());
         return r.start..end;
     }
     let before = text.slice(text.floor_char_boundary(r.start.saturating_sub(256))..r.start);
@@ -618,14 +926,22 @@ fn with_comma(text: &Text, r: Range<usize>) -> Range<usize> {
 /// The styles per cluster of line `k` and its bands, from `bands`, the styles of the bytes of the text from `start` by key.
 /// The bands that reach each of `lines` (indices into `bands`, in their order): an injected layer reaches a few lines only. Empty for
 /// one band from the start of the range: it reaches them all.
-fn band_lines(text: &Text, start: usize, lines: Range<usize>, bands: &[(i64, usize, Vec<Option<SynColor>>)]) -> Vec<Vec<usize>> {
+fn band_lines(
+    text: &Text,
+    start: usize,
+    lines: Range<usize>,
+    bands: &[(i64, usize, Vec<Option<SynColor>>)],
+) -> Vec<Vec<usize>> {
     // (One band from the start, the main tree's: every line has it, no list (`reach`).)
     if let [(_, 0, _)] = bands {
         return Vec::new();
     }
     let mut out: Vec<Vec<usize>> = vec![Vec::new(); lines.len()];
     for (j, (_, at, b)) in bands.iter().enumerate() {
-        let (first, last) = (text.offset_to_line(start + at), text.offset_to_line(start + at + b.len().saturating_sub(1)));
+        let (first, last) = (
+            text.offset_to_line(start + at),
+            text.offset_to_line(start + at + b.len().saturating_sub(1)),
+        );
         for l in first.max(lines.start)..(last + 1).min(lines.end) {
             out[l - lines.start].push(j);
         }
@@ -638,7 +954,13 @@ fn reach(at: &[Vec<usize>], i: usize) -> &[usize] {
     at.get(i).map_or(&[0], Vec::as_slice)
 }
 
-fn line_entry(text: &Text, k: usize, start: usize, bands: &[(i64, usize, Vec<Option<SynColor>>)], reach: &[usize]) -> (LineStyles, LineBands) {
+fn line_entry(
+    text: &Text,
+    k: usize,
+    start: usize,
+    bands: &[(i64, usize, Vec<Option<SynColor>>)],
+    reach: &[usize],
+) -> (LineStyles, LineBands) {
     let (a, z) = (text.line_to_offset(k) - start, text.line_end(k) - start);
     // One band over the whole line (a tree without injections, all its captures of one priority): its styles.
     if let [j] = reach {
@@ -646,11 +968,16 @@ fn line_entry(text: &Text, k: usize, start: usize, bands: &[(i64, usize, Vec<Opt
         if *at <= a && at + b.len() >= z {
             let styles = line_styles(text, k, start + at, b);
             let pri = key >> 16;
-            let bands = (pri != query::TS_PRIORITY && styles.iter().any(Option::is_some)).then(|| Rc::from([((pri << 16) | 1, styles.clone())]));
+            let bands = (pri != query::TS_PRIORITY && styles.iter().any(Option::is_some))
+                .then(|| Rc::from([((pri << 16) | 1, styles.clone())]));
             return (styles, bands);
         }
     }
-    let reach: Vec<&(i64, usize, Vec<Option<SynColor>>)> = reach.iter().map(|&j| &bands[j]).filter(|(_, at, b)| *at < z.max(a + 1) && at + b.len() > a).collect();
+    let reach: Vec<&(i64, usize, Vec<Option<SynColor>>)> = reach
+        .iter()
+        .map(|&j| &bands[j])
+        .filter(|(_, at, b)| *at < z.max(a + 1) && at + b.len() > a)
+        .collect();
     // The bands of one priority are kept as one: a mark is never between them (its key is `priority << 16`, a tree's has 1 and up).
     let mut per: Vec<(i64, LineStyles)> = Vec::new();
     let mut i = 0;
@@ -667,8 +994,14 @@ fn line_entry(text: &Text, k: usize, start: usize, bands: &[(i64, usize, Vec<Opt
                 let mut bytes: Vec<Option<SynColor>> = vec![None; z - a];
                 for (_, at, b) in group {
                     for (x, o) in bytes.iter_mut().enumerate() {
-                        if let Some((c0, c1)) = (a + x).checked_sub(*at).and_then(|j| b.get(j).copied().flatten()) {
-                            *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                        if let Some((c0, c1)) = (a + x)
+                            .checked_sub(*at)
+                            .and_then(|j| b.get(j).copied().flatten())
+                        {
+                            *o =
+                                Some(o.map_or((c0, c1), |(o0, o1)| {
+                                    (o0.combine_gui(c0), o1.combine(c1))
+                                }));
                         }
                     }
                 }
@@ -684,11 +1017,14 @@ fn line_entry(text: &Text, k: usize, start: usize, bands: &[(i64, usize, Vec<Opt
         [] => line_styles(text, k, start, &[]),
         [(_, one)] => one.clone(),
         _ => {
-            let mut out: Vec<Option<SynColor>> = vec![None; per.iter().map(|(_, l)| l.len()).max().unwrap_or(0)];
+            let mut out: Vec<Option<SynColor>> =
+                vec![None; per.iter().map(|(_, l)| l.len()).max().unwrap_or(0)];
             for (_, l) in &per {
                 for (o, c) in out.iter_mut().zip(l.iter()) {
                     if let Some((c0, c1)) = *c {
-                        *o = Some(o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))));
+                        *o = Some(
+                            o.map_or((c0, c1), |(o0, o1)| (o0.combine_gui(c0), o1.combine(c1))),
+                        );
                     }
                 }
             }
@@ -712,7 +1048,9 @@ fn line_styles(text: &Text, k: usize, start: usize, bytes: &[Option<SynColor>]) 
     let mut b = at - start;
     // An ASCII line has a cluster in each byte (a line break is not part of the line): no need to find the clusters.
     if line.is_ascii() {
-        return (b..b + line.len()).map(|i| bytes.get(i).copied().flatten()).collect();
+        return (b..b + line.len())
+            .map(|i| bytes.get(i).copied().flatten())
+            .collect();
     }
     graphemes::iter(&line)
         .map(|g| {
@@ -743,7 +1081,12 @@ impl Editor {
             return;
         }
         self.ensure_syntax();
-        if self.buf.syntax.as_ref().is_some_and(|s| s.tree.is_none() || !s.text.ptr_eq(self.buf.doc.text())) {
+        if self
+            .buf
+            .syntax
+            .as_ref()
+            .is_some_and(|s| s.tree.is_none() || !s.text.ptr_eq(self.buf.doc.text()))
+        {
             self.sync_syntax();
         }
     }
@@ -758,7 +1101,11 @@ impl Editor {
         let want = filetype::grammar(&self.buf.opts.filetype);
         if self.buf.syntax.as_ref().is_none_or(|s| s.lang.name != want) {
             let want = want.to_string();
-            self.buf.syntax = if want.is_empty() { None } else { self.lang(&want).map(Syntax::new) };
+            self.buf.syntax = if want.is_empty() {
+                None
+            } else {
+                self.lang(&want).map(Syntax::new)
+            };
         }
     }
 
@@ -766,9 +1113,22 @@ impl Editor {
     /// gives rim the query Neovim is given.
     #[cfg(test)]
     /// With `injections`, its injections query is that one (`vim.treesitter.query.set(name, 'injections', ...)`).
-    pub(super) fn set_highlights_query(&mut self, name: &str, query: &str, injections: &str) -> Result<(), String> {
+    pub(super) fn set_highlights_query(
+        &mut self,
+        name: &str,
+        query: &str,
+        injections: &str,
+    ) -> Result<(), String> {
         let base = super::builtin::lang(name).ok_or_else(|| format!("no grammar {name}"))??;
-        let lang = Lang::new(name, base.language.clone(), &Queries { highlights: query, injections, ..Default::default() })?;
+        let lang = Lang::new(
+            name,
+            base.language.clone(),
+            &Queries {
+                highlights: query,
+                injections,
+                ..Default::default()
+            },
+        )?;
         self.langs.insert(name.into(), Some(Rc::new(lang)));
         Ok(())
     }
@@ -816,12 +1176,22 @@ impl Editor {
                 self.parse_pending = true;
                 let text = self.buf.doc.text();
                 if let Some(syn) = &self.buf.syntax {
-                    return syn.line_entries_stale(text, lines, &self.hl_groups, self.buf.opts.env());
+                    return syn.line_entries_stale(
+                        text,
+                        lines,
+                        &self.hl_groups,
+                        self.buf.opts.env(),
+                    );
                 }
             }
         }
         match &self.buf.syntax {
-            Some(syn) => syn.line_entries(self.buf.doc.text(), lines, &self.hl_groups, self.buf.opts.env()),
+            Some(syn) => syn.line_entries(
+                self.buf.doc.text(),
+                lines,
+                &self.hl_groups,
+                self.buf.opts.env(),
+            ),
             None => Vec::new(),
         }
     }
@@ -833,9 +1203,14 @@ impl Editor {
         // `M.foldexpr`: the first call makes the cache, which is filled from the event loop; it only reads it.
         // The buffer that never had a line (`line2byte(1) <= 0`) has nothing to compute yet.
         let empty = !self.buf.chunks;
-        let Some(syn) = &mut self.buf.syntax else { return (0, false) };
+        let Some(syn) = &mut self.buf.syntax else {
+            return (0, false);
+        };
         let info = syn.fold.get_or_insert_with(|| folds::FoldInfo::new(empty));
-        info.levels.get((lnum - 1) as usize).copied().unwrap_or((0, false))
+        info.levels
+            .get((lnum - 1) as usize)
+            .copied()
+            .unwrap_or((0, false))
     }
 
     /// The scheduled callbacks of `_fold.lua` (`vim.schedule` in `on_bytes` and `on_changedtree`), which Neovim runs from its event loop:
@@ -851,7 +1226,9 @@ impl Editor {
     }
 
     fn run_scheduled_folds(&mut self) -> bool {
-        let Some(info) = self.buf.syntax.as_ref().and_then(|s| s.fold.as_ref()) else { return false };
+        let Some(info) = self.buf.syntax.as_ref().and_then(|s| s.fold.as_ref()) else {
+            return false;
+        };
         let (init, bytes) = (info.init_pending, info.on_bytes_range);
         if !init && bytes.is_none() {
             return false;
@@ -860,18 +1237,35 @@ impl Editor {
         let (minlines, nestmax) = (self.win.opts.fold.minlines, self.win.opts.fold.nestmax);
         let text = self.buf.doc.text().clone();
         let fresh = !self.buf.chunks;
-        let Some(syn) = self.buf.syntax.as_mut() else { return false };
-        let Some(info) = syn.fold.as_mut() else { return false };
+        let Some(syn) = self.buf.syntax.as_mut() else {
+            return false;
+        };
+        let Some(info) = syn.fold.as_mut() else {
+            return false;
+        };
         info.init_pending = false;
         info.on_bytes_range = None;
         // The first computation is the whole buffer; an edit's is its rows, from `foldminlines` above them.
-        let work = if init { Some((0, text.line_count() as i64)) } else { bytes.map(|(s, e)| ((s - minlines).max(0), e)) };
-        let cfg = folds::FoldCfg { minlines, nestmax, fresh };
+        let work = if init {
+            Some((0, text.line_count() as i64))
+        } else {
+            bytes.map(|(s, e)| ((s - minlines).max(0), e))
+        };
+        let cfg = folds::FoldCfg {
+            minlines,
+            nestmax,
+            fresh,
+        };
         let first = syn.fold_parse_work(&text, work, cfg);
         if let Some((s, e)) = first {
             self.fold_tree_foldupdate(s, e);
         }
-        let second = self.buf.syntax.as_mut().map(|syn| syn.fold_parse_changes(&text, cfg)).unwrap_or_default();
+        let second = self
+            .buf
+            .syntax
+            .as_mut()
+            .map(|syn| syn.fold_parse_changes(&text, cfg))
+            .unwrap_or_default();
         for (s, e) in second {
             self.fold_tree_foldupdate(s, e);
         }
@@ -910,7 +1304,9 @@ impl Editor {
 
     /// `FoldInfo:foldupdate`: the folds of the rows `srow..erow` are worked out in the windows of the buffer, or when Insert mode ends.
     fn fold_tree_foldupdate(&mut self, srow: i64, erow: i64) {
-        let Some(info) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) else { return };
+        let Some(info) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) else {
+            return;
+        };
         match &mut info.foldupdate_range {
             Some(r) => folds::edit_range(r, srow, erow, erow),
             None => info.foldupdate_range = Some((srow, erow)),
@@ -925,20 +1321,34 @@ impl Editor {
 
     /// `InsertLeave` of `_fold.lua` is registered: it fires once.
     pub(super) fn take_insert_leave(&mut self) -> bool {
-        self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()).is_some_and(|i| std::mem::take(&mut i.insert_leave))
+        self.buf
+            .syntax
+            .as_mut()
+            .and_then(|s| s.fold.as_mut())
+            .is_some_and(|i| std::mem::take(&mut i.insert_leave))
     }
 
     /// `FoldInfo:do_foldupdate`: `vim._foldupdate` in every window of the buffer with 'foldmethod' syntax.
     pub(super) fn do_foldupdate(&mut self) {
-        let Some(info) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) else { return };
+        let Some(info) = self.buf.syntax.as_mut().and_then(|s| s.fold.as_mut()) else {
+            return;
+        };
         // Nothing to do when another update already took the range.
-        let Some((srow, erow)) = info.foldupdate_range.take() else { return };
+        let Some((srow, erow)) = info.foldupdate_range.take() else {
+            return;
+        };
         let (top, bot) = (srow + 1, erow);
         if top > bot {
             return;
         }
         let id = self.buf.id;
-        let ids: Vec<usize> = self.windows.iter().chain([&self.win]).filter(|w| w.buf == id && w.opts.fold.is_syntax()).map(|w| w.id).collect();
+        let ids: Vec<usize> = self
+            .windows
+            .iter()
+            .chain([&self.win])
+            .filter(|w| w.buf == id && w.opts.fold.is_syntax())
+            .map(|w| w.id)
+            .collect();
         for wid in ids {
             self.with_window(wid, |e| {
                 Self::fold_update_win(&mut e.win, top, bot, false);
@@ -968,7 +1378,13 @@ impl Editor {
             'a' => "parameter",
             _ => return None,
         };
-        self.buf.syntax.as_ref().filter(|_| self.syntax_on)?.object(self.buf.doc.text(), kind, around, self.offset(), n)
+        self.buf.syntax.as_ref().filter(|_| self.syntax_on)?.object(
+            self.buf.doc.text(),
+            kind,
+            around,
+            self.offset(),
+            n,
+        )
     }
 
     /// `:highlight`: sets, links, clears or shows highlight groups (see `Highlights::command`).
@@ -976,10 +1392,16 @@ impl Editor {
         let sourcing = self.estack_sfile().is_some();
         let (sid, lnum) = self.current_sctx();
         // With 'verbose' a group also says where it was set (`last_set_msg`).
-        let names = if self.buf.opts.verbose > 0 { self.script_names() } else { Default::default() };
+        let names = if self.buf.opts.verbose > 0 {
+            self.script_names()
+        } else {
+            Default::default()
+        };
         let verbose = (self.buf.opts.verbose > 0).then_some(&names);
         self.hl_groups.filter = self.scripts.cmod_filter.clone();
-        let shown = self.hl_groups.command(args, bang, self.cols, sourcing, (sid, lnum), verbose);
+        let shown = self
+            .hl_groups
+            .command(args, bang, self.cols, sourcing, (sid, lnum), verbose);
         self.hl_groups.filter = None;
         // `:highlight clear` ends the color scheme.
         if self.hl_groups.take_colors_cleared() {
@@ -989,7 +1411,11 @@ impl Editor {
         if let Some(dark) = self.hl_groups.take_background_request()
             && !self.bg_was_set
         {
-            self.set_background(if dark { crate::Background::Dark } else { crate::Background::Light });
+            self.set_background(if dark {
+                crate::Background::Dark
+            } else {
+                crate::Background::Light
+            });
         }
         let shown = shown?;
         // With 'verbosefile' where a group was set is not shown (`msg_silent`), the file has it where it comes.
@@ -1026,13 +1452,30 @@ impl Editor {
             return true;
         }
         // The first one in 'runtimepath' (a directory of rim's own after them).
-        let dirs: Vec<std::path::PathBuf> = self.buf.opts.runtimepath.split(',').filter(|d| !d.is_empty()).map(std::path::PathBuf::from).chain(self.runtime.clone()).collect();
-        let found = dirs.iter().map(|d| d.join("colors").join(format!("{name}.vim"))).find(|p| p.is_file());
+        let dirs: Vec<std::path::PathBuf> = self
+            .buf
+            .opts
+            .runtimepath
+            .split(',')
+            .filter(|d| !d.is_empty())
+            .map(std::path::PathBuf::from)
+            .chain(self.runtime.clone())
+            .collect();
+        let found = dirs
+            .iter()
+            .map(|d| d.join("colors").join(format!("{name}.vim")))
+            .find(|p| p.is_file());
         // The `default` scheme is what Neovim's runtime has in `colors/default.vim`.
         // `load_colors`: `ColorSchemePre` before the search, `ColorScheme` when a scheme was sourced.
         let fname = self.buf.path_name();
         let buf = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_COLORSCHEMEPRE, Some(name), fname.as_deref(), false, Some(buf));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_COLORSCHEMEPRE,
+            Some(name),
+            fname.as_deref(),
+            false,
+            Some(buf),
+        );
         if found.is_none() && name != "default" {
             return false;
         }
@@ -1047,18 +1490,38 @@ impl Editor {
         }
         self.loading_colors = false;
         let buf = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_COLORSCHEME, Some(name), fname.as_deref(), false, Some(buf));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_COLORSCHEME,
+            Some(name),
+            fname.as_deref(),
+            false,
+            Some(buf),
+        );
         true
     }
 
     /// The names `:colorscheme` completes: the `colors/*.vim` of each directory of `'runtimepath'` and of rim's runtime directory, and `default`.
     pub(super) fn color_scheme_names(&self) -> Vec<String> {
-        let dirs: Vec<std::path::PathBuf> = self.buf.opts.runtimepath.split(',').filter(|d| !d.is_empty()).map(std::path::PathBuf::from).chain(self.runtime.clone()).collect();
+        let dirs: Vec<std::path::PathBuf> = self
+            .buf
+            .opts
+            .runtimepath
+            .split(',')
+            .filter(|d| !d.is_empty())
+            .map(std::path::PathBuf::from)
+            .chain(self.runtime.clone())
+            .collect();
         let mut names: Vec<String> = vec!["default".into()];
         for d in dirs {
-            for e in std::fs::read_dir(d.join("colors")).into_iter().flatten().flatten() {
+            for e in std::fs::read_dir(d.join("colors"))
+                .into_iter()
+                .flatten()
+                .flatten()
+            {
                 let p = e.path();
-                if p.extension().is_some_and(|x| x == "vim") && let Some(stem) = p.file_stem() {
+                if p.extension().is_some_and(|x| x == "vim")
+                    && let Some(stem) = p.file_stem()
+                {
                     names.push(stem.to_string_lossy().into_owned());
                 }
             }
@@ -1090,7 +1553,11 @@ impl Editor {
         if now != light && self.colors_name().is_some() {
             // The color scheme set 'background' back: not what was asked. It goes, and the colors are set again.
             self.do_unlet("g:colors_name", true);
-            let bg = if light { crate::Background::Light } else { crate::Background::Dark };
+            let bg = if light {
+                crate::Background::Light
+            } else {
+                crate::Background::Dark
+            };
             self.buf.opts.background = bg;
             self.global_opts.background = bg;
             self.hl_groups.set_light(light);
@@ -1113,7 +1580,10 @@ impl Editor {
     /// `:syntax [on|off]`: switches syntax highlighting and the `f`/`c`/`a` objects, or says which it is.
     pub(super) fn syntax_cmd(&mut self, arg: &str) -> Result<(), String> {
         match arg.trim() {
-            "" => self.info(format!("syntax {}", if self.syntax_on { "on" } else { "off" })),
+            "" => self.info(format!(
+                "syntax {}",
+                if self.syntax_on { "on" } else { "off" }
+            )),
             "on" => self.syntax_on = true,
             "off" => {
                 // The trees of buffers not shown go too, not when they are next shown.
@@ -1122,7 +1592,12 @@ impl Editor {
                 self.buffers.iter_mut().for_each(|b| b.syntax = None);
             }
             // `ex_syntax` names the subcommand: the first word.
-            other => return Err(format!("E410: Invalid :syntax subcommand: {}", other.split_whitespace().next().unwrap_or(other))),
+            other => {
+                return Err(format!(
+                    "E410: Invalid :syntax subcommand: {}",
+                    other.split_whitespace().next().unwrap_or(other)
+                ));
+            }
         }
         Ok(())
     }

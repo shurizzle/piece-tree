@@ -26,7 +26,10 @@ fn assert_same(t: &Text, m: &str, rng: &mut Rng, full: bool) {
     let checked: Vec<usize> = if full {
         (0..lines.len()).collect()
     } else {
-        (0..16).map(|_| rng.below(lines.len())).chain([0, lines.len() - 1]).collect()
+        (0..16)
+            .map(|_| rng.below(lines.len()))
+            .chain([0, lines.len() - 1])
+            .collect()
     };
     for i in checked {
         assert_eq!(t.line_to_offset(i), starts[i], "line_to_offset({i})");
@@ -34,7 +37,11 @@ fn assert_same(t: &Text, m: &str, rng: &mut Rng, full: bool) {
     }
     for _ in 0..16 {
         let off = rng.boundary(m);
-        assert_eq!(t.offset_to_line(off), m[..off].matches('\n').count(), "offset_to_line({off})");
+        assert_eq!(
+            t.offset_to_line(off),
+            m[..off].matches('\n').count(),
+            "offset_to_line({off})"
+        );
         let r = rng.range(m);
         assert_eq!(t.slice(r.clone()), &m[r]);
     }
@@ -48,7 +55,10 @@ fn assert_same(t: &Text, m: &str, rng: &mut Rng, full: bool) {
 fn assert_chars(t: &Text, m: &str, rng: &mut Rng) {
     let total = m.chars().count();
     assert_eq!(t.char_count(), total);
-    assert_eq!((t.offset_to_char(m.len()), t.char_to_offset(total)), (total, m.len()));
+    assert_eq!(
+        (t.offset_to_char(m.len()), t.char_to_offset(total)),
+        (total, m.len())
+    );
     for _ in 0..16 {
         let off = rng.boundary(m);
         let ch = m[..off].chars().count();
@@ -61,7 +71,10 @@ fn assert_chars(t: &Text, m: &str, rng: &mut Rng) {
         assert_eq!(t.line_col_to_offset(line, col), off);
         let len = m[start..].split('\n').next().unwrap().chars().count();
         assert_eq!(t.line_char_len(line), len);
-        assert_eq!(t.line_end(line), start + m[start..].find('\n').unwrap_or(m.len() - start));
+        assert_eq!(
+            t.line_end(line),
+            start + m[start..].find('\n').unwrap_or(m.len() - start)
+        );
     }
 }
 
@@ -186,7 +199,10 @@ fn newline_only_and_trailing_newline_lines() {
     assert_eq!((t.line_to_offset(1), t.line_to_offset(2)), (1, 2));
 
     let t = Text::from("abc\n");
-    assert_eq!((t.line_count(), t.line(0).as_ref(), t.line(1).as_ref()), (2, "abc", ""));
+    assert_eq!(
+        (t.line_count(), t.line(0).as_ref(), t.line(1).as_ref()),
+        (2, "abc", "")
+    );
     assert_eq!(t.line_to_offset(1), 4);
 }
 
@@ -203,7 +219,10 @@ fn offset_to_line_around_newlines() {
 fn queries_across_many_pieces() {
     // One piece per char: inserting at the front never extends a piece.
     let s = "ab\n\ncé\n🦀d\n";
-    let t = s.chars().rev().fold(Text::new(), |t, c| t.ins(0, c.encode_utf8(&mut [0; 4])));
+    let t = s
+        .chars()
+        .rev()
+        .fold(Text::new(), |t, c| t.ins(0, c.encode_utf8(&mut [0; 4])));
     assert_eq!(t.chunks().count(), s.chars().count());
     assert_same(&t, s, &mut Rng(3), true);
 }
@@ -233,13 +252,24 @@ fn chunks_in_and_lines_in_match_the_model() {
         for _ in 0..30 {
             let (a, b) = (rng.boundary(&m), rng.boundary(&m));
             let r = a.min(b)..a.max(b);
-            assert_eq!(t.chunks_in(r.clone()).collect::<String>(), m[r.clone()], "seed {seed} {r:?}");
+            assert_eq!(
+                t.chunks_in(r.clone()).collect::<String>(),
+                m[r.clone()],
+                "seed {seed} {r:?}"
+            );
             assert!(t.chunks_in(r.clone()).all(|c| !c.is_empty()));
             let lines: Vec<_> = t.lines_in(r.clone()).collect();
-            assert_eq!(lines, m[r.clone()].split('\n').collect::<Vec<_>>(), "seed {seed} {r:?}");
+            assert_eq!(
+                lines,
+                m[r.clone()].split('\n').collect::<Vec<_>>(),
+                "seed {seed} {r:?}"
+            );
         }
         let all = 0..m.len();
-        assert_eq!(t.chunks_in(all.clone()).collect::<Vec<_>>(), t.chunks().collect::<Vec<_>>());
+        assert_eq!(
+            t.chunks_in(all.clone()).collect::<Vec<_>>(),
+            t.chunks().collect::<Vec<_>>()
+        );
         assert_eq!(t.lines_in(all).count(), t.line_count());
     }
 }
@@ -249,12 +279,17 @@ fn lines_in_borrows_unless_a_line_spans_pieces() {
     let t = Text::from("ld\nxy").ins(0, "hello wor").ins(0, "ab\n");
     assert_eq!(t.to_string(), "ab\nhello world\nxy");
     let lines: Vec<_> = t.lines_in(0..t.len()).collect();
-    assert!(matches!(lines[..], [Cow::Borrowed("ab"), Cow::Owned(ref s), Cow::Borrowed("xy")] if s == "hello world"));
+    assert!(
+        matches!(lines[..], [Cow::Borrowed("ab"), Cow::Owned(ref s), Cow::Borrowed("xy")] if s == "hello world")
+    );
     assert!(matches!(t.lines_in(3..3).next(), Some(Cow::Borrowed(""))));
     assert_eq!(Text::new().lines_in(0..0).collect::<Vec<_>>(), [""]);
     let t = Text::from("a\n");
     let mut it = t.lines_in(0..2);
-    assert_eq!((it.next(), it.next(), it.next()), (Some("a".into()), Some("".into()), None));
+    assert_eq!(
+        (it.next(), it.next(), it.next()),
+        (Some("a".into()), Some("".into()), None)
+    );
     assert_eq!(it.next(), None);
 }
 
@@ -325,11 +360,18 @@ fn node_ptrs(t: &Tree, out: &mut HashSet<*const Node>) {
 #[test]
 #[cfg_attr(miri, ignore = "slow under Miri; same unsafe paths as the small tests")]
 fn edits_copy_only_a_path() {
-    let base = (0..4096).fold(Text::new(), |t, i| t.ins(0, if i % 7 == 0 { "\n" } else { "x" }));
+    let base = (0..4096).fold(Text::new(), |t, i| {
+        t.ins(0, if i % 7 == 0 { "\n" } else { "x" })
+    });
     let (h, ..) = tree::check(&base.root);
     let mut old = HashSet::new();
     node_ptrs(&base.root, &mut old);
-    for edited in [base.ins(2048, "y"), base.del(100..3000), base.ins(0, "z"), base.del(4000..4096)] {
+    for edited in [
+        base.ins(2048, "y"),
+        base.del(100..3000),
+        base.ins(0, "z"),
+        base.del(4000..4096),
+    ] {
         let mut new = HashSet::new();
         node_ptrs(&edited.root, &mut new);
         let fresh = new.difference(&old).count();
@@ -491,13 +533,23 @@ fn diverging_versions_do_not_extend_each_other() {
     // `base`'s piece no longer ends at the chunk's published end.
     let b = base.ins(2, "B");
     let a2 = a.ins(3, "A");
-    assert_eq!((base.to_string(), a2.to_string(), b.to_string()), ("ab".into(), "abAA".into(), "abB".into()));
+    assert_eq!(
+        (base.to_string(), a2.to_string(), b.to_string()),
+        ("ab".into(), "abAA".into(), "abB".into())
+    );
     assert_eq!(b.chunks().count(), 2);
-    assert_eq!(a2.chunks().count(), 2, "`a` extended into a new region, not over `B`");
+    assert_eq!(
+        a2.chunks().count(),
+        2,
+        "`a` extended into a new region, not over `B`"
+    );
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "slow under Miri; chunk growth is covered by chunk:: and tree:: tests")]
+#[cfg_attr(
+    miri,
+    ignore = "slow under Miri; chunk growth is covered by chunk:: and tree:: tests"
+)]
 fn typing_continues_in_a_new_chunk_when_full() {
     let mut t = Text::new();
     let mut m = String::new();
@@ -507,7 +559,10 @@ fn typing_continues_in_a_new_chunk_when_full() {
         m.push_str(s);
     }
     assert!(t.chunks().count() > 1, "several chunks filled");
-    assert!(t.chunks().count() < 10, "each chunk holds one extended piece");
+    assert!(
+        t.chunks().count() < 10,
+        "each chunk holds one extended piece"
+    );
     assert_same(&t, &m, &mut Rng(8), true);
 }
 
@@ -518,7 +573,11 @@ fn large_insert_gets_its_own_chunk_and_keeps_the_add_chunk() {
     let t = Text::from("ab").ins(1, &big);
     assert_eq!(t.chunks().count(), 3);
     let t = t.ins(t.len(), "c");
-    assert_eq!(t.chunks().last(), Some("bc"), "typing after `b` still extends its piece");
+    assert_eq!(
+        t.chunks().last(),
+        Some("bc"),
+        "typing after `b` still extends its piece"
+    );
 }
 
 #[test]
@@ -538,7 +597,11 @@ fn large_insert_with_cr_takes_over_the_normalized_copy() {
 #[test]
 fn delete_keeps_extending_the_typed_piece() {
     let t = Text::from("abc").del(2..3).ins(2, "X");
-    assert_eq!(t.chunks().collect::<Vec<_>>(), ["ab", "X"], "\"c\" was published after \"ab\"");
+    assert_eq!(
+        t.chunks().collect::<Vec<_>>(),
+        ["ab", "X"],
+        "\"c\" was published after \"ab\""
+    );
     let t = Text::from("abc").ins(3, "d").del(3..4).ins(3, "e");
     assert_eq!(t.to_string(), "abce");
 }
@@ -573,10 +636,22 @@ fn line_fast_and_fallback_paths() {
     // Pieces: "ab\ncd" | "ef\ngh\n" | "ij"
     let t = Text::from("ij").ins(0, "ef\ngh\n").ins(0, "ab\ncd");
     assert_eq!(t.chunks().count(), 3);
-    assert!(matches!(t.line(0), Cow::Borrowed("ab")), "line 0 inside the first piece");
-    assert!(matches!(t.line(1), Cow::Owned(ref s) if s == "cdef"), "spans two pieces");
-    assert!(matches!(t.line(2), Cow::Borrowed("gh")), "inside the middle piece");
-    assert!(matches!(t.line(3), Cow::Borrowed("ij")), "last line, last piece");
+    assert!(
+        matches!(t.line(0), Cow::Borrowed("ab")),
+        "line 0 inside the first piece"
+    );
+    assert!(
+        matches!(t.line(1), Cow::Owned(ref s) if s == "cdef"),
+        "spans two pieces"
+    );
+    assert!(
+        matches!(t.line(2), Cow::Borrowed("gh")),
+        "inside the middle piece"
+    );
+    assert!(
+        matches!(t.line(3), Cow::Borrowed("ij")),
+        "last line, last piece"
+    );
     // Line 0 spanning pieces, and a last line spanning pieces.
     let t = Text::from("b\nd").ins(0, "a");
     assert!(matches!(t.line(0), Cow::Owned(ref s) if s == "ab"));
@@ -615,16 +690,22 @@ fn from_string_normalizes_and_handles_small_texts() {
 
 /// Char metrics on a long piece of a sealed chunk, through edits.
 #[test]
-#[cfg_attr(miri, ignore = "char metrics are safe str_indices/std logic: the piece reads are covered by the differentials")]
+#[cfg_attr(
+    miri,
+    ignore = "char metrics are safe str_indices/std logic: the piece reads are covered by the differentials"
+)]
 fn char_metrics_on_long_pieces() {
     let mut rng = Rng(11);
-    let big: String = (0..).map(|_| rng.text(4)).take_while({
-        let mut n = 0;
-        move |s: &String| {
-            n += s.len();
-            n < 3 * MAX_ADD_BYTES
-        }
-    }).collect();
+    let big: String = (0..)
+        .map(|_| rng.text(4))
+        .take_while({
+            let mut n = 0;
+            move |s: &String| {
+                n += s.len();
+                n < 3 * MAX_ADD_BYTES
+            }
+        })
+        .collect();
     let (mut t, mut m) = (Text::from(big.clone()), big);
     assert!(t.chunks().count() == 1);
     assert_same(&t, &m, &mut rng, false);
@@ -635,7 +716,11 @@ fn char_metrics_on_long_pieces() {
         m.insert_str(off, &s);
         let r = rng.range(&m);
         let r = r.start..r.start + (r.end - r.start).min(64);
-        let r = r.start..(r.start..=r.end).rev().find(|&e| m.is_char_boundary(e)).unwrap();
+        let r = r.start
+            ..(r.start..=r.end)
+                .rev()
+                .find(|&e| m.is_char_boundary(e))
+                .unwrap();
         t.delete(r.clone());
         m.replace_range(r, "");
         assert_same(&t, &m, &mut rng, false);
@@ -643,14 +728,22 @@ fn char_metrics_on_long_pieces() {
     // Every char position of a long indexed piece, both ways.
     let t = Text::from("é".repeat(768));
     for ch in (0..=768).step_by(7) {
-        assert_eq!((t.char_to_offset(ch), t.offset_to_char(2 * ch)), (2 * ch, ch));
+        assert_eq!(
+            (t.char_to_offset(ch), t.offset_to_char(2 * ch)),
+            (2 * ch, ch)
+        );
     }
 }
 
 #[test]
 fn char_metrics_panics() {
     let t = Text::from("aé\nb");
-    assert_eq!(std::panic::catch_unwind(|| t.offset_to_char(2)).unwrap_err().downcast_ref::<&str>(), Some(&"offset not on a char boundary"));
+    assert_eq!(
+        std::panic::catch_unwind(|| t.offset_to_char(2))
+            .unwrap_err()
+            .downcast_ref::<&str>(),
+        Some(&"offset not on a char boundary")
+    );
     for f in [
         &(|| _ = t.offset_to_char(9)) as &(dyn Fn() + std::panic::RefUnwindSafe),
         &|| _ = t.char_to_offset(9),
@@ -691,11 +784,17 @@ fn line_conversions_across_pieces() {
             }
         }
     }
-    assert!(std::panic::catch_unwind(|| t.chars_in(std::ops::Range { start: 3, end: 2 })).is_err() && std::panic::catch_unwind(|| t.chars_in(0..99)).is_err());
+    assert!(
+        std::panic::catch_unwind(|| t.chars_in(std::ops::Range { start: 3, end: 2 })).is_err()
+            && std::panic::catch_unwind(|| t.chars_in(0..99)).is_err()
+    );
     assert_eq!(t.line_col_to_offset(1, 3), line.len() + 1 + 3);
     assert_eq!(t.offset_to_line_col(line.len() + 1 + 2), (1, 2));
     let e = std::panic::catch_unwind(|| t.line_col_to_offset(0, chars + 1)).unwrap_err();
-    assert!(e.downcast_ref::<String>().is_some_and(|m| m.contains("out of bounds")));
+    assert!(
+        e.downcast_ref::<String>()
+            .is_some_and(|m| m.contains("out of bounds"))
+    );
 }
 
 #[test]
@@ -705,8 +804,16 @@ fn char_boundaries() {
     let m = "aé🦀x";
     for off in 0..=m.len() + 2 {
         assert_eq!(t.is_char_boundary(off), m.is_char_boundary(off), "{off}");
-        assert_eq!(t.floor_char_boundary(off), m.floor_char_boundary(off.min(m.len())), "{off}");
-        assert_eq!(t.ceil_char_boundary(off), m.ceil_char_boundary(off.min(m.len())), "{off}");
+        assert_eq!(
+            t.floor_char_boundary(off),
+            m.floor_char_boundary(off.min(m.len())),
+            "{off}"
+        );
+        assert_eq!(
+            t.ceil_char_boundary(off),
+            m.ceil_char_boundary(off.min(m.len())),
+            "{off}"
+        );
     }
     assert!(Text::new().is_char_boundary(0) && !Text::new().is_char_boundary(1));
 }
@@ -751,7 +858,10 @@ fn as_refs(batch: &[(Range<usize>, String)]) -> Vec<(Range<usize>, &str)> {
 
 /// A text of `pieces`-ish pieces: random single edits applied to the model in lockstep.
 fn fragmented(rng: &mut Rng, steps: usize) -> (Text, String) {
-    let (mut t, mut m) = (Text::from("seed line\nsecond ünïcode line\n"), String::from("seed line\nsecond ünïcode line\n"));
+    let (mut t, mut m) = (
+        Text::from("seed line\nsecond ünïcode line\n"),
+        String::from("seed line\nsecond ünïcode line\n"),
+    );
     for _ in 0..steps {
         let off = rng.boundary(&m);
         let s = rng.text(3);
@@ -770,9 +880,22 @@ fn fragmented(rng: &mut Rng, steps: usize) -> (Text, String) {
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path")]
+#[cfg_attr(
+    miri,
+    ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path"
+)]
 fn apply_edits_matches_the_model() {
-    let texts: Vec<String> = ["a", "xyz\n", "é", "\n\n", "🦀 crab", "a\r\nb\rc", "line one\nline two\n"].map(String::from).to_vec();
+    let texts: Vec<String> = [
+        "a",
+        "xyz\n",
+        "é",
+        "\n\n",
+        "🦀 crab",
+        "a\r\nb\rc",
+        "line one\nline two\n",
+    ]
+    .map(String::from)
+    .to_vec();
     for seed in 0..BATCH_SEEDS {
         let mut rng = Rng(seed);
         // Small texts (few pieces: the rebuild path) and fragmented ones (the sparse path).
@@ -794,7 +917,10 @@ fn apply_edits_matches_the_model() {
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path")]
+#[cfg_attr(
+    miri,
+    ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path"
+)]
 fn apply_edits_uses_both_strategies() {
     // Same batch on a text with one piece (dense: rebuild) and on a fragmented one (sparse: path copies).
     let mut rng = Rng(9);
@@ -818,12 +944,17 @@ fn apply_edits_uses_both_strategies() {
 const MODEL_CHARS: usize = 3000;
 
 #[test]
-#[cfg_attr(miri, ignore = "char metrics are safe str_indices/std logic: the piece reads are covered by the differentials")]
+#[cfg_attr(
+    miri,
+    ignore = "char metrics are safe str_indices/std logic: the piece reads are covered by the differentials"
+)]
 fn char_to_offset_matches_the_model() {
     // 1-4 byte chars, long enough for the SIMD counter to leave its short-string path, in several
     // chunks (the inserts split the loaded chunk and add their own): every char, the end, and
     // the chars that start a chunk.
-    let mut m: String = (0..MODEL_CHARS).map(|i| ['a', 'é', '日', '🦀'][i * 7 % 4]).collect();
+    let mut m: String = (0..MODEL_CHARS)
+        .map(|i| ['a', 'é', '日', '🦀'][i * 7 % 4])
+        .collect();
     let mut t = Text::from(m.as_str());
     for (at, ins) in [(4, "XY日"), (7, "é🦀"), (1, "z"), (9, "")] {
         let off = t.floor_char_boundary(m.len() * at / 10);
@@ -842,7 +973,9 @@ fn char_to_offset_matches_the_model() {
 
 #[test]
 fn insert_mut_matches_insert() {
-    let texts: Vec<String> = ["a", "é", "xyz\n", "\n", "🦀 crab", "a\r\nb\rc", "", "\r"].map(String::from).to_vec();
+    let texts: Vec<String> = ["a", "é", "xyz\n", "\n", "🦀 crab", "a\r\nb\rc", "", "\r"]
+        .map(String::from)
+        .to_vec();
     let big = "y".repeat(MAX_ADD_BYTES + 1);
     for seed in 0..BATCH_SEEDS / 3 {
         let mut rng = Rng(seed + 100);
@@ -855,8 +988,16 @@ fn insert_mut_matches_insert() {
                 kept.push((t.clone(), m.clone()));
             }
             // Mostly typing at the cursor (extends the piece in place), sometimes elsewhere.
-            let off = if rng.below(4) == 0 { rng.boundary(&m) } else { cursor };
-            let s = if rng.below(160) == 0 { &big } else { &texts[rng.below(texts.len())] };
+            let off = if rng.below(4) == 0 {
+                rng.boundary(&m)
+            } else {
+                cursor
+            };
+            let s = if rng.below(160) == 0 {
+                &big
+            } else {
+                &texts[rng.below(texts.len())]
+            };
             t.insert(off, s);
             let norm = s.replace("\r\n", "\n").replace('\r', "\n");
             m.insert_str(off, &norm);
@@ -885,12 +1026,26 @@ fn insert_mut_edge_cases() {
     // The clone `before` keeps the old version while `t` grows.
     t.insert(3, "d");
     t.insert(4, "e");
-    assert_eq!((t.to_string().as_str(), before.to_string().as_str()), ("abcde", "abc"));
+    assert_eq!(
+        (t.to_string().as_str(), before.to_string().as_str()),
+        ("abcde", "abc")
+    );
 }
 
 #[test]
 fn edits_in_place_match_the_model() {
-    let texts: Vec<String> = ["a", "é", "xyz\n", "\n", "🦀 crab", "a\r\nb\rc", "", "line one\nline two\n"].map(String::from).to_vec();
+    let texts: Vec<String> = [
+        "a",
+        "é",
+        "xyz\n",
+        "\n",
+        "🦀 crab",
+        "a\r\nb\rc",
+        "",
+        "line one\nline two\n",
+    ]
+    .map(String::from)
+    .to_vec();
     for seed in 0..BATCH_SEEDS / 3 {
         let mut rng = Rng(seed + 300);
         let (mut t, mut m) = fragmented(&mut rng, [0, 3, 40][seed as usize % 3]);
@@ -903,7 +1058,12 @@ fn edits_in_place_match_the_model() {
                 // A short range (inside one piece most of the time), a whole line or the empty one.
                 let a = rng.boundary(&m);
                 let n = [0, 1, 2, 5, 40][rng.below(5)];
-                let b = m[a..].char_indices().map(|(i, _)| a + i).chain([m.len()]).nth(n).unwrap_or(m.len());
+                let b = m[a..]
+                    .char_indices()
+                    .map(|(i, _)| a + i)
+                    .chain([m.len()])
+                    .nth(n)
+                    .unwrap_or(m.len());
                 t.delete(a..b);
                 m.replace_range(a..b, "");
             } else {
@@ -931,7 +1091,10 @@ fn delete_mut_edge_cases() {
     assert!(t.ptr_eq(&before), "empty range: same version");
     t.delete(0..1);
     t.delete(0..t.len());
-    assert_eq!((t.to_string().as_str(), before.to_string().as_str()), ("", "héllo wörld"));
+    assert_eq!(
+        (t.to_string().as_str(), before.to_string().as_str()),
+        ("", "héllo wörld")
+    );
     t.delete(0..0);
     assert!(t.is_empty());
 }
@@ -962,21 +1125,36 @@ fn insert_mut_rejects_out_of_bounds() {
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path")]
+#[cfg_attr(
+    miri,
+    ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path"
+)]
 fn apply_edits_clustered_in_a_fragmented_text() {
     let mut rng = Rng(21);
     let (frag, fm) = fragmented(&mut rng, FRAG_STEPS);
     assert!(tree::min_pieces(frag.root()) > 5 * REBUILD_PIECES_PER_EDIT);
-    let texts: Vec<String> = ["a", "xyz\n", "é", "\n\n", "line one\nline two\n"].map(String::from).to_vec();
+    let texts: Vec<String> = ["a", "xyz\n", "é", "\n\n", "line one\nline two\n"]
+        .map(String::from)
+        .to_vec();
     // Windows at the start, in the middle and at the end: a small span takes the cluster path, a
     // wide one (whole text) falls back to path copies; both must match the model.
     let (end, mid) = (fm.len(), fm.len() / 2);
     // Also spans of ~45% (rejected by the density estimate) and of ~15% (passes it, but holds
     // more pieces than the budget: rejected by the count).
-    for (lo, hi) in [(0, 40), (mid, mid + 60), (end - 40, end), (0, end), (0, end * 45 / 100), (0, end * 15 / 100), (mid, mid + end / 20)] {
+    for (lo, hi) in [
+        (0, 40),
+        (mid, mid + 60),
+        (end - 40, end),
+        (0, end),
+        (0, end * 45 / 100),
+        (0, end * 15 / 100),
+        (mid, mid + end / 20),
+    ] {
         let (lo, hi) = (fm.floor_char_boundary(lo), fm.floor_char_boundary(hi));
         let mut batch = random_batch(&mut rng, &fm[lo..hi], 6, &texts);
-        batch.iter_mut().for_each(|(r, _)| *r = r.start + lo..r.end + lo);
+        batch
+            .iter_mut()
+            .for_each(|(r, _)| *r = r.start + lo..r.end + lo);
         let edits = as_refs(&batch);
         let out = frag.apply_edits(&edits);
         let mut model = fm.clone();
@@ -987,7 +1165,10 @@ fn apply_edits_clustered_in_a_fragmented_text() {
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path")]
+#[cfg_attr(
+    miri,
+    ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path"
+)]
 fn apply_edits_edge_cases() {
     let mut rng = Rng(4);
     let t = Text::from("hello\nworld\n");
@@ -995,18 +1176,34 @@ fn apply_edits_edge_cases() {
     assert!(t.apply_edits(&[]).ptr_eq(&t));
     assert!(t.apply_edits(&[(3..3, ""), (5..5, "")]).ptr_eq(&t));
     // Inserts at one offset apply in order; an edit may start where the previous one ends.
-    let out = t.apply_edits(&[(0..0, "a"), (0..0, "b"), (0..2, "X"), (2..2, "Y"), (12..12, "!")]);
+    let out = t.apply_edits(&[
+        (0..0, "a"),
+        (0..0, "b"),
+        (0..2, "X"),
+        (2..2, "Y"),
+        (12..12, "!"),
+    ]);
     assert_same(&out, "abXYllo\nworld\n!", &mut rng, true);
     // Everything deleted; insertion into the empty text; \r\n and \r normalized.
     assert_same(&t.apply_edits(&[(0..12, "")]), "", &mut rng, true);
-    assert_same(&Text::new().apply_edits(&[(0..0, "x\r\ny\rz")]), "x\ny\nz", &mut rng, true);
+    assert_same(
+        &Text::new().apply_edits(&[(0..0, "x\r\ny\rz")]),
+        "x\ny\nz",
+        &mut rng,
+        true,
+    );
     // A replacement past MAX_ADD_BYTES gets an exact chunk of its own, for both strategies.
     let big = "0123456789\n".repeat(MAX_ADD_BYTES / 8);
     let model = format!("{big}{}", "hello\nworld\n");
     assert_same(&t.apply_edits(&[(0..0, &big)]), &model, &mut rng, false);
     let (frag, fm) = fragmented(&mut rng, FRAG_STEPS / 2);
     let out = frag.apply_edits(&[(1..1, &big)]);
-    assert_same(&out, &format!("{}{big}{}", &fm[..1], &fm[1..]), &mut rng, false);
+    assert_same(
+        &out,
+        &format!("{}{big}{}", &fm[..1], &fm[1..]),
+        &mut rng,
+        false,
+    );
     // Persistence: the source version is unchanged.
     assert_same(&t, "hello\nworld\n", &mut rng, true);
 }
@@ -1053,12 +1250,22 @@ fn apply_edits_rejects_cutting_a_char_on_the_sparse_path() {
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path")]
+#[cfg_attr(
+    miri,
+    ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path"
+)]
 fn rebuild_choice_follows_the_piece_count() {
     let mut rng = Rng(8);
     // A single piece: the height alone says dense; no rebuild below the minimum batch.
     let one = Text::from("a\nb\n");
-    assert_eq!((one.chunks().count(), one.rebuild_wins(REBUILD_MIN_EDITS - 1), one.rebuild_wins(REBUILD_MIN_EDITS)), (1, false, true));
+    assert_eq!(
+        (
+            one.chunks().count(),
+            one.rebuild_wins(REBUILD_MIN_EDITS - 1),
+            one.rebuild_wins(REBUILD_MIN_EDITS)
+        ),
+        (1, false, true)
+    );
     assert!(!Text::new().rebuild_wins(0));
     // Fragmented: the height bounds hold, a tiny batch is sparse by the bounds alone, and around
     // `pieces / REBUILD_PIECES_PER_EDIT` edits the exact count decides.
@@ -1067,14 +1274,24 @@ fn rebuild_choice_follows_the_piece_count() {
     assert!(tree::min_pieces(t.root()) <= pieces && pieces < tree::max_pieces(t.root()));
     assert!(!t.rebuild_wins(REBUILD_MIN_EDITS));
     let threshold = pieces.div_ceil(REBUILD_PIECES_PER_EDIT);
-    assert!(t.rebuild_wins(threshold), "{threshold} edits for {pieces} pieces");
-    assert!(!t.rebuild_wins(threshold - 1), "{} edits for {pieces} pieces", threshold - 1);
+    assert!(
+        t.rebuild_wins(threshold),
+        "{threshold} edits for {pieces} pieces"
+    );
+    assert!(
+        !t.rebuild_wins(threshold - 1),
+        "{} edits for {pieces} pieces",
+        threshold - 1
+    );
     // Plenty of edits: dense by the bounds alone.
     assert!(t.rebuild_wins(tree::max_pieces(t.root())));
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path")]
+#[cfg_attr(
+    miri,
+    ignore = "batch and rebuild strategy logic, no unsafe: piece reads and Piece::sub are covered by the differentials and apply_edits_rejects_cutting_a_char_on_the_sparse_path"
+)]
 fn piece_count_bounds_hold_on_every_shape() {
     let mut rng = Rng(21);
     let mut t = Text::new();
@@ -1082,7 +1299,10 @@ fn piece_count_bounds_hold_on_every_shape() {
         t.insert(rng.boundary(&t.to_string()), "x\ny");
         if step % 7 == 0 {
             let (n, h) = (t.chunks().count(), tree::height(t.root()));
-            assert!(tree::min_pieces(t.root()) <= n && n <= tree::max_pieces(t.root()), "{n} pieces, height {h}");
+            assert!(
+                tree::min_pieces(t.root()) <= n && n <= tree::max_pieces(t.root()),
+                "{n} pieces, height {h}"
+            );
             let at_most = |k| tree::has_at_most_in(t.root(), 0, t.len(), k);
             assert!(at_most(n) && (n == 0 || !at_most(n - 1)));
         }
@@ -1143,14 +1363,25 @@ fn compact_merges_runs_up_to_max() {
     tree::check(&c.root);
     assert_eq!(c.chunks().collect::<Vec<_>>(), ["01x23", "x45x", "67x89"]);
     let one = t.compact(usize::MAX);
-    assert_eq!((one.piece_count(), one.to_string()), (1, "01x23x45x67x89".to_string()));
+    assert_eq!(
+        (one.piece_count(), one.to_string()),
+        (1, "01x23x45x67x89".to_string())
+    );
     // Merged runs live in owned chunks sized to the run.
     assert!(one.memory_bytes() >= 14);
     // Longer pieces than `max` stay as they are, shared.
-    let big = Text::from("a".repeat(100).as_str()).ins(50, "b").ins(0, "c");
-    assert_eq!(big.compact(10).chunks().map(str::len).collect::<Vec<_>>(), [1, 50, 1, 50]);
+    let big = Text::from("a".repeat(100).as_str())
+        .ins(50, "b")
+        .ins(0, "c");
+    assert_eq!(
+        big.compact(10).chunks().map(str::len).collect::<Vec<_>>(),
+        [1, 50, 1, 50]
+    );
     assert!(big.compact(10).ptr_eq(&big));
-    assert_eq!(big.compact(60).chunks().map(str::len).collect::<Vec<_>>(), [52, 50]);
+    assert_eq!(
+        big.compact(60).chunks().map(str::len).collect::<Vec<_>>(),
+        [52, 50]
+    );
     // The add chunk survives: typing goes on after compacting.
     let typed = one.ins(one.len(), "!");
     assert_eq!(typed.to_string(), "01x23x45x67x89!");
@@ -1159,7 +1390,14 @@ fn compact_merges_runs_up_to_max() {
 #[test]
 fn piece_chunk_and_memory_counts() {
     let empty = Text::new();
-    assert_eq!((empty.piece_count(), empty.chunk_count(), empty.memory_bytes()), (0, 0, 0));
+    assert_eq!(
+        (
+            empty.piece_count(),
+            empty.chunk_count(),
+            empty.memory_bytes()
+        ),
+        (0, 0, 0)
+    );
     let t = Text::from("hello\nworld");
     assert_eq!((t.piece_count(), t.chunk_count()), (1, 1));
     assert!(t.memory_bytes() >= 11 + 4);

@@ -60,7 +60,10 @@ pub(super) fn get_histtype(name: &str, firstc: Option<char>) -> Option<usize> {
     if name.is_empty() {
         return hist_char2type(firstc.unwrap_or('\0'));
     }
-    if let Some(i) = HISTORY_NAMES.iter().position(|n| n.len() >= name.len() && n[..name.len()].eq_ignore_ascii_case(name)) {
+    if let Some(i) = HISTORY_NAMES
+        .iter()
+        .position(|n| n.len() >= name.len() && n[..name.len()].eq_ignore_ascii_case(name))
+    {
         return Some(i);
     }
     let mut chars = name.chars();
@@ -94,7 +97,12 @@ impl History {
     /// end with a new number.
     fn in_history(&mut self, t: usize, s: &str, sep: char) -> bool {
         let l = &mut self.lists[t];
-        let Some(i) = l.iter().rposition(|h| h.text == s && (t != HIST_SEARCH || h.sep == sep)) else { return false };
+        let Some(i) = l
+            .iter()
+            .rposition(|h| h.text == s && (t != HIST_SEARCH || h.sep == sep))
+        else {
+            return false;
+        };
         let mut h = l.remove(i);
         self.hisnum[t] += 1;
         h.num = self.hisnum[t];
@@ -126,7 +134,13 @@ impl History {
             l.remove(0);
         }
         self.hisnum[t] += 1;
-        l.push(HistEntry { num: self.hisnum[t], text: s.to_string(), sep, timestamp: crate::editor::undo::now(), additional: Default::default() });
+        l.push(HistEntry {
+            num: self.hisnum[t],
+            text: s.to_string(),
+            sep,
+            timestamp: crate::editor::undo::now(),
+            additional: Default::default(),
+        });
         if t == HIST_SEARCH && in_map.is_some() {
             self.last_maptick = in_map;
         }
@@ -137,7 +151,9 @@ impl History {
         if self.hislen == 0 {
             return -1;
         }
-        self.lists[t].last().map_or(if self.emptied[t] { 0 } else { -1 }, |h| h.num)
+        self.lists[t]
+            .last()
+            .map_or(if self.emptied[t] { 0 } else { -1 }, |h| h.num)
     }
 
     /// `calc_hist_idx`: the entry with number `num` (> 0), or the one `-num` from the newest (< 0).
@@ -176,7 +192,9 @@ impl History {
 
     /// `del_history_idx`.
     pub fn del_idx(&mut self, t: usize, num: i64) -> bool {
-        let Some(i) = self.calc_idx(t, num) else { return false };
+        let Some(i) = self.calc_idx(t, num) else {
+            return false;
+        };
         // The newest search goes: the next one of the same keys does not replace another.
         if t == HIST_SEARCH && i + 1 == self.lists[t].len() {
             self.last_maptick = None;
@@ -229,18 +247,32 @@ mod tests {
         h.list(t).iter().map(|e| (e.num, e.text.as_str())).collect()
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn entries_move_to_the_end_and_the_oldest_go_first() {
         let mut h = History::default();
         h.add(HIST_CMD, "a", '\0', None);
-        assert!(texts(&h, HIST_CMD).is_empty(), "no table before init_history");
+        assert!(
+            texts(&h, HIST_CMD).is_empty(),
+            "no table before init_history"
+        );
         h.init(3);
         for s in ["a", "b", "c", "a", "d"] {
             h.add(HIST_CMD, s, '\0', None);
         }
         assert_eq!(texts(&h, HIST_CMD), [(3, "c"), (4, "a"), (5, "d")]);
-        assert_eq!((h.calc_idx(HIST_CMD, -1), h.calc_idx(HIST_CMD, -3), h.calc_idx(HIST_CMD, -4), h.calc_idx(HIST_CMD, 4)), (Some(2), Some(0), None, Some(1)));
+        assert_eq!(
+            (
+                h.calc_idx(HIST_CMD, -1),
+                h.calc_idx(HIST_CMD, -3),
+                h.calc_idx(HIST_CMD, -4),
+                h.calc_idx(HIST_CMD, 4)
+            ),
+            (Some(2), Some(0), None, Some(1))
+        );
         // A search is the same entry only with the same separator.
         h.add(HIST_SEARCH, "x", '/', None);
         h.add(HIST_SEARCH, "x", '?', None);
@@ -257,6 +289,14 @@ mod tests {
         h.add(HIST_CMD, "e", '\0', None);
         assert_eq!(texts(&h, HIST_CMD), [(6, "e")]);
         assert!(h.del_matching(HIST_CMD, |s| s == "e") && h.newest(HIST_CMD) == -1);
-        assert_eq!((get_histtype("SE", None), get_histtype("", None), get_histtype("", Some(':')), get_histtype("x", None)), (Some(HIST_SEARCH), Some(HIST_SEARCH), Some(HIST_CMD), None));
+        assert_eq!(
+            (
+                get_histtype("SE", None),
+                get_histtype("", None),
+                get_histtype("", Some(':')),
+                get_histtype("x", None)
+            ),
+            (Some(HIST_SEARCH), Some(HIST_SEARCH), Some(HIST_CMD), None)
+        );
     }
 }

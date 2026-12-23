@@ -16,7 +16,6 @@ use piece_tree::Text;
 use super::buffers::{Mark, ULine};
 use super::{Editor, VKind};
 
-
 /// `uh_cursor.lnum == 0`: a change made with no meaningful cursor (another buffer, in the autocommand window).
 pub(super) const NO_CURSOR: usize = usize::MAX;
 /// A Visual selection as `Editor::visual_pos` gives it: kind, anchor and cursor as line and byte column.
@@ -128,11 +127,19 @@ pub(super) fn now() -> i64 {
     #[cfg(miri)]
     return 0;
     #[cfg(not(miri))]
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64)
 }
 
 impl Header {
-    fn new(seq: usize, time: i64, cursor: (usize, usize), emptybuf: bool, before_ver: usize) -> Self {
+    fn new(
+        seq: usize,
+        time: i64,
+        cursor: (usize, usize),
+        emptybuf: bool,
+        before_ver: usize,
+    ) -> Self {
         Self {
             entries: Vec::new(),
             getbot: None,
@@ -187,7 +194,9 @@ impl UndoTree {
             if let Some(i) = h.getbot.take() {
                 let e = &mut h.entries[i];
                 // `E440`/`E441` cannot happen here: a bad `bot` assumes all the lines were deleted, as the C code does.
-                let bot = (e.top + e.size + 1 + line_count).checked_sub(e.lcount).filter(|&b| (1..=line_count).contains(&b));
+                let bot = (e.top + e.size + 1 + line_count)
+                    .checked_sub(e.lcount)
+                    .filter(|&b| (1..=line_count).contains(&b));
                 e.bot = bot.unwrap_or(e.top + 1);
             }
         }
@@ -276,13 +285,23 @@ impl UndoTree {
 
     /// `u_unchanged`: the buffer was just written or read, so undoing any step makes it modified.
     pub fn unchanged(&mut self) {
-        self.headers.iter_mut().filter(|h| !h.freed).for_each(|h| h.changed = true);
+        self.headers
+            .iter_mut()
+            .filter(|h| !h.freed)
+            .for_each(|h| h.changed = true);
     }
 
     /// `u_savecommon` without the reload case: saves the lines between `top` and `bot` (see the module header) for the change
     /// about to be made; `newbot` is the new bottom line, 0 when not known; `ver` is the `Document` version it starts from.
     /// Returns whether it made a header.
-    pub fn save(&mut self, (top, bot, newbot): (usize, usize, usize), line_count: usize, cursor: (usize, usize), src: Option<(Text, usize)>, ver: usize) -> bool {
+    pub fn save(
+        &mut self,
+        (top, bot, newbot): (usize, usize, usize),
+        line_count: usize,
+        cursor: (usize, usize),
+        src: Option<(Text, usize)>,
+        ver: usize,
+    ) -> bool {
         let size = bot - top - 1;
         let mut made = false;
         if self.synced {
@@ -355,7 +374,11 @@ impl UndoTree {
                     let k = n - 1 - i;
                     let e = h.entries[k].clone();
                     // Lines were inserted or deleted since, or the line is part of a multi-line save: give up.
-                    let moved = if h.getbot == Some(k) { e.lcount != line_count } else { e.top + e.size + 1 != if e.bot == 0 { line_count + 1 } else { e.bot } };
+                    let moved = if h.getbot == Some(k) {
+                        e.lcount != line_count
+                    } else {
+                        e.top + e.size + 1 != if e.bot == 0 { line_count + 1 } else { e.bot }
+                    };
                     if moved || (e.size > 1 && top >= e.top && top + 2 <= e.top + e.size + 1) {
                         break;
                     }
@@ -384,7 +407,13 @@ impl UndoTree {
             self.getbot(line_count);
         }
         let h = &mut self.headers[self.newhead.expect("an open header")];
-        let mut e = Entry { top, bot: 0, size, lcount: 0, src: if size > 0 { src } else { None } };
+        let mut e = Entry {
+            top,
+            bot: 0,
+            size,
+            lcount: 0,
+            src: if size > 0 { src } else { None },
+        };
         let mut wait = false;
         if newbot != 0 {
             e.bot = newbot;
@@ -427,7 +456,8 @@ impl UndoTree {
                 let h = &self.headers[id];
                 (h.prev, h.alt_next, h.alt_prev, h.next)
             };
-            let walk = |t: &Self, x: usize| t.headers[x].walk != nomark && t.headers[x].walk != mark;
+            let walk =
+                |t: &Self, x: usize| t.headers[x].walk != nomark && t.headers[x].walk != mark;
             if prev.is_none() && self.headers[id].walk != nomark && self.headers[id].walk != mark {
                 let h = &self.headers[id];
                 let mut line = format!("{:6} {:7}  {}", h.seq, changes, fmt_time(h.time, now));
@@ -465,10 +495,24 @@ impl UndoTree {
     /// move (the entries are applied to it in order, as Neovim does, to compare lines for the cursor), `cursor_line` the
     /// cursor line (0-based) and `text_empty` whether the text after the move is empty.
     /// `undo`: the step goes back, which puts the cursor where it was before the change (#5989).
-    pub fn swap(&mut self, seq: usize, mut text: Text, cursor_line: usize, text_empty: bool, undo: bool) -> Moved {
+    pub fn swap(
+        &mut self,
+        seq: usize,
+        mut text: Text,
+        cursor_line: usize,
+        text_empty: bool,
+        undo: bool,
+    ) -> Moved {
         let h = &mut self.headers[seq];
         // `NO_CURSOR` is line 0.
-        let (uh_line, uh_col) = (if h.cursor.0 == NO_CURSOR { 0 } else { h.cursor.0 as i64 + 1 }, h.cursor.1);
+        let (uh_line, uh_col) = (
+            if h.cursor.0 == NO_CURSOR {
+                0
+            } else {
+                h.cursor.0 as i64 + 1
+            },
+            h.cursor.1,
+        );
         let mut lc = text.line_count();
         let (mut old, mut new) = (0, 0);
         let mut cur = cursor_line as i64 + 1;
@@ -487,7 +531,12 @@ impl UndoTree {
                 newlnum = -1;
             } else if top < newlnum {
                 let mut i = 0;
-                while i < newsize && i < oldsize && e.src.as_ref().is_some_and(|(t, f)| t.line(f + i) == text.line(e.top + i)) {
+                while i < newsize
+                    && i < oldsize
+                    && e.src
+                        .as_ref()
+                        .is_some_and(|(t, f)| t.line(f + i) == text.line(e.top + i))
+                {
                     i += 1;
                 }
                 if i == newsize && newlnum == i64::MAX && k + 1 == count {
@@ -502,8 +551,14 @@ impl UndoTree {
             let empty_buffer = oldsize > 0 && oldsize >= lc;
             text = del_lines(&text, e.top, oldsize);
             if let Some((t, f)) = e.src.as_ref().filter(|_| newsize > 0) {
-                let lines = t.slice(t.line_to_offset(*f)..t.line_end(f + newsize - 1)).into_owned();
-                text = if empty_buffer && e.top == 0 { Text::from(lines.as_str()) } else { ins_lines(&text, e.top, &lines) };
+                let lines = t
+                    .slice(t.line_to_offset(*f)..t.line_end(f + newsize - 1))
+                    .into_owned();
+                text = if empty_buffer && e.top == 0 {
+                    Text::from(lines.as_str())
+                } else {
+                    ins_lines(&text, e.top, &lines)
+                };
             }
             regions.push((e.top, oldsize, newsize));
             // `'[` and `']`.
@@ -538,9 +593,22 @@ impl UndoTree {
         if undo && uh_line >= 1 && uh_line <= lc.max(1) as i64 {
             line = uh_line;
         }
-        let col = if uh_line == line { Col::Header(uh_col) } else { Col::Wanted };
+        let col = if uh_line == line {
+            Col::Header(uh_col)
+        } else {
+            Col::Wanted
+        };
         let lc = lc as i64;
-        Moved { old, new, line: line as usize - 1, col, op_start: op_start.min(lc) as usize, op_end: op_end.min(lc) as usize, regions, text }
+        Moved {
+            old,
+            new,
+            line: line as usize - 1,
+            col,
+            op_start: op_start.min(lc) as usize,
+            op_end: op_end.min(lc) as usize,
+            regions,
+            text,
+        }
     }
 }
 
@@ -606,7 +674,14 @@ pub(super) fn ctime_string(tt: i64) -> String {
     };
     let mut buf = [0u8; 80];
     // SAFETY: see above.
-    let n = unsafe { libc::strftime(buf.as_mut_ptr().cast(), buf.len(), c"%a %b %d %H:%M:%S %Y".as_ptr(), &tm) };
+    let n = unsafe {
+        libc::strftime(
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            c"%a %b %d %H:%M:%S %Y".as_ptr(),
+            &tm,
+        )
+    };
     String::from_utf8_lossy(&buf[..n]).into_owned()
 }
 
@@ -616,7 +691,11 @@ pub(super) fn fmt_time(tt: i64, now: i64) -> String {
     if age < 100 {
         return format!("{age} second{} ago", if age == 1 { "" } else { "s" });
     }
-    let fmt = if age < 60 * 60 * 12 { c"%H:%M:%S" } else { c"%Y/%m/%d %H:%M:%S" };
+    let fmt = if age < 60 * 60 * 12 {
+        c"%H:%M:%S"
+    } else {
+        c"%Y/%m/%d %H:%M:%S"
+    };
     let t = tt as libc::time_t;
     // SAFETY: `tm` is plain data that `localtime_r` fills in, and `strftime` writes at most `buf.len()` bytes and
     // reads the NUL-terminated format.
@@ -641,13 +720,27 @@ impl Editor {
     }
 
     /// `u_savecommon` for a buffer that will have `lc` lines by then (`:s` saves line by line before it changes the text).
-    pub(super) fn u_savecommon_lc(&mut self, top: usize, bot: usize, newbot: usize, lc: usize) -> bool {
+    pub(super) fn u_savecommon_lc(
+        &mut self,
+        top: usize,
+        bot: usize,
+        newbot: usize,
+        lc: usize,
+    ) -> bool {
         let src = Some((self.buf.doc.text().clone(), top));
         self.u_savecommon_src(top, bot, newbot, lc, src, None)
     }
 
     /// `u_savecommon` where the lines saved are `src` (a text and the 0-based index of the first line in it).
-    pub(super) fn u_savecommon_src(&mut self, top: usize, bot: usize, newbot: usize, lc: usize, src: Option<(Text, usize)>, cursor: Option<(usize, usize)>) -> bool {
+    pub(super) fn u_savecommon_src(
+        &mut self,
+        top: usize,
+        bot: usize,
+        newbot: usize,
+        lc: usize,
+        src: Option<(Text, usize)>,
+        cursor: Option<(usize, usize)>,
+    ) -> bool {
         if top >= bot || bot > lc + 1 {
             return false;
         }
@@ -660,15 +753,26 @@ impl Editor {
             return false;
         }
         // `change_warning`: the first change of a 'readonly' buffer warns once, after `FileChangedRO` (which may reset 'readonly').
-        if !self.buf.did_warn && !self.buf.is_dirty() && !self.au.busy && self.buf.opts.readonly && {
-            let id = self.buf.id;
-            self.buf.ro_locked += 1;
-            self.apply_autocmds(super::script::auevents::EVENT_FILECHANGEDRO, None, None, false, Some(id));
-            if let Some(b) = self.buffer_mut(id) {
-                b.ro_locked -= 1;
+        if !self.buf.did_warn
+            && !self.buf.is_dirty()
+            && !self.au.busy
+            && self.buf.opts.readonly
+            && {
+                let id = self.buf.id;
+                self.buf.ro_locked += 1;
+                self.apply_autocmds(
+                    super::script::auevents::EVENT_FILECHANGEDRO,
+                    None,
+                    None,
+                    false,
+                    Some(id),
+                );
+                if let Some(b) = self.buffer_mut(id) {
+                    b.ro_locked -= 1;
+                }
+                self.buf.opts.readonly
             }
-            self.buf.opts.readonly
-        } {
+        {
             // `msg_source` writes where the script is, and the warning follows on the same line, at column 20.
             let mut head = self.scripts.error_header();
             let text = "W10: Warning: Changing a readonly file";
@@ -687,7 +791,14 @@ impl Editor {
         }
         // `uh_cursor = atom_origin_pos(buf)`: the cursor before the action, else where the change is made; in the autocommand window
         // (`is_ctx_win`) there is no meaningful cursor: line 0 (`usize::MAX` here, `NO_CURSOR`).
-        let cursor = self.atom_origin_pos().or(cursor).unwrap_or(if self.in_aucmd_win() { (NO_CURSOR, 0) } else { (self.win.line, self.win.col) });
+        let cursor = self
+            .atom_origin_pos()
+            .or(cursor)
+            .unwrap_or(if self.in_aucmd_win() {
+                (NO_CURSOR, 0)
+            } else {
+                (self.win.line, self.win.col)
+            });
         self.buf.undo.levels = self.buf.opts.undolevels;
         let ver = self.buf.doc.seq();
         if self.buf.undo.save((top, bot, newbot), lc, cursor, src, ver) {
@@ -710,19 +821,33 @@ impl Editor {
 
     /// Marks `a`-`z` as (name, line, column) in `text`.
     pub(super) fn named_marks(&self, _text: &Text) -> Vec<(char, usize, usize)> {
-        let mut v: Vec<_> = self.buf.marks.iter().filter(|(m, _)| m.is_ascii_lowercase()).map(|(&m, mk)| (m, mk.line, mk.col)).collect();
+        let mut v: Vec<_> = self
+            .buf
+            .marks
+            .iter()
+            .filter(|(m, _)| m.is_ascii_lowercase())
+            .map(|(&m, mk)| (m, mk.line, mk.col))
+            .collect();
         v.sort_unstable();
         v
     }
 
     /// The last Visual selection as line and byte column pairs in `text`.
     pub(super) fn visual_pos(&self, _text: &Text) -> Option<VisualPos> {
-        self.buf.last_visual.map(|(k, a, b)| (k, (a.line, a.col), (b.line, b.col)))
+        self.buf
+            .last_visual
+            .map(|(k, a, b)| (k, (a.line, a.col), (b.line, b.col)))
     }
 
     /// What `u_undoredo` does around the text that `Document` moved: `'[` `']`, marks `a`-`z` (`mark_adjust`, then the ones
     /// the header kept), the Visual selection, the jump mark and the cursor. `moved` has what the entries did to `before`.
-    pub(super) fn undoredo_marks(&mut self, seq: usize, moved: &Moved, named: Vec<(char, usize, usize)>, visual: Option<VisualPos>) {
+    pub(super) fn undoredo_marks(
+        &mut self,
+        seq: usize,
+        moved: &Moved,
+        named: Vec<(char, usize, usize)>,
+        visual: Option<VisualPos>,
+    ) {
         // `mark_adjust(top + 1, top + oldsize, MAXLNUM, newsize - oldsize)` for every entry: a mark in the lines that go is deleted
         // (`'<` and `'>` go to the first of them).
         for &(top, old, new) in &moved.regions {
@@ -738,14 +863,28 @@ impl Editor {
             if old > 0 || new > 0 {
                 self.diff_changed(top as i64 + 1);
                 self.cursormoved_changed(top, top + old, new as isize - old as isize);
-                self.buf.marks.insert('.', Mark { line: top, col: 0, coladd: 0 });
+                self.buf.marks.insert(
+                    '.',
+                    Mark {
+                        line: top,
+                        col: 0,
+                        coladd: 0,
+                    },
+                );
                 self.add_change();
             }
         }
         let h = &mut self.buf.undo.headers[seq];
         let kept = mem::replace(&mut h.namedm, named);
         for (m, l, c) in kept {
-            self.buf.marks.insert(m, Mark { line: l, col: c, coladd: 0 });
+            self.buf.marks.insert(
+                m,
+                Mark {
+                    line: l,
+                    col: c,
+                    coladd: 0,
+                },
+            );
         }
         let h = &mut self.buf.undo.headers[seq];
         let restored = h.visual.take().map(|v| (v, visual));
@@ -755,13 +894,42 @@ impl Editor {
         }
         if let Some(((k, a, b), _)) = restored {
             let (pa, pb) = (a, b);
-            self.buf.last_visual = Some((k, Mark { line: a.0, col: a.1, coladd: 0 }, Mark { line: b.0, col: b.1, coladd: 0 }));
+            self.buf.last_visual = Some((
+                k,
+                Mark {
+                    line: a.0,
+                    col: a.1,
+                    coladd: 0,
+                },
+                Mark {
+                    line: b.0,
+                    col: b.1,
+                    coladd: 0,
+                },
+            ));
             let ((l1, c1), (l2, c2)) = if pa <= pb { (pa, pb) } else { (pb, pa) };
-            self.buf.marks.insert('<', Mark { line: l1, col: c1, coladd: 0 });
-            self.buf.marks.insert('>', Mark { line: l2, col: c2, coladd: 0 });
+            self.buf.marks.insert(
+                '<',
+                Mark {
+                    line: l1,
+                    col: c1,
+                    coladd: 0,
+                },
+            );
+            self.buf.marks.insert(
+                '>',
+                Mark {
+                    line: l2,
+                    col: c2,
+                    coladd: 0,
+                },
+            );
         }
         self.check_visual_pos();
-        let (s, e) = (self.mark_off(moved.op_start.saturating_sub(1), 0), self.mark_off(moved.op_end.saturating_sub(1), 0));
+        let (s, e) = (
+            self.mark_off(moved.op_start.saturating_sub(1), 0),
+            self.mark_off(moved.op_end.saturating_sub(1), 0),
+        );
         self.set_op_marks(s, e);
         // The cursor: on the line found, at the column the change began at or where `beginline(BL_SOL | BL_FIX)` goes.
         self.win.line = moved.line;
@@ -795,8 +963,16 @@ impl Editor {
         if self.buf.u_line.as_ref().is_some_and(|u| u.line == line) || line >= text.line_count() {
             return;
         }
-        let col = col.unwrap_or(if self.win.line == line { self.win.col } else { 0 });
-        self.buf.u_line = Some(ULine { line, text: text.line(line).to_string(), col });
+        let col = col.unwrap_or(if self.win.line == line {
+            self.win.col
+        } else {
+            0
+        });
+        self.buf.u_line = Some(ULine {
+            line,
+            text: text.line(line).to_string(),
+            col,
+        });
     }
 
     /// `u_clearline`: `U` has nothing to bring back (lines were added or taken away, or the text was read again).
@@ -807,7 +983,12 @@ impl Editor {
     /// `u_undoline`, the `U` command: the line kept swaps with the line as it is, so `U` undoes itself; the cursor takes the
     /// column kept and the column it had goes in its place.
     pub(super) fn u_undoline(&mut self) {
-        let Some(ul) = self.buf.u_line.clone().filter(|u| u.line < self.line_count()) else {
+        let Some(ul) = self
+            .buf
+            .u_line
+            .clone()
+            .filter(|u| u.line < self.line_count())
+        else {
             return self.beep_flush();
         };
         // A step of its own, as every `u_save*` call, but it does not touch the line kept.
@@ -820,7 +1001,11 @@ impl Editor {
         // `changed_bytes(lnum, 0)`.
         self.set_dot(start);
         let on_line = self.win.line == ul.line;
-        self.buf.u_line = Some(ULine { line: ul.line, text: old, col: if on_line { self.win.col } else { ul.col } });
+        self.buf.u_line = Some(ULine {
+            line: ul.line,
+            text: old,
+            col: if on_line { self.win.col } else { ul.col },
+        });
         (self.win.line, self.win.col) = (ul.line, ul.col);
         self.clamp_normal();
     }
@@ -876,7 +1061,10 @@ impl Editor {
             while i < items.len() && items[i].line == line {
                 let it = &items[i];
                 // `u_savesub`: the line as the buffer holds it.
-                let src = it.half.as_deref().map_or_else(|| (before.clone(), line), |h| (Text::from(h), 0));
+                let src = it
+                    .half
+                    .as_deref()
+                    .map_or_else(|| (before.clone(), line), |h| (Text::from(h), 0));
                 for _ in 0..it.crs {
                     self.u_savecommon_src(lnum - 1, lnum, lnum + 1, lc, None, Some((lnum - 1, 0)));
                     lc += 1;
@@ -886,15 +1074,36 @@ impl Editor {
                 if !*did_save {
                     // `u_save_cursor()`: the line is kept for `U` too, with column 0 (`do_sub` has put the cursor there).
                     self.u_saveline_in(lnum - 1, before, Some(0));
-                    self.u_savecommon_src(lnum - 1, lnum + 1, 0, lc, Some((before.clone(), line)), Some((lnum - 1, 0)));
+                    self.u_savecommon_src(
+                        lnum - 1,
+                        lnum + 1,
+                        0,
+                        lc,
+                        Some((before.clone(), line)),
+                        Some((lnum - 1, 0)),
+                    );
                     *did_save = true;
                 }
                 open = true;
                 last = i;
                 if it.takes > 0 {
-                    self.u_savecommon_src(lnum - 1, lnum + 1, lnum + 1, lc, Some(src), Some((lnum - 1, 0)));
+                    self.u_savecommon_src(
+                        lnum - 1,
+                        lnum + 1,
+                        lnum + 1,
+                        lc,
+                        Some(src),
+                        Some((lnum - 1, 0)),
+                    );
                     let newbot = if it.takes == lc { 2 } else { lnum + 1 };
-                    self.u_savecommon_src(lnum, lnum + 1 + it.takes, newbot, lc, Some((before.clone(), line + 1)), Some((lnum - 1, 0)));
+                    self.u_savecommon_src(
+                        lnum,
+                        lnum + 1 + it.takes,
+                        newbot,
+                        lc,
+                        Some((before.clone(), line + 1)),
+                        Some((lnum - 1, 0)),
+                    );
                     self.marks_delete_lines(line + 1, it.takes);
                     lc -= it.takes;
                     shift -= it.takes as isize;
@@ -903,8 +1112,18 @@ impl Editor {
                 i += 1;
             }
             if open {
-                let src = items[last].half.as_deref().map_or_else(|| (before.clone(), line), |h| (Text::from(h), 0));
-                self.u_savecommon_src(lnum - 1, lnum + 1, lnum + 1, lc, Some(src), Some((lnum - 1, 0)));
+                let src = items[last]
+                    .half
+                    .as_deref()
+                    .map_or_else(|| (before.clone(), line), |h| (Text::from(h), 0));
+                self.u_savecommon_src(
+                    lnum - 1,
+                    lnum + 1,
+                    lnum + 1,
+                    lc,
+                    Some(src),
+                    Some((lnum - 1, 0)),
+                );
             }
         }
     }
@@ -990,7 +1209,14 @@ impl Editor {
         }
         let dropped = self.buf.doc.drop_history_before(keep);
         debug_assert!(dropped, "the current version is in the subtree");
-        for h in self.buf.undo.headers.iter_mut().skip(1).filter(|h| !h.freed) {
+        for h in self
+            .buf
+            .undo
+            .headers
+            .iter_mut()
+            .skip(1)
+            .filter(|h| !h.freed)
+        {
             (h.before_ver, h.ver) = (id[h.before_ver], id[h.ver]);
             debug_assert!(h.before_ver != DROPPED && h.ver != DROPPED);
         }
@@ -1000,7 +1226,14 @@ impl Editor {
     /// (`arrow_used`), and not for keys that come from `:normal`, a macro or `.`.
     pub(super) fn may_sync_undo(&mut self) {
         let typed = !self.replaying && self.macro_depth == 0;
-        let typing = matches!(self.mode, super::Mode::Insert | super::Mode::Command(_) | super::Mode::Search(_) | super::Mode::Expr(_) | super::Mode::Confirm);
+        let typing = matches!(
+            self.mode,
+            super::Mode::Insert
+                | super::Mode::Command(_)
+                | super::Mode::Search(_)
+                | super::Mode::Expr(_)
+                | super::Mode::Confirm
+        );
         if typed && (!typing || self.arrow_used) {
             self.u_sync(false);
         }
@@ -1015,27 +1248,45 @@ impl Editor {
         let (named, visual) = (self.named_marks(&before), self.visual_pos(&before));
         let h = &self.buf.undo.headers[id];
         // The entries swap sides every time (with `'undolevels'` 0 an undo of the same change again is a redo): go to the other one.
-        let target = if self.buf.doc.seq() == h.before_ver { h.ver } else { h.before_ver };
+        let target = if self.buf.doc.seq() == h.before_ver {
+            h.ver
+        } else {
+            h.before_ver
+        };
         self.buf.doc.goto(target);
         // (`u_undoredo` deletes and appends lines: `ml_updatechunk`.)
         self.buf.chunks = true;
-        let moved = self.buf.undo.swap(id, before.clone(), self.win.line, self.buf.doc.text().is_empty(), undo);
+        let moved = self.buf.undo.swap(
+            id,
+            before.clone(),
+            self.win.line,
+            self.buf.doc.text().is_empty(),
+            undo,
+        );
         // `u_undoredo` ends with `changed()` or `unchanged()` by the old flags, and keeps the current ones in the header.
         let old = mem::replace(&mut self.buf.undo.headers[id].changed, self.buf.modified);
         self.buf.set_modified(old);
-        debug_assert!(moved.text.to_string() == self.buf.doc.text().to_string(), "the entries do not make the text `Document` moved to");
+        debug_assert!(
+            moved.text.to_string() == self.buf.doc.text().to_string(),
+            "the entries do not make the text `Document` moved to"
+        );
         self.undoing = true;
         self.map_marks(&before);
         self.undoing = false;
         // `changed_lines` of each entry that has lines, then `changed()`/`unchanged()` at the end: one more each.
-        self.buf.changedtick += moved.regions.iter().filter(|r| r.1 > 0 || r.2 > 0).count() as u64 + 1;
+        self.buf.changedtick +=
+            moved.regions.iter().filter(|r| r.1 > 0 || r.2 > 0).count() as u64 + 1;
         self.undoredo_marks(id, &moved, named, visual);
         // The signs follow what the change did to them (`extmark_apply_undo`), not the text; the splices also reach the syntax folds.
         self.signs_undoredo(id);
         // "Remember where we are for `g-`, `:earlier 10s` and `:earlier 1f`."
         let t = &mut self.buf.undo;
         let h = &t.headers[id];
-        t.seq_cur = if undo { h.next.map_or(0, |n| t.headers[n].seq) } else { h.seq };
+        t.seq_cur = if undo {
+            h.next.map_or(0, |n| t.headers[n].seq)
+        } else {
+            h.seq
+        };
         if h.save_nr != 0 {
             t.save_nr_cur = if undo { h.save_nr - 1 } else { h.save_nr };
         }
@@ -1060,17 +1311,21 @@ impl Editor {
 
     /// `u_doit`: undo or redo `startcount` times.
     pub(super) fn u_doit(&mut self, startcount: usize, undoes: bool, quiet: bool) {
- if !self.buf.opts.modifiable {
- self.error("E21: Cannot make changes, 'modifiable' is off");
- return;
- }
- if self.check_secure() {
- return;
- }
+        if !self.buf.opts.modifiable {
+            self.error("E21: Cannot make changes, 'modifiable' is off");
+            return;
+        }
+        if self.check_secure() {
+            return;
+        }
         let ul = self.buf.opts.undolevels;
         self.buf.undo.levels = ul;
         self.u_newcount = 0;
-        self.u_oldcount = if self.buf.undo.empty && self.buf.doc.text().is_empty() { -1 } else { 0 };
+        self.u_oldcount = if self.buf.undo.empty && self.buf.doc.text().is_empty() {
+            -1
+        } else {
+            0
+        };
         for i in 0..startcount {
             let id = if undoes {
                 let t = &mut self.buf.undo;
@@ -1110,7 +1365,8 @@ impl Editor {
                 }
             };
             let (o, n) = self.u_undoredo(id, undoes);
-            (self.u_oldcount, self.u_newcount) = (self.u_oldcount + o as i64, self.u_newcount + n as i64);
+            (self.u_oldcount, self.u_newcount) =
+                (self.u_oldcount + o as i64, self.u_newcount + n as i64);
             if !undoes {
                 // Advance for the next redo; `newhead` is set at the end of the redoable changes.
                 let t = &mut self.buf.undo;
@@ -1127,7 +1383,11 @@ impl Editor {
     fn u_undo_end(&mut self, mut did_undo: bool, absolute: bool, quiet: bool) {
         self.fdo_open("undo");
         // (`messaging()`: not with 'cmdheight' 0.)
-        if quiet || self.scripts.global_busy || self.buf.opts.cmdheight == 0 || self.buf.opts.shortmess('u') {
+        if quiet
+            || self.scripts.global_busy
+            || self.buf.opts.cmdheight == 0
+            || self.buf.opts.shortmess('u')
+        {
             return;
         }
         let mut new = self.u_newcount;
@@ -1158,7 +1418,11 @@ impl Editor {
         };
         let time = uhp.map_or(String::new(), |u| fmt_time(t.headers[u].time, now()));
         let seq = uhp.map_or(0, |u| t.headers[u].seq);
-        let text = format!("{} {what}; {} #{seq}  {time}", old.abs(), if did_undo { "before" } else { "after" });
+        let text = format!(
+            "{} {what}; {} #{seq}  {time}",
+            old.abs(),
+            if did_undo { "before" } else { "after" }
+        );
         self.info(text.clone());
         // `smsg_keep`.
         self.set_keep_msg(&text, false);
@@ -1173,7 +1437,11 @@ impl Editor {
         }
         self.buf.undo.levels = self.buf.opts.undolevels;
         self.u_newcount = 0;
-        self.u_oldcount = if self.buf.undo.empty && self.buf.doc.text().is_empty() { -1 } else { 0 };
+        self.u_oldcount = if self.buf.undo.empty && self.buf.doc.text().is_empty() {
+            -1
+        } else {
+            0
+        };
         let (mut dosec, mut dofile, mut above, mut did_undo) = (sec, file, false, true);
         let (mut target, mut closest): (i64, i64);
         let t = &self.buf.undo;
@@ -1191,7 +1459,9 @@ impl Editor {
                         Some(c) => t.headers[c].next,
                         None => t.newhead,
                     };
-                    target = t.save_nr_cur as i64 + step + i64::from(!uhp.is_some_and(|u| t.headers[u].save_nr != 0));
+                    target = t.save_nr_cur as i64
+                        + step
+                        + i64::from(!uhp.is_some_and(|u| t.headers[u].save_nr != 0));
                     if target <= 0 {
                         // Before the first write: before the oldest change, by its number.
                         dofile = false;
@@ -1211,7 +1481,13 @@ impl Editor {
                 target = target.max(0);
                 closest = -1;
             } else {
-                closest = if dosec { now() + 1 } else if dofile { t.save_nr_last as i64 + 2 } else { t.seq_last as i64 + 2 };
+                closest = if dosec {
+                    now() + 1
+                } else if dofile {
+                    t.save_nr_last as i64 + 2
+                } else {
+                    t.seq_last as i64 + 2
+                };
                 if target >= closest {
                     target = closest - 1;
                 }
@@ -1229,21 +1505,43 @@ impl Editor {
                 mark = t.lastmark;
                 t.lastmark += 1;
                 nomark = t.lastmark;
-                let mut uhp = if t.curhead.is_none() { t.newhead } else { t.curhead };
+                let mut uhp = if t.curhead.is_none() {
+                    t.newhead
+                } else {
+                    t.curhead
+                };
                 while let Some(id) = uhp {
                     t.headers[id].walk = mark;
                     let h = &t.headers[id];
-                    let val = if dosec { h.time } else if dofile { h.save_nr as i64 } else { h.seq as i64 };
+                    let val = if dosec {
+                        h.time
+                    } else if dofile {
+                        h.save_nr as i64
+                    } else {
+                        h.seq as i64
+                    };
                     let hseq = h.seq as i64;
                     if round == 1 && !(dofile && val == 0) {
                         // Remember the header that is closest to the target, at least in the right direction.
-                        let right = if step < 0 { hseq <= t.seq_cur as i64 } else { hseq > t.seq_cur as i64 };
+                        let right = if step < 0 {
+                            hseq <= t.seq_cur as i64
+                        } else {
+                            hseq > t.seq_cur as i64
+                        };
                         let better = if dosec && val == closest {
-                            if step < 0 { hseq < closest_seq } else { hseq > closest_seq }
+                            if step < 0 {
+                                hseq < closest_seq
+                            } else {
+                                hseq > closest_seq
+                            }
                         } else {
                             closest == closest_start
                                 || if val > target {
-                                    if closest > target { val - target <= closest - target } else { val - target <= target - closest }
+                                    if closest > target {
+                                        val - target <= closest - target
+                                    } else {
+                                        val - target <= target - closest
+                                    }
                                 } else if closest > target {
                                     target - val <= closest - target
                                 } else {
@@ -1288,7 +1586,11 @@ impl Editor {
                 }
                 if closest == closest_start {
                     if !self.buf.opts.shortmess('u') {
-                        self.info(if step < 0 { "Already at oldest change" } else { "Already at newest change" });
+                        self.info(if step < 0 {
+                            "Already at oldest change"
+                        } else {
+                            "Already at newest change"
+                        });
                     }
                     return;
                 }
@@ -1310,12 +1612,15 @@ impl Editor {
                     Some(c) => t.headers[c].next,
                 };
                 let Some(id) = uhp else { break };
-                if (target > 0 && t.headers[id].walk != mark) || (t.headers[id].seq as i64 == target && !above) {
+                if (target > 0 && t.headers[id].walk != mark)
+                    || (t.headers[id].seq as i64 == target && !above)
+                {
                     break;
                 }
                 self.buf.undo.curhead = Some(id);
                 let (o, n) = self.u_undoredo(id, true);
-                (self.u_oldcount, self.u_newcount) = (self.u_oldcount + o as i64, self.u_newcount + n as i64);
+                (self.u_oldcount, self.u_newcount) =
+                    (self.u_oldcount + o as i64, self.u_newcount + n as i64);
                 if target > 0 {
                     self.buf.undo.headers[id].walk = nomark;
                 }
@@ -1326,12 +1631,18 @@ impl Editor {
                     let t = &mut self.buf.undo;
                     let Some(mut uhp) = t.curhead else { break };
                     // Go back to the first branch with a mark.
-                    while let Some(ap) = t.headers[uhp].alt_prev.filter(|&a| t.headers[a].walk == mark) {
+                    while let Some(ap) = t.headers[uhp]
+                        .alt_prev
+                        .filter(|&a| t.headers[a].walk == mark)
+                    {
                         uhp = ap;
                     }
                     // Find the last branch with a mark, that's the one.
                     let mut last = uhp;
-                    while let Some(an) = t.headers[last].alt_next.filter(|&a| t.headers[a].walk == mark) {
+                    while let Some(an) = t.headers[last]
+                        .alt_next
+                        .filter(|&a| t.headers[a].walk == mark)
+                    {
                         last = an;
                     }
                     if last != uhp {
@@ -1342,7 +1653,9 @@ impl Editor {
                         if let Some(an) = t.headers[last].alt_next {
                             t.headers[an].alt_prev = t.headers[last].alt_prev;
                         }
-                        let lap = t.headers[last].alt_prev.expect("last is not the first of its branches");
+                        let lap = t.headers[last]
+                            .alt_prev
+                            .expect("last is not the first of its branches");
                         t.headers[lap].alt_next = t.headers[last].alt_next;
                         t.headers[last].alt_prev = None;
                         t.headers[last].alt_next = Some(uhp);
@@ -1365,7 +1678,8 @@ impl Editor {
                         break;
                     }
                     let (o, n) = self.u_undoredo(uhp, false);
-                    (self.u_oldcount, self.u_newcount) = (self.u_oldcount + o as i64, self.u_newcount + n as i64);
+                    (self.u_oldcount, self.u_newcount) =
+                        (self.u_oldcount + o as i64, self.u_newcount + n as i64);
                     // Advance `curhead` to below the header we last used; at the leaf `newhead` is this one.
                     let t = &mut self.buf.undo;
                     if t.headers[uhp].prev.is_none() {
@@ -1393,7 +1707,10 @@ impl Editor {
             return self.info("Nothing to undo");
         }
         lines.sort();
-        let body = format!("number changes  when               saved\n{}", lines.join("\n"));
+        let body = format!(
+            "number changes  when               saved\n{}",
+            lines.join("\n")
+        );
         self.info_rows_paged(body, false, super::messages::AfterQ::Stop);
     }
 
@@ -1421,9 +1738,15 @@ impl Editor {
         }
         self.u_doit(count, true, true);
         let t = &mut self.buf.undo;
-        let Some(to_forget) = t.curhead else { return false };
+        let Some(to_forget) = t.curhead else {
+            return false;
+        };
         // `u_forget_header`: the undone branch goes; the tree is positioned at its parent, with the alternate branch as redo.
-        let (parent, alt, alt_prev) = (t.headers[to_forget].next, t.headers[to_forget].alt_next, t.headers[to_forget].alt_prev);
+        let (parent, alt, alt_prev) = (
+            t.headers[to_forget].next,
+            t.headers[to_forget].alt_next,
+            t.headers[to_forget].alt_prev,
+        );
         if let Some(a) = alt {
             t.headers[a].alt_prev = alt_prev;
         }
@@ -1464,7 +1787,10 @@ pub(super) struct SubItem {
 mod tests {
     use super::*;
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn one_header_per_sync_and_one_entry_per_line() {
         let mut u = UndoTree::new(false);
@@ -1484,7 +1810,10 @@ mod tests {
         assert_eq!(u.headers.len(), 3);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn a_line_saved_before_moves_to_the_end_of_the_list() {
         let mut u = UndoTree::new(false);
@@ -1497,7 +1826,10 @@ mod tests {
         assert_eq!(tops, [2, 4, 0]);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn inserted_lines_end_the_reuse_and_count() {
         let mut u = UndoTree::new(false);
@@ -1518,7 +1850,10 @@ mod tests {
         assert_eq!((m.old, m.new), (1, 0));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn times_are_ages_then_clock_times() {
         assert_eq!(fmt_time(1000, 1000), "0 seconds ago");
@@ -1527,7 +1862,10 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(miri, ignore = "strftime and localtime_r are C library calls Miri does not run")]
+    #[cfg_attr(
+        miri,
+        ignore = "strftime and localtime_r are C library calls Miri does not run"
+    )]
     fn clock_times_have_the_shape_of_strftime() {
         let t = fmt_time(1_000_000_000, 1_000_000_100);
         assert_eq!((t.len(), t.matches(':').count()), (8, 2), "{t}");
@@ -1536,16 +1874,27 @@ mod tests {
     }
 
     /// `u_savesub` after a match that took lines saves the line as the buffer holds it then: the text so far.
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn a_join_saves_the_half_changed_line() {
         use super::super::tests::ed;
         let mut e = ed("a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\nm\nn");
         e.command("%s/\\n/-/g");
         let h = &e.buf.undo.headers[e.buf.undo.newhead.unwrap()];
-        let lines: Vec<String> = h.entries.iter().filter(|en| en.size == 1 && en.top == 0).filter_map(|en| en.src.as_ref().map(|(t, f)| t.line(*f).to_string())).collect();
+        let lines: Vec<String> = h
+            .entries
+            .iter()
+            .filter(|en| en.size == 1 && en.top == 0)
+            .filter_map(|en| en.src.as_ref().map(|(t, f)| t.line(*f).to_string()))
+            .collect();
         // The first save is the original line, the next ones the line as the buffer holds it after each join.
         assert_eq!(&lines[..3], ["a", "a-b", "a-b-c"]);
-        assert_eq!(lines.last().map(String::as_str), Some("a-b-c-d-e-f-g-h-i-j-k-l-m-n"));
+        assert_eq!(
+            lines.last().map(String::as_str),
+            Some("a-b-c-d-e-f-g-h-i-j-k-l-m-n")
+        );
     }
 }

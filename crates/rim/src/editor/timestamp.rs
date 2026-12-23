@@ -6,9 +6,9 @@ use std::fs::{self, Metadata};
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
-use super::buffers::Buffer;
-use super::script::{auevents, Value};
 use super::Editor;
+use super::buffers::Buffer;
+use super::script::{Value, auevents};
 
 /// The file of a buffer as it was read or written.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -27,7 +27,8 @@ pub struct Stamp {
 impl Stamp {
     /// `buf_store_file_info`.
     fn store(&mut self, md: &Metadata) {
-        (self.mtime, self.mtime_ns, self.size, self.mode) = (md.mtime(), md.mtime_nsec(), md.len(), md.mode());
+        (self.mtime, self.mtime_ns, self.size, self.mode) =
+            (md.mtime(), md.mtime_nsec(), md.len(), md.mode());
     }
 
     /// `ml_timestamp`, and the file read by `readfile`: the file as it is now, its time as the one read; all zero when it does not exist.
@@ -95,7 +96,14 @@ impl Editor {
             self.ts.need = true;
             return 0;
         }
-        if self.exec_normal > 0 || self.replaying || !self.pending.is_empty() || self.scripts.global_busy || self.au.busy || self.buf.ro_locked > 0 || self.ts.allbuf_lock > 0 {
+        if self.exec_normal > 0
+            || self.replaying
+            || !self.pending.is_empty()
+            || self.scripts.global_busy
+            || self.au.busy
+            || self.buf.ro_locked > 0
+            || self.ts.allbuf_lock > 0
+        {
             // check later
             self.ts.need = true;
             return 0;
@@ -151,10 +159,16 @@ impl Editor {
         }
         let (orig_size, orig_mode) = (b.stamp.size, b.stamp.mode);
         let fname = b.path_name().unwrap_or_default();
-        let (mut retval, mut mesg, mut mesg2, mut helpmesg, mut can_reload, mut reload) = (0, None::<&str>, "", false, false, Reload::None);
+        let (mut retval, mut mesg, mut mesg2, mut helpmesg, mut can_reload, mut reload) =
+            (0, None::<&str>, "", false, false, Reload::None);
         let md = fs::metadata(&path).ok();
         let st = b.stamp;
-        if !b.notedited && st.mtime != 0 && md.as_ref().is_none_or(|m| time_differs(m, st.mtime, st.mtime_ns) || m.mode() != st.mode) {
+        if !b.notedited
+            && st.mtime != 0
+            && md
+                .as_ref()
+                .is_none_or(|m| time_differs(m, st.mtime, st.mtime_ns) || m.mode() != st.mode)
+        {
             let prev_mtime = st.mtime;
             retval = 1;
             // set b_mtime to stop further warnings (e.g., when executing FileChangedShell autocmd)
@@ -164,7 +178,10 @@ impl Editor {
                 None => (b.stamp.mtime, b.stamp.size, b.stamp.mode) = (-1, 0, 0),
                 Some(m) => b.stamp.store(m),
             }
-            let (dirty, autoread) = (b.is_dirty(), b.opts.local_autoread.unwrap_or(self.global_opts.autoread));
+            let (dirty, autoread) = (
+                b.is_dirty(),
+                b.opts.local_autoread.unwrap_or(self.global_opts.autoread),
+            );
             if Path::new(&fname).is_dir() {
                 // Don't do anything for a directory. Might contain the file explorer.
             } else if autoread && !dirty && md.is_some() {
@@ -188,14 +205,25 @@ impl Editor {
                 self.set_vv("fcs_reason", reason);
                 self.set_vv("fcs_choice", "");
                 self.ts.allbuf_lock += 1;
-                let mut n = self.apply_autocmds(auevents::EVENT_FILECHANGEDSHELL, Some(&fname), Some(&fname), false, Some(id));
+                let mut n = self.apply_autocmds(
+                    auevents::EVENT_FILECHANGEDSHELL,
+                    Some(&fname),
+                    Some(&fname),
+                    false,
+                    Some(id),
+                );
                 self.ts.allbuf_lock -= 1;
                 self.ts.busy = false;
                 if n {
                     if self.buffer(id).is_none() {
                         self.error("E246: FileChangedShell autocommand deleted buffer");
                     }
-                    let s = self.vim_vars.borrow().get("fcs_choice").map(Value::echo).unwrap_or_default();
+                    let s = self
+                        .vim_vars
+                        .borrow()
+                        .get("fcs_choice")
+                        .map(Value::echo)
+                        .unwrap_or_default();
                     match s.as_str() {
                         "reload" if reason != "deleted" => reload = Reload::Normal,
                         "edit" => reload = Reload::Detect,
@@ -216,21 +244,28 @@ impl Editor {
                         // checked out of CVS). Always warn when the buffer was changed.
                         match reason {
                             "conflict" => {
-                                mesg = Some("W12: Warning: File \"%s\" has changed and the buffer was changed in Vim as well");
+                                mesg = Some(
+                                    "W12: Warning: File \"%s\" has changed and the buffer was changed in Vim as well",
+                                );
                                 mesg2 = "See \":help W12\" for more info.";
                             }
                             "changed" => {
-                                mesg = Some("W11: Warning: File \"%s\" has changed since editing started");
+                                mesg = Some(
+                                    "W11: Warning: File \"%s\" has changed since editing started",
+                                );
                                 mesg2 = "See \":help W11\" for more info.";
                             }
                             "mode" => {
-                                mesg = Some("W16: Warning: Mode of file \"%s\" has changed since editing started");
+                                mesg = Some(
+                                    "W16: Warning: Mode of file \"%s\" has changed since editing started",
+                                );
                                 mesg2 = "See \":help W16\" for more info.";
                             }
                             _ => {
                                 // Only timestamp changed, store it to avoid a warning in check_mtime() later.
                                 if let Some(b) = self.buffer_mut(id) {
-                                    (b.stamp.read, b.stamp.read_ns) = (b.stamp.mtime, b.stamp.mtime_ns);
+                                    (b.stamp.read, b.stamp.read_ns) =
+                                        (b.stamp.mtime, b.stamp.mtime_ns);
                                 }
                             }
                         }
@@ -257,12 +292,21 @@ impl Editor {
                 if !mesg2.is_empty() {
                     tbuf = format!("{tbuf}\n{mesg2}");
                 }
-                match super::script::inputfuncs::do_dialog(self, &tbuf, "&OK\n&Load File\nLoad File &and Options", 1) {
+                match super::script::inputfuncs::do_dialog(
+                    self,
+                    &tbuf,
+                    "&OK\n&Load File\nLoad File &and Options",
+                    1,
+                ) {
                     2 => reload = Reload::Normal,
                     3 => reload = Reload::Detect,
                     _ => {}
                 }
-            } else if matches!(self.mode, super::Mode::Command(_) | super::Mode::Search(_) | super::Mode::Expr(_)) || self.ts.already_warned {
+            } else if matches!(
+                self.mode,
+                super::Mode::Command(_) | super::Mode::Search(_) | super::Mode::Expr(_)
+            ) || self.ts.already_warned
+            {
                 if !mesg2.is_empty() {
                     tbuf = format!("{tbuf}; {mesg2}");
                 }
@@ -274,7 +318,11 @@ impl Editor {
                     self.capture_msg(&format!("{tbuf}{mesg2}"), false);
                     if self.scripts.msg_silent == 0 {
                         let keep = self.buf.opts.msg_history;
-                        self.msgs.show(super::messages::Level::Error, format!("{tbuf}{mesg2}"), keep);
+                        self.msgs.show(
+                            super::messages::Level::Error,
+                            format!("{tbuf}{mesg2}"),
+                            keep,
+                        );
                     }
                 }
                 self.ts.already_warned = true;
@@ -287,22 +335,35 @@ impl Editor {
         // Trigger FileChangedShell when the file was changed in any way.
         if self.buffer(id).is_some() && retval != 0 {
             let fname = self.buffer(id).and_then(Buffer::path_name).unwrap_or(fname);
-            self.apply_autocmds(auevents::EVENT_FILECHANGEDSHELLPOST, Some(&fname), Some(&fname), false, Some(id));
+            self.apply_autocmds(
+                auevents::EVENT_FILECHANGEDSHELLPOST,
+                Some(&fname),
+                Some(&fname),
+                false,
+                Some(id),
+            );
         }
         retval
     }
 
     pub(super) fn set_vv(&mut self, name: &str, value: &str) {
-        self.vim_vars.borrow_mut().insert(name.into(), Value::Str(value.into()));
+        self.vim_vars
+            .borrow_mut()
+            .insert(name.into(), Value::Str(value.into()));
     }
 
     /// `buf_contents_changed`: the file has other lines than the buffer (or cannot be read), as `readfile` with the 'fileformat' of the
     /// buffer reads it.
     fn buf_contents_changed(&self, id: usize) -> bool {
-        let Some(b) = self.buffer(id) else { return true };
+        let Some(b) = self.buffer(id) else {
+            return true;
+        };
         let Some(path) = &b.path else { return true };
         match super::read_doc(path) {
-            Ok((doc, _, _)) => doc.text().len() != b.doc.text().len() || doc.text().to_string() != b.doc.text().to_string(),
+            Ok((doc, _, _)) => {
+                doc.text().len() != b.doc.text().len()
+                    || doc.text().to_string() != b.doc.text().to_string()
+            }
             Err(_) => true,
         }
     }
@@ -318,7 +379,9 @@ impl Editor {
     }
 
     fn buf_reload_cur(&mut self, orig_mode: u32, reload_options: bool) {
-        let Some(path) = self.buf.path.clone() else { return };
+        let Some(path) = self.buf.path.clone() else {
+            return;
+        };
         let old_ro = self.buf.opts.readonly;
         let keep_eol = (!reload_options).then(|| self.buf.doc.eol());
         let (old_line, old_col, old_top) = (self.win.line, self.win.col, self.win.top);
@@ -336,10 +399,19 @@ impl Editor {
         let denied = fs::File::open(&path).is_err();
         // A `BufReadPre` autocommand sees the buffer empty and the file is read after it (`read_pre`): the text it gives is what was
         // read, the old text comes back to be replaced as one change.
-        let pre_reads = !denied && self.buf.path_name().is_some_and(|f| self.has_autocmd(super::script::auevents::EVENT_BUFREADPRE, &f, Some(self.buf.id)));
-        let mut old_doc = pre_reads.then(|| std::mem::replace(&mut self.buf.doc, piece_tree::Document::new("")));
+        let pre_reads = !denied
+            && self.buf.path_name().is_some_and(|f| {
+                self.has_autocmd(
+                    super::script::auevents::EVENT_BUFREADPRE,
+                    &f,
+                    Some(self.buf.id),
+                )
+            });
+        let mut old_doc =
+            pre_reads.then(|| std::mem::replace(&mut self.buf.doc, piece_tree::Document::new("")));
         // `READ_KEEP_UNDO`: the read keeps the undo tree.
-        let undo = pre_reads.then(|| std::mem::replace(&mut self.buf.undo, super::undo::UndoTree::new(false)));
+        let undo = pre_reads
+            .then(|| std::mem::replace(&mut self.buf.undo, super::undo::UndoTree::new(false)));
         if !denied {
             self.read_pre();
         }
@@ -350,7 +422,11 @@ impl Editor {
             Err(())
         } else if let Some(old) = old_doc.take() {
             let had = !self.buf.empty_at_open;
-            Ok((std::mem::replace(&mut self.buf.doc, old), self.buf.opts.endofline, had))
+            Ok((
+                std::mem::replace(&mut self.buf.doc, old),
+                self.buf.opts.endofline,
+                had,
+            ))
         } else {
             super::read_doc(&path).map_err(|_| ())
         };
@@ -370,7 +446,10 @@ impl Editor {
         let file_ro = path.is_file() && super::script::sysfuncs::file_readonly(&path);
         self.buf.opts.endofline = endofline;
         if keep_undo {
-            let (new, len) = (doc.text().slice(0..doc.text().len()).into_owned(), self.buf.doc.text().len());
+            let (new, len) = (
+                doc.text().slice(0..doc.text().len()).into_owned(),
+                self.buf.doc.text().len(),
+            );
             let old = self.buf.doc.text().clone();
             let marks = self.buf.marks.clone();
             self.edit(|d| {
@@ -417,7 +496,12 @@ impl Editor {
         self.clamp();
         self.update_topline();
         // Update folds unless they are defined manually.
-        for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id && !w.opts.fold.is_manual()) {
+        for w in self
+            .windows
+            .iter_mut()
+            .chain([&mut self.win])
+            .filter(|w| w.buf == id && !w.opts.fold.is_manual())
+        {
             w.fold.invalid.set(true);
             w.view.wl.clear();
         }
@@ -433,15 +517,27 @@ impl Editor {
     /// `check_mtime` before a write over the file of buffer `id` (not with `!`): the file changed since it was read, the user is asked
     /// (`ask_yesno`). False: do not write.
     pub(super) fn check_mtime(&mut self, id: usize, path: &Path) -> bool {
-        let Some(st) = self.buffer(id).map(|b| b.stamp) else { return true };
-        let Ok(md) = fs::metadata(path) else { return true };
+        let Some(st) = self.buffer(id).map(|b| b.stamp) else {
+            return true;
+        };
+        let Ok(md) = fs::metadata(path) else {
+            return true;
+        };
         if st.read != 0 && time_differs(&md, st.read, st.read_ns) {
             // Don't use emsg() here, don't want to flush the buffers.
             let silent = std::mem::take(&mut self.scripts.msg_silent);
-            self.capture_msg("WARNING: The file has been changed since reading it!!!", false);
+            self.capture_msg(
+                "WARNING: The file has been changed since reading it!!!",
+                false,
+            );
             let keep = self.buf.opts.msg_history;
-            self.msgs.show(super::messages::Level::Error, "WARNING: The file has been changed since reading it!!!".into(), keep);
-            let answer = super::script::inputfuncs::ask_yesno(self, "Do you really want to write to it");
+            self.msgs.show(
+                super::messages::Level::Error,
+                "WARNING: The file has been changed since reading it!!!".into(),
+                keep,
+            );
+            let answer =
+                super::script::inputfuncs::ask_yesno(self, "Do you really want to write to it");
             self.scripts.msg_silent = silent;
             if answer == 'n' {
                 return false;
@@ -465,7 +561,10 @@ impl Editor {
         if addr_count == 0 {
             // default is all buffers
             self.check_timestamps(false);
-        } else if let Some(id) = usize::try_from(line2).ok().filter(|&n| self.buffer(n).is_some()) {
+        } else if let Some(id) = usize::try_from(line2)
+            .ok()
+            .filter(|&n| self.buffer(n).is_some())
+        {
             self.buf_check_timestamp(id);
         }
     }
@@ -479,4 +578,3 @@ impl Editor {
         false
     }
 }
-

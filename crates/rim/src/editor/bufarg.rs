@@ -14,7 +14,9 @@ pub(in crate::editor) fn file_pat_to_reg_pat(pat: &str) -> Result<String, &'stat
 }
 
 /// `file_pat_to_reg_pat` with `allow_dirs`: whether the pattern has a `/` (it is matched against the full name).
-pub(in crate::editor) fn file_pat_to_reg_pat_dirs(pat: &str) -> Result<(String, bool), &'static str> {
+pub(in crate::editor) fn file_pat_to_reg_pat_dirs(
+    pat: &str,
+) -> Result<(String, bool), &'static str> {
     if pat.is_empty() {
         return Ok(("^$".into(), false));
     }
@@ -145,7 +147,10 @@ pub(in crate::editor) fn vim_regex_ic(pat: &str, ic: bool) -> Option<Regex> {
         i += 1;
     }
     // `rm_ic = p_fic`: 'fileignorecase' is on where file names ignore case (macOS and Windows), off elsewhere.
-    regex::RegexBuilder::new(&out).case_insensitive(ic).build().ok()
+    regex::RegexBuilder::new(&out)
+        .case_insensitive(ic)
+        .build()
+        .ok()
 }
 
 /// The number after `\\d`, `\\o`, `\\x`, `\\u`, `\\U` in a collection (`coll_get_char`): the value and the chars it took, None
@@ -160,7 +165,9 @@ fn coll_number(kind: char, rest: &[char]) -> Option<(u32, usize)> {
     };
     let mut nr: u64 = 0;
     let mut n = 0;
-    while n < max && let Some(d) = rest.get(n).and_then(|c| c.to_digit(radix)) {
+    while n < max
+        && let Some(d) = rest.get(n).and_then(|c| c.to_digit(radix))
+    {
         // `getoctchrs`: no more than 0377.
         if kind == 'o' && nr * 8 + u64::from(d) > 0o377 {
             break;
@@ -212,7 +219,15 @@ fn collection(c: &[char], i: usize) -> Option<(String, usize)> {
                         p += 2;
                     }
                     'e' | 't' | 'r' | 'b' => {
-                        lit(&mut out, match n { 'e' => '\x1b', 't' => '\t', 'r' => '\r', _ => '\x08' });
+                        lit(
+                            &mut out,
+                            match n {
+                                'e' => '\x1b',
+                                't' => '\t',
+                                'r' => '\r',
+                                _ => '\x08',
+                            },
+                        );
                         p += 2;
                     }
                     'd' | 'o' | 'x' | 'u' | 'U' => match coll_number(n, &c[p + 2..]) {
@@ -235,9 +250,15 @@ fn collection(c: &[char], i: usize) -> Option<(String, usize)> {
                 }
             }
             '[' if c[p + 1..].starts_with(&[':']) => {
-                let end = c[p + 2..].windows(2).position(|w| w == [':', ']']).map(|e| p + 2 + e);
+                let end = c[p + 2..]
+                    .windows(2)
+                    .position(|w| w == [':', ']'])
+                    .map(|e| p + 2 + e);
                 let name: String = end.map_or(String::new(), |e| c[p + 2..e].iter().collect());
-                const CLASSES: [&str; 12] = ["alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print", "punct", "space", "upper", "xdigit"];
+                const CLASSES: [&str; 12] = [
+                    "alnum", "alpha", "blank", "cntrl", "digit", "graph", "lower", "print",
+                    "punct", "space", "upper", "xdigit",
+                ];
                 match end {
                     Some(e) if CLASSES.contains(&name.as_str()) => {
                         out.push_str(&format!("[:{name}:]"));
@@ -272,9 +293,13 @@ impl Editor {
 
     /// `buflist_match`: the short name, then the full one, each also with the home directory as `~`.
     fn buflist_match(re: &Regex, b: &Buffer, home: &str) -> bool {
-        let Some((short, full)) = Self::buffer_names(b) else { return false };
+        let Some((short, full)) = Self::buffer_names(b) else {
+            return false;
+        };
         // `fname_match`: the name, then `home_replace_save` of it.
-        [short, full].iter().any(|n| re.is_match(n) || re.is_match(&short_name(n, home)))
+        [short, full]
+            .iter()
+            .any(|n| re.is_match(n) || re.is_match(&short_name(n, home)))
     }
 
     /// `buflist_findpat` with no diff mode and every tab: the number of the buffer, -1 for none and -2 for more than one;
@@ -286,16 +311,31 @@ impl Editor {
     /// `buflist_findpat` with `diffmode`: only buffers in diff mode match (`:diffget`, `:diffput`).
     fn buflist_findpat_diff(&mut self, pattern: &str, unlisted: bool, diffmode: bool) -> i64 {
         if matches!(pattern, "%" | "#") {
-            let found = if pattern == "%" { self.buf.id as i64 } else { self.win.alt.map_or(0, |a| a as i64) };
-            if diffmode && !(found > 0 && self.buffer(found as usize).is_some() && self.diff_mode_buf(found as usize)) {
+            let found = if pattern == "%" {
+                self.buf.id as i64
+            } else {
+                self.win.alt.map_or(0, |a| a as i64)
+            };
+            if diffmode
+                && !(found > 0
+                    && self.buffer(found as usize).is_some()
+                    && self.diff_mode_buf(found as usize))
+            {
                 return -1;
             }
             return found;
         }
-        let Ok(pat) = file_pat_to_reg_pat(pattern) else { return -1 };
+        let Ok(pat) = file_pat_to_reg_pat(pattern) else {
+            return -1;
+        };
         let home = std::env::var("HOME").unwrap_or_default();
         let toggledollar = pat.len() > 1 && pat.ends_with('$');
-        let ids: Vec<(usize, bool)> = self.all_buffers().iter().rev().map(|b| (b.id, b.listed)).collect();
+        let ids: Vec<(usize, bool)> = self
+            .all_buffers()
+            .iter()
+            .rev()
+            .map(|b| (b.id, b.listed))
+            .collect();
         let mut found: i64 = -1;
         let mut find_listed = true;
         loop {
@@ -312,7 +352,10 @@ impl Editor {
                 let Some(re) = vim_regex(p) else { return -1 };
                 for &(id, listed) in &ids {
                     // `buf->b_p_bl == find_listed`.
-                    if listed != find_listed || (diffmode && !self.diff_mode_buf(id)) || !Self::buflist_match(&re, self.buffer(id).expect("listed id"), &home) {
+                    if listed != find_listed
+                        || (diffmode && !self.diff_mode_buf(id))
+                        || !Self::buflist_match(&re, self.buffer(id).expect("listed id"), &home)
+                    {
                         continue;
                     }
                     if found >= 0 {
@@ -341,7 +384,13 @@ impl Editor {
 
     /// `buflist_findpat(shown, end, ..)`: the messages name `shown`, the text from the pattern on, where the pattern is its first
     /// part (`:bd a b`).
-    pub(super) fn buflist_findpat_shown(&mut self, pattern: &str, shown: &str, unlisted: bool, diffmode: bool) -> i64 {
+    pub(super) fn buflist_findpat_shown(
+        &mut self,
+        pattern: &str,
+        shown: &str,
+        unlisted: bool,
+        diffmode: bool,
+    ) -> i64 {
         let found = self.buflist_findpat_diff(pattern, unlisted, diffmode);
         if found == -2 {
             self.error(format!("E93: More than one match for {shown}"));
@@ -353,8 +402,14 @@ impl Editor {
 
     /// `buflist_findnr`: 0 is the alternate buffer.
     pub(super) fn buflist_findnr(&self, nr: i64) -> Option<usize> {
-        let nr = if nr == 0 { self.win.alt.map_or(0, |a| a as i64) } else { nr };
-        usize::try_from(nr).ok().filter(|&id| self.buffer(id).is_some())
+        let nr = if nr == 0 {
+            self.win.alt.map_or(0, |a| a as i64)
+        } else {
+            nr
+        };
+        usize::try_from(nr)
+            .ok()
+            .filter(|&id| self.buffer(id).is_some())
     }
 
     /// `find_buffer`: a buffer by number or by its exact name (the full path; a buffer without a file by its title).
@@ -365,9 +420,18 @@ impl Editor {
                 // `buflist_findname_exp`: backwards, the first buffer that is the same file.
                 let full: PathBuf = std::path::absolute(Path::new(&**name)).ok()?;
                 let by_file = self.all_buffers().into_iter().rev().find(|b| {
-                    b.path.as_deref().is_some_and(|p| std::path::absolute(p).is_ok_and(|a| a == full) || super::buffers::same_file(p, &full))
+                    b.path.as_deref().is_some_and(|p| {
+                        std::path::absolute(p).is_ok_and(|a| a == full)
+                            || super::buffers::same_file(p, &full)
+                    })
                 });
-                by_file.or_else(|| self.all_buffers().into_iter().find(|b| b.path.is_none() && b.title == Some(&**name))).map(|b| b.id)
+                by_file
+                    .or_else(|| {
+                        self.all_buffers()
+                            .into_iter()
+                            .find(|b| b.path.is_none() && b.title == Some(&**name))
+                    })
+                    .map(|b| b.id)
             }
             _ => None,
         }
@@ -391,7 +455,11 @@ impl Editor {
             // `lastbuf`.
             Value::Str(name) if &**name == "$" => self.all_buffers().last().map(|b| b.id),
             Value::Str(name) => {
-                let found = if emsg { self.buflist_findpat_emsg(name, true) } else { self.buflist_findpat(name, true) };
+                let found = if emsg {
+                    self.buflist_findpat_emsg(name, true)
+                } else {
+                    self.buflist_findpat(name, true)
+                };
                 self.buflist_findnr(found).or_else(|| self.find_buffer(v))
             }
             _ => None,

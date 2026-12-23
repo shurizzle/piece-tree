@@ -46,7 +46,13 @@ impl Editor {
 
     /// `intro_message`: the rows of the intro on a screen of `w` × `h` cells, as `(row, column, spans)`. `area_h` is the height of the
     /// windows with their status lines (`topframe->fr_height`); `colon` is `:intro`, which shows it whatever the size.
-    pub(super) fn intro_rows(&self, w: usize, h: usize, area_h: usize, colon: bool) -> Vec<(usize, usize, Vec<Span>)> {
+    pub(super) fn intro_rows(
+        &self,
+        w: usize,
+        h: usize,
+        area_h: usize,
+        colon: bool,
+    ) -> Vec<(usize, usize, Vec<Span>)> {
         let lines = lines();
         let mut blank = h as isize - (lines.len() as isize - 1);
         // Don't overwrite a status line.
@@ -60,18 +66,31 @@ impl Editor {
         (top..)
             .zip(lines.iter().enumerate())
             .filter(|&(row, (_, mesg))| !mesg.is_empty() && row + 1 < h)
-            .map(|(row, (i, mesg))| (row, w.saturating_sub(str_width(mesg)) / 2, self.intro_line(mesg, i < LOGO_LINES)))
+            .map(|(row, (i, mesg))| {
+                (
+                    row,
+                    w.saturating_sub(str_width(mesg)) / 2,
+                    self.intro_line(mesg, i < LOGO_LINES),
+                )
+            })
             .collect()
     }
 
     /// `do_intro_line`: the spans of a line of the intro with its highlights.
     fn intro_line(&self, mesg: &str, is_logo: bool) -> Vec<Span> {
         let env = self.buf.opts.env();
-        let group = |name: &str| self.hl_groups.style(name, env).map_or(Style::Plain, Style::Syntax);
+        let group = |name: &str| {
+            self.hl_groups
+                .style(name, env)
+                .map_or(Style::Plain, Style::Syntax)
+        };
         let mut spans: Vec<Span> = Vec::new();
         let mut push = |style: Style, text: &str| match spans.last_mut() {
             Some(s) if s.style == style => s.text.push_str(text),
-            _ if !text.is_empty() => spans.push(Span { style, text: text.into() }),
+            _ if !text.is_empty() => spans.push(Span {
+                style,
+                text: text.into(),
+            }),
             _ => {}
         };
         if is_logo {
@@ -80,7 +99,13 @@ impl Editor {
             let mut seen_diagonal = false;
             for c in mesg.chars() {
                 seen_diagonal |= c == '╲';
-                let style = if c.is_ascii() { Style::Plain } else if seen_diagonal { string } else { special };
+                let style = if c.is_ascii() {
+                    Style::Plain
+                } else if seen_diagonal {
+                    string
+                } else {
+                    special
+                };
                 push(style, c.encode_utf8(&mut [0; 4]));
             }
             return spans;
@@ -98,7 +123,11 @@ impl Editor {
         let mut rest = mesg;
         while !rest.is_empty() {
             // A piece ends before a `<` or after a `>`.
-            let l = rest.char_indices().skip(1).find(|&(i, c)| c == '<' || rest.as_bytes()[i - 1] == b'>').map_or(rest.len(), |(i, _)| i);
+            let l = rest
+                .char_indices()
+                .skip(1)
+                .find(|&(i, c)| c == '<' || rest.as_bytes()[i - 1] == b'>')
+                .map_or(rest.len(), |(i, _)| i);
             let p = &rest[..l];
             if p.starts_with('<') {
                 push(key, p);
@@ -144,7 +173,10 @@ mod tests {
         assert_eq!(logo.trim_start_matches('~').trim(), "┌─╮ ┬ ┬╮╭┬");
         assert_eq!(logo.find('┌'), Some((80 - 10) / 2));
         let version = text(&f.rows[row + 4]);
-        assert_eq!(version.trim_start_matches('~').trim(), format!("RIM v{}", env!("CARGO_PKG_VERSION")));
+        assert_eq!(
+            version.trim_start_matches('~').trim(),
+            format!("RIM v{}", env!("CARGO_PKG_VERSION"))
+        );
         assert!(text(&f.rows[row + 9]).contains("type  :q<Enter>"));
         // The rows past the intro are the window's.
         assert_eq!(text(&f.rows[row + 13]).trim_end(), "~");
@@ -166,7 +198,9 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic")]
     #[test]
     fn intro_is_not_shown() {
-        let shown = |e: &mut Editor, w: usize, h: usize| e.frame(w, h).rows.iter().any(|r| text(r).contains("RIM v"));
+        let shown = |e: &mut Editor, w: usize, h: usize| {
+            e.frame(w, h).rows.iter().any(|r| text(r).contains("RIM v"))
+        };
         let mut e = intro_ed();
         assert!(shown(&mut e, 50, 17));
         // Too narrow, too low: it waits for a bigger screen.
@@ -211,11 +245,33 @@ mod tests {
         let got: Vec<(Style, &str)> = spans.iter().map(|s| (s.style, s.text.as_str())).collect();
         assert_eq!(
             got,
-            [(Style::Plain, "type  "), (g("SpecialKey"), ":"), (g("Identifier"), "set all"), (g("SpecialKey"), "<Enter>"), (Style::Plain, "    for")]
+            [
+                (Style::Plain, "type  "),
+                (g("SpecialKey"), ":"),
+                (g("Identifier"), "set all"),
+                (g("SpecialKey"), "<Enter>"),
+                (Style::Plain, "    for")
+            ]
         );
-        assert_eq!(e.intro_line(SEP, false), [Span { style: g("NonText"), text: SEP.into() }]);
+        assert_eq!(
+            e.intro_line(SEP, false),
+            [Span {
+                style: g("NonText"),
+                text: SEP.into()
+            }]
+        );
         let logo = e.intro_line("├┬╯ │ │╲╱│", true);
-        assert_eq!(logo.iter().map(|s| s.style).collect::<Vec<_>>(), [g("Special"), Style::Plain, g("Special"), Style::Plain, g("Special"), g("String")]);
+        assert_eq!(
+            logo.iter().map(|s| s.style).collect::<Vec<_>>(),
+            [
+                g("Special"),
+                Style::Plain,
+                g("Special"),
+                Style::Plain,
+                g("Special"),
+                g("String")
+            ]
+        );
         assert_eq!(logo[5].text, "╲╱│");
     }
 

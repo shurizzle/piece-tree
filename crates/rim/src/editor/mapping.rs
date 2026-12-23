@@ -4,8 +4,8 @@
 //! a `MKey` (a number of Neovim's key table plus the modifiers that stay), not the bytes of a string.
 //! Where the keys are taken from the typeahead is `getchar.rs`.
 
-use super::{Editor, Mode};
 use super::script::{parse_key_name, special_key_name_mods};
+use super::{Editor, Mode};
 
 // The bits of `MODE_*` (`mode_bits` of `maparg()`).
 pub(super) const NORMAL: u16 = 0x01;
@@ -58,7 +58,10 @@ pub(super) fn mode_of_char(which: &str) -> u16 {
 
 impl MKey {
     pub(super) fn ch(c: char) -> Self {
-        Self { code: c as i32, mods: 0 }
+        Self {
+            code: c as i32,
+            mods: 0,
+        }
     }
 
     /// The first byte of the key as Neovim stores it: what `MAP_HASH` takes.
@@ -72,7 +75,11 @@ impl MKey {
 
     /// Bytes in Neovim's string: three for a key of its own and for the modifiers.
     pub(super) fn byte_len(self) -> usize {
-        let base = if self.code < 0 { 3 } else { char::from_u32(self.code as u32).map_or(1, char::len_utf8) };
+        let base = if self.code < 0 {
+            3
+        } else {
+            char::from_u32(self.code as u32).map_or(1, char::len_utf8)
+        };
         base + if self.mods != 0 { 3 } else { 0 }
     }
 
@@ -97,7 +104,16 @@ pub(super) type Keys = Vec<MKey>;
 /// `msg_outtrans_special`: a space at the start or the end is `<Space>` (`from`: every one is).
 pub(super) fn display_keys(keys: &[MKey], from: bool) -> String {
     let space = MKey::ch(' ');
-    keys.iter().enumerate().map(|(i, k)| if *k == space && (i == 0 || i + 1 == keys.len()) { "<Space>".into() } else { k.display(from, false) }).collect()
+    keys.iter()
+        .enumerate()
+        .map(|(i, k)| {
+            if *k == space && (i == 0 || i + 1 == keys.len()) {
+                "<Space>".into()
+            } else {
+                k.display(from, false)
+            }
+        })
+        .collect()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -146,18 +162,31 @@ pub(super) struct MapTable {
 
 /// `MAP_HASH`: Insert, Command-line and language modes hash on the other half.
 fn hash(mode: u16, c1: u8) -> usize {
-    usize::from(if mode & (NORMAL | VISUAL | SELECT | OP_PENDING | TERMINAL) != 0 { c1 } else { c1 ^ 0x80 })
+    usize::from(
+        if mode & (NORMAL | VISUAL | SELECT | OP_PENDING | TERMINAL) != 0 {
+            c1
+        } else {
+            c1 ^ 0x80
+        },
+    )
 }
 
 impl MapTable {
     /// The table of abbreviations: one list.
     pub(super) fn flat() -> Self {
-        Self { flat: true, ..Self::default() }
+        Self {
+            flat: true,
+            ..Self::default()
+        }
     }
 
     /// The list a left side that starts with `first` goes in.
     fn slot(&self, mode: u16, first: MKey) -> usize {
-        if self.flat { 0 } else { hash(mode, first.first_byte()) }
+        if self.flat {
+            0
+        } else {
+            hash(mode, first.first_byte())
+        }
     }
 
     pub(super) fn is_empty(&self) -> bool {
@@ -194,12 +223,22 @@ impl MapTable {
     /// `check_map`: the first mapping of these modes whose left side is `keys` (`exact`) or starts the way it does, the other
     /// way round too (`mapcheck()`).
     pub(super) fn check(&self, mode: u16, keys: &[MKey], exact: bool) -> Option<&MapBlock> {
-        self.visible().find(|mp| mp.mode & mode != 0 && if exact { mp.lhs == keys } else { mp.lhs.starts_with(keys) || keys.starts_with(&mp.lhs) })
+        self.visible().find(|mp| {
+            mp.mode & mode != 0
+                && if exact {
+                    mp.lhs == keys
+                } else {
+                    mp.lhs.starts_with(keys) || keys.starts_with(&mp.lhs)
+                }
+        })
     }
 
     /// The mappings that can take a key at the start of the keys: the list its first byte makes, the newest first.
     pub(super) fn bucket(&self, mode: u16, first: MKey) -> impl Iterator<Item = &MapBlock> {
-        self.lists.get(self.slot(mode, first)).into_iter().flat_map(|l| l.iter().rev())
+        self.lists
+            .get(self.slot(mode, first))
+            .into_iter()
+            .flat_map(|l| l.iter().rev())
     }
 
     /// `map_clear_mode`: the mode is taken from every mapping, and the ones left with none go.
@@ -219,7 +258,11 @@ impl MapTable {
         let h = self.slot(mode, new.lhs[0]);
         let list = self.list_mut(h);
         // The twin of a simplified left side never replaces a mapping that was made by hand, nor is it refused for it.
-        if new.simplified && list.iter().any(|mp| mp.mode & mode != 0 && mp.lhs == new.lhs && !mp.simplified) {
+        if new.simplified
+            && list
+                .iter()
+                .any(|mp| mp.mode & mode != 0 && mp.lhs == new.lhs && !mp.simplified)
+        {
             return Ok(());
         }
         let mut did_it = false;
@@ -239,7 +282,10 @@ impl MapTable {
             }
             list[i].mode &= !mode;
             if list[i].mode == 0 && !did_it {
-                list[i] = MapBlock { mode, ..new.clone() };
+                list[i] = MapBlock {
+                    mode,
+                    ..new.clone()
+                };
                 did_it = true;
             } else if list[i].mode == 0 {
                 list.remove(i);
@@ -289,7 +335,9 @@ impl MapTable {
     /// Whether a left side is there for this mode.
     fn has(&self, mode: u16, lhs: &[MKey]) -> bool {
         let h = self.slot(mode, lhs[0]);
-        self.lists.get(h).is_some_and(|l| l.iter().any(|mp| mp.mode & mode != 0 && mp.lhs == lhs))
+        self.lists
+            .get(h)
+            .is_some_and(|l| l.iter().any(|mp| mp.mode & mode != 0 && mp.lhs == lhs))
     }
 }
 
@@ -380,7 +428,11 @@ pub(super) struct Repl {
 impl Editor {
     /// `replace_termcodes` with `REPTERM_DO_LT`: `<C-A>`, `<Leader>`, `<SID>` and `Ctrl-V` in a mapping, as keys, and whether
     /// a key was simplified (`<C-a>` is `^A`).
-    pub(super) fn replace_termcodes(&mut self, from: &str, f: Repl) -> Result<(Keys, bool), String> {
+    pub(super) fn replace_termcodes(
+        &mut self,
+        from: &str,
+        f: Repl,
+    ) -> Result<(Keys, bool), String> {
         let cpo = self.buf.opts.cpoptions.clone();
         let do_backslash = !cpo.contains('B');
         let do_special = !cpo.contains('<') || f.special;
@@ -391,13 +443,19 @@ impl Editor {
             // Without `REPTERM_DO_LT` a `<lt>` is plain text.
             if do_special && (f.do_lt || !rest.starts_with("<lt>")) {
                 // `<SID>` is `<SNR>` and the number of the script.
-                if rest.len() >= 5 && rest.is_char_boundary(5) && rest[..5].eq_ignore_ascii_case("<SID>") {
+                if rest.len() >= 5
+                    && rest.is_char_boundary(5)
+                    && rest[..5].eq_ignore_ascii_case("<SID>")
+                {
                     let sid = self.current_sctx().0;
                     // Without a script the `<SID>` stays as it is written.
                     if sid == 0 {
                         self.error("E81: Using <SID> not in a script context");
                     } else {
-                        out.push(MKey { code: K_SNR, mods: 0 });
+                        out.push(MKey {
+                            code: K_SNR,
+                            mods: 0,
+                        });
                         out.extend(format!("{sid}_").chars().map(MKey::ch));
                         rest = &rest[5..];
                         continue;
@@ -405,7 +463,9 @@ impl Editor {
                 }
                 match parse_key_name(rest, !f.no_simplify) {
                     Ok(Some((code, mods, len))) => {
-                        if f.no_simplify && matches!(parse_key_name(&rest[..len], true), Ok(Some(s)) if (s.0, s.1) != (code, mods)) {
+                        if f.no_simplify
+                            && matches!(parse_key_name(&rest[..len], true), Ok(Some(s)) if (s.0, s.1) != (code, mods))
+                        {
                             did_simplify = true;
                         }
                         out.push(MKey { code, mods });
@@ -416,7 +476,16 @@ impl Editor {
                     Err(m) => self.error(m),
                 }
                 // `<Leader>` and `<LocalLeader>` are the value of `g:mapleader` and `g:maplocalleader`, a backslash if there is none.
-                let leader = [("<Leader>", "g:mapleader"), ("<LocalLeader>", "g:maplocalleader")].into_iter().find(|(n, _)| rest.len() >= n.len() && rest.is_char_boundary(n.len()) && rest[..n.len()].eq_ignore_ascii_case(n));
+                let leader = [
+                    ("<Leader>", "g:mapleader"),
+                    ("<LocalLeader>", "g:maplocalleader"),
+                ]
+                .into_iter()
+                .find(|(n, _)| {
+                    rest.len() >= n.len()
+                        && rest.is_char_boundary(n.len())
+                        && rest[..n.len()].eq_ignore_ascii_case(n)
+                });
                 if let Some((name, var)) = leader {
                     let text = match self.lookup_var(var) {
                         Some(super::script::Value::Str(s)) if !s.is_empty() => s.to_string(),
@@ -465,16 +534,32 @@ impl Editor {
         }
     }
 
-    fn do_map_inner(&mut self, kind: MapKind, arg: &str, mode: u16, bang: bool, abbr: bool) -> Result<(), String> {
+    fn do_map_inner(
+        &mut self,
+        kind: MapKind,
+        arg: &str,
+        mode: u16,
+        bang: bool,
+        abbr: bool,
+    ) -> Result<(), String> {
         let mode = if bang { MODE_MAP_BANG } else { mode };
-        let (mut buffer, mut nowait, mut silent, mut special, mut script, mut expr, mut unique) = (false, false, false, false, false, false, false);
+        let (mut buffer, mut nowait, mut silent, mut special, mut script, mut expr, mut unique) =
+            (false, false, false, false, false, false, false);
         let do_backslash = !self.buf.opts.cpoptions.contains('B');
         // The arguments `<buffer>`... come in front, in any order.
         let mut p = arg;
         loop {
-            let flag = [("<buffer>", &mut buffer), ("<nowait>", &mut nowait), ("<silent>", &mut silent), ("<special>", &mut special), ("<script>", &mut script), ("<expr>", &mut expr), ("<unique>", &mut unique)]
-                .into_iter()
-                .find(|(n, _)| p.starts_with(n));
+            let flag = [
+                ("<buffer>", &mut buffer),
+                ("<nowait>", &mut nowait),
+                ("<silent>", &mut silent),
+                ("<special>", &mut special),
+                ("<script>", &mut script),
+                ("<expr>", &mut expr),
+                ("<unique>", &mut unique),
+            ]
+            .into_iter()
+            .find(|(n, _)| p.starts_with(n));
             let Some((n, f)) = flag else { break };
             *f = true;
             p = p[n.len()..].trim_start_matches([' ', '\t']);
@@ -494,9 +579,28 @@ impl Editor {
         if kind == MapKind::Unmap && lhs_text.is_empty() {
             return Err("E474: Invalid argument".into());
         }
-        let rflags = Repl { do_lt: true, from_part: true, special, no_simplify: true };
+        let rflags = Repl {
+            do_lt: true,
+            from_part: true,
+            special,
+            no_simplify: true,
+        };
         let (lhs, did_simplify) = self.replace_termcodes(lhs_text, rflags)?;
-        let alt = if did_simplify { Some(self.replace_termcodes(lhs_text, Repl { no_simplify: false, ..rflags })?.0).filter(|a| *a != lhs) } else { None };
+        let alt = if did_simplify {
+            Some(
+                self.replace_termcodes(
+                    lhs_text,
+                    Repl {
+                        no_simplify: false,
+                        ..rflags
+                    },
+                )?
+                .0,
+            )
+            .filter(|a| *a != lhs)
+        } else {
+            None
+        };
         if lhs.iter().map(|k| k.byte_len()).sum::<usize>() > MAXMAPLEN {
             return Err("E474: Invalid argument".into());
         }
@@ -528,10 +632,31 @@ impl Editor {
                 did_it |= table.remove_kind(mode, alt, false, true);
             }
             put_back(self, table);
-            return if did_it { Ok(()) } else { Err(if abbr { "E24: No such abbreviation" } else { "E31: No such mapping" }.into()) };
+            return if did_it {
+                Ok(())
+            } else {
+                Err(if abbr {
+                    "E24: No such abbreviation"
+                } else {
+                    "E31: No such mapping"
+                }
+                .into())
+            };
         }
         // The right side: `<Nop>` is none.
-        let (rhs, _) = if rhs_text.eq_ignore_ascii_case("<Nop>") { (Vec::new(), false) } else { self.replace_termcodes(rhs_text, Repl { do_lt: true, from_part: false, special, no_simplify: false })? };
+        let (rhs, _) = if rhs_text.eq_ignore_ascii_case("<Nop>") {
+            (Vec::new(), false)
+        } else {
+            self.replace_termcodes(
+                rhs_text,
+                Repl {
+                    do_lt: true,
+                    from_part: false,
+                    special,
+                    no_simplify: false,
+                },
+            )?
+        };
         let (sid, lnum) = self.current_sctx();
         let noremap = if script {
             Remap::Script
@@ -540,23 +665,69 @@ impl Editor {
         } else {
             Remap::Yes
         };
-        let new = MapBlock { lhs: lhs.clone(), rhs, mode, noremap, nowait, expr, silent, orig_rhs: rhs_text.to_string(), alt: alt.clone(), abbr, desc: None, simplified: false, sid, lnum };
+        let new = MapBlock {
+            lhs: lhs.clone(),
+            rhs,
+            mode,
+            noremap,
+            nowait,
+            expr,
+            silent,
+            orig_rhs: rhs_text.to_string(),
+            alt: alt.clone(),
+            abbr,
+            desc: None,
+            simplified: false,
+            sid,
+            lnum,
+        };
         // `<unique>` for a mapping of the buffer also looks at the global ones.
-        let (what, global) = if abbr { ("abbreviation", &self.abbrs) } else { ("mapping", &self.maps) };
+        let (what, global) = if abbr {
+            ("abbreviation", &self.abbrs)
+        } else {
+            ("mapping", &self.maps)
+        };
         if unique && buffer && global.has(mode, &lhs) {
-            return Err(format!("E22{}: Global {what} already exists for {}", if abbr { 5 } else { 4 }, display_keys(&lhs, false)).replace("E224: Global mapping", "E225: Global mapping").replace("E225: Global abbreviation", "E224: Global abbreviation"));
+            return Err(format!(
+                "E22{}: Global {what} already exists for {}",
+                if abbr { 5 } else { 4 },
+                display_keys(&lhs, false)
+            )
+            .replace("E224: Global mapping", "E225: Global mapping")
+            .replace("E225: Global abbreviation", "E224: Global abbreviation"));
         }
         let mut table = local_table(self);
         // The simplified twin first (the first round of `do_map`), so the left side as typed is the newer.
         let mut res = Ok(());
         if let Some(alt) = alt {
-            res = table.define(mode, MapBlock { lhs: alt, simplified: true, alt: None, ..new.clone() }, unique);
+            res = table.define(
+                mode,
+                MapBlock {
+                    lhs: alt,
+                    simplified: true,
+                    alt: None,
+                    ..new.clone()
+                },
+                unique,
+            );
         }
         if res.is_ok() {
             res = table.define(mode, new, unique);
         }
         put_back(self, table);
-        res.map_err(|()| if abbr { format!("E226: Abbreviation already exists for {}", display_keys(&lhs, false)) } else { format!("E227: Mapping already exists for {}", display_keys(&lhs, false)) })
+        res.map_err(|()| {
+            if abbr {
+                format!(
+                    "E226: Abbreviation already exists for {}",
+                    display_keys(&lhs, false)
+                )
+            } else {
+                format!(
+                    "E227: Mapping already exists for {}",
+                    display_keys(&lhs, false)
+                )
+            }
+        })
     }
 
     /// `:mapclear` and its mode variants (`mapclear`, `nmapclear`, `mapclear!`, `mapclear <buffer>`).
@@ -566,7 +737,13 @@ impl Editor {
         }
     }
 
-    fn do_mapclear_inner(&mut self, mode: u16, bang: bool, arg: &str, abbr: bool) -> Result<(), String> {
+    fn do_mapclear_inner(
+        &mut self,
+        mode: u16,
+        bang: bool,
+        arg: &str,
+        abbr: bool,
+    ) -> Result<(), String> {
         let mode = if bang { MODE_MAP_BANG } else { mode };
         match (arg, abbr) {
             ("", false) => self.maps.clear_mode(mode),
@@ -582,15 +759,27 @@ impl Editor {
     /// buffer first, a message when none.
     fn list_maps(&mut self, mode: u16, lhs: &[MKey], local_only: bool, abbr: bool) {
         let verbose = self.buf.opts.verbose > 0;
-        let names = if verbose { self.script_names() } else { Default::default() };
+        let names = if verbose {
+            self.script_names()
+        } else {
+            Default::default()
+        };
         let mut rows = String::new();
         let mut found = false;
-        let tables = if abbr { [(&self.buf.abbrs, true), (&self.abbrs, false)] } else { [(&self.buf.maps, true), (&self.maps, false)] };
+        let tables = if abbr {
+            [(&self.buf.abbrs, true), (&self.abbrs, false)]
+        } else {
+            [(&self.buf.maps, true), (&self.maps, false)]
+        };
         for (table, local) in tables {
             if local_only && !local {
                 continue;
             }
-            for mp in table.iter().filter(|mp| !mp.simplified && mp.mode & mode != 0 && (mp.lhs.starts_with(lhs) || lhs.starts_with(&mp.lhs))) {
+            for mp in table.iter().filter(|mp| {
+                !mp.simplified
+                    && mp.mode & mode != 0
+                    && (mp.lhs.starts_with(lhs) || lhs.starts_with(&mp.lhs))
+            }) {
                 found = true;
                 // `showmap`: left out when none of the left side, the right side and the description match `:filter`.
                 if self.message_filtered(&super::script::mapfuncs::raw_text(&mp.lhs))
@@ -605,12 +794,26 @@ impl Editor {
                     rows.push_str(&format!("\n{:17}{d}", ""));
                 }
                 if verbose && mp.sid != 0 {
-                    let file = names.get(&mp.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", mp.sid));
-                    rows.push_str(&format!("\n\tLast set from {file}{}", if mp.lnum > 0 { format!(" line {}", mp.lnum) } else { String::new() }));
+                    let file = names
+                        .get(&mp.sid)
+                        .cloned()
+                        .unwrap_or_else(|| format!("anonymous :source (script id {})", mp.sid));
+                    rows.push_str(&format!(
+                        "\n\tLast set from {file}{}",
+                        if mp.lnum > 0 {
+                            format!(" line {}", mp.lnum)
+                        } else {
+                            String::new()
+                        }
+                    ));
                 }
             }
         }
-        let msg = if abbr { "No abbreviation found" } else { "No mapping found" };
+        let msg = if abbr {
+            "No abbreviation found"
+        } else {
+            "No mapping found"
+        };
         if found && !rows.is_empty() {
             // `showmap` starts each row with a line break when `msg_col > 0 || msg_silent != 0`: after `msg_start` a silent
             // listing (`execute()`, `:silent`) has the one of the first row too.
@@ -666,32 +869,99 @@ fn show_map(mp: &MapBlock, local: bool) -> String {
 
 impl Editor {
     /// The first mapping `check_map` finds for `keys` (as typed) in the modes: the ones of the buffer, then the others.
-    pub(super) fn find_map(&mut self, mode: u16, keys: &str, exact: bool, abbr: bool) -> Result<Option<(MapBlock, bool)>, String> {
-        let (keys, _) = self.replace_termcodes(keys, Repl { do_lt: true, from_part: true, special: false, no_simplify: true })?;
+    pub(super) fn find_map(
+        &mut self,
+        mode: u16,
+        keys: &str,
+        exact: bool,
+        abbr: bool,
+    ) -> Result<Option<(MapBlock, bool)>, String> {
+        let (keys, _) = self.replace_termcodes(
+            keys,
+            Repl {
+                do_lt: true,
+                from_part: true,
+                special: false,
+                no_simplify: true,
+            },
+        )?;
         if keys.is_empty() {
             return Ok(None);
         }
-        let (local, global) = if abbr { (&self.buf.abbrs, &self.abbrs) } else { (&self.buf.maps, &self.maps) };
+        let (local, global) = if abbr {
+            (&self.buf.abbrs, &self.abbrs)
+        } else {
+            (&self.buf.maps, &self.maps)
+        };
         if let Some(mp) = local.check(mode, &keys, exact) {
             return Ok(Some((mp.clone(), true)));
         }
-        Ok(global.check(mode, &keys, exact).map(|mp| (mp.clone(), false)))
+        Ok(global
+            .check(mode, &keys, exact)
+            .map(|mp| (mp.clone(), false)))
     }
 }
 
 impl Editor {
     /// `mapset()`: the mapping with this left side in these modes is taken away and the one of the arguments put in its place.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn mapset(&mut self, abbr: bool, mode: u16, lhs: &str, alt: Option<&str>, orig_rhs: &str, local: bool, noremap: bool, script: bool, expr: bool, silent: bool, nowait: bool, sid: usize, lnum: usize) -> Result<(), String> {
-        let (keys, _) = self.replace_termcodes(lhs, Repl { do_lt: true, from_part: true, special: true, no_simplify: true })?;
+    pub(super) fn mapset(
+        &mut self,
+        abbr: bool,
+        mode: u16,
+        lhs: &str,
+        alt: Option<&str>,
+        orig_rhs: &str,
+        local: bool,
+        noremap: bool,
+        script: bool,
+        expr: bool,
+        silent: bool,
+        nowait: bool,
+        sid: usize,
+        lnum: usize,
+    ) -> Result<(), String> {
+        let (keys, _) = self.replace_termcodes(
+            lhs,
+            Repl {
+                do_lt: true,
+                from_part: true,
+                special: true,
+                no_simplify: true,
+            },
+        )?;
         if keys.is_empty() {
             return Err("E474: Invalid argument".into());
         }
         let alt_keys = match alt {
-            Some(a) => Some(self.replace_termcodes(a, Repl { do_lt: true, from_part: true, special: true, no_simplify: false })?.0),
+            Some(a) => Some(
+                self.replace_termcodes(
+                    a,
+                    Repl {
+                        do_lt: true,
+                        from_part: true,
+                        special: true,
+                        no_simplify: false,
+                    },
+                )?
+                .0,
+            ),
             None => None,
         };
-        let rhs = if orig_rhs.eq_ignore_ascii_case("<Nop>") { Vec::new() } else { self.replace_termcodes(orig_rhs, Repl { do_lt: true, from_part: false, special: true, no_simplify: false })?.0 };
+        let rhs = if orig_rhs.eq_ignore_ascii_case("<Nop>") {
+            Vec::new()
+        } else {
+            self.replace_termcodes(
+                orig_rhs,
+                Repl {
+                    do_lt: true,
+                    from_part: false,
+                    special: true,
+                    no_simplify: false,
+                },
+            )?
+            .0
+        };
         let remap = if script {
             Remap::Script
         } else if noremap {
@@ -699,7 +969,22 @@ impl Editor {
         } else {
             Remap::Yes
         };
-        let new = MapBlock { lhs: keys.clone(), rhs, mode, noremap: remap, nowait, expr, silent, orig_rhs: orig_rhs.to_string(), alt: alt_keys.clone(), abbr, desc: None, simplified: false, sid, lnum };
+        let new = MapBlock {
+            lhs: keys.clone(),
+            rhs,
+            mode,
+            noremap: remap,
+            nowait,
+            expr,
+            silent,
+            orig_rhs: orig_rhs.to_string(),
+            alt: alt_keys.clone(),
+            abbr,
+            desc: None,
+            simplified: false,
+            sid,
+            lnum,
+        };
         let mut table = match (abbr, local) {
             (false, true) => std::mem::take(&mut self.buf.maps),
             (false, false) => std::mem::take(&mut self.maps),
@@ -712,7 +997,16 @@ impl Editor {
         }
         let mut res = Ok(());
         if let Some(a) = alt_keys {
-            res = table.define(mode, MapBlock { lhs: a, simplified: true, alt: None, ..new.clone() }, false);
+            res = table.define(
+                mode,
+                MapBlock {
+                    lhs: a,
+                    simplified: true,
+                    alt: None,
+                    ..new.clone()
+                },
+                false,
+            );
         }
         if res.is_ok() {
             res = table.define(mode, new, false);
@@ -731,11 +1025,23 @@ impl Editor {
 /// right side, where they are told of.)
 const DEFAULT_MAPS: &[(u16, &str, &str, &str, &str)] = &[
     (NORMAL, "", "Y", "y$", ":help Y-default"),
-    (NORMAL, "", "<C-L>", "<Cmd>nohlsearch|diffupdate|call nvim_buf_clear_namespace(0, nvim_create_namespace(\"nvim.multicursor\"), 0, -1)|normal! <C-L><CR>", ":help CTRL-L-default"),
+    (
+        NORMAL,
+        "",
+        "<C-L>",
+        "<Cmd>nohlsearch|diffupdate|call nvim_buf_clear_namespace(0, nvim_create_namespace(\"nvim.multicursor\"), 0, -1)|normal! <C-L><CR>",
+        ":help CTRL-L-default",
+    ),
     (INSERT, "", "<C-U>", "<C-G>u<C-U>", ":help i_CTRL-U-default"),
     (INSERT, "", "<C-W>", "<C-G>u<C-W>", ":help i_CTRL-W-default"),
     (NORMAL, "", "&", ":&&<CR>", ":help &-default"),
-    (VISUAL, "<silent> <expr>", "@", "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'", ":help v_@-default"),
+    (
+        VISUAL,
+        "<silent> <expr>",
+        "@",
+        "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'",
+        ":help v_@-default",
+    ),
     // `<C-W>d` (the diagnostic float) is Lua, which rim has not; this one maps to it with `remap`.
     (NORMAL, "", "<C-W><C-D>", "<C-W>d", ":help CTRL-W_d-default"),
 ];
@@ -744,10 +1050,22 @@ impl Editor {
     /// Makes the default mappings: noremap, no script, the text that says where they are told of.
     pub(super) fn install_default_maps(&mut self) {
         for &(mode, flags, lhs, rhs, desc) in DEFAULT_MAPS {
-            let kind = if lhs == "<C-W><C-D>" { MapKind::Map } else { MapKind::Noremap };
-            self.do_map(kind, format!("{flags} {lhs} {rhs}").trim_start(), mode, false);
+            let kind = if lhs == "<C-W><C-D>" {
+                MapKind::Map
+            } else {
+                MapKind::Noremap
+            };
+            self.do_map(
+                kind,
+                format!("{flags} {lhs} {rhs}").trim_start(),
+                mode,
+                false,
+            );
             for list in &mut self.maps.lists {
-                for mp in list.iter_mut().filter(|mp| mp.mode == mode && mp.orig_rhs == rhs) {
+                for mp in list
+                    .iter_mut()
+                    .filter(|mp| mp.mode == mode && mp.orig_rhs == rhs)
+                {
                     mp.desc = Some(desc.into());
                     (mp.sid, mp.lnum) = (0, 0);
                 }
@@ -760,10 +1078,17 @@ impl Editor {
 pub(super) fn abbrev_command(name: &str) -> Option<(MapKind, u16)> {
     let (kind, rest) = if let Some(p) = name.strip_suffix("noreabbrev") {
         (MapKind::Noremap, p)
-    } else if let Some(p) = name.strip_suffix("unabbreviate").or_else(|| name.strip_suffix("unabbrev")) {
+    } else if let Some(p) = name
+        .strip_suffix("unabbreviate")
+        .or_else(|| name.strip_suffix("unabbrev"))
+    {
         (MapKind::Unmap, p)
     } else {
-        (MapKind::Map, name.strip_suffix("abbreviate").or_else(|| name.strip_suffix("abbrev"))?)
+        (
+            MapKind::Map,
+            name.strip_suffix("abbreviate")
+                .or_else(|| name.strip_suffix("abbrev"))?,
+        )
     };
     let mode = match rest {
         "" => INSERT | CMDLINE,
@@ -786,21 +1111,33 @@ pub(super) fn abclear_mode(name: &str) -> Option<u16> {
 
 /// Whether a char is one of a word (`vim_iswordc`).
 pub(super) fn is_word_key(k: MKey, kw: &super::wordclass::Chartab) -> bool {
-    k.mods == 0 && u32::try_from(k.code).ok().and_then(char::from_u32).is_some_and(|c| super::wordclass::iswordc(c, kw))
+    k.mods == 0
+        && u32::try_from(k.code)
+            .ok()
+            .and_then(char::from_u32)
+            .is_some_and(|c| super::wordclass::iswordc(c, kw))
 }
 
 /// The rule of `do_map` for the left side of an abbreviation: no blank; when it ends in a keyword char, all the others are the
 /// same kind as the first.
 fn abbr_lhs_ok(keys: &[MKey], kw: &super::wordclass::Chartab) -> bool {
     // No blank, no control char and no key that is no char.
-    if keys.iter().any(|k| k.code <= i32::from(b' ') || k.mods != 0) {
+    if keys
+        .iter()
+        .any(|k| k.code <= i32::from(b' ') || k.mods != 0)
+    {
         return false;
     }
-    let Some((last, rest)) = keys.split_last() else { return true };
+    let Some((last, rest)) = keys.split_last() else {
+        return true;
+    };
     if !is_word_key(*last, kw) {
         return true;
     }
-    rest.first().is_none_or(|f| rest.iter().all(|k| is_word_key(*k, kw) == is_word_key(*f, kw)))
+    rest.first().is_none_or(|f| {
+        rest.iter()
+            .all(|k| is_word_key(*k, kw) == is_word_key(*f, kw))
+    })
 }
 
 impl Editor {
@@ -817,7 +1154,11 @@ impl Editor {
             return;
         }
         let o = &mut self.buf.opts;
-        let field = if searching && o.imsearch != -1 { &mut o.imsearch } else { &mut o.iminsert };
+        let field = if searching && o.imsearch != -1 {
+            &mut o.imsearch
+        } else {
+            &mut o.iminsert
+        };
         *field = i64::from(*field != 1);
     }
 }

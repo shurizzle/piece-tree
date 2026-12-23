@@ -30,7 +30,9 @@ impl Editor {
     pub(super) fn plines_m_win_fill(&self, first: i64, last: i64) -> i64 {
         let mut count = last - first + 1;
         if self.win_may_fill() {
-            count += (first..=last).map(|l| self.win_fill(l as isize) as i64).sum::<i64>();
+            count += (first..=last)
+                .map(|l| self.win_fill(l as isize) as i64)
+                .sum::<i64>();
         }
         count.max(0)
     }
@@ -81,8 +83,14 @@ impl Editor {
                 self.bind.did_syncbind = false;
             } else if self.bind.old_curwin == Some(self.win.id) {
                 // Not after an `:edit`.
-                if (self.buf.id == self.bind.old_buf || self.win.opts.diff) && (vtopline != self.bind.old_vtopline || self.win.left != self.bind.old_leftcol) {
-                    self.check_scrollbind(vtopline - self.bind.old_vtopline, self.win.left as i64 - self.bind.old_leftcol as i64);
+                if (self.buf.id == self.bind.old_buf || self.win.opts.diff)
+                    && (vtopline != self.bind.old_vtopline
+                        || self.win.left != self.bind.old_leftcol)
+                {
+                    self.check_scrollbind(
+                        vtopline - self.bind.old_vtopline,
+                        self.win.left as i64 - self.bind.old_leftcol as i64,
+                    );
                 }
             } else if self.has_sbo("jump") {
                 // Going to another window: the relative offset is made valid for it, the others jump when they must.
@@ -92,7 +100,8 @@ impl Editor {
             self.win.scbind_pos = vtopline;
         }
         let b = &mut self.bind;
-        (b.old_curwin, b.old_vtopline, b.old_buf, b.old_leftcol) = (Some(self.win.id), vtopline, self.buf.id, self.win.left);
+        (b.old_curwin, b.old_vtopline, b.old_buf, b.old_leftcol) =
+            (Some(self.win.id), vtopline, self.buf.id, self.win.left);
     }
 
     /// `VIsual_active = VIsual_select = false` while the other windows are visited.
@@ -100,7 +109,10 @@ impl Editor {
         if !matches!(self.mode, super::Mode::Visual(_)) {
             return None;
         }
-        Some((std::mem::replace(&mut self.mode, super::Mode::Normal), std::mem::take(&mut self.select)))
+        Some((
+            std::mem::replace(&mut self.mode, super::Mode::Normal),
+            std::mem::take(&mut self.select),
+        ))
     }
 
     fn visual_back(&mut self, v: Option<(super::Mode, bool)>) {
@@ -138,7 +150,9 @@ impl Editor {
                     } else {
                         e.win.scbind_pos = e.scbind_pos() + vtopline_diff;
                         let curr_vtopline = e.get_vtopline();
-                        let max_vtopline = curr_vtopline + e.win.topfill + e.plines_m_win_fill(e.win.top as i64 + 2, e.nlines() as i64);
+                        let max_vtopline = curr_vtopline
+                            + e.win.topfill
+                            + e.plines_m_win_fill(e.win.top as i64 + 2, e.nlines() as i64);
                         let new_vtopline = e.win.scbind_pos.min(max_vtopline).max(1);
                         let y = new_vtopline - curr_vtopline;
                         if y > 0 {
@@ -162,10 +176,19 @@ impl Editor {
         let pos = (self.win.line, self.win.col, self.win.coladd);
         // After a change the corresponding line in a diff may be different.
         let tick = self.buf.changedtick;
-        if self.bind.prev_curwin == Some(self.win.id) && self.bind.prev_curbuf == self.buf.id && self.bind.prev_changedtick == tick && self.bind.prev_cursor == pos {
+        if self.bind.prev_curwin == Some(self.win.id)
+            && self.bind.prev_curbuf == self.buf.id
+            && self.bind.prev_changedtick == tick
+            && self.bind.prev_cursor == pos
+        {
             return;
         }
-        (self.bind.prev_curwin, self.bind.prev_curbuf, self.bind.prev_changedtick, self.bind.prev_cursor) = (Some(self.win.id), self.buf.id, tick, pos);
+        (
+            self.bind.prev_curwin,
+            self.bind.prev_curbuf,
+            self.bind.prev_changedtick,
+            self.bind.prev_cursor,
+        ) = (Some(self.win.id), self.buf.id, tick, pos);
         let (line, old_curbuf) = (self.win.line, self.buf.id);
         let col = self.line_byte(line, self.win.col);
         let coladd = self.win.coladd;
@@ -177,7 +200,12 @@ impl Editor {
                 continue;
             }
             self.with_window(w, |e| {
-                e.win.line = if e.win.opts.diff { (e.diff_get_corresponding_line(old_curbuf, line as i64 + 1) - 1).max(0) as usize } else { line }.min(e.line_count() - 1);
+                e.win.line = if e.win.opts.diff {
+                    (e.diff_get_corresponding_line(old_curbuf, line as i64 + 1) - 1).max(0) as usize
+                } else {
+                    line
+                }
+                .min(e.line_count() - 1);
                 // `do_check_cursorbind`: the byte column and `coladd` of the source, then `check_cursor` with `restart_edit` set (the
                 // cursor may be just past the end of the line) and `mb_adjust_cursor`.
                 let line_bytes = e.buf.doc.text().line(e.win.line).len();
@@ -208,7 +236,13 @@ impl Editor {
                 // `mb_adjust_cursor`: a `coladd` of 1 on the right half of a wide char is 0.
                 e.win.coladd = e.adjust_wide_coladd((e.win.line, cluster), add);
                 (e.win.want_col, e.win.want_set) = (curswant, set_curswant);
-                e.clear_valid(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT);
+                e.clear_valid(
+                    super::topline::VALID_WROW
+                        | super::topline::VALID_WCOL
+                        | super::topline::VALID_VIRTCOL
+                        | super::topline::VALID_CROW
+                        | super::topline::VALID_CHEIGHT,
+                );
                 // Avoid a scroll here for the cursor position, 'scrollbind' is more important.
                 if !e.win.opts.scrollbind {
                     e.validate_cursor();
@@ -263,13 +297,23 @@ impl Editor {
         if self.win.opts.scrollbind {
             self.bind.did_syncbind = true;
             if let Some(prev) = prev_pcmark
-                && self.buf.marks.get(&'\'').is_some_and(|m| self.mark_offset(*m) == self.offset())
+                && self
+                    .buf
+                    .marks
+                    .get(&'\'')
+                    .is_some_and(|m| self.mark_offset(*m) == self.offset())
             {
                 self.buf.marks.insert('\'', prev);
             }
             if old_linenr != self.win.line {
                 // The cursor moved: `Ctrl+O` goes back where it was.
-                self.ins_typebuf(&[super::mapping::MKey { code: 0x0f, mods: 0 }], super::mapping::Remap::None);
+                self.ins_typebuf(
+                    &[super::mapping::MKey {
+                        code: 0x0f,
+                        mods: 0,
+                    }],
+                    super::mapping::Remap::None,
+                );
             }
         }
     }

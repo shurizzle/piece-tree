@@ -3,7 +3,7 @@
 //! and each piece is put when it arrives, so the text grows on the screen while the terminal still sends it.
 
 use super::buffers::Mark;
-use super::{parse, Editor, LastChange, Mode, VKind, Reg, RegKind};
+use super::{Editor, LastChange, Mode, Reg, RegKind, VKind, parse};
 use crate::keys::{KeyCode, KeyEvent};
 use std::mem;
 use std::time::{Duration, Instant};
@@ -107,7 +107,11 @@ impl Editor {
             return;
         }
         // `readfile()`-style lines: `\r\n` and `\r` end one too; the text of a final newline makes a last empty line.
-        let text = if text.contains('\r') { std::borrow::Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n")) } else { std::borrow::Cow::Borrowed(text) };
+        let text = if text.contains('\r') {
+            std::borrow::Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n"))
+        } else {
+            std::borrow::Cow::Borrowed(text)
+        };
         let started = phase < 2 && self.paste_state.store.is_some();
         if !self.vim_paste(&text, phase) {
             self.paste_state.cancelled = true;
@@ -128,17 +132,34 @@ impl Editor {
     /// `paste_store` at the end of a paste: the redo (Insert mode: the insert's own, which goes on; the others: only the paste) and the
     /// recording keep the text between two marker keys, and `paste_repeat` puts it again.
     fn paste_store_end(&mut self) {
-        let Some(kind) = self.paste_state.store.take() else { return };
+        let Some(kind) = self.paste_state.store.take() else {
+            return;
+        };
         // The text is kept with its capacity for the next paste (a megabyte is not grown by doubling every time).
-        let ref_min = if self.paste_state.ref_min == 0 { REF_MIN } else { self.paste_state.ref_min };
-        let keys = if self.paste_state.stored.len() >= ref_min { self.paste_ref() } else { parse::paste_keys(&self.paste_state.stored) };
+        let ref_min = if self.paste_state.ref_min == 0 {
+            REF_MIN
+        } else {
+            self.paste_state.ref_min
+        };
+        let keys = if self.paste_state.stored.len() >= ref_min {
+            self.paste_ref()
+        } else {
+            parse::paste_keys(&self.paste_state.stored)
+        };
         self.paste_state.stored.clear();
         if self.recording.is_some() {
             self.macro_keys.extend(keys.iter().copied());
         }
         match kind {
             Store::Insert => self.rec.extend(keys),
-            Store::Change => self.last_change = Some(LastChange { vis: None, count: None, cmd: String::new(), tail: keys }),
+            Store::Change => {
+                self.last_change = Some(LastChange {
+                    vis: None,
+                    count: None,
+                    cmd: String::new(),
+                    tail: keys,
+                })
+            }
         }
     }
 
@@ -149,7 +170,13 @@ impl Editor {
             .iter()
             .chain(self.macro_keys.iter())
             .chain(self.last_change.iter().flat_map(|lc| lc.tail.iter()))
-            .filter_map(|k| if let KeyCode::Char(c) = k.code { parse::paste_ref_id(c) } else { None })
+            .filter_map(|k| {
+                if let KeyCode::Char(c) = k.code {
+                    parse::paste_ref_id(c)
+                } else {
+                    None
+                }
+            })
             .collect();
         let refs = &mut self.paste_state.refs;
         for (id, slot) in refs.iter_mut().enumerate() {
@@ -183,7 +210,8 @@ impl Editor {
         while at < keys.len() {
             if keys[at].code == reference {
                 if let Some(KeyCode::Char(c)) = keys.get(at + 1).map(|k| k.code)
-                    && let Some(Some(text)) = parse::paste_ref_id(c).and_then(|id| self.paste_state.refs.get(id))
+                    && let Some(Some(text)) =
+                        parse::paste_ref_id(c).and_then(|id| self.paste_state.refs.get(id))
                 {
                     out.extend(text.chars().map(|c| KeyEvent::from(KeyCode::Char(c))));
                 }
@@ -201,13 +229,22 @@ impl Editor {
         let is_last = matches!(phase, -1 | 3);
         if phase < 2 {
             let st = &mut self.paste_state;
-            (st.tdots, st.tick, st.got_line1, st.undo_started, st.trailing_nl) = (Some(Instant::now()), 0, false, false, false);
+            (
+                st.tdots,
+                st.tick,
+                st.got_line1,
+                st.undo_started,
+                st.trailing_nl,
+            ) = (Some(Instant::now()), 0, false, false, false);
         }
         // An empty piece in the middle of a stream has edge cases of its own: nothing is done until the last.
         if text.is_empty() && !is_last {
             return true;
         }
-        if matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+        if matches!(
+            self.mode,
+            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
+        ) {
             if !self.paste_state.got_line1 {
                 self.paste_state.got_line1 = text.contains('\n');
                 let first = text.split('\n').next().unwrap_or("");
@@ -230,7 +267,12 @@ impl Editor {
         self.paste_state.trailing_nl = text.ends_with('\n') || text.is_empty();
         // The dots of a long paste. `vim.paste` ends with `:redraw` because Neovim does not draw until the callback returns; here a frame
         // follows each piece, and rim's `:redraw` would write the whole screen again, so only the message of the dots is cleared.
-        if !is_last && self.paste_state.tdots.is_none_or(|t| t.elapsed() >= Duration::from_millis(100)) {
+        if !is_last
+            && self
+                .paste_state
+                .tdots
+                .is_none_or(|t| t.elapsed() >= Duration::from_millis(100))
+        {
             let st = &mut self.paste_state;
             let dots = ".".repeat(st.tick % 4);
             (st.tdots, st.tick) = (Some(Instant::now()), st.tick + 1);
@@ -293,7 +335,14 @@ impl Editor {
                 }
                 if kind == VKind::Line && self.win.line < start.0 {
                     // The lines were the last ones: a new empty line to take the text.
-                    self.paste_reg(Reg { text: "\n".into(), kind: RegKind::Line }, true, 1);
+                    self.paste_reg(
+                        Reg {
+                            text: "\n".into(),
+                            kind: RegKind::Line,
+                        },
+                        true,
+                        1,
+                    );
                 }
                 let after = kind != VKind::Line && self.win.col < start.1;
                 self.paste_put(text, after);
@@ -326,7 +375,14 @@ impl Editor {
         if text.is_empty() {
             return;
         }
-        self.paste_reg(Reg { text: text.into(), kind: RegKind::Char }, after, 1);
+        self.paste_reg(
+            Reg {
+                text: text.into(),
+                kind: RegKind::Char,
+            },
+            after,
+            1,
+        );
         if let Some(m) = self.mark_get(']') {
             let off = self.mark_offset(m);
             (self.win.line, self.win.col) = self.pos_of(off);

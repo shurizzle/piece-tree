@@ -8,7 +8,11 @@ use std::{cell::RefCell, rc::Rc};
 use super::{
     Res, Value,
     cmdline::{self, ends_excmd},
-    cstack::{CSF_ACTIVE, CSF_CAUGHT, CSF_FINALLY, CSF_FOR, CSF_SILENT, CSF_THROWN, CSF_TRUE, CSF_TRY, CSF_WHILE, CSL_HAD_FINA, CSTACK_LEN, CSTP_BREAK, CSTP_CONTINUE, CSTP_ERROR, CSTP_FINISH, CSTP_NONE, CSTP_RETURN, CSTP_THROW, Cstack, rewind_conditionals},
+    cstack::{
+        CSF_ACTIVE, CSF_CAUGHT, CSF_FINALLY, CSF_FOR, CSF_SILENT, CSF_THROWN, CSF_TRUE, CSF_TRY,
+        CSF_WHILE, CSL_HAD_FINA, CSTACK_LEN, CSTP_BREAK, CSTP_CONTINUE, CSTP_ERROR, CSTP_FINISH,
+        CSTP_NONE, CSTP_RETURN, CSTP_THROW, Cstack, rewind_conditionals,
+    },
 };
 use crate::editor::Editor;
 
@@ -94,7 +98,12 @@ impl Editor {
 
     /// `cause_errthrow`: keeps the message to be thrown as an exception when one is wanted. True when `emsg` must
     /// not show it.
-    pub(in crate::editor) fn cause_errthrow(&mut self, mesg: &str, multiline: bool, severe: bool) -> bool {
+    pub(in crate::editor) fn cause_errthrow(
+        &mut self,
+        mesg: &str,
+        multiline: bool,
+        severe: bool,
+    ) -> bool {
         if self.scripts.suppress_errthrow {
             return false;
         }
@@ -105,7 +114,10 @@ impl Editor {
         }
         // No try conditional, no exception being thrown and no error in one so far: nothing (for scripts that do not
         // use exceptions), and `:silent!` keeps the message for `v:errmsg`.
-        if ((self.scripts.trylevel == 0 && !self.scripts.cause_abort) || self.scripts.emsg_silent > 0) && !self.scripts.did_throw {
+        if ((self.scripts.trylevel == 0 && !self.scripts.cause_abort)
+            || self.scripts.emsg_silent > 0)
+            && !self.scripts.did_throw
+        {
             return false;
         }
         // All commands in nested function calls and sourced files are aborted at once.
@@ -118,11 +130,26 @@ impl Editor {
         let slnum = self.scripts.stack.last().map_or(0, |f| f.lnum);
         if let Some(list) = &mut self.scripts.msg_list {
             let first = list.is_empty();
-            let mut elem = Msg { msg: mesg.to_string(), multiline, throw_msg: None, sfile, slnum };
+            let mut elem = Msg {
+                msg: mesg.to_string(),
+                multiline,
+                throw_msg: None,
+                sfile,
+                slnum,
+            };
             if first || severe {
                 // Skip the extra "Vim " prefix of "E458".
                 let t = mesg.as_bytes();
-                let tm = if mesg.starts_with("Vim E") && t.len() > 9 && t[5..8].iter().all(u8::is_ascii_digit) && t[8] == b':' && t[9] == b' ' { &mesg[4..] } else { mesg };
+                let tm = if mesg.starts_with("Vim E")
+                    && t.len() > 9
+                    && t[5..8].iter().all(u8::is_ascii_digit)
+                    && t[8] == b':'
+                    && t[9] == b' '
+                {
+                    &mesg[4..]
+                } else {
+                    mesg
+                };
                 if first {
                     elem.throw_msg = Some(tm.to_string());
                 } else {
@@ -152,11 +179,18 @@ impl Editor {
     }
 
     /// `throw_exception`. False when it cannot be thrown (a user exception with the prefix `Vim`).
-    fn throw_exception(&mut self, user: Option<String>, messages: Vec<Msg>, cmdname: Option<&str>) -> bool {
+    fn throw_exception(
+        &mut self,
+        user: Option<String>,
+        messages: Vec<Msg>,
+        cmdname: Option<&str>,
+    ) -> bool {
         let (value, kind) = match user {
             Some(v) => {
                 // An error or interrupt exception cannot be faked.
-                if v.starts_with("Vim") && matches!(v.as_bytes().get(3), None | Some(b':') | Some(b'(')) {
+                if v.starts_with("Vim")
+                    && matches!(v.as_bytes().get(3), None | Some(b':') | Some(b'('))
+                {
                     self.error("E608: Cannot :throw exceptions with 'Vim' prefix");
                     self.scripts.current_exception = None;
                     return false;
@@ -164,16 +198,31 @@ impl Editor {
                 (v, ExKind::User)
             }
             None => {
-                let mesg = messages[0].throw_msg.clone().unwrap_or_else(|| messages[0].msg.clone());
+                let mesg = messages[0]
+                    .throw_msg
+                    .clone()
+                    .unwrap_or_else(|| messages[0].msg.clone());
                 (Self::error_exception_string(&mesg, cmdname), ExKind::Error)
             }
         };
-        let (throw_name, throw_lnum) = match messages.first().and_then(|m| m.sfile.clone().map(|s| (s, m.slnum))) {
+        let (throw_name, throw_lnum) = match messages
+            .first()
+            .and_then(|m| m.sfile.clone().map(|s| (s, m.slnum)))
+        {
             Some((n, l)) if kind == ExKind::Error => (n, l),
-            _ => (self.estack_sfile().unwrap_or_default(), self.scripts.stack.last().map_or(0, |f| f.lnum)),
+            _ => (
+                self.estack_sfile().unwrap_or_default(),
+                self.scripts.stack.last().map_or(0, |f| f.lnum),
+            ),
         };
         let said = value.clone();
-        self.scripts.current_exception = Some(Rc::new(RefCell::new(Except { value: value.into(), kind, messages, throw_name: throw_name.into(), throw_lnum })));
+        self.scripts.current_exception = Some(Rc::new(RefCell::new(Except {
+            value: value.into(),
+            kind,
+            messages,
+            throw_name: throw_name.into(),
+            throw_lnum,
+        })));
         // `p_verbose >= 13`
         if self.buf.opts.verbose >= 13 {
             self.verbose_msg(format!("Exception thrown: {said}\n"));
@@ -224,12 +273,24 @@ impl Editor {
 
     /// `discard_exception`: `ex` is no longer the exception being thrown.
     pub(super) fn discard_exception(&mut self, ex: &ExRef, was_finished: bool) {
-        if self.scripts.current_exception.as_ref().is_some_and(|c| Rc::ptr_eq(c, ex)) {
+        if self
+            .scripts
+            .current_exception
+            .as_ref()
+            .is_some_and(|c| Rc::ptr_eq(c, ex))
+        {
             self.scripts.current_exception = None;
         }
         if self.buf.opts.verbose >= 13 {
             let value = ex.borrow().value.clone();
-            self.verbose_msg(format!("Exception {}: {value}\n", if was_finished { "finished" } else { "discarded" }));
+            self.verbose_msg(format!(
+                "Exception {}: {value}\n",
+                if was_finished {
+                    "finished"
+                } else {
+                    "discarded"
+                }
+            ));
         }
     }
 
@@ -278,7 +339,9 @@ impl Editor {
             self.scripts.cause_abort = false;
             self.scripts.force_abort = true;
         }
-        let Some(list) = self.scripts.msg_list.as_mut().filter(|l| !l.is_empty()) else { return };
+        let Some(list) = self.scripts.msg_list.as_mut().filter(|l| !l.is_empty()) else {
+            return;
+        };
         let messages = std::mem::take(list);
         if self.throw_exception(None, messages, cmdname) {
             match cs {
@@ -310,13 +373,23 @@ impl Editor {
 
     /// `handle_did_throw`: an exception nothing caught is reported.
     pub(super) fn handle_did_throw(&mut self) {
-        let Some(ex) = self.scripts.current_exception.clone() else { return };
+        let Some(ex) = self.scripts.current_exception.clone() else {
+            return;
+        };
         let (kind, value, messages, throw_name, throw_lnum) = {
             let e = ex.borrow();
-            (e.kind, e.value.clone(), e.messages.clone(), e.throw_name.clone(), e.throw_lnum)
+            (
+                e.kind,
+                e.value.clone(),
+                e.messages.clone(),
+                e.throw_name.clone(),
+                e.throw_lnum,
+            )
         };
         // The report is made at the place the exception was thrown.
-        self.scripts.stack.push(super::docmd::Frame::except(throw_name, throw_lnum));
+        self.scripts
+            .stack
+            .push(super::docmd::Frame::except(throw_name, throw_lnum));
         // The report names its own place, even when the last error was in the same one; not again after the report of an exception
         // thrown at the same place.
         if !self.scripts.last_was_except {
@@ -366,7 +439,10 @@ impl Editor {
         } else {
             self.error("E471: Argument required");
         }
-        if !skip && let Some(v) = value && self.throw_exception(Some(v), Vec::new(), None) {
+        if !skip
+            && let Some(v) = value
+            && self.throw_exception(Some(v), Vec::new(), None)
+        {
             self.do_throw(cs);
         }
     }
@@ -381,7 +457,9 @@ impl Editor {
         let top = cs.idx as usize;
         cs.flags[top] = CSF_TRY;
         cs.pending[top] = CSTP_NONE;
-        let skip = self.scripts.did_emsg || self.scripts.did_throw || (cs.idx > 0 && cs.flags[top - 1] & CSF_ACTIVE == 0);
+        let skip = self.scripts.did_emsg
+            || self.scripts.did_throw
+            || (cs.idx > 0 && cs.flags[top - 1] & CSF_ACTIVE == 0);
         if !skip {
             // ACTIVE and TRUE: the `:catch` commands check for a match if an exception is thrown, and the finally
             // clause is executed.
@@ -448,7 +526,9 @@ impl Editor {
             end = Some(e);
             if super::expr::at(arg, e) != delim {
                 // `skip_regexp_err`: the end of the pattern is missing.
-                self.error(format!("E654: Missing delimiter after search pattern: {pat}"));
+                self.error(format!(
+                    "E654: Missing delimiter after search pattern: {pat}"
+                ));
                 give_up = true;
             }
         }
@@ -462,13 +542,21 @@ impl Editor {
             if !skip && cs.flags[idx] & CSF_THROWN != 0 && cs.flags[idx] & CSF_CAUGHT == 0 {
                 if let Some(e) = end
                     && super::expr::at(arg, e) != 0
-                    && !ends_excmd(Some(super::expr::at(arg, super::expr::skipwhite(arg, e + 1))).filter(|&c| c != 0))
+                    && !ends_excmd(
+                        Some(super::expr::at(arg, super::expr::skipwhite(arg, e + 1)))
+                            .filter(|&c| c != 0),
+                    )
                 {
                     let t = arg[e..].to_string();
                     self.error(format!("E488: Trailing characters: {t}"));
                     return Ok(());
                 }
-                let value = self.scripts.current_exception.as_ref().map(|e| e.borrow().value.clone()).unwrap_or_default();
+                let value = self
+                    .scripts
+                    .current_exception
+                    .as_ref()
+                    .map(|e| e.borrow().value.clone())
+                    .unwrap_or_default();
                 match self.regex_find(&value, &pat, false) {
                     Ok(m) => caught = m.is_some(),
                     Err(_) => {
@@ -491,7 +579,9 @@ impl Editor {
             }
         }
         if let Some(e) = end {
-            self.scripts.nextcmd = arg.get(e..).and_then(|r| r.find(['|', '\n']).map(|i| r[i + 1..].to_string()));
+            self.scripts.nextcmd = arg
+                .get(e..)
+                .and_then(|r| r.find(['|', '\n']).map(|i| r[i + 1..].to_string()));
         }
         errmsg.map_or(Ok(()), Err)
     }
@@ -561,7 +651,9 @@ impl Editor {
         let mut idx = idx as usize;
         // Nothing after an error or throw in the try block, catch clause or finally clause, or when the try never got
         // active.
-        let mut skip = self.scripts.did_emsg || self.scripts.did_throw || cs.flags[cs.idx as usize] & CSF_TRUE == 0;
+        let mut skip = self.scripts.did_emsg
+            || self.scripts.did_throw
+            || cs.flags[cs.idx as usize] & CSF_TRUE == 0;
         let mut errmsg = None;
         if cs.flags[cs.idx as usize] & CSF_TRY == 0 {
             errmsg = Some(Self::get_end_emsg(cs));
@@ -576,7 +668,10 @@ impl Editor {
         } else {
             idx = cs.idx as usize;
             // The exception that was being thrown here, with no finally clause: it is rethrown after the conditional.
-            if self.scripts.did_throw && cs.flags[idx] & CSF_TRUE != 0 && cs.flags[idx] & CSF_FINALLY == 0 {
+            if self.scripts.did_throw
+                && cs.flags[idx] & CSF_TRUE != 0
+                && cs.flags[idx] & CSF_FINALLY == 0
+            {
                 rethrow = true;
             }
         }
@@ -600,7 +695,16 @@ impl Editor {
         cs.trylevel -= 1;
         if !skip {
             // `report_resume_pending`
-            let value = if pending == CSTP_RETURN { rettv.as_ref().map(Value::echo) } else if pending & CSTP_THROW != 0 { self.scripts.current_exception.as_ref().map(|e| e.borrow().value.to_string()) } else { None };
+            let value = if pending == CSTP_RETURN {
+                rettv.as_ref().map(Value::echo)
+            } else if pending & CSTP_THROW != 0 {
+                self.scripts
+                    .current_exception
+                    .as_ref()
+                    .map(|e| e.borrow().value.to_string())
+            } else {
+                None
+            };
             self.report_pending(1, pending, value.as_deref());
             match pending {
                 CSTP_NONE => {}

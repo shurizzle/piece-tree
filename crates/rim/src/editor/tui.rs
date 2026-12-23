@@ -69,7 +69,10 @@ impl UGrid {
     fn clear_region(&mut self, top: i32, bot: i32, left: i32, right: i32, attr: u32) {
         for row in top..=bot {
             for col in left..=right {
-                *self.at_mut(row, col) = UCell { data: ' ' as u32, attr };
+                *self.at_mut(row, col) = UCell {
+                    data: ' ' as u32,
+                    attr,
+                };
             }
         }
     }
@@ -80,11 +83,19 @@ impl UGrid {
 
     /// `ugrid_scroll`: the rows `top..=bot` of the columns `left..=right` move up by `count` (down when negative).
     fn scroll(&mut self, top: i32, bot: i32, left: i32, right: i32, count: i32) {
-        let (start, stop, step) = if count > 0 { (top, bot - count + 1, 1) } else { (bot, top - count - 1, -1) };
+        let (start, stop, step) = if count > 0 {
+            (top, bot - count + 1, 1)
+        } else {
+            (bot, top - count - 1, -1)
+        };
         let mut i = start;
         while i != stop {
-            let (to, from) = ((i * self.width + left) as usize, ((i + count) * self.width + left) as usize);
-            self.cells.copy_within(from..from + (right - left + 1) as usize, to);
+            let (to, from) = (
+                (i * self.width + left) as usize,
+                ((i + count) * self.width + left) as usize,
+            );
+            self.cells
+                .copy_within(from..from + (right - left + 1) as usize, to);
             i += step;
         }
     }
@@ -138,10 +149,27 @@ pub struct Tui {
 
 impl Tui {
     pub fn new(caps: Caps) -> Tui {
-        let can_scroll = [Cap::DeleteLine, Cap::ParmDeleteLine, Cap::InsertLine, Cap::ParmInsertLine].iter().all(|&c| caps.get(c).is_some());
-        let (csr, lr, ech) = (caps.get(Cap::ChangeScrollRegion).is_some(), caps.get(Cap::SetLrMargin).is_some(), caps.get(Cap::EraseChars).is_some());
+        let can_scroll = [
+            Cap::DeleteLine,
+            Cap::ParmDeleteLine,
+            Cap::InsertLine,
+            Cap::ParmInsertLine,
+        ]
+        .iter()
+        .all(|&c| caps.get(c).is_some());
+        let (csr, lr, ech) = (
+            caps.get(Cap::ChangeScrollRegion).is_some(),
+            caps.get(Cap::SetLrMargin).is_some(),
+            caps.get(Cap::EraseChars).is_some(),
+        );
         Tui {
-            grid: UGrid { width: 0, height: 0, cells: Vec::new(), row: -1, col: 0 },
+            grid: UGrid {
+                width: 0,
+                height: 0,
+                cells: Vec::new(),
+                row: -1,
+                col: 0,
+            },
             width: 0,
             height: 0,
             attrs: vec![HlAttrs::default()],
@@ -215,7 +243,10 @@ impl Tui {
         if s & CLUSTER != 0 {
             self.clusters[(s & !CLUSTER) as usize].to_string()
         } else {
-            char::from_u32(s).filter(|&c| c != '\0').map(String::from).unwrap_or_default()
+            char::from_u32(s)
+                .filter(|&c| c != '\0')
+                .map(String::from)
+                .unwrap_or_default()
         }
     }
 
@@ -266,16 +297,42 @@ impl Tui {
         }
         self.print_attr_id = attr_id;
         let a = self.attrs[attr_id as usize];
-        let (bold, italic, reverse, strikethrough) = (a.attrs.has(Attrs::BOLD), a.attrs.has(Attrs::ITALIC), a.attrs.has(Attrs::REVERSE), a.attrs.has(Attrs::STRIKETHROUGH));
+        let (bold, italic, reverse, strikethrough) = (
+            a.attrs.has(Attrs::BOLD),
+            a.attrs.has(Attrs::ITALIC),
+            a.attrs.has(Attrs::REVERSE),
+            a.attrs.has(Attrs::STRIKETHROUGH),
+        );
         let smulx = self.caps.get(Cap::SetUnderlineStyle).is_some();
         // Without extended underlines every kind of underline is a plain one.
-        let (underline, undercurl) = if smulx { (a.attrs.has(Attrs::UNDERLINE), a.attrs.has(Attrs::UNDERCURL)) } else { (a.attrs.has(Attrs::UNDERLINE) || a.attrs.has(Attrs::UNDERCURL), false) };
+        let (underline, undercurl) = if smulx {
+            (a.attrs.has(Attrs::UNDERLINE), a.attrs.has(Attrs::UNDERCURL))
+        } else {
+            (
+                a.attrs.has(Attrs::UNDERLINE) || a.attrs.has(Attrs::UNDERCURL),
+                false,
+            )
+        };
         let has_any_underline = underline || undercurl;
 
         if self.caps.get(Cap::SetAttributes).is_some() {
             if bold || reverse || underline {
                 // standout, underline, reverse, blink, dim, bold, blank, protect, alternate character set
-                self.caps.format(Cap::SetAttributes, &[0, i32::from(underline), i32::from(reverse), 0, 0, i32::from(bold), 0, 0, 0], &mut self.buf);
+                self.caps.format(
+                    Cap::SetAttributes,
+                    &[
+                        0,
+                        i32::from(underline),
+                        i32::from(reverse),
+                        0,
+                        0,
+                        i32::from(bold),
+                        0,
+                        0,
+                        0,
+                    ],
+                    &mut self.buf,
+                );
             } else if !self.default_attr {
                 self.ti(Cap::ExitAttributeMode);
             }
@@ -305,21 +362,36 @@ impl Tui {
 
         let fg = a.fg.or(self.clear_attrs.fg);
         match fg {
-            Some(hl::Color::Rgb(r, g, b)) => self.caps.format(Cap::SetRgbForeground, &[r.into(), g.into(), b.into()], &mut self.buf),
+            Some(hl::Color::Rgb(r, g, b)) => self.caps.format(
+                Cap::SetRgbForeground,
+                &[r.into(), g.into(), b.into()],
+                &mut self.buf,
+            ),
             Some(hl::Color::Ansi(n)) => self.ti1(Cap::SetAForeground, n.into()),
             None => {}
         }
         let bg = a.bg.or(self.clear_attrs.bg);
         match bg {
-            Some(hl::Color::Rgb(r, g, b)) => self.caps.format(Cap::SetRgbBackground, &[r.into(), g.into(), b.into()], &mut self.buf),
+            Some(hl::Color::Rgb(r, g, b)) => self.caps.format(
+                Cap::SetRgbBackground,
+                &[r.into(), g.into(), b.into()],
+                &mut self.buf,
+            ),
             Some(hl::Color::Ansi(n)) => self.ti1(Cap::SetABackground, n.into()),
             None => {}
         }
 
-        self.default_attr = fg.is_none() && bg.is_none() && !bold && !italic && !has_any_underline && !reverse && !strikethrough;
+        self.default_attr = fg.is_none()
+            && bg.is_none()
+            && !bold
+            && !italic
+            && !has_any_underline
+            && !reverse
+            && !strikethrough;
         // Non-BCE terminals can't clear with non-default background color. Some BCE terminals don't support attributes either, so don't
         // rely on it. But assume italic and bold has no effect if there is no text.
-        self.can_clear_attr = !reverse && !has_any_underline && !strikethrough && (self.caps.bce || bg.is_none());
+        self.can_clear_attr =
+            !reverse && !has_any_underline && !strikethrough && (self.caps.bce || bg.is_none());
     }
 
     fn final_column_wrap(&mut self) {
@@ -398,7 +470,9 @@ impl Tui {
                 // Deferred right margin wrap terminals have inconsistent ideas about where the cursor actually is during a deferred wrap.
                 // Relative motion calculations have OBOEs that cannot be compensated for, because two terminals that claim to be the same
                 // will implement different cursor positioning rules.
-                if col < self.grid.col && (self.caps.immediate_wrap_after_last_column || self.grid.col < self.width) {
+                if col < self.grid.col
+                    && (self.caps.immediate_wrap_after_last_column || self.grid.col < self.width)
+                {
                     let n = self.grid.col - col;
                     if n <= 4 {
                         // This might be just BS, so it is considered really cheap.
@@ -537,7 +611,8 @@ impl Tui {
     /// `tui_grid_resize`.
     pub fn grid_resize(&mut self, width: i32, height: i32) {
         self.grid.cells = vec![UCell::default(); (width * height) as usize];
-        (self.grid.width, self.grid.height, self.width, self.height) = (width, height, width, height);
+        (self.grid.width, self.grid.height, self.width, self.height) =
+            (width, height, width, height);
         // Resize might not always be followed by a clear before flush so clip the invalid region.
         let (h, w) = (self.grid.height, self.grid.width);
         for r in &mut self.invalid {
@@ -548,7 +623,8 @@ impl Tui {
 
     /// `tui_grid_clear`.
     pub fn grid_clear(&mut self) {
-        self.grid.clear_region(0, self.grid.height - 1, 0, self.grid.width - 1, 0);
+        self.grid
+            .clear_region(0, self.grid.height - 1, 0, self.grid.width - 1, 0);
         self.invalid.clear();
         self.clear_region(0, self.height, 0, self.width, 0);
     }
@@ -561,17 +637,29 @@ impl Tui {
 
     /// A range of columns of the screen scrolls alone (`grid_scroll` without `invalidate`): the terminal has left and right margins.
     pub fn scrolls_columns(&self) -> bool {
-        self.can_scroll && self.can_change_scroll_region && self.has_left_and_right_margin_mode && self.can_set_lr_margin
+        self.can_scroll
+            && self.can_change_scroll_region
+            && self.has_left_and_right_margin_mode
+            && self.can_set_lr_margin
     }
 
     /// `tui_grid_scroll`: the rows `startrow..endrow` of the columns `startcol..endcol` move up by `rows` (down when negative).
-    pub fn grid_scroll(&mut self, startrow: i32, endrow: i32, startcol: i32, endcol: i32, rows: i32) {
+    pub fn grid_scroll(
+        &mut self,
+        startrow: i32,
+        endrow: i32,
+        startcol: i32,
+        endcol: i32,
+        rows: i32,
+    ) {
         let (top, bot, left, right) = (startrow, endrow - 1, startcol, endcol - 1);
         let fullwidth = left == 0 && right == self.width - 1;
         let full_screen_scroll = fullwidth && top == 0 && bot == self.height - 1;
         self.grid.scroll(top, bot, left, right, rows);
         let has_lr_margins = self.has_left_and_right_margin_mode && self.can_set_lr_margin;
-        let can_scroll = self.can_scroll && (full_screen_scroll || (self.can_change_scroll_region && (fullwidth || has_lr_margins)));
+        let can_scroll = self.can_scroll
+            && (full_screen_scroll
+                || (self.can_change_scroll_region && (fullwidth || has_lr_margins)));
         if can_scroll {
             // Change terminal scroll region and move cursor to the top.
             if !full_screen_scroll {
@@ -580,7 +668,11 @@ impl Tui {
             self.cursor_goto(top, left);
             self.update_attrs(0);
             if rows > 0 {
-                if rows == 1 { self.ti(Cap::DeleteLine) } else { self.ti1(Cap::ParmDeleteLine, rows) }
+                if rows == 1 {
+                    self.ti(Cap::DeleteLine)
+                } else {
+                    self.ti1(Cap::ParmDeleteLine, rows)
+                }
             } else if rows == -1 {
                 self.ti(Cap::InsertLine);
             } else {
@@ -604,10 +696,20 @@ impl Tui {
 
     /// `tui_raw_line`: the cells `chunk` (with the ids of their attributes `attrs`) at the columns `cols` of `row`, then the cells up to
     /// `clearcol` cleared with `clearattr`.
-    pub fn raw_line(&mut self, row: i32, cols: Range<i32>, (clearcol, clearattr): (i32, u32), chunk: &[Schar], attrs: &[u32]) {
+    pub fn raw_line(
+        &mut self,
+        row: i32,
+        cols: Range<i32>,
+        (clearcol, clearattr): (i32, u32),
+        chunk: &[Schar],
+        attrs: &[u32],
+    ) {
         let (startcol, endcol) = (cols.start, cols.end);
         for c in startcol..endcol {
-            *self.grid.at_mut(row, c) = UCell { data: chunk[(c - startcol) as usize], attr: attrs[(c - startcol) as usize] };
+            *self.grid.at_mut(row, c) = UCell {
+                data: chunk[(c - startcol) as usize],
+                attr: attrs[(c - startcol) as usize],
+            };
         }
         for col in startcol..endcol {
             let cell = *self.grid.at(row, col);
@@ -615,7 +717,10 @@ impl Tui {
         }
         if clearcol > endcol {
             for col in endcol..clearcol {
-                *self.grid.at_mut(row, col) = UCell { data: ' ' as u32, attr: clearattr };
+                *self.grid.at_mut(row, col) = UCell {
+                    data: ' ' as u32,
+                    attr: clearattr,
+                };
             }
             self.clear_region(row, row + 1, endcol, clearcol, clearattr);
         }
@@ -624,7 +729,10 @@ impl Tui {
 
     fn invalidate(&mut self, top: i32, bot: i32, left: i32, right: i32) {
         // Adjacent regions are treated as overlapping.
-        let hit = self.invalid.iter_mut().find(|r| !(top > r.bot || bot < r.top) && !(left > r.right || right < r.left));
+        let hit = self
+            .invalid
+            .iter_mut()
+            .find(|r| !(top > r.bot || bot < r.top) && !(left > r.right || right < r.left));
         match hit {
             // If it intersects an invalid rect it is replaced by the union.
             Some(r) => {
@@ -633,7 +741,12 @@ impl Tui {
                 r.left = left.min(r.left);
                 r.right = right.max(r.right);
             }
-            None => self.invalid.push(Rect { top, bot, left, right }),
+            None => self.invalid.push(Rect {
+                top,
+                bot,
+                left,
+                right,
+            }),
         }
     }
 
@@ -651,7 +764,11 @@ impl Tui {
             return;
         };
         match style.color {
-            Color::Group { invisible, inverse, bg } => {
+            Color::Group {
+                invisible,
+                inverse,
+                bg,
+            } => {
                 self.want_invisible = invisible;
                 if !invisible && inverse {
                     self.ti(Cap::ResetCursorColor);

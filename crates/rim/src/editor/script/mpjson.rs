@@ -21,8 +21,19 @@ enum Mp {
     Ext,
 }
 
-const MP_NAMES: [&str; 8] = ["nil", "boolean", "integer", "float", "string", "array", "map", "ext"];
-const MP_KINDS: [Mp; 8] = [Mp::Nil, Mp::Boolean, Mp::Integer, Mp::Float, Mp::String, Mp::Array, Mp::Map, Mp::Ext];
+const MP_NAMES: [&str; 8] = [
+    "nil", "boolean", "integer", "float", "string", "array", "map", "ext",
+];
+const MP_KINDS: [Mp; 8] = [
+    Mp::Nil,
+    Mp::Boolean,
+    Mp::Integer,
+    Mp::Float,
+    Mp::String,
+    Mp::Array,
+    Mp::Map,
+    Mp::Ext,
+];
 
 /// `v:msgpack_types`: a Dictionary of empty Lists that stand for the types, so that a special dictionary says what it is by holding one.
 pub(super) fn msgpack_types() -> Value {
@@ -49,7 +60,9 @@ pub(super) fn msgpack_types() -> Value {
 /// The List `v:msgpack_types` has for `kind`.
 fn type_list(e: &Editor, kind: Mp) -> Option<List> {
     let v = e.vim_vars.borrow();
-    let Some(Value::Dict(d)) = v.get("msgpack_types") else { return None };
+    let Some(Value::Dict(d)) = v.get("msgpack_types") else {
+        return None;
+    };
     match d.borrow().get(MP_NAMES[kind as usize]) {
         Some(Value::List(l)) => Some(l.clone()),
         _ => None,
@@ -58,20 +71,31 @@ fn type_list(e: &Editor, kind: Mp) -> Option<List> {
 
 /// Which type a List of `v:msgpack_types` is.
 fn which_type(e: &Editor, l: &List) -> Option<Mp> {
-    MP_KINDS.into_iter().find(|&k| type_list(e, k).is_some_and(|t| Gc::ptr_eq(&t, l)))
+    MP_KINDS
+        .into_iter()
+        .find(|&k| type_list(e, k).is_some_and(|t| Gc::ptr_eq(&t, l)))
 }
 
 /// `create_special_dict`.
 fn special_dict(e: &Editor, kind: Mp, val: Value) -> Value {
     let mut m = DictMap::new();
-    m.insert("_TYPE".into(), type_list(e, kind).map_or_else(|| Value::list(Vec::new()), Value::List));
+    m.insert(
+        "_TYPE".into(),
+        type_list(e, kind).map_or_else(|| Value::list(Vec::new()), Value::List),
+    );
     m.insert("_VAL".into(), val);
     Value::dict(m)
 }
 
 /// `encode_list_write` on nothing: the bytes as the lines of a List (a NL ends a line, a NUL in one is a NL).
 pub(super) fn lines_of(data: &[u8]) -> Value {
-    let line = |b: &[u8]| Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&b.iter().map(|&c| if c == 0 { b'\n' } else { c }).collect::<Vec<u8>>()));
+    let line = |b: &[u8]| {
+        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+            &b.iter()
+                .map(|&c| if c == 0 { b'\n' } else { c })
+                .collect::<Vec<u8>>(),
+        ))
+    };
     if data.is_empty() {
         return Value::list(Vec::new());
     }
@@ -243,7 +267,9 @@ impl Enc<'_> {
                 .collect::<Vec<_>>()
                 .join(", ")
         };
-        let text = msg.replacen("%s", &self.objname, 1).replacen("%s", &path, 1);
+        let text = msg
+            .replacen("%s", &self.objname, 1)
+            .replacen("%s", &path, 1);
         self.e.error(text);
         Err(())
     }
@@ -327,7 +353,11 @@ impl Enc<'_> {
         match self.target {
             Target::Json => self.json_string(s),
             Target::Msgpack => {
-                if str_type { self.mp_str(s) } else { self.mp_bin(s) }
+                if str_type {
+                    self.mp_str(s)
+                } else {
+                    self.mp_bin(s)
+                }
                 Ok(())
             }
         }
@@ -388,7 +418,9 @@ impl Enc<'_> {
             Target::Json => {
                 if !self.recursed {
                     self.recursed = true;
-                    self.e.error("E724: unable to correctly dump variable with self-referencing container");
+                    self.e.error(
+                        "E724: unable to correctly dump variable with self-referencing container",
+                    );
                 }
                 Ok(true)
             }
@@ -459,8 +491,12 @@ impl Enc<'_> {
                 if d.len() != 2 {
                     return false;
                 }
-                let (Some(Value::List(t)), Some(Value::List(v))) = (d.get("_TYPE"), d.get("_VAL")) else { return false };
-                which_type(self.e, t) == Some(Mp::String) && v.borrow().iter().all(|x| matches!(x, Value::Str(_)))
+                let (Some(Value::List(t)), Some(Value::List(v))) = (d.get("_TYPE"), d.get("_VAL"))
+                else {
+                    return false;
+                };
+                which_type(self.e, t) == Some(Mp::String)
+                    && v.borrow().iter().all(|x| matches!(x, Value::Str(_)))
             }
             _ => false,
         }
@@ -491,7 +527,11 @@ impl Enc<'_> {
                 }
             }
             Value::Func(_) | Value::Partial(_) => {
-                let msg = if self.target == Target::Json { "E474: Error while dumping %s, %s: attempt to dump function reference" } else { "E5004: Error while dumping %s, %s: attempt to dump function reference" };
+                let msg = if self.target == Target::Json {
+                    "E474: Error while dumping %s, %s: attempt to dump function reference"
+                } else {
+                    "E5004: Error while dumping %s, %s: attempt to dump function reference"
+                };
                 return self.conv_error(msg);
             }
             Value::List(l) => {
@@ -513,7 +553,14 @@ impl Enc<'_> {
     fn dict(&mut self, d: &Dict) -> Result<(), ()> {
         let (len, special) = {
             let b = d.borrow();
-            (b.len(), if b.len() == 2 { b.get("_TYPE").cloned().zip(b.get("_VAL").cloned()) } else { None })
+            (
+                b.len(),
+                if b.len() == 2 {
+                    b.get("_TYPE").cloned().zip(b.get("_VAL").cloned())
+                } else {
+                    None
+                },
+            )
         };
         if len == 0 {
             match self.target {
@@ -574,26 +621,48 @@ impl Enc<'_> {
                 self.boolean(*n != 0);
             }
             Mp::Integer => {
-                let Value::List(l) = val else { return Ok(false) };
+                let Value::List(l) = val else {
+                    return Ok(false);
+                };
                 let items = l.borrow().to_vec();
-                let [Value::Int(sign), Value::Int(highest), Value::Int(high), Value::Int(low)] = items.as_slice() else { return Ok(false) };
+                let [
+                    Value::Int(sign),
+                    Value::Int(highest),
+                    Value::Int(high),
+                    Value::Int(low),
+                ] = items.as_slice()
+                else {
+                    return Ok(false);
+                };
                 if *sign == 0 || *highest < 0 || *high < 0 || *low < 0 {
                     return Ok(false);
                 }
                 let number = ((*highest as u64) << 62) | ((*high as u64) << 31) | (*low as u64);
-                if *sign > 0 { self.unsigned(number) } else { self.number((number as i64).wrapping_neg()) }
+                if *sign > 0 {
+                    self.unsigned(number)
+                } else {
+                    self.number((number as i64).wrapping_neg())
+                }
             }
             Mp::Float => {
-                let Value::Float(f) = val else { return Ok(false) };
+                let Value::Float(f) = val else {
+                    return Ok(false);
+                };
                 self.float(*f)?;
             }
             Mp::String => {
-                let Value::List(l) = val else { return Ok(false) };
-                let Some(buf) = list_to_buf(l) else { return Ok(false) };
+                let Value::List(l) = val else {
+                    return Ok(false);
+                };
+                let Some(buf) = list_to_buf(l) else {
+                    return Ok(false);
+                };
                 self.string(&buf, true)?;
             }
             Mp::Array => {
-                let Value::List(l) = val else { return Ok(false) };
+                let Value::List(l) = val else {
+                    return Ok(false);
+                };
                 let items = l.borrow().to_vec();
                 if items.is_empty() {
                     match self.target {
@@ -605,7 +674,9 @@ impl Enc<'_> {
                 }
             }
             Mp::Map => {
-                let Value::List(l) = val else { return Ok(false) };
+                let Value::List(l) = val else {
+                    return Ok(false);
+                };
                 let items = l.borrow().to_vec();
                 if items.is_empty() {
                     match self.target {
@@ -614,19 +685,28 @@ impl Enc<'_> {
                     }
                     return Ok(true);
                 }
-                if !items.iter().all(|x| matches!(x, Value::List(p) if p.borrow().len() == 2)) {
+                if !items
+                    .iter()
+                    .all(|x| matches!(x, Value::List(p) if p.borrow().len() == 2))
+                {
                     return Ok(false);
                 }
                 self.list_items(Gc::as_ptr(l) as usize, &items, true)?;
             }
             Mp::Ext => {
-                let Value::List(l) = val else { return Ok(false) };
+                let Value::List(l) = val else {
+                    return Ok(false);
+                };
                 let items = l.borrow().to_vec();
-                let [Value::Int(ty), Value::List(data)] = items.as_slice() else { return Ok(false) };
+                let [Value::Int(ty), Value::List(data)] = items.as_slice() else {
+                    return Ok(false);
+                };
                 if *ty > i64::from(i8::MAX) || *ty < i64::from(i8::MIN) {
                     return Ok(false);
                 }
-                let Some(buf) = list_to_buf(data) else { return Ok(false) };
+                let Some(buf) = list_to_buf(data) else {
+                    return Ok(false);
+                };
                 match self.target {
                     Target::Json => {
                         self.e.error("E474: Unable to convert EXT string to JSON");
@@ -642,7 +722,15 @@ impl Enc<'_> {
 
 /// `json_encode({expr})`.
 pub(super) fn f_json_encode(e: &mut Editor, a: &[Value]) -> Value {
-    let mut enc = Enc { e, target: Target::Json, out: Vec::new(), objname: "encode_tv2json() argument".into(), path: Vec::new(), open: Vec::new(), recursed: false };
+    let mut enc = Enc {
+        e,
+        target: Target::Json,
+        out: Vec::new(),
+        objname: "encode_tv2json() argument".into(),
+        path: Vec::new(),
+        open: Vec::new(),
+        recursed: false,
+    };
     let ok = enc.conv(&a[0]).is_ok();
     let out = if ok { enc.out } else { Vec::new() };
     Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&out))
@@ -650,7 +738,15 @@ pub(super) fn f_json_encode(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `encode_vim_to_msgpack`: the msgpack of one value, `objname` naming it in the message of an error (none then).
 pub(super) fn msgpack_of(e: &mut Editor, v: &Value, objname: &str) -> Option<Vec<u8>> {
-    let mut enc = Enc { e, target: Target::Msgpack, out: Vec::new(), objname: objname.into(), path: Vec::new(), open: Vec::new(), recursed: false };
+    let mut enc = Enc {
+        e,
+        target: Target::Msgpack,
+        out: Vec::new(),
+        objname: objname.into(),
+        path: Vec::new(),
+        open: Vec::new(),
+        recursed: false,
+    };
     enc.conv(v).is_ok().then_some(enc.out)
 }
 
@@ -663,14 +759,26 @@ pub(super) fn f_msgpackdump(e: &mut Editor, a: &[Value]) -> Value {
     let items = l.borrow().to_vec();
     let mut out = Vec::new();
     for (idx, x) in items.iter().enumerate() {
-        let mut enc = Enc { e, target: Target::Msgpack, out: Vec::new(), objname: format!("msgpackdump() argument, index {idx}"), path: Vec::new(), open: Vec::new(), recursed: false };
+        let mut enc = Enc {
+            e,
+            target: Target::Msgpack,
+            out: Vec::new(),
+            objname: format!("msgpackdump() argument, index {idx}"),
+            path: Vec::new(),
+            open: Vec::new(),
+            recursed: false,
+        };
         let ok = enc.conv(x).is_ok();
         out.extend(enc.out);
         if !ok {
             break;
         }
     }
-    if a.get(1).is_some_and(|t| e.tv_str(t) == "B") { Value::blob(out) } else { lines_of(&out) }
+    if a.get(1).is_some_and(|t| e.tv_str(t) == "B") {
+        Value::blob(out)
+    } else {
+        lines_of(&out)
+    }
 }
 
 // ---- decoding --------------------------------------------------------------------------------------------------------------------
@@ -737,12 +845,18 @@ impl Dec<'_> {
         let last_special = self.containers[last_idx].special.clone();
         if let Value::List(list) = &last_container_value {
             if !list.borrow().is_empty() && !obj.didcomma {
-                return Err(format!("E474: Expected comma before list item: {}", self.rest(val_location)));
+                return Err(format!(
+                    "E474: Expected comma before list item: {}",
+                    self.rest(val_location)
+                ));
             }
             list.borrow_mut().push(obj.val);
         } else if last_container_stack_index + 2 == self.stack.len() {
             if !obj.didcolon {
-                return Err(format!("E474: Expected colon before dictionary value: {}", self.rest(val_location)));
+                return Err(format!(
+                    "E474: Expected colon before dictionary value: {}",
+                    self.rest(val_location)
+                ));
             }
             let key = self.stack.pop().expect("a key");
             match last_special {
@@ -762,12 +876,16 @@ impl Dec<'_> {
                 && let Value::Dict(d) = &last_container_value
                 && !d.borrow().is_empty()
             {
-                return Err(format!("E474: Expected comma before dictionary key: {}", self.rest(val_location)));
+                return Err(format!(
+                    "E474: Expected comma before dictionary key: {}",
+                    self.rest(val_location)
+                ));
             }
             // A special dictionary is needed: a key that is no String (a Blob), or one that is there already.
             if last_special.is_none()
                 && let Value::Dict(d) = &last_container_value
-                && (obj.is_special_string || matches!(&obj.val, Value::Str(k) if d.borrow().get(k).is_some()))
+                && (obj.is_special_string
+                    || matches!(&obj.val, Value::Str(k) if d.borrow().get(k).is_some()))
             {
                 // Restart.
                 let cont = self.containers.pop().expect("a container");
@@ -798,20 +916,34 @@ impl Dec<'_> {
                 match b[p] {
                     b'u' => {
                         if p + 4 >= e {
-                            return Err(format!("E474: Unfinished unicode escape sequence: {}", self.buf));
+                            return Err(format!(
+                                "E474: Unfinished unicode escape sequence: {}",
+                                self.buf
+                            ));
                         }
                         if !(1..=4).all(|i| b[p + i].is_ascii_hexdigit()) {
-                            return Err(format!("E474: Expected four hex digits after \\u: {}", self.rest(p - 1)));
+                            return Err(format!(
+                                "E474: Expected four hex digits after \\u: {}",
+                                self.rest(p - 1)
+                            ));
                         }
                         p += 5;
                     }
                     b'\\' | b'/' | b'"' | b't' | b'b' | b'n' | b'r' | b'f' => p += 1,
-                    _ => return Err(format!("E474: Unknown escape sequence: {}", self.rest(p - 1))),
+                    _ => {
+                        return Err(format!(
+                            "E474: Unknown escape sequence: {}",
+                            self.rest(p - 1)
+                        ));
+                    }
                 }
             } else {
                 // An unescaped character: no control character.
                 if b[p] < 0x20 {
-                    return Err(format!("E474: ASCII control characters cannot be present inside string: {}", self.rest(p)));
+                    return Err(format!(
+                        "E474: ASCII control characters cannot be present inside string: {}",
+                        self.rest(p)
+                    ));
                 }
                 p += self.buf[p..].chars().next().map_or(1, char::len_utf8);
             }
@@ -874,7 +1006,12 @@ impl Dec<'_> {
         let obj = decode_string(&out, false);
         let special = !matches!(obj, Value::Str(_));
         self.p = p;
-        let item = Item { is_special_string: special, val: obj, didcomma: self.didcomma, didcolon: self.didcolon };
+        let item = Item {
+            is_special_string: special,
+            val: obj,
+            didcomma: self.didcomma,
+            didcolon: self.didcolon,
+        };
         self.pop(item)
     }
 
@@ -884,7 +1021,8 @@ impl Dec<'_> {
         let e = b.len();
         let mut p = self.p;
         let s = p;
-        let (mut fracs, mut exps, mut exps_s): (Option<usize>, Option<usize>, Option<usize>) = (None, None, None);
+        let (mut fracs, mut exps, mut exps_s): (Option<usize>, Option<usize>, Option<usize>) =
+            (None, None, None);
         if b[p] == b'-' {
             p += 1;
         }
@@ -898,7 +1036,10 @@ impl Dec<'_> {
                 p += 1;
             }
             if p != ints + 1 && b[ints] == b'0' {
-                return Err(format!("E474: Leading zeroes are not allowed: {}", self.rest(s)));
+                return Err(format!(
+                    "E474: Leading zeroes are not allowed: {}",
+                    self.rest(s)
+                ));
             }
             if p >= e || p == ints {
                 return Ok(());
@@ -928,9 +1069,15 @@ impl Dec<'_> {
         };
         scan()?;
         if p == ints {
-            return Err(format!("E474: Missing number after minus sign: {}", self.rest(s)));
+            return Err(format!(
+                "E474: Missing number after minus sign: {}",
+                self.rest(s)
+            ));
         } else if Some(p) == fracs || (fracs.is_some() && exps_s == fracs.map(|f| f + 1)) {
-            return Err(format!("E474: Missing number after decimal dot: {}", self.rest(s)));
+            return Err(format!(
+                "E474: Missing number after decimal dot: {}",
+                self.rest(s)
+            ));
         } else if Some(p) == exps {
             return Err(format!("E474: Missing exponent: {}", self.rest(s)));
         }
@@ -943,11 +1090,22 @@ impl Dec<'_> {
                 Some(r) => (true, r),
                 None => (false, text),
             };
-            let n = digits.bytes().fold(0u64, |n, d| n.saturating_mul(10).saturating_add(u64::from(d - b'0')));
-            Value::Int(if neg { i64::try_from(n).map_or(i64::MIN, |n| -n) } else { i64::try_from(n).unwrap_or(i64::MAX) })
+            let n = digits.bytes().fold(0u64, |n, d| {
+                n.saturating_mul(10).saturating_add(u64::from(d - b'0'))
+            });
+            Value::Int(if neg {
+                i64::try_from(n).map_or(i64::MIN, |n| -n)
+            } else {
+                i64::try_from(n).unwrap_or(i64::MAX)
+            })
         };
         self.p = p;
-        let item = Item { is_special_string: false, val, didcomma: self.didcomma, didcolon: self.didcolon };
+        let item = Item {
+            is_special_string: false,
+            val,
+            didcomma: self.didcomma,
+            didcolon: self.didcolon,
+        };
         self.pop(item)?;
         if self.next_map_special {
             return Ok(());
@@ -968,20 +1126,37 @@ fn decode_json(e: &Editor, buf: &str) -> Result<Value, String> {
     if p == end {
         return Err("E474: Attempt to decode a blank string".into());
     }
-    let mut d = Dec { e, buf, stack: Vec::new(), containers: Vec::new(), next_map_special: false, didcomma: false, didcolon: false, p };
+    let mut d = Dec {
+        e,
+        buf,
+        stack: Vec::new(),
+        containers: Vec::new(),
+        next_map_special: false,
+        didcomma: false,
+        didcolon: false,
+        p,
+    };
     let rest = |d: &Dec, at: usize| d.rest(at);
     'main: while d.p < end {
         // `json_decode_string_cycle_start`
         let p = d.p;
         match b[p] {
             b'}' | b']' => {
-                let Some(last) = d.containers.last() else { return Err(format!("E474: No container to close: {}", rest(&d, p))) };
+                let Some(last) = d.containers.last() else {
+                    return Err(format!("E474: No container to close: {}", rest(&d, p)));
+                };
                 let is_dict = matches!(last.container, Value::Dict(_));
                 let last_index = last.stack_index;
                 if b[p] == b'}' && !is_dict {
-                    return Err(format!("E474: Closing list with curly bracket: {}", rest(&d, p)));
+                    return Err(format!(
+                        "E474: Closing list with curly bracket: {}",
+                        rest(&d, p)
+                    ));
                 } else if b[p] == b']' && is_dict {
-                    return Err(format!("E474: Closing dictionary with square bracket: {}", rest(&d, p)));
+                    return Err(format!(
+                        "E474: Closing dictionary with square bracket: {}",
+                        rest(&d, p)
+                    ));
                 } else if d.didcomma {
                     return Err(format!("E474: Trailing comma: {}", rest(&d, p)));
                 } else if d.didcolon {
@@ -998,7 +1173,9 @@ fn decode_json(e: &Editor, buf: &str) -> Result<Value, String> {
                 d.pop(top)?;
             }
             b',' => {
-                let Some(last) = d.containers.last() else { return Err(format!("E474: Comma not inside container: {}", rest(&d, p))) };
+                let Some(last) = d.containers.last() else {
+                    return Err(format!("E474: Comma not inside container: {}", rest(&d, p)));
+                };
                 let (is_dict, idx) = (matches!(last.container, Value::Dict(_)), last.stack_index);
                 let empty = match (&last.special, &last.container) {
                     (None, Value::Dict(x)) => x.borrow().is_empty(),
@@ -1011,7 +1188,10 @@ fn decode_json(e: &Editor, buf: &str) -> Result<Value, String> {
                 } else if d.didcolon {
                     return Err(format!("E474: Comma after colon: {}", rest(&d, p)));
                 } else if is_dict && idx + 1 != d.stack.len() {
-                    return Err(format!("E474: Using comma in place of colon: {}", rest(&d, p)));
+                    return Err(format!(
+                        "E474: Using comma in place of colon: {}",
+                        rest(&d, p)
+                    ));
                 } else if empty {
                     return Err(format!("E474: Leading comma: {}", rest(&d, p)));
                 }
@@ -1020,10 +1200,15 @@ fn decode_json(e: &Editor, buf: &str) -> Result<Value, String> {
                 continue;
             }
             b':' => {
-                let Some(last) = d.containers.last() else { return Err(format!("E474: Colon not inside container: {}", rest(&d, p))) };
+                let Some(last) = d.containers.last() else {
+                    return Err(format!("E474: Colon not inside container: {}", rest(&d, p)));
+                };
                 let (is_dict, idx) = (matches!(last.container, Value::Dict(_)), last.stack_index);
                 if !is_dict {
-                    return Err(format!("E474: Using colon not in dictionary: {}", rest(&d, p)));
+                    return Err(format!(
+                        "E474: Using colon not in dictionary: {}",
+                        rest(&d, p)
+                    ));
                 } else if idx + 2 != d.stack.len() {
                     return Err(format!("E474: Unexpected colon: {}", rest(&d, p)));
                 } else if d.didcomma {
@@ -1045,12 +1230,20 @@ fn decode_json(e: &Editor, buf: &str) -> Result<Value, String> {
                     b't' => ("true", "true", Value::Bool(true)),
                     _ => ("false", "false", Value::Bool(false)),
                 };
-                if !buf[p..].starts_with(word) || p + word.len() > end || (p + word.len() - 1) >= end {
+                if !buf[p..].starts_with(word)
+                    || p + word.len() > end
+                    || (p + word.len() - 1) >= end
+                {
                     return Err(format!("E474: Expected {name}: {}", rest(&d, p)));
                 }
                 // The C check is `(p + 3) >= e`: the word must fit with its last letter inside the buffer.
                 d.p = p + word.len() - 1;
-                let item = Item { is_special_string: false, val, didcomma: d.didcomma, didcolon: d.didcolon };
+                let item = Item {
+                    is_special_string: false,
+                    val,
+                    didcomma: d.didcomma,
+                    didcolon: d.didcolon,
+                };
                 d.pop(item)?;
                 if d.next_map_special {
                     // `goto json_decode_string_cycle_start`
@@ -1071,20 +1264,45 @@ fn decode_json(e: &Editor, buf: &str) -> Result<Value, String> {
             }
             b'[' => {
                 let list = Value::list(Vec::new());
-                d.containers.push(Cont { stack_index: d.stack.len(), s: p, container: list.clone(), special: None });
-                d.stack.push(Item { is_special_string: false, val: list, didcomma: d.didcomma, didcolon: d.didcolon });
+                d.containers.push(Cont {
+                    stack_index: d.stack.len(),
+                    s: p,
+                    container: list.clone(),
+                    special: None,
+                });
+                d.stack.push(Item {
+                    is_special_string: false,
+                    val: list,
+                    didcomma: d.didcomma,
+                    didcolon: d.didcolon,
+                });
             }
             b'{' => {
                 let (tv, sp) = if d.next_map_special {
                     d.next_map_special = false;
                     let val_list = Value::list(Vec::new());
-                    let Value::List(vl) = &val_list else { unreachable!("a List") };
-                    (special_dict(d.e, Mp::Map, val_list.clone()), Some(vl.clone()))
+                    let Value::List(vl) = &val_list else {
+                        unreachable!("a List")
+                    };
+                    (
+                        special_dict(d.e, Mp::Map, val_list.clone()),
+                        Some(vl.clone()),
+                    )
                 } else {
                     (Value::dict(DictMap::new()), None)
                 };
-                d.containers.push(Cont { stack_index: d.stack.len(), s: p, container: tv.clone(), special: sp });
-                d.stack.push(Item { is_special_string: false, val: tv, didcomma: d.didcomma, didcolon: d.didcolon });
+                d.containers.push(Cont {
+                    stack_index: d.stack.len(),
+                    s: p,
+                    container: tv.clone(),
+                    special: sp,
+                });
+                d.stack.push(Item {
+                    is_special_string: false,
+                    val: tv,
+                    didcomma: d.didcomma,
+                    didcolon: d.didcolon,
+                });
             }
             _ => return Err(format!("E474: Unidentified byte: {}", rest(&d, p))),
         }
@@ -1159,7 +1377,10 @@ impl Reader<'_> {
     }
 
     fn be(&mut self, n: usize) -> Result<u64, MpError> {
-        Ok(self.take(n)?.iter().fold(0u64, |a, &b| (a << 8) | u64::from(b)))
+        Ok(self
+            .take(n)?
+            .iter()
+            .fold(0u64, |a, &b| (a << 8) | u64::from(b)))
     }
 }
 
@@ -1174,7 +1395,16 @@ fn unpack(e: &mut Editor, r: &mut Reader, depth: usize) -> Result<Value, MpError
             Value::Int(n as i64)
         } else {
             // `positive_integer_to_special_typval`
-            special_dict(e, Mp::Integer, Value::list(vec![int(1), int(((n >> 62) & 0x3) as i64), int(((n >> 31) & 0x7FFF_FFFF) as i64), int((n & 0x7FFF_FFFF) as i64)]))
+            special_dict(
+                e,
+                Mp::Integer,
+                Value::list(vec![
+                    int(1),
+                    int(((n >> 62) & 0x3) as i64),
+                    int(((n >> 31) & 0x7FFF_FFFF) as i64),
+                    int((n & 0x7FFF_FFFF) as i64),
+                ]),
+            )
         }
     };
     Ok(match t {
@@ -1237,7 +1467,11 @@ fn unpack(e: &mut Editor, r: &mut Reader, depth: usize) -> Result<Value, MpError
             };
             let ty = r.take(1)?[0] as i8;
             let data = r.take(n)?.to_vec();
-            special_dict(e, Mp::Ext, Value::list(vec![int(i64::from(ty)), lines_of(&data)]))
+            special_dict(
+                e,
+                Mp::Ext,
+                Value::list(vec![int(i64::from(ty)), lines_of(&data)]),
+            )
         }
         _ => return Err(MpError::Error),
     })
@@ -1263,7 +1497,9 @@ fn map_of(e: &mut Editor, r: &mut Reader, n: usize, depth: usize) -> Result<Valu
         pairs.push((k, v));
     }
     // A Dictionary when every key is a String that is not empty and none is there twice.
-    let keys_ok = pairs.iter().all(|(k, _)| matches!(k, Value::Str(s) if !s.is_empty()));
+    let keys_ok = pairs
+        .iter()
+        .all(|(k, _)| matches!(k, Value::Str(s) if !s.is_empty()));
     if keys_ok {
         let mut m = DictMap::new();
         let mut dup = false;
@@ -1271,7 +1507,9 @@ fn map_of(e: &mut Editor, r: &mut Reader, n: usize, depth: usize) -> Result<Valu
             let Value::Str(s) = k else { continue };
             if m.insert(s.clone(), v.clone()).is_some() {
                 // `tv_dict_add` fails (`hash_add`) and the pairs are used as they are.
-                e.error(format!("E685: Internal error: hash_add(): duplicate key \"{s}\""));
+                e.error(format!(
+                    "E685: Internal error: hash_add(): duplicate key \"{s}\""
+                ));
                 dup = true;
                 break;
             }
@@ -1280,7 +1518,16 @@ fn map_of(e: &mut Editor, r: &mut Reader, n: usize, depth: usize) -> Result<Valu
             return Ok(Value::dict(m));
         }
     }
-    Ok(special_dict(e, Mp::Map, Value::list(pairs.into_iter().map(|(k, v)| Value::list(vec![k, v])).collect())))
+    Ok(special_dict(
+        e,
+        Mp::Map,
+        Value::list(
+            pairs
+                .into_iter()
+                .map(|(k, v)| Value::list(vec![k, v]))
+                .collect(),
+        ),
+    ))
 }
 
 /// `unpack_typval`: the value at the start of `data` and the bytes it took; none when it is cut short or is no msgpack.
@@ -1321,7 +1568,10 @@ pub(super) fn f_msgpackparse(e: &mut Editor, a: &[Value]) -> Value {
             return int(0);
         }
     };
-    let mut r = Reader { data: &data, pos: 0 };
+    let mut r = Reader {
+        data: &data,
+        pos: 0,
+    };
     let mut out = Vec::new();
     while r.pos < data.len() {
         match unpack(e, &mut r, 0) {

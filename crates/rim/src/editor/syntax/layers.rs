@@ -43,12 +43,22 @@ fn node_ranges(node: Node, include: bool) -> Vec<TsRange> {
     let mut walk = node.walk();
     for ch in node.named_children(&mut walk) {
         if ch.start_byte() > at {
-            out.push(TsRange { start_byte: at, end_byte: ch.start_byte(), start_point: at_pt, end_point: ch.start_position() });
+            out.push(TsRange {
+                start_byte: at,
+                end_byte: ch.start_byte(),
+                start_point: at_pt,
+                end_point: ch.start_position(),
+            });
         }
         (at, at_pt) = (ch.end_byte(), ch.end_position());
     }
     if node.end_byte() > at {
-        out.push(TsRange { start_byte: at, end_byte: node.end_byte(), start_point: at_pt, end_point: node.end_position() });
+        out.push(TsRange {
+            start_byte: at,
+            end_byte: node.end_byte(),
+            start_point: at_pt,
+            end_point: node.end_position(),
+        });
     }
     out
 }
@@ -62,9 +72,19 @@ pub(super) struct Found {
 }
 
 /// The injections of `tree` (a `lang` tree): all of them, or those whose match meets one of `within`.
-pub(super) fn discover(lang: &Lang, tree: &Tree, text: &Text, within: Option<&[Range<usize>]>) -> Vec<Found> {
-    let Some(q) = &lang.injections else { return Vec::new() };
-    let (content, language) = (q.capture_index_for_name("injection.content"), q.capture_index_for_name("injection.language"));
+pub(super) fn discover(
+    lang: &Lang,
+    tree: &Tree,
+    text: &Text,
+    within: Option<&[Range<usize>]>,
+) -> Vec<Found> {
+    let Some(q) = &lang.injections else {
+        return Vec::new();
+    };
+    let (content, language) = (
+        q.capture_index_for_name("injection.content"),
+        q.capture_index_for_name("injection.language"),
+    );
     let mut out: Vec<Found> = Vec::new();
     for region in within.map_or_else(|| vec![None], |w| w.iter().cloned().map(Some).collect()) {
         let mut cursor = QueryCursor::new();
@@ -83,13 +103,45 @@ pub(super) fn discover(lang: &Lang, tree: &Tree, text: &Text, within: Option<&[R
                     _ => {}
                 }
             }
-            let by_capture = m.captures().iter().find(|c| Some(c.index) == language).map(|c| text.slice(c.node.byte_range()).into_owned());
-            let Some(name) = by_capture.or(name).map(|n| filetype::grammar(&n.to_lowercase().chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '#' | '.')).collect::<String>().replace(['.', '-'], "_")).to_string()) else { continue };
-            let ranges: Vec<_> = m.captures().iter().filter(|c| Some(c.index) == content).flat_map(|c| node_ranges(c.node, include)).collect();
-            let span = m.captures().iter().map(|c| c.node.byte_range()).reduce(|a, b| a.start.min(b.start)..a.end.max(b.end)).unwrap_or(0..0);
+            let by_capture = m
+                .captures()
+                .iter()
+                .find(|c| Some(c.index) == language)
+                .map(|c| text.slice(c.node.byte_range()).into_owned());
+            let Some(name) = by_capture.or(name).map(|n| {
+                filetype::grammar(
+                    &n.to_lowercase()
+                        .chars()
+                        .take_while(|c| {
+                            c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '#' | '.')
+                        })
+                        .collect::<String>()
+                        .replace(['.', '-'], "_"),
+                )
+                .to_string()
+            }) else {
+                continue;
+            };
+            let ranges: Vec<_> = m
+                .captures()
+                .iter()
+                .filter(|c| Some(c.index) == content)
+                .flat_map(|c| node_ranges(c.node, include))
+                .collect();
+            let span = m
+                .captures()
+                .iter()
+                .map(|c| c.node.byte_range())
+                .reduce(|a, b| a.start.min(b.start)..a.end.max(b.end))
+                .unwrap_or(0..0);
             // Regions that overlap are met twice.
             if !out.iter().any(|f| f.name == name && f.span == span) {
-                out.push(Found { name, combined, ranges, span });
+                out.push(Found {
+                    name,
+                    combined,
+                    ranges,
+                    span,
+                });
             }
         }
     }
@@ -99,14 +151,26 @@ pub(super) fn discover(lang: &Lang, tree: &Tree, text: &Text, within: Option<&[R
 /// Parses `found` as layers hosted by `host`, each followed by the layers injected in it.
 /// A tree of a dropped layer with the same grammar and place is the old tree of the parse (`reuse`).
 #[allow(clippy::too_many_arguments)]
-pub(super) fn build(found: Vec<Found>, host: usize, text: &Text, resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>, depth: usize, next_id: &mut usize, out: &mut Vec<Layer>, reuse: &mut Vec<(String, Tree)>) {
+pub(super) fn build(
+    found: Vec<Found>,
+    host: usize,
+    text: &Text,
+    resolve: &mut dyn FnMut(&str) -> Option<Rc<Lang>>,
+    depth: usize,
+    next_id: &mut usize,
+    out: &mut Vec<Layer>,
+    reuse: &mut Vec<(String, Tree)>,
+) {
     if depth >= MAX_DEPTH || text.len() > MAX_WHOLE {
         return;
     }
     // `combined` injections of one grammar share a layer.
     let mut groups: Vec<Found> = Vec::new();
     for f in found {
-        match groups.iter_mut().find(|g| f.combined && g.combined && g.name == f.name) {
+        match groups
+            .iter_mut()
+            .find(|g| f.combined && g.combined && g.name == f.name)
+        {
             Some(g) => g.ranges.extend(f.ranges),
             None => groups.push(f),
         }
@@ -117,19 +181,53 @@ pub(super) fn build(found: Vec<Found>, host: usize, text: &Text, resolve: &mut d
         if g.ranges.is_empty() {
             continue;
         }
-        let Some(inner) = resolve(&g.name) else { continue };
+        let Some(inner) = resolve(&g.name) else {
+            continue;
+        };
         let mut parser = Parser::new();
-        if parser.set_language(&inner.language).is_err() || parser.set_included_ranges(&g.ranges).is_err() {
+        if parser.set_language(&inner.language).is_err()
+            || parser.set_included_ranges(&g.ranges).is_err()
+        {
             continue;
         }
-        let (lo, hi) = (g.ranges[0].start_byte, g.ranges[g.ranges.len() - 1].end_byte);
+        let (lo, hi) = (
+            g.ranges[0].start_byte,
+            g.ranges[g.ranges.len() - 1].end_byte,
+        );
         // Small layers parse again whole (cheap); the markdown inline grammar does not parse incrementally the way a fresh parse would.
         let reusable = inner.name != "markdown_inline" && hi - lo >= REUSE_MIN;
-        let old = reuse.iter().position(|(n, t)| reusable && *n == g.name && t.root_node().start_byte() <= hi && lo <= t.root_node().end_byte()).map(|i| reuse.swap_remove(i).1);
-        let Some(tree) = parse(&mut parser, text, old.as_ref()) else { continue };
+        let old = reuse
+            .iter()
+            .position(|(n, t)| {
+                reusable
+                    && *n == g.name
+                    && t.root_node().start_byte() <= hi
+                    && lo <= t.root_node().end_byte()
+            })
+            .map(|i| reuse.swap_remove(i).1);
+        let Some(tree) = parse(&mut parser, text, old.as_ref()) else {
+            continue;
+        };
         *next_id += 1;
         let id = *next_id;
-        out.push(Layer { id, host, lang: inner.clone(), tree: tree.clone(), ranges: g.ranges.iter().map(|r| r.start_byte..r.end_byte).collect(), combined: g.combined, dirty: false });
-        build(discover(&inner, &tree, text, None), id, text, resolve, depth + 1, next_id, out, &mut Vec::new());
+        out.push(Layer {
+            id,
+            host,
+            lang: inner.clone(),
+            tree: tree.clone(),
+            ranges: g.ranges.iter().map(|r| r.start_byte..r.end_byte).collect(),
+            combined: g.combined,
+            dirty: false,
+        });
+        build(
+            discover(&inner, &tree, text, None),
+            id,
+            text,
+            resolve,
+            depth + 1,
+            next_id,
+            out,
+            &mut Vec::new(),
+        );
     }
 }

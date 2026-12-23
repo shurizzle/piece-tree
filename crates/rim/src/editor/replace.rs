@@ -74,7 +74,11 @@ impl Editor {
     /// `mb_replace_pop_ins`: the char on top of the stack (with its composing chars) is inserted at the cursor, which goes after it.
     /// The top is not a NUL.
     fn mb_replace_pop_ins(&mut self) {
-        let start = self.rstack.iter().rposition(|&b| b == 0).map_or(0, |i| i + 1);
+        let start = self
+            .rstack
+            .iter()
+            .rposition(|&b| b == 0)
+            .map_or(0, |i| i + 1);
         let tail = String::from_utf8_lossy(&self.rstack[start..]).into_owned();
         let last = graphemes::iter(&tail).next_back().unwrap_or("").to_string();
         let len = last.len().max(1).min(self.rstack.len() - start);
@@ -114,12 +118,14 @@ impl Editor {
             }
             self.del_char();
             if virt {
-                orig_len = self.buf.doc.text().line(self.win.line).len() - self.line_byte(self.win.line, self.win.col);
+                orig_len = self.buf.doc.text().line(self.win.line).len()
+                    - self.line_byte(self.win.line, self.win.col);
             }
             self.replace_pop_ins();
             if virt {
                 // Get the number of screen cells used by the inserted characters
-                let after = self.buf.doc.text().line(self.win.line).len() - self.line_byte(self.win.line, self.win.col);
+                let after = self.buf.doc.text().line(self.win.line).len()
+                    - self.line_byte(self.win.line, self.win.col);
                 let ins_len = after - orig_len;
                 let line = self.buf.doc.text().line(self.win.line).into_owned();
                 let at = graphemes::byte_of(&line, self.win.col);
@@ -144,7 +150,9 @@ impl Editor {
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
         let start = self.str_cells(&line[..at], 0);
-        let end = line[at..].chars().next().map_or(start, |c| self.str_cells(&line[at..at + c.len_utf8()], start) + start);
+        let end = line[at..].chars().next().map_or(start, |c| {
+            self.str_cells(&line[at..at + c.len_utf8()], start) + start
+        });
         (start, end - start)
     }
 
@@ -218,9 +226,16 @@ impl Editor {
         // typed after goes.)
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
-        let raw: String = line[..at].chars().take_while(|&c| c == ' ' || c == '\t').collect();
+        let raw: String = line[..at]
+            .chars()
+            .take_while(|&c| c == ' ' || c == '\t')
+            .collect();
         let ai = self.buf.opts.autoindent;
-        let newindent = if raw.is_empty() || !ai { 0 } else { self.buf.opts.indent_width(&raw) };
+        let newindent = if raw.is_empty() || !ai {
+            0
+        } else {
+            self.buf.opts.indent_width(&raw)
+        };
         self.clear_auto_indent();
         let l = self.win.line;
         let line = self.buf.doc.text().line(l).into_owned();
@@ -230,7 +245,16 @@ impl Editor {
         let line_white = self.linewhite(l as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent;
-        let (prefix, leader_len, _) = self.comment_prefix(l, &line[..at], at, newindent, do_comments, false, true, after_code);
+        let (prefix, leader_len, _) = self.comment_prefix(
+            l,
+            &line[..at],
+            at,
+            newindent,
+            do_comments,
+            false,
+            true,
+            after_code,
+        );
         // a NL replaces the rest of the line, and starts replacing the next line, so push all of the characters left on the line onto
         // the replace stack.  Call twice because BS over NL expects it.
         self.replace_push_nul();
@@ -242,7 +266,10 @@ impl Editor {
             self.marks_split = true;
             self.edit_insert(start + at, "\n");
             self.marks_split = false;
-        } else if self.ins_start.is_none_or(|(il, _)| l + 1 >= il + self.vr_lines_changed) {
+        } else if self
+            .ins_start
+            .is_none_or(|(il, _)| l + 1 >= il + self.vr_lines_changed)
+        {
             // In case we NL to a new line, BS to the previous one, and NL again, we don't want to save the new line for undo twice.
             self.u_save_lines(l + 1, l + 1);
             self.vr_lines_changed += 1;
@@ -274,7 +301,9 @@ impl Editor {
     /// `gchar_cursor`: the char under the cursor, none at the end of the line.
     pub(super) fn gchar_cursor(&self) -> Option<char> {
         let line = self.buf.doc.text().line(self.win.line);
-        line[graphemes::byte_of(&line, self.win.col)..].chars().next()
+        line[graphemes::byte_of(&line, self.win.col)..]
+            .chars()
+            .next()
     }
 
     /// `ins_bs` in Replace and Virtual Replace mode: what Backspace (`Char`), `Ctrl+W` (`Word`) and `Ctrl+U` (`Line`) go back over
@@ -333,7 +362,12 @@ impl Editor {
             let cursor = graphemes::byte_of(&line, self.win.col);
             let prev = line.as_bytes()[cursor - 1];
             let sts = o.sts_value() != 0 || !o.vsts_array.is_empty();
-            if mode == Bs::Char && ((o.smarttab && in_indent) || (sts && (prev == b'\t' || (prev == b' ' && (!self.inserted_space || self.arrow_used))))) {
+            if mode == Bs::Char
+                && ((o.smarttab && in_indent)
+                    || (sts
+                        && (prev == b'\t'
+                            || (prev == b' ' && (!self.inserted_space || self.arrow_used)))))
+            {
                 self.ins_bs_stops();
             } else {
                 // Delete up to starting point, start of line or previous word.
@@ -352,7 +386,9 @@ impl Editor {
                         // start of word?
                         mode = Bs::WordNotSpace;
                         temp = iswordc(cc);
-                    } else if mode == Bs::WordNotSpace && (space || iswordc(cc) != temp || prev_cclass != cclass) {
+                    } else if mode == Bs::WordNotSpace
+                        && (space || iswordc(cc) != temp || prev_cclass != cclass)
+                    {
                         // end of word?
                         self.win.col += 1;
                         break;
@@ -362,7 +398,9 @@ impl Editor {
                     if mode == Bs::Char {
                         break;
                     }
-                    let at_orig = orig.is_some_and(|p| p == (self.win.line, self.line_byte(self.win.line, self.win.col)));
+                    let at_orig = orig.is_some_and(|p| {
+                        p == (self.win.line, self.line_byte(self.win.line, self.win.col))
+                    });
                     if !(self.win.col > mincol && (self.buf.opts.can_bs("nostop") || !at_orig)) {
                         break;
                     }

@@ -67,7 +67,10 @@ impl PreviewCut {
     /// Whether the loop of `do_sub` comes to line `l` (0-based, in the text before the command): the condition of the `for` over the
     /// lines, which ends it for good.
     pub fn reaches(&self, l: usize) -> bool {
-        if !self.stopped.get() && self.needed.get() > self.cwh && l as isize + self.shift.get() + 1 > self.botline {
+        if !self.stopped.get()
+            && self.needed.get() > self.cwh
+            && l as isize + self.shift.get() + 1 > self.botline
+        {
             self.stopped.set(true);
         }
         !self.stopped.get()
@@ -77,7 +80,8 @@ impl PreviewCut {
     /// needs one line less.
     fn push(&self, start: isize, end: isize) {
         let merged = self.last_end.get() == Some(start);
-        self.needed.set(self.needed.get() + end - start + 1 - isize::from(merged));
+        self.needed
+            .set(self.needed.get() + end - start + 1 - isize::from(merged));
         self.last_end.set(Some(end));
     }
 
@@ -85,7 +89,8 @@ impl PreviewCut {
     pub fn substituted(&self, l: usize, takes: usize, crs: usize) {
         let start = l as isize + self.shift.get() + 1;
         self.push(start, start + crs as isize);
-        self.shift.set(self.shift.get() + crs as isize - takes as isize);
+        self.shift
+            .set(self.shift.get() + crs as isize - takes as isize);
     }
 
     /// A match of a count (`n`) on line `l`: `current_match.end` stays 0.
@@ -132,7 +137,12 @@ struct CpInfo {
     /// what the preview did to them, as in Neovim).
     marks: std::collections::HashMap<char, Mark>,
     frame: bool,
-    changes: (Vec<Mark>, Vec<(i64, super::buffers::AdditionalData)>, usize, bool),
+    changes: (
+        Vec<Mark>,
+        Vec<(i64, super::buffers::AdditionalData)>,
+        usize,
+        bool,
+    ),
     undo: super::undo::UndoTree,
     undolevels: i64,
     modifiable: bool,
@@ -143,7 +153,10 @@ struct CpInfo {
     last_sub_used: bool,
     last_sub: Option<super::substitute::LastSub>,
     sub_prev: String,
-    layout: (super::windows::Split, std::collections::BTreeMap<usize, isize>),
+    layout: (
+        super::windows::Split,
+        std::collections::BTreeMap<usize, isize>,
+    ),
     errmsg: Option<super::script::Value>,
     noredir: bool,
     /// What the command being typed has done so far (`end_command`: `'.`, the change list, `.`): the preview adds nothing.
@@ -155,7 +168,9 @@ impl Editor {
     /// no 'incsearch'). Only for a line typed at the prompt, with nothing waiting (`!vpeekc_any()`).
     pub(super) fn cmdpreview_key(&mut self) -> bool {
         self.cmdpreview = None;
-        let Mode::Command(line) = &self.mode else { return false };
+        let Mode::Command(line) = &self.mode else {
+            return false;
+        };
         if self.buf.opts.inccommand.is_empty() || self.current_sctx().0 != 0 || self.char_avail() {
             return false;
         }
@@ -171,26 +186,39 @@ impl Editor {
     /// had one), and everything put back. None when the key made no preview for the line shown now.
     pub(super) fn cmdpreview_frame(&mut self, w: usize, h: usize) -> Option<super::render::Frame> {
         let line = match (&self.mode, &self.cmdpreview) {
-            (Mode::Command(l), Some(p)) if *l == p.line && !self.buf.opts.inccommand.is_empty() => l.clone(),
+            (Mode::Command(l), Some(p)) if *l == p.line && !self.buf.opts.inccommand.is_empty() => {
+                l.clone()
+            }
             _ => return None,
         };
         // The preview scrolls and splits in the windows of this screen (`update_topline`, `win_split` see their sizes).
         self.lay_out_screen(w, h);
         let mut out = None;
-        self.cmdpreview_run(&line, true, Some(&mut |e: &mut Self| out = Some(e.frame_now(w, h))));
+        self.cmdpreview_run(
+            &line,
+            true,
+            Some(&mut |e: &mut Self| out = Some(e.frame_now(w, h))),
+        );
         out
     }
 
     /// `cmdpreview_may_show`: the preview of `line` and its `cmdpreview_type`; `draw` runs while it is in place. `frame`: made
     /// again for a frame, leaving nothing behind that the key did not leave already.
-    fn cmdpreview_run(&mut self, line: &str, frame: bool, draw: Option<&mut dyn FnMut(&mut Self)>) -> u8 {
+    fn cmdpreview_run(
+        &mut self,
+        line: &str,
+        frame: bool,
+        draw: Option<&mut dyn FnMut(&mut Self)>,
+    ) -> u8 {
         // `parse_cmdline`, errors blocked: only `:substitute` previews (`EX_PREVIEW`), once its pattern delimiter is typed
         // (`ex_substitute_preview`).
         let rest = match super::script::cmdline::parse_modifiers(line) {
             Ok((r, _)) => r,
             Err(_) => return 0,
         };
-        let Ok(c) = super::ex::parse(rest) else { return 0 };
+        let Ok(c) = super::ex::parse(rest) else {
+            return 0;
+        };
         if matches!(c.name, "&" | "~") {
             return 0;
         }
@@ -198,12 +226,18 @@ impl Editor {
         if arg.is_empty() || arg.starts_with(|ch: char| ch.is_ascii_alphanumeric()) {
             return 0;
         }
-        let Some(Ok(sub)) = super::substitute::parse(c.range.clone(), c.name, arg) else { return 0 };
+        let Some(Ok(sub)) = super::substitute::parse(c.range.clone(), c.name, arg) else {
+            return 0;
+        };
         let next_win = self.next_win;
         let cp = self.cmdpreview_prepare(frame);
         // `cmdpreview_open_buf`: the buffer the preview window shows; not when it is the current one.
         let mut split = self.buf.opts.inccommand == "split";
-        let pbuf = if split { self.cmdpreview_open_buf(frame) } else { None };
+        let pbuf = if split {
+            self.cmdpreview_open_buf(frame)
+        } else {
+            None
+        };
         split &= pbuf.is_some();
         let old_cursor = self.win.line + 1;
         let started = Instant::now();
@@ -254,8 +288,16 @@ impl Editor {
     fn cmdpreview_prepare(&mut self, frame: bool) -> CpInfo {
         let mut wins = Vec::new();
         let cur = self.win.id;
-        for id in std::iter::once(cur).chain(self.windows.iter().map(|w| w.id).collect::<Vec<_>>()) {
-            let w = if id == cur { &mut self.win } else { self.windows.iter_mut().find(|w| w.id == id).expect("a window") };
+        for id in std::iter::once(cur).chain(self.windows.iter().map(|w| w.id).collect::<Vec<_>>())
+        {
+            let w = if id == cur {
+                &mut self.win
+            } else {
+                self.windows
+                    .iter_mut()
+                    .find(|w| w.id == id)
+                    .expect("a window")
+            };
             wins.push(WinSave {
                 id,
                 line: w.line,
@@ -279,10 +321,26 @@ impl Editor {
             buf: b.id,
             modified: b.modified,
             changedtick: (b.changedtick, b.last_changedtick, b.last_changedtick_i),
-            marks: if frame { b.marks.clone() } else { b.marks.iter().filter(|(c, _)| matches!(c, '[' | ']')).map(|(c, m)| (*c, *m)).collect() },
+            marks: if frame {
+                b.marks.clone()
+            } else {
+                b.marks
+                    .iter()
+                    .filter(|(c, _)| matches!(c, '[' | ']'))
+                    .map(|(c, m)| (*c, *m))
+                    .collect()
+            },
             frame,
-            changes: (b.changes.clone(), b.changes_meta.clone(), b.change_idx, b.new_change),
-            undo: std::mem::replace(&mut b.undo, super::undo::UndoTree::new(b.doc.text().is_empty())),
+            changes: (
+                b.changes.clone(),
+                b.changes_meta.clone(),
+                b.change_idx,
+                b.new_change,
+            ),
+            undo: std::mem::replace(
+                &mut b.undo,
+                super::undo::UndoTree::new(b.doc.text().is_empty()),
+            ),
             undolevels: b.opts.undolevels,
             modifiable: b.opts.modifiable,
             hl: self.hl,
@@ -293,7 +351,9 @@ impl Editor {
             last_sub: self.last_sub.clone(),
             sub_prev: self.sub_prev.clone(),
             layout: (self.split.clone(), self.dh.clone()),
-            errmsg: frame.then(|| self.vim_vars.borrow().get("errmsg").cloned()).flatten(),
+            errmsg: frame
+                .then(|| self.vim_vars.borrow().get("errmsg").cloned())
+                .flatten(),
             noredir: self.scripts.emsg_noredir,
             command: (self.changed, self.dot_set, self.change_off, self.redo_force),
         };
@@ -368,7 +428,21 @@ impl Editor {
         }
         (self.split, self.dh) = cp.layout;
         self.hl = cp.hl;
-        (self.last_search, self.search_pat, self.sub_pat, self.last_sub_used, self.last_sub, self.sub_prev) = (cp.last_search, cp.search_pat, cp.sub_pat, cp.last_sub_used, cp.last_sub, cp.sub_prev);
+        (
+            self.last_search,
+            self.search_pat,
+            self.sub_pat,
+            self.last_sub_used,
+            self.last_sub,
+            self.sub_prev,
+        ) = (
+            cp.last_search,
+            cp.search_pat,
+            cp.sub_pat,
+            cp.last_sub_used,
+            cp.last_sub,
+            cp.sub_prev,
+        );
         if let Some(v) = cp.errmsg {
             self.vim_vars.borrow_mut().insert("errmsg".into(), v);
         }
@@ -409,12 +483,22 @@ impl Editor {
     /// was in. None without room.
     fn cmdpreview_open_win(&mut self, b: usize) -> Option<usize> {
         let old = self.win.id;
-        if !self.split_toplevel(false, super::script::cmdline::WSP_BOT, None, None, self.buf.opts.cmdwinheight) {
+        if !self.split_toplevel(
+            false,
+            super::script::cmdline::WSP_BOT,
+            None,
+            None,
+            self.buf.opts.cmdwinheight,
+        ) {
             return None;
         }
         let id = self.win.id;
         // `do_buffer(DOBUF_GOTO, ..)` in the new window, with no events.
-        let j = self.buffers.iter().position(|x| x.id == b).expect("the preview buffer is not the current one");
+        let j = self
+            .buffers
+            .iter()
+            .position(|x| x.id == b)
+            .expect("the preview buffer is not the current one");
         std::mem::swap(&mut self.buf, &mut self.buffers[j]);
         self.win.buf = b;
         (self.win.line, self.win.col, self.win.top) = (0, 0, 0);
@@ -436,11 +520,19 @@ impl Editor {
         self.clamp_normal();
         self.update_topline();
         let id = self.buf.id;
-        self.cmdpreview_hl = pv.hl.iter().filter(|r| !r.is_empty()).map(|r| (id, r.clone())).collect();
+        self.cmdpreview_hl = pv
+            .hl
+            .iter()
+            .filter(|r| !r.is_empty())
+            .map(|r| (id, r.clone()))
+            .collect();
         let preview = pbuf.filter(|_| pv.range != (old_cursor, old_cursor));
         let Some(pb) = preview else { return 1 };
         // "|lnum| line": the width of the numbers of the last match, and `| ` around them.
-        let col_width = pv.subresults.last().map_or(0, |m| m.start.0.max(m.end.0).to_string().len() + 3);
+        let col_width = pv
+            .subresults
+            .last()
+            .map_or(0, |m| m.start.0.max(m.end.0).to_string().len() + 3);
         let count = text.line_count();
         let mut out = String::new();
         let mut starts: Vec<usize> = Vec::new();
@@ -448,7 +540,11 @@ impl Editor {
         let (mut linenr_preview, mut linenr_origbuf) = (0usize, 0usize);
         for m in &pv.subresults {
             let (mut p_start, mut p_end) = ((0usize, m.start.1), (0usize, m.end.1));
-            let mut next = if m.pre_match == 0 { m.start.0 } else { m.pre_match };
+            let mut next = if m.pre_match == 0 {
+                m.start.0
+            } else {
+                m.pre_match
+            };
             // "Don't add line twice."
             if next == linenr_origbuf {
                 next += 1;
@@ -462,7 +558,11 @@ impl Editor {
                 if next == m.end.0 {
                     p_end.0 = linenr_preview + 1;
                 }
-                let line = if next == count + 1 { String::new() } else { text.line(next - 1).to_string() };
+                let line = if next == count + 1 {
+                    String::new()
+                } else {
+                    text.line(next - 1).to_string()
+                };
                 if linenr_preview > 0 {
                     out.push('\n');
                 }
@@ -474,10 +574,20 @@ impl Editor {
             linenr_origbuf = m.end.0;
             // `bufhl_add_hl_pos_offset`: the lines between the first and the last from the blank after `|lnum|` on.
             for l in p_start.0.max(1)..=p_end.0 {
-                let Some(&s) = starts.get(l - 1) else { continue };
+                let Some(&s) = starts.get(l - 1) else {
+                    continue;
+                };
                 let len = out[s..].find('\n').unwrap_or(out.len() - s);
-                let from = if l == p_start.0 { p_start.1 + col_width } else { col_width.saturating_sub(1) };
-                let to = if l == p_end.0 { p_end.1 + col_width } else { len };
+                let from = if l == p_start.0 {
+                    p_start.1 + col_width
+                } else {
+                    col_width.saturating_sub(1)
+                };
+                let to = if l == p_end.0 {
+                    p_end.1 + col_width
+                } else {
+                    len
+                };
                 if from < to.min(len) {
                     hl.push(s + from..s + to.min(len));
                 }

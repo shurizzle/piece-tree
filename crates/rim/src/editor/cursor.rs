@@ -39,11 +39,20 @@ impl Entry {
 /// What 'guicursor' says for each mode, none for an empty option, which leaves the terminal's cursor alone.
 pub type Shapes = Option<[Entry; 11]>;
 
-pub const DEFAULT: &str = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor";
+pub const DEFAULT: &str =
+    "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor";
 
 /// `clear_shape_table`: block, no blinking, no group; what a mode keeps when 'guicursor' does not name it.
 fn cleared() -> Entry {
-    Entry { shape: 1, percentage: 0, blinkwait: 0, blinkon: 0, blinkoff: 0, group: None, group_lm: None }
+    Entry {
+        shape: 1,
+        percentage: 0,
+        blinkwait: 0,
+        blinkon: 0,
+        blinkoff: 0,
+        group: None,
+        group_lm: None,
+    }
 }
 
 fn digits(b: &[u8], p: &mut usize) -> Option<i64> {
@@ -51,7 +60,10 @@ fn digits(b: &[u8], p: &mut usize) -> Option<i64> {
     while b.get(*p).is_some_and(u8::is_ascii_digit) {
         *p += 1;
     }
-    (*p > start).then(|| std::str::from_utf8(&b[start..*p]).ok()?.parse().ok()).flatten().or((*p > start).then_some(i64::from(i32::MAX)))
+    (*p > start)
+        .then(|| std::str::from_utf8(&b[start..*p]).ok()?.parse().ok())
+        .flatten()
+        .or((*p > start).then_some(i64::from(i32::MAX)))
 }
 
 /// What a part of an option does to the entries of its modes.
@@ -59,7 +71,9 @@ type Change = Box<dyn Fn(&mut Entry)>;
 
 /// `STRNICMP(p, word, word.len()) == 0`.
 fn starts(rest: &str, word: &str) -> bool {
-    rest.len() >= word.len() && rest.is_char_boundary(word.len()) && rest[..word.len()].eq_ignore_ascii_case(word)
+    rest.len() >= word.len()
+        && rest.is_char_boundary(word.len())
+        && rest[..word.len()].eq_ignore_ascii_case(word)
 }
 
 /// Parses `value`; the error is the message of Neovim. `groups` gets the highlight groups `parse_shape_opt` makes, in its order: the
@@ -71,19 +85,42 @@ pub fn parse(value: &str, groups: &mut Vec<String>) -> Result<Shapes, &'static s
     let mut found_ve = false;
     let mut part = 0;
     while part < b.len() {
-        let end = b[part..].iter().position(|&c| c == b',').map_or(b.len(), |i| part + i);
-        let colon = b[part..end].iter().position(|&c| c == b':').map(|i| part + i).ok_or("E545: Missing colon")?;
+        let end = b[part..]
+            .iter()
+            .position(|&c| c == b',')
+            .map_or(b.len(), |i| part + i);
+        let colon = b[part..end]
+            .iter()
+            .position(|&c| c == b':')
+            .map(|i| part + i)
+            .ok_or("E545: Missing colon")?;
         // The modes before the colon: `a` is all of them, one letter if a `-` or the colon follows it, else two.
         let mut idxs: Vec<usize> = Vec::new();
         let mut m = part;
         while m < colon {
-            let len = if matches!(b.get(m + 1), Some(b'-' | b':')) { 1 } else { 2 };
+            let len = if matches!(b.get(m + 1), Some(b'-' | b':')) {
+                1
+            } else {
+                2
+            };
             let name = value.get(m..m + len).ok_or("E546: Illegal mode")?;
             if len == 1 && name.eq_ignore_ascii_case("a") {
                 idxs.extend(0..MODES.len());
             } else {
                 found_ve |= name.eq_ignore_ascii_case("ve");
-                idxs.push(MODES.iter().position(|n| n.len() == len && n.eq_ignore_ascii_case(name)).or_else(|| (len == 1).then(|| MODES.iter().position(|n| n[..1].eq_ignore_ascii_case(name))).flatten()).ok_or("E546: Illegal mode")?);
+                idxs.push(
+                    MODES
+                        .iter()
+                        .position(|n| n.len() == len && n.eq_ignore_ascii_case(name))
+                        .or_else(|| {
+                            (len == 1)
+                                .then(|| {
+                                    MODES.iter().position(|n| n[..1].eq_ignore_ascii_case(name))
+                                })
+                                .flatten()
+                        })
+                        .ok_or("E546: Illegal mode")?,
+                );
             }
             m += len + 1;
         }
@@ -91,7 +128,10 @@ pub fn parse(value: &str, groups: &mut Vec<String>) -> Result<Shapes, &'static s
         let mut p = colon + 1;
         while p < end {
             let rest = &value[p..end];
-            if let Some(n) = ["ver", "hor", "blinkwait", "blinkon", "blinkoff"].iter().find(|n| starts(rest, n)) {
+            if let Some(n) = ["ver", "hor", "blinkwait", "blinkon", "blinkoff"]
+                .iter()
+                .find(|n| starts(rest, n))
+            {
                 p += n.len();
                 let v = digits(b, &mut p).ok_or("E548: Digit expected")?;
                 match *n {
@@ -122,8 +162,13 @@ pub fn parse(value: &str, groups: &mut Vec<String>) -> Result<Shapes, &'static s
                     second.push(group.to_string());
                 }
                 second.push(lm.to_string());
-                let (group, lm) = ((!group.is_empty()).then(|| group.to_string()), (!lm.is_empty()).then(|| lm.to_string()));
-                change.push(Box::new(move |e| (e.group, e.group_lm) = (group.clone(), lm.clone())));
+                let (group, lm) = (
+                    (!group.is_empty()).then(|| group.to_string()),
+                    (!lm.is_empty()).then(|| lm.to_string()),
+                );
+                change.push(Box::new(move |e| {
+                    (e.group, e.group_lm) = (group.clone(), lm.clone())
+                }));
                 p = stop;
             }
             if b.get(p) == Some(&b'-') {
@@ -154,7 +199,11 @@ pub enum Color {
     /// A group, but the terminal is not given RGB colors (`'termguicolors'` off): the color is left as it is.
     Keep,
     /// `blend=100` hides the cursor, `reverse` gives the terminal's color back, else the `guibg` is the color.
-    Group { invisible: bool, inverse: bool, bg: Option<(u8, u8, u8)> },
+    Group {
+        invisible: bool,
+        inverse: bool,
+        bg: Option<(u8, u8, u8)>,
+    },
 }
 
 /// What the terminal is told about the cursor in a mode.
@@ -186,27 +235,60 @@ mod tests {
         parse(v, &mut Vec::new()).unwrap().unwrap()[i].ss()
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn the_default_is_a_steady_block_and_bar() {
         let s = parse(DEFAULT, &mut Vec::new()).unwrap().unwrap();
-        assert_eq!((s[N].ss(), s[V].ss(), s[C].ss(), s[I].ss(), s[R].ss(), s[O].ss()), (2, 2, 2, 6, 4, 4));
+        assert_eq!(
+            (
+                s[N].ss(),
+                s[V].ss(),
+                s[C].ss(),
+                s[I].ss(),
+                s[R].ss(),
+                s[O].ss()
+            ),
+            (2, 2, 2, 6, 4, 4)
+        );
         // `ve` has its own part, `sm` is a block, `t` blinks and has a group.
         assert_eq!((s[VE].ss(), s[7].ss(), s[10].ss()), (6, 2, 1));
         assert_eq!(s[10].group.as_deref(), Some("TermCursor"));
-        assert_eq!((s[R].shape, s[R].percentage, s[10].blinkon, s[10].blinkoff, s[10].blinkwait), (3, 20, 500, 500, 0));
+        assert_eq!(
+            (
+                s[R].shape,
+                s[R].percentage,
+                s[10].blinkon,
+                s[10].blinkoff,
+                s[10].blinkwait
+            ),
+            (3, 20, 500, 500, 0)
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn what_is_given_overrides_and_the_rest_stays() {
-        let s = parse("a:hor10,i:ver50-blinkon300-blinkoff100,n:block-blinkon1", &mut Vec::new()).unwrap().unwrap();
+        let s = parse(
+            "a:hor10,i:ver50-blinkon300-blinkoff100,n:block-blinkon1",
+            &mut Vec::new(),
+        )
+        .unwrap()
+        .unwrap();
         // `n` has no `blinkoff`: steady.
         assert_eq!((s[N].ss(), s[V].ss(), s[I].ss()), (2, 4, 5));
         assert_eq!(s[I].percentage, 50);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn a_blink_needs_both_times() {
         assert_eq!(ss("n:blinkon5", N), 2);
@@ -216,7 +298,10 @@ mod tests {
         assert_eq!(ss("n:ver10-blinkwait5-blinkon5-blinkoff5", N), 5);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn visual_with_selection_exclusive_is_visual_unless_ve_is_given() {
         assert_eq!(ss("v:hor10", VE), 4);
@@ -225,25 +310,75 @@ mod tests {
         assert_eq!(ss("ve:ver10-blinkon1-blinkoff1,v:hor10", VE), 5);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn groups_are_kept_with_the_one_of_langmap() {
-        let s = parse("n:block-Foo,i:ver10-Bar/Baz,v:Qux/", &mut Vec::new()).unwrap().unwrap();
-        assert_eq!((s[N].group.as_deref(), s[N].group_lm.as_deref()), (Some("Foo"), Some("Foo")));
-        assert_eq!((s[I].group.as_deref(), s[I].group_lm.as_deref()), (Some("Bar"), Some("Baz")));
-        assert_eq!((s[V].group.as_deref(), s[V].group_lm.as_deref()), (Some("Qux"), None));
+        let s = parse("n:block-Foo,i:ver10-Bar/Baz,v:Qux/", &mut Vec::new())
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (s[N].group.as_deref(), s[N].group_lm.as_deref()),
+            (Some("Foo"), Some("Foo"))
+        );
+        assert_eq!(
+            (s[I].group.as_deref(), s[I].group_lm.as_deref()),
+            (Some("Bar"), Some("Baz"))
+        );
+        assert_eq!(
+            (s[V].group.as_deref(), s[V].group_lm.as_deref()),
+            (Some("Qux"), None)
+        );
         // A group after another part, and a later part that overrides it.
-        assert_eq!(parse("n:Foo-block,n:Bar", &mut Vec::new()).unwrap().unwrap()[N].group.as_deref(), Some("Bar"));
-        assert_eq!(parse("n:Foo-block,n:ver1", &mut Vec::new()).unwrap().unwrap()[N].group.as_deref(), Some("Foo"));
+        assert_eq!(
+            parse("n:Foo-block,n:Bar", &mut Vec::new())
+                .unwrap()
+                .unwrap()[N]
+                .group
+                .as_deref(),
+            Some("Bar")
+        );
+        assert_eq!(
+            parse("n:Foo-block,n:ver1", &mut Vec::new())
+                .unwrap()
+                .unwrap()[N]
+                .group
+                .as_deref(),
+            Some("Foo")
+        );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn errors_are_neovims() {
-        for (v, e) in [("block", "E545"), (",n:block", "E545"), ("x:block", "E546"), ("all:block", "E546"), ("n:ver", "E548"), ("n:blinkon-x", "E548"), ("n:ver0", "E549")] {
+        for (v, e) in [
+            ("block", "E545"),
+            (",n:block", "E545"),
+            ("x:block", "E546"),
+            ("all:block", "E546"),
+            ("n:ver", "E548"),
+            ("n:blinkon-x", "E548"),
+            ("n:ver0", "E549"),
+        ] {
             assert!(parse(v, &mut Vec::new()).unwrap_err().starts_with(e), "{v}");
         }
-        for v in ["n:", "n:ver101", "n-i:block-blinkon1-Foo/Bar", "n:block,", "n:block-", "n:blinkwait5", "n:hor20-blinkon1x", "a:block", "o-r:ver10", "i:ver25-Foo-bar"] {
+        for v in [
+            "n:",
+            "n:ver101",
+            "n-i:block-blinkon1-Foo/Bar",
+            "n:block,",
+            "n:block-",
+            "n:blinkwait5",
+            "n:hor20-blinkon1x",
+            "a:block",
+            "o-r:ver10",
+            "i:ver25-Foo-bar",
+        ] {
             assert!(parse(v, &mut Vec::new()).is_ok(), "{v}");
         }
         assert_eq!(parse("", &mut Vec::new()).unwrap(), None);

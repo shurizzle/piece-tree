@@ -81,13 +81,27 @@ impl Editor {
 
     /// `show_popupmenu`: opens the `PopUp` menu of the mode at the cell `(x, y)` of the screen.
     pub(super) fn show_popupmenu(&mut self, x: usize, y: usize) -> Result<(), String> {
-        let Some(mode_idx) = self.menu_mode() else { return Ok(()) };
+        let Some(mode_idx) = self.menu_mode() else {
+            return Ok(());
+        };
         let chars = ["n", "v", "s", "o", "i", "c", "tl", "t"][mode_idx];
         // `apply_autocmds(EVENT_MENUPOPUP, mode, ..)`: Neovim's default autocommand, then the user's.
         self.menu_popup_event();
         let buf = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_MENUPOPUP, Some(chars), None, false, Some(buf));
-        let Some(menu) = self.menus.root.iter().find(|m| m.name.starts_with("PopUp") && m.name[5..].starts_with(chars)).filter(|m| !m.children.is_empty()) else {
+        self.apply_autocmds(
+            super::script::auevents::EVENT_MENUPOPUP,
+            Some(chars),
+            None,
+            false,
+            Some(buf),
+        );
+        let Some(menu) = self
+            .menus
+            .root
+            .iter()
+            .find(|m| m.name.starts_with("PopUp") && m.name[5..].starts_with(chars))
+            .filter(|m| !m.children.is_empty())
+        else {
             return Ok(());
         };
         self.open_popup(menu.clone(), 1 << mode_idx, x, y)
@@ -96,8 +110,17 @@ impl Editor {
     /// `:popup` (`ex_popup`): the menu of the name, at the cursor, or with `!` at the pointer.
     pub(super) fn ex_popup(&mut self, bang: bool, arg: &str) -> Result<(), String> {
         let menu = self.menus.find_submenu(arg)?.clone();
-        let Some(mode_idx) = self.menu_mode() else { return Ok(()) };
-        let (x, y) = if bang { (self.mouse_cell.0.min(self.cols.saturating_sub(1)), self.mouse_cell.1.min(self.term_rows.saturating_sub(1))) } else { self.cursor_screen_cell() };
+        let Some(mode_idx) = self.menu_mode() else {
+            return Ok(());
+        };
+        let (x, y) = if bang {
+            (
+                self.mouse_cell.0.min(self.cols.saturating_sub(1)),
+                self.mouse_cell.1.min(self.term_rows.saturating_sub(1)),
+            )
+        } else {
+            self.cursor_screen_cell()
+        };
         self.open_popup(menu, 1 << mode_idx, x, y)
     }
 
@@ -106,13 +129,25 @@ impl Editor {
         let items: Vec<String> = menu
             .children
             .iter()
-            .filter_map(|m| if menu::is_separator(&m.dname) { Some(String::new()) } else if m.modes & m.enabled & mode != 0 { Some(m.dname.clone()) } else { None })
+            .filter_map(|m| {
+                if menu::is_separator(&m.dname) {
+                    Some(String::new())
+                } else if m.modes & m.enabled & mode != 0 {
+                    Some(m.dname.clone())
+                } else {
+                    None
+                }
+            })
             .collect();
         if items.is_empty() {
             return Err("E328: Menu only exists in another mode".into());
         }
         let size = items.len();
-        let base = items.iter().map(|s| super::render::str_width(s)).max().unwrap_or(0);
+        let base = items
+            .iter()
+            .map(|s| super::render::str_width(s))
+            .max()
+            .unwrap_or(0);
         // `pum_position_at_mouse`: below the pointer when there is room, else above it.
         let (max_row, max_col) = (self.term_rows, self.cols);
         let mut height = size;
@@ -130,30 +165,74 @@ impl Editor {
         let rl = self.win.opts.rightleft;
         if rl {
             // `pum_position_at_mouse` with `pum_rl`: `col` is the right edge; the menu goes left of it.
-            let col = if x + 1 >= base || x + 1 > MIN_WIDTH { x } else { base.min(MIN_WIDTH) - 1 };
+            let col = if x + 1 >= base || x + 1 > MIN_WIDTH {
+                x
+            } else {
+                base.min(MIN_WIDTH) - 1
+            };
             let width = (col + 1).min(base + 1);
             // `pum_redraw`: a blank on the right of the text unless the menu ends at the right edge of the window.
-            let win_end = self.win_rects().iter().find(|(id, _)| *id == self.win.id).map_or(max_col, |(_, r)| r.x + r.w);
+            let win_end = self
+                .win_rects()
+                .iter()
+                .find(|(id, _)| *id == self.win.id)
+                .map_or(max_col, |(_, r)| r.x + r.w);
             let extra_space = col + 1 < win_end;
             let left = col + 1 - width;
             let right = left + width + usize::from(extra_space);
-            self.popup = Some(Popup { menu, mode, items, sel: None, row, col, height, width, left, right, rl, extra_space });
+            self.popup = Some(Popup {
+                menu,
+                mode,
+                items,
+                sel: None,
+                row,
+                col,
+                height,
+                width,
+                left,
+                right,
+                rl,
+                extra_space,
+            });
             return Ok(());
         }
-        let col = if max_col.saturating_sub(x) >= base || max_col.saturating_sub(x) > MIN_WIDTH { x } else { max_col.saturating_sub(base.min(MIN_WIDTH)) };
+        let col = if max_col.saturating_sub(x) >= base || max_col.saturating_sub(x) > MIN_WIDTH {
+            x
+        } else {
+            max_col.saturating_sub(base.min(MIN_WIDTH))
+        };
         let width = max_col.saturating_sub(col).min(base + 1);
         // A space before the text, unless it is in the first column.
         let left = col.saturating_sub(usize::from(col > 0));
         let right = left + width + usize::from(col > 0);
-        self.popup = Some(Popup { menu, mode, items, sel: None, row, col, height, width, left, right, rl, extra_space: col > 0 });
+        self.popup = Some(Popup {
+            menu,
+            mode,
+            items,
+            sel: None,
+            row,
+            col,
+            height,
+            width,
+            left,
+            right,
+            rl,
+            extra_space: col > 0,
+        });
         Ok(())
     }
 
     /// Where the cursor is on the screen: the column and the row.
     fn cursor_screen_cell(&self) -> (usize, usize) {
         let rects = self.win_rects();
-        let (x, y) = rects.iter().find(|(id, _)| *id == self.win.id).map_or((0, 0), |(_, r)| (r.x, r.y));
-        (x + self.win.wcol, (y as isize + self.win.wrow).max(0) as usize)
+        let (x, y) = rects
+            .iter()
+            .find(|(id, _)| *id == self.win.id)
+            .map_or((0, 0), |(_, r)| (r.x, r.y));
+        (
+            x + self.win.wcol,
+            (y as isize + self.win.wrow).max(0) as usize,
+        )
     }
 
     /// `pum_execute_menu`: the item that is selected does what it does in the mode; the menu is closed first.
@@ -161,7 +240,13 @@ impl Editor {
         let Some(p) = self.popup.take() else { return };
         let Some(sel) = p.sel else { return };
         // The row is the one of the items that are there in the mode: the separators too, as in the loop of `pum_show_popupmenu`.
-        if let Some(m) = p.menu.children.iter().filter(|m| m.modes & m.enabled & p.mode != 0).nth(sel) {
+        if let Some(m) = p
+            .menu
+            .children
+            .iter()
+            .filter(|m| m.modes & m.enabled & p.mode != 0)
+            .nth(sel)
+        {
             let m = m.clone();
             if let Err(e) = self.execute_menu(&m, None, true, None) {
                 self.error(e);
@@ -171,7 +256,9 @@ impl Editor {
 
     /// A key while the menu is open: Esc and Ctrl-C close it, Enter chooses, `j`, `k` and the arrows move. True when it was used.
     pub(super) fn popup_key(&mut self, key: KeyEvent) -> bool {
-        let Some(p) = self.popup.as_mut() else { return false };
+        let Some(p) = self.popup.as_mut() else {
+            return false;
+        };
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
         match key.code {
             KeyCode::Escape => self.popup = None,
@@ -188,13 +275,16 @@ impl Editor {
     /// A mouse event while the menu is open. False when it is not for the menu (a right button press moves it: the event goes on).
     pub(super) fn popup_mouse(&mut self, ev: MouseEvent) -> bool {
         let (x, y) = (usize::from(ev.column), usize::from(ev.row));
-        let Some(p) = self.popup.as_mut() else { return false };
+        let Some(p) = self.popup.as_mut() else {
+            return false;
+        };
         match ev.kind {
             MouseEventKind::Down(MouseButton::Right) => {
                 self.popup = None;
                 return false;
             }
-            MouseEventKind::Drag(MouseButton::Left | MouseButton::Right) | MouseEventKind::Moved => p.select_at(x, y),
+            MouseEventKind::Drag(MouseButton::Left | MouseButton::Right)
+            | MouseEventKind::Moved => p.select_at(x, y),
             MouseEventKind::Down(MouseButton::Left) | MouseEventKind::Up(MouseButton::Right) => {
                 p.select_at(x, y);
                 if p.sel.is_some() {
@@ -228,11 +318,15 @@ impl Editor {
                 (Mode::Visual(kind), Some((id, pos))) if id == self.win.id => {
                     let (cur, vis) = ((self.win.line, self.win.col), self.anchor);
                     if *kind == VKind::Line {
-                        (cur.0 <= vis.0 && (pos.0 < cur.0 || vis.0 < pos.0)) || (vis.0 < cur.0 && (pos.0 < vis.0 || cur.0 < pos.0))
-                    } else if (cur <= vis && (pos < cur || vis < pos)) || (vis < cur && (pos < vis || cur < pos)) {
+                        (cur.0 <= vis.0 && (pos.0 < cur.0 || vis.0 < pos.0))
+                            || (vis.0 < cur.0 && (pos.0 < vis.0 || cur.0 < pos.0))
+                    } else if (cur <= vis && (pos < cur || vis < pos))
+                        || (vis < cur && (pos < vis || cur < pos))
+                    {
                         true
                     } else if *kind == VKind::Block {
-                        let (left, right) = self.getvcols((cur, self.win.coladd), (vis, self.anchor_add));
+                        let (left, right) =
+                            self.getvcols((cur, self.win.coladd), (vis, self.anchor_add));
                         let vcol = self.mouse_vcol(x, y);
                         vcol < left || vcol > right
                     } else {
@@ -288,5 +382,4 @@ impl Editor {
         // Another window: its text is not laid out here, the start of its line is close enough to tell it is not in an area.
         Some((id, (0, 0)))
     }
-
 }

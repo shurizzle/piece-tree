@@ -104,7 +104,10 @@ impl Options {
                 if !d.is_ascii_digit() {
                     break;
                 }
-                n = n.saturating_mul(10).saturating_add(i64::from(d - b'0')).min(i64::from(i32::MAX));
+                n = n
+                    .saturating_mul(10)
+                    .saturating_add(i64::from(d - b'0'))
+                    .min(i64::from(i32::MAX));
                 p += 1;
             }
             let mut fraction: i64 = 0;
@@ -112,7 +115,10 @@ impl Options {
             if b.get(p) == Some(&b'.') {
                 p += 1;
                 while b.get(p).is_some_and(u8::is_ascii_digit) {
-                    fraction = fraction.saturating_mul(10).saturating_add(i64::from(b[p] - b'0')).min(i64::from(i32::MAX));
+                    fraction = fraction
+                        .saturating_mul(10)
+                        .saturating_add(i64::from(b[p] - b'0'))
+                        .min(i64::from(i32::MAX));
                     p += 1;
                     divider = if divider != 0 { divider * 10 } else { 10 };
                 }
@@ -230,7 +236,8 @@ fn skip_string(b: &[u8], mut i: usize) -> usize {
                 let mut j = delim_start + rel + 1;
                 while j < b.len() {
                     if b[j] == b')'
-                        && b.get(j + 1..j + 1 + delim_len) == Some(&b[delim_start..delim_start + delim_len])
+                        && b.get(j + 1..j + 1 + delim_len)
+                            == Some(&b[delim_start..delim_start + delim_len])
                         && b.get(j + delim_len + 1) == Some(&b'"')
                     {
                         i = j + delim_len + 1;
@@ -246,7 +253,11 @@ fn skip_string(b: &[u8], mut i: usize) -> usize {
         }
         break;
     }
-    if i >= b.len() { b.len().saturating_sub(1) } else { i }
+    if i >= b.len() {
+        b.len().saturating_sub(1)
+    } else {
+        i
+    }
 }
 
 /// `is_pos_in_string`: whether byte `col` of `line` is inside a C string.
@@ -305,7 +316,11 @@ fn cin_is_cinword(b: &[u8], cinwords: &str) -> bool {
     let i = skip_white(b, 0);
     for w in cinwords.split(',').filter(|w| !w.is_empty()) {
         let wb = w.as_bytes();
-        if b[i..].starts_with(wb) && (b.get(i + wb.len()).is_none_or(|&c| !isword_b(c)) || i == 0 || !isword_b(b[i.saturating_sub(1)])) {
+        if b[i..].starts_with(wb)
+            && (b.get(i + wb.len()).is_none_or(|&c| !isword_b(c))
+                || i == 0
+                || !isword_b(b[i.saturating_sub(1)]))
+        {
             return true;
         }
     }
@@ -368,17 +383,31 @@ impl Editor {
         if kind == Kind::Exclusive && b.1 == 0 && b.0 > a.0 {
             end_line = b.0 - 1;
         }
-        let ep = if self.buf.opts.local_equalprg.is_empty() { self.global_opts.equalprg.clone() } else { self.buf.opts.local_equalprg.clone() };
+        let ep = if self.buf.opts.local_equalprg.is_empty() {
+            self.global_opts.equalprg.clone()
+        } else {
+            self.buf.opts.local_equalprg.clone()
+        };
         if !ep.is_empty() {
             let range = LineRange {
-                first: Addr { base: Base::Line(a.0 + 1), offset: 0 },
-                last: Some(Addr { base: Base::Line(end_line + 1), offset: 0 }),
+                first: Addr {
+                    base: Base::Line(a.0 + 1),
+                    offset: 0,
+                },
+                last: Some(Addr {
+                    base: Base::Line(end_line + 1),
+                    offset: 0,
+                }),
                 semi: false,
             };
             let _ = self.filter(Some(&range), &ep);
             return;
         }
-        let how = if !self.buf.opts.indentexpr.is_empty() { How::Expr } else { How::C };
+        let how = if !self.buf.opts.indentexpr.is_empty() {
+            How::Expr
+        } else {
+            How::C
+        };
         self.op_reindent(a, b, end_line, how);
     }
 
@@ -391,7 +420,10 @@ impl Editor {
         let start = a.0;
         let count = end_line + 1 - start;
         // `oap->start` and `oap->end` are byte columns of the lines before the reindent.
-        let (sb, eb) = (self.line_byte(a.0, a.1.min(self.line_chars(a.0))), self.line_byte(b.0, b.1.min(self.line_chars(b.0))));
+        let (sb, eb) = (
+            self.line_byte(a.0, a.1.min(self.line_chars(a.0))),
+            self.line_byte(b.0, b.1.min(self.line_chars(b.0))),
+        );
         if !self.u_save_lines(start, end_line) {
             return;
         }
@@ -404,7 +436,13 @@ impl Editor {
                 self.info(format!("{i} lines to indent... "));
             }
             self.win.line = l;
-            let blank = self.buf.doc.text().line(l).trim_start_matches([' ', '\t']).is_empty();
+            let blank = self
+                .buf
+                .doc
+                .text()
+                .line(l)
+                .trim_start_matches([' ', '\t'])
+                .is_empty();
             let amount = if blank { 0 } else { self.indent_how(how) };
             if amount >= 0 && self.set_indent_at_line(l, amount as usize) {
                 if first_changed.is_none() {
@@ -418,7 +456,8 @@ impl Editor {
         self.win.col = if !self.global_opts.startofline && self.win.want_col != usize::MAX {
             self.coladvance(start, self.win.want_col)
         } else {
-            self.first_non_blank(start).min(self.line_chars(start).saturating_sub(1))
+            self.first_non_blank(start)
+                .min(self.line_chars(start).saturating_sub(1))
         };
         self.win.want_set = true;
         if let Some(last) = last_changed {
@@ -446,8 +485,14 @@ impl Editor {
 
     /// `parse_cino` cached per buffer, recomputed when `'cinoptions'`, `'shiftwidth'` or `'tabstop'` change.
     pub(super) fn cino(&mut self) -> CIndent {
-        let key = (self.buf.opts.cinoptions.clone(), self.buf.opts.shiftwidth, self.buf.opts.tabstop);
-        if let Some((c, s, t, v)) = &self.buf.cino && (c.as_str(), *s, *t) == (key.0.as_str(), key.1, key.2) {
+        let key = (
+            self.buf.opts.cinoptions.clone(),
+            self.buf.opts.shiftwidth,
+            self.buf.opts.tabstop,
+        );
+        if let Some((c, s, t, v)) = &self.buf.cino
+            && (c.as_str(), *s, *t) == (key.0.as_str(), key.1, key.2)
+        {
             return v.clone();
         }
         let v = self.buf.opts.parse_cino();
@@ -532,7 +577,11 @@ impl Editor {
         (self.win.want_col, self.win.want_set) = (save_want, save_set);
         self.win.line = self.win.line.min(self.line_count() - 1);
         self.win.col = self.win.col.min(self.line_chars(self.win.line));
-        if indent < 0 { self.get_indent_lnum(self.win.line) as i64 } else { indent }
+        if indent < 0 {
+            self.get_indent_lnum(self.win.line) as i64
+        } else {
+            indent
+        }
     }
 }
 
@@ -546,14 +595,74 @@ mod tests {
         o.shiftwidth = 4;
         o.cinoptions = ">2,e1,n1,f2,{1,}2,^1,L3,:2,=3,b1,p5,t6,/7,c8,C2,i9,+1,(3,u2,U1,W1,w1,m1,M1,)9,*2,g2,h2,j1,J1,l1,#1,N1,k1,E1,P1".into();
         let c = o.parse_cino();
-        assert_eq!((c.level, c.open_imag, c.no_brace, c.first_open, c.open_extra, c.close_extra, c.open_left_imag), (2, 1, 1, 2, 1, 2, 1));
-        assert_eq!((c.jump_label, c.case, c.case_code, c.case_break, c.param, c.func_type, c.comment, c.in_comment, c.in_comment2), (3, 2, 3, 1, 5, 6, 7, 8, 2));
-        assert_eq!((c.cpp_baseclass, c.continuation, c.unclosed, c.unclosed2, c.unclosed_noignore, c.unclosed_wrapped, c.unclosed_whiteok), (9, 1, 3, 2, 1, 1, 1));
-        assert_eq!((c.matching_paren, c.paren_prev, c.maxparen, c.maxcomment, c.scopedecl, c.scopedecl_code), (1, 1, 9, 2, 2, 2));
-        assert_eq!((c.java, c.js, c.keep_case_label, c.hash_comment, c.cpp_namespace, c.if_for_while, c.cpp_extern_c, c.pragma), (1, 1, 1, 1, 1, 1, 1, 1));
+        assert_eq!(
+            (
+                c.level,
+                c.open_imag,
+                c.no_brace,
+                c.first_open,
+                c.open_extra,
+                c.close_extra,
+                c.open_left_imag
+            ),
+            (2, 1, 1, 2, 1, 2, 1)
+        );
+        assert_eq!(
+            (
+                c.jump_label,
+                c.case,
+                c.case_code,
+                c.case_break,
+                c.param,
+                c.func_type,
+                c.comment,
+                c.in_comment,
+                c.in_comment2
+            ),
+            (3, 2, 3, 1, 5, 6, 7, 8, 2)
+        );
+        assert_eq!(
+            (
+                c.cpp_baseclass,
+                c.continuation,
+                c.unclosed,
+                c.unclosed2,
+                c.unclosed_noignore,
+                c.unclosed_wrapped,
+                c.unclosed_whiteok
+            ),
+            (9, 1, 3, 2, 1, 1, 1)
+        );
+        assert_eq!(
+            (
+                c.matching_paren,
+                c.paren_prev,
+                c.maxparen,
+                c.maxcomment,
+                c.scopedecl,
+                c.scopedecl_code
+            ),
+            (1, 1, 9, 2, 2, 2)
+        );
+        assert_eq!(
+            (
+                c.java,
+                c.js,
+                c.keep_case_label,
+                c.hash_comment,
+                c.cpp_namespace,
+                c.if_for_while,
+                c.cpp_extern_c,
+                c.pragma
+            ),
+            (1, 1, 1, 1, 1, 1, 1, 1)
+        );
         o.cinoptions = ">2s,(1s,u-1s".into();
         let c = o.parse_cino();
-        assert_eq!((c.level, c.unclosed, c.unclosed2, c.maxparen), (8, 4, -4, 20));
+        assert_eq!(
+            (c.level, c.unclosed, c.unclosed2, c.maxparen),
+            (8, 4, -4, 20)
+        );
         o.cinoptions = ">2.5s".into();
         let c = o.parse_cino();
         assert_eq!(c.level, 10);

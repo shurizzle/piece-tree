@@ -24,7 +24,14 @@ struct Ask {
 
 /// The arguments of `input()` and its relatives; none after an error.
 fn ask_of(e: &mut Editor, a: &[Value], dialog: bool, secret: bool) -> Option<Ask> {
-    let mut ask = Ask { prompt: String::new(), default: String::new(), cancel: None, complete: None, no_mapping: false, hl: e.scripts.echo_hl };
+    let mut ask = Ask {
+        prompt: String::new(),
+        default: String::new(),
+        cancel: None,
+        complete: None,
+        no_mapping: false,
+        hl: e.scripts.echo_hl,
+    };
     if let Value::Dict(d) = &a[0] {
         if a.len() > 1 {
             e.error("E5050: {opts} must be the only argument");
@@ -83,15 +90,32 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
             // `msg_puts_len(prompt, .., get_echo_hl_id())`.
             let mut m = crate::editor::messages::MsgBuf::default();
             m.puts_hl(head, crate::editor::messages::MsgHl::Id(ask.hl));
-            e.msgs.pending = if ask.hl == 0 || e.scripts.msg_silent > 0 { Vec::new() } else { m.marks };
+            e.msgs.pending = if ask.hl == 0 || e.scripts.msg_silent > 0 {
+                Vec::new()
+            } else {
+                m.marks
+            };
             e.show_echo(head.to_string());
             ask.prompt[i + 1..].to_string()
         }
         None => ask.prompt.clone(),
     };
     // The line it was started from, and the `:normal` that reads keys from the terminal (`ex_normal_busy` is 0 here).
-    let saved = (mem_take_mode(e), e.line_pos, e.new_cmdpos.take(), std::mem::take(&mut e.exec_normal), e.key_typed);
-    e.input_line = Some(InputLine { prompt, secret, complete: ask.complete.clone(), no_mapping: ask.no_mapping, hl: ask.hl, result: None });
+    let saved = (
+        mem_take_mode(e),
+        e.line_pos,
+        e.new_cmdpos.take(),
+        std::mem::take(&mut e.exec_normal),
+        e.key_typed,
+    );
+    e.input_line = Some(InputLine {
+        prompt,
+        secret,
+        complete: ask.complete.clone(),
+        no_mapping: ask.no_mapping,
+        hl: ask.hl,
+        result: None,
+    });
     e.enter_line(Mode::Command(String::new()));
     // The default goes in as typed keys do (`stuffReadbuffSpec`): a `CmdlineChanged` for each.
     for c in ask.default.chars() {
@@ -115,7 +139,8 @@ fn typed_line(e: &mut Editor, ask: &Ask, secret: bool) -> Option<String> {
         e.msgs.scrolled = false;
     }
     let result = e.input_line.take().and_then(|i| i.result).flatten();
-    (e.mode, e.line_pos, e.new_cmdpos, e.exec_normal, e.key_typed) = (saved.0, saved.1, saved.2, saved.3, saved.4);
+    (e.mode, e.line_pos, e.new_cmdpos, e.exec_normal, e.key_typed) =
+        (saved.0, saved.1, saved.2, saved.3, saved.4);
     result
 }
 
@@ -124,7 +149,9 @@ fn mem_take_mode(e: &mut Editor) -> Mode {
 }
 
 fn get_user_input(e: &mut Editor, a: &[Value], dialog: bool, secret: bool) -> Value {
-    let Some(ask) = ask_of(e, a, dialog, secret) else { return string("") };
+    let Some(ask) = ask_of(e, a, dialog, secret) else {
+        return string("");
+    };
     match typed_line(e, &ask, secret) {
         Some(t) => string(t),
         None => string(ask.cancel.unwrap_or_default()),
@@ -187,7 +214,9 @@ pub(super) fn f_confirm(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 fn confirm(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(msg) = e.str_chk(&a[0]) else { return int(0) };
+    let Some(msg) = e.str_chk(&a[0]) else {
+        return int(0);
+    };
     let (mut buttons, mut default) = (String::new(), 1);
     if let Some(v) = a.get(1) {
         let Some(b) = e.str_chk(v) else { return int(0) };
@@ -228,7 +257,9 @@ pub(in crate::editor) fn ask_yesno(e: &mut Editor, q: &str) -> char {
         e.next_msg_in(&prompt, "Question");
         e.show_echo(prompt.clone());
         e.msgs.no_wait = Some(e.msgs.seq);
-        let ev = e.get_key(None, false).unwrap_or_else(|| crate::keys::KeyCode::Escape.into());
+        let ev = e
+            .get_key(None, false)
+            .unwrap_or_else(|| crate::keys::KeyCode::Escape.into());
         use crate::keys::KeyCode;
         let ctrl = ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL);
         let typed = match ev.code {
@@ -277,24 +308,41 @@ fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
         let key = key.or_else(|| b.chars().next()).unwrap_or(' ');
         hotkeys.push(key.to_lowercase().next().unwrap_or(key));
         let at = label.find(key).unwrap_or(0);
-        let (open, close) = if i64::try_from(i + 1).is_ok_and(|n| n == default.max(1)) { ('[', ']') } else { ('(', ')') };
+        let (open, close) = if i64::try_from(i + 1).is_ok_and(|n| n == default.max(1)) {
+            ('[', ']')
+        } else {
+            ('(', ')')
+        };
         if !shown.is_empty() {
             shown.push_str(", ");
         }
-        shown.push_str(&format!("{}{open}{key}{close}{}", &label[..at], &label[at + key.len_utf8().min(label.len() - at)..]));
+        shown.push_str(&format!(
+            "{}{open}{key}{close}{}",
+            &label[..at],
+            &label[at + key.len_utf8().min(label.len() - at)..]
+        ));
     }
     // Neovim without a screen answers the default and leaves the buttons out: `:redir` collects the message only.
     e.capture_msg(&format!("{msg}\n"), false);
     // `display_confirm_msg` and the buttons of `prompt_for_input(confirm_buttons, HLF_M, ..)`: all in `MoreMsg`.
     // `confirm_msg` starts with a line break: on an empty message row (no message, no command line typed) it scrolls up a blank row.
-    let typed = e.cmdline_left.as_ref().is_some_and(|(seq, cl, _)| *seq == e.msgs.seq && *cl == e.msgs.cleared);
-    let lead = if e.msgs.text().is_empty() && !typed { "\n" } else { "" };
+    let typed = e
+        .cmdline_left
+        .as_ref()
+        .is_some_and(|(seq, cl, _)| *seq == e.msgs.seq && *cl == e.msgs.cleared);
+    let lead = if e.msgs.text().is_empty() && !typed {
+        "\n"
+    } else {
+        ""
+    };
     let all = format!("{lead}{msg}\n{shown}: ");
     e.next_msg_in(&all, "MoreMsg");
     e.show_echo(all);
     let mut hit = None;
     while hit.is_none() {
-        let Some(ev) = dialog_key(e) else { return default };
+        let Some(ev) = dialog_key(e) else {
+            return default;
+        };
         use crate::keys::KeyCode;
         let ctrl = ev.modifiers.contains(crate::keys::KeyModifiers::CONTROL);
         hit = match ev.code {
@@ -304,7 +352,10 @@ fn do_dialog_in(e: &mut Editor, msg: &str, buttons: &str, default: i64) -> i64 {
             KeyCode::Char('c') if ctrl => Some(0),
             KeyCode::Char(c) if !ctrl => {
                 let c = c.to_lowercase().next().unwrap_or(c);
-                hotkeys.iter().position(|&h| h == c).map(|i| i64::try_from(i + 1).unwrap_or(0))
+                hotkeys
+                    .iter()
+                    .position(|&h| h == c)
+                    .map(|i| i64::try_from(i + 1).unwrap_or(0))
             }
             _ => None,
         };
@@ -322,8 +373,17 @@ pub(super) fn f_inputlist(e: &mut Editor, a: &[Value]) -> Value {
 
 /// The default `vim.ui.select()` of `runtime/lua/vim/ui.lua`: `inputlist()` of the prompt and the items as `{N}: {item}`; the
 /// 0-based index of the item picked, none when the answer is out of range.
-pub(in crate::editor) fn ui_select(e: &mut Editor, prompt: &str, items: &[String]) -> Option<usize> {
-    let choices = std::iter::once(prompt.to_string()).chain(items.iter().enumerate().map(|(i, s)| format!("{}: {s}", i + 1)));
+pub(in crate::editor) fn ui_select(
+    e: &mut Editor,
+    prompt: &str,
+    items: &[String],
+) -> Option<usize> {
+    let choices = std::iter::once(prompt.to_string()).chain(
+        items
+            .iter()
+            .enumerate()
+            .map(|(i, s)| format!("{}: {s}", i + 1)),
+    );
     let list = Value::list(choices.map(|s| Value::Str(s.into())).collect());
     match f_inputlist(e, &[list]) {
         Value::Int(n) if n >= 1 && n as usize <= items.len() => Some(n as usize - 1),
@@ -348,10 +408,19 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
     // `:redir` collects the items and their line breaks, not the question (`getcmdline_prompt`).
     e.capture_msg(&io, false);
     let question = "Type number and <Enter> or click with the mouse (q or empty cancels): ";
-    let body = if strings.is_empty() { String::new() } else { format!("{}\n", strings.join("\n")) };
+    let body = if strings.is_empty() {
+        String::new()
+    } else {
+        format!("{}\n", strings.join("\n"))
+    };
     let base = format!("{body}{question}");
     let keep = e.buf.opts.msg_history;
-    e.msgs.show_with(crate::editor::messages::Level::Info, base.clone(), keep, false);
+    e.msgs.show_with(
+        crate::editor::messages::Level::Info,
+        base.clone(),
+        keep,
+        false,
+    );
     e.msgs.pager = None;
     e.msgs.prompt = false;
     e.msgs.more_at = None;
@@ -360,7 +429,10 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
     let rows = e.term_rows.max(1);
     let page = rows.saturating_sub(1).max(1);
     if !e.headless && e.buf.opts.more && e.key_reader.is_some() && e.scripts.msg_silent == 0 {
-        let counts: Vec<usize> = strings.iter().map(|s| e.msg_lines(s, e.cols).len().max(1)).collect();
+        let counts: Vec<usize> = strings
+            .iter()
+            .map(|s| e.msg_lines(s, e.cols).len().max(1))
+            .collect();
         let mut scroll = 0usize;
         let mut lines_left = rows;
         for d in counts {
@@ -390,11 +462,16 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
                         _ => None,
                     };
                     if let Some(n) = back {
-                        top = if n == usize::MAX { 0 } else { top.saturating_sub(n) };
+                        top = if n == usize::MAX {
+                            0
+                        } else {
+                            top.saturating_sub(n)
+                        };
                         continue;
                     }
                     let on = match (key.code, ctrl) {
-                        (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false) | (KeyCode::Char('f'), true) => Some(page),
+                        (KeyCode::Char(' ' | 'f') | KeyCode::PageDown, false)
+                        | (KeyCode::Char('f'), true) => Some(page),
                         (KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY), _) => Some(page),
                         (KeyCode::Char('d'), _) => Some((rows / 2).max(1)),
                         (KeyCode::Char('j') | KeyCode::Enter | KeyCode::Down, false) => Some(1),
@@ -405,7 +482,8 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
                         lines_left = n;
                         break;
                     }
-                    let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl || ctrl && key.code == KeyCode::Char('c');
+                    let stop = matches!(key.code, KeyCode::Escape | KeyCode::Char('q')) && !ctrl
+                        || ctrl && key.code == KeyCode::Char('c');
                     if stop {
                         // `do_more_prompt`: `got_int` stops this prompt only; the rest of the list still prints (`lines_left = Rows - 1`).
                         e.got_int = true;
@@ -435,7 +513,9 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
         e.msgs.replace_text(format!("{base}{shown}"));
     };
     loop {
-        let Some(ev) = dialog_key(e) else { return int(0) };
+        let Some(ev) = dialog_key(e) else {
+            return int(0);
+        };
         use crate::keys::{KeyCode, KeyModifiers};
         let ctrl = ev.modifiers.contains(KeyModifiers::CONTROL);
         match ev.code {
@@ -467,7 +547,10 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
             // is not an answer: `getcmdline_prompt` treats it as a command-line click and keeps reading (`mouse_row < cmdline_row`).
             KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY) => {
                 let row = e.dialog_click.take().unwrap_or(0);
-                let p = e.msg_lines(&format!("{question}{shown}"), e.cols).len().max(1);
+                let p = e
+                    .msg_lines(&format!("{question}{shown}"), e.cols)
+                    .len()
+                    .max(1);
                 let cmdline_row = i64::try_from(e.term_rows.saturating_sub(p)).unwrap_or(0);
                 if i64::try_from(row).unwrap_or(0) >= cmdline_row {
                     continue;

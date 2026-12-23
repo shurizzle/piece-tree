@@ -15,7 +15,11 @@ impl Editor {
             let mut chars = p.chars();
             let (open, _, close) = (chars.next()?, chars.next()?, chars.next()?);
             // With 'rightleft' the first char of a pair is the one that closes it.
-            if self.win.opts.rightleft { (open == c).then_some(open) } else { (close == c).then_some(open) }
+            if self.win.opts.rightleft {
+                (open == c).then_some(open)
+            } else {
+                (close == c).then_some(open)
+            }
         }) else {
             return;
         };

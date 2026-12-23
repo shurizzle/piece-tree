@@ -115,7 +115,13 @@ fn format_typeof(spec: &str) -> Ty {
 }
 
 /// Where the digits of a number end: `get_unsigned_int` (`None` is its FAIL, the error given).
-fn get_unsigned_int(e: &mut Editor, s: &str, from: usize, p: &mut usize, overflow_err: bool) -> Option<u32> {
+fn get_unsigned_int(
+    e: &mut Editor,
+    s: &str,
+    from: usize,
+    p: &mut usize,
+    overflow_err: bool,
+) -> Option<u32> {
     let b = s.as_bytes();
     let g = |i: usize| b.get(i).copied().unwrap_or(0);
     let mut uj = u32::from(g(*p) - b'0');
@@ -135,13 +141,22 @@ fn get_unsigned_int(e: &mut Editor, s: &str, from: usize, p: &mut usize, overflo
 }
 
 fn format_overflow_error(e: &mut Editor, s: &str, from: usize) {
-    let len = s.as_bytes()[from..].iter().take_while(|c| c.is_ascii_digit()).count();
+    let len = s.as_bytes()[from..]
+        .iter()
+        .take_while(|c| c.is_ascii_digit())
+        .count();
     e.error(format!("E1510: Value too large: {}", &s[from..from + len]));
 }
 
 /// `adjust_types`: remembers the type of positional argument `arg` (1-based); `types[arg - 1]` is where in the
 /// format its conversion starts. False is FAIL (the error given).
-fn adjust_types(e: &mut Editor, types: &mut Vec<Option<usize>>, fmt: &str, arg: i64, at: usize) -> bool {
+fn adjust_types(
+    e: &mut Editor,
+    types: &mut Vec<Option<usize>>,
+    fmt: &str,
+    arg: i64,
+    at: usize,
+) -> bool {
     if arg <= 0 {
         e.error(format!("E1505: Invalid format specifier: {}", &fmt[at..]));
         return false;
@@ -181,12 +196,19 @@ fn parse_fmt_types(e: &mut Editor, fmt: &str, nargs: usize) -> Option<Vec<Option
     let g = |i: usize| b.get(i).copied().unwrap_or(0);
     let mut types: Vec<Option<usize>> = Vec::new();
     let (mut any_pos, mut any_arg) = (false, false);
-    let mixed = |e: &mut Editor| e.error(format!("E1500: Cannot mix positional and non-positional arguments: {fmt}"));
+    let mixed = |e: &mut Editor| {
+        e.error(format!(
+            "E1500: Cannot mix positional and non-positional arguments: {fmt}"
+        ))
+    };
     let invalid = |e: &mut Editor| e.error(format!("E1505: Invalid format specifier: {fmt}"));
     let mut p = 0;
     while p < b.len() {
         if g(p) != b'%' {
-            p += b[p + 1..].iter().position(|&c| c == b'%').map_or(b.len() - p, |n| n + 1);
+            p += b[p + 1..]
+                .iter()
+                .position(|&c| c == b'%')
+                .map_or(b.len() - p, |n| n + 1);
             continue;
         }
         let mut pos_arg: i64 = -1;
@@ -301,7 +323,8 @@ fn parse_fmt_types(e: &mut Editor, fmt: &str, nargs: usize) -> Option<Vec<Option
             }
         }
         match g(p) {
-            b'i' | b'*' | b'd' | b'u' | b'o' | b'D' | b'U' | b'O' | b'x' | b'X' | b'b' | b'B' | b'c' | b's' | b'S' | b'p' | b'f' | b'F' | b'e' | b'E' | b'g' | b'G' => {
+            b'i' | b'*' | b'd' | b'u' | b'o' | b'D' | b'U' | b'O' | b'x' | b'X' | b'b' | b'B'
+            | b'c' | b's' | b'S' | b'p' | b'f' | b'F' | b'e' | b'E' | b'g' | b'G' => {
                 if pos_arg != -1 {
                     if !adjust_types(e, &mut types, fmt, pos_arg, ptype) {
                         return None;
@@ -327,11 +350,17 @@ fn parse_fmt_types(e: &mut Editor, fmt: &str, nargs: usize) -> Option<Vec<Option
     }
     for (i, t) in types.iter().enumerate() {
         if t.is_none() {
-            e.error(format!("E1501: format argument {} unused in $-style format: {fmt}", i + 1));
+            e.error(format!(
+                "E1501: format argument {} unused in $-style format: {fmt}",
+                i + 1
+            ));
             return None;
         }
         if i >= nargs {
-            e.error(format!("E1503: Positional argument {} out of bounds: {fmt}", i + 1));
+            e.error(format!(
+                "E1503: Positional argument {} out of bounds: {fmt}",
+                i + 1
+            ));
             return None;
         }
     }
@@ -395,7 +424,11 @@ pub(super) fn format_float_in<B: StringBuilder>(
     }
 
     if f.is_nan() {
-        t.push_str(if spec.is_ascii_uppercase() { "NAN" } else { "nan" });
+        t.push_str(if spec.is_ascii_uppercase() {
+            "NAN"
+        } else {
+            "nan"
+        });
         return false;
     }
 
@@ -567,7 +600,10 @@ impl Editor {
         let mut p = 0;
         while p < b.len() {
             if b[p] != b'%' {
-                let n = b[p + 1..].iter().position(|&c| c == b'%').map_or(b.len() - p, |n| n + 1);
+                let n = b[p + 1..]
+                    .iter()
+                    .position(|&c| c == b'%')
+                    .map_or(b.len() - p, |n| n + 1);
                 out.push_str(&fmt[p..p + n]);
                 p += n;
                 continue;
@@ -592,7 +628,9 @@ impl Editor {
             let _ = ptype;
             if g(ptype) == b'$' {
                 let digstart = p;
-                let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else { return out };
+                let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else {
+                    return out;
+                };
                 pos_arg = i64::from(uj);
                 p += 1;
             }
@@ -616,7 +654,9 @@ impl Editor {
                 let digstart = p + 1;
                 p += 1;
                 if g(p).is_ascii_digit() {
-                    let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else { return out };
+                    let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else {
+                        return out;
+                    };
                     a.idx = uj as usize;
                     p += 1;
                 }
@@ -633,7 +673,9 @@ impl Editor {
                 }
             } else if g(p).is_ascii_digit() {
                 let digstart = p;
-                let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else { return out };
+                let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else {
+                    return out;
+                };
                 min_field_width = uj as usize;
             }
             // precision
@@ -642,13 +684,17 @@ impl Editor {
                 precision_specified = true;
                 if g(p).is_ascii_digit() {
                     let digstart = p;
-                    let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else { return out };
+                    let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else {
+                        return out;
+                    };
                     precision = uj as usize;
                 } else if g(p) == b'*' {
                     let digstart = p;
                     p += 1;
                     if g(p).is_ascii_digit() {
-                        let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else { return out };
+                        let Some(uj) = get_unsigned_int(self, fmt, digstart, &mut p, true) else {
+                            return out;
+                        };
                         a.idx = uj as usize;
                         p += 1;
                     }
@@ -723,7 +769,10 @@ impl Editor {
                                         str_arg_l = 0;
                                     } else {
                                         let cap = precision.min(0x7fff_ffff).min(str_arg.len());
-                                        str_arg_l = str_arg[..cap].iter().position(|&c| c == 0).unwrap_or(cap);
+                                        str_arg_l = str_arg[..cap]
+                                            .iter()
+                                            .position(|&c| c == 0)
+                                            .unwrap_or(cap);
                                     }
                                 }
                             }
@@ -731,7 +780,10 @@ impl Editor {
                                 let s = String::from_utf8_lossy(&str_arg).into_owned();
                                 let (mut i, mut len) = (0usize, 0usize);
                                 for ch in s.chars() {
-                                    let cell = crate::editor::graphemes::width(ch.encode_utf8(&mut [0; 4]), 1);
+                                    let cell = crate::editor::graphemes::width(
+                                        ch.encode_utf8(&mut [0; 4]),
+                                        1,
+                                    );
                                     if precision_specified && i + cell > precision {
                                         break;
                                     }
@@ -769,7 +821,11 @@ impl Editor {
                             _ => n as u64,
                         };
                     }
-                    let arg_sign: i32 = if fmt_spec == b'd' { arg.signum() as i32 } else { i32::from(uarg != 0) };
+                    let arg_sign: i32 = if fmt_spec == b'd' {
+                        arg.signum() as i32
+                    } else {
+                        i32::from(uarg != 0)
+                    };
                     str_arg_l = 0;
                     if precision_specified {
                         zero_padding = false;
@@ -779,7 +835,10 @@ impl Editor {
                             str_arg.push(if space_for_positive { b' ' } else { b'+' });
                             str_arg_l += 1;
                         }
-                    } else if alternate_form && arg_sign != 0 && matches!(fmt_spec, b'x' | b'X' | b'b' | b'B') {
+                    } else if alternate_form
+                        && arg_sign != 0
+                        && matches!(fmt_spec, b'x' | b'X' | b'b' | b'B')
+                    {
                         str_arg.push(b'0');
                         str_arg.push(fmt_spec);
                         str_arg_l += 2;
@@ -795,7 +854,11 @@ impl Editor {
                             b'p' => format!("{uarg:#x}"),
                             b'd' => arg.to_string(),
                             b'b' | b'B' => {
-                                if uarg == 0 { String::new() } else { format!("{uarg:b}") }
+                                if uarg == 0 {
+                                    String::new()
+                                } else {
+                                    format!("{uarg:b}")
+                                }
                             }
                             b'u' => uarg.to_string(),
                             b'o' => format!("{uarg:o}"),
@@ -804,18 +867,28 @@ impl Editor {
                         };
                         str_arg.extend_from_slice(digits.as_bytes());
                         str_arg_l += digits.len();
-                        if zero_padding_insertion_ind < str_arg_l && str_arg[zero_padding_insertion_ind] == b'-' {
+                        if zero_padding_insertion_ind < str_arg_l
+                            && str_arg[zero_padding_insertion_ind] == b'-'
+                        {
                             zero_padding_insertion_ind += 1;
                         }
                         if zero_padding_insertion_ind + 1 < str_arg_l
                             && str_arg[zero_padding_insertion_ind] == b'0'
-                            && matches!(str_arg[zero_padding_insertion_ind + 1], b'x' | b'X' | b'b' | b'B')
+                            && matches!(
+                                str_arg[zero_padding_insertion_ind + 1],
+                                b'x' | b'X' | b'b' | b'B'
+                            )
                         {
                             zero_padding_insertion_ind += 2;
                         }
                     }
                     let num_of_digits = str_arg_l - zero_padding_insertion_ind;
-                    if alternate_form && fmt_spec == b'o' && !(zero_padding_insertion_ind < str_arg_l && str_arg[zero_padding_insertion_ind] == b'0') && (!precision_specified || precision < num_of_digits + 1) {
+                    if alternate_form
+                        && fmt_spec == b'o'
+                        && !(zero_padding_insertion_ind < str_arg_l
+                            && str_arg[zero_padding_insertion_ind] == b'0')
+                        && (!precision_specified || precision < num_of_digits + 1)
+                    {
                         // a leading zero for octal in the alternate form
                         precision = num_of_digits + 1;
                     }
@@ -823,7 +896,8 @@ impl Editor {
                         number_of_zeros_to_pad = precision - num_of_digits;
                     }
                     if !justify_left && zero_padding {
-                        let n = min_field_width as i64 - (str_arg_l + number_of_zeros_to_pad) as i64;
+                        let n =
+                            min_field_width as i64 - (str_arg_l + number_of_zeros_to_pad) as i64;
                         if n > 0 {
                             number_of_zeros_to_pad += n as usize;
                         }
@@ -831,12 +905,21 @@ impl Editor {
                 }
                 b'f' | b'F' | b'e' | b'E' | b'g' | b'G' => {
                     let f = self.tv_float(&mut a);
-                    let (t, keep_zero) = format_float(f, fmt_spec as char, precision_specified.then_some(precision), force_sign, space_for_positive);
+                    let (t, keep_zero) = format_float(
+                        f,
+                        fmt_spec as char,
+                        precision_specified.then_some(precision),
+                        force_sign,
+                        space_for_positive,
+                    );
                     if !keep_zero {
                         zero_padding = false;
                     }
                     str_arg_l = t.len();
-                    if zero_padding && min_field_width > str_arg_l && (t.starts_with('-') || force_sign) {
+                    if zero_padding
+                        && min_field_width > str_arg_l
+                        && (t.starts_with('-') || force_sign)
+                    {
                         // Zeros go after the sign.
                         number_of_zeros_to_pad = min_field_width - str_arg_l;
                         zero_padding_insertion_ind = 1;
@@ -859,7 +942,10 @@ impl Editor {
             let mut bytes: Vec<u8> = Vec::new();
             if !justify_left && min_field_width > str_arg_l + number_of_zeros_to_pad {
                 let pn = min_field_width - (str_arg_l + number_of_zeros_to_pad);
-                bytes.extend(std::iter::repeat_n(if zero_padding { b'0' } else { b' ' }, pn));
+                bytes.extend(std::iter::repeat_n(
+                    if zero_padding { b'0' } else { b' ' },
+                    pn,
+                ));
             }
             if number_of_zeros_to_pad == 0 {
                 zero_padding_insertion_ind = 0;
@@ -868,14 +954,23 @@ impl Editor {
                 bytes.extend(std::iter::repeat_n(b'0', number_of_zeros_to_pad));
             }
             if str_arg_l > zero_padding_insertion_ind {
-                bytes.extend_from_slice(&str_arg[zero_padding_insertion_ind..str_arg_l.min(str_arg.len())]);
+                bytes.extend_from_slice(
+                    &str_arg[zero_padding_insertion_ind..str_arg_l.min(str_arg.len())],
+                );
             }
             if justify_left && min_field_width > str_arg_l + number_of_zeros_to_pad {
-                bytes.extend(std::iter::repeat_n(b' ', min_field_width - (str_arg_l + number_of_zeros_to_pad)));
+                bytes.extend(std::iter::repeat_n(
+                    b' ',
+                    min_field_width - (str_arg_l + number_of_zeros_to_pad),
+                ));
             }
             out.push_str(&String::from_utf8_lossy(&bytes));
         }
-        let at = if num_posarg != 0 { num_posarg } else { a.idx - 1 };
+        let at = if num_posarg != 0 {
+            num_posarg
+        } else {
+            a.idx - 1
+        };
         if at < vals.len() {
             self.error("E767: Too many arguments to printf()");
         }

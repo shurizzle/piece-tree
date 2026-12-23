@@ -70,7 +70,10 @@ impl Fill {
     }
 
     fn unpack(v: u64) -> Self {
-        Fill { len: v as u32, nl: (v >> 32) as u32 }
+        Fill {
+            len: v as u32,
+            nl: (v >> 32) as u32,
+        }
     }
 }
 
@@ -87,7 +90,9 @@ impl Chunk {
     fn with_capacity(cap: usize, nl_cap: usize) -> Self {
         assert_fits_u32(cap);
         assert!(cap > 0, "empty chunk");
-        let words = NonNull::from(Box::leak(Box::<[u32]>::new_uninit_slice(cap.div_ceil(4) + nl_cap)));
+        let words = NonNull::from(Box::leak(Box::<[u32]>::new_uninit_slice(
+            cap.div_ceil(4) + nl_cap,
+        )));
         let bytes = words.cast::<u8>();
         // SAFETY: the newline slots start right after `cap.div_ceil(4)` words, inside the allocation.
         let newlines = unsafe { words.cast::<u32>().add(cap.div_ceil(4)) };
@@ -140,18 +145,32 @@ impl Chunk {
     pub(crate) unsafe fn from_parts(s: String, newlines: Vec<u32>) -> Arc<Self> {
         assert_fits_u32(s.len());
         assert!(!s.is_empty(), "empty chunk");
-        debug_assert!(newlines.iter().copied().eq(memchr_iter(b'\n', s.as_bytes()).map(|i| i as u32)));
+        debug_assert!(
+            newlines
+                .iter()
+                .copied()
+                .eq(memchr_iter(b'\n', s.as_bytes()).map(|i| i as u32))
+        );
         // `Vec::as_mut_ptr` keeps provenance over the whole allocation (capacity,
         // not just length), which `Drop` needs to free it.
-        let (mut bytes, mut newlines) = (ManuallyDrop::new(s.into_bytes()), ManuallyDrop::new(newlines));
-        let fill = Fill { len: bytes.len() as u32, nl: newlines.len() as u32 };
+        let (mut bytes, mut newlines) = (
+            ManuallyDrop::new(s.into_bytes()),
+            ManuallyDrop::new(newlines),
+        );
+        let fill = Fill {
+            len: bytes.len() as u32,
+            nl: newlines.len() as u32,
+        };
         Arc::new(Self {
             bytes: NonNull::new(bytes.as_mut_ptr()).expect("Vec pointers are never null"),
             newlines: NonNull::new(newlines.as_mut_ptr()).expect("Vec pointers are never null"),
             cap: fill.len,
             nl_cap: fill.nl,
             fill: AtomicU64::new(fill.pack()),
-            storage: Storage::Owned { text_cap: bytes.capacity(), nl_cap: newlines.capacity() },
+            storage: Storage::Owned {
+                text_cap: bytes.capacity(),
+                nl_cap: newlines.capacity(),
+            },
         })
     }
 
@@ -182,17 +201,31 @@ impl Chunk {
     /// ending there can be extended in place of creating a new one.
     pub(crate) fn try_append(&self, s: &str, lf: usize, at: Option<u32>) -> Option<Fill> {
         // Reserve `[len, len + s.len())` and `[nl, nl + lf)` in one atomic step.
-        let reserved = self.fill.try_update(Ordering::AcqRel, Ordering::Acquire, |cur| {
-            let f = Fill::unpack(cur);
-            let fits = at.is_none_or(|end| end == f.len)
-                && f.len as usize + s.len() <= self.cap as usize
-                && f.nl as usize + lf <= self.nl_cap as usize;
-            fits.then(|| Fill { len: f.len + s.len() as u32, nl: f.nl + lf as u32 }.pack())
-        });
+        let reserved = self
+            .fill
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |cur| {
+                let f = Fill::unpack(cur);
+                let fits = at.is_none_or(|end| end == f.len)
+                    && f.len as usize + s.len() <= self.cap as usize
+                    && f.nl as usize + lf <= self.nl_cap as usize;
+                fits.then(|| {
+                    Fill {
+                        len: f.len + s.len() as u32,
+                        nl: f.nl + lf as u32,
+                    }
+                    .pack()
+                })
+            });
         let start = Fill::unpack(reserved.ok()?);
         // SAFETY: the range is inside the byte area (capacity checked) and was
         // reserved by this call only; no piece references it yet.
-        unsafe { ptr::copy_nonoverlapping(s.as_ptr(), self.bytes_ptr().add(start.len as usize), s.len()) };
+        unsafe {
+            ptr::copy_nonoverlapping(
+                s.as_ptr(),
+                self.bytes_ptr().add(start.len as usize),
+                s.len(),
+            )
+        };
         if lf > 0 && s.len() <= SHORT_SCAN {
             // Short text (a keystroke, a pasted line): the block scan below zero-pads 64 bytes for a
             // handful of hits, which cost more than a byte loop (typing +2%, paste +4%, benchmarks.md).
@@ -202,7 +235,11 @@ impl Chunk {
                 if k < lf {
                     // SAFETY: `start.nl + k < start.nl + lf <= nl_cap` (capacity checked); slot
                     // reserved by this call.
-                    unsafe { self.nl_ptr().add(start.nl as usize + k).write(start.len + i as u32) };
+                    unsafe {
+                        self.nl_ptr()
+                            .add(start.nl as usize + k)
+                            .write(start.len + i as u32)
+                    };
                 }
                 k += 1;
             }
@@ -230,7 +267,10 @@ impl Chunk {
         // SAFETY: published bytes were copied from `&str`s and never change;
         // the caller guarantees the range and its boundaries.
         unsafe {
-            str::from_utf8_unchecked(slice::from_raw_parts(self.bytes_ptr().add(start as usize), len as usize))
+            str::from_utf8_unchecked(slice::from_raw_parts(
+                self.bytes_ptr().add(start as usize),
+                len as usize,
+            ))
         }
     }
 
@@ -259,8 +299,16 @@ impl Drop for Chunk {
             // SAFETY: pointers, lengths (owned chunks are sealed: fill = original
             // lengths) and capacities come from the two `Vec`s forgotten in `from_string`.
             Storage::Owned { text_cap, nl_cap } => unsafe {
-                drop(Vec::from_raw_parts(self.bytes.as_ptr(), fill.len as usize, text_cap));
-                drop(Vec::from_raw_parts(self.newlines.as_ptr(), fill.nl as usize, nl_cap));
+                drop(Vec::from_raw_parts(
+                    self.bytes.as_ptr(),
+                    fill.len as usize,
+                    text_cap,
+                ));
+                drop(Vec::from_raw_parts(
+                    self.newlines.as_ptr(),
+                    fill.nl as usize,
+                    nl_cap,
+                ));
             },
         }
     }

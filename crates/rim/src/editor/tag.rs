@@ -195,14 +195,19 @@ fn find_extra(l: &[u8], start: usize) -> Option<usize> {
             str = Some(e);
         } else if at(s) == b'/' || at(s) == b'?' {
             let e = skip_nomagic(l, s + 1, at(s));
-            str = if at(e) != first_char { None } else { Some(e + 1) };
+            str = if at(e) != first_char {
+                None
+            } else {
+                Some(e + 1)
+            };
         } else {
             // not a line number or search string, look for terminator.
             str = memchr::memmem::find(&l[s.min(l.len())..], b"|;\"").map(|i| s + i + 1);
             break;
         }
         let Some(s) = str else { break };
-        if at(s) != b';' || !(at(s + 1).is_ascii_digit() || at(s + 1) == b'/' || at(s + 1) == b'?') {
+        if at(s) != b';' || !(at(s + 1).is_ascii_digit() || at(s + 1) == b'/' || at(s + 1) == b'?')
+        {
             break;
         }
         str = Some(s + 1);
@@ -220,7 +225,11 @@ fn parse_match(m: &TagMatch) -> (TagP, bool) {
     }
     // Try to find a kind field: "kind:<kind>" or just "<kind>"
     if let Some(p) = find_extra(l, t.command) {
-        t.command_end = Some(if p > t.command && l[p - 1] == b'|' { p - 1 } else { p });
+        t.command_end = Some(if p > t.command && l[p - 1] == b'|' {
+            p - 1
+        } else {
+            p
+        });
         let mut p = p + 2;
         if l.get(p) == Some(&b'\t') {
             p += 1;
@@ -249,7 +258,12 @@ fn parse_match(m: &TagMatch) -> (TagP, bool) {
         }
         let _ = p;
     }
-    let end_of = |s: usize| s + l[s..].iter().position(|&c| matches!(c, b'\t' | b'\r' | b'\n')).unwrap_or(l.len() - s);
+    let end_of = |s: usize| {
+        s + l[s..]
+            .iter()
+            .position(|&c| matches!(c, b'\t' | b'\r' | b'\n'))
+            .unwrap_or(l.len() - s)
+    };
     t.tagkind = t.tagkind.map(|(s, _)| (s, end_of(s)));
     t.user_data = t.user_data.map(|(s, _)| (s, end_of(s)));
     (t, true)
@@ -258,7 +272,10 @@ fn parse_match(m: &TagMatch) -> (TagP, bool) {
 /// `atoi`.
 fn atoi(b: &[u8]) -> i64 {
     let mut i = 0;
-    while b.get(i).is_some_and(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)) {
+    while b
+        .get(i)
+        .is_some_and(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c))
+    {
         i += 1;
     }
     let neg = b.get(i) == Some(&b'-');
@@ -303,7 +320,10 @@ fn mb_strnieq(a: &[u8], b: &[u8], n: usize) -> bool {
 /// `tag_strnicmp`: compares `n` bytes the ASCII way with the case folded to upper case (as `sort -f`).
 fn tag_strnicmp(a: &[u8], b: &[u8], n: usize) -> std::cmp::Ordering {
     for k in 0..n {
-        let (x, y) = (a.get(k).copied().unwrap_or(0), b.get(k).copied().unwrap_or(0));
+        let (x, y) = (
+            a.get(k).copied().unwrap_or(0),
+            b.get(k).copied().unwrap_or(0),
+        );
         let d = x.to_ascii_uppercase().cmp(&y.to_ascii_uppercase());
         if d.is_ne() {
             return d;
@@ -318,7 +338,10 @@ fn tag_strnicmp(a: &[u8], b: &[u8], n: usize) -> std::cmp::Ordering {
 /// `strncmp`.
 fn strncmp(a: &[u8], b: &[u8], n: usize) -> std::cmp::Ordering {
     for k in 0..n {
-        let (x, y) = (a.get(k).copied().unwrap_or(0), b.get(k).copied().unwrap_or(0));
+        let (x, y) = (
+            a.get(k).copied().unwrap_or(0),
+            b.get(k).copied().unwrap_or(0),
+        );
         let d = x.cmp(&y);
         if d.is_ne() || x == 0 {
             return d;
@@ -329,7 +352,10 @@ fn strncmp(a: &[u8], b: &[u8], n: usize) -> std::cmp::Ordering {
 
 /// `vim_isblankline`.
 fn is_blank_line(l: &[u8]) -> bool {
-    let i = l.iter().position(|&c| c != b' ' && c != b'\t').unwrap_or(l.len());
+    let i = l
+        .iter()
+        .position(|&c| c != b' ' && c != b'\t')
+        .unwrap_or(l.len());
     matches!(l.get(i), None | Some(b'\r' | b'\n'))
 }
 
@@ -345,7 +371,13 @@ pub(super) fn pat_has_uppercase(pat: &str) -> bool {
             }
             p += c.len_utf8();
         } else if b[p] == b'\\' {
-            p += if matches!(b.get(p + 1), Some(b'_' | b'%')) && p + 2 < b.len() { 3 } else if p + 1 < b.len() { 2 } else { 1 };
+            p += if matches!(b.get(p + 1), Some(b'_' | b'%')) && p + 2 < b.len() {
+                3
+            } else if p + 1 < b.len() {
+                2
+            } else {
+                1
+            };
         } else if b[p].is_ascii_uppercase() {
             return true;
         } else {
@@ -377,7 +409,10 @@ fn tag_regex(pat: &str, ic: bool) -> Option<regex::Regex> {
             out.push(c);
         }
     }
-    regex::RegexBuilder::new(&out).case_insensitive(ic).build().ok()
+    regex::RegexBuilder::new(&out)
+        .case_insensitive(ic)
+        .build()
+        .ok()
 }
 
 /// A search command of a tags file (always without 'magic': only `^`, `$`, `\.`, `\*`, `\[`, `\~`, `\s`, `\<` and the like are special)
@@ -420,8 +455,19 @@ fn nomagic_regex(pat: &str, ic: bool) -> Option<piece_tree::Regex> {
                         }
                         if j < c.len() {
                             let body: String = c[i + 1..j].iter().collect();
-                            let (neg, body) = body.strip_prefix('^').map_or((false, body.as_str()), |b| (true, b));
-                            let esc: String = body.chars().map(|ch| if matches!(ch, '[' | '\\' | '&' | '~') { format!("\\{ch}") } else { ch.to_string() }).collect();
+                            let (neg, body) = body
+                                .strip_prefix('^')
+                                .map_or((false, body.as_str()), |b| (true, b));
+                            let esc: String = body
+                                .chars()
+                                .map(|ch| {
+                                    if matches!(ch, '[' | '\\' | '&' | '~') {
+                                        format!("\\{ch}")
+                                    } else {
+                                        ch.to_string()
+                                    }
+                                })
+                                .collect();
                             out.push_str(&format!("[{}{esc}]", if neg { "^" } else { "" }));
                             i = j;
                         } else {
@@ -452,7 +498,8 @@ impl TagFile {
         }
         let rest = &self.data[self.pos..];
         let max = size - 1;
-        let n = memchr::memchr(b'\n', &rest[..max.min(rest.len())]).map_or(max.min(rest.len()), |i| i + 1);
+        let n = memchr::memchr(b'\n', &rest[..max.min(rest.len())])
+            .map_or(max.min(rest.len()), |i| i + 1);
         self.pos += n;
         Some(rest[..n].to_vec())
     }
@@ -460,7 +507,9 @@ impl TagFile {
     /// `vim_fgets` with a buffer of `size`: the line (cut at `size - 1` bytes, the rest of it read and dropped), whether it filled the
     /// buffer (`lbuf[size - 2] != NUL`), and true at the end of the file.
     fn vim_fgets(&mut self, size: usize) -> (Vec<u8>, bool, bool) {
-        let Some(mut line) = self.fgets(size) else { return (Vec::new(), false, true) };
+        let Some(mut line) = self.fgets(size) else {
+            return (Vec::new(), false, true);
+        };
         let full = line.len() >= size - 1;
         let mut eof = false;
         if full && line[size - 2] != b'\n' {
@@ -597,7 +646,9 @@ impl St {
     /// `vim_fgets` into `lbuf`: true at the end of the file.
     fn fgets(&mut self) -> bool {
         let size = self.lbuf_size;
-        let Some(f) = self.fp.as_mut() else { return true };
+        let Some(f) = self.fp.as_mut() else {
+            return true;
+        };
         let (line, full, eof) = f.vim_fgets(size);
         if !eof || !line.is_empty() {
             self.lbuf = line;
@@ -613,7 +664,14 @@ impl St {
         St {
             state: Ts::Start,
             stop_searching: false,
-            orgpat: Pat { pat: pat.to_string(), len: pat.len(), head: 0, headlen: 0, re: None, ic: false },
+            orgpat: Pat {
+                pat: pat.to_string(),
+                len: pat.len(),
+                head: 0,
+                headlen: 0,
+                re: None,
+                ic: false,
+            },
             lbuf: Vec::new(),
             lbuf_size: LSIZE,
             tag_fname: String::new(),
@@ -649,12 +707,22 @@ impl Editor {
     /// `ignorecase_opt(pat, ic, scs)`: with 'smartcase' an uppercase letter in the pattern makes the case matter.
     pub(super) fn ignorecase_of(&self, pat: &str, ic: bool, scs: bool) -> bool {
         let inf = self.ctrl_x_mode_not_default() && self.buf.opts.infercase;
-        if ic && scs && !inf { !pat_has_uppercase(pat) } else { ic }
+        if ic && scs && !inf {
+            !pat_has_uppercase(pat)
+        } else {
+            ic
+        }
     }
 
     /// `find_tags`: the tags `pat` names (`TAG_REGEXP`: matches), from 'tagfunc' or the tags files of 'tags', those of the current
     /// file and those that match with case first; `mincount` stops the search once there are so many (`MAXCOL`: all).
-    pub(super) fn find_tags(&mut self, pat: &str, flags: u32, mincount: i64, buf_ffname: Option<&str>) -> Found {
+    pub(super) fn find_tags(
+        &mut self,
+        pat: &str,
+        flags: u32,
+        mincount: i64,
+        buf_ffname: Option<&str>,
+    ) -> Found {
         let findall = mincount == MAXCOL || mincount == TAG_MANY;
         let has_re = flags & TAG_REGEXP != 0;
         let noic = flags & TAG_NOIC != 0;
@@ -689,7 +757,8 @@ impl Editor {
             retval = false;
             // When finding a specified number of matches, first try with matching case, so binary search can be used, and try
             // ignore-case matches in a second loop.
-            st.orgpat.ic = (p_ic || !noic) && (findall || st.orgpat.headlen == 0 || !self.buf.opts.tagbsearch);
+            st.orgpat.ic =
+                (p_ic || !noic) && (findall || st.orgpat.headlen == 0 || !self.buf.opts.tagbsearch);
             let tags = self.gl_value("tags");
             for round in 1..=2 {
                 st.linear = st.orgpat.headlen == 0 || !self.buf.opts.tagbsearch || round == 2;
@@ -718,8 +787,15 @@ impl Editor {
             }
         }
         self.buf.opts.ignorecase = save_p_ic;
-        let matches = if retval { st.ga_match.into_iter().flatten().collect() } else { Vec::new() };
-        Found { ok: retval, matches }
+        let matches = if retval {
+            st.ga_match.into_iter().flatten().collect()
+        } else {
+            Vec::new()
+        };
+        Found {
+            ok: retval,
+            matches,
+        }
     }
 
     /// `prepare_pats`: the head of a regexp that a binary search can use (after `^` or `\<`, up to a char that is special).
@@ -738,7 +814,10 @@ impl Editor {
                 p.headlen = 0;
             } else {
                 // (The chars that are special in a Rust regex, beside those of a Vim one with 'magic'.)
-                p.headlen = b[p.head..].iter().position(|c| b".[~*\\$+?(){}|".contains(c)).unwrap_or(b.len() - p.head);
+                p.headlen = b[p.head..]
+                    .iter()
+                    .position(|c| b".[~*\\$+?(){}|".contains(c))
+                    .unwrap_or(b.len() - p.head);
             }
             if tl != 0 && p.headlen > tl {
                 p.headlen = tl;
@@ -748,7 +827,12 @@ impl Editor {
     }
 
     /// `findtags_apply_tfu`: the tags of 'tagfunc'; none when it is not used (`NOTDONE`), else whether it went well.
-    fn findtags_apply_tfu(&mut self, st: &mut St, pat: &str, buf_ffname: Option<&str>) -> Option<bool> {
+    fn findtags_apply_tfu(
+        &mut self,
+        st: &mut St,
+        pat: &str,
+        buf_ffname: Option<&str>,
+    ) -> Option<bool> {
         let use_tfu = st.flags & TAG_NO_TAGFUNC == 0;
         if !use_tfu || self.tags.tfu_in_use || self.buf.opts.tagfunc.is_empty() {
             return None;
@@ -760,7 +844,12 @@ impl Editor {
     }
 
     /// `find_tagfunc_tags`: calls 'tagfunc' with the pattern, its flags and the info dict; each dict of the list it gives is a tag.
-    fn find_tagfunc_tags(&mut self, pat: &str, st: &mut St, buf_ffname: Option<&str>) -> Option<bool> {
+    fn find_tagfunc_tags(
+        &mut self,
+        pat: &str,
+        st: &mut St,
+        buf_ffname: Option<&str>,
+    ) -> Option<bool> {
         let flags = st.flags;
         let tag = if self.win.tagstack.is_empty() {
             None
@@ -770,7 +859,9 @@ impl Editor {
             self.win.tagstack.get(self.win.tagstackidx)
         };
         let user_data = tag.and_then(|t| t.user_data.clone());
-        let Some(cb) = self.buf.opts.tfu_cb.0.clone() else { return Some(false) };
+        let Some(cb) = self.buf.opts.tfu_cb.0.clone() else {
+            return Some(false);
+        };
         let mut d = DictMap::new();
         if flags & TAG_INS_COMP == 0
             && let Some(u) = user_data
@@ -784,9 +875,18 @@ impl Editor {
         if let Value::Dict(dd) = &info {
             dd.borrow_mut().lock = super::script::value::Lock::Fixed;
         }
-        let fl = format!("{}{}{}", if self.tags.at_cursor { "c" } else { "" }, if flags & TAG_INS_COMP != 0 { "i" } else { "" }, if flags & TAG_REGEXP != 0 { "r" } else { "" });
+        let fl = format!(
+            "{}{}{}",
+            if self.tags.at_cursor { "c" } else { "" },
+            if flags & TAG_INS_COMP != 0 { "i" } else { "" },
+            if flags & TAG_REGEXP != 0 { "r" } else { "" }
+        );
         let save_pos = (self.win.line, self.win.col);
-        let r = self.call_value(&cb, vec![Value::Str(pat.into()), Value::Str(fl.as_str().into()), info], None);
+        let r = self.call_value(
+            &cb,
+            vec![Value::Str(pat.into()), Value::Str(fl.as_str().into()), info],
+            None,
+        );
         // restore the cursor position
         (self.win.line, self.win.col) = save_pos;
         self.clamp_cursor_tag();
@@ -814,18 +914,26 @@ impl Editor {
                 self.error(E_TFU_RET);
                 break;
             };
-            let mut fields: Vec<(String, String)> = d.borrow().map.iter().filter_map(|(k, v)| match &v.tv {
-                Value::Str(s) => Some((k.to_string(), s.to_string())),
-                _ => None,
-            }).collect();
+            let mut fields: Vec<(String, String)> = d
+                .borrow()
+                .map
+                .iter()
+                .filter_map(|(k, v)| match &v.tv {
+                    Value::Str(s) => Some((k.to_string(), s.to_string())),
+                    _ => None,
+                })
+                .collect();
             // shortcut: the extra fields are in the order of their names, Neovim's is the one of its hash table, when it matters
             fields.sort();
             let get = |k: &str| fields.iter().find(|f| f.0 == k).map(|f| f.1.clone());
-            let (Some(name), Some(fname), Some(cmd)) = (get("name"), get("filename"), get("cmd")) else {
+            let (Some(name), Some(fname), Some(cmd)) = (get("name"), get("filename"), get("cmd"))
+            else {
                 self.error(E_TFU_RET);
                 break;
             };
-            let has_extra = fields.iter().any(|f| !matches!(f.0.as_str(), "name" | "filename" | "cmd"));
+            let has_extra = fields
+                .iter()
+                .any(|f| !matches!(f.0.as_str(), "name" | "filename" | "cmd"));
             let Some(generic) = tagfunc_cmd_kind(&cmd) else {
                 self.error(E_TFU_RET);
                 break;
@@ -844,14 +952,21 @@ impl Editor {
                         p.push('\t');
                         p.push_str(&k);
                     }
-                    for (k, v) in fields.iter().filter(|f| !matches!(f.0.as_str(), "name" | "filename" | "cmd" | "kind")) {
+                    for (k, v) in fields
+                        .iter()
+                        .filter(|f| !matches!(f.0.as_str(), "name" | "filename" | "cmd" | "kind"))
+                    {
                         p.push_str(&format!("\t{k}:{v}"));
                     }
                 }
                 p
             };
             // Add all matches because tagfunc should do filtering.
-            st.ga_match[0].push(TagMatch { mtt: MT_GL_OTH, tag_fname: String::new(), line });
+            st.ga_match[0].push(TagMatch {
+                mtt: MT_GL_OTH,
+                tag_fname: String::new(),
+                line,
+            });
             ntags += 1;
         }
         st.match_count = ntags;
@@ -872,7 +987,9 @@ impl Editor {
         st.fp = None;
         let mut margs = MatchArgs::default();
         // A file that doesn't exist is silently ignored.  Only when not a single file is found, an error message is given (further on).
-        let Ok(data) = std::fs::read(&st.tag_fname) else { return };
+        let Ok(data) = std::fs::read(&st.tag_fname) else {
+            return;
+        };
         if std::fs::metadata(&st.tag_fname).is_ok_and(|m| m.is_dir()) {
             return;
         }
@@ -895,7 +1012,12 @@ impl Editor {
     }
 
     /// `findtags_get_all_tags`: reads the lines of the file one by one.
-    fn findtags_get_all_tags(&mut self, st: &mut St, margs: &mut MatchArgs, buf_ffname: Option<&str>) {
+    fn findtags_get_all_tags(
+        &mut self,
+        st: &mut St,
+        margs: &mut MatchArgs,
+        buf_ffname: Option<&str>,
+    ) {
         let mut si = SearchInfo::default();
         loop {
             if st.flags & TAG_INS_COMP != 0 {
@@ -918,10 +1040,16 @@ impl Editor {
                 }
             }
             if st.latin1 {
-                st.lbuf = st.lbuf.iter().flat_map(|&c| char::from(c).to_string().into_bytes()).collect();
+                st.lbuf = st
+                    .lbuf
+                    .iter()
+                    .flat_map(|&c| char::from(c).to_string().into_bytes())
+                    .collect();
             }
             // When still at the start of the file, check for Emacs tags file format, and for "not sorted" flag.
-            if st.state == Ts::Start && !findtags_start_state_handler(st, margs, &mut si, self.buf.opts.ignorecase) {
+            if st.state == Ts::Start
+                && !findtags_start_state_handler(st, margs, &mut si, self.buf.opts.ignorecase)
+            {
                 continue;
             }
             // When the line is too long the NUL will not be in the last-but-one byte (see vim_fgets()).
@@ -942,7 +1070,10 @@ impl Editor {
                 MatchStatus::Next => continue,
                 MatchStatus::Stop => break,
                 MatchStatus::Fail => {
-                    self.error(format!("E431: Format error in tags file \"{}\"", st.tag_fname));
+                    self.error(format!(
+                        "E431: Format error in tags file \"{}\"",
+                        st.tag_fname
+                    ));
                     self.error(format!("Before byte {}", st.ftell()));
                     st.stop_searching = true;
                     return;
@@ -957,10 +1088,20 @@ impl Editor {
     }
 
     /// `findtags_add_match`.
-    fn findtags_add_match(&mut self, st: &mut St, tagp: &TagP, margs: &MatchArgs, buf_ffname: Option<&str>) {
+    fn findtags_add_match(
+        &mut self,
+        st: &mut St,
+        tagp: &TagP,
+        margs: &MatchArgs,
+        buf_ffname: Option<&str>,
+    ) {
         let name_only = st.flags & TAG_NAMES != 0;
         let l = st.lbuf.clone();
-        let is_current = self.test_for_current(&String::from_utf8_lossy(&l[tagp.fname..tagp.fname_end]), &st.tag_fname, buf_ffname);
+        let is_current = self.test_for_current(
+            &String::from_utf8_lossy(&l[tagp.fname..tagp.fname_end]),
+            &st.tag_fname,
+            buf_ffname,
+        );
         let is_static = test_for_static(&l, tagp);
         let mut mtt = match (is_static, is_current) {
             (true, true) => MT_ST_CUR,
@@ -997,7 +1138,15 @@ impl Editor {
             Some(String::from_utf8_lossy(&l).into_owned())
         };
         if let Some(line) = m {
-            let tm = TagMatch { mtt, tag_fname: if name_only { String::new() } else { st.tag_fname.clone() }, line };
+            let tm = TagMatch {
+                mtt,
+                tag_fname: if name_only {
+                    String::new()
+                } else {
+                    st.tag_fname.clone()
+                },
+                line,
+            };
             // Don't add identical matches.
             if st.ht_match[usize::from(mtt)].insert(tm.clone()) {
                 st.ga_match[usize::from(mtt)].push(tm);
@@ -1007,11 +1156,19 @@ impl Editor {
     }
 
     /// `expand_tag_fname`: the file of a tag, relative to the tags file with 'tagrelative'; `expand` expands wildcards (no backticks).
-    pub(super) fn expand_tag_fname(&mut self, fname: &str, tag_fname: &str, expand: bool) -> String {
+    pub(super) fn expand_tag_fname(
+        &mut self,
+        fname: &str,
+        tag_fname: &str,
+        expand: bool,
+    ) -> String {
         let mut fname = fname.to_string();
         if expand && super::script::expand::path_has_wildcard(&fname) && !fname.contains('`') {
             use super::script::expand::{EW_DIR, EW_FILE, EW_NOTFOUND, EW_SILENT};
-            if let Some(f) = self.expand_wildcards_eval(&fname, EW_FILE | EW_DIR | EW_NOTFOUND | EW_SILENT).filter(|f| f.len() == 1) {
+            if let Some(f) = self
+                .expand_wildcards_eval(&fname, EW_FILE | EW_DIR | EW_NOTFOUND | EW_SILENT)
+                .filter(|f| f.len() == 1)
+            {
                 fname = f[0].clone();
             }
         }
@@ -1105,20 +1262,33 @@ fn findtags_hdr_parse(st: &mut St) -> bool {
     }
     if st.lbuf.starts_with(b"!_TAG_FILE_ENCODING\t") {
         // Prepare to convert every line from the specified encoding to 'encoding'.
-        let e = st.lbuf[20..].iter().position(|&c| !(c > b' ' && c < 127)).map_or(st.lbuf.len(), |i| i + 20);
+        let e = st.lbuf[20..]
+            .iter()
+            .position(|&c| !(c > b' ' && c < 127))
+            .map_or(st.lbuf.len(), |i| i + 20);
         let enc = String::from_utf8_lossy(&st.lbuf[20..e]).to_ascii_lowercase();
         // shortcut: only Latin-1 is converted (`convert_setup`), other encodings are read as they are, until rim has iconv
-        st.latin1 = matches!(enc.as_str(), "latin1" | "latin-1" | "iso-8859-1" | "iso8859-1" | "iso_8859-1" | "8859-1" | "l1");
+        st.latin1 = matches!(
+            enc.as_str(),
+            "latin1" | "latin-1" | "iso-8859-1" | "iso8859-1" | "iso_8859-1" | "8859-1" | "l1"
+        );
     }
     // Read the next line.  Unrecognized flags are ignored.
     false
 }
 
 /// `findtags_start_state_handler`: false when the line read is not a tag (a header, or a binary search starts).
-fn findtags_start_state_handler(st: &mut St, margs: &mut MatchArgs, si: &mut SearchInfo, p_ic: bool) -> bool {
+fn findtags_start_state_handler(
+    st: &mut St,
+    margs: &mut MatchArgs,
+    si: &mut SearchInfo,
+    p_ic: bool,
+) -> bool {
     let noic = st.flags & TAG_NOIC != 0;
     // The header ends when the line sorts below "!_TAG_".  When case is folded lower case letters sort before "_".
-    if strncmp(&st.lbuf, b"!_TAG_", 6).is_le() || (st.lbuf.first() == Some(&b'!') && st.lbuf.get(1).is_some_and(u8::is_ascii_lowercase)) {
+    if strncmp(&st.lbuf, b"!_TAG_", 6).is_le()
+        || (st.lbuf.first() == Some(&b'!') && st.lbuf.get(1).is_some_and(u8::is_ascii_lowercase))
+    {
         return findtags_hdr_parse(st);
     }
     // When there is no tag head, or ignoring case, need to do a linear search.  When no "!_TAG_" is found, default to binary search.
@@ -1155,14 +1325,28 @@ fn findtags_start_state_handler(st: &mut St, margs: &mut MatchArgs, si: &mut Sea
 }
 
 /// `findtags_parse_line`: the parts of the line, and a quick check of its name against the head of the pattern.
-fn findtags_parse_line(st: &mut St, margs: &mut MatchArgs, si: &mut SearchInfo, tl: usize) -> (TagP, MatchStatus) {
+fn findtags_parse_line(
+    st: &mut St,
+    margs: &mut MatchArgs,
+    si: &mut SearchInfo,
+    tl: usize,
+) -> (TagP, MatchStatus) {
     let l = &st.lbuf;
     if st.orgpat.headlen == 0 {
         let (t, ok) = parse_tag_line(l);
-        return (t, if ok { MatchStatus::Success } else { MatchStatus::Fail });
+        return (
+            t,
+            if ok {
+                MatchStatus::Success
+            } else {
+                MatchStatus::Fail
+            },
+        );
     }
     let mut t = TagP::default();
-    let Some(te) = memchr::memchr(b'\t', l) else { return (t, MatchStatus::Fail) };
+    let Some(te) = memchr::memchr(b'\t', l) else {
+        return (t, MatchStatus::Fail);
+    };
     t.tagname_end = te;
     // Skip this line if the length of the tag is different and there is no regexp, or the tag is too short.
     let mut cmplen = te;
@@ -1180,12 +1364,20 @@ fn findtags_parse_line(st: &mut St, margs: &mut MatchArgs, si: &mut SearchInfo, 
     match st.state {
         Ts::Binary => {
             // Simplistic check for unsorted tags file.
-            let i = if margs.sortic { i32::from(l[0].to_ascii_uppercase()) } else { first };
+            let i = if margs.sortic {
+                i32::from(l[0].to_ascii_uppercase())
+            } else {
+                first
+            };
             if i < si.low_char || i > si.high_char {
                 margs.sort_error = true;
             }
             // Compare the current tag with the searched tag.
-            let mut tagcmp = if margs.sortic { tag_strnicmp(l, &head, cmplen) } else { strncmp(l, &head, cmplen) };
+            let mut tagcmp = if margs.sortic {
+                tag_strnicmp(l, &head, cmplen)
+            } else {
+                strncmp(l, &head, cmplen)
+            };
             // A match with a shorter tag means to search forward.  A match with a longer tag means to search backward.
             if tagcmp.is_eq() {
                 tagcmp = cmplen.cmp(&headlen);
@@ -1196,7 +1388,11 @@ fn findtags_parse_line(st: &mut St, margs: &mut MatchArgs, si: &mut SearchInfo, 
                 si.match_offset = si.curr_offset;
                 return (t, MatchStatus::Next);
             }
-            let ch = if margs.sortic { i32::from(l[0].to_ascii_uppercase()) } else { first };
+            let ch = if margs.sortic {
+                i32::from(l[0].to_ascii_uppercase())
+            } else {
+                first
+            };
             if tagcmp.is_lt() {
                 si.curr_offset = st.ftell();
                 if si.curr_offset < si.high_offset {
@@ -1224,7 +1420,14 @@ fn findtags_parse_line(st: &mut St, margs: &mut MatchArgs, si: &mut SearchInfo, 
         }
         Ts::StepForward => {
             if !mb_strnieq(l, &head, cmplen) {
-                return (t, if st.ftell() > si.match_offset { MatchStatus::Stop } else { MatchStatus::Next });
+                return (
+                    t,
+                    if st.ftell() > si.match_offset {
+                        MatchStatus::Stop
+                    } else {
+                        MatchStatus::Next
+                    },
+                );
             }
         }
         _ => {
@@ -1311,11 +1514,21 @@ impl Getf {
 impl Editor {
     /// The cursor as a 1-based line and a byte column.
     fn tag_cursor_pos(&self) -> (i64, i64) {
-        (self.win.line as i64 + 1, self.line_byte(self.win.line, self.win.col) as i64)
+        (
+            self.win.line as i64 + 1,
+            self.line_byte(self.win.line, self.win.col) as i64,
+        )
     }
 
     /// `ex_tag_cmd`: `:tag`, `:tselect`... (`name` without the `s` of `:stag` or the `p` of `:ptag`).
-    pub(super) fn ex_tag_cmd(&mut self, long: &str, mods: String, forceit: bool, count: i64, arg: &str) {
+    pub(super) fn ex_tag_cmd(
+        &mut self,
+        long: &str,
+        mods: String,
+        forceit: bool,
+        count: i64,
+        arg: &str,
+    ) {
         self.tags.excmd = (long.to_string(), mods);
         let (name, split, preview) = match long {
             "ltag" => ("ltag", false, false),
@@ -1366,7 +1579,11 @@ impl Editor {
         let mut save_pos = false;
         let mut saved_fmark = TagMark::default();
         let mut skip_msg = false;
-        let mut buf_ffname = self.buf.path.as_ref().map(|p| p.to_string_lossy().into_owned());
+        let mut buf_ffname = self
+            .buf
+            .path
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned());
         let mut use_tfu = true;
         let use_tagstack;
         if self.tags.tfu_in_use {
@@ -1390,7 +1607,10 @@ impl Editor {
                 use_tagstack = false;
                 new_tag = true;
                 if preview {
-                    self.tags.ptag = Some(Taggy { tagname: tag.to_string(), ..Taggy::default() });
+                    self.tags.ptag = Some(Taggy {
+                        tagname: tag.to_string(),
+                        ..Taggy::default()
+                    });
                 }
             } else {
                 use_tagstack = !preview;
@@ -1402,7 +1622,12 @@ impl Editor {
                                 // Jumping to same tag: keep the current match, so that the CursorHold autocommand example works.
                                 (cur_match, cur_fnum) = (p.cur_match, p.cur_fnum);
                             }
-                            _ => self.tags.ptag = Some(Taggy { tagname: tag.to_string(), ..Taggy::default() }),
+                            _ => {
+                                self.tags.ptag = Some(Taggy {
+                                    tagname: tag.to_string(),
+                                    ..Taggy::default()
+                                })
+                            }
                         }
                     } else {
                         // If the last used entry is not at the top, delete all tag stack entries above it.
@@ -1414,13 +1639,20 @@ impl Editor {
                             // (`tagstack[--tagstackidx].user_data = NULL`: the slot is the new one.)
                         }
                         // put the tag name in the tag stack
-                        self.win.tagstack.push(Taggy { tagname: tag.to_string(), ..Taggy::default() });
+                        self.win.tagstack.push(Taggy {
+                            tagname: tag.to_string(),
+                            ..Taggy::default()
+                        });
                         // save the cursor position below
                         save_pos = true;
                     }
                     new_tag = true;
                 } else {
-                    if if preview { self.tags.ptag.is_none() } else { tagstacklen == 0 } {
+                    if if preview {
+                        self.tags.ptag.is_none()
+                    } else {
+                        tagstacklen == 0
+                    } {
                         // empty stack
                         self.error(E_TAG_STACK_EMPTY);
                         break 'end;
@@ -1447,7 +1679,11 @@ impl Editor {
                         saved_fmark = self.win.tagstack[tagstackidx as usize].fmark;
                         if saved_fmark.fnum != self.buf.id {
                             // Jump to other file. If this fails (e.g. because the file was changed) keep original position in tag stack.
-                            if !self.buflist_getfile_tag(saved_fmark.fnum, saved_fmark.lnum, forceit) {
+                            if !self.buflist_getfile_tag(
+                                saved_fmark.fnum,
+                                saved_fmark.lnum,
+                                forceit,
+                            ) {
                                 // back to old posn
                                 tagstackidx = oldtagstackidx;
                                 break 'end;
@@ -1466,7 +1702,8 @@ impl Editor {
                             self.mark_view_restore(&saved_fmark);
                         }
                         self.clamp_cursor_tag();
-                        if old_key_typed && self.global_opts.foldopen.split(',').any(|f| f == "tag") {
+                        if old_key_typed && self.global_opts.foldopen.split(',').any(|f| f == "tag")
+                        {
                             self.fold_open_cursor();
                         }
                         // remove the old list of matches
@@ -1537,14 +1774,30 @@ impl Editor {
                     saved_fmark = self.win.tagstack[i].fmark;
                     if save_pos {
                         let (lnum, col) = self.tag_cursor_pos();
-                        let view = Some((lnum - (self.win.top as i64 + 1), if self.win.opts.wrap { self.win.top_sub as i64 } else { 0 }));
-                        self.win.tagstack[i].fmark = TagMark { fnum: self.buf.id, lnum, col, coladd: 0, view };
+                        let view = Some((
+                            lnum - (self.win.top as i64 + 1),
+                            if self.win.opts.wrap {
+                                self.win.top_sub as i64
+                            } else {
+                                0
+                            },
+                        ));
+                        self.win.tagstack[i].fmark = TagMark {
+                            fnum: self.buf.id,
+                            lnum,
+                            col,
+                            coladd: 0,
+                            view,
+                        };
                     }
                     // Curwin will change in the call to jumpto_tag() if ":stag" was used or an autocommand jumps to another window; store
                     // value of tagstackidx now.
                     self.win.tagstackidx = i;
                     if !matches!(ty, Dt::Select | Dt::Jump) {
-                        (self.win.tagstack[i].cur_match, self.win.tagstack[i].cur_fnum) = (cur_match, cur_fnum);
+                        (
+                            self.win.tagstack[i].cur_match,
+                            self.win.tagstack[i].cur_fnum,
+                        ) = (cur_match, cur_fnum);
                     }
                 }
             }
@@ -1561,13 +1814,20 @@ impl Editor {
                 let mut name = if use_tagstack {
                     self.win.tagstack[tagstackidx as usize].tagname.clone()
                 } else if self.tags.do_tagpreview != 0 {
-                    self.tags.ptag.as_ref().map(|p| p.tagname.clone()).unwrap_or_default()
+                    self.tags
+                        .ptag
+                        .as_ref()
+                        .map(|p| p.tagname.clone())
+                        .unwrap_or_default()
                 } else {
                     tag.to_string()
                 };
                 let other_name = self.tags.tagmatchname.as_deref() != Some(name.as_str());
                 let num_matches = self.tags.matches.len() as i64;
-                if new_tag || (cur_match >= num_matches && self.tags.max_num_matches != MAXCOL) || other_name {
+                if new_tag
+                    || (cur_match >= num_matches && self.tags.max_num_matches != MAXCOL)
+                    || other_name
+                {
                     if other_name {
                         self.tags.tagmatchname = Some(name.clone());
                     }
@@ -1607,7 +1867,9 @@ impl Editor {
                         let mut idx = 0;
                         for old in &self.tags.matches {
                             let on = match_tagname(old);
-                            if let Some(i) = (idx..new_matches.len()).find(|&i| match_tagname(&new_matches[i]) == on) {
+                            if let Some(i) = (idx..new_matches.len())
+                                .find(|&i| match_tagname(&new_matches[i]) == on)
+                            {
                                 let p = new_matches.remove(i);
                                 new_matches.insert(idx, p);
                                 idx += 1;
@@ -1642,7 +1904,11 @@ impl Editor {
                     if cur_match >= num_matches {
                         // Avoid giving this error when a file wasn't found and we're looking for a match in another file, which wasn't found.
                         if matches!(ty, Dt::Next | Dt::First) && self.tags.nofile_fname.is_none() {
-                            self.error(if num_matches == 1 { "E427: There is only one matching tag" } else { "E428: Cannot go beyond last matching tag" });
+                            self.error(if num_matches == 1 {
+                                "E427: There is only one matching tag"
+                            } else {
+                                "E428: Cannot go beyond last matching tag"
+                            });
                             skip_msg = true;
                         }
                         cur_match = num_matches - 1;
@@ -1650,10 +1916,16 @@ impl Editor {
                     let m = self.tags.matches[cur_match as usize].clone();
                     if use_tagstack {
                         let i = tagstackidx as usize;
-                        (self.win.tagstack[i].cur_match, self.win.tagstack[i].cur_fnum) = (cur_match, cur_fnum);
+                        (
+                            self.win.tagstack[i].cur_match,
+                            self.win.tagstack[i].cur_fnum,
+                        ) = (cur_match, cur_fnum);
                         // store user-provided data originating from tagfunc
                         let (tp, ok) = parse_match(&m);
-                        if use_tfu && ok && let Some((s, e)) = tp.user_data {
+                        if use_tfu
+                            && ok
+                            && let Some((s, e)) = tp.user_data
+                        {
                             self.win.tagstack[i].user_data = Some(m.line[s..e].to_string());
                         }
                         tagstackidx += 1;
@@ -1669,9 +1941,21 @@ impl Editor {
                         self.info(format!("File \"{f}\" does not exist"));
                     }
                     let ic = m.mtt & MT_IC_OFF != 0;
-                    if !matches!(ty, Dt::Tag | Dt::Select | Dt::Jump) && (num_matches > 1 || ic) && !skip_msg {
+                    if !matches!(ty, Dt::Tag | Dt::Select | Dt::Jump)
+                        && (num_matches > 1 || ic)
+                        && !skip_msg
+                    {
                         // Give an indication of the number of matching tags
-                        let mut text = format!("tag {} of {}{}", cur_match + 1, num_matches, if self.tags.max_num_matches != MAXCOL { " or more" } else { "" });
+                        let mut text = format!(
+                            "tag {} of {}{}",
+                            cur_match + 1,
+                            num_matches,
+                            if self.tags.max_num_matches != MAXCOL {
+                                " or more"
+                            } else {
+                                ""
+                            }
+                        );
                         if ic {
                             text.push_str("  Using tag with different case!");
                         }
@@ -1687,13 +1971,22 @@ impl Editor {
                         }
                     }
                     // Let the SwapExists event know what tag we are jumping to.
-                    self.vim_vars.borrow_mut().insert("swapcommand".into(), Value::Str(format!(":ta {name}\r").as_str().into()));
+                    self.vim_vars.borrow_mut().insert(
+                        "swapcommand".into(),
+                        Value::Str(format!(":ta {name}\r").as_str().into()),
+                    );
                     // Jump to the desired match.
                     let i = self.jumpto_tag(&m, forceit, true);
-                    self.vim_vars.borrow_mut().insert("swapcommand".into(), Value::Str("".into()));
+                    self.vim_vars
+                        .borrow_mut()
+                        .insert("swapcommand".into(), Value::Str("".into()));
                     if i == Jt::NoFile {
                         // File not found: try again with another matching tag
-                        if (ty == Dt::Prev && cur_match > 0) || (matches!(ty, Dt::Tag | Dt::Next | Dt::First) && (self.tags.max_num_matches != MAXCOL || cur_match < num_matches - 1)) {
+                        if (ty == Dt::Prev && cur_match > 0)
+                            || (matches!(ty, Dt::Tag | Dt::Next | Dt::First)
+                                && (self.tags.max_num_matches != MAXCOL
+                                    || cur_match < num_matches - 1))
+                        {
                             error_cur_match = cur_match;
                             if use_tagstack {
                                 tagstackidx -= 1;
@@ -1706,7 +1999,10 @@ impl Editor {
                             }
                             continue;
                         }
-                        self.error(format!("E429: File \"{}\" does not exist", self.tags.nofile_fname.clone().unwrap_or_default()));
+                        self.error(format!(
+                            "E429: File \"{}\" does not exist",
+                            self.tags.nofile_fname.clone().unwrap_or_default()
+                        ));
                     } else {
                         // We may have jumped to another window, check that tagstackidx is still valid.
                         if use_tagstack && tagstackidx > self.win.tagstack.len() as i64 {
@@ -1746,7 +2042,10 @@ impl Editor {
         let cur = if self.tags.do_tagpreview != 0 {
             self.tags.ptag.as_ref().map(|p| p.cur_match)
         } else if use_tagstack {
-            self.win.tagstack.get(self.win.tagstackidx).map(|t| t.cur_match)
+            self.win
+                .tagstack
+                .get(self.win.tagstackidx)
+                .map(|t| t.cur_match)
         } else {
             None
         };
@@ -1757,7 +2056,13 @@ impl Editor {
             let l = m.line.as_str();
             let kind = t.tagkind.map_or("", |(s, e)| &l[s..e]);
             let file = self.expand_tag_fname(&l[t.fname..t.fname_end], &m.tag_fname, false);
-            items.push((!new_tag && cur == Some(i as i64), MT_NAMES[usize::from(m.mtt & MT_MASK)], kind, &l[..t.tagname_end], file));
+            items.push((
+                !new_tag && cur == Some(i as i64),
+                MT_NAMES[usize::from(m.mtt & MT_MASK)],
+                kind,
+                &l[..t.tagname_end],
+                file,
+            ));
         }
         let cells = super::messages::cells;
         let taglen = items.iter().map(|it| cells(it.3) + 2).fold(18, usize::max);
@@ -1766,18 +2071,33 @@ impl Editor {
             .map(|&(cur, pri, kind, tag, ref file)| {
                 let kpad = " ".repeat(4usize.saturating_sub(cells(kind)));
                 let tpad = " ".repeat(taglen.saturating_sub(cells(tag)));
-                format!("{} {pri} {kind}{kpad} {tag}{tpad} {file}", if cur { '>' } else { ' ' })
+                format!(
+                    "{} {pri} {kind}{kpad} {tag}{tpad} {file}",
+                    if cur { '>' } else { ' ' }
+                )
             })
             .collect();
-        let Some(idx) = super::script::ui_select(self, "Select a tag:", &lines) else { return };
+        let Some(idx) = super::script::ui_select(self, "Select a tag:", &lines) else {
+            return;
+        };
         let (cmd, mods) = &self.tags.excmd;
         let cmd = if cmd.starts_with('s') { "stag" } else { "tag" };
-        let mods = if mods.is_empty() { String::new() } else { format!("{mods} ") };
+        let mods = if mods.is_empty() {
+            String::new()
+        } else {
+            format!("{mods} ")
+        };
         // `feedkeys(…, 'in')`: the recursive `do_tag` runs from the typeahead.
-        let k_command = super::mapping::MKey { code: super::mapping::K_COMMAND, mods: 0 };
+        let k_command = super::mapping::MKey {
+            code: super::mapping::K_COMMAND,
+            mods: 0,
+        };
         let keys = super::getchar::event_of(k_command)
             .into_iter()
-            .chain(super::parse::text_keys(&format!("{mods}{}{cmd} {name}\r", idx + 1)))
+            .chain(super::parse::text_keys(&format!(
+                "{mods}{}{cmd} {name}\r",
+                idx + 1
+            )))
             .map(|k| (k, true, false));
         self.scripts.feedq.splice(0..0, keys);
     }
@@ -1788,7 +2108,9 @@ impl Editor {
             let topline = fm.lnum - off;
             if topline >= 1 {
                 self.set_topline(topline as isize);
-                let ok = skipcol > 0 && self.has_folding(topline).is_none() && (skipcol as usize) < self.linetabsize((topline - 1) as usize) + 1;
+                let ok = skipcol > 0
+                    && self.has_folding(topline).is_none()
+                    && (skipcol as usize) < self.linetabsize((topline - 1) as usize) + 1;
                 self.win.top_sub = if ok { skipcol as isize } else { 0 };
             }
         }
@@ -1820,7 +2142,9 @@ impl Editor {
         }
         self.unload_if_unused(prev, unload);
         let last = self.line_count();
-        let l = usize::try_from(lnum.max(1) - 1).unwrap_or(0).min(last.saturating_sub(1));
+        let l = usize::try_from(lnum.max(1) - 1)
+            .unwrap_or(0)
+            .min(last.saturating_sub(1));
         self.line_wanted_col(l);
         true
     }
@@ -1831,7 +2155,11 @@ impl Editor {
             return Getf::Error;
         }
         let path = super::fname(fname);
-        let other = !self.buf.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path));
+        let other = !self
+            .buf
+            .path
+            .as_deref()
+            .is_some_and(|p| super::buffers::same_file(p, &path));
         if other && !self.getfile_abandon(forceit) {
             return Getf::Error;
         }
@@ -1884,12 +2212,18 @@ impl Editor {
             // Remove "<Tab>fieldname:value" stuff; we don't need here.
             if let Some(e) = find_extra(pbuf.as_bytes(), 0) {
                 // Drop a trailing "|" that terminates a generic Ex command, so it is not run as an empty command separator.
-                pbuf.truncate(if e > 0 && pbuf.as_bytes()[e - 1] == b'|' { e - 1 } else { e });
+                pbuf.truncate(if e > 0 && pbuf.as_bytes()[e - 1] == b'|' {
+                    e - 1
+                } else {
+                    e
+                });
             }
             // Expand file name, when needed (for environment variables).  If 'tagrelative' option set, change file name.
             let mut fname = self.expand_tag_fname(fname, &m.tag_fname, true);
             // Check file tag exists before abandoning current file.  Also accept file name matching BufReadCmd autocommand event.
-            if !std::path::Path::new(&fname).exists() && !self.has_autocmd(super::script::auevents::EVENT_BUFREADCMD, &fname, None) {
+            if !std::path::Path::new(&fname).exists()
+                && !self.has_autocmd(super::script::auevents::EVENT_BUFREADCMD, &fname, None)
+            {
                 retval = Jt::NoFile;
                 self.tags.nofile_fname = Some(fname);
                 break 'erret;
@@ -1917,7 +2251,9 @@ impl Editor {
                     getfile_result = Getf::SameFile;
                 }
             }
-            if getfile_result == Getf::Unused && (self.tags.postponed_split != 0 || self.scripts.cmod_tab != 0) {
+            if getfile_result == Getf::Unused
+                && (self.tags.postponed_split != 0 || self.scripts.cmod_tab != 0)
+            {
                 let save_split = self.scripts.cmod_split;
                 if has("vsplit") {
                     // If 'switchbuf' contains 'vsplit', then use a new vertically split window.
@@ -1927,7 +2263,11 @@ impl Editor {
                     // If 'switchbuf' contains 'newtab', then use a new tabpage
                     self.scripts.cmod_tab = self.cur_tabnr() as i64 + 1;
                 }
-                let size = if self.tags.postponed_split > 0 { self.tags.postponed_split as usize } else { 0 };
+                let size = if self.tags.postponed_split > 0 {
+                    self.tags.postponed_split as usize
+                } else {
+                    0
+                };
                 let ok = self.split_window(false, size);
                 self.scripts.cmod_split = save_split;
                 if !ok {
@@ -1948,7 +2288,11 @@ impl Editor {
                 // If the command is a search, try here.  Only use do_search() when there is a full search command, without anything
                 // following.
                 let pb = pbuf.as_bytes();
-                let str_end = if matches!(pb.first(), Some(b'/' | b'?')) { skip_nomagic(pb, 1, pb[0]) + 1 } else { 0 };
+                let str_end = if matches!(pb.first(), Some(b'/' | b'?')) {
+                    skip_nomagic(pb, 1, pb[0]) + 1
+                } else {
+                    0
+                };
                 if !pbuf.is_empty() && str_end > pbuf.len() - 1 {
                     let dirc = pb[0];
                     let save_lnum = self.win.line;
@@ -1956,7 +2300,11 @@ impl Editor {
                     // (The pattern ends at its delimiter.)
                     let pat = &body[..skip_nomagic(body.as_bytes(), 0, dirc).min(body.len())];
                     // (The cursor goes to line "line:" - 1, else before the first line.)
-                    let start = if t.tagline > 1 { Some((t.tagline - 2) as usize) } else { None };
+                    let start = if t.tagline > 1 {
+                        Some((t.tagline - 2) as usize)
+                    } else {
+                        None
+                    };
                     let mut found;
                     if self.tag_search(pat, dirc == b'?', start, false, keep) {
                         retval = Jt::Ok;
@@ -2016,7 +2364,10 @@ impl Editor {
                 if getfile_result == Getf::OpenOther {
                     retval = Jt::Ok;
                 }
-                if retval == Jt::Ok && old_key_typed && self.global_opts.foldopen.split(',').any(|f| f == "tag") {
+                if retval == Jt::Ok
+                    && old_key_typed
+                    && self.global_opts.foldopen.split(',').any(|f| f == "tag")
+                {
                     self.fold_open_cursor();
                 }
                 if l_preview != 0
@@ -2043,8 +2394,17 @@ impl Editor {
 
     /// `do_search(NULL, dirc, dirc, pat, 1, search_options)` of a tag: a search without 'magic', 'wrapscan' on, 'smartcase' off; from
     /// line `start` (before the first line when none). `keep`: the last search pattern is not changed (`SEARCH_KEEP`).
-    fn tag_search(&mut self, pat: &str, back: bool, start: Option<usize>, ic: bool, keep: bool) -> bool {
-        let Some(re) = nomagic_regex(pat, ic) else { return false };
+    fn tag_search(
+        &mut self,
+        pat: &str,
+        back: bool,
+        start: Option<usize>,
+        ic: bool,
+        keep: bool,
+    ) -> bool {
+        let Some(re) = nomagic_regex(pat, ic) else {
+            return false;
+        };
         let text = self.buf.doc.text();
         let found = match start {
             // start search before first line
@@ -2053,14 +2413,30 @@ impl Editor {
             Some(l) => {
                 let l = l.min(self.line_count().saturating_sub(1));
                 // (The column of the cursor stays: a byte of the line it was on.)
-                let col = self.line_byte(self.win.line, self.win.col).min(text.line(l).len());
+                let col = self
+                    .line_byte(self.win.line, self.win.col)
+                    .min(text.line(l).len());
                 let cur = text.line_to_offset(l) + col;
-                if back { super::search::find_backward(text, &re, cur) } else { super::search::find_forward(text, &re, cur, next_off(text, cur)) }.map(|m| m.0)
+                if back {
+                    super::search::find_backward(text, &re, cur)
+                } else {
+                    super::search::find_forward(text, &re, cur, next_off(text, cur))
+                }
+                .map(|m| m.0)
             }
         };
         let Some(m) = found else { return false };
         if !keep {
-            let s = super::search::Search { pat: pat.to_string(), re: std::rc::Rc::new(re), back, offset: super::search::Offset::None, magic: false, no_scs: false, timestamp: 0, additional: Default::default() };
+            let s = super::search::Search {
+                pat: pat.to_string(),
+                re: std::rc::Rc::new(re),
+                back,
+                offset: super::search::Offset::None,
+                magic: false,
+                no_scs: false,
+                timestamp: 0,
+                additional: Default::default(),
+            };
             self.set_last_search(Some(s));
         }
         let (line, b) = self.pos_of(m.start);
@@ -2073,7 +2449,15 @@ impl Editor {
 
 /// The byte after the char at `cur` (a search forward does not take a match at the cursor).
 fn next_off(text: &piece_tree::Text, cur: usize) -> usize {
-    if cur >= text.len() { cur } else { cur + text.slice(cur..text.len()).chars().next().map_or(1, char::len_utf8) }
+    if cur >= text.len() {
+        cur
+    } else {
+        cur + text
+            .slice(cur..text.len())
+            .chars()
+            .next()
+            .map_or(1, char::len_utf8)
+    }
 }
 
 impl Editor {
@@ -2090,9 +2474,22 @@ impl Editor {
         let stack = self.win.tagstack.clone();
         for (i, t) in stack.iter().enumerate() {
             // file name not available
-            let Some(name) = self.fm_getname(&t.fmark, 30) else { continue };
-            let row = format!("{}{:2} {:2} {:<15} {:5}  ", if i == idx { '>' } else { ' ' }, i + 1, t.cur_match + 1, t.tagname, t.fmark.lnum);
-            rows.push(format!("{}{}", super::messages::trans(&row, false), super::messages::trans(&name, false)));
+            let Some(name) = self.fm_getname(&t.fmark, 30) else {
+                continue;
+            };
+            let row = format!(
+                "{}{:2} {:2} {:<15} {:5}  ",
+                if i == idx { '>' } else { ' ' },
+                i + 1,
+                t.cur_match + 1,
+                t.tagname,
+                t.fmark.lnum
+            );
+            rows.push(format!(
+                "{}{}",
+                super::messages::trans(&row, false),
+                super::messages::trans(&name, false)
+            ));
         }
         // idx at top of stack
         if idx == stack.len() {
@@ -2118,7 +2515,12 @@ impl Editor {
         } else {
             let line = self.buf.doc.text().line(self.win.line).to_string();
             let b = self.line_byte(self.win.line, self.win.col);
-            match super::motion::find_ident_at(&line, b, super::motion::FIND_IDENT, &self.buf.opts.kw) {
+            match super::motion::find_ident_at(
+                &line,
+                b,
+                super::motion::FIND_IDENT,
+                &self.buf.opts.kw,
+            ) {
                 Some((s, e, _)) => line[s..e].to_string(),
                 None => {
                     self.error("E349: No identifier under cursor");
@@ -2172,7 +2574,8 @@ impl Editor {
             '}' | ']' | '\x1d' => {
                 if x == '}' {
                     x = '\x1d';
-                    self.tags.do_tagpreview = prenum.map_or(self.global_opts.previewheight, |n| n as i64);
+                    self.tags.do_tagpreview =
+                        prenum.map_or(self.global_opts.previewheight, |n| n as i64);
                 }
                 // Keep visual mode, can select words to use as a tag.
                 self.tags.postponed_split = prenum.map_or(-1, |n| n as i64);
@@ -2317,7 +2720,9 @@ pub(super) fn f_tagfiles(e: &mut Editor, _: &[Value]) -> Value {
 
 /// `get_tagstack`: the tag stack of window `id`.
 fn get_tagstack(e: &Editor, id: usize) -> Value {
-    let Some(w) = e.window_by_id(id) else { return Value::dict(DictMap::new()) };
+    let Some(w) = e.window_by_id(id) else {
+        return Value::dict(DictMap::new());
+    };
     let mut d = DictMap::new();
     d.insert("length".into(), int(w.tagstack.len() as i64));
     d.insert("curidx".into(), int(w.tagstackidx as i64 + 1));
@@ -2334,7 +2739,15 @@ fn get_tagstack(e: &Editor, id: usize) -> Value {
             }
             let f = &t.fmark;
             let col = if f.col == MAXCOL { MAXCOL } else { f.col + 1 };
-            i.insert("from".into(), Value::list(vec![int(f.fnum as i64), int(f.lnum), int(col), int(f.coladd)]));
+            i.insert(
+                "from".into(),
+                Value::list(vec![
+                    int(f.fnum as i64),
+                    int(f.lnum),
+                    int(col),
+                    int(f.coladd),
+                ]),
+            );
             Value::dict(i)
         })
         .collect();
@@ -2383,19 +2796,25 @@ fn list2fpos(e: &mut Editor, v: &Value) -> Option<(usize, i64, i64, i64)> {
 /// `settagstack({nr}, {dict} [, {action}])`.
 pub(super) fn f_settagstack(e: &mut Editor, a: &[Value]) -> Value {
     // first argument: window number or id
-    let Some(id) = super::script::funcs::find_win_by_nr_or_id(e, &a[0]) else { return int(-1) };
+    let Some(id) = super::script::funcs::find_win_by_nr_or_id(e, &a[0]) else {
+        return int(-1);
+    };
     // second argument: dict with items to set in the tag stack
     if !e.check_arg(matches!(a[1], Value::Dict(_)), "E1206: Dictionary", 1) {
         return int(-1);
     }
-    let Value::Dict(d) = &a[1] else { return int(-1) };
+    let Value::Dict(d) = &a[1] else {
+        return int(-1);
+    };
     // third argument: action - 'a' for append and 'r' for replace.  default is to replace the stack.
     let mut action = 'r';
     if let Some(v) = a.get(2) {
         if !e.check_arg(matches!(v, Value::Str(_)), "E1174: String", 2) {
             return int(-1);
         }
-        let Some(s) = e.str_chk(v) else { return int(-1) };
+        let Some(s) = e.str_chk(v) else {
+            return int(-1);
+        };
         if matches!(s.as_str(), "r" | "a" | "t") {
             action = s.as_bytes()[0] as char;
         } else {
@@ -2415,7 +2834,13 @@ pub(super) fn f_settagstack(e: &mut Editor, a: &[Value]) -> Value {
             e.error("E714: List required");
             return int(-1);
         };
-        list = Some(l.borrow().items.iter().map(|i| i.tv.clone()).collect::<Vec<Value>>());
+        list = Some(
+            l.borrow()
+                .items
+                .iter()
+                .map(|i| i.tv.clone())
+                .collect::<Vec<Value>>(),
+        );
     }
     if let Some(v) = map.get("curidx") {
         let n = e.nr(v) - 1;
@@ -2439,8 +2864,12 @@ pub(super) fn f_settagstack(e: &mut Editor, a: &[Value]) -> Value {
             let m = item.borrow().to_map();
             // parse 'from' for the cursor position before the tag jump
             let Some(from) = m.get("from") else { continue };
-            let Some((fnum, lnum, col, coladd)) = list2fpos(e, from) else { continue };
-            let Some(tagname) = m.get("tagname").map(|v| e.tv_str(v)) else { continue };
+            let Some((fnum, lnum, col, coladd)) = list2fpos(e, from) else {
+                continue;
+            };
+            let Some(tagname) = m.get("tagname").map(|v| e.tv_str(v)) else {
+                continue;
+            };
             let col = if col > 0 { col - 1 } else { col };
             let bufnr = m.get("bufnr").map_or(0, |v| e.nr(v));
             let matchnr = m.get("matchnr").map_or(0, |v| e.nr(v));
@@ -2452,7 +2881,13 @@ pub(super) fn f_settagstack(e: &mut Editor, a: &[Value]) -> Value {
             }
             w.tagstack.push(Taggy {
                 tagname,
-                fmark: TagMark { fnum, lnum, col, coladd, view: None },
+                fmark: TagMark {
+                    fnum,
+                    lnum,
+                    col,
+                    coladd,
+                    view: None,
+                },
                 cur_match: (matchnr - 1).max(0),
                 cur_fnum: bufnr.max(0) as usize,
                 user_data,
@@ -2468,12 +2903,30 @@ pub(super) fn f_settagstack(e: &mut Editor, a: &[Value]) -> Value {
 impl Editor {
     /// `expand_tags`: the tags whose names match `pat` (completion: `TAG_MANY` at most, no 'tagfunc'); with `tagnames` only the names,
     /// else the name, the first char of the kind (`f` without one) and the file.
-    pub(super) fn expand_tags(&mut self, tagnames: bool, pat: &str) -> Vec<(String, String, String)> {
+    pub(super) fn expand_tags(
+        &mut self,
+        tagnames: bool,
+        pat: &str,
+    ) -> Vec<(String, String, String)> {
         let extra = if tagnames { TAG_NAMES } else { 0 };
-        let ffname = self.buf.path.as_ref().map(|p| p.to_string_lossy().into_owned());
+        let ffname = self
+            .buf
+            .path
+            .as_ref()
+            .map(|p| p.to_string_lossy().into_owned());
         let found = match pat.strip_prefix('/') {
-            Some(p) => self.find_tags(p, TAG_REGEXP | extra | TAG_VERBOSE | TAG_NO_TAGFUNC, TAG_MANY, ffname.as_deref()),
-            None => self.find_tags(pat, TAG_REGEXP | extra | TAG_VERBOSE | TAG_NO_TAGFUNC | TAG_NOIC, TAG_MANY, ffname.as_deref()),
+            Some(p) => self.find_tags(
+                p,
+                TAG_REGEXP | extra | TAG_VERBOSE | TAG_NO_TAGFUNC,
+                TAG_MANY,
+                ffname.as_deref(),
+            ),
+            None => self.find_tags(
+                pat,
+                TAG_REGEXP | extra | TAG_VERBOSE | TAG_NO_TAGFUNC | TAG_NOIC,
+                TAG_MANY,
+                ffname.as_deref(),
+            ),
         };
         if !found.ok {
             return Vec::new();
@@ -2488,8 +2941,15 @@ impl Editor {
                 // Reorganize the tags for display and matching as strings of: "<tagname>\0<kind>\0<filename>\0"
                 let (t, _) = parse_match(m);
                 let l = &m.line;
-                let kind = t.tagkind.and_then(|(s, e)| l[s..e].chars().next()).unwrap_or('f');
-                (l[..t.tagname_end].to_string(), kind.to_string(), l[t.fname..t.fname_end.max(t.fname)].to_string())
+                let kind = t
+                    .tagkind
+                    .and_then(|(s, e)| l[s..e].chars().next())
+                    .unwrap_or('f');
+                (
+                    l[..t.tagname_end].to_string(),
+                    kind.to_string(),
+                    l[t.fname..t.fname_end.max(t.fname)].to_string(),
+                )
             })
             .collect()
     }
@@ -2503,10 +2963,13 @@ impl Editor {
             let (t, _) = parse_match(&m);
             let l = m.line.as_str();
             // Save the tag name
-            let tag_name: String = l[..t.tagname_end].chars().scan(0, |n, c| {
-                *n += c.len_utf8();
-                (*n <= 128).then_some(c)
-            }).collect();
+            let tag_name: String = l[..t.tagname_end]
+                .chars()
+                .scan(0, |n, c| {
+                    *n += c.len_utf8();
+                    (*n <= 128).then_some(c)
+                })
+                .collect();
             // Save the tag file name
             let fname = self.expand_tag_fname(&l[t.fname..t.fname_end], &m.tag_fname, false);
             // Get the line number or the search pattern used to locate the tag.
@@ -2515,10 +2978,18 @@ impl Editor {
             let mut pat = String::new();
             if cmd.starts_with(|c: char| c.is_ascii_digit()) {
                 // Line number is used to locate the tag
-                lnum = cmd.bytes().take_while(u8::is_ascii_digit).fold(0i64, |n, d| n.saturating_mul(10).saturating_add(i64::from(d - b'0')));
+                lnum = cmd
+                    .bytes()
+                    .take_while(u8::is_ascii_digit)
+                    .fold(0i64, |n, d| {
+                        n.saturating_mul(10).saturating_add(i64::from(d - b'0'))
+                    });
             } else {
                 // Search pattern is used to locate the tag: the end of the command, without the '/' and '?' around it.
-                let end = t.command_end.map_or_else(|| cmd.find(['\r', '\n']).unwrap_or(cmd.len()), |e| e - t.command);
+                let end = t.command_end.map_or_else(
+                    || cmd.find(['\r', '\n']).unwrap_or(cmd.len()),
+                    |e| e - t.command,
+                );
                 let mut c = &cmd[..end];
                 if let Some(r) = c.strip_prefix(['/', '?']) {
                     c = r;

@@ -6,7 +6,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::{LineEnding, Regex, Text, search::{Groups, Rep}};
+use crate::{
+    LineEnding, Regex, Text,
+    search::{Groups, Rep},
+};
 
 /// One change between two versions: `old_len` bytes at `start` became `new_len` bytes.
 ///
@@ -22,7 +25,11 @@ pub struct Edit {
 impl Edit {
     /// The edit that undoes this one.
     pub fn inverse(self) -> Edit {
-        Edit { start: self.start, old_len: self.new_len, new_len: self.old_len }
+        Edit {
+            start: self.start,
+            old_len: self.new_len,
+            new_len: self.old_len,
+        }
     }
 
     /// Where offset `off` of the old text ends up: before the edit it stays, after it shifts,
@@ -120,8 +127,22 @@ impl Document {
     }
 
     fn with_text(text: Text, eol: LineEnding) -> Self {
-        let root = State { text, parent: 0, edits: 0..0, redo: None, time: Instant::now() };
-        Self { eol, states: vec![root], cur: 0, depth: 0, group: None, log: Vec::new(), last: Vec::new() }
+        let root = State {
+            text,
+            parent: 0,
+            edits: 0..0,
+            redo: None,
+            time: Instant::now(),
+        };
+        Self {
+            eol,
+            states: vec![root],
+            cur: 0,
+            depth: 0,
+            group: None,
+            log: Vec::new(),
+            last: Vec::new(),
+        }
     }
 
     pub fn text(&self) -> &Text {
@@ -144,7 +165,11 @@ impl Document {
     }
 
     pub fn insert(&mut self, off: usize, s: &str) {
-        let edit = Edit { start: off, old_len: 0, new_len: s.len() };
+        let edit = Edit {
+            start: off,
+            old_len: 0,
+            new_len: s.len(),
+        };
         if let Some(text) = self.group_text() {
             let len = text.len();
             text.insert(off, s);
@@ -158,7 +183,11 @@ impl Document {
     }
 
     pub fn delete(&mut self, range: Range<usize>) {
-        let edit = Edit { start: range.start, old_len: range.len(), new_len: 0 };
+        let edit = Edit {
+            start: range.start,
+            old_len: range.len(),
+            new_len: 0,
+        };
         if let Some(text) = self.group_text() {
             let len = text.len();
             text.delete(range);
@@ -178,7 +207,11 @@ impl Document {
             self.last.clear();
             return;
         }
-        let edit = Edit { start: range.start, old_len: range.len(), new_len: s.len() };
+        let edit = Edit {
+            start: range.start,
+            old_len: range.len(),
+            new_len: s.len(),
+        };
         if let Some(text) = self.group_text() {
             text.delete(range.clone());
             text.insert(range.start, s);
@@ -232,7 +265,13 @@ impl Document {
         let id = self.states.len();
         self.states[self.cur].redo = Some(id);
         let edits = self.log.len() - edits.len()..self.log.len();
-        self.states.push(State { text: next, parent: self.cur, edits, redo: None, time: Instant::now() });
+        self.states.push(State {
+            text: next,
+            parent: self.cur,
+            edits,
+            redo: None,
+            time: Instant::now(),
+        });
         self.cur = id;
         if self.depth > 0 {
             self.group = Some(id);
@@ -248,7 +287,13 @@ impl Document {
         let text = self.text().clone();
         self.states[self.cur].redo = Some(id);
         let at = self.log.len();
-        self.states.push(State { text, parent: self.cur, edits: at..at, redo: None, time: Instant::now() });
+        self.states.push(State {
+            text,
+            parent: self.cur,
+            edits: at..at,
+            redo: None,
+            time: Instant::now(),
+        });
         self.cur = id;
         if self.depth > 0 {
             self.group = Some(id);
@@ -300,7 +345,12 @@ impl Document {
 
     /// [`Text::replace_matching`] as a single undo step; returns the replaced count.
     /// [`Document::last_edits`] lists one edit per replaced match.
-    pub fn replace_matching(&mut self, re: &Regex, rep: &str, keep: impl FnMut(Range<usize>) -> bool) -> usize {
+    pub fn replace_matching(
+        &mut self,
+        re: &Regex,
+        rep: &str,
+        keep: impl FnMut(Range<usize>) -> bool,
+    ) -> usize {
         let (next, edits) = self.text().replace_matching_edits(re, rep, 0, keep);
         let n = edits.len();
         self.apply(next, &edits);
@@ -311,41 +361,83 @@ impl Document {
     /// prepare (an editor saves undo information line by line before the text changes). The matches are searched from `from`
     /// (the text before it still visible to look-behind assertions): a match that starts before it cannot take one after it
     /// (an editor's `:s` over a range searches from the first line of the range).
-    pub fn plan_replace(&self, re: &Regex, rep: &str, from: usize, keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+    pub fn plan_replace(
+        &self,
+        re: &Regex,
+        rep: &str,
+        from: usize,
+        keep: impl FnMut(Range<usize>) -> bool,
+    ) -> Replacement {
         let (next, edits) = self.text().replace_matching_edits(re, rep, from, keep);
-        Replacement { base: self.text().clone(), next, edits }
+        Replacement {
+            base: self.text().clone(),
+            next,
+            edits,
+        }
     }
 
     /// [`Document::plan_replace`] where the last line ends with a line break that is not in the text: a match can
     /// take it (a `\n` at the end of the last line, as Vim's `:s` does). The edit that takes it is cut short by
     /// one byte, so it ends at the end of the text.
-    pub fn plan_replace_eol(&self, re: &Regex, rep: &str, from: usize, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+    pub fn plan_replace_eol(
+        &self,
+        re: &Regex,
+        rep: &str,
+        from: usize,
+        mut keep: impl FnMut(Range<usize>) -> bool,
+    ) -> Replacement {
         self.plan_eol(re, Rep::Template(rep), from, &mut keep)
     }
 
     /// [`Document::plan_replace`] with the replacement of each match the text `rep` makes of its groups (byte ranges in
     /// the text, see [`Groups`]), taken as it is: no `$` is expanded.
-    pub fn plan_replace_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, from: usize, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+    pub fn plan_replace_by(
+        &self,
+        re: &Regex,
+        mut rep: impl FnMut(&Groups) -> String,
+        from: usize,
+        mut keep: impl FnMut(Range<usize>) -> bool,
+    ) -> Replacement {
         let (next, edits) = self.text().replace_edits_by(re, &mut rep, from, &mut keep);
-        Replacement { base: self.text().clone(), next, edits }
+        Replacement {
+            base: self.text().clone(),
+            next,
+            edits,
+        }
     }
 
     /// [`Document::plan_replace_eol`] with the replacements of [`Document::plan_replace_by`]; the groups are in the text with
     /// the line break after it.
-    pub fn plan_replace_eol_by(&self, re: &Regex, mut rep: impl FnMut(&Groups) -> String, from: usize, mut keep: impl FnMut(Range<usize>) -> bool) -> Replacement {
+    pub fn plan_replace_eol_by(
+        &self,
+        re: &Regex,
+        mut rep: impl FnMut(&Groups) -> String,
+        from: usize,
+        mut keep: impl FnMut(Range<usize>) -> bool,
+    ) -> Replacement {
         self.plan_eol(re, Rep::By(&mut rep), from, &mut keep)
     }
 
     /// `plan_replace_eol` without the generic closure: one instantiation, so every branch is counted once.
-    fn plan_eol(&self, re: &Regex, rep: Rep<'_>, from: usize, keep: &mut dyn FnMut(Range<usize>) -> bool) -> Replacement {
+    fn plan_eol(
+        &self,
+        re: &Regex,
+        rep: Rep<'_>,
+        from: usize,
+        keep: &mut dyn FnMut(Range<usize>) -> bool,
+    ) -> Replacement {
         let base = self.text().clone();
         // An empty match after the line break is past the end of the text.
         let end = base.len();
         let mut padded = base.clone();
         padded.insert(end, "\n");
         let (mut next, mut edits) = match rep {
-            Rep::Template(rep) => padded.replace_matching_edits(re, rep, from, |m| m.start <= end && keep(m)),
-            Rep::By(rep) => padded.replace_edits_by(re, rep, from, &mut |m| m.start <= end && keep(m)),
+            Rep::Template(rep) => {
+                padded.replace_matching_edits(re, rep, from, |m| m.start <= end && keep(m))
+            }
+            Rep::By(rep) => {
+                padded.replace_edits_by(re, rep, from, &mut |m| m.start <= end && keep(m))
+            }
         };
         // A match that reaches the end of the text took the line break; the edits are in the text left by the ones before.
         match edits.last_mut() {
@@ -357,7 +449,10 @@ impl Document {
 
     /// Does what [`Document::plan_replace`] planned; returns the replaced count. The text must be the one it was planned for.
     pub fn apply_replacement(&mut self, plan: Replacement) -> usize {
-        assert!(plan.base.ptr_eq(self.text()), "the text changed after the replacement was planned");
+        assert!(
+            plan.base.ptr_eq(self.text()),
+            "the text changed after the replacement was planned"
+        );
         let n = plan.edits.len();
         self.apply(plan.next, &plan.edits);
         n
@@ -432,7 +527,10 @@ impl Document {
     /// Goes to the newest version made at least `d` before the current one (vim `:earlier 10s`).
     pub fn earlier_time(&mut self, d: Duration) -> bool {
         let now = self.states[self.cur].time;
-        let target = self.states[..self.cur].iter().rposition(|s| now.duration_since(s.time) >= d).unwrap_or(0);
+        let target = self.states[..self.cur]
+            .iter()
+            .rposition(|s| now.duration_since(s.time) >= d)
+            .unwrap_or(0);
         self.goto(target)
     }
 
@@ -440,7 +538,9 @@ impl Document {
     pub fn later_time(&mut self, d: Duration) -> bool {
         let now = self.states[self.cur].time;
         let last = self.states.len() - 1;
-        let target = (self.cur..=last).find(|&i| self.states[i].time.duration_since(now) >= d).unwrap_or(last);
+        let target = (self.cur..=last)
+            .find(|&i| self.states[i].time.duration_since(now) >= d)
+            .unwrap_or(last);
         self.goto(target)
     }
 
@@ -459,7 +559,12 @@ impl Document {
         let mut path = Vec::new();
         while up != down {
             if up > down {
-                self.last.extend(self.log[self.states[up].edits.clone()].iter().rev().map(|e| e.inverse()));
+                self.last.extend(
+                    self.log[self.states[up].edits.clone()]
+                        .iter()
+                        .rev()
+                        .map(|e| e.inverse()),
+                );
                 let p = self.states[up].parent;
                 self.states[p].redo = Some(up);
                 up = p;
@@ -469,7 +574,8 @@ impl Document {
             }
         }
         for &s in path.iter().rev() {
-            self.last.extend_from_slice(&self.log[self.states[s].edits.clone()]);
+            self.last
+                .extend_from_slice(&self.log[self.states[s].edits.clone()]);
             let p = self.states[s].parent;
             self.states[p].redo = Some(s);
         }
@@ -514,7 +620,11 @@ impl Document {
         self.last.clear();
         let old_log = mem::take(&mut self.log);
         let states = mem::take(&mut self.states);
-        for (i, mut s) in states.into_iter().enumerate().filter(|&(i, _)| id[i] != DROPPED) {
+        for (i, mut s) in states
+            .into_iter()
+            .enumerate()
+            .filter(|&(i, _)| id[i] != DROPPED)
+        {
             let start = self.log.len();
             if i != seq {
                 self.log.extend_from_slice(&old_log[s.edits.clone()]);

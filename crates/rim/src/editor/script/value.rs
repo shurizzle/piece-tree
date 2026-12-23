@@ -2,13 +2,12 @@
 
 use std::{cell::RefCell, collections::HashMap};
 
-pub(in crate::editor) use dumpster::unsync::Gc;
 use dumpster::Trace;
+pub(in crate::editor) use dumpster::unsync::Gc;
 
 use crate::string_builder::StringBuilder;
 
 use super::hashtab::HashTab;
-
 
 /// Lists and Dictionaries are shared by reference, like vim's: `let b = a` makes two names of one
 /// list. The cycle-collecting `Gc` frees the ones that point to themselves.
@@ -47,7 +46,10 @@ pub(in crate::editor) struct Item {
 
 impl Item {
     pub fn new(tv: Value) -> Item {
-        Item { tv, lock: Lock::Unlocked }
+        Item {
+            tv,
+            lock: Lock::Unlocked,
+        }
     }
 }
 
@@ -69,7 +71,10 @@ pub(in crate::editor) struct ListData {
 
 impl ListData {
     pub fn new(items: Vec<Value>) -> ListData {
-        ListData { lock: Lock::Unlocked, items: items.into_iter().map(Item::new).collect() }
+        ListData {
+            lock: Lock::Unlocked,
+            items: items.into_iter().map(Item::new).collect(),
+        }
     }
 
     pub fn len(&self) -> usize {
@@ -116,7 +121,11 @@ impl ListData {
     }
 
     /// Replaces the range by new unlocked items.
-    pub fn splice(&mut self, r: impl std::ops::RangeBounds<usize>, with: impl IntoIterator<Item = Value>) {
+    pub fn splice(
+        &mut self,
+        r: impl std::ops::RangeBounds<usize>,
+        with: impl IntoIterator<Item = Value>,
+    ) {
         self.items.splice(r, with.into_iter().map(Item::new));
     }
 
@@ -172,7 +181,10 @@ impl std::ops::Index<&str> for DictData {
 
 impl<'a> IntoIterator for &'a DictData {
     type Item = (&'a RcStr, &'a Value);
-    type IntoIter = std::iter::Map<std::collections::hash_map::Iter<'a, RcStr, DictItem>, fn((&'a RcStr, &'a DictItem)) -> (&'a RcStr, &'a Value)>;
+    type IntoIter = std::iter::Map<
+        std::collections::hash_map::Iter<'a, RcStr, DictItem>,
+        fn((&'a RcStr, &'a DictItem)) -> (&'a RcStr, &'a Value),
+    >;
     fn into_iter(self) -> Self::IntoIter {
         self.map.iter().map(|(k, i)| (k, &i.tv))
     }
@@ -188,7 +200,11 @@ pub(in crate::editor) struct DictItem {
 
 impl DictItem {
     pub fn new(tv: Value) -> DictItem {
-        DictItem { tv, lock: Lock::Unlocked, flags: 0 }
+        DictItem {
+            tv,
+            lock: Lock::Unlocked,
+            flags: 0,
+        }
     }
 }
 
@@ -203,12 +219,23 @@ pub(in crate::editor) struct DictData {
 
 impl DictData {
     pub fn new(items: DictMap) -> DictData {
-        DictData { lock: Lock::Unlocked, map: items.into_iter().map(|(k, v)| (k, DictItem::new(v))).collect(), order: None }
+        DictData {
+            lock: Lock::Unlocked,
+            map: items
+                .into_iter()
+                .map(|(k, v)| (k, DictItem::new(v)))
+                .collect(),
+            order: None,
+        }
     }
 
     /// An empty Dictionary whose keys keep Neovim's hashtable order (a scope of variables).
     pub fn tracked() -> DictData {
-        DictData { lock: Lock::Unlocked, map: HashMap::new(), order: Some(Box::default()) }
+        DictData {
+            lock: Lock::Unlocked,
+            map: HashMap::new(),
+            order: Some(Box::default()),
+        }
     }
 
     pub fn len(&self) -> usize {
@@ -265,7 +292,14 @@ impl DictData {
 
     /// `DI_FLAGS_RO | DI_FLAGS_FIX` item with the lock `lock`: what `a:` variables, `l:self` and `v:` ones are.
     pub fn insert_fixed(&mut self, k: RcStr, v: Value, lock: Lock) {
-        let old = self.map.insert(k.clone(), DictItem { tv: v, lock, flags: DI_RO | DI_FIX });
+        let old = self.map.insert(
+            k.clone(),
+            DictItem {
+                tv: v,
+                lock,
+                flags: DI_RO | DI_FIX,
+            },
+        );
         if old.is_none()
             && let Some(ht) = &mut self.order
         {
@@ -354,11 +388,19 @@ impl Value {
     }
 
     pub fn blob(bytes: Vec<u8>) -> Value {
-        Value::Blob(Gc::new(RefCell::new(BlobData { lock: Lock::Unlocked, bytes, null: false })))
+        Value::Blob(Gc::new(RefCell::new(BlobData {
+            lock: Lock::Unlocked,
+            bytes,
+            null: false,
+        })))
     }
 
     pub fn null_blob() -> Value {
-        Value::Blob(Gc::new(RefCell::new(BlobData { lock: Lock::Unlocked, bytes: Vec::new(), null: true })))
+        Value::Blob(Gc::new(RefCell::new(BlobData {
+            lock: Lock::Unlocked,
+            bytes: Vec::new(),
+            null: true,
+        })))
     }
 
     pub fn dict(items: DictMap) -> Value {
@@ -401,7 +443,13 @@ impl Value {
 
     /// `typval_encode.c.h`: `stack` holds the containers being written (`mpstack`), a container met again is
     /// written as its place in it: `{E724@0}` for `string()`, `[...@0]` and `{...@0}` for `:echo`.
-    fn encode_in<B: StringBuilder>(&self, enc: Enc, stack: &mut Vec<Value>, recursed: &mut bool, out: &mut B) {
+    fn encode_in<B: StringBuilder>(
+        &self,
+        enc: Enc,
+        stack: &mut Vec<Value>,
+        recursed: &mut bool,
+        out: &mut B,
+    ) {
         match self {
             Value::Int(n) => out.push_str(&n.to_string()),
             Value::Float(f) => out.push_str(&fmt_float(*f)),
@@ -429,7 +477,16 @@ impl Value {
             }
             Value::Partial(p) => {
                 // A `funcref()` shows a global function as `g:Name`.
-                let prefix = if p.func_id.is_some() && p.name.as_bytes().first().is_some_and(u8::is_ascii_uppercase) { "g:" } else { "" };
+                let prefix = if p.func_id.is_some()
+                    && p.name
+                        .as_bytes()
+                        .first()
+                        .is_some_and(u8::is_ascii_uppercase)
+                {
+                    "g:"
+                } else {
+                    ""
+                };
                 out.push_str("function('");
                 out.push_str(prefix);
                 out.push_str(&p.name.replace('\'', "''"));
@@ -456,7 +513,9 @@ impl Value {
                             *recursed = true;
                             out.push_str(&format!("{{E724@{at}}}"));
                         }
-                        Enc::Echo if matches!(self, Value::Dict(_)) => out.push_str(&format!("{{...@{at}}}")),
+                        Enc::Echo if matches!(self, Value::Dict(_)) => {
+                            out.push_str(&format!("{{...@{at}}}"))
+                        }
                         Enc::Echo => out.push_str(&format!("[...@{at}]")),
                     }
                     return;
@@ -530,7 +589,9 @@ impl Value {
             (Value::List(x), Value::List(y)) => Gc::ptr_eq(x, y),
             (Value::Dict(x), Value::Dict(y)) => Gc::ptr_eq(x, y),
             // Two NULL Blobs are the same pointer, NULL.
-            (Value::Blob(x), Value::Blob(y)) => Gc::ptr_eq(x, y) || (x.borrow().null && y.borrow().null),
+            (Value::Blob(x), Value::Blob(y)) => {
+                Gc::ptr_eq(x, y) || (x.borrow().null && y.borrow().null)
+            }
             _ => false,
         }
     }
@@ -540,7 +601,9 @@ impl Value {
     pub fn echo_in<B: StringBuilder>(&self, out: &mut B) {
         match self {
             Value::Str(s) => out.push_str(s),
-            Value::Func(s) => { let _ = write!(out, "{}", s); }
+            Value::Func(s) => {
+                let _ = write!(out, "{}", s);
+            }
             v => v.encode_in(Enc::Echo, &mut Vec::new(), &mut false, out),
         }
     }
@@ -614,7 +677,9 @@ pub(in crate::editor) fn var_check_ro(flags: u8, name: &str, sandbox: bool) -> O
     if flags & DI_RO != 0 {
         Some(format!("E46: Cannot change read-only variable \"{name}\""))
     } else if flags & DI_RO_SBX != 0 && sandbox {
-        Some(format!("E794: Cannot set variable in the sandbox: \"{name}\""))
+        Some(format!(
+            "E794: Cannot set variable in the sandbox: \"{name}\""
+        ))
     } else {
         None
     }

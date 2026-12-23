@@ -71,7 +71,16 @@ struct Reader {
 
 impl Reader {
     fn new(kind: &'static str) -> Self {
-        Self { cb: None, buffered: false, self_dict: None, active: false, buffer: Vec::new(), eof: false, closed: false, kind }
+        Self {
+            cb: None,
+            buffered: false,
+            self_dict: None,
+            active: false,
+            buffer: Vec::new(),
+            eof: false,
+            closed: false,
+            kind,
+        }
     }
 }
 
@@ -102,7 +111,11 @@ pub(in crate::editor) struct Jobs {
 impl Default for Jobs {
     fn default() -> Self {
         // Channel 1 (stdio) and 2 (stderr) exist before the first job.
-        Self { shared: Arc::new(Mutex::new(Shared::default())), jobs: Vec::new(), next_id: 3 }
+        Self {
+            shared: Arc::new(Mutex::new(Shared::default())),
+            jobs: Vec::new(),
+            next_id: 3,
+        }
     }
 }
 
@@ -192,7 +205,8 @@ impl Editor {
             if allow_free {
                 (all, Vec::new())
             } else {
-                all.into_iter().partition(|e| !matches!(e, Event::Free { .. }))
+                all.into_iter()
+                    .partition(|e| !matches!(e, Event::Free { .. }))
             }
         };
         if !deferred.is_empty() {
@@ -207,10 +221,18 @@ impl Editor {
         let mut touched: Vec<u64> = Vec::new();
         for ev in batch {
             match ev {
-                Event::Data { id, stream: s, bytes } => {
-                    let Some(j) = self.jobs.jobs.iter_mut().find(|j| j.id == id) else { continue };
+                Event::Data {
+                    id,
+                    stream: s,
+                    bytes,
+                } => {
+                    let Some(j) = self.jobs.jobs.iter_mut().find(|j| j.id == id) else {
+                        continue;
+                    };
                     let r = if s == 0 { &mut j.out } else { &mut j.err };
-                    if r.closed { continue; }
+                    if r.closed {
+                        continue;
+                    }
                     if r.active {
                         r.buffer.extend_from_slice(&bytes);
                         if !touched.contains(&id) {
@@ -219,7 +241,9 @@ impl Editor {
                     }
                 }
                 Event::Eof { id, stream: s } => {
-                    let Some(j) = self.jobs.jobs.iter_mut().find(|j| j.id == id) else { continue };
+                    let Some(j) = self.jobs.jobs.iter_mut().find(|j| j.id == id) else {
+                        continue;
+                    };
                     let r = if s == 0 { &mut j.out } else { &mut j.err };
                     if !r.closed {
                         r.eof = true;
@@ -250,13 +274,23 @@ impl Editor {
     }
 
     fn job_callbacks(&mut self, id: u64) {
-        let Some(pos) = self.jobs.jobs.iter().position(|j| j.id == id) else { return };
+        let Some(pos) = self.jobs.jobs.iter().position(|j| j.id == id) else {
+            return;
+        };
         // stdout then stderr (`channel_reader_callbacks` twice).
         for which in 0..2u8 {
             let (cb, buffered, self_dict, active, eof, closed, kind) = {
                 let j = &self.jobs.jobs[pos];
                 let r = if which == 0 { &j.out } else { &j.err };
-                (r.cb.clone(), r.buffered, r.self_dict.clone(), r.active, r.eof, r.closed, r.kind)
+                (
+                    r.cb.clone(),
+                    r.buffered,
+                    r.self_dict.clone(),
+                    r.active,
+                    r.eof,
+                    r.closed,
+                    r.kind,
+                )
             };
             if !active || closed {
                 if active && closed {
@@ -279,7 +313,10 @@ impl Editor {
                 };
                 let list = buffer_to_tv_list(&data);
                 if let Some(cb) = cb {
-                    self.call_job_cb(cb, vec![Value::Int(id as i64), list, Value::Str(kind.into())]);
+                    self.call_job_cb(
+                        cb,
+                        vec![Value::Int(id as i64), list, Value::Str(kind.into())],
+                    );
                 } else if let Some(d) = self_dict {
                     let exists = d.borrow().contains_key(kind);
                     if exists {
@@ -299,18 +336,26 @@ impl Editor {
                 if !data.is_empty() {
                     let list = buffer_to_tv_list(&data);
                     if let Some(cb) = cb.clone() {
-                        self.call_job_cb(cb, vec![Value::Int(id as i64), list, Value::Str(kind.into())]);
+                        self.call_job_cb(
+                            cb,
+                            vec![Value::Int(id as i64), list, Value::Str(kind.into())],
+                        );
                     }
                 }
                 if eof && let Some(cb) = cb {
                     let list = buffer_to_tv_list(&[]);
-                    self.call_job_cb(cb, vec![Value::Int(id as i64), list, Value::Str(kind.into())]);
+                    self.call_job_cb(
+                        cb,
+                        vec![Value::Int(id as i64), list, Value::Str(kind.into())],
+                    );
                 }
             }
         }
         // The exit callback and then the free event.
         let (status, on_exit, reported) = {
-            let Some(pos) = self.jobs.jobs.iter().position(|j| j.id == id) else { return };
+            let Some(pos) = self.jobs.jobs.iter().position(|j| j.id == id) else {
+                return;
+            };
             let j = &self.jobs.jobs[pos];
             (j.status, j.on_exit.clone(), j.exit_reported)
         };
@@ -321,7 +366,14 @@ impl Editor {
                 self.jobs.jobs[pos].exit_reported = true;
             }
             if let Some(cb) = on_exit {
-                self.call_job_cb(cb, vec![Value::Int(id as i64), Value::Int(st), Value::Str("exit".into())]);
+                self.call_job_cb(
+                    cb,
+                    vec![
+                        Value::Int(id as i64),
+                        Value::Int(st),
+                        Value::Str("exit".into()),
+                    ],
+                );
             }
             // `free_channel_event` of the next tick of the main loop.
             push(&self.jobs.shared, Event::Free { id });
@@ -363,7 +415,9 @@ impl Editor {
 /// `self` of a dict function is the options (or the caller's self), and the value may be respecified
 /// as the result of `set_selfdict`.
 fn opt_callback(e: &mut Editor, opts: &Dict, key: &str) -> Result<Option<Value>, ()> {
-    let Some(v) = opts.borrow().get(key).cloned() else { return Ok(None) };
+    let Some(v) = opts.borrow().get(key).cloned() else {
+        return Ok(None);
+    };
     if !matches!(v, Value::Func(_) | Value::Partial(_) | Value::Str(_)) {
         e.error("E6000: Argument is not a function or function name");
         return Err(());
@@ -398,14 +452,20 @@ fn cmd_argv(e: &mut Editor, v: &Value) -> Result<Option<Vec<String>>, ()> {
                 e.error("E474: Invalid argument");
                 return Err(());
             }
-            let Some(prog) = e.str_chk(&items[0]) else { return Err(()) };
+            let Some(prog) = e.str_chk(&items[0]) else {
+                return Err(());
+            };
             let Some(exe) = super::morefuncs::find_exe(&prog) else {
-                e.error(format!("E475: Invalid value for argument cmd: '{prog}' is not executable"));
+                e.error(format!(
+                    "E475: Invalid value for argument cmd: '{prog}' is not executable"
+                ));
                 return Ok(None);
             };
             let mut argv = vec![exe.to_string_lossy().into_owned()];
             for x in &items[1..] {
-                let Some(s) = e.str_chk(x) else { return Err(()) };
+                let Some(s) = e.str_chk(x) else {
+                    return Err(());
+                };
                 argv.push(s);
             }
             Ok(Some(argv))
@@ -432,7 +492,12 @@ fn save_tv_as_string(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
             let text = b.doc.text();
             let mut out = Vec::new();
             for i in 0..text.line_count() {
-                out.extend(text.line(i).to_string().bytes().map(|c| if c == b'\n' { 0 } else { c }));
+                out.extend(
+                    text.line(i)
+                        .to_string()
+                        .bytes()
+                        .map(|c| if c == b'\n' { 0 } else { c }),
+                );
                 out.push(b'\n');
             }
             Ok((!out.is_empty()).then_some(out))
@@ -462,14 +527,28 @@ fn save_tv_as_string(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
 }
 
 /// `create_environment`
-fn create_environment(e: &mut Editor, job_env: Option<&Dict>, clear_env: bool, pty: bool, term_name: Option<&str>) -> Result<Vec<(String, String)>, ()> {
+fn create_environment(
+    e: &mut Editor,
+    job_env: Option<&Dict>,
+    clear_env: bool,
+    pty: bool,
+    term_name: Option<&str>,
+) -> Result<Vec<(String, String)>, ()> {
     let mut env: HashMap<String, String> = HashMap::new();
     if !clear_env {
         for (k, v) in std::env::vars() {
             env.insert(k, v);
         }
         if pty {
-            for k in ["COLUMNS", "LINES", "TERMCAP", "COLORFGBG", "COLORTERM", "VIM", "VIMRUNTIME"] {
+            for k in [
+                "COLUMNS",
+                "LINES",
+                "TERMCAP",
+                "COLORFGBG",
+                "COLORTERM",
+                "VIM",
+                "VIMRUNTIME",
+            ] {
                 env.remove(k);
             }
             if e.buf.opts.termguicolors {
@@ -489,7 +568,11 @@ fn create_environment(e: &mut Editor, job_env: Option<&Dict>, clear_env: bool, p
         env.insert("NVIM".into(), s.to_string());
     }
     if let Some(je) = job_env {
-        let items: Vec<(String, Value)> = je.borrow().iter().map(|(k, v)| (k.to_string(), v.clone())).collect();
+        let items: Vec<(String, Value)> = je
+            .borrow()
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.clone()))
+            .collect();
         for (k, v) in items {
             let s = e.tv_str(&v);
             env.remove(&k);
@@ -508,10 +591,20 @@ fn open_pty(width: u16, height: u16) -> std::io::Result<(OwnedFd, OwnedFd, Strin
     grantpt(&master).map_err(std::io::Error::from)?;
     unlockpt(&master).map_err(std::io::Error::from)?;
     let name = ptsname(&master, Vec::new()).map_err(std::io::Error::from)?;
-    let slave = rustix::fs::open(name.as_c_str(), OFlags::RDWR | OFlags::NOCTTY, Mode::empty()).map_err(std::io::Error::from)?;
+    let slave = rustix::fs::open(
+        name.as_c_str(),
+        OFlags::RDWR | OFlags::NOCTTY,
+        Mode::empty(),
+    )
+    .map_err(std::io::Error::from)?;
     let _ = fcntl_setfd(&master, FdFlags::CLOEXEC);
     let _ = fcntl_setfd(&slave, FdFlags::CLOEXEC);
-    let ws = Winsize { ws_row: height, ws_col: width, ws_xpixel: 0, ws_ypixel: 0 };
+    let ws = Winsize {
+        ws_row: height,
+        ws_col: width,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
     let _ = rustix::termios::tcsetwinsize(&slave, ws);
     Ok((master, slave, name.to_string_lossy().into_owned()))
 }
@@ -542,14 +635,30 @@ impl AsFd for JobRead {
 
 /// One reader thread for all the streams of a job, polled together in stream order (stdout, then
 /// stderr): the order of the callbacks and of the EOFs is that of the descriptors.
-fn spawn_readers(shared: Arc<Mutex<Shared>>, id: u64, mut files: Vec<(u8, JobRead)>) -> std::thread::JoinHandle<()> {
+fn spawn_readers(
+    shared: Arc<Mutex<Shared>>,
+    id: u64,
+    mut files: Vec<(u8, JobRead)>,
+) -> std::thread::JoinHandle<()> {
     std::thread::spawn(move || {
         let mut buf = [0u8; 8192];
         while !files.is_empty() {
             let ready: Vec<usize> = {
-                let mut fds: Vec<PollFd<'_>> = files.iter().map(|(_, f)| PollFd::new(f, PollFlags::IN)).collect();
+                let mut fds: Vec<PollFd<'_>> = files
+                    .iter()
+                    .map(|(_, f)| PollFd::new(f, PollFlags::IN))
+                    .collect();
                 match rustix::event::poll(&mut fds, None) {
-                    Ok(_) => fds.iter().enumerate().filter(|(_, p)| p.revents().intersects(PollFlags::IN | PollFlags::HUP | PollFlags::ERR | PollFlags::NVAL)).map(|(i, _)| i).collect(),
+                    Ok(_) => fds
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, p)| {
+                            p.revents().intersects(
+                                PollFlags::IN | PollFlags::HUP | PollFlags::ERR | PollFlags::NVAL,
+                            )
+                        })
+                        .map(|(i, _)| i)
+                        .collect(),
                     Err(rustix::io::Errno::INTR) => continue,
                     Err(_) => break,
                 }
@@ -563,7 +672,14 @@ fn spawn_readers(shared: Arc<Mutex<Shared>>, id: u64, mut files: Vec<(u8, JobRea
                         done[i] = true;
                         push(&shared, Event::Eof { id, stream: s });
                     }
-                    Ok(n) => push(&shared, Event::Data { id, stream: s, bytes: buf[..n].to_vec() }),
+                    Ok(n) => push(
+                        &shared,
+                        Event::Data {
+                            id,
+                            stream: s,
+                            bytes: buf[..n].to_vec(),
+                        },
+                    ),
                     Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
                     Err(_) => {
                         done[i] = true;
@@ -693,22 +809,24 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
         e.error("E475: Invalid argument: terminal/pty job cannot be detached");
         return Value::Int(0);
     }
-    let env_map = match create_environment(e, env_dict.as_ref(), clear_env, pty, term_name.as_deref()) {
-        Ok(env) => env,
-        Err(()) => return Value::Int(0),
-    };
+    let env_map =
+        match create_environment(e, env_dict.as_ref(), clear_env, pty, term_name.as_deref()) {
+            Ok(env) => env,
+            Err(()) => return Value::Int(0),
+        };
 
     // The streams that are read: a callback, or the options dictionary for a buffered stream.
-    let make_reader = |kind: &'static str, cb: &Option<Value>, buffered: bool, opts: &Option<Dict>| -> Reader {
-        let mut r = Reader::new(kind);
-        r.buffered = buffered;
-        r.cb = cb.clone();
-        if buffered && cb.is_none() {
-            r.self_dict = opts.clone();
-        }
-        r.active = buffered || cb.is_some();
-        r
-    };
+    let make_reader =
+        |kind: &'static str, cb: &Option<Value>, buffered: bool, opts: &Option<Dict>| -> Reader {
+            let mut r = Reader::new(kind);
+            r.buffered = buffered;
+            r.cb = cb.clone();
+            if buffered && cb.is_none() {
+                r.self_dict = opts.clone();
+            }
+            r.active = buffered || cb.is_some();
+            r
+        };
     let out = make_reader("stdout", &on_stdout, out_buffered, &opts);
     let mut err = make_reader("stderr", &on_stderr, err_buffered, &opts);
     if pty {
@@ -726,7 +844,10 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
         match open_pty(width, height) {
             Ok(x) => (Some(x.0), Some(x.1), Some(x.2)),
             Err(err) => {
-                e.error(format!("E903: Process failed to start: {err}: \"{}\"", argv[0]));
+                e.error(format!(
+                    "E903: Process failed to start: {err}: \"{}\"",
+                    argv[0]
+                ));
                 return Value::Int(-1);
             }
         }
@@ -741,9 +862,18 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
     cmd.env_clear();
     cmd.envs(env_map);
     if let Some(slave) = &slave {
-        let s0 = slave.as_fd().try_clone_to_owned().expect("a dup of the pty");
-        let s1 = slave.as_fd().try_clone_to_owned().expect("a dup of the pty");
-        let s2 = slave.as_fd().try_clone_to_owned().expect("a dup of the pty");
+        let s0 = slave
+            .as_fd()
+            .try_clone_to_owned()
+            .expect("a dup of the pty");
+        let s1 = slave
+            .as_fd()
+            .try_clone_to_owned()
+            .expect("a dup of the pty");
+        let s2 = slave
+            .as_fd()
+            .try_clone_to_owned()
+            .expect("a dup of the pty");
         cmd.stdin(Stdio::from(s0));
         cmd.stdout(Stdio::from(s1));
         cmd.stderr(Stdio::from(s2));
@@ -760,7 +890,11 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
     } else {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
-        cmd.stdin(if stdin_null { Stdio::null() } else { Stdio::piped() });
+        cmd.stdin(if stdin_null {
+            Stdio::null()
+        } else {
+            Stdio::piped()
+        });
         if out.active {
             cmd.stdout(Stdio::piped());
         } else {
@@ -782,7 +916,10 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
             if err.raw_os_error() == Some(libc::ENOENT) {
                 msg = "no such file or directory".into();
             }
-            e.error(format!("E903: Process failed to start: {msg}: \"{}\"", argv[0]));
+            e.error(format!(
+                "E903: Process failed to start: {msg}: \"{}\"",
+                argv[0]
+            ));
             return Value::Int(-1);
         }
     };
@@ -868,13 +1005,17 @@ pub(super) fn f_jobstop(e: &mut Editor, a: &[Value]) -> Value {
         e.error("E474: Invalid argument");
         return Value::Int(0);
     };
-    let Some(j) = e.job_by_id(id) else { return Value::Int(0) };
+    let Some(j) = e.job_by_id(id) else {
+        return Value::Int(0);
+    };
     if j.stopping || j.status.is_some() {
         return Value::Int(0);
     }
     let pty = j.pty;
     let pid = j.pid;
-    let Some(pos) = e.jobs.jobs.iter().position(|j| j.id == id as u64) else { return Value::Int(0) };
+    let Some(pos) = e.jobs.jobs.iter().position(|j| j.id == id as u64) else {
+        return Value::Int(0);
+    };
     e.jobs.jobs[pos].stopping = true;
     if let Some(pid) = Pid::from_raw(pid) {
         if pty {
@@ -911,7 +1052,8 @@ pub(super) fn f_jobresize(e: &mut Editor, a: &[Value]) -> Value {
     if e.check_secure() {
         return Value::Int(0);
     }
-    let (Value::Int(id), Value::Int(w), Value::Int(h)) = (a[0].clone(), a[1].clone(), a[2].clone()) else {
+    let (Value::Int(id), Value::Int(w), Value::Int(h)) = (a[0].clone(), a[1].clone(), a[2].clone())
+    else {
         e.error("E474: Invalid argument");
         return Value::Int(0);
     };
@@ -932,7 +1074,12 @@ pub(super) fn f_jobresize(e: &mut Editor, a: &[Value]) -> Value {
         return Value::Int(0);
     }
     if let Some(m) = &j.master {
-        let ws = Winsize { ws_row: h as u16, ws_col: w as u16, ws_xpixel: 0, ws_ypixel: 0 };
+        let ws = Winsize {
+            ws_row: h as u16,
+            ws_col: w as u16,
+            ws_xpixel: 0,
+            ws_ypixel: 0,
+        };
         let _ = rustix::termios::tcsetwinsize(m, ws);
     }
     Value::Int(1)
@@ -968,7 +1115,12 @@ pub(super) fn f_jobwait(e: &mut Editor, a: &[Value]) -> Value {
             plan.push(None);
             continue;
         };
-        let info = e.jobs.jobs.iter().find(|j| j.id == u).map(|j| (j.stopping, j.status));
+        let info = e
+            .jobs
+            .jobs
+            .iter()
+            .find(|j| j.id == u)
+            .map(|j| (j.stopping, j.status));
         match info {
             Some((true, _)) => {
                 // `proc_wait(.., -1, NULL)`: wait for the process without running its callbacks.
@@ -1131,7 +1283,15 @@ pub(in crate::editor) fn chan_info_dict(e: &Editor, id: i64) -> Option<DictMap> 
     let j = e.job_by_id(id)?;
     let mut d = DictMap::new();
     d.insert("id".into(), Value::Int(id));
-    d.insert("argv".into(), Value::list(j.argv.iter().map(|s| Value::Str(s.as_str().into())).collect()));
+    d.insert(
+        "argv".into(),
+        Value::list(
+            j.argv
+                .iter()
+                .map(|s| Value::Str(s.as_str().into()))
+                .collect(),
+        ),
+    );
     d.insert("mode".into(), Value::Str("bytes".into()));
     d.insert("stream".into(), Value::Str("job".into()));
     if let Some(t) = &j.tty_name {
@@ -1142,7 +1302,10 @@ pub(in crate::editor) fn chan_info_dict(e: &Editor, id: i64) -> Option<DictMap> 
 
 pub(super) fn f_nvim_get_chan_info(e: &mut Editor, a: &[Value]) -> Value {
     let Value::Int(id) = a[0] else {
-        return super::usercmd::api_err(e, "Wrong type for argument 1 when calling nvim_get_chan_info, expecting Integer");
+        return super::usercmd::api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_get_chan_info, expecting Integer",
+        );
     };
     match chan_info_dict(e, id) {
         Some(d) => Value::dict(d),
@@ -1195,9 +1358,16 @@ pub(super) fn f_wait(e: &mut Editor, a: &[Value]) -> Value {
         if timeout > 0 && start.elapsed() >= Duration::from_millis(timeout as u64) {
             return Value::Int(-1);
         }
-        let left = if timeout > 0 { Duration::from_millis(timeout as u64).saturating_sub(start.elapsed()) } else { Duration::from_millis(interval as u64) };
+        let left = if timeout > 0 {
+            Duration::from_millis(timeout as u64).saturating_sub(start.elapsed())
+        } else {
+            Duration::from_millis(interval as u64)
+        };
         let since_eval = Duration::from_millis(interval as u64).saturating_sub(last_eval.elapsed());
-        let step = left.min(since_eval).min(Duration::from_millis(1)).max(Duration::from_millis(1));
+        let step = left
+            .min(since_eval)
+            .min(Duration::from_millis(1))
+            .max(Duration::from_millis(1));
         std::thread::sleep(step);
         let ran = e.run_scheduled();
         evaluate = ran || last_eval.elapsed() >= Duration::from_millis(interval as u64);
@@ -1217,7 +1387,9 @@ fn eval_condition(e: &mut Editor, v: &Value) -> Result<bool, ()> {
             }
         },
         _ => {
-            let Some(s) = e.str_chk(v) else { return Err(()) };
+            let Some(s) = e.str_chk(v) else {
+                return Err(());
+            };
             let s = s.trim_start();
             if s.is_empty() {
                 return Err(());
@@ -1247,14 +1419,20 @@ mod tests {
     use super::*;
     use crate::editor::tests::{ed, script};
 
-    #[cfg_attr(miri, ignore = "forks and execs a child process (pty pre_exec setsid/TIOCSCTTY), C code Miri cannot run")]
+    #[cfg_attr(
+        miri,
+        ignore = "forks and execs a child process (pty pre_exec setsid/TIOCSCTTY), C code Miri cannot run"
+    )]
     #[test]
     fn a_pty_job_runs_and_answers_its_size() {
         let mut e = ed("");
         e.command("let g:o = []");
         e.command("let g:j = jobstart(['/bin/sh', '-c', 'stty size'], {'pty': 1, 'width': 30, 'height': 8, 'stdout_buffered': 1, 'on_stdout': {id, d, ev -> add(g:o, d)}})");
         assert_eq!(script(&mut e, &["echo string(jobwait([g:j]))"]), "[0]");
-        assert_eq!(script(&mut e, &["sleep 20m", "echo string(g:o)"]), "[['8 30\r', '']]");
+        assert_eq!(
+            script(&mut e, &["sleep 20m", "echo string(g:o)"]),
+            "[['8 30\r', '']]"
+        );
     }
 
     #[cfg_attr(miri, ignore = "spawns a child process, no unsafe in rim")]
@@ -1275,7 +1453,10 @@ mod tests {
             }
         }));
         e.command("sleep 1000m");
-        assert_eq!(script(&mut e, &["echo string(g:o)"]), "[[3, ['hi'], 'stdout']]");
+        assert_eq!(
+            script(&mut e, &["echo string(g:o)"]),
+            "[[3, ['hi'], 'stdout']]"
+        );
     }
 
     #[cfg_attr(miri, ignore = "spawns a child process, no unsafe in rim")]
@@ -1283,7 +1464,13 @@ mod tests {
     fn a_job_that_cannot_be_spawned_is_e903() {
         let mut e = ed("");
         assert_eq!(
-            script(&mut e, &["set shell=/nonexistent_shell_xyz", "let g:r = jobstart('echo hi')"]),
+            script(
+                &mut e,
+                &[
+                    "set shell=/nonexistent_shell_xyz",
+                    "let g:r = jobstart('echo hi')"
+                ]
+            ),
             "E903: Process failed to start: no such file or directory: \"/nonexistent_shell_xyz\""
         );
         assert_eq!(script(&mut e, &["echo g:r"]), "-1");

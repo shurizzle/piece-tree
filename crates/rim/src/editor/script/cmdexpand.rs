@@ -63,7 +63,13 @@ impl Editor {
     // shortcut: `checkhealth`, `locale`, `syntax`, `mapping`, `help`, `lua` and the runtime directories (`compiler`,
     // `filetype`, `keymap`, `packadd`, `runtime`) list nothing, `sign` only its subcommands, until rim has what they list.
     fn generic(&self, kind: &str, pat: &str) -> Option<Generic> {
-        let g = |items: Vec<String>, ic: bool, escaped: bool| Generic { items, ic, escaped, sort: true, funcsort: false };
+        let g = |items: Vec<String>, ic: bool, escaped: bool| Generic {
+            items,
+            ic,
+            escaped,
+            sort: true,
+            funcsort: false,
+        };
         let s = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         Some(match kind {
             "command" => {
@@ -84,31 +90,73 @@ impl Editor {
             ),
             "mapclear" => g(s(&["<buffer>"]), true, true),
             "messages" => g(s(&["clear"]), true, true),
-            "history" => g(s(&[":", "=", "@", ">", "?", "/", "cmd", "search", "expr", "input", "debug", "all"]), true, true),
+            "history" => g(
+                s(&[
+                    ":", "=", "@", ">", "?", "/", "cmd", "search", "expr", "input", "debug", "all",
+                ]),
+                true,
+                true,
+            ),
             "syntime" => g(s(&["on", "off", "clear", "report"]), true, true),
             "retab" => g(s(&["-indentonly"]), true, true),
             "breakpoint" => g(s(&["expr", "file", "func", "here"]), true, true),
-            "sign" => g(s(&["define", "jump", "list", "place", "undefine", "unplace"]), true, true),
+            "sign" => g(
+                s(&["define", "jump", "list", "place", "undefine", "unplace"]),
+                true,
+                true,
+            ),
             "highlight" => g(self.hl_groups.group_names(), true, false),
-            "event" => g(super::auevents::EVENT_NAMES.iter().map(|e| e.0.to_string()).collect(), true, false),
+            "event" => g(
+                super::auevents::EVENT_NAMES
+                    .iter()
+                    .map(|e| e.0.to_string())
+                    .collect(),
+                true,
+                false,
+            ),
             "augroup" => g(self.au.augroup_names(), true, false),
-            "environment" => g(std::env::vars_os().map(|(k, _)| k.to_string_lossy().into_owned()).collect(), true, true),
+            "environment" => g(
+                std::env::vars_os()
+                    .map(|(k, _)| k.to_string_lossy().into_owned())
+                    .collect(),
+                true,
+                true,
+            ),
             "user" => g(system_users(), true, false),
             "arglist" => g(self.arg_names(), true, false),
             "scriptnames" => {
                 let names = self.script_names();
                 let mut ids: Vec<_> = names.keys().copied().collect();
                 ids.sort_unstable();
-                Generic { items: ids.into_iter().map(|i| names[&i].clone()).collect(), ic: true, escaped: false, sort: false, funcsort: false }
+                Generic {
+                    items: ids.into_iter().map(|i| names[&i].clone()).collect(),
+                    ic: true,
+                    escaped: false,
+                    sort: false,
+                    funcsort: false,
+                }
             }
-            "function" => Generic { items: self.function_names(pat), ic: false, escaped: true, sort: true, funcsort: true },
+            "function" => Generic {
+                items: self.function_names(pat),
+                ic: false,
+                escaped: true,
+                sort: true,
+                funcsort: true,
+            },
             "var" => g(self.var_names(pat), false, true),
             "expression" => {
                 let mut v = self.function_names(pat);
                 v.extend(self.var_names(pat));
-                Generic { items: v, ic: false, escaped: true, sort: true, funcsort: true }
+                Generic {
+                    items: v,
+                    ic: false,
+                    escaped: true,
+                    sort: true,
+                    funcsort: true,
+                }
             }
-            "checkhealth" | "locale" | "syntax" | "mapping" | "help" | "lua" | "compiler" | "filetype" | "keymap" | "packadd" | "runtime" => g(Vec::new(), true, false),
+            "checkhealth" | "locale" | "syntax" | "mapping" | "help" | "lua" | "compiler"
+            | "filetype" | "keymap" | "packadd" | "runtime" => g(Vec::new(), true, false),
             _ => return None,
         })
     }
@@ -123,23 +171,43 @@ impl Editor {
             if f.flags & FC_DICT != 0 || f.name.starts_with("<lambda>") {
                 continue;
             }
-            let paren = if !f.varargs && f.args.is_empty() { "()" } else { "(" };
-            let g = if gp && !f.name.starts_with('<') { "g:" } else { "" };
+            let paren = if !f.varargs && f.args.is_empty() {
+                "()"
+            } else {
+                "("
+            };
+            let g = if gp && !f.name.starts_with('<') {
+                "g:"
+            } else {
+                ""
+            };
             v.push(format!("{g}{}{paren}", f.name));
         }
-        v.extend(super::funcs::builtin_names().map(|(n, max)| format!("{n}({}", if max == 0 { ")" } else { "" })));
+        v.extend(
+            super::funcs::builtin_names()
+                .map(|(n, max)| format!("{n}({}", if max == 0 { ")" } else { "" })),
+        );
         v
     }
 
     /// `get_user_var_name`: the global variables (with `g:` when the pattern has it), then those of `b:`, `w:`, `t:` and `v:`.
     fn var_names(&self, pat: &str) -> Vec<String> {
         let gp = if pat.starts_with("g:") { "g:" } else { "" };
-        let mut v: Vec<String> = self.vars.borrow().keys().map(|k| format!("{gp}{k}")).collect();
+        let mut v: Vec<String> = self
+            .vars
+            .borrow()
+            .keys()
+            .map(|k| format!("{gp}{k}"))
+            .collect();
         self.buf.sync_tick();
         v.extend(self.buf.vars.borrow().keys().map(|k| format!("b:{k}")));
         v.extend(self.win.vars.borrow().keys().map(|k| format!("w:{k}")));
         v.extend(self.tab_vars.borrow().keys().map(|k| format!("t:{k}")));
-        v.extend(super::vimvars::VIMVARS.iter().map(|(n, _, _)| format!("v:{n}")));
+        v.extend(
+            super::vimvars::VIMVARS
+                .iter()
+                .map(|(n, _, _)| format!("v:{n}")),
+        );
         v
     }
 
@@ -150,8 +218,18 @@ impl Editor {
         let mut items: Vec<String> = if self.wild_fuzzy() && !pat.is_empty() {
             super::super::wild::fuzzy_filter(g.items, pat)
         } else {
-            let re = if pat.is_empty() { None } else { Some(crate::editor::bufarg::vim_regex_ic(&addstar(pat, false), g.ic || self.ignorecase_pat(pat))?) };
-            g.items.into_iter().filter(|s| !s.is_empty() && re.as_ref().is_none_or(|r| r.is_match(s))).collect()
+            let re = if pat.is_empty() {
+                None
+            } else {
+                Some(crate::editor::bufarg::vim_regex_ic(
+                    &addstar(pat, false),
+                    g.ic || self.ignorecase_pat(pat),
+                )?)
+            };
+            g.items
+                .into_iter()
+                .filter(|s| !s.is_empty() && re.as_ref().is_none_or(|r| r.is_match(s)))
+                .collect()
         };
         if g.escaped {
             items = items.iter().map(|s| escaped(s)).collect();
@@ -168,12 +246,23 @@ impl Editor {
 
     /// `ExpandUserDefined` (`custom`: the lines the function returns that match `pat`) and `ExpandUserList` (`customlist`: the
     /// Strings of the List it returns). The function gets `pat`, the line and the cursor column.
-    pub(in crate::editor) fn expand_user(&mut self, list: bool, func: &str, pat: &str, line: &str, col: usize) -> Option<Vec<String>> {
+    pub(in crate::editor) fn expand_user(
+        &mut self,
+        list: bool,
+        func: &str,
+        pat: &str,
+        line: &str,
+        col: usize,
+    ) -> Option<Vec<String>> {
         // `call_user_expand_func`: no function, no call.
         if func.is_empty() {
             return None;
         }
-        let args = vec![Value::Str(pat.into()), Value::Str(line.into()), Value::Int(col as i64)];
+        let args = vec![
+            Value::Str(pat.into()),
+            Value::Str(line.into()),
+            Value::Int(col as i64),
+        ];
         // `call_user_expand_func`: `call_func` gives the error of a call that fails.
         let r = match self.call(func, args) {
             Ok(r) => r,
@@ -183,17 +272,47 @@ impl Editor {
             }
         };
         match r {
-            Value::List(l) if list => Some(l.borrow().to_vec().into_iter().filter_map(|v| if let Value::Str(s) = v { Some(s.to_string()) } else { None }).collect()),
+            Value::List(l) if list => Some(
+                l.borrow()
+                    .to_vec()
+                    .into_iter()
+                    .filter_map(|v| {
+                        if let Value::Str(s) = v {
+                            Some(s.to_string())
+                        } else {
+                            None
+                        }
+                    })
+                    .collect(),
+            ),
             Value::Str(s) if !list => {
                 if self.wild_fuzzy() && !pat.is_empty() {
-                    return Some(super::super::wild::fuzzy_filter(s.split('\n').filter(|l| !l.is_empty()).map(String::from).collect(), pat));
+                    return Some(super::super::wild::fuzzy_filter(
+                        s.split('\n')
+                            .filter(|l| !l.is_empty())
+                            .map(String::from)
+                            .collect(),
+                        pat,
+                    ));
                 }
-                let re = if pat.is_empty() { None } else { Some(crate::editor::bufarg::vim_regex_ic(&addstar(pat, true), self.ignorecase_pat(pat))?) };
+                let re = if pat.is_empty() {
+                    None
+                } else {
+                    Some(crate::editor::bufarg::vim_regex_ic(
+                        &addstar(pat, true),
+                        self.ignorecase_pat(pat),
+                    )?)
+                };
                 let body = s.strip_suffix('\n').unwrap_or(&s);
                 if body.is_empty() {
                     return Some(Vec::new());
                 }
-                Some(body.split('\n').filter(|l| re.as_ref().is_none_or(|r| r.is_match(l))).map(String::from).collect())
+                Some(
+                    body.split('\n')
+                        .filter(|l| re.as_ref().is_none_or(|r| r.is_match(l)))
+                        .map(String::from)
+                        .collect(),
+                )
             }
             _ => None,
         }
@@ -207,7 +326,12 @@ fn system_users() -> Vec<String> {
         .unwrap_or_default()
         .lines()
         .filter(|l| !l.starts_with('#'))
-        .filter_map(|l| l.split(':').next().filter(|n| !n.is_empty()).map(String::from))
+        .filter_map(|l| {
+            l.split(':')
+                .next()
+                .filter(|n| !n.is_empty())
+                .map(String::from)
+        })
         .collect()
 }
 
@@ -225,24 +349,42 @@ pub(super) fn f_getcompletion(e: &mut Editor, a: &[Value]) -> Value {
         return fail;
     };
     let pat = pat.to_string();
-    let list = |items: Vec<String>| Value::list(items.into_iter().map(|n| Value::Str(n.into())).collect());
+    let list =
+        |items: Vec<String>| Value::list(items.into_iter().map(|n| Value::Str(n.into())).collect());
     if kind == "cmdline" {
-        return list(e.path_candidates(&pat, !filtered).or_else(|| e.candidates(&pat)).map(|c| c.items).unwrap_or_default());
+        return list(
+            e.path_candidates(&pat, !filtered)
+                .or_else(|| e.candidates(&pat))
+                .map(|c| c.items)
+                .unwrap_or_default(),
+        );
     }
     if let Some(c) = e.path_kind_candidates(&kind, &pat, 0, !filtered) {
         return list(c.items);
     }
-    let custom = kind.strip_prefix("custom,").map(|f| (false, f)).or_else(|| kind.strip_prefix("customlist,").map(|f| (true, f)));
+    let custom = kind
+        .strip_prefix("custom,")
+        .map(|f| (false, f))
+        .or_else(|| kind.strip_prefix("customlist,").map(|f| (true, f)));
     if let Some((is_list, func)) = custom {
         let func = func.to_string();
-        return list(e.expand_user(is_list, &func, &pat, &pat, 0).unwrap_or_default());
+        return list(
+            e.expand_user(is_list, &func, &pat, &pat, 0)
+                .unwrap_or_default(),
+        );
     }
-    if !super::usercmd::COMPLETE.contains(&kind.as_str()) || matches!(kind.as_str(), "custom" | "customlist") {
+    if !super::usercmd::COMPLETE.contains(&kind.as_str())
+        || matches!(kind.as_str(), "custom" | "customlist")
+    {
         e.error(format!("E475: Invalid argument: {kind}"));
         return fail;
     }
     if let Some(items) = e.expand_generic(&kind, &pat) {
         return list(items);
     }
-    list(e.ucmd_kind_candidates(&kind, &pat, &pat, 0).map(|c| c.items).unwrap_or_default())
+    list(
+        e.ucmd_kind_candidates(&kind, &pat, &pat, 0)
+            .map(|c| c.items)
+            .unwrap_or_default(),
+    )
 }

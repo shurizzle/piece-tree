@@ -67,13 +67,17 @@ fn key(name: char) -> char {
 
 impl Registers {
     fn touch(&mut self, target: char) {
-        self.meta.insert(target, (super::undo::now(), Default::default()));
+        self.meta
+            .insert(target, (super::undo::now(), Default::default()));
     }
 
     /// Appends `reg` to the register of the uppercase `name`; the register after it.
     fn append(&mut self, name: char, reg: Reg) -> Reg {
         let k = key(name);
-        let e = self.map.entry(k).or_insert(Reg { text: String::new(), kind: reg.kind });
+        let e = self.map.entry(k).or_insert(Reg {
+            text: String::new(),
+            kind: reg.kind,
+        });
         // Appending lines to characters makes the register linewise, like vim.
         if reg.kind == RegKind::Line && e.kind != RegKind::Line && !e.text.is_empty() {
             e.text.push('\n');
@@ -115,7 +119,11 @@ impl Registers {
     /// The lines of register `name` as `y_array` has them, and its type.
     fn lines_of(&self, key: char) -> Option<(Vec<String>, RegKind)> {
         let r = self.map.get(&key)?;
-        let body = if r.kind == RegKind::Line { r.text.strip_suffix('\n').unwrap_or(&r.text) } else { &r.text };
+        let body = if r.kind == RegKind::Line {
+            r.text.strip_suffix('\n').unwrap_or(&r.text)
+        } else {
+            &r.text
+        };
         Some((body.split('\n').map(str::to_string).collect(), r.kind))
     }
 
@@ -130,7 +138,11 @@ impl Registers {
             .chain('a'..='z')
             .chain(['-', '*', '+'])
             .map(|name| {
-                let k = if name == '"' { self.prev.unwrap_or('0') } else { name };
+                let k = if name == '"' {
+                    self.prev.unwrap_or('0')
+                } else {
+                    name
+                };
                 (name, k, self.lines_of(k))
             })
             .collect()
@@ -138,14 +150,24 @@ impl Registers {
 
     /// `op_global_reg_iter`: the registers ShaDa keeps (`0`-`9`, `a`-`z`, `-`) that hold something (`reg_empty`), with their lines,
     /// their type and whether the unnamed register stands for them.
-    pub fn saved(&mut self) -> Vec<(char, Vec<String>, RegKind, bool, i64, super::buffers::AdditionalData)> {
+    pub fn saved(
+        &mut self,
+    ) -> Vec<(
+        char,
+        Vec<String>,
+        RegKind,
+        bool,
+        i64,
+        super::buffers::AdditionalData,
+    )> {
         self.sync();
         ('0'..='9')
             .chain('a'..='z')
             .chain(['-'])
             .filter_map(|c| {
                 let (lines, kind) = self.lines_of(c)?;
-                let empty = lines.is_empty() || (lines.len() == 1 && kind == RegKind::Char && lines[0].is_empty());
+                let empty = lines.is_empty()
+                    || (lines.len() == 1 && kind == RegKind::Char && lines[0].is_empty());
                 (!empty).then(|| {
                     let (ts, ad) = self.meta.get(&c).cloned().unwrap_or_default();
                     (c, lines, kind, self.prev == Some(c), ts, ad)
@@ -169,7 +191,14 @@ impl Registers {
     }
 
     /// `op_reg_set` from a ShaDa entry: the timestamp and additional data are those of the entry.
-    pub fn set_reg_shada(&mut self, name: char, reg: Reg, unnamed: bool, timestamp: i64, additional: super::buffers::AdditionalData) -> bool {
+    pub fn set_reg_shada(
+        &mut self,
+        name: char,
+        reg: Reg,
+        unnamed: bool,
+        timestamp: i64,
+        additional: super::buffers::AdditionalData,
+    ) -> bool {
         if !self.set_reg(name, reg, unnamed) {
             return false;
         }
@@ -228,7 +257,11 @@ impl Registers {
         let must_append = append || name.is_ascii_uppercase();
         let target = if name == '"' { '0' } else { key(name) };
         // `init_write_reg`: a register that is not appended to is freed first.
-        let old = if must_append { self.lines_of(target) } else { None };
+        let old = if must_append {
+            self.lines_of(target)
+        } else {
+            None
+        };
         let (mut lines, old_kind) = old.unwrap_or((Vec::new(), RegKind::Char));
         let old_size = lines.len();
         let str_list = matches!(src, RegSource::Lines(_));
@@ -236,14 +269,24 @@ impl Registers {
             RegSource::Str(t) => t.ends_with(['\n', '\r']),
             RegSource::Lines(_) => false,
         };
-        let yt = if yt == YType::Unknown { if str_list || ends_nl { YType::Line } else { YType::Char } } else { yt };
+        let yt = if yt == YType::Unknown {
+            if str_list || ends_nl {
+                YType::Line
+            } else {
+                YType::Char
+            }
+        } else {
+            yt
+        };
         // 0.13 `mb_string2cells`: the width of the `strtrans()` text (`^M` is 2 cells).
         let mut maxlen = 0usize;
         match &src {
             RegSource::Lines(l) => {
                 for x in l {
                     if matches!(yt, YType::Block(_)) {
-                        maxlen = maxlen.max(super::graphemes::count_cells(&super::messages::trans(x, false)));
+                        maxlen = maxlen.max(super::graphemes::count_cells(
+                            &super::messages::trans(x, false),
+                        ));
                     }
                     lines.push(x.clone());
                 }
@@ -268,10 +311,14 @@ impl Registers {
                 let end = t.len();
                 let mut first = append_first;
                 while start < end + usize::from(extraline) {
-                    let line_end = t[start.min(end)..].find('\n').map_or(end, |i| start.min(end) + i);
+                    let line_end = t[start.min(end)..]
+                        .find('\n')
+                        .map_or(end, |i| start.min(end) + i);
                     let line = &t[start.min(end)..line_end];
                     if matches!(yt, YType::Block(_)) {
-                        maxlen = maxlen.max(super::graphemes::count_cells(&super::messages::trans(line, false)));
+                        maxlen = maxlen.max(super::graphemes::count_cells(
+                            &super::messages::trans(line, false),
+                        ));
                     }
                     if first {
                         if let Some(last) = lines.last_mut() {
@@ -292,9 +339,18 @@ impl Registers {
             return;
         }
         let reg = match yt {
-            YType::Char | YType::Unknown => Reg { text: lines.join("\n"), kind: RegKind::Char },
-            YType::Line => Reg { text: lines.iter().map(|l| format!("{l}\n")).collect(), kind: RegKind::Line },
-            YType::Block(w) => Reg { text: lines.join("\n"), kind: RegKind::Block(w.unwrap_or(maxlen.wrapping_sub(1))) },
+            YType::Char | YType::Unknown => Reg {
+                text: lines.join("\n"),
+                kind: RegKind::Char,
+            },
+            YType::Line => Reg {
+                text: lines.iter().map(|l| format!("{l}\n")).collect(),
+                kind: RegKind::Line,
+            },
+            YType::Block(w) => Reg {
+                text: lines.join("\n"),
+                kind: RegKind::Block(w.unwrap_or(maxlen.wrapping_sub(1))),
+            },
         };
         if matches!(name, '+' | '*') {
             self.clipboard = Some(reg.text.clone());
@@ -314,7 +370,13 @@ impl Registers {
     /// The value of the last expression (register `=`), apart from the unnamed register.
     pub fn set_expr(&mut self, text: String) {
         self.expr_line = None;
-        self.map.insert('=', Reg { text, kind: RegKind::Char });
+        self.map.insert(
+            '=',
+            Reg {
+                text,
+                kind: RegKind::Char,
+            },
+        );
         self.touch('=');
     }
 
@@ -378,7 +440,13 @@ impl Registers {
     /// break, to the numbered history; a delete inside a line with no register goes to `-`.
     /// `reg_one` is `oap->use_reg_one`: the motion was `n`, `N`, `%`, `(`, `)`, `{` or `}`.
     /// The register written last (the one `TextYankPost` tells of), None for the black hole.
-    pub fn store(&mut self, name: Option<char>, reg: Reg, yank: bool, reg_one: bool) -> Option<char> {
+    pub fn store(
+        &mut self,
+        name: Option<char>,
+        reg: Reg,
+        yank: bool,
+        reg_one: bool,
+    ) -> Option<char> {
         self.sync();
         if yank {
             return self.yank_into(name, reg);
@@ -421,9 +489,15 @@ impl Registers {
     /// registers stay as they are.
     pub fn set_macro(&mut self, name: char, text: String) {
         self.sync();
-        let e = self.map.entry(key(name)).or_insert(Reg { text: String::new(), kind: RegKind::Char });
+        let e = self.map.entry(key(name)).or_insert(Reg {
+            text: String::new(),
+            kind: RegKind::Char,
+        });
         if name.is_ascii_lowercase() {
-            *e = Reg { text, kind: RegKind::Char };
+            *e = Reg {
+                text,
+                kind: RegKind::Char,
+            };
         } else {
             e.text.push_str(&text);
         }
@@ -437,7 +511,10 @@ impl Registers {
 pub fn parse_osc52_reply(bytes: &[u8]) -> Option<String> {
     let start = bytes.windows(5).rposition(|w| w == b"\x1b]52;")?;
     let body = &bytes[start + 5..];
-    let end = body.iter().position(|&b| b == 0x07).or_else(|| body.windows(2).position(|w| w == b"\x1b\\"))?;
+    let end = body
+        .iter()
+        .position(|&b| b == 0x07)
+        .or_else(|| body.windows(2).position(|w| w == b"\x1b\\"))?;
     // `c;` or another selection before the data.
     let data = &body[body[..end].iter().position(|&b| b == b';')? + 1..end];
     String::from_utf8(STANDARD.decode(data).ok()?).ok()
@@ -505,23 +582,55 @@ impl super::Editor {
             put_cells(&mut row, text, &mut (cols as i64 - 6));
             rows.push(row);
         };
-        if let Some(t) = self.last_insert.clone().filter(|t| asked('.') && !self.message_filtered(t)) {
+        if let Some(t) = self
+            .last_insert
+            .clone()
+            .filter(|t| asked('.') && !self.message_filtered(t))
+        {
             // (`skip_esc`: the Esc that ends it is not shown.)
-            dis(&mut rows, "  c  \".   ", t.strip_suffix('\x1b').unwrap_or(&t));
+            dis(
+                &mut rows,
+                "  c  \".   ",
+                t.strip_suffix('\x1b').unwrap_or(&t),
+            );
         }
-        if let Some(t) = self.last_cmdline().map(str::to_string).filter(|t| asked(':') && !self.message_filtered(t)) {
+        if let Some(t) = self
+            .last_cmdline()
+            .map(str::to_string)
+            .filter(|t| asked(':') && !self.message_filtered(t))
+        {
             dis(&mut rows, "  c  \":   ", &t);
         }
-        if let Some(t) = self.buf.path_name().filter(|t| asked('%') && !self.message_filtered(t)) {
+        if let Some(t) = self
+            .buf
+            .path_name()
+            .filter(|t| asked('%') && !self.message_filtered(t))
+        {
             dis(&mut rows, "  c  \"%   ", &t);
         }
-        if let Some(t) = self.win.alt.and_then(|id| self.buffer(id)).and_then(|b| b.path_name()).filter(|t| asked('#') && !self.message_filtered(t)) {
+        if let Some(t) = self
+            .win
+            .alt
+            .and_then(|id| self.buffer(id))
+            .and_then(|b| b.path_name())
+            .filter(|t| asked('#') && !self.message_filtered(t))
+        {
             dis(&mut rows, "  c  \"#   ", &t);
         }
-        if let Some(t) = self.last_search.as_ref().map(|s| s.pat.clone()).filter(|t| asked('/') && !self.message_filtered(t)) {
+        if let Some(t) = self
+            .last_search
+            .as_ref()
+            .map(|s| s.pat.clone())
+            .filter(|t| asked('/') && !self.message_filtered(t))
+        {
             dis(&mut rows, "  c  \"/   ", &t);
         }
-        if let Some(t) = self.regs.expr_line.clone().filter(|t| asked('=') && !self.message_filtered(t)) {
+        if let Some(t) = self
+            .regs
+            .expr_line
+            .clone()
+            .filter(|t| asked('=') && !self.message_filtered(t))
+        {
             dis(&mut rows, "  c  \"=   ", &t);
         }
         self.info_rows_each_marked(rows);
@@ -534,8 +643,15 @@ fn put_cells(out: &mut super::messages::MsgBuf, text: &str, n: &mut i64) -> bool
     for g in super::graphemes::iter(text) {
         let c = g.chars().next().unwrap_or(' ');
         // (`transchar` draws a Tab as it is for the text; a message shows it `^I`.)
-        let t = if c == '\t' { Some("^I".to_string()) } else { super::graphemes::transchar(c) };
-        let cells = t.as_ref().map_or_else(|| super::graphemes::count_cells(&c.to_string()), String::len);
+        let t = if c == '\t' {
+            Some("^I".to_string())
+        } else {
+            super::graphemes::transchar(c)
+        };
+        let cells = t.as_ref().map_or_else(
+            || super::graphemes::count_cells(&c.to_string()),
+            String::len,
+        );
         *n -= cells as i64;
         if *n < 0 {
             return false;
@@ -554,64 +670,144 @@ mod tests {
     use super::*;
 
     fn chars(text: &str) -> Reg {
-        Reg { text: text.into(), kind: RegKind::Char }
+        Reg {
+            text: text.into(),
+            kind: RegKind::Char,
+        }
     }
 
     fn text(r: &Registers, name: char) -> Option<&str> {
         r.peek(name).map(|r| r.text.as_str())
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn yanks_deletes_and_named_registers() {
         let mut r = Registers::default();
         r.store(None, chars("y1"), true, false);
-        assert_eq!((text(&r, '"'), text(&r, '0'), text(&r, '1')), (Some("y1"), Some("y1"), None));
+        assert_eq!(
+            (text(&r, '"'), text(&r, '0'), text(&r, '1')),
+            (Some("y1"), Some("y1"), None)
+        );
         for i in 1..=10 {
-            r.store(None, Reg { text: format!("d{i}\n"), kind: RegKind::Line }, false, false);
+            r.store(
+                None,
+                Reg {
+                    text: format!("d{i}\n"),
+                    kind: RegKind::Line,
+                },
+                false,
+                false,
+            );
         }
-        assert_eq!((text(&r, '1'), text(&r, '9'), text(&r, '0')), (Some("d10\n"), Some("d2\n"), Some("y1")));
+        assert_eq!(
+            (text(&r, '1'), text(&r, '9'), text(&r, '0')),
+            (Some("d10\n"), Some("d2\n"), Some("y1"))
+        );
         // A delete inside a line is the small delete register, no history.
         r.store(None, chars("s"), false, false);
-        assert_eq!((text(&r, '-'), text(&r, '"'), text(&r, '1')), (Some("s"), Some("s"), Some("d10\n")));
+        assert_eq!(
+            (text(&r, '-'), text(&r, '"'), text(&r, '1')),
+            (Some("s"), Some("s"), Some("d10\n"))
+        );
         // The black hole changes nothing, a named register takes a delete and the history too over a line break.
         r.store(Some('_'), chars("x"), false, false);
         assert_eq!(text(&r, '"'), Some("s"));
         r.store(Some('a'), chars("n"), true, false);
-        assert_eq!((text(&r, 'a'), text(&r, '"'), text(&r, '0')), (Some("n"), Some("n"), Some("y1")));
+        assert_eq!(
+            (text(&r, 'a'), text(&r, '"'), text(&r, '0')),
+            (Some("n"), Some("n"), Some("y1"))
+        );
         r.store(Some('A'), chars("m"), false, false);
-        assert_eq!((text(&r, 'a'), text(&r, '"'), text(&r, '1')), (Some("nm"), Some("nm"), Some("d10\n")));
+        assert_eq!(
+            (text(&r, 'a'), text(&r, '"'), text(&r, '1')),
+            (Some("nm"), Some("nm"), Some("d10\n"))
+        );
         // A named register is the unnamed one until the history takes the delete (not when it appended).
-        r.store(Some('c'), Reg { text: "l1\n".into(), kind: RegKind::Line }, false, false);
-        assert_eq!((text(&r, 'c'), text(&r, '1'), text(&r, '"')), (Some("l1\n"), Some("l1\n"), Some("l1\n")));
-        r.store(Some('A'), Reg { text: "l2\n".into(), kind: RegKind::Line }, false, false);
-        assert_eq!((text(&r, '1'), text(&r, '"')), (Some("l2\n"), text(&r, 'a')));
+        r.store(
+            Some('c'),
+            Reg {
+                text: "l1\n".into(),
+                kind: RegKind::Line,
+            },
+            false,
+            false,
+        );
+        assert_eq!(
+            (text(&r, 'c'), text(&r, '1'), text(&r, '"')),
+            (Some("l1\n"), Some("l1\n"), Some("l1\n"))
+        );
+        r.store(
+            Some('A'),
+            Reg {
+                text: "l2\n".into(),
+                kind: RegKind::Line,
+            },
+            false,
+            false,
+        );
+        assert_eq!(
+            (text(&r, '1'), text(&r, '"')),
+            (Some("l2\n"), text(&r, 'a'))
+        );
         r.store(Some('a'), chars("n"), true, false);
         r.store(Some('A'), chars("m"), true, false);
-        r.store(Some('A'), Reg { text: "l\n".into(), kind: RegKind::Line }, true, false);
-        assert_eq!(r.get('a'), Some(&Reg { text: "nm\nl\n".into(), kind: RegKind::Line }));
+        r.store(
+            Some('A'),
+            Reg {
+                text: "l\n".into(),
+                kind: RegKind::Line,
+            },
+            true,
+            false,
+        );
+        assert_eq!(
+            r.get('a'),
+            Some(&Reg {
+                text: "nm\nl\n".into(),
+                kind: RegKind::Line
+            })
+        );
         r.store(Some('B'), chars("b"), true, false);
         assert_eq!(text(&r, 'b'), Some("b"));
         r.store(Some('"'), chars("q"), true, false);
         assert_eq!(text(&r, '0'), Some("q"));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn clipboard_register() {
         let mut r = Registers::default();
         r.store(Some('*'), chars("hi"), true, false);
-        assert_eq!((r.clipboard.as_deref(), text(&r, '"')), (Some("hi"), Some("hi")));
+        assert_eq!(
+            (r.clipboard.as_deref(), text(&r, '"')),
+            (Some("hi"), Some("hi"))
+        );
         assert_eq!(osc52("hi"), "\x1b]52;c;aGk=\x07");
         // Writing does not make `"+` readable: reads go to the terminal.
         assert_eq!(r.get('+'), None);
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn osc52_replies() {
-        assert_eq!(parse_osc52_reply(b"\x1b]52;c;aGk=\x07").as_deref(), Some("hi"));
-        assert_eq!(parse_osc52_reply(b"junk\x1b]52;p;aGk=\x1b\\").as_deref(), Some("hi"));
+        assert_eq!(
+            parse_osc52_reply(b"\x1b]52;c;aGk=\x07").as_deref(),
+            Some("hi")
+        );
+        assert_eq!(
+            parse_osc52_reply(b"junk\x1b]52;p;aGk=\x1b\\").as_deref(),
+            Some("hi")
+        );
         assert_eq!(parse_osc52_reply(b"\x1b]52;c;aGk=").as_deref(), None);
         assert_eq!(parse_osc52_reply(b"\x1b]52;c;!!\x07").as_deref(), None);
         assert_eq!(parse_osc52_reply(b"\x1b]52;c;/w==\x07").as_deref(), None);

@@ -38,8 +38,12 @@ pub(super) fn f_histadd(e: &mut Editor, a: &[Value]) -> Value {
     if e.check_secure() {
         return int(0);
     }
-    let Some(name) = e.str_chk(&a[0]) else { return int(0) };
-    let Some(t) = cmdhist::get_histtype(&name, hist_firstc(e)) else { return int(0) };
+    let Some(name) = e.str_chk(&a[0]) else {
+        return int(0);
+    };
+    let Some(t) = cmdhist::get_histtype(&name, hist_firstc(e)) else {
+        return int(0);
+    };
     let item = e.tv_str(&a[1]);
     if item.is_empty() {
         return int(0);
@@ -51,7 +55,9 @@ pub(super) fn f_histadd(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `histdel({history} [, {item}])`: all of it, the entry with that index, or every entry the pattern matches.
 pub(super) fn f_histdel(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(name) = e.str_chk(&a[0]) else { return int(0) };
+    let Some(name) = e.str_chk(&a[0]) else {
+        return int(0);
+    };
     let t = cmdhist::get_histtype(&name, hist_firstc(e));
     let done = match a.get(1) {
         None => t.is_some_and(|t| e.history.clear(t)),
@@ -61,7 +67,9 @@ pub(super) fn f_histdel(e: &mut Editor, a: &[Value]) -> Value {
             match t {
                 // `del_history_entry`: the case always matters.
                 Some(t) if !pat.is_empty() && e.history.has_entries(t) => match Regex::new(&pat) {
-                    Ok(re) => e.history.del_matching(t, |s| Text::from(s).find_from(&re, 0).is_some()),
+                    Ok(re) => e
+                        .history
+                        .del_matching(t, |s| Text::from(s).find_from(&re, 0).is_some()),
                     Err(_) => {
                         e.error(format!("E383: Invalid search string: {pat}"));
                         false
@@ -76,7 +84,9 @@ pub(super) fn f_histdel(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `histget({history} [, {index}])`: the newest entry by default; empty for none.
 pub(super) fn f_histget(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(name) = e.str_chk(&a[0]) else { return string("") };
+    let Some(name) = e.str_chk(&a[0]) else {
+        return string("");
+    };
     let Some(t) = cmdhist::get_histtype(&name, hist_firstc(e)) else {
         // `-1` is no history: `calc_hist_idx` finds nothing, also after reading the index.
         if let Some(v) = a.get(1) {
@@ -96,7 +106,9 @@ pub(super) fn f_histget(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `histnr({history})`: the number of the newest entry, -1 for none or an invalid history.
 pub(super) fn f_histnr(e: &mut Editor, a: &[Value]) -> Value {
-    let t = e.str_chk(&a[0]).and_then(|name| cmdhist::get_histtype(&name, hist_firstc(e)));
+    let t = e
+        .str_chk(&a[0])
+        .and_then(|name| cmdhist::get_histtype(&name, hist_firstc(e)));
     int(t.map_or(-1, |t| e.history.newest(t)))
 }
 
@@ -107,7 +119,9 @@ fn os_getenv(name: &str) -> Option<String> {
     if name.is_empty() {
         return None;
     }
-    std::env::var_os(name).filter(|v| !v.is_empty()).map(|v| v.to_string_lossy().into_owned())
+    std::env::var_os(name)
+        .filter(|v| !v.is_empty())
+        .map(|v| v.to_string_lossy().into_owned())
 }
 
 /// `getenv({name})`: v:null when not set.
@@ -123,7 +137,11 @@ pub(super) fn f_setenv(e: &mut Editor, a: &[Value]) -> Value {
     if e.check_secure() {
         return int(0);
     }
-    let val = if matches!(a[1], Value::None) { None } else { Some(e.tv_str(&a[1])) };
+    let val = if matches!(a[1], Value::None) {
+        None
+    } else {
+        Some(e.tv_str(&a[1]))
+    };
     // `os_setenv` fails without a message where the system refuses the name.
     let _ = super::set_env(&name, val.as_deref());
     int(0)
@@ -133,7 +151,8 @@ pub(super) fn f_setenv(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_environ(_: &mut Editor, _: &[Value]) -> Value {
     let mut d = DictMap::new();
     for (k, v) in std::env::vars_os() {
-        d.entry(RcStr::from_utf8_lossy(k.as_bytes())).or_insert_with(|| Value::Str(RcStr::from_utf8_lossy(v.as_bytes())));
+        d.entry(RcStr::from_utf8_lossy(k.as_bytes()))
+            .or_insert_with(|| Value::Str(RcStr::from_utf8_lossy(v.as_bytes())));
     }
     Value::dict(d)
 }
@@ -160,7 +179,11 @@ const APPNAME: &str = "rim";
 
 /// `concat_fnames(dir, name, true)`.
 fn concat_fnames(dir: &str, name: &str) -> String {
-    if dir.is_empty() || dir.ends_with('/') { format!("{dir}{name}") } else { format!("{dir}/{name}") }
+    if dir.is_empty() || dir.ends_with('/') {
+        format!("{dir}{name}")
+    } else {
+        format!("{dir}/{name}")
+    }
 }
 
 /// `stdpaths_get_xdg_var`: the variable, empty when set to nothing, else the default (the directory of `tempname()`,
@@ -191,23 +214,36 @@ fn xdg_var(env: &str, default: Option<&str>) -> String {
 
 /// `stdpath('log')`.
 pub(in crate::editor) fn stdpath_log() -> String {
-    concat_fnames(&concat_fnames(&xdg_var("XDG_STATE_HOME", Some("~/.local/state")), APPNAME), "logs")
+    concat_fnames(
+        &concat_fnames(&xdg_var("XDG_STATE_HOME", Some("~/.local/state")), APPNAME),
+        "logs",
+    )
 }
 
 /// `stdpath({what})`.
 pub(super) fn f_stdpath(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(what) = e.str_chk(&a[0]) else { return string("") };
+    let Some(what) = e.str_chk(&a[0]) else {
+        return string("");
+    };
     let home = |env, default| concat_fnames(&xdg_var(env, Some(default)), APPNAME);
     let dirs = |env, default| {
         let v = xdg_var(env, Some(default));
-        Value::list(v.split(':').filter(|d| !d.is_empty()).map(|d| string(concat_fnames(d, APPNAME))).collect())
+        Value::list(
+            v.split(':')
+                .filter(|d| !d.is_empty())
+                .map(|d| string(concat_fnames(d, APPNAME)))
+                .collect(),
+        )
     };
     match what.as_str() {
         "config" => string(home("XDG_CONFIG_HOME", "~/.config")),
         "data" => string(home("XDG_DATA_HOME", "~/.local/share")),
         "cache" => string(home("XDG_CACHE_HOME", "~/.cache")),
         "state" => string(home("XDG_STATE_HOME", "~/.local/state")),
-        "log" => string(concat_fnames(&home("XDG_STATE_HOME", "~/.local/state"), "logs")),
+        "log" => string(concat_fnames(
+            &home("XDG_STATE_HOME", "~/.local/state"),
+            "logs",
+        )),
         "run" => string(xdg_var("XDG_RUNTIME_DIR", None)),
         "config_dirs" => dirs("XDG_CONFIG_DIRS", "/etc/xdg/"),
         "data_dirs" => dirs("XDG_DATA_DIRS", "/usr/local/share/:/usr/share/"),
@@ -228,7 +264,9 @@ static TEMPDIR: Mutex<(Option<String>, u64)> = Mutex::new((None, 0));
 fn vim_mktempdir() -> Option<String> {
     use std::os::unix::fs::{DirBuilderExt, MetadataExt};
     // `os_get_username`: slashes would make more levels.
-    let user = std::env::var("USER").unwrap_or_default().replace(['/', '\\'], "_");
+    let user = std::env::var("USER")
+        .unwrap_or_default()
+        .replace(['/', '\\'], "_");
     for dir in ["$TMPDIR", "/tmp", ".", "~"] {
         let tmp = super::docmd::expand_env(dir);
         if !Path::new(&tmp).is_dir() {
@@ -238,22 +276,32 @@ fn vim_mktempdir() -> Option<String> {
         let _ = std::fs::DirBuilder::new().mode(0o700).create(&root);
         // SAFETY: `getuid` only reads the id of the process.
         let uid = unsafe { libc::getuid() };
-        let valid = std::fs::metadata(&root).is_ok_and(|m| m.is_dir() && m.uid() == uid && m.mode() & 0o777 == 0o700);
+        let valid = std::fs::metadata(&root)
+            .is_ok_and(|m| m.is_dir() && m.uid() == uid && m.mode() & 0o777 == 0o700);
         if !valid {
             root.truncate(root.len() - user.len());
         }
         // `os_mkdtemp`: six random characters, tried until one is new.
-        let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos() as u64);
         for i in 0..100u64 {
-            let mut n = seed ^ (u64::from(std::process::id()) << 32) ^ i.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+            let mut n = seed
+                ^ (u64::from(std::process::id()) << 32)
+                ^ i.wrapping_mul(0x9e37_79b9_7f4a_7c15);
             let name: String = (0..6)
                 .map(|_| {
-                    let c = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[(n % 62) as usize];
+                    let c = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+                        [(n % 62) as usize];
                     n /= 62;
                     c as char
                 })
                 .collect();
-            let path = if valid { concat_fnames(&root, &name) } else { format!("{root}{name}") };
+            let path = if valid {
+                concat_fnames(&root, &name)
+            } else {
+                format!("{root}{name}")
+            };
             match std::fs::DirBuilder::new().mode(0o700).create(&path) {
                 Ok(()) => return Some(format!("{path}/")),
                 Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -298,7 +346,9 @@ pub(in crate::editor) fn vim_tempname() -> Option<String> {
 
 /// `uv_fs_access`.
 fn access(name: &str, mode: libc::c_int) -> bool {
-    let Ok(c) = CString::new(name) else { return false };
+    let Ok(c) = CString::new(name) else {
+        return false;
+    };
     // SAFETY: `c` is a NUL-terminated string that lives across the call; `access` only reads it.
     unsafe { libc::access(c.as_ptr(), mode) == 0 }
 }
@@ -321,12 +371,19 @@ pub(in crate::editor) fn os_can_exe(name: &str) -> Option<String> {
         return is_executable(name).then(|| save_abs_path(name));
     }
     let path = os_getenv("PATH")?;
-    path.split(':').map(|dir| concat_fnames(dir, name)).find(|f| is_executable(f)).map(|f| save_abs_path(&f))
+    path.split(':')
+        .map(|dir| concat_fnames(dir, name))
+        .find(|f| is_executable(f))
+        .map(|f| save_abs_path(&f))
 }
 
 /// `save_abs_path`: a relative name as an absolute one.
 fn save_abs_path(name: &str) -> String {
-    if name.starts_with('/') { name.to_string() } else { super::evalvars::full_name(name, true) }
+    if name.starts_with('/') {
+        name.to_string()
+    } else {
+        super::evalvars::full_name(name, true)
+    }
 }
 
 /// `executable({expr})`.
@@ -341,7 +398,13 @@ pub(super) fn f_executable(e: &mut Editor, a: &[Value]) -> Value {
 /// `exepath({expr})`.
 pub(super) fn f_exepath(e: &mut Editor, a: &[Value]) -> Value {
     // `tv_check_for_nonempty_string_arg`: the type first.
-    if !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0) || !e.check_arg(matches!(&a[0], Value::Str(s) if !s.is_empty()), "E1175: Non-empty string", 0) {
+    if !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0)
+        || !e.check_arg(
+            matches!(&a[0], Value::Str(s) if !s.is_empty()),
+            "E1175: Non-empty string",
+            0,
+        )
+    {
         return int(0);
     }
     let name = e.tv_str(&a[0]);
@@ -351,21 +414,41 @@ pub(super) fn f_exepath(e: &mut Editor, a: &[Value]) -> Value {
 /// `getfperm({fname})`: `rwxr-x---`, empty when there is no such file.
 pub(super) fn f_getfperm(e: &mut Editor, a: &[Value]) -> Value {
     let name = e.tv_str(&a[0]);
-    let Ok(m) = std::fs::metadata(&name) else { return string("") };
+    let Ok(m) = std::fs::metadata(&name) else {
+        return string("");
+    };
     let mode = m.permissions().mode();
-    string((0..9).map(|i| if mode & (1 << (8 - i)) != 0 { b"rwx"[i % 3] as char } else { '-' }).collect::<String>())
+    string(
+        (0..9)
+            .map(|i| {
+                if mode & (1 << (8 - i)) != 0 {
+                    b"rwx"[i % 3] as char
+                } else {
+                    '-'
+                }
+            })
+            .collect::<String>(),
+    )
 }
 
 /// `setfperm({fname}, {mode})`: any character other than `-` sets the bit.
 pub(super) fn f_setfperm(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(name) = e.str_chk(&a[0]) else { return int(0) };
-    let Some(mode_str) = e.str_chk(&a[1]) else { return int(0) };
+    let Some(name) = e.str_chk(&a[0]) else {
+        return int(0);
+    };
+    let Some(mode_str) = e.str_chk(&a[1]) else {
+        return int(0);
+    };
     if mode_str.len() != 9 {
         e.error(format!("E475: Invalid argument: {mode_str}"));
         return int(0);
     }
-    let mode = mode_str.bytes().fold(0, |m, c| m << 1 | u32::from(c != b'-'));
-    int(i64::from(std::fs::set_permissions(&name, std::fs::Permissions::from_mode(mode)).is_ok()))
+    let mode = mode_str
+        .bytes()
+        .fold(0, |m, c| m << 1 | u32::from(c != b'-'));
+    int(i64::from(
+        std::fs::set_permissions(&name, std::fs::Permissions::from_mode(mode)).is_ok(),
+    ))
 }
 
 /// `getftime({fname})`: the time of the last change in seconds, -1 when there is no such file.
@@ -378,7 +461,9 @@ pub(super) fn f_getftime(e: &mut Editor, a: &[Value]) -> Value {
 /// `getftype({fname})`: the kind of the file itself (a link is not followed).
 pub(super) fn f_getftype(e: &mut Editor, a: &[Value]) -> Value {
     let name = e.tv_str(&a[0]);
-    let Ok(m) = std::fs::symlink_metadata(&name) else { return string("") };
+    let Ok(m) = std::fs::symlink_metadata(&name) else {
+        return string("");
+    };
     let t = m.file_type();
     string(if t.is_file() {
         "file"
@@ -495,7 +580,8 @@ fn tail(s: &str) -> usize {
 fn resolve(fname: &str) -> Option<String> {
     let mut p = fname.to_string();
     let b = p.as_bytes();
-    let relative_to_current = b.first() == Some(&b'.') && (b.get(1) == Some(&b'/') || (b.get(1) == Some(&b'.') && b.get(2) == Some(&b'/')));
+    let relative_to_current = b.first() == Some(&b'.')
+        && (b.get(1) == Some(&b'/') || (b.get(1) == Some(&b'.') && b.get(2) == Some(&b'/')));
     let has_trailing_sep = p.len() > 1 && p.ends_with('/');
     if has_trailing_sep {
         // The slash breaks `readlink`.
@@ -569,7 +655,10 @@ fn resolve(fname: &str) -> Option<String> {
     }
     if !has_trailing_sep && p.ends_with('/') {
         // `path_tail_with_sep`: the slashes at the end go, but not the one of the root.
-        let keep = p.trim_end_matches('/').len().max(usize::from(p.starts_with('/')));
+        let keep = p
+            .trim_end_matches('/')
+            .len()
+            .max(usize::from(p.starts_with('/')));
         p.truncate(keep);
     }
     Some(p)
@@ -588,53 +677,79 @@ pub(super) fn f_resolve(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `chdir({dir} [, {scope}])`: the directory before, empty when it did not change.
 pub(super) fn f_chdir(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Str(dir) = &a[0] else { return string("") };
+    if e.check_secure() {
+        return string("");
+    }
+    let Value::Str(dir) = &a[0] else {
+        return string("");
+    };
     let dir = dir.to_string();
     let cwd = crate::editor::buffers::cwd().unwrap_or_default();
     let scope = match a.get(1) {
         Some(v) => {
             let s = e.tv_str(v);
-            if !matches!(s.as_str(), "global" | "tabpage" | "window") {
+            if !matches!(s.as_str(), "global" | "tabpage" | "window" | "buffer") {
                 // The directory before is already the value.
                 e.error(format!("E475: Invalid value for argument scope: {s}"));
                 return string(cwd);
             }
             s
         }
+        None if e.buf.localdir.is_some() => "buffer".to_string(),
         None if e.win.localdir.is_some() => "window".to_string(),
         None if e.tp_localdir.is_some() => "tabpage".to_string(),
         None => "global".to_string(),
     };
-    string(if e.changedir_func(&dir, &scope) { cwd } else { String::new() })
+    string(if e.do_chdir(&dir, &scope) {
+        cwd
+    } else {
+        String::new()
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[cfg_attr(miri, ignore = "calls foreign C code: gethostname, getuid and access of libc")]
+    #[cfg_attr(
+        miri,
+        ignore = "calls foreign C code: gethostname, getuid and access of libc"
+    )]
     #[test]
     fn libc_calls_answer() {
         assert!(!hostname().is_empty());
-        assert!(access("/", libc::R_OK) && !access("/no/such/file", libc::F_OK) && !access("a\0b", libc::F_OK));
+        assert!(
+            access("/", libc::R_OK)
+                && !access("/no/such/file", libc::F_OK)
+                && !access("a\0b", libc::F_OK)
+        );
         let d = vim_gettempdir().expect("a temporary directory");
         assert!(d.ends_with('/') && Path::new(&d).is_dir());
         delete_tempdir();
         assert!(!Path::new(&d).exists());
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn resolve_follows_links_one_component_at_a_time() {
         // Canonical: on macOS the temporary directory is under `/var`, a link to `/private/var`, which `resolve` follows.
-let dir = std::env::temp_dir().canonicalize().unwrap().join(format!("rim-resolve-{}", std::process::id()));
+        let dir = std::env::temp_dir()
+            .canonicalize()
+            .unwrap()
+            .join(format!("rim-resolve-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("real/sub")).unwrap();
         std::os::unix::fs::symlink("real", dir.join("l1")).unwrap();
         std::os::unix::fs::symlink("l1/sub", dir.join("l2")).unwrap();
         std::os::unix::fs::symlink("loop", dir.join("loop")).unwrap();
         let d = dir.to_str().unwrap();
-        assert_eq!(resolve(&format!("{d}/l2/x")).unwrap(), format!("{d}/real/sub/x"));
+        assert_eq!(
+            resolve(&format!("{d}/l2/x")).unwrap(),
+            format!("{d}/real/sub/x")
+        );
         assert_eq!(resolve(&format!("{d}/l1/")).unwrap(), format!("{d}/real/"));
         assert_eq!(resolve(&format!("{d}/loop")), None);
         let _ = std::fs::remove_dir_all(&dir);

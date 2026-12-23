@@ -23,7 +23,14 @@ pub(super) enum Adj {
 pub(super) const GONE: usize = usize::MAX;
 
 /// One position through `mark_adjust(first, end, amount, after)`; false when it is deleted.
-pub(super) fn adjust_pos(p: &mut Mark, first: usize, end: usize, amount: Option<isize>, after: isize, kind: Adj) -> bool {
+pub(super) fn adjust_pos(
+    p: &mut Mark,
+    first: usize,
+    end: usize,
+    amount: Option<isize>,
+    after: isize,
+    kind: Adj,
+) -> bool {
     if p.line == GONE {
         return true;
     }
@@ -41,7 +48,14 @@ pub(super) fn adjust_pos(p: &mut Mark, first: usize, end: usize, amount: Option<
 }
 
 /// One position through `mark_col_adjust`.
-fn col_adjust_pos(mk: &mut Mark, lnum: usize, mincol: usize, lnum_amount: isize, col_amount: isize, spaces_removed: usize) {
+fn col_adjust_pos(
+    mk: &mut Mark,
+    lnum: usize,
+    mincol: usize,
+    lnum_amount: isize,
+    col_amount: isize,
+    spaces_removed: usize,
+) {
     if mk.line == lnum && mk.col >= mincol {
         mk.line = mk.line.saturating_add_signed(lnum_amount);
         mk.col = if col_amount < 0 && mk.col <= col_amount.unsigned_abs() {
@@ -67,23 +81,45 @@ impl Editor {
         let text = self.buf.doc.text();
         let off = off.min(text.len());
         let line = text.offset_to_line(off);
-        Mark { line, col: off - text.line_to_offset(line), coladd: 0 }
+        Mark {
+            line,
+            col: off - text.line_to_offset(line),
+            coladd: 0,
+        }
     }
 
     /// Timestamp of a global mark (`namedfm[idx].fmark.timestamp`), resolved or waiting for its buffer.
     pub(in crate::editor) fn file_mark_timestamp(&self, c: char) -> i64 {
-        self.file_mark_meta.get(&c).map_or_else(|| self.pending_marks.get(&c).map_or(0, |p| p.timestamp), |m| m.0)
+        self.file_mark_meta.get(&c).map_or_else(
+            || self.pending_marks.get(&c).map_or(0, |p| p.timestamp),
+            |m| m.0,
+        )
     }
 
     /// `fmarks_check_names`: file marks and jump entries whose file name is this buffer's get its number.
     pub(in crate::editor) fn fmarks_check_names(&mut self, id: usize) {
-        let Some(name) = self.buffer(id).and_then(|b| b.ffname()) else { return };
-        let fname_eq = |a: &str, b: &str| {
-            if super::script::expand::FIC { a.chars().flat_map(char::to_lowercase).eq(b.chars().flat_map(char::to_lowercase)) } else { a == b }
+        let Some(name) = self.buffer(id).and_then(|b| b.ffname()) else {
+            return;
         };
-        let matches: Vec<char> = self.pending_marks.iter().filter(|(_, p)| fname_eq(&name, &p.fname)).map(|(&c, _)| c).collect();
+        let fname_eq = |a: &str, b: &str| {
+            if super::script::expand::FIC {
+                a.chars()
+                    .flat_map(char::to_lowercase)
+                    .eq(b.chars().flat_map(char::to_lowercase))
+            } else {
+                a == b
+            }
+        };
+        let matches: Vec<char> = self
+            .pending_marks
+            .iter()
+            .filter(|(_, p)| fname_eq(&name, &p.fname))
+            .map(|(&c, _)| c)
+            .collect();
         for c in matches {
-            let Some(p) = self.pending_marks.remove(&c) else { continue };
+            let Some(p) = self.pending_marks.remove(&c) else {
+                continue;
+            };
             if let Some(prev) = self.file_mark_owner.insert(c, id)
                 && prev != id
                 && let Some(b) = self.buffer_mut(prev)
@@ -111,7 +147,9 @@ impl Editor {
         if self.file_mark_owner.contains_key(&c) {
             return true;
         }
-        let Some(p) = self.pending_marks.remove(&c) else { return false };
+        let Some(p) = self.pending_marks.remove(&c) else {
+            return false;
+        };
         // `fname2fnum`: only a leading `~/` is expanded.
         let expanded = if let Some(rest) = p.fname.strip_prefix("~/") {
             match std::env::var("HOME").ok().filter(|h| !h.is_empty()) {
@@ -123,7 +161,16 @@ impl Editor {
         };
         let full = super::script::full_name(&expanded, false);
         let path = std::path::PathBuf::from(&full);
-        let (id, created) = if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|bp| super::buffers::same_file(bp, &path))).map(|b| b.id) {
+        let (id, created) = if let Some(id) = self
+            .all_buffers()
+            .iter()
+            .find(|b| {
+                b.path
+                    .as_deref()
+                    .is_some_and(|bp| super::buffers::same_file(bp, &path))
+            })
+            .map(|b| b.id)
+        {
             (id, false)
         } else {
             let id = self.buflist_add_path(path);
@@ -148,12 +195,28 @@ impl Editor {
     pub(super) fn mark_get(&self, m: char) -> Option<Mark> {
         if !matches!(m, '<' | '>') {
             // A window starts with its context mark on the first line (`w_pcmark.lnum = 1`).
-            return self.buf.marks.get(&m).copied().or((m == '\'').then_some(Mark { line: 0, col: 0, coladd: 0 }));
+            return self
+                .buf
+                .marks
+                .get(&m)
+                .copied()
+                .or((m == '\'').then_some(Mark {
+                    line: 0,
+                    col: 0,
+                    coladd: 0,
+                }));
         }
-        let (lo, hi) = (self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied());
+        let (lo, hi) = (
+            self.buf.marks.get(&'<').copied(),
+            self.buf.marks.get(&'>').copied(),
+        );
         match (lo, hi) {
             (Some(a), Some(b)) => {
-                let (first, last) = if (a.line, a.col, a.coladd) <= (b.line, b.col, b.coladd) { (a, b) } else { (b, a) };
+                let (first, last) = if (a.line, a.col, a.coladd) <= (b.line, b.col, b.coladd) {
+                    (a, b)
+                } else {
+                    (b, a)
+                };
                 Some(if m == '<' { first } else { last })
             }
             // Only one end is set: it is both (`getmark_buf`).
@@ -195,11 +258,22 @@ impl Editor {
     pub(super) fn put_mark(&mut self, m: char, line: usize, col: usize) {
         let col = if line < self.line_count() {
             let n = self.line_chars(line);
-            if col <= n { self.offset_of((line, col)) - self.buf.doc.text().line_to_offset(line) } else { self.buf.doc.text().line(line).len() + (col - n) }
+            if col <= n {
+                self.offset_of((line, col)) - self.buf.doc.text().line_to_offset(line)
+            } else {
+                self.buf.doc.text().line(line).len() + (col - n)
+            }
         } else {
             col
         };
-        self.buf.marks.insert(m, Mark { line, col, coladd: 0 });
+        self.buf.marks.insert(
+            m,
+            Mark {
+                line,
+                col,
+                coladd: 0,
+            },
+        );
         if matches!(m, '"' | '^' | '.' | 'a'..='z' | 'A'..='Z' | '0'..='9') {
             self.note_mark(m);
         }
@@ -253,16 +327,28 @@ impl Editor {
             '`' | '\'' | 'a'..='z' | '[' | ']' | '"' | 'A'..='Z' | '0'..='9' => {}
             '<' | '>' => {
                 // `mark_set`: `vi_start`/`vi_end` are set apart; the other end is not set (lnum 0), and `vi_mode` defaults to `v`.
-                let gone = Mark { line: GONE, col: 0, coladd: 0 };
+                let gone = Mark {
+                    line: GONE,
+                    col: 0,
+                    coladd: 0,
+                };
                 self.buf.last_visual = Some(match self.buf.last_visual {
-                    Some((k, a, b)) => (k, if c == '<' { mk } else { a }, if c == '>' { mk } else { b }),
+                    Some((k, a, b)) => (
+                        k,
+                        if c == '<' { mk } else { a },
+                        if c == '>' { mk } else { b },
+                    ),
                     None if c == '<' => (crate::editor::VKind::Char, mk, gone),
                     None => (crate::editor::VKind::Char, gone, mk),
                 });
             }
             _ => return false,
         }
-        if matches!(c, 'A'..='Z' | '0'..='9') && let Some(prev) = self.file_mark_owner.insert(c, self.buf.id) && prev != self.buf.id && let Some(b) = self.buffer_mut(prev) {
+        if matches!(c, 'A'..='Z' | '0'..='9')
+            && let Some(prev) = self.file_mark_owner.insert(c, self.buf.id)
+            && prev != self.buf.id
+            && let Some(b) = self.buffer_mut(prev)
+        {
             b.marks.remove(&c);
         }
         let key = if c == '`' { '\'' } else { c };
@@ -285,7 +371,9 @@ impl Editor {
 
     /// `setmark_pos` in buffer `id` that is not the current one: false when it does not exist or the name is none.
     fn set_mark_pos_other(&mut self, c: char, mk: Mark, unset: bool, id: usize) -> bool {
-        let Some(b) = self.buffer_mut(id) else { return false };
+        let Some(b) = self.buffer_mut(id) else {
+            return false;
+        };
         match c {
             'a'..='z' | '[' | ']' | '"' | 'A'..='Z' | '0'..='9' => {}
             '<' | '>' => {
@@ -300,13 +388,18 @@ impl Editor {
             b.mark_meta.remove(&c);
         } else {
             b.marks.insert(c, mk);
-            b.mark_meta.insert(c, (super::undo::now(), Default::default()));
+            b.mark_meta
+                .insert(c, (super::undo::now(), Default::default()));
         }
         if matches!(c, 'A'..='Z' | '0'..='9') {
             self.pending_marks.remove(&c);
-            self.file_mark_meta.insert(c, (super::undo::now(), Default::default()));
+            self.file_mark_meta
+                .insert(c, (super::undo::now(), Default::default()));
         }
-        if matches!(c, 'A'..='Z' | '0'..='9') && let Some(prev) = self.file_mark_owner.insert(c, id) && prev != id {
+        if matches!(c, 'A'..='Z' | '0'..='9')
+            && let Some(prev) = self.file_mark_owner.insert(c, id)
+            && prev != id
+        {
             if prev == self.buf.id {
                 self.buf.marks.remove(&c);
             } else if let Some(p) = self.buffer_mut(prev) {
@@ -330,7 +423,14 @@ impl Editor {
                 }
             }
             // `b_last_cursor.mark.lnum = 1`.
-            self.buf.marks.insert('"', Mark { line: 0, col: 0, coladd: 0 });
+            self.buf.marks.insert(
+                '"',
+                Mark {
+                    line: 0,
+                    col: 0,
+                    coladd: 0,
+                },
+            );
             // The index of the window stays (`w_changelistidx`).
             self.buf.changes.clear();
             self.buf.changes_meta.clear();
@@ -342,7 +442,17 @@ impl Editor {
         if arg.is_empty() {
             return Err("E471: Argument required".into());
         }
-        let class = |c: char| if c.is_ascii_lowercase() { 1 } else if c.is_ascii_digit() { 2 } else if c.is_ascii_uppercase() { 3 } else { 0 };
+        let class = |c: char| {
+            if c.is_ascii_lowercase() {
+                1
+            } else if c.is_ascii_digit() {
+                2
+            } else if c.is_ascii_uppercase() {
+                3
+            } else {
+                0
+            }
+        };
         let invalid = |rest: &str| format!("E475: Invalid argument: {rest}");
         let mut it = arg.char_indices().peekable();
         while let Some((i, c)) = it.next() {
@@ -368,15 +478,21 @@ impl Editor {
                             self.markset_au(m, 0, 0, id);
                         }
                     } else if let Some(owner) = self.file_mark_owner.remove(&m) {
-                        self.file_mark_meta.insert(m, (super::undo::now(), Default::default()));
-                        let had = if owner == id { self.buf.marks.remove(&m) } else { self.buffer_mut(owner).and_then(|b| b.marks.remove(&m)) };
+                        self.file_mark_meta
+                            .insert(m, (super::undo::now(), Default::default()));
+                        let had = if owner == id {
+                            self.buf.marks.remove(&m)
+                        } else {
+                            self.buffer_mut(owner).and_then(|b| b.marks.remove(&m))
+                        };
                         // A mark of a buffer that is gone was still set: Neovim keeps its file name.
                         let alive = self.buffer(owner).is_some();
                         if had.is_some() || !alive {
                             self.markset_au(m, 0, 0, if alive { owner } else { id });
                         }
                     } else if self.pending_marks.remove(&m).is_some() {
-                        self.file_mark_meta.insert(m, (super::undo::now(), Default::default()));
+                        self.file_mark_meta
+                            .insert(m, (super::undo::now(), Default::default()));
                         self.markset_au(m, 0, 0, id);
                     }
                 }
@@ -403,7 +519,10 @@ impl Editor {
     fn del_visual_mark(&mut self, start: bool) {
         let (mut vs, mut ve) = match self.buf.last_visual {
             Some((_, a, c)) => ((a.line != GONE).then_some(a), (c.line != GONE).then_some(c)),
-            None => (self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied()),
+            None => (
+                self.buf.marks.get(&'<').copied(),
+                self.buf.marks.get(&'>').copied(),
+            ),
         };
         let gone = if start { &mut vs } else { &mut ve };
         if gone.take().is_some() {
@@ -417,7 +536,11 @@ impl Editor {
         self.buf.marks.remove(&'>');
         match (vs, ve) {
             (Some(a), Some(c)) => {
-                let (lo, hi) = if (a.line, a.col, a.coladd) <= (c.line, c.col, c.coladd) { (a, c) } else { (c, a) };
+                let (lo, hi) = if (a.line, a.col, a.coladd) <= (c.line, c.col, c.coladd) {
+                    (a, c)
+                } else {
+                    (c, a)
+                };
                 self.buf.marks.insert('<', lo);
                 self.buf.marks.insert('>', hi);
             }
@@ -438,7 +561,11 @@ impl Editor {
         let mut len = 0usize;
         let mut end = s.len();
         for (i, c) in s.char_indices() {
-            len += if c.is_ascii() { 1 } else { super::graphemes::width(&c.to_string(), 1) };
+            len += if c.is_ascii() {
+                1
+            } else {
+                super::graphemes::width(&c.to_string(), 1)
+            };
             if len >= self.cols.saturating_sub(lead_len) {
                 end = i;
                 break;
@@ -465,9 +592,19 @@ impl Editor {
         let asked = |c: char| arg.is_none_or(|a| a.contains(c));
         let mut rows: Vec<super::messages::MsgBuf> = Vec::new();
         let mut did_title = false;
-        let lnum_of = |mk: Mark| if mk.line == GONE { 0 } else { mk.line as i64 + 1 };
+        let lnum_of = |mk: Mark| {
+            if mk.line == GONE {
+                0
+            } else {
+                mk.line as i64 + 1
+            }
+        };
         if asked('\'') {
-            let mk = self.buf.marks.get(&'\'').copied().unwrap_or(Mark { line: 0, col: 0, coladd: 0 });
+            let mk = self.buf.marks.get(&'\'').copied().unwrap_or(Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            });
             self.show_local_mark(&mut rows, &mut did_title, '\'', mk);
         }
         for c in 'a'..='z' {
@@ -482,9 +619,13 @@ impl Editor {
                 continue;
             }
             if let Some(&id) = self.file_mark_owner.get(&c) {
-                let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()) else { continue };
+                let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()) else {
+                    continue;
+                };
                 let current = id == self.buf.id;
-                let Some(name) = self.mark_name(id, lnum_of(mk), 15) else { continue };
+                let Some(name) = self.mark_name(id, lnum_of(mk), 15) else {
+                    continue;
+                };
                 show_one_mark(self, &mut rows, &mut did_title, c, mk, &name, current);
             } else if let Some(p) = self.pending_marks.get(&c).cloned() {
                 show_one_mark(self, &mut rows, &mut did_title, c, p.mark, &p.fname, false);
@@ -499,7 +640,10 @@ impl Editor {
         }
         // `b_visual.vi_start` and `vi_end`: rim keeps the pair sorted, and a lone `'>` is the only end set.
         if asked('<') || asked('>') {
-            let (lo, hi) = (self.buf.marks.get(&'<').copied(), self.buf.marks.get(&'>').copied());
+            let (lo, hi) = (
+                self.buf.marks.get(&'<').copied(),
+                self.buf.marks.get(&'>').copied(),
+            );
             let (start, end) = match (lo, hi) {
                 (Some(a), Some(b)) => {
                     if (a.line, a.col) <= (b.line, b.col) {
@@ -555,7 +699,9 @@ impl Editor {
             if name.is_none() && i == idx {
                 name = Some("-invalid-".into());
             }
-            let Some(name) = name.filter(|n| !self.message_filtered(n)) else { continue };
+            let Some(name) = name.filter(|n| !self.message_filtered(n)) else {
+                continue;
+            };
             let mut row = super::messages::MsgBuf::default();
             let (marker, dist) = (if i == idx { '>' } else { ' ' }, i.abs_diff(idx));
             row.puts(&format!("{marker} {dist:2} {lnum:5} {:4} ", mk.col));
@@ -600,7 +746,9 @@ impl Editor {
     /// `vim.ui.select()` of `ex_oldfiles` in `vim._core.ex_cmd`, without the listing, and edits the file picked.
     pub(super) fn ex_oldfiles(&mut self) {
         let items: Vec<super::script::Value> = match self.vim_vars.borrow().get("oldfiles") {
-            Some(super::script::Value::List(l)) => l.borrow().items.iter().map(|i| i.tv.clone()).collect(),
+            Some(super::script::Value::List(l)) => {
+                l.borrow().items.iter().map(|i| i.tv.clone()).collect()
+            }
             _ => Vec::new(),
         };
         if items.is_empty() {
@@ -613,7 +761,9 @@ impl Editor {
         if self.scripts.cmod_browse {
             self.scripts.cmod_browse = false;
             let names: Vec<String> = items.iter().map(|v| self.tv_str(v)).collect();
-            let Some(i) = super::script::ui_select(self, "Select an oldfile:", &names) else { return };
+            let Some(i) = super::script::ui_select(self, "Select an oldfile:", &names) else {
+                return;
+            };
             let fname = super::script::evalvars::expand_env_save(&names[i]);
             if !self.check_can_set_curbuf(false) {
                 return;
@@ -649,14 +799,35 @@ impl Editor {
         self.got_int = false;
     }
 
-    fn show_local_mark(&self, rows: &mut Vec<super::messages::MsgBuf>, did_title: &mut bool, c: char, mk: Mark) {
-        let lnum = if mk.line == GONE { 0 } else { mk.line as i64 + 1 };
-        show_one_mark(self, rows, did_title, c, mk, &self.mark_line(lnum, 15), true);
+    fn show_local_mark(
+        &self,
+        rows: &mut Vec<super::messages::MsgBuf>,
+        did_title: &mut bool,
+        c: char,
+        mk: Mark,
+    ) {
+        let lnum = if mk.line == GONE {
+            0
+        } else {
+            mk.line as i64 + 1
+        };
+        show_one_mark(
+            self,
+            rows,
+            did_title,
+            c,
+            mk,
+            &self.mark_line(lnum, 15),
+            true,
+        );
     }
 
     /// The buffer a file mark is in, when it is not this one.
     pub(super) fn file_mark_elsewhere(&self, c: char) -> Option<usize> {
-        self.file_mark_owner.get(&c).copied().filter(|&id| id != self.buf.id && self.buffer(id).is_some())
+        self.file_mark_owner
+            .get(&c)
+            .copied()
+            .filter(|&id| id != self.buf.id && self.buffer(id).is_some())
     }
 
     /// The (0-based) line of a file mark that is in another buffer.
@@ -674,8 +845,22 @@ impl Editor {
 
     /// `set_op_marks` for byte columns, `(line, byte)`: Neovim keeps a column inside a multibyte char or past the end of the line.
     pub(super) fn set_op_marks_bytes(&mut self, start: (usize, usize), end: (usize, usize)) {
-        self.buf.marks.insert('[', Mark { line: start.0, col: start.1, coladd: 0 });
-        self.buf.marks.insert(']', Mark { line: end.0, col: end.1, coladd: 0 });
+        self.buf.marks.insert(
+            '[',
+            Mark {
+                line: start.0,
+                col: start.1,
+                coladd: 0,
+            },
+        );
+        self.buf.marks.insert(
+            ']',
+            Mark {
+                line: end.0,
+                col: end.1,
+                coladd: 0,
+            },
+        );
     }
 
     /// `'.`; a command that sets it itself keeps what `end_command` would put there.
@@ -690,19 +875,40 @@ impl Editor {
     /// (`MAXLNUM`); the marks below those lines move `after` lines. `a`-`z`, `'.`, `'^`, `'"` and `''` are deleted with their
     /// line, the others (`ONE_ADJUST_NODEL`: file marks, `'<`, `'>`, the jump and change lists) go to `first`; the cursor of
     /// another window shows on the line before (`ONE_ADJUST_CURSOR`). `'[` and `']` are not adjusted.
-    pub(super) fn mark_adjust(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize) {
+    pub(super) fn mark_adjust(
+        &mut self,
+        first: usize,
+        count: usize,
+        amount: Option<isize>,
+        after: isize,
+    ) {
         self.mark_adjust_tops(first, count, amount, after, true);
     }
 
     /// `mark_adjust`; `tops` is whether the top line of the other windows follows too (a join moves the marks of the line it removes
     /// by `mark_col_adjust`, and the windows by the `del_lines` of it).
-    pub(super) fn mark_adjust_tops(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize, tops: bool) {
+    pub(super) fn mark_adjust_tops(
+        &mut self,
+        first: usize,
+        count: usize,
+        amount: Option<isize>,
+        after: isize,
+        tops: bool,
+    ) {
         self.mark_adjust_ex(first, count, amount, after, tops, true);
     }
 
     /// `mark_adjust_tops`; `folds` is whether the folds follow too (`mark_adjust_nofold` when not: a join deletes the line it joins, which
     /// the marks do not see as one).
-    pub(super) fn mark_adjust_ex(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize, tops: bool, folds: bool) {
+    pub(super) fn mark_adjust_ex(
+        &mut self,
+        first: usize,
+        count: usize,
+        amount: Option<isize>,
+        after: isize,
+        tops: bool,
+        folds: bool,
+    ) {
         if count == 0 && after == 0 {
             return;
         }
@@ -710,7 +916,12 @@ impl Editor {
         // `qf_mark_adjust` of the lists with entries in the buffer (an undo moves them by its own `mark_adjust`, `undoredo_marks`).
         if self.buf.has_qf_entry != 0 && !self.undoing {
             let line2 = i64::try_from(end).unwrap_or(i64::MAX);
-            self.qf_mark_adjust_all(first as i64 + 1, line2, amount.map(|a| a as i64), after as i64);
+            self.qf_mark_adjust_all(
+                first as i64 + 1,
+                line2,
+                amount.map(|a| a as i64),
+                after as i64,
+            );
         }
         if let Some(mut mk) = self.saved_cursor {
             adjust_pos(&mut mk, first, end, amount, after, Adj::NoDel);
@@ -719,8 +930,12 @@ impl Editor {
         self.buf.marks.retain(|&m, mk| match m {
             // `'"` stays where `clrallmarks` put it (`initpos`) until it is set.
             '"' if (mk.line, mk.col) == (0, 0) => true,
-            'a'..='z' | '.' | '^' | '"' | '\'' => adjust_pos(mk, first, end, amount, after, Adj::Del),
-            'A'..='Z' | '0'..='9' | '<' | '>' => adjust_pos(mk, first, end, amount, after, Adj::NoDel),
+            'a'..='z' | '.' | '^' | '"' | '\'' => {
+                adjust_pos(mk, first, end, amount, after, Adj::Del)
+            }
+            'A'..='Z' | '0'..='9' | '<' | '>' => {
+                adjust_pos(mk, first, end, amount, after, Adj::NoDel)
+            }
             _ => true,
         });
         let id = self.buf.id;
@@ -730,8 +945,16 @@ impl Editor {
             }
             // The marks of the tag stack, of the windows that show the buffer (only their line).
             if w.buf == id {
-                for t in w.tagstack.iter_mut().filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0) {
-                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: 0, coladd: 0 };
+                for t in w
+                    .tagstack
+                    .iter_mut()
+                    .filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0)
+                {
+                    let mut mk = Mark {
+                        line: (t.fmark.lnum - 1) as usize,
+                        col: 0,
+                        coladd: 0,
+                    };
                     adjust_pos(&mut mk, first, end, amount, after, Adj::NoDel);
                     t.fmark.lnum = mk.line as i64 + 1;
                 }
@@ -749,7 +972,11 @@ impl Editor {
         }
         // The line each window last had in the buffer (`wi_mark`, 1-based).
         for wi in self.buf.wininfo.iter_mut().filter(|wi| wi.lnum > 0) {
-            let mut mk = Mark { line: wi.lnum - 1, col: wi.col, coladd: 0 };
+            let mut mk = Mark {
+                line: wi.lnum - 1,
+                col: wi.col,
+                coladd: 0,
+            };
             adjust_pos(&mut mk, first, end, amount, after, Adj::Cursor);
             (wi.lnum, wi.col) = (mk.line + 1, mk.col);
         }
@@ -758,17 +985,33 @@ impl Editor {
         }
         // `foldMarkAdjust` for the windows that show the buffer.
         if folds {
-            self.fold_mark_adjust(first as i64 + 1, end.min(super::fold::MAXLNUM as usize) as i64, amount.map(|a| a as i64), after as i64);
+            self.fold_mark_adjust(
+                first as i64 + 1,
+                end.min(super::fold::MAXLNUM as usize) as i64,
+                amount.map(|a| a as i64),
+                after as i64,
+            );
         }
         // adjust diffs (a join, with neither the tops nor the folds, deletes its line for the diffs as `del_lines` does, below)
         let line2 = end.min(super::diff::MAXLNUM as usize) as i64;
         if tops || folds {
-            self.diff_mark_adjust(first as i64 + 1, line2, amount.map_or(super::diff::MAXLNUM, |a| a as i64), after as i64);
+            self.diff_mark_adjust(
+                first as i64 + 1,
+                line2,
+                amount.map_or(super::diff::MAXLNUM, |a| a as i64),
+                after as i64,
+            );
         }
     }
 
     /// The top line of the windows other than the current one (`mark_adjust_internal`): they scroll only so.
-    pub(super) fn adjust_other_tops(&mut self, first: usize, count: usize, amount: Option<isize>, after: isize) {
+    pub(super) fn adjust_other_tops(
+        &mut self,
+        first: usize,
+        count: usize,
+        amount: Option<isize>,
+        after: isize,
+    ) {
         let (end, id) = (first.saturating_add(count), self.buf.id);
         for w in self.windows.iter_mut().filter(|w| w.buf == id) {
             let (line1, line2, top) = (first + 1, end, w.top + 1);
@@ -787,15 +1030,30 @@ impl Editor {
         }
     }
 
-
     /// `mark_col_adjust`: the marks in line `lnum` from column `mincol` on move `lnum_amount` lines and `col_amount` columns.
-    pub(super) fn mark_col_adjust(&mut self, lnum: usize, mincol: usize, lnum_amount: isize, col_amount: isize, spaces_removed: usize) {
+    pub(super) fn mark_col_adjust(
+        &mut self,
+        lnum: usize,
+        mincol: usize,
+        lnum_amount: isize,
+        col_amount: isize,
+        spaces_removed: usize,
+    ) {
         if col_amount == 0 && lnum_amount == 0 {
             return;
         }
-        let one = |mk: &mut Mark| col_adjust_pos(mk, lnum, mincol, lnum_amount, col_amount, spaces_removed);
+        let one = |mk: &mut Mark| {
+            col_adjust_pos(mk, lnum, mincol, lnum_amount, col_amount, spaces_removed)
+        };
         if let Some(mut mk) = self.saved_cursor {
-            col_adjust_pos(&mut mk, lnum, mincol, lnum_amount, col_amount, spaces_removed);
+            col_adjust_pos(
+                &mut mk,
+                lnum,
+                mincol,
+                lnum_amount,
+                col_amount,
+                spaces_removed,
+            );
             self.saved_cursor = Some(mk);
         }
         for (&m, mk) in self.buf.marks.iter_mut() {
@@ -809,8 +1067,16 @@ impl Editor {
                 one(&mut j.1);
             }
             if w.buf == id {
-                for t in w.tagstack.iter_mut().filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0) {
-                    let mut mk = Mark { line: (t.fmark.lnum - 1) as usize, col: t.fmark.col.max(0) as usize, coladd: 0 };
+                for t in w
+                    .tagstack
+                    .iter_mut()
+                    .filter(|t| t.fmark.fnum == id && t.fmark.lnum > 0)
+                {
+                    let mut mk = Mark {
+                        line: (t.fmark.lnum - 1) as usize,
+                        col: t.fmark.col.max(0) as usize,
+                        coladd: 0,
+                    };
                     one(&mut mk);
                     (t.fmark.lnum, t.fmark.col) = (mk.line as i64 + 1, mk.col as i64);
                 }
@@ -842,14 +1108,21 @@ impl Editor {
         for ed in &edits {
             let bs = ed.start as isize - cum;
             cum += ed.new_len as isize - ed.old_len as isize;
-            if ed.start < prev_end || bs < 0 || bs as usize + ed.old_len > before.len() || ed.start + ed.new_len > after.len() {
+            if ed.start < prev_end
+                || bs < 0
+                || bs as usize + ed.old_len > before.len()
+                || ed.start + ed.new_len > after.len()
+            {
                 // Not in order (undo and redo have their own marks code).
                 prev_end = prev_end.max(ed.start + ed.new_len);
                 continue;
             }
             prev_end = ed.start + ed.new_len;
             let bs = bs as usize;
-            let (r, i) = (super::newlines_in(before, bs..bs + ed.old_len), super::newlines_in(&after, ed.start..ed.start + ed.new_len));
+            let (r, i) = (
+                super::newlines_in(before, bs..bs + ed.old_len),
+                super::newlines_in(&after, ed.start..ed.start + ed.new_len),
+            );
             if r == 0 && i == 0 {
                 continue;
             }
@@ -864,7 +1137,12 @@ impl Editor {
                 self.mark_adjust(sl + 1, usize::MAX, Some(ii), 0);
                 continue;
             }
-            let join = !dellines && r == 1 && i == 0 && removed.starts_with('\n') && (self.marks_join || removed[1..].chars().all(|c| c == ' ' || c == '\t')) && matches!(inserted.as_ref(), "" | " ");
+            let join = !dellines
+                && r == 1
+                && i == 0
+                && removed.starts_with('\n')
+                && (self.marks_join || removed[1..].chars().all(|c| c == ' ' || c == '\t'))
+                && matches!(inserted.as_ref(), "" | " ");
             if join {
                 // `do_join` of two lines: the marks of the second line move onto the first, by where its text now is.
                 let (ws, sp) = (removed.len() - 1, inserted.len());
@@ -881,7 +1159,10 @@ impl Editor {
                 if removed.starts_with('\n') && to_end && !self.marks_chardel {
                     // The last lines: the line break before them went with them.
                     self.mark_adjust(sl + 1, r, None, -ri);
-                } else if !self.marks_chardel && sc == 0 && (removed.ends_with('\n') || (to_end && sl == 0)) {
+                } else if !self.marks_chardel
+                    && sc == 0
+                    && (removed.ends_with('\n') || (to_end && sl == 0))
+                {
                     // `deleted_lines_mark`: whole lines (all of them, with no line break at the end). Text from column 0 of a later
                     // line to the end of the buffer is a charwise delete (`vjd` on the last lines), as `dd` there takes the break before.
                     let n = r + usize::from(!removed.ends_with('\n'));
@@ -894,14 +1175,21 @@ impl Editor {
                     }
                     self.mark_col_adjust(sl + 1, 0, -1, sc as isize, 0);
                     self.mark_adjust_ex(sl + 2, usize::MAX, Some(-1), 0, false, false);
-                self.diff_mark_adjust(sl as i64 + 2, sl as i64 + 2, super::diff::MAXLNUM, -1);
+                    self.diff_mark_adjust(sl as i64 + 2, sl as i64 + 2, super::diff::MAXLNUM, -1);
                     self.fold_mark_adjust(sl as i64 + 2, sl as i64 + 2, None, -1);
                     self.adjust_other_tops(sl + 1, 1, None, -1);
                 }
-            } else if ed.old_len == 0 && inserted.ends_with('\n') && sc == 0 && !(self.marks_below && inserted.starts_with('\n')) {
+            } else if ed.old_len == 0
+                && inserted.ends_with('\n')
+                && sc == 0
+                && !(self.marks_below && inserted.starts_with('\n'))
+            {
                 // `appended_lines_mark(sl - 1, i)`.
                 self.mark_adjust(sl, usize::MAX, Some(ii), 0);
-            } else if ed.old_len == 0 && inserted.starts_with('\n') && (before.slice(bs..(bs + 1).min(before.len())) == "\n" || bs == before.len()) {
+            } else if ed.old_len == 0
+                && inserted.starts_with('\n')
+                && (before.slice(bs..(bs + 1).min(before.len())) == "\n" || bs == before.len())
+            {
                 // `appended_lines_mark(sl, i)`: lines opened below the one the cursor is on.
                 self.mark_adjust(sl + 1, usize::MAX, Some(ii), 0);
             } else if r != i {
@@ -920,14 +1208,23 @@ impl Editor {
     }
 
     /// The last char `range` covers, as `decl` finds it from the end of an exclusive range.
-    pub(super) fn range_last_char(&self, range: &Range<usize>, kind: Kind, end_pos_off: usize) -> usize {
+    pub(super) fn range_last_char(
+        &self,
+        range: &Range<usize>,
+        kind: Kind,
+        end_pos_off: usize,
+    ) -> usize {
         match kind {
             Kind::Inclusive => end_pos_off,
             _ => {
                 let text = self.buf.doc.text();
                 let mut p = text.floor_char_boundary(range.end.saturating_sub(1));
                 // `decl` goes back over a line break to the last char of the line before it (an empty line has none: it stays).
-                if p > range.start && text.floor_char_boundary(p + 1) == p + 1 && text.slice(p..p + 1) == "\n" && text.slice(text.floor_char_boundary(p - 1)..p) != "\n" {
+                if p > range.start
+                    && text.floor_char_boundary(p + 1) == p + 1
+                    && text.slice(p..p + 1) == "\n"
+                    && text.slice(text.floor_char_boundary(p - 1)..p) != "\n"
+                {
                     p = text.floor_char_boundary(p - 1);
                 }
                 p.max(range.start)
@@ -967,4 +1264,3 @@ fn show_one_mark(
     }
     rows.push(row);
 }
-

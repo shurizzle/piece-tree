@@ -2,12 +2,16 @@
 
 use std::{ops::Range, ptr, time::Instant};
 
-use regex_cursor::{Cursor, Input, engines::meta, regex_automata::{Anchored, util::interpolate}};
+use regex_cursor::{
+    Cursor, Input,
+    engines::meta,
+    regex_automata::{Anchored, util::interpolate},
+};
 use triomphe::Arc;
 
 use crate::chunk::{Chunk, MAX_ADD_BYTES, count_lf};
-use crate::eol::normalize;
 use crate::document::Edit;
+use crate::eol::normalize;
 use crate::text::Text;
 
 /// The byte ranges of the groups of one match: index 0 is the whole match, `None` a group that took no part in it.
@@ -44,8 +48,14 @@ fn has_newline(h: &regex_syntax::hir::Hir) -> bool {
     match h.kind() {
         HirKind::Empty | HirKind::Look(_) => false,
         HirKind::Literal(l) => l.0.contains(&b'\n'),
-        HirKind::Class(Class::Unicode(c)) => c.ranges().iter().any(|r| r.start() <= '\n' && '\n' <= r.end()),
-        HirKind::Class(Class::Bytes(c)) => c.ranges().iter().any(|r| r.start() <= b'\n' && b'\n' <= r.end()),
+        HirKind::Class(Class::Unicode(c)) => c
+            .ranges()
+            .iter()
+            .any(|r| r.start() <= '\n' && '\n' <= r.end()),
+        HirKind::Class(Class::Bytes(c)) => c
+            .ranges()
+            .iter()
+            .any(|r| r.start() <= b'\n' && b'\n' <= r.end()),
         HirKind::Repetition(r) => has_newline(&r.sub),
         HirKind::Capture(c) => has_newline(&c.sub),
         HirKind::Concat(v) | HirKind::Alternation(v) => v.iter().any(has_newline),
@@ -95,7 +105,12 @@ impl<'a> TextCursor<'a> {
     fn at(text: &'a Text, off: usize) -> Self {
         // The path never holds more than one node per level.
         let path = Vec::with_capacity(tree::height(text.root()).into());
-        let mut c = TextCursor { path, chunk: &[], offset: 0, len: text.len() };
+        let mut c = TextCursor {
+            path,
+            chunk: &[],
+            offset: 0,
+            len: text.len(),
+        };
         let (mut t, mut off) = (text.root(), off);
         while let Some(n) = t.as_deref() {
             c.path.push(n);
@@ -118,14 +133,20 @@ impl<'a> TextCursor<'a> {
     }
 
     fn current(&self) -> &'a Node {
-        self.path.last().expect("a non-empty text has a current piece")
+        self.path
+            .last()
+            .expect("a non-empty text has a current piece")
     }
 
     /// Pushes `n` and then its spine towards `left` (true) or right.
     fn descend(&mut self, mut n: &'a Node, left: bool) {
         loop {
             self.path.push(n);
-            match if left { n.left.as_deref() } else { n.right.as_deref() } {
+            match if left {
+                n.left.as_deref()
+            } else {
+                n.right.as_deref()
+            } {
                 Some(next) => n = next,
                 None => break,
             }
@@ -227,8 +248,20 @@ impl<'a> Until<'a> {
         debug_assert!(window >= 4, "window {window} below a char");
         let inner = TextCursor::at(text, off);
         let (rel, len) = (off - inner.offset, inner.chunk.len());
-        let mut c = Until { inner, window, k: 0, lo: 0, hi: 0, deadline, timed_out: false };
-        let mut k = if rel == len { len.saturating_sub(1) / window } else { rel / window };
+        let mut c = Until {
+            inner,
+            window,
+            k: 0,
+            lo: 0,
+            hi: 0,
+            deadline,
+            timed_out: false,
+        };
+        let mut k = if rel == len {
+            len.saturating_sub(1) / window
+        } else {
+            rel / window
+        };
         // `rel` is a boundary below `(k + 1) * window`, so at most the first char of the next window.
         if rel < len && c.bound(k + 1) == rel {
             k += 1;
@@ -323,7 +356,8 @@ impl Text {
     /// First match starting at or after `off` ("find next"), with the text
     /// before `off` still visible to look-behind assertions such as `\b`.
     pub fn find_from(&self, re: &Regex, off: usize) -> Option<Range<usize>> {
-        re.0.find(Input::new(self.cursor_at(off)).range(off..)).map(|m| m.range())
+        re.0.find(Input::new(self.cursor_at(off)).range(off..))
+            .map(|m| m.range())
     }
 
     /// Matches starting in `range`: leftmost, non-overlapping, searched from `range.start` with
@@ -338,30 +372,61 @@ impl Text {
     /// any other, so a search with no end from the range's start stops by it, and when none is found each
     /// start of the range is tried by an anchored search, as Vim tries each column, for 1 ms: a pattern
     /// whose anchored searches read far (`[\s\S]*?x`) is then searched with no end from the range's start.
-    pub fn find_iter_in<'a>(&'a self, re: &'a Regex, range: Range<usize>) -> impl Iterator<Item = Range<usize>> + 'a {
-        self.find_iter_in_core(re, range, ANCHORED_TIME, None, WINDOW, true).map_while(Result::ok)
+    pub fn find_iter_in<'a>(
+        &'a self,
+        re: &'a Regex,
+        range: Range<usize>,
+    ) -> impl Iterator<Item = Range<usize>> + 'a {
+        self.find_iter_in_core(re, range, ANCHORED_TIME, None, WINDOW, true)
+            .map_while(Result::ok)
     }
 
     /// [`Text::find_iter_in`] for a highlight that has until `deadline` (Neovim's `'redrawtime'` in
     /// `next_search_hl`): once it passed between two matches the iteration ends; a search that runs past
     /// it gives `Err(TimedOut)` and ends it (the clock is read every 256 KiB of text a search reads).
-    pub fn find_iter_in_until<'a>(&'a self, re: &'a Regex, range: Range<usize>, deadline: Instant) -> impl Iterator<Item = Result<Range<usize>, TimedOut>> + 'a {
+    pub fn find_iter_in_until<'a>(
+        &'a self,
+        re: &'a Regex,
+        range: Range<usize>,
+        deadline: Instant,
+    ) -> impl Iterator<Item = Result<Range<usize>, TimedOut>> + 'a {
         self.find_iter_in_core(re, range, ANCHORED_TIME, Some(deadline), WINDOW, true)
     }
 
     /// `find_iter_in` with the time the anchored searches of a start each are given in all.
     #[cfg(test)]
-    pub(crate) fn find_iter_in_for<'a>(&'a self, re: &'a Regex, range: Range<usize>, budget: std::time::Duration) -> impl Iterator<Item = Range<usize>> + 'a {
-        self.find_iter_in_core(re, range, budget, None, WINDOW, true).map_while(Result::ok)
+    pub(crate) fn find_iter_in_for<'a>(
+        &'a self,
+        re: &'a Regex,
+        range: Range<usize>,
+        budget: std::time::Duration,
+    ) -> impl Iterator<Item = Range<usize>> + 'a {
+        self.find_iter_in_core(re, range, budget, None, WINDOW, true)
+            .map_while(Result::ok)
     }
 
     /// The searches read `window` bytes between two looks at the clock; `between`: the deadline is looked at between two searches
     /// too (the tests leave it out to reach a search that times out).
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn find_iter_in_core<'a>(&'a self, re: &'a Regex, range: Range<usize>, budget: std::time::Duration, deadline: Option<Instant>, window: usize, between: bool) -> impl Iterator<Item = Result<Range<usize>, TimedOut>> + 'a {
-        assert!(range.start <= range.end && range.end <= self.len(), "invalid range {range:?}");
+    pub(crate) fn find_iter_in_core<'a>(
+        &'a self,
+        re: &'a Regex,
+        range: Range<usize>,
+        budget: std::time::Duration,
+        deadline: Option<Instant>,
+        window: usize,
+        between: bool,
+    ) -> impl Iterator<Item = Result<Range<usize>, TimedOut>> + 'a {
+        assert!(
+            range.start <= range.end && range.end <= self.len(),
+            "invalid range {range:?}"
+        );
         let end = range.end;
-        let line_end = if end < self.len() { self.line_end(self.offset_to_line(end)) } else { end };
+        let line_end = if end < self.len() {
+            self.line_end(self.offset_to_line(end))
+        } else {
+            end
+        };
         let bound = match re.1 {
             Some(n) => self.ceil_char_boundary(end.saturating_add(n).min(self.len())),
             None => line_end,
@@ -374,19 +439,28 @@ impl Text {
                 .take_while(move |m| m.start < end && !past())
                 .map(Ok)
         });
-        let find = move |at: usize, anchored: bool, to: usize| -> Result<Option<Range<usize>>, TimedOut> {
-            let anchored = if anchored { Anchored::Yes } else { Anchored::No };
-            let Some(d) = deadline else {
-                let mut input = Input::new(self.cursor_at(at)).range(at..to);
+        let find =
+            move |at: usize, anchored: bool, to: usize| -> Result<Option<Range<usize>>, TimedOut> {
+                let anchored = if anchored {
+                    Anchored::Yes
+                } else {
+                    Anchored::No
+                };
+                let Some(d) = deadline else {
+                    let mut input = Input::new(self.cursor_at(at)).range(at..to);
+                    input.set_anchored(anchored);
+                    return Ok(re.0.find(input).map(|m| m.range()));
+                };
+                let mut cursor = Until::at(self, at, window, d);
+                let mut input = Input::new(&mut cursor).range(at..to);
                 input.set_anchored(anchored);
-                return Ok(re.0.find(input).map(|m| m.range()));
+                let m = re.0.find(input).map(|m| m.range());
+                if cursor.timed_out {
+                    Err(TimedOut)
+                } else {
+                    Ok(m)
+                }
             };
-            let mut cursor = Until::at(self, at, window, d);
-            let mut input = Input::new(&mut cursor).range(at..to);
-            input.set_anchored(anchored);
-            let m = re.0.find(input).map(|m| m.range());
-            if cursor.timed_out { Err(TimedOut) } else { Ok(m) }
-        };
         let (mut at, mut last_end) = (range.start, None);
         let anchored_until = Instant::now() + budget;
         let lines = bounded.is_none().then(|| {
@@ -395,7 +469,9 @@ impl Text {
                     while at < end && !past() {
                         let m = match find(at, false, line_end)? {
                             // (A match that starts before the near one, or the near one.)
-                            Some(near) if near.start < end => find(at, false, self.len())?.unwrap_or(near),
+                            Some(near) if near.start < end => {
+                                find(at, false, self.len())?.unwrap_or(near)
+                            }
                             // No match starts in the range and ends by the line end: one that goes past it, from the leftmost start,
                             // while the time lasts; then the search with no end.
                             _ => {
@@ -424,7 +500,8 @@ impl Text {
                             at = next(m.start);
                             continue;
                         }
-                        (at, last_end) = (if m.is_empty() { next(m.end) } else { m.end }, Some(m.end));
+                        (at, last_end) =
+                            (if m.is_empty() { next(m.end) } else { m.end }, Some(m.end));
                         return Ok(Some(m));
                     }
                     Ok(None)
@@ -437,7 +514,10 @@ impl Text {
                 r
             })
         });
-        bounded.into_iter().flatten().chain(lines.into_iter().flatten())
+        bounded
+            .into_iter()
+            .flatten()
+            .chain(lines.into_iter().flatten())
     }
 
     /// The match starting at the largest position before `off` where [`Text::find_from`] finds
@@ -468,26 +548,52 @@ impl Text {
     /// [`Text::find_from`] that gives up once `deadline` has passed, as vim's incsearch does
     /// (`sa_tm`). The clock is read every 256 KiB of text scanned, so it stops that much late at most;
     /// a match found before the deadline is returned even when the deadline has passed since.
-    pub fn find_from_until(&self, re: &Regex, off: usize, deadline: Instant) -> Result<Option<Range<usize>>, TimedOut> {
+    pub fn find_from_until(
+        &self,
+        re: &Regex,
+        off: usize,
+        deadline: Instant,
+    ) -> Result<Option<Range<usize>>, TimedOut> {
         self.find_from_in_windows(re, off, deadline, WINDOW)
     }
 
     /// [`Text::rfind_before`] that gives up once `deadline` has passed (see [`Text::find_from_until`]).
-    pub fn rfind_before_until(&self, re: &Regex, off: usize, deadline: Instant) -> Result<Option<Range<usize>>, TimedOut> {
+    pub fn rfind_before_until(
+        &self,
+        re: &Regex,
+        off: usize,
+        deadline: Instant,
+    ) -> Result<Option<Range<usize>>, TimedOut> {
         self.rfind_with(off, |p| self.find_from_until(re, p, deadline))
     }
 
-    fn find_from_in_windows(&self, re: &Regex, off: usize, deadline: Instant, window: usize) -> Result<Option<Range<usize>>, TimedOut> {
+    fn find_from_in_windows(
+        &self,
+        re: &Regex,
+        off: usize,
+        deadline: Instant,
+        window: usize,
+    ) -> Result<Option<Range<usize>>, TimedOut> {
         assert!(off <= self.len(), "offset {off} out of bounds");
         let mut cursor = Until::at(self, off, window, deadline);
-        let m = re.0.find(Input::new(&mut cursor).range(off..)).map(|m| m.range());
+        let m =
+            re.0.find(Input::new(&mut cursor).range(off..))
+                .map(|m| m.range());
         // A text cut short can fake a match at its end (`$`): only a whole search answers.
-        if cursor.timed_out { Err(TimedOut) } else { Ok(m) }
+        if cursor.timed_out {
+            Err(TimedOut)
+        } else {
+            Ok(m)
+        }
     }
 
     /// The loop of [`Text::rfind_before`] over a forward search that can time out. A copy, not shared with
     /// `rfind_before`, so the hot path keeps its code (and its numbers in the comparison tables).
-    fn rfind_with(&self, off: usize, mut find: impl FnMut(usize) -> Result<Option<Range<usize>>, TimedOut>) -> Result<Option<Range<usize>>, TimedOut> {
+    fn rfind_with(
+        &self,
+        off: usize,
+        mut find: impl FnMut(usize) -> Result<Option<Range<usize>>, TimedOut>,
+    ) -> Result<Option<Range<usize>>, TimedOut> {
         assert!(off <= self.len(), "offset {off} out of bounds");
         let (mut hi, mut w) = (off, 4096);
         while hi > 0 {
@@ -508,7 +614,12 @@ impl Text {
 
     /// The first match at or after `off` and its replacement `rep` expanded as in
     /// [`Text::replace_all`] (normalized to `\n`). For confirming substitutions one by one.
-    pub fn replacement_at(&self, re: &Regex, off: usize, rep: &str) -> Option<(Range<usize>, String)> {
+    pub fn replacement_at(
+        &self,
+        re: &Regex,
+        off: usize,
+        rep: &str,
+    ) -> Option<(Range<usize>, String)> {
         assert!(off <= self.len(), "offset {off} out of bounds");
         let mut caps = re.0.create_captures();
         re.0.search_captures(Input::new(self.cursor_at(off)).range(off..), &mut caps);
@@ -519,7 +630,12 @@ impl Text {
     }
 
     /// Appends `rep` with `$n`/`${name}`/`$$` expanded from `caps` to `out`.
-    fn expand(&self, caps: &regex_cursor::regex_automata::util::captures::Captures, rep: &str, out: &mut String) {
+    fn expand(
+        &self,
+        caps: &regex_cursor::regex_automata::util::captures::Captures,
+        rep: &str,
+        out: &mut String,
+    ) {
         interpolate::string(
             rep,
             |i, dst| {
@@ -527,7 +643,10 @@ impl Text {
                     self.push_range(span.range(), dst);
                 }
             },
-            |name| caps.pattern().and_then(|pid| caps.group_info().to_index(pid, name)),
+            |name| {
+                caps.pattern()
+                    .and_then(|pid| caps.group_info().to_index(pid, name))
+            },
             out,
         );
     }
@@ -545,7 +664,12 @@ impl Text {
     /// Like [`Text::replace_all`], but only for the matches `keep` accepts. `keep` sees
     /// every match in order, by byte range; rejected matches stay as they are and
     /// do not count. This is what an editor's ranged or first-per-line substitute needs.
-    pub fn replace_matching(&self, re: &Regex, rep: &str, keep: impl FnMut(Range<usize>) -> bool) -> (Text, usize) {
+    pub fn replace_matching(
+        &self,
+        re: &Regex,
+        rep: &str,
+        keep: impl FnMut(Range<usize>) -> bool,
+    ) -> (Text, usize) {
         let (text, edits) = self.replace_matching_edits(re, rep, 0, keep);
         (text, edits.len())
     }
@@ -566,10 +690,20 @@ impl Text {
         let mut edits: Vec<(Range<usize>, Range<usize>)> = Vec::new();
         if memchr::memchr(b'$', rep.as_bytes()).is_none() {
             out.push_str(&rep);
-            edits.extend(re.0.find_iter(Input::new(self.cursor_at(from)).range(from..)).map(|m| m.range()).filter(|m| keep(m.clone())).map(|m| (m, 0..rep.len())));
+            edits.extend(
+                re.0.find_iter(Input::new(self.cursor_at(from)).range(from..))
+                    .map(|m| m.range())
+                    .filter(|m| keep(m.clone()))
+                    .map(|m| (m, 0..rep.len())),
+            );
         } else {
-            for caps in re.0.captures_iter(Input::new(self.cursor_at(from)).range(from..)) {
-                let m = caps.get_match().expect("yielded captures always match").range();
+            for caps in
+                re.0.captures_iter(Input::new(self.cursor_at(from)).range(from..))
+            {
+                let m = caps
+                    .get_match()
+                    .expect("yielded captures always match")
+                    .range();
                 if !keep(m.clone()) {
                     continue;
                 }
@@ -598,7 +732,10 @@ impl Text {
                     self.push_range(r.clone(), dst);
                 }
             },
-            |name| re.0.group_info().to_index(regex_cursor::regex_automata::PatternID::ZERO, name),
+            |name| {
+                re.0.group_info()
+                    .to_index(regex_cursor::regex_automata::PatternID::ZERO, name)
+            },
             &mut out,
         );
         out
@@ -606,13 +743,28 @@ impl Text {
 
     /// The groups of each non-overlapping leftmost match starting at or after `off`, with the text before `off` still
     /// visible to look-behind assertions (as [`Text::find_from`]).
-    pub fn captures_from<'a>(&'a self, re: &'a Regex, off: usize) -> impl Iterator<Item = Groups> + 'a {
+    pub fn captures_from<'a>(
+        &'a self,
+        re: &'a Regex,
+        off: usize,
+    ) -> impl Iterator<Item = Groups> + 'a {
         assert!(off <= self.len(), "offset {off} out of bounds");
-        re.0.captures_iter(Input::new(self.cursor_at(off)).range(off..)).map(|caps| (0..caps.group_len()).map(|i| caps.get_group(i).map(|s| s.range())).collect())
+        re.0.captures_iter(Input::new(self.cursor_at(off)).range(off..))
+            .map(|caps| {
+                (0..caps.group_len())
+                    .map(|i| caps.get_group(i).map(|s| s.range()))
+                    .collect()
+            })
     }
 
     /// [`Text::replace_matching_edits`] with the replacement of each match the text `rep` makes of its groups, taken as it is.
-    pub(crate) fn replace_edits_by(&self, re: &Regex, rep: &mut dyn FnMut(&Groups) -> String, from: usize, keep: &mut dyn FnMut(Range<usize>) -> bool) -> (Text, Vec<Edit>) {
+    pub(crate) fn replace_edits_by(
+        &self,
+        re: &Regex,
+        rep: &mut dyn FnMut(&Groups) -> String,
+        from: usize,
+        keep: &mut dyn FnMut(Range<usize>) -> bool,
+    ) -> (Text, Vec<Edit>) {
         let mut out = String::new();
         let mut edits: Vec<(Range<usize>, Range<usize>)> = Vec::new();
         for groups in self.captures_from(re, from) {
@@ -639,7 +791,10 @@ impl Text {
         if out.is_empty() {
             (None, self.add_chunk().cloned())
         } else if out.len() > MAX_ADD_BYTES {
-            (Some(Piece::whole(Chunk::from_string(out))), self.add_chunk().cloned())
+            (
+                Some(Piece::whole(Chunk::from_string(out))),
+                self.add_chunk().cloned(),
+            )
         } else {
             let lf = count_lf(&out);
             let (piece, add) = Piece::store(self.add_chunk(), &out, lf);

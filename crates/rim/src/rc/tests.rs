@@ -83,7 +83,10 @@ fn rc_string_with_slack_is_shrunk() {
     assert_eq!(&*r, "héllo");
     // SAFETY: a live `Rc` owns a valid box.
     let boxed = unsafe { r.ptr.as_ref() };
-    assert_eq!(Layout::for_value(boxed).size(), string_layout(6).expect("layout").0.size());
+    assert_eq!(
+        Layout::for_value(boxed).size(),
+        string_layout(6).expect("layout").0.size()
+    );
 }
 
 #[test]
@@ -310,7 +313,10 @@ fn rc_string_reserves() {
     assert!(s.capacity() >= 10);
     assert!(s.try_reserve_exact(10).is_ok());
     assert_eq!(s.capacity(), 17);
-    assert_eq!(s.try_reserve(usize::MAX).unwrap_err().to_string(), "capacity overflow");
+    assert_eq!(
+        s.try_reserve(usize::MAX).unwrap_err().to_string(),
+        "capacity overflow"
+    );
 }
 
 #[test]
@@ -363,7 +369,10 @@ fn rc_string_from_utf8() {
     let err = RcString::from_utf8(vec![0xff]).unwrap_err();
     assert_eq!(err.as_bytes(), &[0xff]);
     assert_eq!(err.utf8_error().valid_up_to(), 0);
-    assert_eq!(err.to_string(), "invalid utf-8 sequence of 1 bytes from index 0");
+    assert_eq!(
+        err.to_string(),
+        "invalid utf-8 sequence of 1 bytes from index 0"
+    );
     assert_eq!(&*err.clone().into_utf8_lossy(), "\u{FFFD}");
     assert_eq!(err.into_bytes(), vec![0xff]);
 }
@@ -372,7 +381,10 @@ fn rc_string_from_utf8() {
 fn rc_string_from_utf8_lossy() {
     assert_eq!(RcString::from_utf8_lossy(b"h\xc3\xa9"), Cow::Borrowed("hé"));
     assert_eq!(&*RcString::from_utf8_lossy(b"h\xff"), "h\u{FFFD}");
-    assert_eq!(&*RcString::from_utf8_lossy_owned(vec![0x68, 0xff]), "h\u{FFFD}");
+    assert_eq!(
+        &*RcString::from_utf8_lossy_owned(vec![0x68, 0xff]),
+        "h\u{FFFD}"
+    );
     // SAFETY: the bytes are UTF-8.
     let s = unsafe { RcString::from_utf8_unchecked(vec![0x68, 0xc3, 0xa9]) };
     assert_eq!(&*s, "hé");
@@ -448,12 +460,17 @@ fn rc_string_iterators() {
     assert_eq!(&*s, "xy");
     let s: RcString = ["a", "b"].into_iter().collect();
     assert_eq!(&*s, "ab");
-    let s: RcString = [RcString::from("a"), RcString::from("b")].into_iter().collect();
+    let s: RcString = [RcString::from("a"), RcString::from("b")]
+        .into_iter()
+        .collect();
     assert_eq!(&*s, "ab");
-    let s: RcString = [Box::<str>::from("a"), Box::<str>::from("b")].into_iter().collect();
+    let s: RcString = [Box::<str>::from("a"), Box::<str>::from("b")]
+        .into_iter()
+        .collect();
     assert_eq!(&*s, "ab");
-    let s: RcString =
-        [Cow::Borrowed("a"), Cow::Borrowed("b")].into_iter().collect();
+    let s: RcString = [Cow::Borrowed("a"), Cow::Borrowed("b")]
+        .into_iter()
+        .collect();
     assert_eq!(&*s, "ab");
 
     let mut s = RcString::new();
@@ -544,7 +561,10 @@ fn rc_string_layout_matches_the_box() {
         let r: Rc<str> = s.into();
         // SAFETY: a live `Rc` owns a valid box.
         let boxed = unsafe { r.ptr.as_ref() };
-        assert_eq!(Layout::for_value(boxed), string_layout(n).expect("layout").0);
+        assert_eq!(
+            Layout::for_value(boxed),
+            string_layout(n).expect("layout").0
+        );
         assert_eq!(&*r, text);
     }
 }
@@ -592,7 +612,10 @@ fn from_utf8_error_is_an_error() {
     let err = RcString::from_utf8(vec![0xff]).unwrap_err();
     let as_error: &dyn Error = &err;
     assert!(as_error.source().is_none());
-    assert_eq!(format!("{err:?}"), "FromUtf8Error { bytes: [255], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }");
+    assert_eq!(
+        format!("{err:?}"),
+        "FromUtf8Error { bytes: [255], error: Utf8Error { valid_up_to: 0, error_len: Some(1) } }"
+    );
 }
 
 #[test]
@@ -665,7 +688,8 @@ fn lossy_decoding_matches_string() {
         let want = String::from_utf8_lossy(v);
         assert_eq!(&*Rc::<str>::from_utf8_lossy(v), &*want);
         assert_eq!(&*RcString::from_utf8_lossy_owned(v.to_vec()), &*want);
-        let err = RcString::from_utf8(vec![0xff].into_iter().chain(v.iter().copied()).collect()).unwrap_err();
+        let err = RcString::from_utf8(vec![0xff].into_iter().chain(v.iter().copied()).collect())
+            .unwrap_err();
         let want = String::from_utf8_lossy(err.as_bytes()).into_owned();
         assert_eq!(&*err.into_utf8_lossy(), want);
     }

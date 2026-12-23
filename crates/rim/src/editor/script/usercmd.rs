@@ -5,7 +5,10 @@
 //! parts of `ex_docmd.c` that are only for them (`set_cmd_count`, `set_cmd_dflall_range`). The commands
 //! with a Lua callback, `-preview` and `nvim_create_user_command()` are not there (no Lua, no API).
 
-use super::cmdline::{self, Mods, BANG, BUFNAME, COUNT, DFLALL, EXTRA, KEEPSCRIPT, NEEDARG, NOSPC, RANGE, REGSTR, TRLBAR, XFILE, ZEROR};
+use super::cmdline::{
+    self, BANG, BUFNAME, COUNT, DFLALL, EXTRA, KEEPSCRIPT, Mods, NEEDARG, NOSPC, RANGE, REGSTR,
+    TRLBAR, XFILE, ZEROR,
+};
 use super::range::AddrType;
 use crate::editor::Editor;
 use crate::editor::mapping::{K_SNR, MKey, Repl};
@@ -14,9 +17,51 @@ use crate::editor::mapping::{K_SNR, MKey, Repl};
 // shortcut: Tab completes the arguments of every kind through `cmdexpand.rs`, except those rim has nothing to list for (`help`, `tag`,
 // `lua`, `checkhealth`, `locale`, `syntax`, `mapping`, the runtime directories; see its `generic`), until rim has them
 pub(in crate::editor) const COMPLETE: &[&str] = &[
-    "arglist", "augroup", "buffer", "checkhealth", "color", "command", "compiler", "custom", "customlist", "diff_buffer", "dir", "environment", "event", "expression", "file", "file_in_path", "filetype",
-    "filetypecmd", "function", "help", "highlight", "history", "keymap", "locale", "lua", "mapclear", "mapping", "menu", "messages", "syntax", "syntime", "option", "packadd", "retab", "runtime", "shellcmd",
-    "shellcmdline", "sign", "tag", "tag_listfiles", "user", "var", "breakpoint", "scriptnames", "dir_in_path",
+    "arglist",
+    "augroup",
+    "buffer",
+    "checkhealth",
+    "color",
+    "command",
+    "compiler",
+    "custom",
+    "customlist",
+    "diff_buffer",
+    "dir",
+    "environment",
+    "event",
+    "expression",
+    "file",
+    "file_in_path",
+    "filetype",
+    "filetypecmd",
+    "function",
+    "help",
+    "highlight",
+    "history",
+    "keymap",
+    "locale",
+    "lua",
+    "mapclear",
+    "mapping",
+    "menu",
+    "messages",
+    "syntax",
+    "syntime",
+    "option",
+    "packadd",
+    "retab",
+    "runtime",
+    "shellcmd",
+    "shellcmdline",
+    "sign",
+    "tag",
+    "tag_listfiles",
+    "user",
+    "var",
+    "breakpoint",
+    "scriptnames",
+    "dir_in_path",
 ];
 
 /// `addr_type_complete`: the values of `-addr`, their short names in the listing.
@@ -32,10 +77,30 @@ const ADDR_TYPES: &[(AddrType, &str, &str)] = &[
 ];
 
 /// The values of `-addr`, as Tab completes them.
-pub(in crate::editor) const ADDR_NAMES: &[&str] = &["arguments", "lines", "loaded_buffers", "tabs", "buffers", "windows", "quickfix", "other"];
+pub(in crate::editor) const ADDR_NAMES: &[&str] = &[
+    "arguments",
+    "lines",
+    "loaded_buffers",
+    "tabs",
+    "buffers",
+    "windows",
+    "quickfix",
+    "other",
+];
 
 /// The attributes of `:command`, as Tab completes them (`get_user_cmd_flags`).
-pub(in crate::editor) const ATTRIBUTES: &[&str] = &["addr", "bang", "bar", "buffer", "complete", "count", "nargs", "range", "register", "keepscript"];
+pub(in crate::editor) const ATTRIBUTES: &[&str] = &[
+    "addr",
+    "bang",
+    "bar",
+    "buffer",
+    "complete",
+    "count",
+    "nargs",
+    "range",
+    "register",
+    "keepscript",
+];
 
 /// `ucmd_T`.
 #[derive(Clone, Debug)]
@@ -99,12 +164,18 @@ pub(in crate::editor) fn is_prefix_of(attr: &str, name: &str) -> bool {
 
 /// `parse_compl_arg`: the kind of `-complete` in `value` (`full`: the rest of the line, as the message shows it), the
 /// flags it adds, and the function of `custom` and `customlist`.
-pub(in crate::editor) fn parse_compl_arg(value: &str, full: &str, argt: &mut u32) -> Result<(&'static str, Option<String>), String> {
+pub(in crate::editor) fn parse_compl_arg(
+    value: &str,
+    full: &str,
+    argt: &mut u32,
+) -> Result<(&'static str, Option<String>), String> {
     let (kind, arg) = match value.split_once(',') {
         Some((k, a)) => (k, Some(a)),
         None => (value, None),
     };
-    let Some(&k) = COMPLETE.iter().find(|&&c| c == kind) else { return Err(format!("E180: Invalid complete value: {full}")) };
+    let Some(&k) = COMPLETE.iter().find(|&&c| c == kind) else {
+        return Err(format!("E180: Invalid complete value: {full}"));
+    };
     match k {
         "buffer" => *argt |= BUFNAME,
         "dir" | "file" | "shellcmdline" => *argt |= XFILE,
@@ -198,13 +269,19 @@ fn uc_scan_attr(attr: &str, full: &str, a: &mut Attrs) -> Result<(), String> {
             }
             a.def = a.def.max(0);
         } else if is_prefix_of(name, "complete") {
-            let (Some(v), Some(f)) = (val, val_full) else { return Err("E179: Argument required for -complete".into()) };
+            let (Some(v), Some(f)) = (val, val_full) else {
+                return Err("E179: Argument required for -complete".into());
+            };
             let (k, arg) = parse_compl_arg(v, f, &mut a.argt)?;
             (a.compl, a.compl_arg) = (Some(k), arg);
         } else if is_prefix_of(name, "addr") {
             a.argt |= RANGE;
-            let Some(v) = val else { return Err("E179: Argument required for -addr".into()) };
-            let Some(&(t, ..)) = ADDR_TYPES.iter().find(|(_, n, _)| *n == v) else { return Err(format!("E180: Invalid address type value: {v}")) };
+            let Some(v) = val else {
+                return Err("E179: Argument required for -addr".into());
+            };
+            let Some(&(t, ..)) = ADDR_TYPES.iter().find(|(_, n, _)| *n == v) else {
+                return Err(format!("E180: Invalid address type value: {v}"));
+            };
             a.addr = t;
             if t != AddrType::Lines {
                 a.argt |= ZEROR;
@@ -238,12 +315,21 @@ pub(super) fn uc_mods(m: &Mods, tabnr: i64, quote: bool) -> String {
         (m.noautocmd, "noautocmd"),
         (m.sandbox, "sandbox"),
     ];
-    v.extend(flags.iter().filter(|(on, _)| *on).map(|(_, n)| n.to_string()));
+    v.extend(
+        flags
+            .iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, n)| n.to_string()),
+    );
     if m.silent {
         v.push(if m.errsilent { "silent!" } else { "silent" }.into());
     }
     if let Some(n) = m.verbose.filter(|&n| n > 0) {
-        v.push(if n - 1 == 1 { "verbose".into() } else { format!("{}verbose", n - 1) });
+        v.push(if n - 1 == 1 {
+            "verbose".into()
+        } else {
+            format!("{}verbose", n - 1)
+        });
     }
     // `add_win_cmd_modifiers`
     if m.split_all & cmdline::WSP_ABOVE != 0 {
@@ -257,7 +343,11 @@ pub(super) fn uc_mods(m: &Mods, tabnr: i64, quote: bool) -> String {
     }
     if let Some(t) = m.tab.filter(|&t| t > 0) {
         // For compatibility, don't add a tabpage number if it is the same as the default number for :tab.
-        v.push(if t - 1 == tabnr { "tab".into() } else { format!("{}tab", t - 1) });
+        v.push(if t - 1 == tabnr {
+            "tab".into()
+        } else {
+            format!("{}tab", t - 1)
+        });
     }
     if m.split_all & cmdline::WSP_TOP != 0 {
         v.push("topleft".into());
@@ -321,7 +411,11 @@ fn uc_check_code(code: &str, uc: &Ucmd, ea: &UcArgs, split: &mut Option<String>)
     let quoted = |s: String, q: char| if quote != 0 { format!("{q}{s}{q}") } else { s };
     if is("args") {
         if ea.arg.is_empty() {
-            return Some(if quote == 1 { "''".into() } else { String::new() });
+            return Some(if quote == 1 {
+                "''".into()
+            } else {
+                String::new()
+            });
         }
         // A command with a single argument does not split it (`:Cmd %` with `%` holding blanks).
         if uc.argt & NOSPC != 0 && quote == 2 {
@@ -344,7 +438,14 @@ fn uc_check_code(code: &str, uc: &Ucmd, ea: &UcArgs, split: &mut Option<String>)
         });
     }
     if is("bang") {
-        return Some(quoted(if ea.forceit { "!".into() } else { String::new() }, '"'));
+        return Some(quoted(
+            if ea.forceit {
+                "!".into()
+            } else {
+                String::new()
+            },
+            '"',
+        ));
     }
     let num = if is("line1") {
         Some(ea.line1)
@@ -462,9 +563,14 @@ impl Editor {
     /// command-line window the one of the window it was opened from.
     fn ucmd_table(&self) -> &Vec<Ucmd> {
         // `is_in_cmdwin`: no command line is being typed.
-        let prev = self.prevwin.filter(|_| self.in_cmdwin_buf() && self.cmdline_type().is_none());
-        let buf = prev.and_then(|w| self.windows.iter().find(|x| x.id == w)).map(|w| w.buf);
-        buf.and_then(|b| self.buffer(b)).map_or(&self.buf.ucmds, |b| &b.ucmds)
+        let prev = self
+            .prevwin
+            .filter(|_| self.in_cmdwin_buf() && self.cmdline_type().is_none());
+        let buf = prev
+            .and_then(|w| self.windows.iter().find(|x| x.id == w))
+            .map(|w| w.buf);
+        buf.and_then(|b| self.buffer(b))
+            .map_or(&self.buf.ucmds, |b| &b.ucmds)
     }
 
     /// `cmd_exists` for a name that is no command of Neovim's table: 2 for a user command written in full, 1 for an
@@ -487,7 +593,16 @@ impl Editor {
     /// (`get_user_commands`).
     pub(in crate::editor) fn ucmd_names(&self) -> Vec<String> {
         let local = self.ucmd_table();
-        local.iter().map(|u| u.name.clone()).chain(self.ucmds.iter().filter(|u| !local.iter().any(|l| l.name == u.name)).map(|u| u.name.clone())).collect()
+        local
+            .iter()
+            .map(|u| u.name.clone())
+            .chain(
+                self.ucmds
+                    .iter()
+                    .filter(|u| !local.iter().any(|l| l.name == u.name))
+                    .map(|u| u.name.clone()),
+            )
+            .collect()
     }
 
     /// `ex_command`: `:command[!] [{attr}...] {name} {rep}` defines a command, `:command [{prefix}]` lists them.
@@ -498,7 +613,15 @@ impl Editor {
     }
 
     fn ex_command_inner(&mut self, arg: &str, forceit: bool) -> Result<(), String> {
-        let mut a = Attrs { argt: 0, def: -1, buffer: false, compl: None, compl_arg: None, addr: AddrType::None, desc: None };
+        let mut a = Attrs {
+            argt: 0,
+            def: -1,
+            buffer: false,
+            compl: None,
+            compl_arg: None,
+            addr: AddrType::None,
+            desc: None,
+        };
         let has_attr = arg.starts_with('-');
         let mut p = arg;
         while let Some(rest) = p.strip_prefix('-') {
@@ -507,7 +630,11 @@ impl Editor {
             p = cmdline::skipwhite(&rest[end..]);
         }
         // `uc_validate_name`
-        let name_len = if p.starts_with(|c: char| c.is_ascii_alphabetic()) { p.bytes().take_while(u8::is_ascii_alphanumeric).count() } else { 0 };
+        let name_len = if p.starts_with(|c: char| c.is_ascii_alphabetic()) {
+            p.bytes().take_while(u8::is_ascii_alphanumeric).count()
+        } else {
+            0
+        };
         let after = p.as_bytes().get(name_len).copied();
         if !cmdline::ends_excmd(after) && !matches!(after, Some(b' ' | b'\t')) {
             return Err("E182: Invalid command name".into());
@@ -533,23 +660,67 @@ impl Editor {
 
     /// `uc_add_command`: puts the command in the table of the buffer (`buf`, the current one by default) or the global
     /// one, in the order of the names.
-    fn uc_add_command(&mut self, name: &str, rep: &str, name_line: &str, a: Attrs, force: bool, buf: Option<usize>) -> Result<(), String> {
-        let (keys, _) = self.replace_termcodes(rep, Repl { do_lt: false, from_part: false, special: true, no_simplify: false })?;
+    fn uc_add_command(
+        &mut self,
+        name: &str,
+        rep: &str,
+        name_line: &str,
+        a: Attrs,
+        force: bool,
+        buf: Option<usize>,
+    ) -> Result<(), String> {
+        let (keys, _) = self.replace_termcodes(
+            rep,
+            Repl {
+                do_lt: false,
+                from_part: false,
+                special: true,
+                no_simplify: false,
+            },
+        )?;
         // The text runs as a command line: a key that is a char is that char, `<SNR>` stays the text that names a script.
         let rep: String = keys
             .iter()
-            .map(|&k| if k.code == K_SNR { "<SNR>".to_string() } else { crate::editor::getchar::mkey_char(k).map_or_else(|| k.display(false, false), String::from) })
+            .map(|&k| {
+                if k.code == K_SNR {
+                    "<SNR>".to_string()
+                } else {
+                    crate::editor::getchar::mkey_char(k)
+                        .map_or_else(|| k.display(false, false), String::from)
+                }
+            })
             .collect();
         let (sid, lnum) = self.current_sctx();
         let seq = self.scripts.cur_seq;
-        let uc = Ucmd { name: name.to_string(), rep, argt: a.argt, def: a.def, compl: a.compl, compl_arg: a.compl_arg, addr: a.addr, desc: a.desc, sid, seq, lnum };
+        let uc = Ucmd {
+            name: name.to_string(),
+            rep,
+            argt: a.argt,
+            def: a.def,
+            compl: a.compl,
+            compl_arg: a.compl_arg,
+            addr: a.addr,
+            desc: a.desc,
+            sid,
+            seq,
+            lnum,
+        };
         let id = buf.unwrap_or(self.buf.id);
-        let gap = if a.buffer { &mut self.buffer_mut(id).expect("the caller found the buffer").ucmds } else { &mut self.ucmds };
+        let gap = if a.buffer {
+            &mut self
+                .buffer_mut(id)
+                .expect("the caller found the buffer")
+                .ucmds
+        } else {
+            &mut self.ucmds
+        };
         match gap.binary_search_by(|u| u.name.as_str().cmp(name)) {
             Ok(i) => {
                 // Replaced with `!`, or by sourcing the same script again, but only once.
                 if !force && (gap[i].sid != sid || gap[i].seq == seq) {
-                    return Err(format!("E174: Command already exists: add ! to replace it: {name_line}"));
+                    return Err(format!(
+                        "E174: Command already exists: add ! to replace it: {name_line}"
+                    ));
                 }
                 gap[i] = uc;
             }
@@ -561,17 +732,29 @@ impl Editor {
     /// `uc_list`: the commands that start with `name`, the ones of the buffer first.
     fn uc_list(&mut self, name: &str) {
         let verbose = self.buf.opts.verbose > 0;
-        let names = if verbose { self.script_names() } else { Default::default() };
+        let names = if verbose {
+            self.script_names()
+        } else {
+            Default::default()
+        };
         let columns = self.cols;
         let mut rows: Vec<String> = Vec::new();
         for (local, gap) in [(true, self.ucmd_table()), (false, &self.ucmds)] {
-            for uc in gap.iter().filter(|u| u.name.starts_with(name) && !self.message_filtered(&u.name)) {
+            for uc in gap
+                .iter()
+                .filter(|u| u.name.starts_with(name) && !self.message_filtered(&u.name))
+            {
                 if rows.is_empty() {
                     rows.push("    Name              Args Address Complete    Definition".into());
                 }
                 let a = uc.argt;
                 let mut flags = String::new();
-                for (on, c) in [(a & BANG != 0, '!'), (a & REGSTR != 0, '"'), (local, 'b'), (a & TRLBAR != 0, '|')] {
+                for (on, c) in [
+                    (a & BANG != 0, '!'),
+                    (a & REGSTR != 0, '"'),
+                    (local, 'b'),
+                    (a & TRLBAR != 0, '|'),
+                ] {
                     if on {
                         flags.push(c);
                     }
@@ -612,7 +795,10 @@ impl Editor {
                     }
                 }
                 pad(&mut buf, 8);
-                if let Some((.., short)) = ADDR_TYPES.iter().find(|(t, ..)| *t != AddrType::Lines && *t == uc.addr) {
+                if let Some((.., short)) = ADDR_TYPES
+                    .iter()
+                    .find(|(t, ..)| *t != AddrType::Lines && *t == uc.addr)
+                {
                     buf.push_str(short);
                 }
                 pad(&mut buf, 13);
@@ -621,10 +807,27 @@ impl Editor {
                 }
                 pad(&mut buf, 25);
                 row.push_str(&buf);
-                row.push_str(&outtrans_special(&uc.rep, if name.is_empty() { columns as i64 - 47 } else { 0 }));
+                row.push_str(&outtrans_special(
+                    &uc.rep,
+                    if name.is_empty() {
+                        columns as i64 - 47
+                    } else {
+                        0
+                    },
+                ));
                 if verbose && uc.sid != 0 {
-                    let file = names.get(&uc.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", uc.sid));
-                    row.push_str(&format!("\n\tLast set from {file}{}", if uc.lnum > 0 { format!(" line {}", uc.lnum) } else { String::new() }));
+                    let file = names
+                        .get(&uc.sid)
+                        .cloned()
+                        .unwrap_or_else(|| format!("anonymous :source (script id {})", uc.sid));
+                    row.push_str(&format!(
+                        "\n\tLast set from {file}{}",
+                        if uc.lnum > 0 {
+                            format!(" line {}", uc.lnum)
+                        } else {
+                            String::new()
+                        }
+                    ));
                 }
                 rows.push(row);
             }
@@ -642,12 +845,23 @@ impl Editor {
             Some(r) if r.starts_with([' ', '\t']) => (true, cmdline::skipwhite(r)),
             _ => (false, arg),
         };
-        if let Ok(i) = self.buf.ucmds.binary_search_by(|u| u.name.as_str().cmp(name)) {
+        if let Ok(i) = self
+            .buf
+            .ucmds
+            .binary_search_by(|u| u.name.as_str().cmp(name))
+        {
             self.buf.ucmds.remove(i);
-        } else if let Some(i) = self.ucmds.binary_search_by(|u| u.name.as_str().cmp(name)).ok().filter(|_| !buffer_only) {
+        } else if let Some(i) = self
+            .ucmds
+            .binary_search_by(|u| u.name.as_str().cmp(name))
+            .ok()
+            .filter(|_| !buffer_only)
+        {
             self.ucmds.remove(i);
         } else if buffer_only {
-            self.error(format!("E1237: No such user-defined command in current buffer: {name}"));
+            self.error(format!(
+                "E1237: No such user-defined command in current buffer: {name}"
+            ));
         } else {
             self.error(format!("E184: No such user-defined command: {name}"));
         }
@@ -663,9 +877,14 @@ impl Editor {
     /// `-keepscript`.
     pub(super) fn do_ucmd(&mut self, uc: &Ucmd, ea: &UcArgs) {
         let text = uc_expand(uc, ea);
-        let saved = (uc.argt & KEEPSCRIPT == 0).then(|| std::mem::replace(&mut self.scripts.cur, uc.sid));
+        let saved =
+            (uc.argt & KEEPSCRIPT == 0).then(|| std::mem::replace(&mut self.scripts.cur, uc.sid));
         // The lines that follow (a block the command opens) come from where the command line did: a file or a function.
-        let sourcing = self.scripts.readers.last().is_some_and(|r| !matches!(r.base, super::docmd::ReaderBase::None));
+        let sourcing = self
+            .scripts
+            .readers
+            .last()
+            .is_some_and(|r| !matches!(r.base, super::docmd::ReaderBase::None));
         if !self.do_cmdline(Some(text), sourcing, false, true) {
             self.scripts.quitting = true;
         }
@@ -689,12 +908,19 @@ impl Editor {
 /// `msg_outtrans_special` of the text of a command: keys in their `<>` form, a blank at either end as `<Space>`;
 /// with a `maxlen` above zero, what fits in fewer cells.
 fn outtrans_special(rep: &str, maxlen: i64) -> String {
-    let keys: Vec<MKey> = rep.chars().map(|c| crate::editor::getchar::char_mkey(c).unwrap_or(MKey::ch(c))).collect();
+    let keys: Vec<MKey> = rep
+        .chars()
+        .map(|c| crate::editor::getchar::char_mkey(c).unwrap_or(MKey::ch(c)))
+        .collect();
     let space = MKey::ch(' ');
     let mut out = String::new();
     let mut width = 0i64;
     for (i, k) in keys.iter().enumerate() {
-        let text = if *k == space && (i == 0 || i + 1 == keys.len()) { "<Space>".to_string() } else { k.display(false, false) };
+        let text = if *k == space && (i == 0 || i + 1 == keys.len()) {
+            "<Space>".to_string()
+        } else {
+            k.display(false, false)
+        };
         let w = unicode_width::UnicodeWidthStr::width(text.as_str()) as i64;
         if maxlen > 0 && width + w >= maxlen {
             break;
@@ -738,7 +964,11 @@ pub(in crate::editor) fn keydict(d: &Value, keys: &[&str]) -> Result<Vec<(String
             _ => Err(String::new()),
         };
     };
-    let items: Vec<(String, Value)> = d.borrow().iter().map(|(k, v)| (k.to_string(), v.clone())).collect();
+    let items: Vec<(String, Value)> = d
+        .borrow()
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.clone()))
+        .collect();
     if let Some((k, _)) = items.iter().find(|(k, _)| !keys.contains(&k.as_str())) {
         return Err(format!("Invalid key: '{k}'"));
     }
@@ -759,33 +989,61 @@ pub(in crate::editor) fn api_bool(k: &str, v: &Value) -> Result<bool, String> {
 fn api_handle(v: &Value, fname: &str) -> Result<i64, String> {
     match v {
         Value::Int(n) => Ok(*n),
-        _ => Err(format!("Wrong type for argument 1 when calling {fname}, expecting Buffer")),
+        _ => Err(format!(
+            "Wrong type for argument 1 when calling {fname}, expecting Buffer"
+        )),
     }
 }
 
 /// `find_buffer_by_handle`: 0 is the current buffer.
 pub(in crate::editor) fn find_buffer(e: &Editor, n: i64) -> Result<usize, String> {
-    let id = if n == 0 { e.buf.id } else { usize::try_from(n).unwrap_or(0) };
-    e.buffer(id).map(|b| b.id).ok_or_else(|| format!("Invalid buffer id: {n}"))
+    let id = if n == 0 {
+        e.buf.id
+    } else {
+        usize::try_from(n).unwrap_or(0)
+    };
+    e.buffer(id)
+        .map(|b| b.id)
+        .ok_or_else(|| format!("Invalid buffer id: {n}"))
 }
 
 /// `VALIDATE_S`: the name, and the text after it when there is one.
 pub(in crate::editor) fn invalid(what: &str, s: &str) -> String {
-    if s.is_empty() { format!("Invalid {what}") } else { format!("Invalid {what}: '{s}'") }
+    if s.is_empty() {
+        format!("Invalid {what}")
+    } else {
+        format!("Invalid {what}: '{s}'")
+    }
 }
 
 impl Editor {
     /// `create_user_command`: what `nvim_create_user_command()` and `nvim_buf_create_user_command()` share; `Err` is the
     /// text of the API error (empty: the message was given).
-    fn create_user_command(&mut self, name: &Value, cmd: &Value, opts: &Value, handle: Option<i64>, fname: &str, first: usize) -> Result<(), String> {
-        let Value::Str(name) = name else { return Err(format!("Wrong type for argument {first} when calling {fname}, expecting String")) };
+    fn create_user_command(
+        &mut self,
+        name: &Value,
+        cmd: &Value,
+        opts: &Value,
+        handle: Option<i64>,
+        fname: &str,
+        first: usize,
+    ) -> Result<(), String> {
+        let Value::Str(name) = name else {
+            return Err(format!(
+                "Wrong type for argument {first} when calling {fname}, expecting String"
+            ));
+        };
         let opts = keydict(opts, &["addr", "bang", "bar", "complete", "count", "desc", "force", "keepscript", "nargs", "preview", "range", "register"]).map_err(|m| {
             if m.is_empty() { format!("Wrong type for argument {} when calling {fname}, expecting Dict(user_command) *", first + 2) } else { m }
         })?;
         let buf = handle.map(|n| find_buffer(self, n)).transpose()?;
         let get = |k: &str| opts.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone());
         let name = name.to_string();
-        let valid_len = if name.starts_with(|c: char| c.is_ascii_alphabetic()) { name.bytes().take_while(u8::is_ascii_alphanumeric).count() } else { 0 };
+        let valid_len = if name.starts_with(|c: char| c.is_ascii_alphabetic()) {
+            name.bytes().take_while(u8::is_ascii_alphanumeric).count()
+        } else {
+            0
+        };
         if valid_len != name.len() {
             return Err(invalid("command name", &name));
         }
@@ -795,7 +1053,15 @@ impl Editor {
         if get("range").is_some() && get("count").is_some() {
             return Err("Cannot use both 'range' and 'count'".into());
         }
-        let mut a = Attrs { argt: 0, def: -1, buffer: buf.is_some(), compl: None, compl_arg: None, addr: AddrType::None, desc: None };
+        let mut a = Attrs {
+            argt: 0,
+            def: -1,
+            buffer: buf.is_some(),
+            compl: None,
+            compl_arg: None,
+            addr: AddrType::None,
+            desc: None,
+        };
         match get("nargs") {
             Some(Value::Int(0)) | None => {}
             Some(Value::Int(1)) => a.argt |= EXTRA | NOSPC | NEEDARG,
@@ -816,18 +1082,31 @@ impl Editor {
         match get("range") {
             None | Some(Value::Bool(false)) => {}
             Some(Value::Bool(true)) => (a.argt, a.addr) = (a.argt | RANGE, AddrType::Lines),
-            Some(Value::Str(s)) if s.as_ref() == "%" => (a.argt, a.addr) = (a.argt | RANGE | DFLALL, AddrType::Lines),
-            Some(Value::Int(n)) => (a.argt, a.def, a.addr) = (a.argt | RANGE | ZEROR, n, AddrType::Lines),
+            Some(Value::Str(s)) if s.as_ref() == "%" => {
+                (a.argt, a.addr) = (a.argt | RANGE | DFLALL, AddrType::Lines)
+            }
+            Some(Value::Int(n)) => {
+                (a.argt, a.def, a.addr) = (a.argt | RANGE | ZEROR, n, AddrType::Lines)
+            }
             Some(_) => return Err(invalid("'range'", "")),
         }
         match get("count") {
             None | Some(Value::Bool(false)) => {}
-            Some(Value::Bool(true)) => (a.argt, a.addr, a.def) = (a.argt | COUNT | ZEROR | RANGE, AddrType::Other, 0),
-            Some(Value::Int(n)) => (a.argt, a.addr, a.def) = (a.argt | COUNT | ZEROR | RANGE, AddrType::Other, n),
+            Some(Value::Bool(true)) => {
+                (a.argt, a.addr, a.def) = (a.argt | COUNT | ZEROR | RANGE, AddrType::Other, 0)
+            }
+            Some(Value::Int(n)) => {
+                (a.argt, a.addr, a.def) = (a.argt | COUNT | ZEROR | RANGE, AddrType::Other, n)
+            }
             Some(_) => return Err(invalid("'count'", "")),
         }
         if let Some(v) = get("addr") {
-            let Value::Str(s) = &v else { return Err(format!("Invalid 'addr': expected String, got {}", api_type(&v))) };
+            let Value::Str(s) = &v else {
+                return Err(format!(
+                    "Invalid 'addr': expected String, got {}",
+                    api_type(&v)
+                ));
+            };
             let Some(&(t, ..)) = ADDR_TYPES.iter().find(|(_, n, _)| *n == s.as_ref()) else {
                 self.error(format!("E180: Invalid address type value: {s}"));
                 return Err(invalid("'addr'", s));
@@ -838,7 +1117,12 @@ impl Editor {
                 a.argt |= ZEROR;
             }
         }
-        for (k, flag) in [("bang", BANG), ("bar", TRLBAR), ("register", REGSTR), ("keepscript", KEEPSCRIPT)] {
+        for (k, flag) in [
+            ("bang", BANG),
+            ("bar", TRLBAR),
+            ("register", REGSTR),
+            ("keepscript", KEEPSCRIPT),
+        ] {
             if let Some(v) = get(k)
                 && api_bool(k, &v)?
             {
@@ -849,7 +1133,12 @@ impl Editor {
         match get("desc") {
             None => {}
             Some(Value::Str(s)) => a.desc = (!s.is_empty()).then(|| s.to_string()),
-            Some(v) => return Err(format!("Invalid 'desc': expected String, got {}", api_type(&v))),
+            Some(v) => {
+                return Err(format!(
+                    "Invalid 'desc': expected String, got {}",
+                    api_type(&v)
+                ));
+            }
         }
         match get("complete") {
             None => {}
@@ -864,9 +1153,14 @@ impl Editor {
             Some(_) => return Err("Invalid 'complete': expected Function or String".into()),
         }
         if let Some(v) = get("preview") {
-            return Err(format!("Invalid 'preview': expected Function, got {}", api_type(&v)));
+            return Err(format!(
+                "Invalid 'preview': expected Function, got {}",
+                api_type(&v)
+            ));
         }
-        let Value::Str(rep) = cmd else { return Err("Invalid 'command': expected Function or String".into()) };
+        let Value::Str(rep) = cmd else {
+            return Err("Invalid 'command': expected Function or String".into());
+        };
         if let Err(m) = self.uc_add_command(&name, rep, &name, a, force, buf) {
             self.error(m);
             return Err("Failed to create user command".into());
@@ -889,7 +1183,13 @@ impl Editor {
                 x if x == EXTRA | NEEDARG => "+",
                 _ => "1",
             };
-            let count = (a & COUNT != 0).then(|| if uc.def >= 0 { uc.def.to_string() } else { "0".into() });
+            let count = (a & COUNT != 0).then(|| {
+                if uc.def >= 0 {
+                    uc.def.to_string()
+                } else {
+                    "0".into()
+                }
+            });
             let range = (a & RANGE != 0).then(|| {
                 if a & DFLALL != 0 {
                     "%".to_string()
@@ -899,7 +1199,10 @@ impl Editor {
                     ".".into()
                 }
             });
-            let addr = ADDR_TYPES.iter().find(|(t, ..)| *t != AddrType::Lines && *t == uc.addr).map(|(_, n, _)| n.to_string());
+            let addr = ADDR_TYPES
+                .iter()
+                .find(|(t, ..)| *t != AddrType::Lines && *t == uc.addr)
+                .map(|(_, n, _)| n.to_string());
             let items = [
                 ("name", s(&uc.name)),
                 ("definition", s(&uc.rep)),
@@ -939,15 +1242,33 @@ pub(in crate::editor) fn f_nvim_buf_create_user_command(e: &mut Editor, a: &[Val
         Ok(n) => n,
         Err(m) => return api_err(e, m),
     };
-    match e.create_user_command(&a[1], &a[2], &a[3], Some(n), "nvim_buf_create_user_command", 2) {
+    match e.create_user_command(
+        &a[1],
+        &a[2],
+        &a[3],
+        Some(n),
+        "nvim_buf_create_user_command",
+        2,
+    ) {
         Err(m) if !m.is_empty() => api_err(e, m),
         _ => Value::None,
     }
 }
 
 /// `nvim_buf_del_user_command` for a table: the command named exactly `name` goes.
-fn del_user_command(e: &mut Editor, buf: Option<usize>, name: &Value, fname: &str, argn: usize) -> Value {
-    let Value::Str(name) = name else { return api_err(e, format!("Wrong type for argument {argn} when calling {fname}, expecting String")) };
+fn del_user_command(
+    e: &mut Editor,
+    buf: Option<usize>,
+    name: &Value,
+    fname: &str,
+    argn: usize,
+) -> Value {
+    let Value::Str(name) = name else {
+        return api_err(
+            e,
+            format!("Wrong type for argument {argn} when calling {fname}, expecting String"),
+        );
+    };
     let gap = match buf {
         Some(id) => &mut e.buffer_mut(id).expect("found by find_buffer").ucmds,
         None => &mut e.ucmds,
@@ -973,7 +1294,10 @@ pub(in crate::editor) fn f_nvim_buf_del_user_command(e: &mut Editor, a: &[Value]
         Err(m) => return api_err(e, m),
     };
     if !matches!(a[1], Value::Str(_)) {
-        return api_err(e, "Wrong type for argument 2 when calling nvim_buf_del_user_command, expecting String");
+        return api_err(
+            e,
+            "Wrong type for argument 2 when calling nvim_buf_del_user_command, expecting String",
+        );
     }
     match find_buffer(e, n) {
         Ok(id) => del_user_command(e, Some(id), &a[1], "nvim_buf_del_user_command", 2),
@@ -1020,24 +1344,40 @@ pub(in crate::editor) fn f_nvim_buf_get_commands(e: &mut Editor, a: &[Value]) ->
 pub(in crate::editor) fn f_fullcommand(e: &mut Editor, a: &[Value]) -> Value {
     let s = e.tv_str(&a[0]);
     let name = super::cmdline::skip_range(s.trim_start_matches(':'));
-    let cmd = if name.starts_with(['2', '3']) { &name[1..] } else { name };
+    let cmd = if name.starts_with(['2', '3']) {
+        &name[1..]
+    } else {
+        name
+    };
     let found = if super::cmdline::one_letter_k(cmd) {
         Some("k".to_string())
     } else if super::cmdline::one_letter_s(cmd) {
         Some("substitute".to_string())
     } else {
-        let mut end = cmd.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(cmd.len());
+        let mut end = cmd
+            .find(|c: char| !c.is_ascii_alphabetic())
+            .unwrap_or(cmd.len());
         if cmd.starts_with("py") {
-            end += cmd[end..].find(|c: char| !c.is_ascii_alphanumeric()).unwrap_or(cmd.len() - end);
+            end += cmd[end..]
+                .find(|c: char| !c.is_ascii_alphanumeric())
+                .unwrap_or(cmd.len() - end);
         }
         if end == 0 && cmd.starts_with(['@', '!', '=', '>', '<', '&', '~', '#']) {
             end = 1;
         }
         let word = &cmd[..end];
-        let word = if super::cmdline::delete_flag(word).is_some() { &word[..end - 1] } else { word };
+        let word = if super::cmdline::delete_flag(word).is_some() {
+            &word[..end - 1]
+        } else {
+            word
+        };
         match super::cmdline::find_command(word) {
             Some(n) => Some(n.to_string()),
-            None if cmd.starts_with(|c: char| c.is_ascii_uppercase()) => match e.find_ucmd(&cmd[..cmd.find(|c: char| !c.is_ascii_alphanumeric()).unwrap_or(cmd.len())]) {
+            None if cmd.starts_with(|c: char| c.is_ascii_uppercase()) => match e.find_ucmd(
+                &cmd[..cmd
+                    .find(|c: char| !c.is_ascii_alphanumeric())
+                    .unwrap_or(cmd.len())],
+            ) {
                 Found::Cmd(uc, _) => Some(uc.name),
                 _ => None,
             },

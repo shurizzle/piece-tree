@@ -98,7 +98,15 @@ impl Editor {
     }
 
     /// `fill_assert_error`.
-    fn fill_assert_error(&mut self, out: &mut String, opt_msg: Option<&Value>, exp_str: Option<&str>, exp: Option<&Value>, got: &Value, atype: Assert) {
+    fn fill_assert_error(
+        &mut self,
+        out: &mut String,
+        opt_msg: Option<&Value>,
+        exp_str: Option<&str>,
+        exp: Option<&Value>,
+        got: &Value,
+        atype: Assert,
+    ) {
         if let Some(m) = opt_msg
             && !matches!(m, Value::Str(s) if s.is_empty())
         {
@@ -116,8 +124,15 @@ impl Editor {
             None => {
                 let mut exp = exp.cloned().unwrap_or(Value::None);
                 // Two Dictionaries: the items that are equal are dropped, to see what differs.
-                if let (true, Value::Dict(ed), Value::Dict(gd)) = (atype != Assert::NotEqual, &exp, &got) {
-                    let items = |d: &super::value::Dict| d.borrow().iter().map(|(k, v)| (k.clone(), v.clone())).collect::<Vec<_>>();
+                if let (true, Value::Dict(ed), Value::Dict(gd)) =
+                    (atype != Assert::NotEqual, &exp, &got)
+                {
+                    let items = |d: &super::value::Dict| {
+                        d.borrow()
+                            .iter()
+                            .map(|(k, v)| (k.clone(), v.clone()))
+                            .collect::<Vec<_>>()
+                    };
                     let (ed, gd) = (items(ed), items(gd));
                     let (mut new_e, mut new_g) = (DictMap::new(), DictMap::new());
                     for (k, v) in &ed {
@@ -159,7 +174,10 @@ impl Editor {
             });
             concat_shorten_esc(out, &string(&got));
             if omitted != 0 {
-                out.push_str(&format!(" - {omitted} equal item{} omitted", if omitted == 1 { "" } else { "s" }));
+                out.push_str(&format!(
+                    " - {omitted} equal item{} omitted",
+                    if omitted == 1 { "" } else { "s" }
+                ));
             }
         }
     }
@@ -189,7 +207,9 @@ impl Editor {
 
     /// `assert_match_common`.
     fn assert_match_common(&mut self, a: &[Value], atype: Assert) -> Value {
-        let (Some(pat), Some(text)) = (self.str_chk(&a[0]), self.str_chk(&a[1])) else { return int(0) };
+        let (Some(pat), Some(text)) = (self.str_chk(&a[0]), self.str_chk(&a[1])) else {
+            return int(0);
+        };
         if self.pattern_match(&pat, &text) != (atype == Assert::Match) {
             let mut msg = self.prepare_assert_error();
             self.fill_assert_error(&mut msg, a.get(2), None, Some(&a[0]), &a[1], atype);
@@ -208,7 +228,14 @@ impl Editor {
         };
         if !ok {
             let mut msg = self.prepare_assert_error();
-            self.fill_assert_error(&mut msg, a.get(1), Some(if is_true { "True" } else { "False" }), None, &a[0], Assert::Other);
+            self.fill_assert_error(
+                &mut msg,
+                a.get(1),
+                Some(if is_true { "True" } else { "False" }),
+                None,
+                &a[0],
+                Assert::Other,
+            );
             self.assert_error(msg);
             return int(1);
         }
@@ -233,7 +260,11 @@ impl Editor {
         let mut ret = 0;
         if self.called_vim_beep == no_beep {
             let mut msg = self.prepare_assert_error();
-            msg.push_str(if no_beep { "command did beep: " } else { "command did not beep: " });
+            msg.push_str(if no_beep {
+                "command did beep: "
+            } else {
+                "command did not beep: "
+            });
             msg.push_str(&cmd);
             self.assert_error(msg);
             ret = 1;
@@ -244,7 +275,9 @@ impl Editor {
 
     /// `assert_equalfile`: the first byte where the files differ, with the line up to it.
     fn assert_equalfile(&mut self, a: &[Value]) -> Value {
-        let (Some(f1), Some(f2)) = (self.str_chk(&a[0]), self.str_chk(&a[1])) else { return int(0) };
+        let (Some(f1), Some(f2)) = (self.str_chk(&a[0]), self.str_chk(&a[1])) else {
+            return int(0);
+        };
         let mut line1: Vec<u8> = Vec::new();
         let mut line2: Vec<u8> = Vec::new();
         let err = match (std::fs::read(&f1), std::fs::read(&f2)) {
@@ -307,7 +340,12 @@ impl Editor {
     /// `f_assert_exception`.
     fn assert_exception(&mut self, a: &[Value]) -> Value {
         let error = self.str_chk(&a[0]);
-        let exception = self.vim_vars.borrow().get("exception").cloned().unwrap_or(Value::Str("".into()));
+        let exception = self
+            .vim_vars
+            .borrow()
+            .get("exception")
+            .cloned()
+            .unwrap_or(Value::Str("".into()));
         let text = exception.text();
         if text.is_empty() {
             let msg = self.prepare_assert_error() + "v:exception is not set";
@@ -318,7 +356,14 @@ impl Editor {
             && !text.contains(e.as_str())
         {
             let mut msg = self.prepare_assert_error();
-            self.fill_assert_error(&mut msg, a.get(1), None, Some(&a[0]), &exception, Assert::Other);
+            self.fill_assert_error(
+                &mut msg,
+                a.get(1),
+                None,
+                Some(&a[0]),
+                &exception,
+                Assert::Other,
+            );
             self.assert_error(msg);
             return int(1);
         }
@@ -330,10 +375,19 @@ impl Editor {
     fn assert_fails(&mut self, a: &[Value]) -> Value {
         let str_or_nr = |v: &Value| matches!(v, Value::Str(_) | Value::Int(_));
         if !self.check_arg(str_or_nr(&a[0]), "E1220: String or Number", 0)
-            || a.get(1).is_some_and(|v| !self.check_arg(matches!(v, Value::Str(_) | Value::List(_)), "E1222: String or List", 1))
+            || a.get(1).is_some_and(|v| {
+                !self.check_arg(
+                    matches!(v, Value::Str(_) | Value::List(_)),
+                    "E1222: String or List",
+                    1,
+                )
+            })
             || (a.len() > 2
-                && (a.get(3).is_some_and(|v| !self.check_arg(matches!(v, Value::Int(_)), "E1210: Number", 3))
-                    || a.get(4).is_some_and(|v| !self.check_arg(matches!(v, Value::Str(_)), "E1174: String", 4))))
+                && (a.get(3).is_some_and(|v| {
+                    !self.check_arg(matches!(v, Value::Int(_)), "E1210: Number", 3)
+                }) || a.get(4).is_some_and(|v| {
+                    !self.check_arg(matches!(v, Value::Str(_)), "E1174: String", 4)
+                })))
         {
             return int(0);
         }
@@ -347,7 +401,11 @@ impl Editor {
         self.do_cmdline(Some(cmd.clone()), false, false, false);
         self.scripts.trylevel = save_trylevel;
         self.scripts.suppress_errthrow = false;
-        let (actual, lnum, context) = self.scripts.emsg_assert_fails.take().unwrap_or_else(|| ("[unknown]".into(), 0, String::new()));
+        let (actual, lnum, context) = self
+            .scripts
+            .emsg_assert_fails
+            .take()
+            .unwrap_or_else(|| ("[unknown]".into(), 0, String::new()));
         let mut ret = 0;
         let mut wrong_arg = None;
         if self.scripts.called_emsg == called_emsg_before {
@@ -365,17 +423,28 @@ impl Editor {
                     Value::List(l) => {
                         let items = l.borrow().iter().cloned().collect::<Vec<_>>();
                         if items.is_empty() || items.len() > 2 {
-                            wrong_arg = Some("E856: \"assert_fails()\" second argument must be a string or a list with one or two strings");
+                            wrong_arg = Some(
+                                "E856: \"assert_fails()\" second argument must be a string or a list with one or two strings",
+                            );
                             break 'check;
                         }
-                        let Some(expected) = self.str_chk(&items[0]) else { break 'check };
+                        let Some(expected) = self.str_chk(&items[0]) else {
+                            break 'check;
+                        };
                         if !self.pattern_match(&expected, &actual) {
                             expected_str = Some(expected);
                             true
                         } else if items.len() == 2 {
-                            let errmsg = self.vim_vars.borrow().get("errmsg").map(Value::text).unwrap_or_default();
+                            let errmsg = self
+                                .vim_vars
+                                .borrow()
+                                .get("errmsg")
+                                .map(Value::text)
+                                .unwrap_or_default();
                             actual_tv = Value::Str(errmsg.as_str().into());
-                            let Some(expected) = self.str_chk(&items[1]) else { break 'check };
+                            let Some(expected) = self.str_chk(&items[1]) else {
+                                break 'check;
+                            };
                             let found = !self.pattern_match(&expected, &errmsg);
                             if found {
                                 expected_str = Some(expected);
@@ -386,7 +455,9 @@ impl Editor {
                         }
                     }
                     _ => {
-                        wrong_arg = Some("E856: \"assert_fails()\" second argument must be a string or a list with one or two strings");
+                        wrong_arg = Some(
+                            "E856: \"assert_fails()\" second argument must be a string or a list with one or two strings",
+                        );
                         break 'check;
                     }
                 };
@@ -395,7 +466,8 @@ impl Editor {
                     && let Some(want_lnum) = a.get(3)
                 {
                     let Value::Int(n) = want_lnum else {
-                        wrong_arg = Some("E1115: \"assert_fails()\" fourth argument must be a number");
+                        wrong_arg =
+                            Some("E1115: \"assert_fails()\" fourth argument must be a number");
                         break 'check;
                     };
                     if *n >= 0 && *n != lnum as i64 {
@@ -403,17 +475,26 @@ impl Editor {
                     }
                     if !error_found && let Some(want_ctx) = a.get(4) {
                         let Value::Str(p) = want_ctx else {
-                            wrong_arg = Some("E1116: \"assert_fails()\" fifth argument must be a string");
+                            wrong_arg =
+                                Some("E1116: \"assert_fails()\" fifth argument must be a string");
                             break 'check;
                         };
                         if !self.pattern_match(p, &context) {
-                            (error_found, index, actual_tv) = (true, 4, Value::Str(context.as_str().into()));
+                            (error_found, index, actual_tv) =
+                                (true, 4, Value::Str(context.as_str().into()));
                         }
                     }
                 }
                 if error_found {
                     let mut msg = self.prepare_assert_error();
-                    self.fill_assert_error(&mut msg, a.get(2), expected_str.as_deref(), a.get(index), &actual_tv, Assert::Fails);
+                    self.fill_assert_error(
+                        &mut msg,
+                        a.get(2),
+                        expected_str.as_deref(),
+                        a.get(index),
+                        &actual_tv,
+                        Assert::Fails,
+                    );
                     msg.push_str(": ");
                     self.assert_append_cmd_or_arg(&mut msg, a, &cmd);
                     self.assert_error(msg);
@@ -425,7 +506,9 @@ impl Editor {
         self.scripts.suppress_errthrow = false;
         self.scripts.in_assert_fails = false;
         self.scripts.did_emsg = false;
-        self.vim_vars.borrow_mut().insert("errmsg".into(), Value::Str("".into()));
+        self.vim_vars
+            .borrow_mut()
+            .insert("errmsg".into(), Value::Str("".into()));
         if let Some(m) = wrong_arg {
             self.error(m);
         }
@@ -438,26 +521,42 @@ impl Editor {
         if !self.check_arg(float_or_nr(&a[0]), "E1219: Float or Number", 0)
             || !self.check_arg(float_or_nr(&a[1]), "E1219: Float or Number", 1)
             || !self.check_arg(float_or_nr(&a[2]), "E1219: Float or Number", 2)
-            || a.get(3).is_some_and(|v| !self.check_arg(matches!(v, Value::Str(_)), "E1174: String", 3))
+            || a.get(3)
+                .is_some_and(|v| !self.check_arg(matches!(v, Value::Str(_)), "E1174: String", 3))
         {
             return int(0);
         }
         let expected = if a[..3].iter().any(|v| matches!(v, Value::Float(_))) {
-            let (lo, hi, actual) = (self.tv_get_float(&a[0]), self.tv_get_float(&a[1]), self.tv_get_float(&a[2]));
+            let (lo, hi, actual) = (
+                self.tv_get_float(&a[0]),
+                self.tv_get_float(&a[1]),
+                self.tv_get_float(&a[2]),
+            );
             if actual >= lo && actual <= hi {
                 return int(0);
             }
             let g = |f: f64| super::printf::format_float(f, 'g', None, false, false).0;
             format!("range {} - {},", g(lo), g(hi))
         } else {
-            let (Some(lo), Some(hi), Some(actual)) = (self.nr_chk(&a[0]), self.nr_chk(&a[1]), self.nr_chk(&a[2])) else { return int(0) };
+            let (Some(lo), Some(hi), Some(actual)) =
+                (self.nr_chk(&a[0]), self.nr_chk(&a[1]), self.nr_chk(&a[2]))
+            else {
+                return int(0);
+            };
             if actual >= lo && actual <= hi {
                 return int(0);
             }
             format!("range {lo} - {hi},")
         };
         let mut msg = self.prepare_assert_error();
-        self.fill_assert_error(&mut msg, a.get(3), Some(&expected), None, &a[2], Assert::Other);
+        self.fill_assert_error(
+            &mut msg,
+            a.get(3),
+            Some(&expected),
+            None,
+            &a[2],
+            Assert::Other,
+        );
         self.assert_error(msg);
         int(1)
     }

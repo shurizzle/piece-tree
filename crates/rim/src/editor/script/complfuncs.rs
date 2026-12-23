@@ -1,28 +1,39 @@
 //! `complete()`, `complete_add()`, `complete_check()`, `complete_info()`, `pumvisible()`, `pum_getpos()` and `nvim__complete_set()`
 //! (`insexpand.c`, `popupmenu.c`, `api/vim.c`): what a script asks of Insert mode completion and of its pop-up menu.
 
-use super::{
-    Value,
-    funcs::int,
-    value::DictMap,
-};
+use super::{Value, funcs::int, value::DictMap};
 use crate::editor::Editor;
 
 /// `nvim__complete_set({index}, {opts})`: the `info` of the item at `index` in the float of `popup`; the float and its buffer when it
 /// was shown.
 pub(super) fn f_nvim_complete_set(e: &mut Editor, a: &[Value]) -> Value {
     use super::usercmd::{api_err, api_type, keydict};
-    let Value::Int(index) = a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim__complete_set, expecting Integer") };
+    let Value::Int(index) = a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim__complete_set, expecting Integer",
+        );
+    };
     let opts = match keydict(&a[1], &["info"]) {
         Ok(o) => o,
-        Err(m) if m.is_empty() => return api_err(e, "Wrong type for argument 2 when calling nvim__complete_set, expecting Dict(complete_set) *"),
+        Err(m) if m.is_empty() => {
+            return api_err(
+                e,
+                "Wrong type for argument 2 when calling nvim__complete_set, expecting Dict(complete_set) *",
+            );
+        }
         Err(m) => return api_err(e, m),
     };
     let mut info = None;
     for (_, v) in &opts {
         match v {
             Value::Str(s) => info = Some(s.to_string()),
-            _ => return api_err(e, format!("Invalid 'info': expected String, got {}", api_type(v))),
+            _ => {
+                return api_err(
+                    e,
+                    format!("Invalid 'info': expected String, got {}", api_type(v)),
+                );
+            }
         }
     }
     let mut d = DictMap::new();
@@ -34,7 +45,10 @@ pub(super) fn f_nvim_complete_set(e: &mut Editor, a: &[Value]) -> Value {
         && let Some(wp) = e.pum_set_info(index, &info)
     {
         d.insert("winid".into(), int(wp as i64));
-        d.insert("bufnr".into(), int(e.window_by_id(wp).map_or(0, |w| w.buf) as i64));
+        d.insert(
+            "bufnr".into(),
+            int(e.window_by_id(wp).map_or(0, |w| w.buf) as i64),
+        );
     }
     Value::dict(d)
 }

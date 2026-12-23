@@ -1,11 +1,7 @@
 //! `maparg()`, `mapcheck()`, `hasmapto()`, `maplist()` and `mapset()`: ports of `get_maparg`, `f_hasmapto`, `f_maplist`,
 //! `f_mapset` and `mapblock_fill_dict` (`mapping.c`), over the tables of `mapping.rs`.
 
-use super::{
-    Value,
-    funcs::int,
-    value::DictMap,
-};
+use super::{Value, funcs::int, value::DictMap};
 use crate::editor::Editor;
 use crate::editor::mapping::{MKey, MapBlock, Remap, Repl, display_keys, mode_chars, mode_of_char};
 
@@ -21,7 +17,15 @@ fn rhs_text(keys: &[MKey]) -> String {
 /// The left side as the string a mapping is made from: a char for each key, the private use char of `getchar.rs` for a key that is no char
 /// (it prints as `<80>kB`, as Neovim's `K_SPECIAL` bytes do).
 pub(in crate::editor) fn raw_text(keys: &[MKey]) -> String {
-    keys.iter().filter_map(|&k| if k.code >= 0 && k.mods == 0 { char::from_u32(k.code as u32) } else { crate::editor::getchar::mkey_char(k) }).collect()
+    keys.iter()
+        .filter_map(|&k| {
+            if k.code >= 0 && k.mods == 0 {
+                char::from_u32(k.code as u32)
+            } else {
+                crate::editor::getchar::mkey_char(k)
+            }
+        })
+        .collect()
 }
 
 /// `mapblock_fill_dict`.
@@ -62,7 +66,9 @@ fn fill_dict(mp: &MapBlock, local: bool) -> Value {
 
 /// `get_maparg`: the right side of the mapping `keys` is, as text or as a Dictionary.
 fn get_maparg(e: &mut Editor, a: &[Value], exact: bool) -> Value {
-    let Some(keys) = e.str_chk(&a[0]) else { return string("") };
+    let Some(keys) = e.str_chk(&a[0]) else {
+        return string("");
+    };
     let which = match a.get(1) {
         Some(v) => match e.str_chk(v) {
             Some(s) => s,
@@ -73,10 +79,14 @@ fn get_maparg(e: &mut Editor, a: &[Value], exact: bool) -> Value {
     let mut abbr = false;
     let mut dict = false;
     if let Some(v) = a.get(2) {
-        let Some(n) = e.nr_chk(v) else { return string("") };
+        let Some(n) = e.nr_chk(v) else {
+            return string("");
+        };
         abbr = n != 0;
         if let Some(d) = a.get(3) {
-            let Some(n) = e.nr_chk(d) else { return string("") };
+            let Some(n) = e.nr_chk(d) else {
+                return string("");
+            };
             dict = n != 0;
         }
     }
@@ -116,7 +126,9 @@ pub(super) fn f_mapcheck(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `f_hasmapto`: whether a mapping of the modes (`nvo` when none are given) has `what` in its right side.
 pub(super) fn f_hasmapto(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(what) = e.str_chk(&a[0]) else { return int(0) };
+    let Some(what) = e.str_chk(&a[0]) else {
+        return int(0);
+    };
     let mut modes = String::from("nvo");
     if let Some(v) = a.get(1) {
         match e.str_chk(v) {
@@ -130,14 +142,46 @@ pub(super) fn f_hasmapto(e: &mut Editor, a: &[Value]) -> Value {
         abbr = n != 0;
     }
     let mut mode = 0;
-    for (c, bits) in [('n', 1), ('v', 2 | 0x40), ('x', 2), ('s', 0x40), ('o', 4), ('i', 0x10), ('l', 0x20), ('c', 8)] {
+    for (c, bits) in [
+        ('n', 1),
+        ('v', 2 | 0x40),
+        ('x', 2),
+        ('s', 0x40),
+        ('o', 4),
+        ('i', 0x10),
+        ('l', 0x20),
+        ('c', 8),
+    ] {
         if modes.contains(c) {
             mode |= bits;
         }
     }
-    let Ok((rhs, _)) = e.replace_termcodes(&what, Repl { do_lt: true, from_part: false, special: false, no_simplify: false }) else { return int(0) };
-    let has = |t: &crate::editor::mapping::MapTable| t.iter_all().any(|mp| mp.mode & mode != 0 && mp.rhs.windows(rhs.len().max(1)).any(|w| w == rhs.as_slice()) || (rhs.is_empty() && mp.mode & mode != 0));
-    let (local, global) = if abbr { (&e.buf.abbrs, &e.abbrs) } else { (&e.buf.maps, &e.maps) };
+    let Ok((rhs, _)) = e.replace_termcodes(
+        &what,
+        Repl {
+            do_lt: true,
+            from_part: false,
+            special: false,
+            no_simplify: false,
+        },
+    ) else {
+        return int(0);
+    };
+    let has = |t: &crate::editor::mapping::MapTable| {
+        t.iter_all().any(|mp| {
+            mp.mode & mode != 0
+                && mp
+                    .rhs
+                    .windows(rhs.len().max(1))
+                    .any(|w| w == rhs.as_slice())
+                || (rhs.is_empty() && mp.mode & mode != 0)
+        })
+    };
+    let (local, global) = if abbr {
+        (&e.buf.abbrs, &e.abbrs)
+    } else {
+        (&e.buf.maps, &e.maps)
+    };
     int(i64::from(has(local) || has(global)))
 }
 
@@ -145,10 +189,16 @@ pub(super) fn f_hasmapto(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_maplist(e: &mut Editor, a: &[Value]) -> Value {
     let mut abbr = false;
     if let Some(v) = a.first() {
-        let Some(n) = e.nr_chk(v) else { return Value::list(Vec::new()) };
+        let Some(n) = e.nr_chk(v) else {
+            return Value::list(Vec::new());
+        };
         abbr = n != 0;
     }
-    let (global, local) = if abbr { (&e.abbrs, &e.buf.abbrs) } else { (&e.maps, &e.buf.maps) };
+    let (global, local) = if abbr {
+        (&e.abbrs, &e.buf.abbrs)
+    } else {
+        (&e.maps, &e.buf.maps)
+    };
     let mut out: Vec<Value> = global.visible().map(|mp| fill_dict(mp, false)).collect();
     out.extend(local.visible().map(|mp| fill_dict(mp, true)));
     Value::list(out)
@@ -158,7 +208,10 @@ pub(super) fn f_maplist(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_mapset(e: &mut Editor, a: &[Value]) -> Value {
     let (abbr, which, d) = match (&a[0], a.get(1), a.get(2)) {
         (Value::Dict(d), _, _) => {
-            let abbr = d.borrow().get("abbr").is_some_and(|v| v.text().parse::<i64>().unwrap_or(0) != 0);
+            let abbr = d
+                .borrow()
+                .get("abbr")
+                .is_some_and(|v| v.text().parse::<i64>().unwrap_or(0) != 0);
             // The Dictionary alone has to say the mode too.
             let Some(w) = d.borrow().get("mode").map(Value::text) else {
                 e.error("E460: Entries missing in mapset() dict argument");
@@ -191,11 +244,33 @@ pub(super) fn f_mapset(e: &mut Editor, a: &[Value]) -> Value {
     let raw = text("lhsraw").unwrap_or(lhs);
     // Without a script or a line of its own the mapping is the one of the line that sets it.
     let (cur_sid, cur_lnum) = e.current_sctx();
-    let sid = if get("sid").is_some() { usize::try_from(num("sid")).unwrap_or(0) } else { cur_sid };
-    let lnum = if get("lnum").is_some() { usize::try_from(num("lnum")).unwrap_or(0) } else { cur_lnum };
+    let sid = if get("sid").is_some() {
+        usize::try_from(num("sid")).unwrap_or(0)
+    } else {
+        cur_sid
+    };
+    let lnum = if get("lnum").is_some() {
+        usize::try_from(num("lnum")).unwrap_or(0)
+    } else {
+        cur_lnum
+    };
     let mode = mode_of_char(&which);
     let local = num("buffer") != 0;
-    if let Err(m) = e.mapset(abbr, mode, &raw, text("lhsrawalt").as_deref(), &rhs, local, num("noremap") != 0, num("script") != 0, num("expr") != 0, num("silent") != 0, num("nowait") != 0, sid, lnum) {
+    if let Err(m) = e.mapset(
+        abbr,
+        mode,
+        &raw,
+        text("lhsrawalt").as_deref(),
+        &rhs,
+        local,
+        num("noremap") != 0,
+        num("script") != 0,
+        num("expr") != 0,
+        num("silent") != 0,
+        num("nowait") != 0,
+        sid,
+        lnum,
+    ) {
         e.error(m);
     }
     int(0)

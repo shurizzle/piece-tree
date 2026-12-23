@@ -157,9 +157,19 @@ impl Editor {
 
     /// `get_last_leader_offset`: where the last comment leader of `line` starts, and the start of its flags in 'comments'. With
     /// `skip_first` a leader with the `f` flag is ignored, unless it is part of a three-piece comment.
-    pub(super) fn get_last_leader_offset(&self, line: &str, skip_first: bool) -> Option<(usize, usize)> {
+    pub(super) fn get_last_leader_offset(
+        &self,
+        line: &str,
+        skip_first: bool,
+    ) -> Option<(usize, usize)> {
         let l = line.as_bytes();
-        let at = |i: i64| if i >= 0 { l.get(i as usize).copied().unwrap_or(0) } else { 0 };
+        let at = |i: i64| {
+            if i >= 0 {
+                l.get(i as usize).copied().unwrap_or(0)
+            } else {
+                0
+            }
+        };
         let parts = option_parts(&self.buf.opts.comments);
         let (mut result, mut lower, mut i) = (None, 0i64, l.len() as i64);
         loop {
@@ -206,20 +216,28 @@ impl Editor {
                 found = Some((*start, pf, com_leader));
                 break;
             }
-            let Some((com_flags, pf, com_leader)) = found else { continue };
+            let Some((com_flags, pf, com_leader)) = found else {
+                continue;
+            };
             result = Some((i as usize, com_flags));
             if pf.contains(&b'n') {
                 continue;
             }
             lower = i;
             // The leader may be a substring of another one: do not look in the middle of that.
-            let com_leader: Vec<u8> = com_leader.iter().copied().skip_while(|&c| white(c)).collect();
+            let com_leader: Vec<u8> = com_leader
+                .iter()
+                .copied()
+                .skip_while(|&c| white(c))
+                .collect();
             let len1 = com_leader.len() as i64;
             for (start, part) in &parts {
                 if *start == com_flags {
                     continue;
                 }
-                let Some(string) = split_part(part).1 else { continue };
+                let Some(string) = split_part(part).1 else {
+                    continue;
+                };
                 let string: Vec<u8> = string.iter().copied().skip_while(|&c| white(c)).collect();
                 let len2 = string.len() as i64;
                 if len2 == 0 {
@@ -239,20 +257,48 @@ impl Editor {
 
     /// `skip_comment`: the length of the comment leader to skip when `process` (0 when the line is no comment or starts with the end of one),
     /// and whether the line ends in a comment that is not closed. `skip_first`: a leader with the `f` flag is no unclosed comment.
-    pub(super) fn skip_comment(&self, line: &str, process: bool, include_space: bool, skip_first: bool) -> (usize, bool) {
+    pub(super) fn skip_comment(
+        &self,
+        line: &str,
+        process: bool,
+        include_space: bool,
+        skip_first: bool,
+    ) -> (usize, bool) {
         let com = self.buf.opts.comments.as_bytes();
         // The flags of a part up to `COM_END` or the colon: whether the first of them is the end.
-        let ends_comment = |from: usize| com[from..].iter().find(|&&c| c == b'e' || c == b':').copied();
-        let is_comment = self.get_last_leader_offset(line, skip_first).is_some_and(|(_, fl)| ends_comment(fl) != Some(b'e'));
+        let ends_comment = |from: usize| {
+            com[from..]
+                .iter()
+                .find(|&&c| c == b'e' || c == b':')
+                .copied()
+        };
+        let is_comment = self
+            .get_last_leader_offset(line, skip_first)
+            .is_some_and(|(_, fl)| ends_comment(fl) != Some(b'e'));
         if !process {
             return (0, is_comment);
         }
         let lead = self.get_leader_len(line, false, include_space);
-        let (Some(fl), true) = (lead.flags, lead.len != 0) else { return (0, is_comment) };
+        let (Some(fl), true) = (lead.flags, lead.len != 0) else {
+            return (0, is_comment);
+        };
         // The end part of a three-part comment is not removed, nor a leader with the `f` flag (it starts a new item) unless it is
         // part of a three-piece comment.
-        let flags = &com[fl..com[fl..].iter().position(|&c| c == b'e' || c == b':').map_or(com.len(), |n| fl + n)];
-        let (first, three_piece) = (flags.contains(&b'f'), flags.iter().any(|&c| c == b's' || c == b'm'));
-        (if ends_comment(fl) == Some(b'e') || (first && !three_piece) { 0 } else { lead.len }, is_comment)
+        let flags = &com[fl..com[fl..]
+            .iter()
+            .position(|&c| c == b'e' || c == b':')
+            .map_or(com.len(), |n| fl + n)];
+        let (first, three_piece) = (
+            flags.contains(&b'f'),
+            flags.iter().any(|&c| c == b's' || c == b'm'),
+        );
+        (
+            if ends_comment(fl) == Some(b'e') || (first && !three_piece) {
+                0
+            } else {
+                lead.len
+            },
+            is_comment,
+        )
     }
 }

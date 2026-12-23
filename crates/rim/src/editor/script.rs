@@ -6,45 +6,45 @@ mod append;
 pub(in crate::editor) mod auevents;
 pub(in crate::editor) mod autocmd;
 mod autocmdapi;
-pub(in crate::editor) mod extmarkapi;
-pub(in crate::editor) mod cmdexpand;
 mod bufinfo;
+pub(in crate::editor) mod cmdexpand;
+pub(in crate::editor) mod extmarkapi;
+pub(in crate::editor) mod filesearch;
+pub(in crate::editor) mod fuzzy;
+pub(in crate::editor) mod hlfuncs;
+mod miscfuncs;
 mod setreg;
+pub(in crate::editor) mod statefuncs;
 mod strfuncs;
 pub(in crate::editor) mod sysfuncs;
-pub(in crate::editor) mod hlfuncs;
-pub(in crate::editor) mod fuzzy;
-pub(in crate::editor) mod filesearch;
-pub(in crate::editor) mod statefuncs;
-mod miscfuncs;
 pub(in crate::editor) use miscfuncs::format_swap;
+pub(in crate::editor) mod jobs;
 mod shada;
 mod testing;
-pub(in crate::editor) mod jobs;
 pub(in crate::editor) mod timers;
 mod winfuncs;
 pub(crate) use sysfuncs::delete_tempdir;
 mod bufline;
+mod charfuncs;
+mod cmdctx;
+mod cmdctx_table;
 pub(super) mod cmdline;
+mod complfuncs;
 mod cstack;
 pub(in crate::editor) mod docmd;
 pub(in crate::editor) mod evalvars;
-pub(in crate::editor) mod expand;
 mod exceptions;
 mod exnames;
+pub(in crate::editor) mod expand;
 mod expr;
 pub(in crate::editor) mod funcs;
 mod hashtab;
 mod heredoc;
+pub(in crate::editor) mod inputfuncs;
 pub(super) mod keycodes;
+mod keytable;
 pub(in crate::editor) mod mapfuncs;
 mod menufuncs;
-mod charfuncs;
-mod complfuncs;
-mod cmdctx;
-mod cmdctx_table;
-pub(in crate::editor) mod inputfuncs;
-mod keytable;
 
 #[cfg(test)]
 pub(in crate::editor) mod golden;
@@ -54,11 +54,11 @@ mod region;
 pub(in crate::editor) mod searchfuncs;
 pub(in crate::editor) use morefuncs::run_command;
 mod mpjson;
-mod typval;
-mod userfunc;
-pub(in crate::editor) mod usercmd;
-pub(super) mod range;
 mod printf;
+pub(super) mod range;
+mod typval;
+pub(in crate::editor) mod usercmd;
+mod userfunc;
 pub(in crate::editor) mod value;
 mod vimvars;
 
@@ -66,8 +66,8 @@ use super::{
     Editor,
     messages::{Level, trans},
 };
-use value::RcStr;
 pub(super) use docmd::{Frame, State};
+use value::RcStr;
 
 /// The empty Dictionary of a scope of variables, whose keys keep Neovim's hashtable order.
 pub(super) fn new_vars() -> Vars {
@@ -77,44 +77,53 @@ pub(super) fn new_vars() -> Vars {
 /// The `v:` dictionary at start.
 pub(in crate::editor) fn init_vim_vars() -> Vars {
     {
-    let mut d = value::DictData::new(vimvars::init());
-    // `vimvardict.dv_lock = VAR_FIXED` and the flags of `vimvars[]`.
-    d.lock = value::Lock::Fixed;
-    for &(name, _, flags) in vimvars::VIMVARS {
-        if let Some(i) = d.map.get_mut(name) {
-            i.flags = value::DI_FIX | if flags & vimvars::RO != 0 { value::DI_RO } else if flags & vimvars::RO_SBX != 0 { value::DI_RO_SBX } else { 0 };
+        let mut d = value::DictData::new(vimvars::init());
+        // `vimvardict.dv_lock = VAR_FIXED` and the flags of `vimvars[]`.
+        d.lock = value::Lock::Fixed;
+        for &(name, _, flags) in vimvars::VIMVARS {
+            if let Some(i) = d.map.get_mut(name) {
+                i.flags = value::DI_FIX
+                    | if flags & vimvars::RO != 0 {
+                        value::DI_RO
+                    } else if flags & vimvars::RO_SBX != 0 {
+                        value::DI_RO_SBX
+                    } else {
+                        0
+                    };
+            }
         }
-    }
-    // `set_argv_var`: the List and its items are fixed; `v:event` and `v:completed_item` are fixed Dictionaries.
-    if let Some(Value::List(l)) = d.map.get("argv").map(|i| &i.tv) {
-        let mut l = l.borrow_mut();
-        l.lock = value::Lock::Fixed;
-        l.items.iter_mut().for_each(|i| i.lock = value::Lock::Fixed);
-    }
-    for k in ["event", "completed_item"] {
-        if let Some(Value::Dict(x)) = d.map.get(k).map(|i| &i.tv) {
-            x.borrow_mut().lock = value::Lock::Fixed;
+        // `set_argv_var`: the List and its items are fixed; `v:event` and `v:completed_item` are fixed Dictionaries.
+        if let Some(Value::List(l)) = d.map.get("argv").map(|i| &i.tv) {
+            let mut l = l.borrow_mut();
+            l.lock = value::Lock::Fixed;
+            l.items.iter_mut().for_each(|i| i.lock = value::Lock::Fixed);
         }
-    }
-    let mut ht = Box::new(hashtab::HashTab::default());
-    for &(name, _, _) in vimvars::VIMVARS {
-        if d.map.contains_key(name) {
-            ht.add(name.into());
+        for k in ["event", "completed_item"] {
+            if let Some(Value::Dict(x)) = d.map.get(k).map(|i| &i.tv) {
+                x.borrow_mut().lock = value::Lock::Fixed;
+            }
         }
+        let mut ht = Box::new(hashtab::HashTab::default());
+        for &(name, _, _) in vimvars::VIMVARS {
+            if d.map.contains_key(name) {
+                ht.add(name.into());
+            }
+        }
+        d.order = Some(ht);
+        Vars::new(std::cell::RefCell::new(d))
     }
-    d.order = Some(ht);
-    Vars::new(std::cell::RefCell::new(d))
-}
 }
 
 /// `vim_str2nr` of the start of `s` with every base allowed and a strict end: the value and the length used.
 pub(in crate::editor) fn vim_str2nr_all(s: &str) -> (i64, usize) {
     expr::vim_str2nr(s, true)
 }
-pub(in crate::editor) use range::AddrType;
-pub(in crate::editor) use cmdline::{check_nextcmd, delete_flag, one_letter_k, one_letter_s, EXFLAG_LIST, EXFLAG_NR};
 #[cfg(test)]
 pub(in crate::editor) use cmdline::parse_prefix;
+pub(in crate::editor) use cmdline::{
+    EXFLAG_LIST, EXFLAG_NR, check_nextcmd, delete_flag, one_letter_k, one_letter_s,
+};
+pub(in crate::editor) use range::AddrType;
 #[cfg(test)]
 pub(in crate::editor) fn cmdline_argt(name: &str) -> u32 {
     cmdline::lookup(name).map_or(0, |d| d.argt)
@@ -122,14 +131,20 @@ pub(in crate::editor) fn cmdline_argt(name: &str) -> u32 {
 #[cfg(test)]
 pub(in crate::editor) use docmd::expand_env;
 pub(in crate::editor) use docmd::expand_env_opt;
-pub(in crate::editor) use keycodes::{ALT, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name, simplify_key, special_codes, special_key_name, special_key_name_mods, table_name, unsimplify_key};
-pub(in crate::editor) use funcs::bsd_qsort;
-pub(in crate::editor) use strfuncs::simplify_filename;
-pub(in crate::editor) use inputfuncs::ui_select;
 pub(in crate::editor) use evalvars::path_tail;
-pub(in crate::editor) use evalvars::{file_name_span, full_name, isfname_table, path_has_drive_letter, strtoimax};
+pub(in crate::editor) use evalvars::{
+    file_name_span, full_name, isfname_table, path_has_drive_letter, strtoimax,
+};
+pub(in crate::editor) use funcs::bsd_qsort;
+pub(in crate::editor) use inputfuncs::ui_select;
+pub(in crate::editor) use keycodes::{
+    ALT, CTRL, K_S_TAB, SHIFT, key_event, key_has_name, key_number, option_key, parse_key_name,
+    simplify_key, special_codes, special_key_name, special_key_name_mods, table_name,
+    unsimplify_key,
+};
 pub(in crate::editor) use shada::home_replace;
 pub(in crate::editor) use strfuncs::shorten_dir_len;
+pub(in crate::editor) use strfuncs::simplify_filename;
 pub(super) use value::{List, Lock, Value, str_to_int};
 
 type Res<T> = Result<T, String>;
@@ -171,7 +186,15 @@ impl Editor {
     /// `scope_of_in` for the code that runs now.
     fn scope_of<'a>(&self, name: &'a str) -> (Scope, &'a str) {
         // A file sourced from a function, and autocommands, run without its variables (`save_funccal`).
-        scope_of_in(name, !self.scripts.calls.is_empty() && self.scripts.stack.last().is_some_and(|f| f.kind == docmd::FrameKind::Func))
+        scope_of_in(
+            name,
+            !self.scripts.calls.is_empty()
+                && self
+                    .scripts
+                    .stack
+                    .last()
+                    .is_some_and(|f| f.kind == docmd::FrameKind::Func),
+        )
     }
 
     /// The dictionary of a scope: shared, so that `g:` is the variables themselves.
@@ -185,8 +208,16 @@ impl Editor {
             Scope::Window => &self.win.vars,
             Scope::Tab => &self.tab_vars,
             // Outside a function there is no `l:` and `a:`: an empty dictionary stands for them.
-            Scope::Func => self.scripts.calls.last().map_or(&self.func_vars, |c| &c.l_vars),
-            Scope::Args => self.scripts.calls.last().map_or(&self.func_vars, |c| &c.a_vars),
+            Scope::Func => self
+                .scripts
+                .calls
+                .last()
+                .map_or(&self.func_vars, |c| &c.l_vars),
+            Scope::Args => self
+                .scripts
+                .calls
+                .last()
+                .map_or(&self.func_vars, |c| &c.a_vars),
             Scope::Script => &self.scripts.vars[self.scripts.cur],
             Scope::Vim => &self.vim_vars,
         }
@@ -203,9 +234,17 @@ impl Editor {
             return Some((self.vars(scope).clone(), n.into()));
         }
         if matches!(scope, Scope::Func | Scope::Args) {
-            let mut sc = self.scripts.calls.last().and_then(|c| c.func.scoped.clone());
+            let mut sc = self
+                .scripts
+                .calls
+                .last()
+                .and_then(|c| c.func.scoped.clone());
             while let Some(s) = sc {
-                let d = if scope == Scope::Func { &s.l_vars } else { &s.a_vars };
+                let d = if scope == Scope::Func {
+                    &s.l_vars
+                } else {
+                    &s.a_vars
+                };
                 if d.borrow().contains_key(n) {
                     return Some((d.clone(), n.into()));
                 }
@@ -218,18 +257,32 @@ impl Editor {
     pub(super) fn lookup_var(&self, name: &str) -> Option<Value> {
         // `g:` alone is the dictionary of the scope.
         if let Some((prefix, "")) = name.split_once(':')
-            && (matches!(prefix, "g" | "b" | "w" | "t" | "v" | "s") || (matches!(prefix, "l" | "a") && !self.scripts.calls.is_empty())) {
-                return Some(Value::Dict(self.vars(self.scope_of(name).0).clone()));
-            }
+            && (matches!(prefix, "g" | "b" | "w" | "t" | "v" | "s")
+                || (matches!(prefix, "l" | "a") && !self.scripts.calls.is_empty()))
+        {
+            return Some(Value::Dict(self.vars(self.scope_of(name).0).clone()));
+        }
         let (scope, n) = self.scope_of(name);
         if let Some(v) = self.vars(scope).borrow().get(n).cloned() {
             return Some(v);
         }
         // `find_var_in_scoped_ht`: a closure sees the variables of the call it was made in, and of the ones before it.
         if matches!(scope, Scope::Func | Scope::Args) {
-            let mut sc = self.scripts.calls.last().and_then(|c| c.func.scoped.clone());
+            let mut sc = self
+                .scripts
+                .calls
+                .last()
+                .and_then(|c| c.func.scoped.clone());
             while let Some(s) = sc {
-                if let Some(v) = (if scope == Scope::Func { &s.l_vars } else { &s.a_vars }).borrow().get(n).cloned() {
+                if let Some(v) = (if scope == Scope::Func {
+                    &s.l_vars
+                } else {
+                    &s.a_vars
+                })
+                .borrow()
+                .get(n)
+                .cloned()
+                {
                     return Some(v);
                 }
                 sc = s.parent.clone();
@@ -239,7 +292,8 @@ impl Editor {
     }
 
     pub(super) fn get_var(&self, name: &str) -> Res<Value> {
-        self.lookup_var(name).ok_or_else(|| format!("E121: Undefined variable: {name}"))
+        self.lookup_var(name)
+            .ok_or_else(|| format!("E121: Undefined variable: {name}"))
     }
 
     fn set_var(&mut self, name: &str, value: Value) -> Res<()> {
@@ -254,20 +308,33 @@ impl Editor {
         let (scope, n) = self.scope_of(name);
         let mut value = value;
         // `*varname == NUL`: `g:` alone is a scope, not a variable. `l:` and `a:` need a function; `a:` cannot get a new one.
-        if n.is_empty() || (scope == Scope::Func && self.scripts.calls.is_empty()) || scope == Scope::Args && self.scripts.calls.is_empty() {
+        if n.is_empty()
+            || (scope == Scope::Func && self.scripts.calls.is_empty())
+            || scope == Scope::Args && self.scripts.calls.is_empty()
+        {
             return Err(format!("E461: Illegal variable name: {name}"));
         }
         // A Funcref goes in a variable that starts with a capital (`var_wrong_func_name`), and does not hide a function.
         if matches!(value, Value::Func(_) | Value::Partial(_)) {
             let b = name.as_bytes();
-            let capital = if b.len() > 1 && b[1] == b':' && !(b[0] != 0 && b"wbst".contains(&b[0])) { b.get(2) } else { b.first() };
-            let allowed = (b.len() > 1 && b[1] == b':' && b"wbst".contains(&b[0])) || capital.is_some_and(u8::is_ascii_uppercase);
+            let capital = if b.len() > 1 && b[1] == b':' && !(b[0] != 0 && b"wbst".contains(&b[0]))
+            {
+                b.get(2)
+            } else {
+                b.first()
+            };
+            let allowed = (b.len() > 1 && b[1] == b':' && b"wbst".contains(&b[0]))
+                || capital.is_some_and(u8::is_ascii_uppercase);
             if !allowed {
-                return Err(format!("E704: Funcref variable name must start with a capital: {name}"));
+                return Err(format!(
+                    "E704: Funcref variable name must start with a capital: {name}"
+                ));
             }
             let new_var = !self.vars(scope).borrow().contains_key(n);
             if new_var && self.user_function_exists(name) == Some(true) {
-                return Err(format!("E705: Variable name conflicts with existing function: {name}"));
+                return Err(format!(
+                    "E705: Variable name conflicts with existing function: {name}"
+                ));
             }
         }
         // An existing variable that is read-only or locked (`set_var_const`: in this order).
@@ -277,13 +344,20 @@ impl Editor {
         if let Some((d, k)) = self.find_item(name) {
             let d = d.borrow();
             let it = &d.map[&*k];
-            if let Some(m) = value::var_check_ro(it.flags, name, self.scripts.sandbox > 0).or_else(|| value::value_check_lock(it.lock, Some(name))).or_else(|| value::var_check_lock(it.flags, name)) {
+            if let Some(m) = value::var_check_ro(it.flags, name, self.scripts.sandbox > 0)
+                .or_else(|| value::value_check_lock(it.lock, Some(name)))
+                .or_else(|| value::var_check_lock(it.flags, name))
+            {
                 return Err(m);
             }
         }
         if scope == Scope::Args {
             // The arguments are read-only (`DI_FLAGS_RO`).
-            return Err(if self.vars(scope).borrow().contains_key(n) { format!("E46: Cannot change read-only variable \"{name}\"") } else { format!("E461: Illegal variable name: {name}") });
+            return Err(if self.vars(scope).borrow().contains_key(n) {
+                format!("E46: Cannot change read-only variable \"{name}\"")
+            } else {
+                format!("E461: Illegal variable name: {name}")
+            });
         }
         if scope == Scope::Vim && !self.vars(scope).borrow().contains_key(n) {
             // `v:val` and `v:key` are not in the dictionary until `filter()` gives them a value.
@@ -294,7 +368,9 @@ impl Editor {
             value = match (vimvars::check_set(n)?, &value) {
                 (vimvars::VType::Str, v) => Value::Str(self.tv_str(v).into()),
                 (vimvars::VType::Num, v) => Value::Int(self.nr(v)),
-                (vimvars::VType::List, Value::List(_)) | (vimvars::VType::Dict, Value::Dict(_)) => value,
+                (vimvars::VType::List, Value::List(_)) | (vimvars::VType::Dict, Value::Dict(_)) => {
+                    value
+                }
                 _ => return Err(format!("E963: Setting v:{n} to value with wrong type")),
             };
         }
@@ -304,7 +380,11 @@ impl Editor {
         }
         // A variable of the enclosing call that a closure sets is the one that changes (`find_var_in_scoped_ht`).
         if scope == Scope::Func && !self.vars(scope).borrow().contains_key(n) {
-            let mut sc = self.scripts.calls.last().and_then(|c| c.func.scoped.clone());
+            let mut sc = self
+                .scripts
+                .calls
+                .last()
+                .and_then(|c| c.func.scoped.clone());
             while let Some(s) = sc {
                 if s.l_vars.borrow().contains_key(n) {
                     s.l_vars.borrow_mut().insert(n.into(), value);
@@ -329,7 +409,14 @@ impl Editor {
                 it.flags |= value::DI_LOCK;
                 (it.tv.clone(), it.lock)
             };
-            self.item_lock_in(&mut slot, &tv, value::MAX_NEST as i32, true, Some(shared), 0);
+            self.item_lock_in(
+                &mut slot,
+                &tv,
+                value::MAX_NEST as i32,
+                true,
+                Some(shared),
+                0,
+            );
             if let Some(it) = dict.borrow_mut().map.get_mut(n) {
                 it.lock = slot;
             }
@@ -341,13 +428,18 @@ impl Editor {
     /// (autocommands: none), else a variable with its subscripts.
     pub(super) fn exists(&mut self, spec: &str) -> i64 {
         match spec.chars().next() {
-            Some('$') => i64::from(std::env::var_os(&spec[1..]).is_some() || expand_env_exists(spec)),
+            Some('$') => {
+                i64::from(std::env::var_os(&spec[1..]).is_some() || expand_env_exists(spec))
+            }
             Some('&' | '+') => {
                 let opt = spec[1..].trim_start_matches("l:").trim_start_matches("g:");
                 self.opts_in();
                 i64::from(self.buf.opts.lookup(opt).is_some())
             }
-            Some('*') => i64::from(self.user_function_exists(&spec[1..]).unwrap_or_else(|| funcs::known(&spec[1..]))),
+            Some('*') => i64::from(
+                self.user_function_exists(&spec[1..])
+                    .unwrap_or_else(|| funcs::known(&spec[1..])),
+            ),
             Some(':') => match cmdline::cmd_exists(&spec[1..]) {
                 // No command of the table: a user command (`find_ucmd`).
                 0 => self.ucmd_exists(&spec[1..]),
@@ -370,7 +462,9 @@ impl Editor {
         let (argend, var_count, semicolon) = cmdline::skip_var_list_n(arg)?;
         let expr = arg[argend..].trim_start_matches([' ', '\t']);
         let concat = expr.starts_with("..=");
-        let has_assign = expr.starts_with('=') || (expr.starts_with(['+', '-', '*', '/', '%', '.']) && expr.as_bytes().get(1) == Some(&b'='));
+        let has_assign = expr.starts_with('=')
+            || (expr.starts_with(['+', '-', '*', '/', '%', '.'])
+                && expr.as_bytes().get(1) == Some(&b'='));
         if !has_assign && !concat {
             // `:let` without `=`: list variables.
             if arg.starts_with('[') {
@@ -387,7 +481,12 @@ impl Editor {
             // `heredoc_get`: the lines of the here document are assigned like the value of an expression.
             let cmdline = self.scripts.cmdlinep.clone();
             if self.heredoc_is_typed(here) {
-                let target = heredoc::HeredocTarget { arg: arg.to_string(), var_count, semicolon, is_const };
+                let target = heredoc::HeredocTarget {
+                    arg: arg.to_string(),
+                    var_count,
+                    semicolon,
+                    is_const,
+                };
                 self.heredoc_pend(&cmdline, here, false, Some(target));
                 return Ok(());
             }
@@ -416,7 +515,14 @@ impl Editor {
     // the `v:` variables are rim's table, with the values it has, and a `v:` String that is empty is taken for a NULL one (not listed)
     fn list_all_vars(&mut self) {
         let mut lines = Vec::new();
-        for (scope, prefix) in [(Scope::Global, ""), (Scope::Buffer, "b:"), (Scope::Window, "w:"), (Scope::Tab, "t:"), (Scope::Script, "s:"), (Scope::Vim, "v:")] {
+        for (scope, prefix) in [
+            (Scope::Global, ""),
+            (Scope::Buffer, "b:"),
+            (Scope::Window, "w:"),
+            (Scope::Tab, "t:"),
+            (Scope::Script, "s:"),
+            (Scope::Vim, "v:"),
+        ] {
             if scope == Scope::Script && self.scripts.cur == 0 {
                 continue;
             }
@@ -504,7 +610,8 @@ impl Editor {
                         error = true;
                     }
                     lval::NameLen::Found(len, alias) => {
-                        let name = alias.unwrap_or_else(|| arg[name_start..name_start + len].to_string());
+                        let name =
+                            alias.unwrap_or_else(|| arg[name_start..name_start + len].to_string());
                         match self.eval_variable(&name) {
                             Err(f) => {
                                 self.flush_var_list(&mut lines);
@@ -537,23 +644,41 @@ impl Editor {
                                             match name.as_bytes()[0] {
                                                 b'g' | b'b' | b'w' | b't' | b'v' | b's' => {
                                                     let (scope, _) = self.scope_of(&name);
-                                                    self.hashtable_lines(scope, if name == "g:" { "" } else { name.as_str() }, &mut lines);
+                                                    self.hashtable_lines(
+                                                        scope,
+                                                        if name == "g:" {
+                                                            ""
+                                                        } else {
+                                                            name.as_str()
+                                                        },
+                                                        &mut lines,
+                                                    );
                                                 }
                                                 // `list_func_vars`: only inside a function.
                                                 b'l' => {
                                                     if !self.scripts.calls.is_empty() {
-                                                        self.hashtable_lines(Scope::Func, name.as_str(), &mut lines);
+                                                        self.hashtable_lines(
+                                                            Scope::Func,
+                                                            name.as_str(),
+                                                            &mut lines,
+                                                        );
                                                     }
                                                 }
                                                 _ => {
                                                     self.flush_var_list(&mut lines);
                                                     if !self.got_int {
-                                                        self.error(format!("E738: Can't list variables for {name}"));
+                                                        self.error(format!(
+                                                            "E738: Can't list variables for {name}"
+                                                        ));
                                                     }
                                                 }
                                             }
                                         } else {
-                                            let used = if r == q { name.as_str() } else { &arg[name_start..r] };
+                                            let used = if r == q {
+                                                name.as_str()
+                                            } else {
+                                                &arg[name_start..r]
+                                            };
                                             lines.push(list_line(used, &val));
                                         }
                                         p = r;
@@ -576,7 +701,11 @@ impl Editor {
             return;
         }
         self.msgs.listing = true;
-        self.info_rows_paged(std::mem::take(lines).join("\n"), false, super::messages::AfterQ::RowText);
+        self.info_rows_paged(
+            std::mem::take(lines).join("\n"),
+            false,
+            super::messages::AfterQ::RowText,
+        );
         self.msgs.listing = false;
     }
 
@@ -593,16 +722,26 @@ impl Editor {
         let scrolloff = super::options::long(name) == Some("scrolloff");
         let sidescrolloff = super::options::long(name) == Some("sidescrolloff");
         let scrolloffpad = super::options::long(name) == Some("scrolloffpad");
-        let Some(kind) = self.buf.opts.kind(name) else { return Err(format!("E355: Unknown option: {name}")) };
+        let Some(kind) = self.buf.opts.kind(name) else {
+            return Err(format!("E355: Unknown option: {name}"));
+        };
         let old_ul = self.buf.opts.undolevels;
         let op = (op != '=').then_some(op);
-        if op.is_some() && ((kind != OptKind::Text && op == Some('.')) || (kind == OptKind::Text && op != Some('.'))) {
-            return Err(format!("E734: Wrong variable type for {}=", op.unwrap_or('=')));
+        if op.is_some()
+            && ((kind != OptKind::Text && op == Some('.'))
+                || (kind == OptKind::Text && op != Some('.')))
+        {
+            return Err(format!(
+                "E734: Wrong variable type for {}=",
+                op.unwrap_or('=')
+            ));
         }
         let cur = self.buf.opts.lookup(name).unwrap_or(Value::Int(0));
         match kind {
             OptKind::Flag | OptKind::Number => {
-                let Some(mut n) = self.nr_chk(rhs) else { return Err(String::new()) };
+                let Some(mut n) = self.nr_chk(rhs) else {
+                    return Err(String::new());
+                };
                 // "0" is a number, any other string with no digits is not.
                 if let Value::Str(s) = rhs {
                     let zeros = s.bytes().take_while(|&b| b == b'0').count();
@@ -615,8 +754,26 @@ impl Editor {
                         '+' => c.wrapping_add(n),
                         '-' => c.wrapping_sub(n),
                         '*' => c.wrapping_mul(n),
-                        '/' => if n == 0 { if *c == 0 { i64::MIN } else if *c < 0 { -i64::MAX } else { i64::MAX } } else { c.wrapping_div(n) },
-                        _ => if n == 0 { 0 } else { c.wrapping_rem(n) },
+                        '/' => {
+                            if n == 0 {
+                                if *c == 0 {
+                                    i64::MIN
+                                } else if *c < 0 {
+                                    -i64::MAX
+                                } else {
+                                    i64::MAX
+                                }
+                            } else {
+                                c.wrapping_div(n)
+                            }
+                        }
+                        _ => {
+                            if n == 0 {
+                                0
+                            } else {
+                                c.wrapping_rem(n)
+                            }
+                        }
                     };
                 }
                 // `set_option_value`: a secure option is not changed in the sandbox.
@@ -644,7 +801,10 @@ impl Editor {
                         return Ok(None);
                     }
                     // `did_set_previewwindow`: there can be only one window with 'previewwindow' set.
-                    if super::options::long(name) == Some("previewwindow") && n != 0 && self.buf.opts.pvw_elsewhere {
+                    if super::options::long(name) == Some("previewwindow")
+                        && n != 0
+                        && self.buf.opts.pvw_elsewhere
+                    {
                         return Ok(Some("E590: A preview window already exists".into()));
                     }
                     self.buf.opts.set_flag(name, n != 0);
@@ -657,7 +817,9 @@ impl Editor {
                     }
                     Ok(None)
                 } else {
-                    self.on_global(|g| { let _ = g.set_number(name, n); });
+                    self.on_global(|g| {
+                        let _ = g.set_number(name, n);
+                    });
                     let r = self.buf.opts.set_number(name, n).err().map(String::from);
                     self.win_out(self.opt_local, scrolloff, sidescrolloff, scrolloffpad);
                     self.share_global();
@@ -674,7 +836,9 @@ impl Editor {
                 if matches!(rhs, Value::Bool(_) | Value::None) {
                     return Err("E928: String required".into());
                 }
-                let Some(mut s) = self.str_chk(rhs) else { return Err(String::new()) };
+                let Some(mut s) = self.str_chk(rhs) else {
+                    return Err(String::new());
+                };
                 if op.is_some() {
                     s = format!("{}{s}", cur.text());
                 }
@@ -682,8 +846,19 @@ impl Editor {
                     return Ok(Some("E48: Not allowed in sandbox".into()));
                 }
                 let old_funcs = self.compl_funcs_save();
-                if matches!(super::options::long(name), Some("charconvert" | "diffexpr" | "foldexpr" | "foldtext" | "formatexpr" | "includeexpr" | "indentexpr" | "patchexpr"))
-                    && let Some(new) = self.optexpr_sid(&s)
+                if matches!(
+                    super::options::long(name),
+                    Some(
+                        "charconvert"
+                            | "diffexpr"
+                            | "foldexpr"
+                            | "foldtext"
+                            | "formatexpr"
+                            | "includeexpr"
+                            | "indentexpr"
+                            | "patchexpr"
+                    )
+                ) && let Some(new) = self.optexpr_sid(&s)
                 {
                     s = new;
                 }
@@ -691,7 +866,10 @@ impl Editor {
                 // The global-local options ('path'...): `&l:path` gives the buffer its own value, `&path` clears it (`&g:path` keeps
                 // it: the buffer's options come back after it).
                 let local = self.opt_local;
-                if r.is_none() && let Some((v, l)) = super::options::long(name).and_then(|n| self.buf.opts.gl_pair(n)) {
+                if r.is_none()
+                    && let Some((v, l)) =
+                        super::options::long(name).and_then(|n| self.buf.opts.gl_pair(n))
+                {
                     *l = if local { v.clone() } else { String::new() };
                 }
                 self.win_out(self.opt_local, false, false, false);
@@ -713,13 +891,26 @@ impl Editor {
                 // options come back after it).
                 let long = super::options::long(name).unwrap_or("");
                 if r.is_none() && long == "complete" {
-                    self.set_cpt_callbacks(if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both });
+                    self.set_cpt_callbacks(if self.opt_local {
+                        super::options::Scope::Local
+                    } else {
+                        super::options::Scope::Both
+                    });
                 }
                 if r.is_none() && long == "quickfixtextfunc" && !self.qf_did_set(long) {
                     return Ok(Some("E474: Invalid argument".into()));
                 }
-                if r.is_none() && matches!(long, "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc") {
-                    let scope = if self.opt_local { super::options::Scope::Local } else { super::options::Scope::Both };
+                if r.is_none()
+                    && matches!(
+                        long,
+                        "completefunc" | "omnifunc" | "thesaurusfunc" | "findfunc" | "tagfunc"
+                    )
+                {
+                    let scope = if self.opt_local {
+                        super::options::Scope::Local
+                    } else {
+                        super::options::Scope::Both
+                    };
                     if !self.did_set_compl_funcs(&[long], scope) {
                         self.compl_funcs_restore(old_funcs);
                         return Ok(Some("E474: Invalid argument".into()));
@@ -784,13 +975,25 @@ impl Editor {
                 }
                 name_end = q;
             } else {
-                let (end, lv) = self.get_lval(arg, p, None, true, error, bang, cmdline::FNE_CHECK_START, false);
+                let (end, lv) = self.get_lval(
+                    arg,
+                    p,
+                    None,
+                    true,
+                    error,
+                    bang,
+                    cmdline::FNE_CHECK_START,
+                    false,
+                );
                 if lv.name.is_none() {
                     error = true;
                 }
                 let bad = match end {
                     None => true,
-                    Some(e) => !matches!(expr::at(arg, e), b' ' | b'\t') && !expr::ends_excmd(expr::at(arg, e)),
+                    Some(e) => {
+                        !matches!(expr::at(arg, e), b' ' | b'\t')
+                            && !expr::ends_excmd(expr::at(arg, e))
+                    }
                 };
                 if bad {
                     if let Some(e) = end {
@@ -802,10 +1005,11 @@ impl Editor {
                     return Ok(());
                 }
                 name_end = end.unwrap_or(p);
-                let ok = !error && match lock {
-                    None => self.do_unlet_var(&lv, bang, &arg[p..name_end]),
-                    Some((l, deep)) => self.do_lock_var(&lv, l, deep),
-                };
+                let ok = !error
+                    && match lock {
+                        None => self.do_unlet_var(&lv, bang, &arg[p..name_end]),
+                        Some((l, deep)) => self.do_lock_var(&lv, l, deep),
+                    };
                 if !error && !ok {
                     error = true;
                 }
@@ -827,11 +1031,24 @@ impl Editor {
             lval::Place::VarTv => true,
             // `ll_tv == NULL`: it is taken for a variable named like the lvalue.
             lval::Place::Blob { upto, .. } => self.do_unlet(upto, forceit),
-            lval::Place::Range { list, .. } | lval::Place::Item { list, .. } if self.unlet_locked(shown, Some(list), None) => false,
+            lval::Place::Range { list, .. } | lval::Place::Item { list, .. }
+                if self.unlet_locked(shown, Some(list), None) =>
+            {
+                false
+            }
             lval::Place::Key { dict, .. } if self.unlet_locked(shown, None, Some(dict)) => false,
-            lval::Place::Range { list, first, last, empty2 } => {
+            lval::Place::Range {
+                list,
+                first,
+                last,
+                empty2,
+            } => {
                 let len = list.borrow().len();
-                let end = if *empty2 { len - 1 } else { (*last as usize).min(len - 1) };
+                let end = if *empty2 {
+                    len - 1
+                } else {
+                    (*last as usize).min(len - 1)
+                };
                 list.borrow_mut().drain(*first..=end);
                 self.list_changed(list, *first, end - first + 1, false);
                 true
@@ -851,8 +1068,16 @@ impl Editor {
 
     /// `do_unlet_var` checks of a List item, a slice or a Dictionary item: the container is locked (`E741`, the name is
     /// the rest of the command line). The message is given.
-    fn unlet_locked(&mut self, shown: &str, list: Option<&value::List>, dict: Option<&value::Dict>) -> bool {
-        let lock = list.map(|l| l.borrow().lock).or_else(|| dict.map(|d| d.borrow().lock)).unwrap_or_default();
+    fn unlet_locked(
+        &mut self,
+        shown: &str,
+        list: Option<&value::List>,
+        dict: Option<&value::Dict>,
+    ) -> bool {
+        let lock = list
+            .map(|l| l.borrow().lock)
+            .or_else(|| dict.map(|d| d.borrow().lock))
+            .unwrap_or_default();
         match value::value_check_lock(lock, Some(shown)) {
             Some(m) => {
                 self.error(m);
@@ -881,12 +1106,16 @@ impl Editor {
                     }
                     return true;
                 }
-                let Some((d, k)) = self.find_item(name) else { return false };
+                let Some((d, k)) = self.find_item(name) else {
+                    return false;
+                };
                 let (tv, mut slot) = {
                     let mut b = d.borrow_mut();
                     let it = b.map.get_mut(&*k).expect("found");
                     // For historical reasons a List or Dictionary of a fixed variable may be locked.
-                    if it.flags & value::DI_FIX != 0 && !matches!(it.tv, Value::List(_) | Value::Dict(_)) {
+                    if it.flags & value::DI_FIX != 0
+                        && !matches!(it.tv, Value::List(_) | Value::Dict(_))
+                    {
                         drop(b);
                         self.error(format!("E940: Cannot lock or unlock variable {name}"));
                         return false;
@@ -906,7 +1135,12 @@ impl Editor {
                 }
             }
             _ if deep == 0 => {}
-            lval::Place::Range { list, first, last, empty2 } => {
+            lval::Place::Range {
+                list,
+                first,
+                last,
+                empty2,
+            } => {
                 let mut i = *first;
                 while i < list.borrow().len() && (*empty2 || *last >= i as i64) {
                     self.lock_list_item(list, i, deep, lock);
@@ -915,7 +1149,14 @@ impl Editor {
             }
             lval::Place::Item { list, idx } => self.lock_list_item(list, *idx, deep, lock),
             lval::Place::Key { dict, key } => {
-                let Some((tv, mut slot)) = dict.borrow().map.get(&**key).map(|i| (i.tv.clone(), i.lock)) else { return true };
+                let Some((tv, mut slot)) = dict
+                    .borrow()
+                    .map
+                    .get(&**key)
+                    .map(|i| (i.tv.clone(), i.lock))
+                else {
+                    return true;
+                };
                 self.tv_item_lock(&mut slot, &tv, deep, lock);
                 if let Some(it) = dict.borrow_mut().map.get_mut(&**key) {
                     it.lock = slot;
@@ -927,7 +1168,14 @@ impl Editor {
     }
 
     fn lock_list_item(&mut self, list: &value::List, i: usize, deep: i32, lock: bool) {
-        let Some((tv, mut slot)) = list.borrow().items.get(i).map(|it| (it.tv.clone(), it.lock)) else { return };
+        let Some((tv, mut slot)) = list
+            .borrow()
+            .items
+            .get(i)
+            .map(|it| (it.tv.clone(), it.lock))
+        else {
+            return;
+        };
         self.tv_item_lock(&mut slot, &tv, deep, lock);
         if let Some(it) = list.borrow_mut().items.get_mut(i) {
             it.lock = slot;
@@ -936,13 +1184,27 @@ impl Editor {
 
     /// `tv_item_lock` (without `check_refcount`): locks or unlocks the slot, the container the value is, and `deep - 1`
     /// levels of what it holds (`-1` is everything). Deeper than `DICT_MAXNEST` is `E743`.
-    pub(super) fn tv_item_lock(&mut self, slot: &mut value::Lock, tv: &Value, deep: i32, lock: bool) {
+    pub(super) fn tv_item_lock(
+        &mut self,
+        slot: &mut value::Lock,
+        tv: &Value,
+        deep: i32,
+        lock: bool,
+    ) {
         self.item_lock_in(slot, tv, deep, lock, None, 0);
     }
 
     /// `check_refcount` is `Some(shared)`: a List or Dictionary that something else holds is not locked, `shared` says
     /// it of `tv`, and of each child it is asked before the child is cloned. None locks all.
-    pub(super) fn item_lock_in(&mut self, slot: &mut value::Lock, tv: &Value, deep: i32, lock: bool, check: Option<bool>, recurse: usize) {
+    pub(super) fn item_lock_in(
+        &mut self,
+        slot: &mut value::Lock,
+        tv: &Value,
+        deep: i32,
+        lock: bool,
+        check: Option<bool>,
+        recurse: usize,
+    ) {
         if recurse >= value::MAX_NEST {
             self.error("E743: Variable nested too deep for (un)lock");
             return;
@@ -958,8 +1220,20 @@ impl Editor {
                 if !(0..=1).contains(&deep) {
                     let n = l.borrow().len();
                     for i in 0..n {
-                        let Some((child, mut s, sh)) = l.borrow().items.get(i).map(|it| { let sh = it.tv.is_shared(); (it.tv.clone(), it.lock, sh) }) else { break };
-                        self.item_lock_in(&mut s, &child, deep - 1, lock, check.map(|_| sh), recurse + 1);
+                        let Some((child, mut s, sh)) = l.borrow().items.get(i).map(|it| {
+                            let sh = it.tv.is_shared();
+                            (it.tv.clone(), it.lock, sh)
+                        }) else {
+                            break;
+                        };
+                        self.item_lock_in(
+                            &mut s,
+                            &child,
+                            deep - 1,
+                            lock,
+                            check.map(|_| sh),
+                            recurse + 1,
+                        );
                         if let Some(it) = l.borrow_mut().items.get_mut(i) {
                             it.lock = s;
                         }
@@ -972,8 +1246,20 @@ impl Editor {
                 if !(0..=1).contains(&deep) {
                     let keys: Vec<RcStr> = d.borrow().keys().cloned().collect();
                     for k in keys {
-                        let Some((child, mut s, sh)) = d.borrow().map.get(&*k).map(|it| { let sh = it.tv.is_shared(); (it.tv.clone(), it.lock, sh) }) else { continue };
-                        self.item_lock_in(&mut s, &child, deep - 1, lock, check.map(|_| sh), recurse + 1);
+                        let Some((child, mut s, sh)) = d.borrow().map.get(&*k).map(|it| {
+                            let sh = it.tv.is_shared();
+                            (it.tv.clone(), it.lock, sh)
+                        }) else {
+                            continue;
+                        };
+                        self.item_lock_in(
+                            &mut s,
+                            &child,
+                            deep - 1,
+                            lock,
+                            check.map(|_| sh),
+                            recurse + 1,
+                        );
                         if let Some(it) = d.borrow_mut().map.get_mut(&*k) {
                             it.lock = s;
                         }
@@ -1073,7 +1359,11 @@ impl Editor {
             }
             m.outtrans_hl(&raw, true, hl);
             m.marks.retain(|r| r.2 != super::messages::MsgHl::Id(0));
-            e.msgs.pending = if e.scripts.msg_silent == 0 { m.marks } else { Vec::new() };
+            e.msgs.pending = if e.scripts.msg_silent == 0 {
+                m.marks
+            } else {
+                Vec::new()
+            };
             if atstart && newline {
                 // `msg_multiline` writes a line at a time through `msg_puts_display`, so the pager runs inside the message and a
                 // redirection gets only the lines shown before `q`.
@@ -1090,7 +1380,11 @@ impl Editor {
                 } else {
                     // `msg_start`: below what this command line showed before.
                     e.capture_msg(&text, false);
-                    if text.is_empty() && e.msgs.scroll && e.msgs.didout && e.scripts.msg_silent == 0 {
+                    if text.is_empty()
+                        && e.msgs.scroll
+                        && e.msgs.didout
+                        && e.scripts.msg_silent == 0
+                    {
                         // An empty item still starts a row of its own below what this command line showed.
                         let keep = e.buf.opts.msg_history;
                         e.msgs.append(Level::Info, "\n", keep);
@@ -1101,7 +1395,11 @@ impl Editor {
                     }
                 }
             } else {
-                let text = if atstart || !newline { text } else { format!(" {text}") };
+                let text = if atstart || !newline {
+                    text
+                } else {
+                    format!(" {text}")
+                };
                 e.capture_msg(&text, true);
                 if e.scripts.msg_silent == 0 {
                     let keep = e.buf.opts.msg_history;
@@ -1130,11 +1428,18 @@ impl Editor {
         if values.is_empty() {
             return Ok(true);
         }
-        let parts = values.iter().map(|v| self.to_string(v)).collect::<Res<Vec<_>>>()?;
+        let parts = values
+            .iter()
+            .map(|v| self.to_string(v))
+            .collect::<Res<Vec<_>>>()?;
         // `do_cmdline(.., eap->ea_getline, .., DOCMD_NOWAIT | DOCMD_VERBOSE)`: in a sourced file the
         // lines after it belong to a block it opens.
         // The lines that follow (a block `:execute` opens) come from where the line did: a file or a function.
-        let sourcing = self.scripts.readers.last().is_some_and(|r| !matches!(r.base, docmd::ReaderBase::None));
+        let sourcing = self
+            .scripts
+            .readers
+            .last()
+            .is_some_and(|r| !matches!(r.base, docmd::ReaderBase::None));
         Ok(self.do_cmdline(Some(parts.join(" ")), sourcing, false, true))
     }
 
@@ -1161,7 +1466,13 @@ impl Editor {
             } else if !bang && !mode_append && path.exists() {
                 self.error(format!("E189: \"{name}\" exists (add ! to override)"));
             } else {
-                match std::fs::OpenOptions::new().write(true).create(true).append(mode_append).truncate(!mode_append).open(path) {
+                match std::fs::OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .append(mode_append)
+                    .truncate(!mode_append)
+                    .open(path)
+                {
                     Ok(f) => self.msgs.file_redir = Some(f),
                     Err(_) => self.error(format!("E190: Cannot open \"{name}\" for writing")),
                 }
@@ -1175,7 +1486,9 @@ impl Editor {
                 return Ok(());
             }
             let mut chars = rest.chars();
-            let Some(reg) = chars.next().filter(|c| (c.is_ascii_alphanumeric() || matches!(c, '"' | '-' | '*' | '+')) && *c != '_') else {
+            let Some(reg) = chars.next().filter(|c| {
+                (c.is_ascii_alphanumeric() || matches!(c, '"' | '-' | '*' | '+')) && *c != '_'
+            }) else {
                 return Err(format!("E475: Invalid argument: {arg}"));
             };
             let tail = chars.as_str();
@@ -1207,10 +1520,23 @@ impl Editor {
 
     /// `var_redir_start`: the name is checked and the variable set to (or appended) an empty String, so that it can be written.
     fn var_redir_start(&mut self, name: &str, append: bool) {
-        if !name.as_bytes().first().is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_') {
+        if !name
+            .as_bytes()
+            .first()
+            .is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_')
+        {
             return self.error("E474: Invalid argument");
         }
-        let (end, lv) = self.get_lval(name, 0, None, false, false, false, cmdline::FNE_CHECK_START, false);
+        let (end, lv) = self.get_lval(
+            name,
+            0,
+            None,
+            false,
+            false,
+            false,
+            cmdline::FNE_CHECK_START,
+            false,
+        );
         if end.is_none() || lv.name.is_none() || end.is_some_and(|e| e < name.len()) {
             if let Some(e) = end.filter(|&e| e < name.len()) {
                 self.error(format!("E488: Trailing characters: {}", &name[e..]));
@@ -1220,7 +1546,12 @@ impl Editor {
             return;
         }
         let emsg_before = self.scripts.called_emsg;
-        self.set_var_lval(&lv, &Value::Str(String::new().into()), if append { '.' } else { '=' }, false);
+        self.set_var_lval(
+            &lv,
+            &Value::Str(String::new().into()),
+            if append { '.' } else { '=' },
+            false,
+        );
         if self.scripts.called_emsg > emsg_before {
             return;
         }
@@ -1234,19 +1565,50 @@ impl Editor {
         self.msgs.file_redir = None;
         // (What `:redir @r` wrote is in the register already: `Registers::redir`.)
         self.msgs.reg_redir = None;
-        let Some((name, text)) = self.msgs.var_redir.take() else { return };
-        let (end, lv) = self.get_lval(&name, 0, None, false, false, false, cmdline::FNE_CHECK_START, false);
+        let Some((name, text)) = self.msgs.var_redir.take() else {
+            return;
+        };
+        let (end, lv) = self.get_lval(
+            &name,
+            0,
+            None,
+            false,
+            false,
+            false,
+            cmdline::FNE_CHECK_START,
+            false,
+        );
         if end.is_some() && lv.name.is_some() {
             self.set_var_lval(&lv, &Value::Str(text.into()), '.', false);
         }
     }
 
     /// `ex_call`: `:call func(args)` for each line of the range (the cursor goes there); the value is dropped.
-    pub(super) fn call_cmd(&mut self, r: Option<&crate::editor::ex::LineRange>, arg: &str, defer: bool) -> Res<()> {
+    pub(super) fn call_cmd(
+        &mut self,
+        r: Option<&crate::editor::ex::LineRange>,
+        arg: &str,
+        defer: bool,
+    ) -> Res<()> {
         // `trans_function_name`: the name (`get_lval`, read only), without a leading `g:`.
         // A literal `<SID>` or `<SNR>` is part of the name, and what follows it may start with a digit (`<SNR>12_F`): `trans_function_name`.
-        let lead = Some(userfunc::eval_fname_script(arg)).filter(|&n| n > 2).unwrap_or(0);
-        let (end, lv) = self.get_lval(arg, lead, None, false, false, false, if lead > 0 { 0 } else { cmdline::FNE_CHECK_START }, true);
+        let lead = Some(userfunc::eval_fname_script(arg))
+            .filter(|&n| n > 2)
+            .unwrap_or(0);
+        let (end, lv) = self.get_lval(
+            arg,
+            lead,
+            None,
+            false,
+            false,
+            false,
+            if lead > 0 {
+                0
+            } else {
+                cmdline::FNE_CHECK_START
+            },
+            true,
+        );
         if end == Some(lead) {
             return Err("E129: Function name required".into());
         }
@@ -1277,10 +1639,16 @@ impl Editor {
             }
             _ => {}
         }
-        if callee.is_none() && (!matches!(lv.place, lval::Place::Var | lval::Place::VarTv) || lv.name.is_none()) {
+        if callee.is_none()
+            && (!matches!(lv.place, lval::Place::Var | lval::Place::VarTv) || lv.name.is_none())
+        {
             // A name with a subscript is a function in a Dictionary: no Funcref exists yet.
             let t = self.tail(arg, 0);
-            self.error(if matches!(lv.place, lval::Place::Range { .. }) { format!("E475: Invalid argument: {t}") } else { "E718: Funcref required".to_string() });
+            self.error(if matches!(lv.place, lval::Place::Range { .. }) {
+                format!("E475: Invalid argument: {t}")
+            } else {
+                "E718: Funcref required".to_string()
+            });
             self.scripts.drop_next = true;
             return Ok(());
         }
@@ -1321,7 +1689,9 @@ impl Editor {
             };
             let (fname, partial) = match found {
                 Some(Value::Func(n)) => (n.clone(), None),
-                Some(Value::Partial(pt)) => (pt.name.clone(), Some((pt.args.clone(), pt.dict.is_some()))),
+                Some(Value::Partial(pt)) => {
+                    (pt.name.clone(), Some((pt.args.clone(), pt.dict.is_some())))
+                }
                 _ => (name.into(), None),
             };
             let mut p = start;
@@ -1337,7 +1707,11 @@ impl Editor {
             }
             return Ok(());
         }
-        let lines = if r.is_some() { Some(self.lines(r, (1, 1))?) } else { None };
+        let lines = if r.is_some() {
+            Some(self.lines(r, (1, 1))?)
+        } else {
+            None
+        };
         // Without a range the line is the cursor's (`eap->line1`, `line2`); `a:firstline` and `a:lastline` get them.
         let cursor = self.win.line + 1;
         let (first, last) = lines.unwrap_or((cursor, cursor));
@@ -1349,7 +1723,12 @@ impl Editor {
                     self.error("E16: Invalid range");
                     break;
                 }
-                (self.win.line, self.win.col, self.win.want_col, self.win.want_set) = (lnum - 1, 0, 0, false);
+                (
+                    self.win.line,
+                    self.win.col,
+                    self.win.want_col,
+                    self.win.want_set,
+                ) = (lnum - 1, 0, 0, false);
             }
             p = start;
             self.scripts.does_range = false;
@@ -1447,7 +1826,6 @@ fn list_line(name: &str, v: &Value) -> String {
     let pad = 22usize.saturating_sub(name.chars().count() + 1);
     format!("{name} {}{mark}{text}", " ".repeat(pad))
 }
-
 
 #[cfg(test)]
 mod tests {

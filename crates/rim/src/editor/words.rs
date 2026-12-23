@@ -58,7 +58,12 @@ impl Editor {
     /// `skip_chars`: true when the end of the text was reached.
     fn skip_chars(&self, p: &mut Pos, class: u32, forward: bool, big: bool) -> bool {
         while self.cls(*p, big) == class {
-            if (if forward { self.inc_cur(p) } else { self.dec_cur(p) }) == -1 {
+            if (if forward {
+                self.inc_cur(p)
+            } else {
+                self.dec_cur(p)
+            }) == -1
+            {
                 return true;
             }
         }
@@ -72,7 +77,10 @@ impl Editor {
             let last = k == 0;
             // Inside a range of folded lines: the last char of the last line.
             if let Some((_, end)) = self.has_folding(p.0 as i64 + 1) {
-                p = (end as usize - 1, self.coladvance(end as usize - 1, usize::MAX));
+                p = (
+                    end as usize - 1,
+                    self.coladvance(end as usize - 1, usize::MAX),
+                );
             }
             let sclass = self.cls(p, big);
             // Always one char on, unless on the last char of the text.
@@ -108,7 +116,13 @@ impl Editor {
     }
 
     /// `bck_word(count, bigword, stop)`: `b` and `B`.
-    pub(super) fn bck_word(&self, from: Pos, count: usize, big: bool, mut stop: bool) -> (Pos, bool) {
+    pub(super) fn bck_word(
+        &self,
+        from: Pos,
+        count: usize,
+        big: bool,
+        mut stop: bool,
+    ) -> (Pos, bool) {
         let mut p = from;
         for _ in 0..count {
             // Inside a range of folded lines: the first char of the first line.
@@ -150,12 +164,22 @@ impl Editor {
 
     /// `end_word(count, bigword, stop, empty)`: `e`, `E`, and the end of a `cw`; `stop` makes the first count one less when on
     /// the end of a word, `empty` stops on an empty line.
-    pub(super) fn end_word(&self, from: Pos, count: usize, big: bool, mut stop: bool, empty: bool) -> (Pos, bool) {
+    pub(super) fn end_word(
+        &self,
+        from: Pos,
+        count: usize,
+        big: bool,
+        mut stop: bool,
+        empty: bool,
+    ) -> (Pos, bool) {
         let mut p = from;
         for _ in 0..count {
             // Inside a range of folded lines: the last char of the last line.
             if let Some((_, end)) = self.has_folding(p.0 as i64 + 1) {
-                p = (end as usize - 1, self.coladvance(end as usize - 1, usize::MAX));
+                p = (
+                    end as usize - 1,
+                    self.coladvance(end as usize - 1, usize::MAX),
+                );
             }
             let sclass = self.cls(p, big);
             if self.inc_cur(&mut p) == -1 {
@@ -195,7 +219,13 @@ impl Editor {
     }
 
     /// `bckend_word(count, bigword, eol)`: `ge` and `gE`. The last value is whether it ran to its end: only then it calls `adjust_skipcol`.
-    pub(super) fn bckend_word(&self, from: Pos, count: usize, big: bool, eol: bool) -> (Pos, bool, bool) {
+    pub(super) fn bckend_word(
+        &self,
+        from: Pos,
+        count: usize,
+        big: bool,
+        eol: bool,
+    ) -> (Pos, bool, bool) {
         let mut p = from;
         for _ in 0..count {
             let sclass = self.cls(p, big);

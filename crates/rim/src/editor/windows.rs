@@ -3,7 +3,12 @@
 use std::{cell::RefCell, mem};
 
 use super::script::cmdline::{WSP_ABOVE, WSP_BELOW, WSP_BOT, WSP_ROOM, WSP_TOP, WSP_VERT};
-use super::{Editor, MatchCache, Mode, buffers::{Buffer, Mark}, ex, layout, options::WinOpts};
+use super::{
+    Editor, MatchCache, Mode,
+    buffers::{Buffer, Mark},
+    ex, layout,
+    options::WinOpts,
+};
 
 /// One view of a buffer: cursor and scroll state.
 pub(super) struct Window {
@@ -178,7 +183,11 @@ impl Window {
             stl_cache: None,
             winbar_cache: None,
             row_hashes: None,
-            off: Mark { line: 0, col: 0, coladd: 0 },
+            off: Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            },
             jumps: Vec::new(),
             jump_add: Vec::new(),
             jump_idx: 0,
@@ -212,7 +221,13 @@ impl Window {
 
     /// Scroll and column memory, dropped when the window shows another buffer.
     pub fn reset_view(&mut self) {
-        (self.top, self.top_sub, self.left, self.want_col, self.want_set) = (0, 0, 0, 0, true);
+        (
+            self.top,
+            self.top_sub,
+            self.left,
+            self.want_col,
+            self.want_set,
+        ) = (0, 0, 0, 0, true);
         // `enter_buffer`: `w_topline = 1`, `w_topfill = 0`.
         self.topfill = 0;
         // `win_init_empty`: the bottom line is 2 until the window is drawn.
@@ -269,7 +284,12 @@ pub(super) type Fixed = (Option<usize>, Option<usize>);
 /// Extents of the children along an axis of `total` cells: windows that keep a size first, then
 /// the explicit sizes (scaled down when they do not fit), the rest shared equally. `min` is the
 /// least a child gets; what is left over with every child sized goes to the last one.
-fn lengths(total: usize, keeps: &[Option<usize>], asks: &[Option<usize>], min: usize) -> Vec<usize> {
+fn lengths(
+    total: usize,
+    keeps: &[Option<usize>],
+    asks: &[Option<usize>],
+    min: usize,
+) -> Vec<usize> {
     let n = keeps.len();
     let flexible = keeps.iter().filter(|k| k.is_none()).count();
     let mut out = vec![0; n];
@@ -280,8 +300,12 @@ fn lengths(total: usize, keeps: &[Option<usize>], asks: &[Option<usize>], min: u
             left = left.saturating_sub(*o);
         }
     }
-    let explicit: Vec<usize> = (0..n).filter(|&i| keeps[i].is_none() && asks[i].is_some()).collect();
-    let autos: Vec<usize> = (0..n).filter(|&i| keeps[i].is_none() && asks[i].is_none()).collect();
+    let explicit: Vec<usize> = (0..n)
+        .filter(|&i| keeps[i].is_none() && asks[i].is_some())
+        .collect();
+    let autos: Vec<usize> = (0..n)
+        .filter(|&i| keeps[i].is_none() && asks[i].is_none())
+        .collect();
     let want: usize = explicit.iter().filter_map(|&i| asks[i]).sum();
     let room = left.saturating_sub(autos.len() * min);
     // Frames that add up to more than the area (`E36` left a status row without a frame) overflow it as in Neovim.
@@ -294,7 +318,11 @@ fn lengths(total: usize, keeps: &[Option<usize>], asks: &[Option<usize>], min: u
         let mut used = 0;
         for (k, &i) in explicit.iter().enumerate() {
             let a = asks[i].unwrap_or(min);
-            out[i] = if k + 1 == explicit.len() { room.saturating_sub(used).max(min) } else { (a * room / want).max(min) };
+            out[i] = if k + 1 == explicit.len() {
+                room.saturating_sub(used).max(min)
+            } else {
+                (a * room / want).max(min)
+            };
             used += out[i];
         }
         left = left.saturating_sub(room);
@@ -367,9 +395,17 @@ impl Split {
     /// `win_altframe`: the first window of the frame that gets the room of window `id` when it closes, and becomes the current
     /// window then. The next frame by default, the previous one with 'splitbelow' (in a column) or 'splitright' (in a row), or
     /// when the next one keeps its size and the previous one does not.
-    pub fn altframe(&self, id: usize, splitbelow: bool, splitright: bool, f: &dyn Fn(usize) -> Fixed) -> Option<usize> {
+    pub fn altframe(
+        &self,
+        id: usize,
+        splitbelow: bool,
+        splitright: bool,
+        f: &dyn Fn(usize) -> Fixed,
+    ) -> Option<usize> {
         let row = matches!(self, Split::Row(_));
-        let (Split::Row(v) | Split::Col(v)) = self else { return None };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return None;
+        };
         if let Some(i) = v.iter().position(|c| c.node == Split::Win(id)) {
             let t = if i == 0 {
                 1
@@ -380,17 +416,24 @@ impl Split {
                 if (!row && splitbelow) || (row && splitright) {
                     std::mem::swap(&mut t, &mut o);
                 }
-                let fixed = if row { v[t].node.fixed_w(f) && !v[o].node.fixed_w(f) } else { v[t].node.fixed_h(f) && !v[o].node.fixed_h(f) };
+                let fixed = if row {
+                    v[t].node.fixed_w(f) && !v[o].node.fixed_w(f)
+                } else {
+                    v[t].node.fixed_h(f) && !v[o].node.fixed_h(f)
+                };
                 if fixed { o } else { t }
             };
             return Some(v[t].node.first_leaf());
         }
-        v.iter().find_map(|c| c.node.altframe(id, splitbelow, splitright, f))
+        v.iter()
+            .find_map(|c| c.node.altframe(id, splitbelow, splitright, f))
     }
 
     /// The frames from the root down to window `id`: each one's children, the index of the one on the way, and whether it is a row.
     fn ancestors<'a>(&'a self, id: usize, out: &mut Vec<(&'a [Child], usize, bool)>) -> bool {
-        let (Split::Row(v) | Split::Col(v)) = self else { return false };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return false;
+        };
         let row = matches!(self, Split::Row(_));
         for (i, c) in v.iter().enumerate() {
             out.push((v, i, row));
@@ -404,7 +447,15 @@ impl Split {
 
     /// `win_vert_neighbor` (`vertical`) and `win_horz_neighbor`: the window `count` frames up or down (left or right) of `from`;
     /// where a frame holds a row of windows (a column) the one at the cursor cell `at` is taken.
-    pub fn neighbor_of(&self, from: usize, vertical: bool, backward: bool, count: usize, rects: &[(usize, Rect)], at: (usize, usize)) -> usize {
+    pub fn neighbor_of(
+        &self,
+        from: usize,
+        vertical: bool,
+        backward: bool,
+        count: usize,
+        rects: &[(usize, Rect)],
+        at: (usize, usize),
+    ) -> usize {
         let rect = |id: usize| rects.iter().find(|(i, _)| *i == id).map(|(_, r)| *r);
         let mut found = from;
         for _ in 0..count {
@@ -413,7 +464,11 @@ impl Split {
             // Up the tree to a frame with a neighbour on the right axis.
             let mut next: Option<&Split> = None;
             while let Some(&(v, i, row)) = anc.last() {
-                let n = if backward { i.checked_sub(1).map(|j| &v[j].node) } else { v.get(i + 1).map(|c| &c.node) };
+                let n = if backward {
+                    i.checked_sub(1).map(|j| &v[j].node)
+                } else {
+                    v.get(i + 1).map(|c| &c.node)
+                };
                 if row != vertical && n.is_some() {
                     next = n;
                     break;
@@ -436,7 +491,11 @@ impl Split {
                     while k + 1 < v.len() {
                         let first = v[k].node.first_leaf();
                         let Some(r) = rect(first) else { break };
-                        let end = if vertical { r.x + v[k].node.extent(rects, true) + 1 } else { r.y + v[k].node.extent(rects, false) };
+                        let end = if vertical {
+                            r.x + v[k].node.extent(rects, true) + 1
+                        } else {
+                            r.y + v[k].node.extent(rects, false)
+                        };
                         if end <= if vertical { at.0 } else { at.1 } {
                             k += 1;
                         } else {
@@ -458,8 +517,16 @@ impl Split {
         let same = matches!(self, Split::Row(_)) == row;
         match self {
             Split::Win(id) if *id == at => {
-                let pair = if after { vec![Split::Win(at).into(), Split::Win(new).into()] } else { vec![Split::Win(new).into(), Split::Win(at).into()] };
-                *self = if row { Split::Row(pair) } else { Split::Col(pair) };
+                let pair = if after {
+                    vec![Split::Win(at).into(), Split::Win(new).into()]
+                } else {
+                    vec![Split::Win(new).into(), Split::Win(at).into()]
+                };
+                *self = if row {
+                    Split::Row(pair)
+                } else {
+                    Split::Col(pair)
+                };
                 true
             }
             Split::Win(_) => false,
@@ -478,7 +545,9 @@ impl Split {
     pub fn insert_toplevel(&mut self, new: usize, row: bool, top: bool) {
         let same = !matches!(self, Split::Win(_)) && matches!(self, Split::Row(_)) == row;
         if same {
-            let (Split::Row(v) | Split::Col(v)) = self else { unreachable!("same layout") };
+            let (Split::Row(v) | Split::Col(v)) = self else {
+                unreachable!("same layout")
+            };
             if top {
                 v.insert(0, Split::Win(new).into());
             } else {
@@ -486,8 +555,16 @@ impl Split {
             }
         } else {
             let old = std::mem::replace(self, Split::Win(0));
-            let pair = if top { vec![Split::Win(new).into(), old.into()] } else { vec![old.into(), Split::Win(new).into()] };
-            *self = if row { Split::Row(pair) } else { Split::Col(pair) };
+            let pair = if top {
+                vec![Split::Win(new).into(), old.into()]
+            } else {
+                vec![old.into(), Split::Win(new).into()]
+            };
+            *self = if row {
+                Split::Row(pair)
+            } else {
+                Split::Col(pair)
+            };
         }
     }
 
@@ -497,7 +574,9 @@ impl Split {
     /// sibling (the previous one for the last) takes the room of the window.
     pub fn remove(&mut self, id: usize, give: Option<&[(usize, Rect)]>) -> bool {
         let row = matches!(self, Split::Row(_));
-        let (Split::Row(v) | Split::Col(v)) = self else { return false };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return false;
+        };
         if let Some(i) = v.iter().position(|c| c.node == Split::Win(id)) {
             if let Some(rects) = give {
                 let mut ext: Vec<usize> = v.iter().map(|c| c.node.extent(rects, row)).collect();
@@ -525,7 +604,9 @@ impl Split {
     /// two nested columns are one: `winframe_remove`).
     fn flatten(&mut self) {
         let row = matches!(self, Split::Row(_));
-        let (Split::Row(v) | Split::Col(v)) = self else { return };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return;
+        };
         let mut out = Vec::with_capacity(v.len());
         for mut c in std::mem::take(v) {
             c.node.flatten();
@@ -540,15 +621,34 @@ impl Split {
 
     /// Each window's area inside `r`; `fixed` gives the size a window keeps, if any.
     #[cfg(test)]
-    pub fn rects(&self, r: Rect, fixed: &dyn Fn(usize) -> Fixed, mins: (usize, usize), out: &mut Vec<(usize, Rect)>) {
+    pub fn rects(
+        &self,
+        r: Rect,
+        fixed: &dyn Fn(usize) -> Fixed,
+        mins: (usize, usize),
+        out: &mut Vec<(usize, Rect)>,
+    ) {
         self.rects_dh(r, fixed, mins, &|_| 0, out);
     }
 
     /// `rects`, for windows that are `dh(id)` rows higher than their frame (`Editor::dh`).
-    pub fn rects_dh(&self, r: Rect, fixed: &dyn Fn(usize) -> Fixed, mins: (usize, usize), dh: &dyn Fn(usize) -> isize, out: &mut Vec<(usize, Rect)>) {
+    pub fn rects_dh(
+        &self,
+        r: Rect,
+        fixed: &dyn Fn(usize) -> Fixed,
+        mins: (usize, usize),
+        dh: &dyn Fn(usize) -> isize,
+        out: &mut Vec<(usize, Rect)>,
+    ) {
         let (Split::Row(v) | Split::Col(v)) = self else {
             if let Split::Win(id) = self {
-                out.push((*id, Rect { h: (r.h as isize + dh(*id)).max(0) as usize, ..r }));
+                out.push((
+                    *id,
+                    Rect {
+                        h: (r.h as isize + dh(*id)).max(0) as usize,
+                        ..r
+                    },
+                ));
             }
             return;
         };
@@ -557,7 +657,13 @@ impl Split {
         let keeps: Vec<Option<usize>> = v
             .iter()
             .map(|c| match c.node {
-                Split::Win(id) => if row { fixed(id).1 } else { fixed(id).0 },
+                Split::Win(id) => {
+                    if row {
+                        fixed(id).1
+                    } else {
+                        fixed(id).0
+                    }
+                }
                 _ => None,
             })
             .collect();
@@ -581,15 +687,38 @@ impl Split {
 
     /// After `insert(at, new, row)` without `equalalways`: the new window takes half of what `at`
     /// had (`rects` is the layout before), the other windows keep their size.
-    pub fn halve(&mut self, at: usize, new: usize, rects: &[(usize, Rect)], row: bool, rows: Halve) -> bool {
-        let Halve { new_below, new_text } = rows;
+    pub fn halve(
+        &mut self,
+        at: usize,
+        new: usize,
+        rects: &[(usize, Rect)],
+        row: bool,
+        rows: Halve,
+    ) -> bool {
+        let Halve {
+            new_below,
+            new_text,
+        } = rows;
         let is_row = matches!(self, Split::Row(_));
-        let (Split::Row(v) | Split::Col(v)) = self else { return false };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return false;
+        };
         if is_row == row
             && let Some(i) = v.iter().position(|c| c.node == Split::Win(new))
-            && let Some(j) = [i + 1, i.wrapping_sub(1)].into_iter().find(|&j| v.get(j).is_some_and(|c| c.node == Split::Win(at)))
+            && let Some(j) = [i + 1, i.wrapping_sub(1)]
+                .into_iter()
+                .find(|&j| v.get(j).is_some_and(|c| c.node == Split::Win(at)))
         {
-            let mut ext: Vec<usize> = v.iter().map(|c| if c.node == Split::Win(new) { 0 } else { c.node.extent(rects, row) }).collect();
+            let mut ext: Vec<usize> = v
+                .iter()
+                .map(|c| {
+                    if c.node == Split::Win(new) {
+                        0
+                    } else {
+                        c.node.extent(rects, row)
+                    }
+                })
+                .collect();
             let old = ext[j];
             // `win_split_ins`: the new window takes half of the text rows or columns of `at` (a row: the bar between them is one
             // more column); a column also gives it a status row.
@@ -607,7 +736,8 @@ impl Split {
             }
             return true;
         }
-        v.iter_mut().any(|c| c.node.halve(at, new, rects, row, rows))
+        v.iter_mut()
+            .any(|c| c.node.halve(at, new, rects, row, rows))
     }
 
     /// Whether window `id` touches the bottom of the layout (`is_bottom_win`): the last frame of every column it is in.
@@ -621,9 +751,20 @@ impl Split {
 
     /// The leaf windows next to window `at` in its parent frame, and whether the parent is a row (`oldwin->w_frame->fr_parent`).
     pub fn leaf_siblings(&self, at: usize) -> Option<(bool, Vec<usize>)> {
-        let (Split::Row(v) | Split::Col(v)) = self else { return None };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return None;
+        };
         if v.iter().any(|c| c.node == Split::Win(at)) {
-            let sib = v.iter().filter_map(|c| if let Split::Win(w) = c.node { (w != at).then_some(w) } else { None }).collect();
+            let sib = v
+                .iter()
+                .filter_map(|c| {
+                    if let Split::Win(w) = c.node {
+                        (w != at).then_some(w)
+                    } else {
+                        None
+                    }
+                })
+                .collect();
             return Some((matches!(self, Split::Row(_)), sib));
         }
         v.iter().find_map(|c| c.node.leaf_siblings(at))
@@ -637,7 +778,9 @@ impl Split {
 
     /// `closed_parent_is_parent_of` for a node whose parent has the layout `up` (`Some(true)`: a row).
     fn closed_parent_in(&self, gone: usize, cur: usize, up: Option<bool>) -> bool {
-        let (Split::Row(v) | Split::Col(v)) = self else { return false };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return false;
+        };
         let row = matches!(self, Split::Row(_));
         if let Some(i) = v.iter().position(|c| c.node == Split::Win(gone)) {
             if v.len() >= 3 {
@@ -647,15 +790,21 @@ impl Split {
             // the same layout (then they are merged and the parent is freed).
             return match &v[1 - i].node {
                 Split::Win(_) => false,
-                other @ (Split::Row(k) | Split::Col(k)) => up != Some(matches!(other, Split::Row(_))) && k.iter().any(|c| c.node == Split::Win(cur)),
+                other @ (Split::Row(k) | Split::Col(k)) => {
+                    up != Some(matches!(other, Split::Row(_)))
+                        && k.iter().any(|c| c.node == Split::Win(cur))
+                }
             };
         }
-        v.iter().any(|c| c.node.closed_parent_in(gone, cur, Some(row)))
+        v.iter()
+            .any(|c| c.node.closed_parent_in(gone, cur, Some(row)))
     }
 
     /// Whether the parent of window `id` is a column.
     pub fn parent_is_col(&self, id: usize) -> bool {
-        let (Split::Row(v) | Split::Col(v)) = self else { return false };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return false;
+        };
         if v.iter().any(|c| c.node == Split::Win(id)) {
             return matches!(self, Split::Col(_));
         }
@@ -691,7 +840,9 @@ impl Split {
 
     /// `win_split_dir`: whether the parent of window `id` is a row, and whether a frame comes after the window's; None at the top.
     pub fn split_dir_of(&self, id: usize) -> Option<(bool, bool)> {
-        let (Split::Row(v) | Split::Col(v)) = self else { return None };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return None;
+        };
         if let Some(i) = v.iter().position(|c| c.node == Split::Win(id)) {
             return Some((matches!(self, Split::Row(_)), i + 1 < v.len()));
         }
@@ -700,7 +851,9 @@ impl Split {
 
     /// How many frames the parent of window `id` has, and whether it is a row.
     pub fn parent_len(&self, id: usize) -> Option<(bool, usize)> {
-        let (Split::Row(v) | Split::Col(v)) = self else { return None };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return None;
+        };
         if v.iter().any(|c| c.node == Split::Win(id)) {
             return Some((matches!(self, Split::Row(_)), v.len()));
         }
@@ -709,7 +862,9 @@ impl Split {
 
     /// The children of the frame that holds window `id` as one of them, and its place among them.
     fn parent_of(&mut self, id: usize) -> Option<(&mut Vec<Child>, usize)> {
-        let (Split::Row(v) | Split::Col(v)) = self else { return None };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return None;
+        };
         if let Some(i) = v.iter().position(|c| c.node == Split::Win(id)) {
             return Some((v, i));
         }
@@ -721,7 +876,9 @@ impl Split {
     /// Adds `delta` rows to the frame of window `id` when it is a child of a column (`frame_fix_height`); false when it is not.
     pub fn add_height(&mut self, id: usize, delta: isize) -> bool {
         let row = matches!(self, Split::Row(_));
-        let (Split::Row(v) | Split::Col(v)) = self else { return false };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return false;
+        };
         if let Some(c) = v.iter_mut().find(|c| c.node == Split::Win(id)) {
             if row {
                 return false;
@@ -738,8 +895,12 @@ impl Split {
         if win1 == win2 {
             return true;
         }
-        let Some((v, i)) = self.parent_of(win1) else { return false };
-        let Some(j) = v.iter().position(|c| c.node == Split::Win(win2)) else { return false };
+        let Some((v, i)) = self.parent_of(win1) else {
+            return false;
+        };
+        let Some(j) = v.iter().position(|c| c.node == Split::Win(win2)) else {
+            return false;
+        };
         if j + 1 != i {
             let c = v.remove(i);
             let j = if i < j { j - 1 } else { j };
@@ -750,9 +911,17 @@ impl Split {
 
     pub fn exchange(&mut self, cur: usize, count: usize) -> Option<usize> {
         let (v, i) = self.parent_of(cur)?;
-        let j = if count > 0 { count - 1 } else if i + 1 < v.len() { i + 1 } else { i.checked_sub(1)? };
+        let j = if count > 0 {
+            count - 1
+        } else if i + 1 < v.len() {
+            i + 1
+        } else {
+            i.checked_sub(1)?
+        };
         // Only a window can be exchanged with a window, not a frame that holds windows.
-        let Split::Win(other) = v.get(j)?.node else { return None };
+        let Split::Win(other) = v.get(j)?.node else {
+            return None;
+        };
         if other == cur {
             return None;
         }
@@ -763,12 +932,18 @@ impl Split {
     /// `win_rotate`: the windows of the row or column that holds `cur` move one place, the first becoming the last (`upwards`) or the
     /// last the first; `Err` when a frame of it holds more than a window.
     pub fn rotate(&mut self, cur: usize, upwards: bool, count: usize) -> Result<(), ()> {
-        let Some((v, _)) = self.parent_of(cur) else { return Ok(()) };
+        let Some((v, _)) = self.parent_of(cur) else {
+            return Ok(());
+        };
         if v.iter().any(|c| !matches!(c.node, Split::Win(_))) {
             return Err(());
         }
         for _ in 0..count {
-            if upwards { v.rotate_left(1) } else { v.rotate_right(1) }
+            if upwards {
+                v.rotate_left(1)
+            } else {
+                v.rotate_right(1)
+            }
         }
         Ok(())
     }
@@ -777,7 +952,16 @@ impl Split {
     fn extent(&self, rects: &[(usize, Rect)], width: bool) -> usize {
         let mut ids = Vec::new();
         self.leaves(&mut ids);
-        let spans = rects.iter().filter(|(id, _)| ids.contains(id)).map(|(_, r)| if width { (r.x, r.x + r.w) } else { (r.y, r.y + r.h) });
+        let spans = rects
+            .iter()
+            .filter(|(id, _)| ids.contains(id))
+            .map(|(_, r)| {
+                if width {
+                    (r.x, r.x + r.w)
+                } else {
+                    (r.y, r.y + r.h)
+                }
+            });
         let (lo, hi) = spans.fold((usize::MAX, 0), |(lo, hi), (a, b)| (lo.min(a), hi.max(b)));
         hi.saturating_sub(lo)
     }
@@ -885,8 +1069,19 @@ impl Split {
     /// `frame_minheight`: `special` gives `'winheight'` to `next_curwin`.
     fn min_height(&self, cx: &EqualCtx, special: bool) -> i64 {
         match self {
-            Split::Win(id) => (if special && *id == cx.next { cx.wh } else { cx.wmh }) + (cx.below)(*id) + (cx.above)(*id),
-            Split::Row(v) => v.iter().map(|c| c.node.min_height(cx, special)).max().unwrap_or(0),
+            Split::Win(id) => {
+                (if special && *id == cx.next {
+                    cx.wh
+                } else {
+                    cx.wmh
+                }) + (cx.below)(*id)
+                    + (cx.above)(*id)
+            }
+            Split::Row(v) => v
+                .iter()
+                .map(|c| c.node.min_height(cx, special))
+                .max()
+                .unwrap_or(0),
             Split::Col(v) => v.iter().map(|c| c.node.min_height(cx, special)).sum(),
         }
     }
@@ -894,9 +1089,23 @@ impl Split {
     /// `frame_minwidth`; `right`: the frame ends at the right edge of the screen, so its windows have no separator column.
     fn min_width(&self, cx: &EqualCtx, special: bool, right: bool) -> i64 {
         match self {
-            Split::Win(id) => (if special && *id == cx.next { cx.wiw } else { cx.wmw }) + i64::from(!right),
-            Split::Col(v) => v.iter().map(|c| c.node.min_width(cx, special, right)).max().unwrap_or(0),
-            Split::Row(v) => v.iter().enumerate().map(|(i, c)| c.node.min_width(cx, special, right && i + 1 == v.len())).sum(),
+            Split::Win(id) => {
+                (if special && *id == cx.next {
+                    cx.wiw
+                } else {
+                    cx.wmw
+                }) + i64::from(!right)
+            }
+            Split::Col(v) => v
+                .iter()
+                .map(|c| c.node.min_width(cx, special, right))
+                .max()
+                .unwrap_or(0),
+            Split::Row(v) => v
+                .iter()
+                .enumerate()
+                .map(|(i, c)| c.node.min_width(cx, special, right && i + 1 == v.len()))
+                .sum(),
         }
     }
 
@@ -905,15 +1114,33 @@ impl Split {
     fn old_extent(&self, cx: &EqualCtx, right: bool) -> Option<(i64, i64)> {
         let mut ids = Vec::new();
         self.leaves(&mut ids);
-        let rs: Vec<&Rect> = cx.before.iter().filter(|(id, _)| ids.contains(id)).map(|(_, r)| r).collect();
-        let (x0, x1) = (rs.iter().map(|r| r.x).min()?, rs.iter().map(|r| r.x + r.w).max()?);
-        let (y0, y1) = (rs.iter().map(|r| r.y).min()?, rs.iter().map(|r| r.y + r.h).max()?);
+        let rs: Vec<&Rect> = cx
+            .before
+            .iter()
+            .filter(|(id, _)| ids.contains(id))
+            .map(|(_, r)| r)
+            .collect();
+        let (x0, x1) = (
+            rs.iter().map(|r| r.x).min()?,
+            rs.iter().map(|r| r.x + r.w).max()?,
+        );
+        let (y0, y1) = (
+            rs.iter().map(|r| r.y).min()?,
+            rs.iter().map(|r| r.y + r.h).max()?,
+        );
         Some(((x1 - x0) as i64 + i64::from(!right), (y1 - y0) as i64))
     }
 
     /// `win_equal(next_curwin, current, dir)` on the whole layout in `screen`.
     pub(super) fn win_equal(&mut self, cx: &EqualCtx, screen: Rect) {
-        self.equal_rec(cx, screen.y as i64, screen.w as i64, screen.h as i64, true, true);
+        self.equal_rec(
+            cx,
+            screen.y as i64,
+            screen.w as i64,
+            screen.h as i64,
+            true,
+            true,
+        );
     }
 
     /// `win_equal_rec`: sizes (as `fr_width` and `fr_height`: a window that is not at the right edge counts its separator column,
@@ -921,9 +1148,19 @@ impl Split {
     /// separator column in a row. `top`: this is the top frame.
     ///
     /// shortcut: no global status line and no floating window, so the heights have no part for them.
-    fn equal_rec(&mut self, cx: &EqualCtx, row: i64, width: i64, height: i64, right: bool, top: bool) {
+    fn equal_rec(
+        &mut self,
+        cx: &EqualCtx,
+        row: i64,
+        width: i64,
+        height: i64,
+        right: bool,
+        top: bool,
+    ) {
         let is_row = matches!(self, Split::Row(_));
-        let (Split::Row(v) | Split::Col(v)) = self else { return };
+        let (Split::Row(v) | Split::Col(v)) = self else {
+            return;
+        };
         let k = v.len();
         struct Info {
             n: i64,
@@ -941,23 +1178,61 @@ impl Split {
                 let (last, r) = (i + 1 == k, right && (i + 1 == k || !is_row));
                 let nd = &c.node;
                 if is_row {
-                    Info { n: nd.min_width(cx, false, r), m: nd.min_width(cx, true, r), has: nd.has_win(cx.next), fixed: nd.fixed_width(cx), old: nd.old_extent(cx, r).map(|e| e.0), last, right: r }
+                    Info {
+                        n: nd.min_width(cx, false, r),
+                        m: nd.min_width(cx, true, r),
+                        has: nd.has_win(cx.next),
+                        fixed: nd.fixed_width(cx),
+                        old: nd.old_extent(cx, r).map(|e| e.0),
+                        last,
+                        right: r,
+                    }
                 } else {
-                    Info { n: nd.min_height(cx, false), m: nd.min_height(cx, true), has: nd.has_win(cx.next), fixed: nd.fixed_height(cx), old: nd.old_extent(cx, r).map(|e| e.1), last, right: r }
+                    Info {
+                        n: nd.min_height(cx, false),
+                        m: nd.min_height(cx, true),
+                        has: nd.has_win(cx.next),
+                        fixed: nd.fixed_height(cx),
+                        old: nd.old_extent(cx, r).map(|e| e.1),
+                        last,
+                        right: r,
+                    }
                 }
             })
             .collect();
-        let (min_one, win_min, win_cur) = if is_row { (cx.wmw + 1, cx.wmw, cx.wiw) } else { (cx.wmh + 1, cx.wmh, cx.wh) };
-        let (equalize, along) = if is_row { (cx.dir != 'v', width) } else { (cx.dir != 'h', height) };
+        let (min_one, win_min, win_cur) = if is_row {
+            (cx.wmw + 1, cx.wmw, cx.wiw)
+        } else {
+            (cx.wmh + 1, cx.wmh, cx.wh)
+        };
+        let (equalize, along) = if is_row {
+            (cx.dir != 'v', width)
+        } else {
+            (cx.dir != 'h', height)
+        };
         // The number of windows that fit in `size` of a frame `nd` of this node.
-        let count_of = |nd: &Child, size: i64| if is_row { size / min_one } else { max_wincount(&nd.node, cx, size) };
+        let count_of = |nd: &Child, size: i64| {
+            if is_row {
+                size / min_one
+            } else {
+                max_wincount(&nd.node, cx, size)
+            }
+        };
         let (mut totwincount, mut room, mut next_size, mut has_next) = (0, 0, 0, false);
         let mut newsize = vec![0; k];
         if equalize {
             // The most windows that fit, and the room left for them when `next_curwin` has what `'winwidth'` or `'winheight'` say.
             let n: i64 = infos.iter().map(|i| i.n).sum();
-            let extra_sep = if is_row { i64::from(right) } else { i64::from(row + height >= cx.cmdline_row && cx.ls0 || cx.ls3) };
-            totwincount = if is_row { (n + extra_sep) / min_one } else { max_wincount_col(v, cx, n + extra_sep) };
+            let extra_sep = if is_row {
+                i64::from(right)
+            } else {
+                i64::from(row + height >= cx.cmdline_row && cx.ls0 || cx.ls3)
+            };
+            totwincount = if is_row {
+                (n + extra_sep) / min_one
+            } else {
+                max_wincount_col(v, cx, n + extra_sep)
+            };
             has_next = infos.iter().any(|i| i.has);
             let m: i64 = infos.iter().map(|i| i.m).sum();
             room = along - m;
@@ -979,7 +1254,8 @@ impl Split {
                         new_size = new_size.max(win_cur);
                     } else {
                         // A window that is not sized does not use up room.
-                        totwincount -= count_of(&v[i], info.n + if info.last { extra_sep } else { 0 });
+                        totwincount -=
+                            count_of(&v[i], info.n + if info.last { extra_sep } else { 0 });
                     }
                     room -= new_size - info.n;
                     if room < 0 {
@@ -991,9 +1267,13 @@ impl Split {
                 if next_size == -1 {
                     if !has_next {
                         next_size = 0;
-                    } else if totwincount > 1 && (room + (totwincount - 2)) / (totwincount - 1) > win_cur {
+                    } else if totwincount > 1
+                        && (room + (totwincount - 2)) / (totwincount - 1) > win_cur
+                    {
                         // All the windows can be bigger than 'winwidth': the room is spread equally.
-                        next_size = (room + win_cur + (totwincount - 1) * win_min + (totwincount - 1)) / totwincount;
+                        next_size =
+                            (room + win_cur + (totwincount - 1) * win_min + (totwincount - 1))
+                                / totwincount;
                         room -= next_size - win_cur;
                     } else {
                         next_size = win_cur;
@@ -1023,7 +1303,11 @@ impl Split {
                 if hnc {
                     wincount -= 1;
                 }
-                let mut s = if totwincount == 0 { room } else { (wincount * room + totwincount / 2) / totwincount };
+                let mut s = if totwincount == 0 {
+                    room
+                } else {
+                    (wincount * room + totwincount / 2) / totwincount
+                };
                 if hnc {
                     next_size -= win_cur - (info.m - info.n);
                     if is_row {
@@ -1039,10 +1323,28 @@ impl Split {
             // A frame that keeps its size is not done again when only the frame of `next_curwin` is (a split or a close).
             let same_dir = if is_row { cx.dir == 'v' } else { cx.dir == 'h' };
             if !cx.current || !same_dir || !top || info.old != Some(new_size) || info.has {
-                let (w, h) = if is_row { (new_size, height) } else { (width, new_size) };
-                v[i].node.equal_rec(cx, if is_row { row } else { row + at }, w, h, info.right, false);
+                let (w, h) = if is_row {
+                    (new_size, height)
+                } else {
+                    (width, new_size)
+                };
+                v[i].node.equal_rec(
+                    cx,
+                    if is_row { row } else { row + at },
+                    w,
+                    h,
+                    info.right,
+                    false,
+                );
             }
-            v[i].size = Some((if is_row { new_size - i64::from(!info.right) } else { new_size }).max(0) as usize);
+            v[i].size = Some(
+                (if is_row {
+                    new_size - i64::from(!info.right)
+                } else {
+                    new_size
+                })
+                .max(0) as usize,
+            );
             at += new_size;
             left -= new_size;
             totwincount -= wincount;
@@ -1060,15 +1362,30 @@ impl Editor {
 
     /// Whether window `id` has a fixed height and a fixed width (`'winfixheight'`, `'winfixwidth'`).
     pub(super) fn fixed_size(&self, id: usize) -> Fixed {
-        let w = if self.win.id == id { Some(&self.win) } else { self.windows.iter().find(|w| w.id == id) };
-        w.map_or((None, None), |w| (w.opts.winfixheight.then_some(0), w.opts.winfixwidth.then_some(0)))
+        let w = if self.win.id == id {
+            Some(&self.win)
+        } else {
+            self.windows.iter().find(|w| w.id == id)
+        };
+        w.map_or((None, None), |w| {
+            (
+                w.opts.winfixheight.then_some(0),
+                w.opts.winfixwidth.then_some(0),
+            )
+        })
     }
 
     /// The windows on screen as the last frame laid them out. A window is as high as its text, its status row or separator, or the
     /// virtual row a window without one gets (see `adj`): its text is `rect.h - 1`.
     pub(super) fn win_rects(&self) -> Vec<(usize, Rect)> {
         let mut rects = Vec::new();
-        self.split.rects_dh(self.win_area(self.screen), &|_| (None, None), self.win_mins(), &|id| self.adj(id), &mut rects);
+        self.split.rects_dh(
+            self.win_area(self.screen),
+            &|_| (None, None),
+            self.win_mins(),
+            &|id| self.adj(id),
+            &mut rects,
+        );
         rects
     }
 
@@ -1076,7 +1393,13 @@ impl Editor {
     /// from their frame by.
     pub(super) fn frame_rects(&self) -> Vec<(usize, Rect)> {
         let mut rects = Vec::new();
-        self.split.rects_dh(self.win_area(self.screen), &|_| (None, None), self.win_mins(), &|_| 0, &mut rects);
+        self.split.rects_dh(
+            self.win_area(self.screen),
+            &|_| (None, None),
+            self.win_mins(),
+            &|_| 0,
+            &mut rects,
+        );
         rects
     }
 
@@ -1088,7 +1411,10 @@ impl Editor {
 
     /// The rows below the text of every window, for `refix_below`.
     pub(super) fn all_below(&self) -> Vec<(usize, isize)> {
-        self.window_ids().into_iter().map(|id| (id, self.below_of(id))).collect()
+        self.window_ids()
+            .into_iter()
+            .map(|id| (id, self.below_of(id)))
+            .collect()
     }
 
     /// `win_exchange` and `win_rotate` move the frames with their windows and exchange the status rows and separators of the windows
@@ -1100,7 +1426,12 @@ impl Editor {
             // A window that moved takes its text along and `frame_fix_height` makes its frame again: the row a failed
             // `last_status` set without a frame (`dh`) becomes part of the frame.
             let moved = now.get(k) != Some(&id);
-            let delta = self.below_of(id) - ob + if moved { self.dh.remove(&id).unwrap_or(0) } else { 0 };
+            let delta = self.below_of(id) - ob
+                + if moved {
+                    self.dh.remove(&id).unwrap_or(0)
+                } else {
+                    0
+                };
             if delta != 0 && !self.split.add_height(id, delta) {
                 *self.dh.entry(id).or_insert(0) += delta;
             }
@@ -1127,14 +1458,18 @@ impl Editor {
         if id == self.win.id {
             self.win.winbar_height
         } else {
-            self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.winbar_height)
+            self.windows
+                .iter()
+                .find(|w| w.id == id)
+                .map_or(0, |w| w.winbar_height)
         }
     }
 
     /// The rows below the text of window `id` as it is drawn: for a float its own status line, else its layout status row.
     pub(super) fn status_height(&self, id: usize) -> usize {
         if self.is_float(id) {
-            self.window_by_id(id).map_or(0, |w| w.status_height.max(0) as usize)
+            self.window_by_id(id)
+                .map_or(0, |w| w.status_height.max(0) as usize)
         } else {
             self.below_of(id).max(0) as usize
         }
@@ -1143,9 +1478,17 @@ impl Editor {
     /// The height the window bar of window `id` wants now (`set_winbar_win`): a float only its own 'winbar', a window of the
     /// layout the global one or its own.
     fn winbar_want(&self, id: usize) -> isize {
-        let w = if id == self.win.id { Some(&self.win) } else { self.windows.iter().find(|w| w.id == id) };
+        let w = if id == self.win.id {
+            Some(&self.win)
+        } else {
+            self.windows.iter().find(|w| w.id == id)
+        };
         let Some(w) = w else { return 0 };
-        let on = if w.float.is_some() { !w.opts.winbar.is_empty() } else { !self.global_opts.winbar.is_empty() || !w.opts.winbar.is_empty() };
+        let on = if w.float.is_some() {
+            !w.opts.winbar.is_empty()
+        } else {
+            !self.global_opts.winbar.is_empty() || !w.opts.winbar.is_empty()
+        };
         isize::from(on)
     }
 
@@ -1156,14 +1499,20 @@ impl Editor {
         if want == self.above_of(id) {
             return;
         }
-        let Some((_, _, ow, oh)) = self.win_box(id) else { return };
+        let Some((_, _, ow, oh)) = self.win_box(id) else {
+            return;
+        };
         if want == 1 && oh <= 1 {
             if self.is_float(id) {
                 self.error("E36: Not enough room");
             }
             return;
         }
-        let w = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) };
+        let w = if id == self.win.id {
+            Some(&mut self.win)
+        } else {
+            self.windows.iter_mut().find(|w| w.id == id)
+        };
         let Some(w) = w else { return };
         w.winbar_height = want;
         w.winbar_cache = None;
@@ -1197,7 +1546,11 @@ impl Editor {
         if !self.screen_drawn {
             for id in self.win_list() {
                 let want = self.winbar_want(id);
-                if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
+                if let Some(w) = if id == self.win.id {
+                    Some(&mut self.win)
+                } else {
+                    self.windows.iter_mut().find(|w| w.id == id)
+                } {
                     w.winbar_height = want;
                 }
             }
@@ -1210,7 +1563,9 @@ impl Editor {
             if want == self.above_of(id) {
                 continue;
             }
-            let Some((_, _, ow, oh)) = self.win_box(id) else { continue };
+            let Some((_, _, ow, oh)) = self.win_box(id) else {
+                continue;
+            };
             if want == 1 && oh <= 1 {
                 if self.is_float(id) {
                     self.error("E36: Not enough room");
@@ -1232,7 +1587,11 @@ impl Editor {
                 }
             }
             old.push((id, ow, oh));
-            if let Some(w) = if id == self.win.id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) } {
+            if let Some(w) = if id == self.win.id {
+                Some(&mut self.win)
+            } else {
+                self.windows.iter_mut().find(|w| w.id == id)
+            } {
                 w.winbar_height = want;
                 w.winbar_cache = None;
                 if want == 0 {
@@ -1277,12 +1636,22 @@ impl Editor {
     /// The area the frames are laid out in: the top frame (`topframe->fr_height`).
     pub(super) fn win_area(&self, area: Rect) -> Rect {
         // The tab pages line is above the windows.
-        Rect { y: area.y + self.tl_h, h: if self.top_h > 0 { self.top_h } else { self.default_top(area.h) }, ..area }
+        Rect {
+            y: area.y + self.tl_h,
+            h: if self.top_h > 0 {
+                self.top_h
+            } else {
+                self.default_top(area.h)
+            },
+            ..area
+        }
     }
 
     /// `ROWS_AVAIL`: the rows of the windows, less the one of the global statusline and the tab pages line.
     fn default_top(&self, screen_h: usize) -> usize {
-        screen_h.saturating_sub(usize::from(self.buf.opts.laststatus == 3) + self.tl_h).max(1)
+        screen_h
+            .saturating_sub(usize::from(self.buf.opts.laststatus == 3) + self.tl_h)
+            .max(1)
     }
 
     /// After the frames of a layout were written back: the top frame is as high as they made it.
@@ -1320,10 +1689,18 @@ impl Editor {
     /// (`switch_win`) leaves `w_cursor` alone.
     pub(super) fn park_and_take_ext(&mut self, id: usize, clamp: bool) {
         self.win.off = self.mark_at(self.offset());
-        let i = self.windows.iter().position(|w| w.id == id).expect("a known window");
+        let i = self
+            .windows
+            .iter()
+            .position(|w| w.id == id)
+            .expect("a known window");
         mem::swap(&mut self.win, &mut self.windows[i]);
         if self.win.buf != self.buf.id {
-            let j = self.buffers.iter().position(|b| b.id == self.win.buf).expect("a window shows a known buffer");
+            let j = self
+                .buffers
+                .iter()
+                .position(|b| b.id == self.win.buf)
+                .expect("a window shows a known buffer");
             self.clock += 1;
             self.buf.used = self.clock;
             mem::swap(&mut self.buf, &mut self.buffers[j]);
@@ -1331,7 +1708,10 @@ impl Editor {
         // `:e!` replaces the text without edits to map `off` through: clamp it to a char boundary.
         (self.win.line, self.win.col) = self.pos_of(self.mark_offset(self.win.off));
         // (The top line may be the one after the last when it shows only the filler lines of the last line, `zb`.)
-        self.win.top = self.win.top.min(self.line_count() - 1 + usize::from(self.win.topfill > 0));
+        self.win.top = self
+            .win
+            .top
+            .min(self.line_count() - 1 + usize::from(self.win.topfill > 0));
         // Insert mode keeps a cursor past the line end (drawing the other windows swaps back).
         if self.mode != Mode::Insert && clamp {
             self.clamp_normal();
@@ -1342,7 +1722,10 @@ impl Editor {
     /// `curs_columns`, which a redraw and a change of the height of the window make (a script that only moves the cursor does not).
     fn win_cursor_cell(&self) -> (usize, usize) {
         let (_, (y, x)) = self.win_pos(self.win.id);
-        ((x.max(0) as usize) + self.win.wcol, (y as isize + self.win.wrow).max(0) as usize)
+        (
+            (x.max(0) as usize) + self.win.wcol,
+            (y as isize + self.win.wrow).max(0) as usize,
+        )
     }
 
     /// The size of the current window without anything else.
@@ -1384,7 +1767,9 @@ impl Editor {
         self.msgs.need_wait = false;
         self.redraw_status(true);
         self.invalidate_screen();
-        let Some((_, _, w, h)) = self.win_box(self.win.id) else { return };
+        let Some((_, _, w, h)) = self.win_box(self.win.id) else {
+            return;
+        };
         // `ex_redraw`: the cursor, the top line, then the screen (which works `w_botline` out).
         self.set_inner_size(w, h);
         self.redraw_forced = true;
@@ -1415,7 +1800,10 @@ impl Editor {
         for &(id, r) in &after {
             let ab = self.above_of(id) as usize;
             let h = r.h.saturating_sub(st1 + ab);
-            let (h0, w0) = before.iter().find(|(b, _)| *b == id).map_or((0, r.w), |(_, b)| (b.h.saturating_sub(st0 + ab), b.w));
+            let (h0, w0) = before
+                .iter()
+                .find(|(b, _)| *b == id)
+                .map_or((0, r.w), |(_, b)| (b.h.saturating_sub(st0 + ab), b.w));
             if h != h0 || r.w != w0 {
                 self.with_window(id, |e| e.win_set_inner_size(id, (w0, h0), (r.w, h)));
             }
@@ -1464,7 +1852,8 @@ impl Editor {
     /// `set_fraction`: where the cursor is in a window of `h0` rows, in 16384ths.
     pub(super) fn set_fraction(&mut self, h0: usize) {
         if h0 > 1 {
-            self.win.fraction = (self.win.wrow.max(0) as usize * FRACTION_MULT + FRACTION_MULT / 2) / h0;
+            self.win.fraction =
+                (self.win.wrow.max(0) as usize * FRACTION_MULT + FRACTION_MULT / 2) / h0;
         }
     }
 
@@ -1535,7 +1924,14 @@ impl Editor {
     pub(super) fn win_neighbor(&mut self, from: usize, c: char, count: usize) -> usize {
         let rects = self.win_rects();
         let at = self.win_cursor_cell();
-        self.split.neighbor_of(from, matches!(c, 'j' | 'k'), matches!(c, 'k' | 'h'), count, &rects, at)
+        self.split.neighbor_of(
+            from,
+            matches!(c, 'j' | 'k'),
+            matches!(c, 'k' | 'h'),
+            count,
+            &rects,
+            at,
+        )
     }
 
     /// `win_enter(id)`: window `id` becomes the current one; the one left is `prevwin` (`Ctrl+W p`, `winnr('#')`).
@@ -1562,7 +1958,9 @@ impl Editor {
     /// `win_enter_ext` with `WEE_TRIGGER_LEAVE_AUTOCMDS` and `WEE_TRIGGER_ENTER_AUTOCMDS`, and `WEE_TRIGGER_NEW_AUTOCMDS` when
     /// `new` (a window just split off).
     pub(super) fn win_enter_ext(&mut self, id: usize, new: bool) {
-        use super::script::auevents::{EVENT_BUFENTER, EVENT_BUFLEAVE, EVENT_WINENTER, EVENT_WINLEAVE, EVENT_WINNEW};
+        use super::script::auevents::{
+            EVENT_BUFENTER, EVENT_BUFLEAVE, EVENT_WINENTER, EVENT_WINLEAVE, EVENT_WINNEW,
+        };
         if id == self.win.id {
             return;
         }
@@ -1580,9 +1978,13 @@ impl Editor {
         self.prevwin = Some(self.win.id);
         self.park_and_take(id);
         // `changed_line_abv_curs`: assume the cursor position needs updating.
-        use super::topline::{VALID_CHEIGHT, VALID_CROW, VALID_TOPLINE, VALID_VIRTCOL, VALID_WCOL, VALID_WROW};
-        self.clear_valid(VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CROW | VALID_CHEIGHT | VALID_TOPLINE);
-        self.win_fix_current_dir();
+        use super::topline::{
+            VALID_CHEIGHT, VALID_CROW, VALID_TOPLINE, VALID_VIRTCOL, VALID_WCOL, VALID_WROW,
+        };
+        self.clear_valid(
+            VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CROW | VALID_CHEIGHT | VALID_TOPLINE,
+        );
+        self.update_cwd(true);
         // The end of `win_enter_ext`: the window gets at least 'winheight' rows and 'winwidth' columns.
         self.enforce_win_size();
         if new {
@@ -1615,13 +2017,16 @@ impl Editor {
             return f(self);
         }
         let back = self.win.id;
-        let actual = self.actual_cur.replace(self.actual_cur.unwrap_or((back, self.buf.id)));
+        let actual = self
+            .actual_cur
+            .replace(self.actual_cur.unwrap_or((back, self.buf.id)));
         self.park_and_take_ext(id, false);
         let r = f(self);
         self.actual_cur = actual;
         // `restore_win`: the window comes back unless autocommands closed it or it is in another tab page (a window out of the layout
         // while it moves, as `win_totop` does, still comes back).
-        let gone = self.window_by_id(back).is_none() || self.tab_of_win(back).is_some_and(|t| t != self.cur_tab);
+        let gone = self.window_by_id(back).is_none()
+            || self.tab_of_win(back).is_some_and(|t| t != self.cur_tab);
         // (`restore_win` gives `curwin` back as it was: no `check_cursor`, the cursor of Visual mode stays past the end of the line while
         // 'scrollbind' turns Visual mode off.)
         if self.win.id != back && !gone {
@@ -1632,7 +2037,13 @@ impl Editor {
 
     /// `win_equal(next_curwin, current, dir)`: the sizes of the windows evened out as `'equalalways'` does after a split or a close.
     /// `before` is the layout the frames have now.
-    pub(super) fn win_equal(&mut self, next: usize, current: bool, dir: char, before: &[(usize, Rect)]) {
+    pub(super) fn win_equal(
+        &mut self,
+        next: usize,
+        current: bool,
+        dir: char,
+        before: &[(usize, Rect)],
+    ) {
         let mut split = self.split.clone();
         {
             let o = &self.buf.opts;
@@ -1640,7 +2051,18 @@ impl Editor {
             let below = |id: usize| self.below_of(id) as i64;
             let above = |id: usize| self.above_of(id) as i64;
             // `before` as frames: without the virtual row and the height a window differs from its frame by.
-            let before_frames: Vec<(usize, Rect)> = before.iter().map(|&(id, r)| (id, Rect { h: (r.h as isize - self.adj(id)).max(0) as usize, ..r })).collect();
+            let before_frames: Vec<(usize, Rect)> = before
+                .iter()
+                .map(|&(id, r)| {
+                    (
+                        id,
+                        Rect {
+                            h: (r.h as isize - self.adj(id)).max(0) as usize,
+                            ..r
+                        },
+                    )
+                })
+                .collect();
             let cx = EqualCtx {
                 wiw: o.winwidth as i64,
                 wmw: o.winminwidth as i64,
@@ -1664,7 +2086,11 @@ impl Editor {
         // `win_equal_rec` sets the height of the frame of a window whose size or position changes: its window gets that height.
         let after = self.win_rects();
         for (id, r) in &after {
-            if before.iter().find(|(b, _)| b == id).is_none_or(|(_, b)| b != r) {
+            if before
+                .iter()
+                .find(|(b, _)| b == id)
+                .is_none_or(|(_, b)| b != r)
+            {
                 self.dh.remove(id);
             }
         }
@@ -1680,28 +2106,58 @@ impl Editor {
     }
 
     /// `do_equal` of `win_split_ins` for a split of window `old` (a window at a far side of the layout).
-    fn split_needs_equal_for(&self, old: usize, before: &[(usize, Rect)], row: bool, new_size: i64, need_status: i64) -> bool {
+    fn split_needs_equal_for(
+        &self,
+        old: usize,
+        before: &[(usize, Rect)],
+        row: bool,
+        new_size: i64,
+        need_status: i64,
+    ) -> bool {
         if !self.buf.opts.equalalways || !self.ead_allows(row) {
             return false;
         }
         let status = 1i64;
-        let Some(&(_, r)) = before.iter().find(|(id, _)| *id == old) else { return true };
-        let old_size = if row { r.w as i64 } else { (r.h as i64) - 1i64 - need_status };
+        let Some(&(_, r)) = before.iter().find(|(id, _)| *id == old) else {
+            return true;
+        };
+        let old_size = if row {
+            r.w as i64
+        } else {
+            (r.h as i64) - 1i64 - need_status
+        };
         let rest = old_size - new_size - if row { 1 } else { status.max(1) };
-        let Some((_, sib)) = self.split.leaf_siblings(old) else { return false };
-        sib.iter().filter_map(|id| before.iter().find(|(b, _)| b == id)).any(|(_, r)| {
-            let size = if row { r.w as i64 } else { r.h as i64 - 1i64 };
-            size > new_size || size > rest
-        })
+        let Some((_, sib)) = self.split.leaf_siblings(old) else {
+            return false;
+        };
+        sib.iter()
+            .filter_map(|id| before.iter().find(|(b, _)| b == id))
+            .any(|(_, r)| {
+                let size = if row { r.w as i64 } else { r.h as i64 - 1i64 };
+                size > new_size || size > rest
+            })
     }
 
     /// `do_equal` of `win_split_ins` for the current window split in a row or a column of the layout `before`.
-    fn split_needs_equal(&self, before: &[(usize, Rect)], row: bool, new_size: i64, no_fit: bool, need_status: i64) -> bool {
+    fn split_needs_equal(
+        &self,
+        before: &[(usize, Rect)],
+        row: bool,
+        new_size: i64,
+        no_fit: bool,
+        need_status: i64,
+    ) -> bool {
         let o = &self.buf.opts;
         let status = 1i64;
-        let Some(&(_, r)) = before.iter().find(|(id, _)| *id == self.win.id) else { return true };
+        let Some(&(_, r)) = before.iter().find(|(id, _)| *id == self.win.id) else {
+            return true;
+        };
         // The text size of the window split and of the two halves.
-        let (old, min) = if row { (r.w as i64, o.winminwidth as i64) } else { ((r.h as i64) - 1i64 - need_status, o.winminheight as i64) };
+        let (old, min) = if row {
+            (r.w as i64, o.winminwidth as i64)
+        } else {
+            ((r.h as i64) - 1i64 - need_status, o.winminheight as i64)
+        };
         let rest = old - new_size - if row { 1 } else { status.max(1) };
         let _ = min;
         if no_fit {
@@ -1710,11 +2166,15 @@ impl Editor {
         if !self.buf.opts.equalalways || !self.ead_allows(row) {
             return false;
         }
-        let Some((_, sib)) = self.split.leaf_siblings(self.win.id) else { return false };
-        sib.iter().filter_map(|id| before.iter().find(|(b, _)| b == id)).any(|(_, r)| {
-            let size = if row { r.w as i64 } else { r.h as i64 - 1i64 };
-            size > new_size || size > rest
-        })
+        let Some((_, sib)) = self.split.leaf_siblings(self.win.id) else {
+            return false;
+        };
+        sib.iter()
+            .filter_map(|id| before.iter().find(|(b, _)| b == id))
+            .any(|(_, r)| {
+                let size = if row { r.w as i64 } else { r.h as i64 - 1i64 };
+                size > new_size || size > rest
+            })
     }
 
     /// The current window is the autocommand window (`is_aucmd_win(curwin)`).
@@ -1733,7 +2193,9 @@ impl Editor {
 
     /// The preview window ('previewwindow'), if there is one.
     pub(super) fn preview_win(&self) -> Option<usize> {
-        self.window_ids().into_iter().find(|&id| self.window_by_id(id).is_some_and(|w| w.opts.previewwindow))
+        self.window_ids()
+            .into_iter()
+            .find(|&id| self.window_by_id(id).is_some_and(|w| w.opts.previewwindow))
     }
 
     /// `prepare_tagpreview`: the preview window becomes the current one; when there is none one is split off the current window,
@@ -1788,7 +2250,11 @@ impl Editor {
         let help = |b: usize| self.buffer(b).is_some_and(|b| b.opts.buftype == "help");
         let cur_help = self.buf.opts.buftype == "help";
         let count = self.win_list().into_iter().filter(|&id| {
-            self.aucmd_win != Some(id) && (id == self.win.id || self.window_by_id(id).is_some_and(|w| !(help(w.buf) && !cur_help) && w.float.is_none() && !w.opts.previewwindow))
+            self.aucmd_win != Some(id)
+                && (id == self.win.id
+                    || self.window_by_id(id).is_some_and(|w| {
+                        !(help(w.buf) && !cur_help) && w.float.is_none() && !w.opts.previewwindow
+                    }))
         });
         count.count() <= 1
     }
@@ -1796,12 +2262,22 @@ impl Editor {
     /// `win_free_mem`: the window that gets the room of a closed one becomes current, unless it is the preview window: then the
     /// next one in the list that is not (`next` if there is none).
     fn not_preview(&self, next: usize, gone: usize) -> usize {
-        if !self.window_by_id(next).is_some_and(|w| w.opts.previewwindow) {
+        if !self
+            .window_by_id(next)
+            .is_some_and(|w| w.opts.previewwindow)
+        {
             return next;
         }
-        let ids: Vec<usize> = self.window_ids().into_iter().filter(|&i| i != gone).collect();
+        let ids: Vec<usize> = self
+            .window_ids()
+            .into_iter()
+            .filter(|&i| i != gone)
+            .collect();
         let k = ids.iter().position(|&i| i == next).unwrap_or(0);
-        (1..ids.len()).map(|j| ids[(k + j) % ids.len()]).find(|&id| !self.window_by_id(id).is_some_and(|w| w.opts.previewwindow)).unwrap_or(next)
+        (1..ids.len())
+            .map(|j| ids[(k + j) % ids.len()])
+            .find(|&id| !self.window_by_id(id).is_some_and(|w| w.opts.previewwindow))
+            .unwrap_or(next)
     }
 
     /// `win_split_ins` from a floating window: the last window of the layout is split (`lastwin_nofloating`), and the new window
@@ -1814,11 +2290,27 @@ impl Editor {
             self.park_and_take(aw);
             return false;
         }
-        let i = self.windows.iter().position(|w| w.id == aw).expect("the autocommand window");
+        let i = self
+            .windows
+            .iter()
+            .position(|w| w.id == aw)
+            .expect("the autocommand window");
         let a = &self.windows[i];
-        let (buf, opts, all_opts, alt, line, col, top) = (a.buf, a.opts.clone(), a.all_opts.clone(), a.alt, a.line, a.col, a.top);
+        let (buf, opts, all_opts, alt, line, col, top) = (
+            a.buf,
+            a.opts.clone(),
+            a.all_opts.clone(),
+            a.alt,
+            a.line,
+            a.col,
+            a.top,
+        );
         if self.buf.id != buf {
-            let j = self.buffers.iter().position(|b| b.id == buf).expect("a window shows a known buffer");
+            let j = self
+                .buffers
+                .iter()
+                .position(|b| b.id == buf)
+                .expect("a window shows a known buffer");
             mem::swap(&mut self.buf, &mut self.buffers[j]);
         }
         (self.win.buf, self.win.opts, self.win.all_opts, self.win.alt) = (buf, opts, all_opts, alt);
@@ -1832,7 +2324,11 @@ impl Editor {
     fn split_from_float(&mut self, row: bool, size: usize) -> bool {
         let fl = self.win.id;
         let mut w = self.new_split_window();
-        (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
+        (w.jumps, w.jump_add, w.jump_idx) = (
+            self.win.jumps.clone(),
+            self.win.jump_add.clone(),
+            self.win.jump_idx,
+        );
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
         self.copy_loclist_stack(fl, &mut w);
         // `win_init`: the float's frame is not the new window's.
@@ -1841,9 +2337,17 @@ impl Editor {
         self.park_and_take(last);
         self.split_new = Some((w, fl));
         // `win_split_ins`: `WinNewPre` before anything is looked at, with the layout locked (`trigger_winnewpre`).
-        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
-        self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
-        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
+        (self.split_disallowed, self.close_disallowed) =
+            (self.split_disallowed + 1, self.close_disallowed + 1);
+        self.apply_autocmds(
+            super::script::auevents::EVENT_WINNEWPRE,
+            None,
+            None,
+            false,
+            None,
+        );
+        (self.split_disallowed, self.close_disallowed) =
+            (self.split_disallowed - 1, self.close_disallowed - 1);
         let flags = self.scripts.cmod_split;
         let row = row || flags & WSP_VERT != 0;
         let ok = self.split_ins(row, flags & !(WSP_VERT | WSP_TOP | WSP_BOT), None, size);
@@ -1901,9 +2405,17 @@ impl Editor {
             return self.split_from_float(row, size);
         }
         // `win_split_ins`: `WinNewPre` before anything is looked at, with the layout locked (`trigger_winnewpre`).
-        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
-        self.apply_autocmds(super::script::auevents::EVENT_WINNEWPRE, None, None, false, None);
-        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
+        (self.split_disallowed, self.close_disallowed) =
+            (self.split_disallowed + 1, self.close_disallowed + 1);
+        self.apply_autocmds(
+            super::script::auevents::EVENT_WINNEWPRE,
+            None,
+            None,
+            false,
+            None,
+        );
+        (self.split_disallowed, self.close_disallowed) =
+            (self.split_disallowed - 1, self.close_disallowed - 1);
         // `flags |= cmdmod.cmod_split`: `:vertical` makes any split a side by side one.
         let flags = self.scripts.cmod_split | extra;
         let row = row || flags & WSP_VERT != 0;
@@ -1916,14 +2428,23 @@ impl Editor {
 
     /// `win_split_ins` beside the current window: a new window made like it, or `moving`, a window taken out of the layout
     /// (`win_splitmove`) with the direction its removal gave room in. `size` is what the window gets, 0 for half.
-    fn split_ins(&mut self, row: bool, flags: u8, moving: Option<(usize, char)>, size: usize) -> bool {
+    fn split_ins(
+        &mut self,
+        row: bool,
+        flags: u8,
+        moving: Option<(usize, char)>,
+        size: usize,
+    ) -> bool {
         let (fits, available, min) = self.split_has_room(row, flags & WSP_ROOM != 0);
         if !fits {
             self.error("E36: Not enough room");
             return false;
         }
         // (A float splits the last window of the layout with a window made like the float: `split_from_float`.)
-        let (prebuilt, from_float) = self.split_new.take().map_or((None, None), |(w, f)| (Some(w), Some(f)));
+        let (prebuilt, from_float) = self
+            .split_new
+            .take()
+            .map_or((None, None), |(w, f)| (Some(w), Some(f)));
         let mut new = if moving.is_some() {
             None
         } else {
@@ -1934,12 +2455,18 @@ impl Editor {
                     self.copy_loclist_stack(self.win.id, &mut w);
                 }
                 // `win_init`: `copy_jumplist`.
-                (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
+                (w.jumps, w.jump_add, w.jump_idx) = (
+                    self.win.jumps.clone(),
+                    self.win.jump_add.clone(),
+                    self.win.jump_idx,
+                );
                 (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
                 w
             }))
         };
-        let wid = new.as_ref().map_or_else(|| moving.expect("a window").0, |w| w.id);
+        let wid = new
+            .as_ref()
+            .map_or_else(|| moving.expect("a window").0, |w| w.id);
         // `win_split_ins` does not like to take the room of the new window from a window with a fixed size: the windows next to it give
         // that room first.
         let (mut new_size0, mut no_fit, mut did_set_fraction) = (1, false, false);
@@ -1961,11 +2488,23 @@ impl Editor {
                     (r.h - st).saturating_sub(need_status as usize) / 2
                 };
                 // Not more than there is room for, not less than a window can have (`wmh1` counts the window bar).
-                let least = if row { self.buf.opts.winminwidth.max(1) as isize } else { self.buf.opts.winminheight.max(1) as isize + self.above_of(self.win.id) };
+                let least = if row {
+                    self.buf.opts.winminwidth.max(1) as isize
+                } else {
+                    self.buf.opts.winminheight.max(1) as isize + self.above_of(self.win.id)
+                };
                 new_size0 = ((new_size0 as isize).min(available - min - 1)).max(least) as usize;
                 // It does not fit in what the window has: the sizes are made equal.
-                no_fit = if row { (r.w as isize) - new_size0 as isize - 1 < self.buf.opts.winminwidth as isize } else { ((r.h - st) as isize) - need_status as isize - new_size0 as isize - 1 < self.buf.opts.winminheight as isize };
-                let (fixed_h, fixed_w) = (self.fixed_size(self.win.id).0.is_some(), self.fixed_size(self.win.id).1.is_some());
+                no_fit = if row {
+                    (r.w as isize) - new_size0 as isize - 1 < self.buf.opts.winminwidth as isize
+                } else {
+                    ((r.h - st) as isize) - need_status as isize - new_size0 as isize - 1
+                        < self.buf.opts.winminheight as isize
+                };
+                let (fixed_h, fixed_w) = (
+                    self.fixed_size(self.win.id).0.is_some(),
+                    self.fixed_size(self.win.id).1.is_some(),
+                );
                 if row && fixed_w {
                     self.win_set_size(self.win.id, true, r.w + new_size0 + 1);
                 } else if !row && fixed_h {
@@ -1973,7 +2512,11 @@ impl Editor {
                     self.set_fraction(self.win.rows);
                     did_set_fraction = true;
                     // `w_status_height` is already 1 when a single window gets its status row (`need_status`).
-                    self.win_set_size(self.win.id, false, text + new_size0 + 1 + need_status as usize);
+                    self.win_set_size(
+                        self.win.id,
+                        false,
+                        text + new_size0 + 1 + need_status as usize,
+                    );
                 }
             }
         }
@@ -2004,8 +2547,14 @@ impl Editor {
             self.buf.opts.splitbelow
         };
         // `do_equal` looks at the frame the window is in before the new one is put in.
-        let needs_equal = moving.is_some() || self.split_needs_equal(&before, row, new_size0 as i64, no_fit, need_status) && size == 0 || no_fit;
-        assert!(self.split.insert(self.win.id, wid, row, after), "the current window is in the layout");
+        let needs_equal = moving.is_some()
+            || self.split_needs_equal(&before, row, new_size0 as i64, no_fit, need_status)
+                && size == 0
+            || no_fit;
+        assert!(
+            self.split.insert(self.win.id, wid, row, after),
+            "the current window is in the layout"
+        );
         let is_new = new.is_some();
         self.windows.extend(new);
         if !self.screen_drawn {
@@ -2014,7 +2563,16 @@ impl Editor {
             // `win_split_ins`: the new window takes half of the old one; the sizes are made equal when a window next to it is
             // bigger than one of the halves (or when they do not fit), `win_equal(wp, true, dir)`.
             let new_below = self.below_of(wid) as usize;
-            self.split.halve(self.win.id, wid, &before_frames, row, Halve { new_below, new_text: new_size0 });
+            self.split.halve(
+                self.win.id,
+                wid,
+                &before_frames,
+                row,
+                Halve {
+                    new_below,
+                    new_text: new_size0,
+                },
+            );
             if needs_equal {
                 let provisional = self.win_rects();
                 // `vertical ? (dir == 'v' ? 'b' : 'h') : (dir == 'h' ? 'b' : 'v')`.
@@ -2070,17 +2628,33 @@ impl Editor {
     /// got its status row (`msg_clr_eos_force` from the old `sc_col`).
     fn clr_eos_for_status(&mut self) {
         let sc = self.sc_col();
-        let Some((_, _, t)) = self.cmdline_left.as_mut() else { return };
+        let Some((_, _, t)) = self.cmdline_left.as_mut() else {
+            return;
+        };
         t.truncate(super::messages::cut_cells(t, sc).len());
     }
 
-    pub(super) fn split_toplevel(&mut self, vertical: bool, flags: u8, moving: Option<usize>, dir: Option<char>, size: usize) -> bool {
+    pub(super) fn split_toplevel(
+        &mut self,
+        vertical: bool,
+        flags: u8,
+        moving: Option<usize>,
+        dir: Option<char>,
+        size: usize,
+    ) -> bool {
         let top = flags & WSP_TOP != 0;
         let ids = self.window_ids();
-        let old = if top { ids[0] } else { *ids.last().expect("a window") };
+        let old = if top {
+            ids[0]
+        } else {
+            *ids.last().expect("a window")
+        };
         let n = ids.len();
         let need_status = isize::from(n == 1 && self.buf.opts.laststatus == 1);
-        let (wmh, wmw) = (self.buf.opts.winminheight as isize, self.buf.opts.winminwidth as isize);
+        let (wmh, wmw) = (
+            self.buf.opts.winminheight as isize,
+            self.buf.opts.winminwidth as isize,
+        );
         let mut new_size = 1;
         let mut no_fit = false;
         let mut before = Vec::new();
@@ -2088,9 +2662,13 @@ impl Editor {
         let drawn = self.screen_drawn;
         if drawn {
             let mut rects = self.win_rects();
-            let Some(&(_, ro)) = rects.iter().find(|(id, _)| *id == old) else { return false };
+            let Some(&(_, ro)) = rects.iter().find(|(id, _)| *id == old) else {
+                return false;
+            };
             let mut room = (true, 0, 0);
-            let _ = self.run_frames(|fr, cx| room = fr.split_room(cx, &[], vertical, false, need_status, 0));
+            let _ = self.run_frames(|fr, cx| {
+                room = fr.split_room(cx, &[], vertical, false, need_status, 0)
+            });
             // `E36`: not enough room, or a single window of 'winminheight' rows that cannot get a status row.
             if !room.0 || (!vertical && need_status == 1 && ro.h as isize <= wmh) {
                 self.error("E36: Not enough room");
@@ -2100,10 +2678,19 @@ impl Editor {
                 self.clr_eos_for_status();
             }
             let (available, min) = (room.1, room.2);
-            let (fix_h, fix_w) = (self.fixed_size(old).0.is_some(), self.fixed_size(old).1.is_some());
+            let (fix_h, fix_w) = (
+                self.fixed_size(old).0.is_some(),
+                self.fixed_size(old).1.is_some(),
+            );
             if vertical {
                 let wmw1 = wmw.max(1);
-                new_size = (if size > 0 { size as isize } else { ro.w as isize / 2 }).min(available - min - 1).max(wmw1);
+                new_size = (if size > 0 {
+                    size as isize
+                } else {
+                    ro.w as isize / 2
+                })
+                .min(available - min - 1)
+                .max(wmw1);
                 no_fit = ro.w as isize - new_size - 1 < wmw;
                 if fix_w {
                     self.win_set_size(old, true, (ro.w as isize + new_size + 1) as usize);
@@ -2111,14 +2698,20 @@ impl Editor {
             } else {
                 let wmh1 = wmh.max(1);
                 let oh = ro.h as isize - 1 - need_status;
-                new_size = (if size > 0 { size as isize } else { oh / 2 }).min(available - min - 1).max(wmh1);
+                new_size = (if size > 0 { size as isize } else { oh / 2 })
+                    .min(available - min - 1)
+                    .max(wmh1);
                 no_fit = oh - new_size - 1 < wmh;
                 if fix_h {
                     self.with_window(old, |e| e.set_fraction(e.win.rows));
                     // `oldwin->w_height + new_size + STATUS_HEIGHT` as `win_setheight_win` takes it, with the status row `need_status` gave it.
                     self.unflat_status = need_status;
-                self.win_set_size(old, false, (ro.h as isize - 1 + new_size + 1 + need_status) as usize);
-                self.unflat_status = 0;
+                    self.win_set_size(
+                        old,
+                        false,
+                        (ro.h as isize - 1 + new_size + 1 + need_status) as usize,
+                    );
+                    self.unflat_status = 0;
                 }
             }
             if fix_h || fix_w {
@@ -2127,7 +2720,17 @@ impl Editor {
             before = rects;
             before_status = true;
         }
-        let do_equal = drawn && (no_fit || dir.is_some() || size == 0 && self.split_needs_equal_for(old, &before, vertical, new_size as i64, need_status as i64));
+        let do_equal = drawn
+            && (no_fit
+                || dir.is_some()
+                || size == 0
+                    && self.split_needs_equal_for(
+                        old,
+                        &before,
+                        vertical,
+                        new_size as i64,
+                        need_status as i64,
+                    ));
         // The window: a new one made like the current one, or the one that moves.
         let (id, window) = match moving {
             Some(id) => (id, None),
@@ -2141,7 +2744,8 @@ impl Editor {
                     e.set_fraction(e.win.rows);
                     e.win.fraction
                 });
-                (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, frac, self.win.prev_fraction_row);
+                (w.wrow, w.fraction, w.prev_fraction_row) =
+                    (self.win.wrow, frac, self.win.prev_fraction_row);
                 (w.id, Some(w))
             }
         };
@@ -2151,8 +2755,19 @@ impl Editor {
             // The new window has the rows below it that the layout it is in gives it, and the windows that had none and get them
             // (`frame_add_statusline`, `frame_add_hsep`) count them in `frame_minheight` before the frames are resized.
             let status_after = self.below_in(&split, id);
-            let wb_new = self.window_by_id(id).map_or_else(|| window.as_ref().map_or(self.win.winbar_height, |w| w.winbar_height), |w| w.winbar_height);
-            let bump: Vec<usize> = self.window_ids().into_iter().filter(|&w| self.below_of(w) == 0 && self.below_in(&split, w) == 1).collect();
+            let wb_new = self.window_by_id(id).map_or_else(
+                || {
+                    window
+                        .as_ref()
+                        .map_or(self.win.winbar_height, |w| w.winbar_height)
+                },
+                |w| w.winbar_height,
+            );
+            let bump: Vec<usize> = self
+                .window_ids()
+                .into_iter()
+                .filter(|&w| self.below_of(w) == 0 && self.below_in(&split, w) == 1)
+                .collect();
             let (fr, ch) = self.run_frames(|fr, cx| {
                 for &w in &bump {
                     fr.set_st(w, 1);
@@ -2199,25 +2814,40 @@ impl Editor {
         (w.opts, w.all_opts) = (self.win.opts.clone(), self.win.all_opts.clone());
         for o in [&mut w.opts, &mut w.all_opts] {
             // `copy_winopt` leaves 'winfixbuf' out: a new window does not have it.
-            (o.winfixheight, o.winfixwidth, o.previewwindow, o.winfixbuf) = (false, false, false, false);
+            (o.winfixheight, o.winfixwidth, o.previewwindow, o.winfixbuf) =
+                (false, false, false, false);
         }
         w.alt = self.win.alt;
         w.winbar_height = self.win.winbar_height;
         // `win_init_some`: the new window uses the argument list of the old one.
-        (w.alist, w.arg_idx, w.arg_idx_invalid) = (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
+        (w.alist, w.arg_idx, w.arg_idx_invalid) =
+            (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
         // `win_init`: the local directory of the old window.
         (w.localdir, w.prevdir) = (self.win.localdir.clone(), self.win.prevdir.clone());
         // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
         w.scwidth = super::sign::check_scl(&w.opts, 0);
         // `copyFoldingState`.
         w.fold = self.win.fold.clone();
-        (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (self.win.line, self.win.col, self.win.want_col, self.win.want_set, self.win.top, self.mark_at(self.offset()));
+        (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (
+            self.win.line,
+            self.win.col,
+            self.win.want_col,
+            self.win.want_set,
+            self.win.top,
+            self.mark_at(self.offset()),
+        );
         w
     }
 
     /// `win_splitmove(wp, size, flags)`: window `id` goes to the far side of the layout (`wincmd K`, `J`, `H`, `L`, with `WSP_TOP` or
     /// `WSP_BOT`) or beside the current window (`win_splitmove()`), where it is entered.
-    pub(super) fn win_splitmove(&mut self, id: usize, size: usize, flags: u8, vertical: bool) -> bool {
+    pub(super) fn win_splitmove(
+        &mut self,
+        id: usize,
+        size: usize,
+        flags: u8,
+        vertical: bool,
+    ) -> bool {
         if self.window_ids().len() == 1 {
             return true;
         }
@@ -2228,12 +2858,18 @@ impl Editor {
         let before_status = true;
         let saved = self.split.clone();
         let height = self.with_window(id, |e| e.win.rows);
-        let dir = if self.split.parent_is_col(id) { 'v' } else { 'h' };
+        let dir = if self.split.parent_is_col(id) {
+            'v'
+        } else {
+            'h'
+        };
         // `winframe_remove`: the frame goes and the one `win_altframe` names gets its room.
         // A window of the top column that leaves a single frame behind: C does not flatten it until the window is back (a row would send
         // the size to the top frame itself).
         let mut wrapped = false;
-        let _ = self.run_frames(|fr, _| wrapped = !fr.row && fr.path_to(id).is_some_and(|p| p.len() == 1) && fr.kids.len() == 2);
+        let _ = self.run_frames(|fr, _| {
+            wrapped = !fr.row && fr.path_to(id).is_some_and(|p| p.len() == 1) && fr.kids.len() == 2
+        });
         self.frame_remove(id);
         self.unflat_root = wrapped;
         let ok = if flags & (WSP_TOP | WSP_BOT) != 0 {
@@ -2265,10 +2901,17 @@ impl Editor {
     /// `win_altframe` and what `winframe_remove` does to it: the window that gets the room of window `gone` (and is the current one
     /// when `gone` was), and the index of its frame among the frames that `gone` was in.
     fn removal_target(&self, gone: usize) -> Option<(usize, usize)> {
-        let alt = self.split.altframe(gone, self.buf.opts.splitbelow, self.buf.opts.splitright, &|id| self.fixed_size(id))?;
+        let alt = self.split.altframe(
+            gone,
+            self.buf.opts.splitbelow,
+            self.buf.opts.splitright,
+            &|id| self.fixed_size(id),
+        )?;
         let mut found = None;
         let _ = self.run_frames(|fr, cx| {
-            let (Some(path), Some(apath)) = (fr.path_to(gone), fr.path_to(alt)) else { return };
+            let (Some(path), Some(apath)) = (fr.path_to(gone), fr.path_to(alt)) else {
+                return;
+            };
             let to = fr.remove_target(cx, &path, apath[path.len() - 1]);
             let parent_path = &path[..path.len() - 1];
             found = Some((fr.at_ref(parent_path).kids[to].first_win(), to));
@@ -2282,17 +2925,32 @@ impl Editor {
         let to = self.removal_target(gone).map(|(_, to)| to);
         let mut new_rects = Vec::new();
         let _ = self.run_frames(|fr, cx| {
-            let (Some(path), Some(to)) = (fr.path_to(gone), to) else { return };
+            let (Some(path), Some(to)) = (fr.path_to(gone), to) else {
+                return;
+            };
             fr.remove(cx, &path, to);
             fr.rects(0, 0, true, &mut new_rects);
         });
         // The shape of the layout without the window, with the sizes the frames have.
         self.split.remove(gone, None);
-        super::frames::Frame::of_dh(&self.split, &new_rects, true, &|_| 0, &|id| self.below_of(id), &|id| self.above_of(id)).apply(&mut self.split, true);
+        super::frames::Frame::of_dh(
+            &self.split,
+            &new_rects,
+            true,
+            &|_| 0,
+            &|id| self.below_of(id),
+            &|id| self.above_of(id),
+        )
+        .apply(&mut self.split, true);
         self.forget_touched();
         // `winframe_remove` + `frame_flatten`: the top frame is as high as the frames it held (a single window gets that height).
         if self.screen_drawn && self.window_ids().len() == 1 {
-            let used = pre.iter().map(|(_, r)| r.y + r.h).max().unwrap_or(0).saturating_sub(self.win_area(self.screen).y);
+            let used = pre
+                .iter()
+                .map(|(_, r)| r.y + r.h)
+                .max()
+                .unwrap_or(0)
+                .saturating_sub(self.win_area(self.screen).y);
             // The window keeps its height while its frame is the top frame: it is lower than it.
             // A frame that overflowed the top frame (a status row set without a frame, `E36`) keeps overflowing it.
             let top = self.win_area(self.screen).h;
@@ -2314,7 +2972,10 @@ impl Editor {
         // A single window gets a status row when it is split with 'laststatus' 1.
         let need_status = isize::from(n == 1 && self.buf.opts.laststatus == 1);
         let (id, ea) = (self.win.id, self.buf.opts.equalalways);
-        let (wh, wiw) = (self.buf.opts.winheight as isize, self.buf.opts.winwidth as isize);
+        let (wh, wiw) = (
+            self.buf.opts.winheight as isize,
+            self.buf.opts.winwidth as isize,
+        );
         let mut ok = (true, isize::MAX / 4, 0);
         let _ = self.run_frames(|fr, cx| {
             if let Some(path) = fr.path_to(id) {
@@ -2341,7 +3002,13 @@ impl Editor {
     fn win_find_nr_or_last(&self, n: Option<usize>) -> usize {
         let ids = self.win_list();
         let tab = self.cur_tab;
-        n.map_or(self.win.id, |n| ids.iter().copied().filter(|&w| self.win_has_winnr_tp(w, tab)).nth(n.max(1) - 1).unwrap_or(ids[ids.len() - 1]))
+        n.map_or(self.win.id, |n| {
+            ids.iter()
+                .copied()
+                .filter(|&w| self.win_has_winnr_tp(w, tab))
+                .nth(n.max(1) - 1)
+                .unwrap_or(ids[ids.len() - 1])
+        })
     }
 
     /// `win_close(win, free_buf, ..)`: the window goes; with `free_buf` its buffer is unloaded when no window shows it any more.
@@ -2350,7 +3017,10 @@ impl Editor {
             return self.float_close(id, free_buf);
         }
         let ids = self.window_ids();
-        let (prev_curtab, had_diffmode) = (self.cur_tab, self.window_by_id(id).is_some_and(|w| w.opts.diff));
+        let (prev_curtab, had_diffmode) = (
+            self.cur_tab,
+            self.window_by_id(id).is_some_and(|w| w.opts.diff),
+        );
         if self.aucmd_win == Some(id) {
             return Err(E813.into());
         }
@@ -2366,14 +3036,19 @@ impl Editor {
             if !self.floats.is_empty() {
                 let lost = |e: &Self, f: usize| {
                     let b = e.win_buf(f);
-                    let n = usize::from(e.win.buf == b) + e.windows.iter().filter(|w| w.buf == b).count();
+                    let n = usize::from(e.win.buf == b)
+                        + e.windows.iter().filter(|w| w.buf == b).count();
                     e.buffer(b).is_some_and(Buffer::is_dirty) && n <= 1 && !e.buf_hide()
                 };
                 if self.floats.iter().any(|&f| self.aucmd_win == Some(f)) {
-                    return Err("E814: Cannot close window, only autocmd window would remain".into());
+                    return Err(
+                        "E814: Cannot close window, only autocmd window would remain".into(),
+                    );
                 }
                 if self.floats.iter().any(|&f| lost(self, f)) {
-                    return Err("E5601: Cannot close window, only floating window would remain".into());
+                    return Err(
+                        "E5601: Cannot close window, only floating window would remain".into(),
+                    );
                 }
                 while let Some(&f) = self.floats.last() {
                     let free = !self.buf_hide();
@@ -2397,13 +3072,18 @@ impl Editor {
         let (before, before_status) = (self.win_rects(), true);
         let was_cur = self.win.id;
         // Closing the quickfix window may restore the layout from before it was opened; closing another one makes that snapshot invalid.
-        let quickfix_window = self.buffer(self.win_buf(gone)).is_some_and(|b| b.opts.bt_quickfix());
+        let quickfix_window = self
+            .buffer(self.win_buf(gone))
+            .is_some_and(|b| b.opts.bt_quickfix());
         if !quickfix_window {
             self.qf_snapshot = None;
         }
         let buf = if gone == self.win.id {
             use super::script::auevents::{EVENT_BUFLEAVE, EVENT_WINLEAVE};
-            let next = self.removal_target(gone).expect("another window gets the room").0;
+            let next = self
+                .removal_target(gone)
+                .expect("another window gets the room")
+                .0;
             let buf = self.buf.id;
             if self.window_by_id(next).is_some_and(|w| w.buf != buf) {
                 self.au_buf(EVENT_BUFLEAVE, buf);
@@ -2419,7 +3099,10 @@ impl Editor {
                 return Ok(());
             }
             self.qf_unlist_on_close(gone);
-            let next = self.removal_target(gone).expect("another window gets the room").0;
+            let next = self
+                .removal_target(gone)
+                .expect("another window gets the room")
+                .0;
             let buf = self.buf.id;
             // `close_buffer` before the window goes: its buffer is still current.
             if self.buf_nwindows() == 1 {
@@ -2429,11 +3112,20 @@ impl Editor {
                 }
             }
             // `close_buffer`: the options of the window are kept for the buffer it showed, and a cursor in line 1 is not a position.
-            let lnum = if self.win.line == 0 { 0 } else { self.win.line + 1 };
+            let lnum = if self.win.line == 0 {
+                0
+            } else {
+                self.win.line + 1
+            };
             self.save_winopts(buf, gone, self.win.opts.clone(), (lnum, self.win.col));
             let mut next = self.not_preview(next, gone);
             // Closing the quickfix window moves the cursor back to the current window of the snapshot.
-            if quickfix_window && let Some(&(_, w)) = self.qf_snapshot.as_ref().filter(|s| s.1 != gone && self.window_ids().contains(&s.1)) {
+            if quickfix_window
+                && let Some(&(_, w)) = self
+                    .qf_snapshot
+                    .as_ref()
+                    .filter(|s| s.1 != gone && self.window_ids().contains(&s.1))
+            {
                 next = w;
             }
             self.park_and_take(next);
@@ -2443,11 +3135,18 @@ impl Editor {
                 return Ok(());
             }
             self.qf_unlist_on_close(gone);
-            let Some(w) = self.windows.iter().find(|w| w.id == gone) else { return Ok(()) };
+            let Some(w) = self.windows.iter().find(|w| w.id == gone) else {
+                return Ok(());
+            };
             if !self.shown_in_a_window_but(w.buf, gone) {
                 self.au.left = Some(w.buf);
             }
-            let (buf, opts, lnum, col) = (w.buf, w.opts.clone(), if w.line == 0 { 0 } else { w.line + 1 }, w.col);
+            let (buf, opts, lnum, col) = (
+                w.buf,
+                w.opts.clone(),
+                if w.line == 0 { 0 } else { w.line + 1 },
+                w.col,
+            );
             self.save_winopts(buf, gone, opts, (lnum, col));
             buf
         };
@@ -2472,19 +3171,27 @@ impl Editor {
             }
         }
         // `win_free`: the window gives up its argument list.
-        let gone_alist = self.windows.iter().find(|w| w.id == gone).map_or(0, |w| w.alist);
+        let gone_alist = self
+            .windows
+            .iter()
+            .find(|w| w.id == gone)
+            .map_or(0, |w| w.alist);
         // `win_free`: `qf_free_all(wp)`.
         self.qf_free_all(Some(gone));
         self.windows.retain(|w| w.id != gone);
         self.alist_unlink_check(gone_alist);
         self.free_window(gone);
         // The windows that got the room of the closed one change their height.
-        self.layout_cur = Some(if gone == was_cur { self.win.id } else { was_cur });
+        self.layout_cur = Some(if gone == was_cur {
+            self.win.id
+        } else {
+            was_cur
+        });
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
         // `win_enter_ext` of the window that is current now.
         if gone == was_cur {
-            self.win_fix_current_dir();
+            self.update_cwd(true);
             self.enforce_win_size();
         }
         // `win_free`: no window is the previous one when it is gone.
@@ -2502,7 +3209,11 @@ impl Editor {
         // If the window had 'diff' set and now there is only one window left in the tab page with 'diff' set, and "closeoff" is in
         // 'diffopt', then execute ":diffoff!".
         if self.diffopt_closeoff() && had_diffmode && self.cur_tab == prev_curtab {
-            let diffcount = self.win_list().into_iter().filter(|&w| self.window_by_id(w).is_some_and(|x| x.opts.diff)).count();
+            let diffcount = self
+                .win_list()
+                .into_iter()
+                .filter(|&w| self.window_by_id(w).is_some_and(|x| x.opts.diff))
+                .count();
             if diffcount == 1 {
                 self.do_cmdline(Some("diffoff!".into()), false, false, false);
             }
@@ -2513,12 +3224,17 @@ impl Editor {
     /// `restore_snapshot(SNAP_QUICKFIX_IDX, close_curwin)`: the sizes of the snapshot come back when the layout has its shape and size
     /// again and its current window is still there (then current again when the closed window was).
     fn restore_qf_snapshot(&mut self, close_curwin: bool) {
-        let Some((sn, cur)) = self.qf_snapshot.take() else { return };
+        let Some((sn, cur)) = self.qf_snapshot.take() else {
+            return;
+        };
         if !self.screen_drawn || !self.window_ids().contains(&cur) {
             return;
         }
         fn same_shape(a: &super::frames::Frame, b: &super::frames::Frame) -> bool {
-            a.win.is_some() == b.win.is_some() && a.row == b.row && a.kids.len() == b.kids.len() && a.kids.iter().zip(&b.kids).all(|(x, y)| same_shape(x, y))
+            a.win.is_some() == b.win.is_some()
+                && a.row == b.row
+                && a.kids.len() == b.kids.len()
+                && a.kids.iter().zip(&b.kids).all(|(x, y)| same_shape(x, y))
         }
         fn restore(sn: &super::frames::Frame, fr: &mut super::frames::Frame) {
             (fr.w, fr.h) = (sn.w, sn.h);
@@ -2545,7 +3261,13 @@ impl Editor {
     pub(super) fn trigger_winclosed(&mut self, id: usize) -> bool {
         let buf = self.window_by_id(id).map_or(self.buf.id, |w| w.buf);
         let winid = id.to_string();
-        self.apply_autocmds(super::script::auevents::EVENT_WINCLOSED, Some(&winid), Some(&winid), false, Some(buf));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_WINCLOSED,
+            Some(&winid),
+            Some(&winid),
+            false,
+            Some(buf),
+        );
         // (`one_window`: a float is never the last window.)
         self.window_by_id(id).is_some() && (self.is_float(id) || self.window_ids().len() > 1)
     }
@@ -2562,7 +3284,8 @@ impl Editor {
 
     /// Whether a window other than `win` shows buffer `buf`.
     pub(super) fn shown_in_a_window_but(&self, buf: usize, win: usize) -> bool {
-        (self.win.id != win && self.win.buf == buf) || self.windows.iter().any(|w| w.id != win && w.buf == buf)
+        (self.win.id != win && self.win.buf == buf)
+            || self.windows.iter().any(|w| w.id != win && w.buf == buf)
     }
 
     /// `ex_close` and `ex_win_close`: close the window `wnr` names (the current one without it). A buffer that would be lost is
@@ -2581,8 +3304,16 @@ impl Editor {
         if self.window_layout_locked() {
             return Ok(());
         }
-        let buf = if id == self.win.id { self.buf.id } else { self.windows.iter().find(|w| w.id == id).map_or(self.buf.id, |w| w.buf) };
-        let nwindows = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
+        let buf = if id == self.win.id {
+            self.buf.id
+        } else {
+            self.windows
+                .iter()
+                .find(|w| w.id == id)
+                .map_or(self.buf.id, |w| w.buf)
+        };
+        let nwindows =
+            usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf).count();
         let mut need_hide = self.buffer(buf).is_some_and(Buffer::is_dirty) && nwindows <= 1;
         if need_hide && !self.buf_hide() && !forceit {
             if !(self.confirm_on() && self.buf.opts.write) {
@@ -2644,9 +3375,15 @@ impl Editor {
         // The current window is at least one row or column, even when 'winminheight' or 'winminwidth' is 0; it keeps room
         // for its window bar too (`win_setheight_win`).
         let size = if width {
-            if id == self.win.id { size.max(wmw).max(1) } else { size }
+            if id == self.win.id {
+                size.max(wmw).max(1)
+            } else {
+                size
+            }
         } else {
-            size.max((if id == self.win.id { wmh.max(1) } else { wmh }) + self.above_of(id) as usize)
+            size.max(
+                (if id == self.win.id { wmh.max(1) } else { wmh }) + self.above_of(id) as usize,
+            )
         };
         let cur = self.win.id;
         self.with_frames(|fr, cx| {
@@ -2683,7 +3420,9 @@ impl Editor {
         // `win_new_height` of each window: it keeps the cursor where it was (`scroll_to_fraction`).
         let before = (self.window_ids().len() > 1).then(|| self.win_rects());
         if self.window_ids().len() > 1 {
-            let (fr, _) = self.run_frames(|fr, cx| fr.screen_size(cx, area.w as isize, self.default_top(area.h) as isize));
+            let (fr, _) = self.run_frames(|fr, cx| {
+                fr.screen_size(cx, area.w as isize, self.default_top(area.h) as isize)
+            });
             let mut split = self.split.clone();
             fr.apply(&mut split, true);
             self.split = split;
@@ -2718,7 +3457,8 @@ impl Editor {
         let before_status = true;
         let mut res = (true, new as isize);
         // The layout is made for the new height: the screen is as high as it leaves.
-        let (fr, _) = self.run_frames(|fr, cx| res = fr.command_height(cx, old as isize, new as isize));
+        let (fr, _) =
+            self.run_frames(|fr, cx| res = fr.command_height(cx, old as isize, new as isize));
         // `command_height`: when the windows cannot give the rows, 'cmdheight' is what they gave (`p_ch = old_p_ch`).
         let new = res.1 as usize;
         if !res.0 {
@@ -2745,13 +3485,30 @@ impl Editor {
     /// statusline or gets it back, and the windows at the bottom that had no status row and get one take the row from their own text
     /// or a frame (`Frame::gain_status`); `E36` when no frame has a row to give: the status row stays and the window is one row
     /// higher than its frame. `before` and `old_below` are the layout and the rows below each window before the option changed.
-    pub(super) fn laststatus_changed(&mut self, before: &[(usize, Rect)], old_below: &[(usize, isize)], old_ls: i64) {
+    pub(super) fn laststatus_changed(
+        &mut self,
+        before: &[(usize, Rect)],
+        old_below: &[(usize, isize)],
+        old_ls: i64,
+    ) {
         let (was3, is3) = (old_ls == 3, self.buf.opts.laststatus == 3);
-        let old = |id: usize| old_below.iter().find(|(i, _)| *i == id).map_or(1, |&(_, b)| b);
-        let gain: Vec<usize> = self.window_ids().into_iter().filter(|&id| old(id) == 0 && self.below_of(id) == 1 && self.split.at_bottom(id)).collect();
+        let old = |id: usize| {
+            old_below
+                .iter()
+                .find(|(i, _)| *i == id)
+                .map_or(1, |&(_, b)| b)
+        };
+        let gain: Vec<usize> = self
+            .window_ids()
+            .into_iter()
+            .filter(|&id| old(id) == 0 && self.below_of(id) == 1 && self.split.at_bottom(id))
+            .collect();
         let mut failed = Vec::new();
         if self.window_ids().len() > 1 {
-            let (adj, below) = (|id: usize| self.dh.get(&id).copied().unwrap_or(0) + 1 - old(id), |id: usize| old(id));
+            let (adj, below) = (
+                |id: usize| self.dh.get(&id).copied().unwrap_or(0) + 1 - old(id),
+                |id: usize| old(id),
+            );
             let above = |id: usize| self.above_of(id);
             let (fr, _) = self.run_frames_with(before, &adj, &below, &above, |fr, cx| {
                 if is3 != was3 {
@@ -2792,37 +3549,74 @@ impl Editor {
     }
 
     /// `run_frames` for the code that sets options.
-    pub(super) fn run_frames_pub(&self, f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
+    pub(super) fn run_frames_pub(
+        &self,
+        f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx),
+    ) -> (super::frames::Frame, usize) {
         self.run_frames(f)
     }
 
     /// The frames of the layout, changed by `f` (the layout itself is not).
-    fn run_frames(&self, f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
+    fn run_frames(
+        &self,
+        f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx),
+    ) -> (super::frames::Frame, usize) {
         let rects = self.win_rects();
         self.run_frames_from(&rects, f)
     }
 
     /// `run_frames` for the layout as `rects` say it was.
-    fn run_frames_from(&self, rects: &[(usize, Rect)], f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
-        self.run_frames_with(rects, &|id| self.adj(id), &|id| self.below_of(id), &|id| self.above_of(id), f)
+    fn run_frames_from(
+        &self,
+        rects: &[(usize, Rect)],
+        f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx),
+    ) -> (super::frames::Frame, usize) {
+        self.run_frames_with(
+            rects,
+            &|id| self.adj(id),
+            &|id| self.below_of(id),
+            &|id| self.above_of(id),
+            f,
+        )
     }
 
     /// `run_frames` for a layout where the windows have the rows below them (`below`) and the heights from their frames (`adj`) given.
-    fn run_frames_with(&self, rects: &[(usize, Rect)], adj: &dyn Fn(usize) -> isize, below: &dyn Fn(usize) -> isize, above: &dyn Fn(usize) -> isize, f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx)) -> (super::frames::Frame, usize) {
+    fn run_frames_with(
+        &self,
+        rects: &[(usize, Rect)],
+        adj: &dyn Fn(usize) -> isize,
+        below: &dyn Fn(usize) -> isize,
+        above: &dyn Fn(usize) -> isize,
+        f: impl FnOnce(&mut super::frames::Frame, &super::frames::FrameCtx),
+    ) -> (super::frames::Frame, usize) {
         let mut fr = super::frames::Frame::of_dh(&self.split, rects, true, adj, below, above);
         // `topframe->fr_height`, which is not always what the frames below it add up to.
         if self.top_h > 0 {
             fr.h = self.top_h as isize;
         }
-        let (wfh, wfw) = (|id: usize| self.fixed_size(id).0.is_some(), |id: usize| self.fixed_size(id).1.is_some());
+        let (wfh, wfw) = (
+            |id: usize| self.fixed_size(id).0.is_some(),
+            |id: usize| self.fixed_size(id).1.is_some(),
+        );
         let o = &self.buf.opts;
         let cx = super::frames::FrameCtx {
             wmh: o.winminheight as isize,
             wmw: o.winminwidth as isize,
             columns: self.screen.w as isize,
-            rows_total: self.term_rows.saturating_sub(usize::from(self.buf.opts.laststatus == 3) + self.tl_h) as isize,
+            rows_total: self
+                .term_rows
+                .saturating_sub(usize::from(self.buf.opts.laststatus == 3) + self.tl_h)
+                as isize,
             unflat_status: self.unflat_status,
-            unflat_dh: if self.unflat_root { self.window_ids().first().and_then(|id| self.dh.get(id)).copied().unwrap_or(0) } else { 0 },
+            unflat_dh: if self.unflat_root {
+                self.window_ids()
+                    .first()
+                    .and_then(|id| self.dh.get(id))
+                    .copied()
+                    .unwrap_or(0)
+            } else {
+                0
+            },
             cmdheight: std::cell::Cell::new(o.cmdheight as isize),
             min_set_ch: self.min_set_ch as isize,
             wfh: &wfh,
@@ -2847,7 +3641,9 @@ impl Editor {
             return;
         }
         let rects = self.win_rects();
-        let Some(&(_, r)) = rects.iter().find(|(w, _)| *w == id) else { return };
+        let Some(&(_, r)) = rects.iter().find(|(w, _)| *w == id) else {
+            return;
+        };
         let status = usize::from(!width && true);
         let cur = if width { r.w } else { r.h - status };
         let size = match how {
@@ -2867,8 +3663,17 @@ impl Editor {
         }
         let (rows, cols) = (self.buf.opts.winheight, self.buf.opts.winwidth);
         let status = 1usize;
-        let (id, wfh, wfw) = (self.win.id, self.fixed_size(self.win.id).0.is_some(), self.fixed_size(self.win.id).1.is_some());
-        let size = |e: &Self| e.win_rects().iter().find(|(i, _)| *i == id).map(|(_, r)| (r.h.saturating_sub(status), r.w));
+        let (id, wfh, wfw) = (
+            self.win.id,
+            self.fixed_size(self.win.id).0.is_some(),
+            self.fixed_size(self.win.id).1.is_some(),
+        );
+        let size = |e: &Self| {
+            e.win_rects()
+                .iter()
+                .find(|(i, _)| *i == id)
+                .map(|(_, r)| (r.h.saturating_sub(status), r.w))
+        };
         // `win_enter_ext`: at least 'winheight' rows and 'winwidth' columns, unless the size is fixed.
         if size(self).is_some_and(|(h, _)| h < rows && !wfh) {
             self.win_set_size(id, false, rows);
@@ -2879,7 +3684,6 @@ impl Editor {
             self.win_set_size(id, true, cols);
         }
     }
-
 
     /// `close_others(message, forceit)` (`:only`, `Ctrl+W o`): every other window goes, except one whose buffer is changed and
     /// would be lost (not hidden, in no other window, no `!`). A 'winpinned' window stays unless `ignore_pinned` (`:tabclose`).
@@ -2898,10 +3702,16 @@ impl Editor {
             return;
         }
         for id in self.win_list() {
-            if id == self.win.id || self.window_by_id(id).is_none_or(|w| w.opts.winpinned && !ignore_pinned) {
+            if id == self.win.id
+                || self
+                    .window_by_id(id)
+                    .is_none_or(|w| w.opts.winpinned && !ignore_pinned)
+            {
                 continue;
             }
-            let Some(buf) = self.windows.iter().find(|w| w.id == id).map(|w| w.buf) else { continue };
+            let Some(buf) = self.windows.iter().find(|w| w.id == id).map(|w| w.buf) else {
+                continue;
+            };
             // Check if it's allowed to abandon this window ('autowrite' writes it).
             if !self.can_abandon(buf, forceit) {
                 if !self.win_list().contains(&id) {
@@ -2925,7 +3735,12 @@ impl Editor {
             let _ = self.win_close(id, free);
         }
         // Only when a window that is not pinned is left.
-        if message && self.win_list().len() > 1 && self.win_list().into_iter().any(|id| id != self.win.id && self.window_by_id(id).is_some_and(|w| !w.opts.winpinned)) {
+        if message
+            && self.win_list().len() > 1
+            && self.win_list().into_iter().any(|id| {
+                id != self.win.id && self.window_by_id(id).is_some_and(|w| !w.opts.winpinned)
+            })
+        {
             self.error("E445: Other window contains changes");
         }
     }
@@ -2942,7 +3757,12 @@ impl Editor {
             }
             'p' => {
                 // `win_goto_prev`: back to the window left last; nothing when there is none.
-                match self.prevwin.filter(|&p| self.win_list().contains(&p) && self.window_by_id(p).is_some_and(|w| !w.config.hide && w.config.focusable)) {
+                match self.prevwin.filter(|&p| {
+                    self.win_list().contains(&p)
+                        && self
+                            .window_by_id(p)
+                            .is_some_and(|w| !w.config.hide && w.config.focusable)
+                }) {
                     Some(p) => self.win_enter(p),
                     None => self.beep_flush(),
                 }
@@ -2953,11 +3773,18 @@ impl Editor {
                 // From the autocommand window too, which is last.
                 let ids = self.win_list();
                 // A float that is hidden or not focusable is passed over.
-                let skip = |i: usize| self.window_by_id(ids[i]).is_some_and(|w| w.float.is_some() && (w.config.hide || !w.config.focusable));
+                let skip = |i: usize| {
+                    self.window_by_id(ids[i]).is_some_and(|w| {
+                        w.float.is_some() && (w.config.hide || !w.config.focusable)
+                    })
+                };
                 if ids.len() == 1 && count != Some(1) {
                     self.beep_flush();
                 } else {
-                    let at = ids.iter().position(|&id| id == self.win.id).expect("listed");
+                    let at = ids
+                        .iter()
+                        .position(|&id| id == self.win.id)
+                        .expect("listed");
                     let id = match count {
                         Some(k) if k > 0 => {
                             let (mut i, mut last_focusable) = (0, 0);
@@ -3002,9 +3829,17 @@ impl Editor {
             '^' | '\x1e' => {
                 self.end_visual_mode();
                 let nr = count.unwrap_or(0);
-                let exists = if nr == 0 { self.win.alt.is_some_and(|id| self.buffer(id).is_some()) } else { self.buffer(nr).is_some() };
+                let exists = if nr == 0 {
+                    self.win.alt.is_some_and(|id| self.buffer(id).is_some())
+                } else {
+                    self.buffer(nr).is_some()
+                };
                 if !exists {
-                    Err(if nr == 0 { "E23: No alternate file".to_string() } else { format!("E92: Buffer {nr} not found") })
+                    Err(if nr == 0 {
+                        "E23: No alternate file".to_string()
+                    } else {
+                        format!("E92: Buffer {nr} not found")
+                    })
                 } else {
                     if !self.curbuf_locked() && self.split_window(false, 0) {
                         self.alternate_buffer_ext(nr, false);
@@ -3036,7 +3871,9 @@ impl Editor {
                 None => Err("E441: There is no preview window".into()),
             },
             // When splitting the quickfix window open a new buffer in it, don't replicate the quickfix buffer.
-            'c' | 'q' | 'o' | 'n' | 's' | 'v' if matches!(c, 'c' | 'q' | 'o' | 'n') || self.buf.opts.bt_quickfix() => {
+            'c' | 'q' | 'o' | 'n' | 's' | 'v'
+                if matches!(c, 'c' | 'q' | 'o' | 'n') || self.buf.opts.bt_quickfix() =>
+            {
                 // `cmd_with_count`: the command with the count in front.
                 let name = match c {
                     'c' => "close",
@@ -3050,18 +3887,32 @@ impl Editor {
                 Ok(())
             }
             '+' | '-' => {
-                self.resize_window(false, Resize::By(if c == '+' { n as isize } else { -(n as isize) }));
+                self.resize_window(
+                    false,
+                    Resize::By(if c == '+' { n as isize } else { -(n as isize) }),
+                );
                 Ok(())
             }
             '>' | '<' => {
-                self.resize_window(true, Resize::By(if c == '>' { n as isize } else { -(n as isize) }));
+                self.resize_window(
+                    true,
+                    Resize::By(if c == '>' { n as isize } else { -(n as isize) }),
+                );
                 Ok(())
             }
             '_' | '|' => {
-                self.resize_window(c == '|', count.map_or(if c == '_' { Resize::Fill } else { Resize::Max }, Resize::To));
+                self.resize_window(
+                    c == '|',
+                    count.map_or(
+                        if c == '_' { Resize::Fill } else { Resize::Max },
+                        Resize::To,
+                    ),
+                );
                 Ok(())
             }
-            'x' | '\x18' | 'r' | 'R' | '\x12' if self.win.float.is_some() => Err("E5602: Cannot exchange or rotate float".into()),
+            'x' | '\x18' | 'r' | 'R' | '\x12' if self.win.float.is_some() => {
+                Err("E5602: Cannot exchange or rotate float".into())
+            }
             // shortcut: `win_totop` of a float (which puts it into the layout) beeps, upgrade when it is needed.
             'K' | 'J' | 'H' | 'L' if self.win.float.is_some() => {
                 self.beep_flush();
@@ -3181,57 +4032,122 @@ mod tests {
 
     fn rects(s: &Split, w: usize, h: usize) -> Vec<(usize, Rect)> {
         let mut out = Vec::new();
-        s.rects(Rect { x: 0, y: 0, w, h }, &|_| (None, None), (2, 1), &mut out);
+        s.rects(
+            Rect { x: 0, y: 0, w, h },
+            &|_| (None, None),
+            (2, 1),
+            &mut out,
+        );
         out
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn insert_remove_and_leaves() {
         let mut s = Split::Win(1);
         assert!(s.insert(1, 2, false, false));
         assert_eq!(s, Split::col(vec![Split::Win(2), Split::Win(1)]));
         assert!(s.insert(2, 3, false, false), "same direction: a sibling");
-        assert!(s.insert(1, 4, true, false), "other direction: the leaf becomes a row");
+        assert!(
+            s.insert(1, 4, true, false),
+            "other direction: the leaf becomes a row"
+        );
         assert!(!s.insert(9, 5, true, false));
-        assert_eq!(s, Split::col(vec![Split::Win(3), Split::Win(2), Split::row(vec![Split::Win(4), Split::Win(1)])]));
+        assert_eq!(
+            s,
+            Split::col(vec![
+                Split::Win(3),
+                Split::Win(2),
+                Split::row(vec![Split::Win(4), Split::Win(1)])
+            ])
+        );
         let mut ids = Vec::new();
         s.leaves(&mut ids);
         assert_eq!(ids, [3, 2, 4, 1]);
         assert!(s.remove(4, None), "a row left with one child collapses");
-        assert_eq!(s, Split::col(vec![Split::Win(3), Split::Win(2), Split::Win(1)]));
+        assert_eq!(
+            s,
+            Split::col(vec![Split::Win(3), Split::Win(2), Split::Win(1)])
+        );
         assert!(!s.remove(9, None));
         assert!(s.remove(3, None) && s.remove(2, None));
         assert_eq!(s, Split::Win(1));
         assert!(!s.remove(1, None), "the last window stays");
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn rects_share_space_and_leave_separators() {
-        let s = Split::row(vec![Split::Win(1), Split::col(vec![Split::Win(2), Split::Win(3)])]);
+        let s = Split::row(vec![
+            Split::Win(1),
+            Split::col(vec![Split::Win(2), Split::Win(3)]),
+        ]);
         assert_eq!(
             rects(&s, 21, 11),
             [
-                (1, Rect { x: 0, y: 0, w: 10, h: 11 }),
-                (2, Rect { x: 11, y: 0, w: 10, h: 5 }),
-                (3, Rect { x: 11, y: 5, w: 10, h: 6 }),
+                (
+                    1,
+                    Rect {
+                        x: 0,
+                        y: 0,
+                        w: 10,
+                        h: 11
+                    }
+                ),
+                (
+                    2,
+                    Rect {
+                        x: 11,
+                        y: 0,
+                        w: 10,
+                        h: 5
+                    }
+                ),
+                (
+                    3,
+                    Rect {
+                        x: 11,
+                        y: 5,
+                        w: 10,
+                        h: 6
+                    }
+                ),
             ]
         );
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn neighbours_and_the_frame_that_gets_the_room() {
         // Row of 1 and a column of 2 over 3: the cursor column decides which of the windows above a window is reached.
-        let s = Split::col(vec![Split::row(vec![Split::Win(1), Split::Win(2)]), Split::Win(3)]);
+        let s = Split::col(vec![
+            Split::row(vec![Split::Win(1), Split::Win(2)]),
+            Split::Win(3),
+        ]);
         let r = rects(&s, 21, 11);
         assert_eq!(s.neighbor_of(3, true, true, 1, &r, (0, 8)), 1);
         assert_eq!(s.neighbor_of(3, true, true, 1, &r, (15, 8)), 2);
         assert_eq!(s.neighbor_of(1, true, false, 1, &r, (0, 0)), 3);
         assert_eq!(s.neighbor_of(1, false, false, 1, &r, (0, 0)), 2);
-        assert_eq!(s.neighbor_of(1, false, true, 1, &r, (0, 0)), 1, "no window on the left: stays");
-        assert_eq!(s.neighbor_of(3, true, true, 2, &r, (0, 8)), 1, "a second step has nothing above");
+        assert_eq!(
+            s.neighbor_of(1, false, true, 1, &r, (0, 0)),
+            1,
+            "no window on the left: stays"
+        );
+        assert_eq!(
+            s.neighbor_of(3, true, true, 2, &r, (0, 8)),
+            1,
+            "a second step has nothing above"
+        );
         // The next frame gets the room of the one closed, the previous one at the end or with 'splitbelow'.
         let none = |_: usize| (None, None);
         let c = Split::col(vec![Split::Win(1), Split::Win(2), Split::Win(3)]);
@@ -3243,7 +4159,13 @@ mod tests {
         assert_eq!(rw.altframe(2, true, true, &none), Some(1));
         assert_eq!(rw.altframe(2, true, false, &none), Some(3));
         // A window that keeps its height does not take the room when the other one can.
-        let keep = |id: usize| if id == 3 { (Some(3), None) } else { (None, None) };
+        let keep = |id: usize| {
+            if id == 3 {
+                (Some(3), None)
+            } else {
+                (None, None)
+            }
+        };
         assert_eq!(c.altframe(2, false, false, &keep), Some(1));
     }
 }

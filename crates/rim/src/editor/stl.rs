@@ -7,10 +7,7 @@
 // The items are indexed while `out` and the other items are changed, as the C code does: iterators would not borrow.
 #![allow(clippy::needless_range_loop)]
 
-use super::{
-    Editor, Mode, graphemes,
-    sign::RowSigns,
-};
+use super::{Editor, Mode, graphemes, sign::RowSigns};
 
 /// `MAXPATHL`: the size of the buffer a format is built in.
 const OUTLEN: usize = 4096;
@@ -26,7 +23,12 @@ pub(super) fn check_stl_option(s: &str) -> Option<String> {
     let b = s.as_bytes();
     let (mut i, mut groupdepth) = (0, 0i32);
     let at = |i: usize| b.get(i).copied().unwrap_or(0);
-    let illegal = |c: u8| Some(format!("E539: Illegal character <{}>", graphemes::transchar(c as char).unwrap_or_else(|| (c as char).to_string())));
+    let illegal = |c: u8| {
+        Some(format!(
+            "E539: Illegal character <{}>",
+            graphemes::transchar(c as char).unwrap_or_else(|| (c as char).to_string())
+        ))
+    };
     while at(i) != 0 {
         while at(i) != 0 && at(i) != b'%' {
             i += 1;
@@ -124,7 +126,13 @@ struct Item {
 
 impl Default for Item {
     fn default() -> Self {
-        Item { start: 0, cmd: None, minwid: 0, maxwid: 0, kind: Kind::Normal }
+        Item {
+            start: 0,
+            cmd: None,
+            minwid: 0,
+            maxwid: 0,
+            kind: Kind::Normal,
+        }
     }
 }
 
@@ -227,11 +235,24 @@ fn visual_anchor(e: &Editor) -> Option<(usize, usize)> {
 }
 
 impl StlCache {
-    fn new(e: &Editor, maxwidth: usize, active: bool, spans: Vec<super::render::Span>, winbar: bool) -> StlCache {
-        let (fmt, opt) = if winbar { e.winbar_format() } else { e.statusline_format() };
+    fn new(
+        e: &Editor,
+        maxwidth: usize,
+        active: bool,
+        spans: Vec<super::render::Span>,
+        winbar: bool,
+    ) -> StlCache {
+        let (fmt, opt) = if winbar {
+            e.winbar_format()
+        } else {
+            e.statusline_format()
+        };
         StlCache {
             fmt,
-            local: matches!(opt, StlOpt::Statusline { local: true } | StlOpt::Winbar { local: true }),
+            local: matches!(
+                opt,
+                StlOpt::Statusline { local: true } | StlOpt::Winbar { local: true }
+            ),
             winbar,
             maxwidth,
             active,
@@ -261,10 +282,19 @@ impl StlCache {
     fn matches(&mut self, e: &Editor, maxwidth: usize, active: bool) -> bool {
         // The height and 'scroll' the options keep are the scratch of whichever window of the buffer was looked at last: not what a status line
         // shows, and different at each look.
-        (self.buf_opts.win_height, self.buf_opts.scroll) = (e.buf.opts.win_height, e.buf.opts.scroll);
-        let local = if self.winbar { !e.win.opts.winbar.is_empty() } else { !e.win.opts.statusline.is_empty() };
+        (self.buf_opts.win_height, self.buf_opts.scroll) =
+            (e.buf.opts.win_height, e.buf.opts.scroll);
+        let local = if self.winbar {
+            !e.win.opts.winbar.is_empty()
+        } else {
+            !e.win.opts.statusline.is_empty()
+        };
         let fmt = if self.winbar {
-            if local { &e.win.opts.winbar } else { &e.global_opts.winbar }
+            if local {
+                &e.win.opts.winbar
+            } else {
+                &e.global_opts.winbar
+            }
         } else if local {
             &e.win.opts.statusline
         } else {
@@ -309,12 +339,16 @@ pub(super) struct StlOut {
 pub(super) enum StlOpt {
     StatusColumn,
     /// 'statusline'; `local` when the window's own value is the one being built (an error then clears that one).
-    Statusline { local: bool },
+    Statusline {
+        local: bool,
+    },
     Rulerformat,
     /// 'tabline'.
     Tabline,
     /// 'winbar'; `local` when the window's own value is the one being built.
-    Winbar { local: bool },
+    Winbar {
+        local: bool,
+    },
     /// `nvim_eval_statusline()`: no option (`kOptInvalid`).
     None,
 }
@@ -346,7 +380,10 @@ fn first_cluster(b: &[u8]) -> (usize, usize) {
     if b.is_empty() {
         return (0, 1);
     }
-    let end = (0..b.len().min(64) + 1).rev().find(|&n| std::str::from_utf8(&b[..n]).is_ok()).unwrap_or(0);
+    let end = (0..b.len().min(64) + 1)
+        .rev()
+        .find(|&n| std::str::from_utf8(&b[..n]).is_ok())
+        .unwrap_or(0);
     let s = std::str::from_utf8(&b[..end]).unwrap_or("");
     match graphemes::iter(s).next() {
         Some(g) => (cluster_cells(g), g.len()),
@@ -356,7 +393,11 @@ fn first_cluster(b: &[u8]) -> (usize, usize) {
 
 /// `%*d`, `%0*d` and `%*X` with the width as an argument (a negative one aligns to the left).
 fn fmt_num(num: i64, width: i32, zero: bool, hex: bool) -> String {
-    let digits = if hex { format!("{num:X}") } else { num.to_string() };
+    let digits = if hex {
+        format!("{num:X}")
+    } else {
+        num.to_string()
+    };
     let w = width.unsigned_abs() as usize;
     if digits.len() >= w {
         digits
@@ -379,7 +420,9 @@ pub(super) fn lua_item(expr: &str) -> &str {
         // `term_exitcode()` reads a terminal buffer, `vim.ui` and `vim.diagnostic` are not loaded: all empty.
         "v:lua.require('vim._core.util').term_exitcode()"
         | "luaeval('(package.loaded[''vim.ui''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''' ')"
-        | "luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count(0)) and vim.diagnostic.status() .. '' '') or '''' ')" => "''",
+        | "luaeval('(package.loaded[''vim.diagnostic''] and next(vim.diagnostic.count(0)) and vim.diagnostic.status() .. '' '') or '''' ')" => {
+            "''"
+        }
         _ => expr,
     }
 }
@@ -395,7 +438,17 @@ enum Padding {
 /// `stl_truncate`: cuts `out[start_p..]` (`width` cells, over `maxwid`) at its first `%<` among `items[startitem..curitem]`, else at
 /// its first item, else at its start; when that is not enough the end goes and a `>` ends it. Fills up to `minwid` after.
 #[allow(clippy::too_many_arguments)]
-fn stl_truncate(width: &mut i64, minwid: i64, maxwid: i64, fill: &[u8], items: &mut [Item], startitem: usize, curitem: &mut usize, start_p: usize, out: &mut Vec<u8>) {
+fn stl_truncate(
+    width: &mut i64,
+    minwid: i64,
+    maxwid: i64,
+    fill: &[u8],
+    items: &mut [Item],
+    startitem: usize,
+    curitem: &mut usize,
+    start_p: usize,
+    out: &mut Vec<u8>,
+) {
     let minwid = minwid.min(maxwid);
     let mut item_idx = startitem;
     let mut trunc_p = start_p;
@@ -455,10 +508,26 @@ fn stl_truncate(width: &mut i64, minwid: i64, maxwid: i64, fill: &[u8], items: &
 /// `stl_expand`: widens `out[start_p..]` to `target` cells at the `%=` among `items[startitem..curitem]` (evenly, the last one taking
 /// the rest), else by `padding`; no more than `remaining` bytes are added.
 #[allow(clippy::too_many_arguments)]
-fn stl_expand(width: &mut i64, target: i64, padding: Padding, remaining: usize, fill: &[u8], items: &mut [Item], startitem: usize, curitem: usize, start_p: usize, out: &mut Vec<u8>) {
-    let added_cells = (target - *width).min((remaining / fill.len()) as i64).max(0) as usize;
+fn stl_expand(
+    width: &mut i64,
+    target: i64,
+    padding: Padding,
+    remaining: usize,
+    fill: &[u8],
+    items: &mut [Item],
+    startitem: usize,
+    curitem: usize,
+    start_p: usize,
+    out: &mut Vec<u8>,
+) {
+    let added_cells = (target - *width)
+        .min((remaining / fill.len()) as i64)
+        .max(0) as usize;
     let added_bytes = added_cells * fill.len();
-    let mut num_separators = items[startitem..curitem].iter().filter(|it| it.kind == Kind::Separate).count();
+    let mut num_separators = items[startitem..curitem]
+        .iter()
+        .filter(|it| it.kind == Kind::Separate)
+        .count();
     if let Some(standard_spaces) = added_cells.checked_div(num_separators) {
         let final_spaces = added_cells - standard_spaces * (num_separators - 1);
         let mut cumulated = 0usize;
@@ -466,7 +535,11 @@ fn stl_expand(width: &mut i64, target: i64, padding: Padding, remaining: usize, 
             it.start += cumulated;
             if it.kind == Kind::Separate {
                 num_separators -= 1;
-                let cells = if num_separators > 0 { standard_spaces } else { final_spaces };
+                let cells = if num_separators > 0 {
+                    standard_spaces
+                } else {
+                    final_spaces
+                };
                 cumulated += cells * fill.len();
                 out.splice(it.start..it.start, fill.repeat(cells));
             }
@@ -488,14 +561,22 @@ impl Editor {
     /// without 'number' and 'relativenumber') and is made again when the number of lines changes, or an option is set.
     pub(super) fn stc_number_width(&self, lines: usize, rows: usize) -> usize {
         let o = &self.win.opts;
-        let lnum = if o.relativenumber && !o.number { rows } else { lines };
+        let lnum = if o.relativenumber && !o.number {
+            rows
+        } else {
+            lines
+        };
         if lnum == self.win.nrwidth_line_count.get() {
             return self.win.nrwidth_width.get();
         }
         self.win.nrwidth_line_count.set(lnum);
         // The width is estimated again.
         self.win.statuscol_line_count.set(0);
-        let w = if o.number || o.relativenumber { o.numberwidth } else { 0 };
+        let w = if o.number || o.relativenumber {
+            o.numberwidth
+        } else {
+            0
+        };
         self.win.nrwidth_width.set(w);
         w
     }
@@ -507,7 +588,13 @@ impl Editor {
 
     /// The style of the number of a line (`get_line_number_attr`) in the color plane of `env`: `LineNr`, `CursorLineNr` (`on_cursor`:
     /// `use_cursor_line_nr`), `LineNrAbove` or `LineNrBelow`, with the `numhl` group of a sign over it.
-    fn num_hl_style_cul(&self, line: usize, numhl: usize, on_cursor: bool, env: super::highlight::Env) -> super::highlight::Style {
+    fn num_hl_style_cul(
+        &self,
+        line: usize,
+        numhl: usize,
+        on_cursor: bool,
+        env: super::highlight::Env,
+    ) -> super::highlight::Style {
         let name = if on_cursor {
             "CursorLineNr"
         } else if self.win.opts.relativenumber && line < self.win.line {
@@ -525,8 +612,13 @@ impl Editor {
     }
 
     /// The style of highlight group number `id` in the color plane of `env`.
-    fn group_hl_env(&self, id: usize, env: super::highlight::Env) -> Option<super::highlight::Style> {
-        self.hl_groups.style(self.hl_groups.group_name(id as i64)?, env)
+    fn group_hl_env(
+        &self,
+        id: usize,
+        env: super::highlight::Env,
+    ) -> Option<super::highlight::Style> {
+        self.hl_groups
+            .style(self.hl_groups.group_name(id as i64)?, env)
     }
 
     /// `w_cursorline`: the line the cursor line highlight is on, from 0 (the first line of the closed fold the cursor is in).
@@ -538,17 +630,43 @@ impl Editor {
     }
 
     /// `statuscol_T` of a line (1-based) of the current window.
-    pub(super) fn make_statuscol(&self, lnum: i64, width: usize, fdc: usize, is_virt: bool) -> StatusCol {
+    pub(super) fn make_statuscol(
+        &self,
+        lnum: i64,
+        width: usize,
+        fdc: usize,
+        is_virt: bool,
+    ) -> StatusCol {
         let row = (lnum - 1).max(0) as usize;
         let signs = self.row_signs(row);
         let cul = self.win.opts.cul_number() && row == self.cursorline_row();
-        let sign_cul_id = if cul { signs.as_ref().map_or(0, |r| r.cul_hl) } else { 0 };
-        let fold_cells = if fdc > 0 { self.fold_column_cells(lnum, lnum, fdc, is_virt) } else { String::new() };
-        StatusCol { width, sign_cul_id, signs, fdc, fold_cells }
+        let sign_cul_id = if cul {
+            signs.as_ref().map_or(0, |r| r.cul_hl)
+        } else {
+            0
+        };
+        let fold_cells = if fdc > 0 {
+            self.fold_column_cells(lnum, lnum, fdc, is_virt)
+        } else {
+            String::new()
+        };
+        StatusCol {
+            width,
+            sign_cul_id,
+            signs,
+            fdc,
+            fold_cells,
+        }
     }
 
     /// `build_statuscol_str`: the text of the column of a line, with v:lnum, v:relnum and v:virtnum set.
-    fn build_statuscol_str(&mut self, lnum: i64, relnum: i64, stcp: &mut StatusCol, clicks: bool) -> StlOut {
+    fn build_statuscol_str(
+        &mut self,
+        lnum: i64,
+        relnum: i64,
+        stcp: &mut StatusCol,
+        clicks: bool,
+    ) -> StlOut {
         if relnum >= 0 {
             self.set_vim_var_nr("lnum", lnum);
             self.set_vim_var_nr("relnum", relnum);
@@ -561,28 +679,57 @@ impl Editor {
     /// The first part of `draw_statuscol`: the text of one screen row of the status column of line `lnum` (1-based), `virtnum` rows into the
     /// line. `width` is the width of the whole column (`win_col_off`), `fdc` the fold column in it. None when the column is too narrow or
     /// the format went wrong: its width is changed, and `stc_redraw` asks for the window to be drawn again.
-    pub(super) fn stc_out(&mut self, lnum: i64, virtnum: i64, width: usize, fdc: usize) -> Option<(StlOut, StatusCol)> {
+    pub(super) fn stc_out(
+        &mut self,
+        lnum: i64,
+        virtnum: i64,
+        width: usize,
+        fdc: usize,
+    ) -> Option<(StlOut, StatusCol)> {
         self.stc_out_at(lnum, lnum, virtnum, virtnum == 0, width, fdc)
     }
 
     /// `stc_out` of a row of line `row_lnum` (`wlv->lnum`) whose `v:lnum` is `lnum` (the line above for its virtual lines); `v:lnum`
     /// and `v:relnum` are set only when `set_rel`.
-    fn stc_out_at(&mut self, row_lnum: i64, lnum: i64, virtnum: i64, set_rel: bool, width: usize, fdc: usize) -> Option<(StlOut, StatusCol)> {
+    fn stc_out_at(
+        &mut self,
+        row_lnum: i64,
+        lnum: i64,
+        virtnum: i64,
+        set_rel: bool,
+        width: usize,
+        fdc: usize,
+    ) -> Option<(StlOut, StatusCol)> {
         let mut stcp = self.make_statuscol(row_lnum, width, fdc, virtnum < 0);
         let line = (lnum - 1).max(0) as usize;
-        let relnum = if set_rel { self.rel_lnum_pub(line).abs() } else { -1 };
+        let relnum = if set_rel {
+            self.rel_lnum_pub(line).abs()
+        } else {
+            -1
+        };
         let (nu, rnu) = (self.win.opts.number, self.win.opts.relativenumber);
         let lines = self.line_count();
         let nrcount = if rnu && !nu { self.win.rows } else { lines } as i64;
         // The width is estimated with the largest line number, once for each number of lines.
         if self.win.statuscol_line_count.get() != self.win.nrwidth_line_count.get() {
-            self.win.statuscol_line_count.set(self.win.nrwidth_line_count.get());
+            self.win
+                .statuscol_line_count
+                .set(self.win.nrwidth_line_count.get());
             self.set_vim_var_nr("virtnum", 0);
-            let w = self.build_statuscol_str(self.win.nrwidth_line_count.get() as i64, self.win.nrwidth_line_count.get() as i64, &mut stcp, false).width;
+            let w = self
+                .build_statuscol_str(
+                    self.win.nrwidth_line_count.get() as i64,
+                    self.win.nrwidth_line_count.get() as i64,
+                    &mut stcp,
+                    false,
+                )
+                .width;
             let _ = nrcount;
             if w > width {
                 let add = (w - width).min(MAX_STCWIDTH.saturating_sub(width));
-                self.win.nrwidth_width.set(self.win.nrwidth_width.get() + add);
+                self.win
+                    .nrwidth_width
+                    .set(self.win.nrwidth_width.get() + add);
                 self.stc_redraw = true;
                 return None;
             }
@@ -591,14 +738,21 @@ impl Editor {
         let fillclick = relnum >= 0 && width > 0 && line == self.win.top;
         let out = self.build_statuscol_str(lnum, relnum, &mut stcp, fillclick);
         // An error, or a text that does not fit: the width is made again from the top.
-        if self.win.opts.fold.statuscolumn.is_empty() || (out.width > width && width < MAX_STCWIDTH) {
+        if self.win.opts.fold.statuscolumn.is_empty() || (out.width > width && width < MAX_STCWIDTH)
+        {
             if self.win.opts.fold.statuscolumn.is_empty() {
                 self.win.nrwidth_line_count.set(0);
-                let w = if nu || rnu { self.win.opts.numberwidth } else { 0 };
+                let w = if nu || rnu {
+                    self.win.opts.numberwidth
+                } else {
+                    0
+                };
                 self.win.nrwidth_width.set(w);
             } else {
                 let add = (out.width - width).min(MAX_STCWIDTH - width);
-                self.win.nrwidth_width.set(self.win.nrwidth_width.get() + add);
+                self.win
+                    .nrwidth_width
+                    .set(self.win.nrwidth_width.get() + add);
             }
             self.stc_redraw = true;
             return None;
@@ -611,35 +765,69 @@ impl Editor {
     }
 
     /// `draw_statuscol`: the spans of one screen row of the status column.
-    pub(super) fn stc_spans(&mut self, lnum: i64, virtnum: i64, width: usize, fdc: usize) -> Option<(Vec<super::render::Span>, Vec<ClickRec>)> {
+    pub(super) fn stc_spans(
+        &mut self,
+        lnum: i64,
+        virtnum: i64,
+        width: usize,
+        fdc: usize,
+    ) -> Option<(Vec<super::render::Span>, Vec<ClickRec>)> {
         self.stc_spans_at(lnum, virtnum, None, width, fdc)
     }
 
     /// `draw_statuscol` of a filler row of line `lnum` (diff filler or virtual line, `virtnum` < 0): `prev` says whether the row
     /// belongs to the line above (a virtual line below it: `v:lnum` and the `numhl` are of that line), `set_rel` whether `v:lnum` and
     /// `v:relnum` are set (the first row of the filler, and the first one of the line itself).
-    pub(super) fn stc_filler_spans(&mut self, lnum: i64, virtnum: i64, prev: bool, set_rel: bool, width: usize, fdc: usize) -> Option<Vec<super::render::Span>> {
-        self.stc_spans_at(lnum, virtnum, Some((prev, set_rel)), width, fdc).map(|(s, _)| s)
+    pub(super) fn stc_filler_spans(
+        &mut self,
+        lnum: i64,
+        virtnum: i64,
+        prev: bool,
+        set_rel: bool,
+        width: usize,
+        fdc: usize,
+    ) -> Option<Vec<super::render::Span>> {
+        self.stc_spans_at(lnum, virtnum, Some((prev, set_rel)), width, fdc)
+            .map(|(s, _)| s)
     }
 
-    fn stc_spans_at(&mut self, lnum: i64, virtnum: i64, filler: Option<(bool, bool)>, width: usize, fdc: usize) -> Option<(Vec<super::render::Span>, Vec<ClickRec>)> {
+    fn stc_spans_at(
+        &mut self,
+        lnum: i64,
+        virtnum: i64,
+        filler: Option<(bool, bool)>,
+        width: usize,
+        fdc: usize,
+    ) -> Option<(Vec<super::render::Span>, Vec<ClickRec>)> {
         use super::render::{Span, Style};
         let prev = filler.is_some_and(|f| f.0);
         let (out, stcp) = match filler {
-            Some((prev, set_rel)) => self.stc_out_at(lnum, lnum - i64::from(prev), virtnum, set_rel, width, fdc)?,
+            Some((prev, set_rel)) => {
+                self.stc_out_at(lnum, lnum - i64::from(prev), virtnum, set_rel, width, fdc)?
+            }
             None => self.stc_out(lnum, virtnum, width, fdc)?,
         };
         let line = (lnum - 1).max(0) as usize;
         let cul = self.win.opts.cul_number() && line == self.cursorline_row();
         // (A filler row is above the text: never `CursorLineNr`; the virtual lines below a line take the `numhl` of that line.)
-        let numhl = if prev { self.row_signs(line.saturating_sub(1)).map_or(0, |r| r.num_hl) } else { stcp.signs.as_ref().map_or(0, |r| r.num_hl) };
+        let numhl = if prev {
+            self.row_signs(line.saturating_sub(1))
+                .map_or(0, |r| r.num_hl)
+        } else {
+            stcp.signs.as_ref().map_or(0, |r| r.num_hl)
+        };
         // `use_cursor_line_nr`: the rows after the first of a wrapped line only with `line` in 'cursorlineopt'.
-        let on_cursor = filler.is_none() && cul && (virtnum == 0 || self.win.opts.culopt() & super::options::CULOPT_LINE != 0);
+        let on_cursor = filler.is_none()
+            && cul
+            && (virtnum == 0 || self.win.opts.culopt() & super::options::CULOPT_LINE != 0);
         // (Neovim tells cells apart by the colors of both planes: each attribute is worked out in both.)
         let env = self.buf.opts.env();
         let attrs = |env: super::highlight::Env| {
             let num_style = self.num_hl_style_cul(line, numhl, on_cursor, env);
-            let scl_style = self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
+            let scl_style = self
+                .hl_groups
+                .style(if cul { "CursorLineSign" } else { "SignColumn" }, env)
+                .unwrap_or_default();
             let mut cur = vec![num_style];
             for rec in &out.hl {
                 let base = match rec.item {
@@ -647,12 +835,22 @@ impl Editor {
                     b'C' => super::highlight::Style::default(),
                     _ => num_style,
                 };
-                let named = if rec.userhl < 0 { self.group_hl_env((-rec.userhl) as usize, env) } else { None };
+                let named = if rec.userhl < 0 {
+                    self.group_hl_env((-rec.userhl) as usize, env)
+                } else {
+                    None
+                };
                 cur.push(base.combine(named.unwrap_or_default()));
             }
             cur
         };
-        let (a, b) = (attrs(env), attrs(super::highlight::Env { gui: !env.gui, ..env }));
+        let (a, b) = (
+            attrs(env),
+            attrs(super::highlight::Env {
+                gui: !env.gui,
+                ..env
+            }),
+        );
         let style = |i: usize| Style::Dual(a[i], b[i]);
         let mut spans: Vec<Span> = Vec::new();
         let mut p = 0usize;
@@ -660,17 +858,26 @@ impl Editor {
         for (i, rec) in out.hl.iter().enumerate() {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: style(cur), text: graphemes::transstr_untab(&out.text[p..start]) });
+                spans.push(Span {
+                    style: style(cur),
+                    text: graphemes::transstr_untab(&out.text[p..start]),
+                });
             }
             cur = i + 1;
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: style(cur), text: graphemes::transstr_untab(&out.text[p..]) });
+            spans.push(Span {
+                style: style(cur),
+                text: graphemes::transstr_untab(&out.text[p..]),
+            });
         }
         let used: usize = spans.iter().map(|s| cells_of(s.text.as_bytes())).sum();
         if width > used {
-            spans.push(Span { style: style(cur), text: " ".repeat(width - used) });
+            spans.push(Span {
+                style: style(cur),
+                text: " ".repeat(width - used),
+            });
         }
         Some((spans, out.clicks))
     }
@@ -694,7 +901,10 @@ impl Editor {
                 sc += 1;
             }
         }
-        (cols.saturating_sub(sc).max(1), cols.saturating_sub(ru).max(1))
+        (
+            cols.saturating_sub(sc).max(1),
+            cols.saturating_sub(ru).max(1),
+        )
     }
 
     /// `redraw_ruler` for a window without a status line: the column the ruler starts at on the last row and what is drawn there, when
@@ -710,7 +920,11 @@ impl Editor {
         if let Some(r) = f.strip_prefix('%') {
             let r = r.strip_prefix('-').unwrap_or(r);
             let digits = r.bytes().take_while(u8::is_ascii_digit).count();
-            let r = if digits > 0 && r[..digits].parse::<usize>().is_ok_and(|n| n != 0) { &r[digits..] } else { r };
+            let r = if digits > 0 && r[..digits].parse::<usize>().is_ok_and(|n| n != 0) {
+                &r[digits..]
+            } else {
+                r
+            };
             f = r.strip_prefix('(').unwrap_or(&ruf);
         }
         // `col = MAX(ru_col, Columns / 2)`, `maxwidth = Columns - col`: the ruler goes to the last column.
@@ -720,26 +934,45 @@ impl Editor {
             return None;
         }
         let fmt = f.to_string();
-        let (spans, _) = self.custom_spans(&fmt, StlOpt::Rulerformat, ' ', maxwidth, super::highlight::Style::default(), true);
+        let (spans, _) = self.custom_spans(
+            &fmt,
+            StlOpt::Rulerformat,
+            ' ',
+            maxwidth,
+            super::highlight::Style::default(),
+            true,
+        );
         Some((col, spans))
     }
 
     /// The format of the status line of the current window: its own 'statusline', else the global one (`win_redr_custom`).
     fn statusline_format(&self) -> (String, StlOpt) {
         let local = !self.win.opts.statusline.is_empty();
-        let fmt = if local { self.win.opts.statusline.clone() } else { self.global_opts.statusline.clone() };
+        let fmt = if local {
+            self.win.opts.statusline.clone()
+        } else {
+            self.global_opts.statusline.clone()
+        };
         (fmt, StlOpt::Statusline { local })
     }
 
     /// The format of the window bar of the current window: its own 'winbar', else the global one.
     fn winbar_format(&self) -> (String, StlOpt) {
         let local = !self.win.opts.winbar.is_empty();
-        let fmt = if local { self.win.opts.winbar.clone() } else { self.global_opts.winbar.clone() };
+        let fmt = if local {
+            self.win.opts.winbar.clone()
+        } else {
+            self.global_opts.winbar.clone()
+        };
         (fmt, StlOpt::Winbar { local })
     }
 
     /// `win_redr_custom` with `draw_winbar`: the spans of the window bar of the current window, `maxwidth` cells wide.
-    pub(super) fn winbar_spans(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+    pub(super) fn winbar_spans(
+        &mut self,
+        maxwidth: usize,
+        active: bool,
+    ) -> Vec<super::render::Span> {
         if let Some(mut c) = self.win.winbar_cache.take()
             && c.matches(self, maxwidth, active)
         {
@@ -757,14 +990,25 @@ impl Editor {
     fn winbar_spans_x(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
         let (fmt, opt) = self.winbar_format();
         let fill = self.fillchar_pub("wbr", ' ');
-        let (spans, out) = self.custom_spans_dual(&fmt, opt, fill, maxwidth, if active { "WinBar" } else { "WinBarNC" }, active);
+        let (spans, out) = self.custom_spans_dual(
+            &fmt,
+            opt,
+            fill,
+            maxwidth,
+            if active { "WinBar" } else { "WinBarNC" },
+            active,
+        );
         self.win.winbar_click_defs = click_defs(&out, maxwidth, true);
         spans
     }
 
     /// `win_redr_custom` for the status line of the current window: the spans of one row `maxwidth` cells wide. `active` is whether the
     /// window is the current one (`StatusLine`, else `StatusLineNC`). The click definitions of the row are kept for the window.
-    pub(super) fn status_line_spans(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
+    pub(super) fn status_line_spans(
+        &mut self,
+        maxwidth: usize,
+        active: bool,
+    ) -> Vec<super::render::Span> {
         self.status_line_cached(maxwidth, active)
     }
 
@@ -796,32 +1040,56 @@ impl Editor {
         let errors = self.scripts.emsg_count;
         let spans = self.status_line_spans_x(maxwidth, active);
         // A format that failed went back to its default: the next one is made again.
-        self.win.stl_cache = (self.scripts.emsg_count == errors).then(|| StlCache::new(self, maxwidth, active, spans.clone(), false));
+        self.win.stl_cache = (self.scripts.emsg_count == errors)
+            .then(|| StlCache::new(self, maxwidth, active, spans.clone(), false));
         spans
     }
 
     fn status_line_spans_x(&mut self, maxwidth: usize, active: bool) -> Vec<super::render::Span> {
         let (fmt, opt) = self.statusline_format();
         let fill = self.fillchar_pub(if active { "stl" } else { "stlnc" }, ' ');
-        let (spans, out) = self.custom_spans_dual(&fmt, opt, fill, maxwidth, if active { "StatusLine" } else { "StatusLineNC" }, active);
+        let (spans, out) = self.custom_spans_dual(
+            &fmt,
+            opt,
+            fill,
+            maxwidth,
+            if active { "StatusLine" } else { "StatusLineNC" },
+            active,
+        );
         self.win.stl_click_defs = click_defs(&out, maxwidth, true);
         spans
     }
 
     /// `custom_spans` over group `group`, the cells in both color planes: what a menu over the row blends with, and `screenattr()`, tell
     /// the cells apart by both.
-    pub(super) fn custom_spans_dual(&mut self, fmt: &str, opt: StlOpt, fill: char, maxwidth: usize, group: &str, active: bool) -> (Vec<super::render::Span>, StlOut) {
+    pub(super) fn custom_spans_dual(
+        &mut self,
+        fmt: &str,
+        opt: StlOpt,
+        fill: char,
+        maxwidth: usize,
+        group: &str,
+        active: bool,
+    ) -> (Vec<super::render::Span>, StlOut) {
         let env = self.buf.opts.env();
         let base = self.hl_groups.style(group, env).unwrap_or_default();
         let (spans, out) = self.custom_spans(fmt, opt, fill, maxwidth, base, active);
-        let env_alt = super::highlight::Env { gui: !env.gui, ..env };
+        let env_alt = super::highlight::Env {
+            gui: !env.gui,
+            ..env
+        };
         let base_alt = self.hl_groups.style(group, env_alt).unwrap_or_default();
         let alt = self.stl_spans_of(&out, fill, maxwidth, base_alt, active, env_alt);
         let spans = spans
             .into_iter()
             .zip(alt)
             .map(|(a, b)| match (a.style, b.style) {
-                (super::render::Style::Syntax(x), super::render::Style::Syntax(y)) => super::render::Span { style: super::render::Style::Dual(x, y), text: a.text },
+                (super::render::Style::Syntax(x), super::render::Style::Syntax(y)) => {
+                    super::render::Span {
+                        style: super::render::Style::Dual(x, y),
+                        text: a.text,
+                    }
+                }
                 _ => a,
             })
             .collect();
@@ -830,26 +1098,47 @@ impl Editor {
 
     /// The part of `win_redr_custom` that draws what `build_stl_str_hl` made: the pieces in the highlight of their group over `base`
     /// (`User1` to `User9` over `StatusLineNC` in a window that is not the current one), then the rest of the `maxwidth` cells filled.
-    pub(super) fn custom_spans(&mut self, fmt: &str, opt: StlOpt, fill: char, maxwidth: usize, base: super::highlight::Style, active: bool) -> (Vec<super::render::Span>, StlOut) {
-        
+    pub(super) fn custom_spans(
+        &mut self,
+        fmt: &str,
+        opt: StlOpt,
+        fill: char,
+        maxwidth: usize,
+        base: super::highlight::Style,
+        active: bool,
+    ) -> (Vec<super::render::Span>, StlOut) {
         let out = self.build_stl_str_hl(fmt, opt, fill, maxwidth, None, true);
         let spans = self.stl_spans_of(&out, fill, maxwidth, base, active, self.buf.opts.env());
         (spans, out)
     }
 
     /// The spans of the pieces of a status line that was built, with the colors of the groups in the color plane `env` names.
-    pub(super) fn stl_spans_of(&self, out: &StlOut, fill: char, maxwidth: usize, base: super::highlight::Style, active: bool, env: super::highlight::Env) -> Vec<super::render::Span> {
+    pub(super) fn stl_spans_of(
+        &self,
+        out: &StlOut,
+        fill: char,
+        maxwidth: usize,
+        base: super::highlight::Style,
+        active: bool,
+        env: super::highlight::Env,
+    ) -> Vec<super::render::Span> {
         use super::render::{Span, Style};
         let mut spans: Vec<Span> = Vec::new();
         let (mut p, mut cur) = (0usize, base);
         for rec in &out.hl {
             let start = rec.start.min(out.text.len());
             if start > p {
-                spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr_untab(&out.text[p..start]) });
+                spans.push(Span {
+                    style: Style::Syntax(cur),
+                    text: graphemes::transstr_untab(&out.text[p..start]),
+                });
             }
             let named = match rec.userhl {
                 0 => None,
-                n if n < 0 => self.hl_groups.group_name((-n) as i64).and_then(|name| self.hl_groups.style(name, env)),
+                n if n < 0 => self
+                    .hl_groups
+                    .group_name((-n) as i64)
+                    .and_then(|name| self.hl_groups.style(name, env)),
                 n => self.hl_groups.style(&format!("User{n}"), env),
             };
             cur = match (rec.userhl, named) {
@@ -863,11 +1152,17 @@ impl Editor {
             p = start.max(p);
         }
         if p < out.text.len() {
-            spans.push(Span { style: Style::Syntax(cur), text: graphemes::transstr_untab(&out.text[p..]) });
+            spans.push(Span {
+                style: Style::Syntax(cur),
+                text: graphemes::transstr_untab(&out.text[p..]),
+            });
         }
         let used: usize = spans.iter().map(|s| cells_of(s.text.as_bytes())).sum();
         if maxwidth > used {
-            spans.push(Span { style: Style::Syntax(cur), text: fill.to_string().repeat(maxwidth - used) });
+            spans.push(Span {
+                style: Style::Syntax(cur),
+                text: fill.to_string().repeat(maxwidth - used),
+            });
         }
         spans
     }
@@ -903,7 +1198,11 @@ impl Editor {
         if whole == 0 {
             return 0;
         }
-        if part > 1_000_000 { part / (whole / 100).max(1) } else { part * 100 / whole }
+        if part > 1_000_000 {
+            part / (whole / 100).max(1)
+        } else {
+            part * 100 / whole
+        }
     }
 
     /// `get_rel_pos`: `All`, `Top`, `Bot` or the percentage of lines above the window.
@@ -916,12 +1215,23 @@ impl Editor {
         if above <= 0 {
             return "Top".into();
         }
-        format!("{:>3}", format!("{}%", Self::calc_percentage(above, above + below)))
+        format!(
+            "{:>3}",
+            format!("{}%", Self::calc_percentage(above, above + below))
+        )
     }
 
     /// `build_stl_str_hl` for the current window. `fillchar` is the character that fills (a blank when 0), `maxwidth` the width to make
     /// the text (0: as it is). `stcp` is given when the format is a 'statuscolumn'; the click records are only made when `clicks`.
-    pub(super) fn build_stl_str_hl(&mut self, fmt: &str, opt: StlOpt, fillchar: char, maxwidth: usize, mut stcp: Option<&mut StatusCol>, clicks: bool) -> StlOut {
+    pub(super) fn build_stl_str_hl(
+        &mut self,
+        fmt: &str,
+        opt: StlOpt,
+        fillchar: char,
+        maxwidth: usize,
+        mut stcp: Option<&mut StatusCol>,
+        clicks: bool,
+    ) -> StlOut {
         let did_emsg_before = self.scripts.emsg_count;
         let fillchar = if fillchar == '\0' { ' ' } else { fillchar };
         let mut fillbuf = [0u8; 4];
@@ -946,9 +1256,16 @@ impl Editor {
         let line_text = self.buf.doc.text().line(cur_line).to_string();
         let empty_line = line_text.is_empty();
         let col_byte = graphemes::byte_of(&line_text, self.win.col);
-        let byteval = line_text[col_byte.min(line_text.len())..].chars().next().map_or(0, |c| c as i64);
+        let byteval = line_text[col_byte.min(line_text.len())..]
+            .chars()
+            .next()
+            .map_or(0, |c| c as i64);
         let insert = matches!(self.mode, Mode::Insert);
-        let col_num = if !insert && empty_line { 0 } else { col_byte as i64 + 1 };
+        let col_num = if !insert && empty_line {
+            0
+        } else {
+            col_byte as i64 + 1
+        };
 
         let mut out: Vec<u8> = Vec::new();
         let out_end = OUTLEN - 1;
@@ -1065,13 +1382,38 @@ impl Editor {
                 }
                 let maxwid = i64::from(items[g].maxwid);
                 let minwid = i64::from(items[g].minwid);
-                let padding = if minwid < 0 { Padding::Right } else { Padding::Left };
+                let padding = if minwid < 0 {
+                    Padding::Right
+                } else {
+                    Padding::Left
+                };
                 let minwid = minwid.abs();
                 // (A 'statuscolumn' fold item is never a group here: only `Group` items get this far.)
                 if group_len > maxwid {
-                    stl_truncate(&mut group_len, minwid, maxwid, &fill, &mut items, g + 1, &mut curitem, t, &mut out);
+                    stl_truncate(
+                        &mut group_len,
+                        minwid,
+                        maxwid,
+                        &fill,
+                        &mut items,
+                        g + 1,
+                        &mut curitem,
+                        t,
+                        &mut out,
+                    );
                 } else if minwid > group_len {
-                    stl_expand(&mut group_len, minwid, padding, out_end.saturating_sub(out.len()), &fill, &mut items, g + 1, curitem, t, &mut out);
+                    stl_expand(
+                        &mut group_len,
+                        minwid,
+                        padding,
+                        out_end.saturating_sub(out.len()),
+                        &fill,
+                        &mut items,
+                        g + 1,
+                        curitem,
+                        t,
+                        &mut out,
+                    );
                 }
                 // Deactivate separation/truncation markers for wrapping item groups and top-level.
                 for it in &mut items[g + 1..curitem] {
@@ -1180,7 +1522,10 @@ impl Editor {
                 if groupdepth > 0 {
                     // A result without normal items is one normal item, so that the group around it is not hidden. A `%{%` met
                     // before any normal item starts this block: a nested one would have been made normal unless it had some.
-                    let normal_items = (0..curitem).rev().take_while(|&i| items[i].kind != Kind::Expression).any(|i| matches!(items[i].kind, Kind::Normal | Kind::NormalEmpty));
+                    let normal_items = (0..curitem)
+                        .rev()
+                        .take_while(|&i| items[i].kind != Kind::Expression)
+                        .any(|i| matches!(items[i].kind, Kind::Normal | Kind::NormalEmpty));
                     if !normal_items {
                         let it = slot!(curitem);
                         it.kind = Kind::Normal;
@@ -1215,7 +1560,11 @@ impl Editor {
                 }
                 let hl_pos = items[scope_start].minwid;
                 curr_hl_pos = curitem as i32;
-                let minwid = if hl_pos == -1 { 0 } else { items[hl_pos as usize].minwid };
+                let minwid = if hl_pos == -1 {
+                    0
+                } else {
+                    items[hl_pos as usize].minwid
+                };
                 let it = slot!(curitem);
                 it.kind = Kind::Highlight;
                 it.start = out.len();
@@ -1253,13 +1602,29 @@ impl Editor {
                 b'f' | b'F' | b't' => {
                     fillable = false;
                     let b = &self.buf;
-                    let name = if opt_ch == b'F' && !(b.path.is_none() || b.opts.bt_nofilename() || b.opts.buftype.starts_with('q')) {
-                        let name = super::short_name(&b.path.as_ref().map(|p| p.display().to_string()).unwrap_or_default(), &std::env::var("HOME").unwrap_or_default());
-                        name.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect()
+                    let name = if opt_ch == b'F'
+                        && !(b.path.is_none()
+                            || b.opts.bt_nofilename()
+                            || b.opts.buftype.starts_with('q'))
+                    {
+                        let name = super::short_name(
+                            &b.path
+                                .as_ref()
+                                .map(|p| p.display().to_string())
+                                .unwrap_or_default(),
+                            &std::env::var("HOME").unwrap_or_default(),
+                        );
+                        name.chars()
+                            .map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string()))
+                            .collect()
                     } else {
                         get_trans_bufname(b)
                     };
-                    s = Some(if opt_ch == b't' { name.rsplit('/').next().unwrap_or("").to_string() } else { name });
+                    s = Some(if opt_ch == b't' {
+                        name.rsplit('/').next().unwrap_or("").to_string()
+                    } else {
+                        name
+                    });
                 }
                 b'{' => {
                     let block_start = fp - 1;
@@ -1270,7 +1635,10 @@ impl Editor {
                         fp += 1;
                     }
                     let t = out.len();
-                    while (at(fp, &usefmt) != b'}' || (reevaluate && usefmt[fp - 1] != b'%')) && at(fp, &usefmt) != 0 && out.len() < out_end {
+                    while (at(fp, &usefmt) != b'}' || (reevaluate && usefmt[fp - 1] != b'%'))
+                        && at(fp, &usefmt) != 0
+                        && out.len() < out_end
+                    {
                         out.push(usefmt[fp]);
                         fp += 1;
                     }
@@ -1287,40 +1655,57 @@ impl Editor {
                         // A result that is a number is a number item.
                         if let Some(v) = &s
                             && !zeropad
-                            && !v.is_empty() && v.bytes().all(|c| c.is_ascii_digit()) {
-                                // `atoi`: the low 32 bits of what `strtol` gives (`LONG_MAX` when it does not fit).
-                                num = i64::from(v.parse::<i64>().map_or(-1, |n| n as i32));
-                                s = None;
-                                itemisflag = false;
-                            }
+                            && !v.is_empty()
+                            && v.bytes().all(|c| c.is_ascii_digit())
+                        {
+                            // `atoi`: the low 32 bits of what `strtol` gives (`LONG_MAX` when it does not fit).
+                            num = i64::from(v.parse::<i64>().map_or(-1, |n| n as i32));
+                            s = None;
+                            itemisflag = false;
+                        }
                         // `%{% expr %}`: the result is a format of its own.
-                        if reevaluate && evaldepth < MAX_EVAL_DEPTH
-                            && let Some(v) = s.clone().filter(|v| !v.is_empty() && v.contains('%')) {
-                                let mut new_fmt: Vec<u8> = usefmt[..block_start].to_vec();
-                                new_fmt.extend(v.as_bytes());
-                                new_fmt.extend(b"%}");
-                                new_fmt.extend(&usefmt[fp..]);
-                                usefmt = new_fmt;
-                                fp = block_start;
-                                evaldepth += 1;
-                                let it = slot!(curitem);
-                                it.kind = Kind::Expression;
-                                it.start = out.len();
-                                curitem += 1;
-                                continue;
-                            }
+                        if reevaluate
+                            && evaldepth < MAX_EVAL_DEPTH
+                            && let Some(v) = s.clone().filter(|v| !v.is_empty() && v.contains('%'))
+                        {
+                            let mut new_fmt: Vec<u8> = usefmt[..block_start].to_vec();
+                            new_fmt.extend(v.as_bytes());
+                            new_fmt.extend(b"%}");
+                            new_fmt.extend(&usefmt[fp..]);
+                            usefmt = new_fmt;
+                            fp = block_start;
+                            evaldepth += 1;
+                            let it = slot!(curitem);
+                            it.kind = Kind::Expression;
+                            it.start = out.len();
+                            curitem += 1;
+                            continue;
+                        }
                     }
                 }
                 b'l' => {
                     // `%l` is the line number of 'statuscolumn', or a sign when 'signcolumn' is `number`.
-                    if let Some(sc) = stcp.as_deref().filter(|_| self.win.opts.number || self.win.opts.relativenumber) {
+                    if let Some(sc) = stcp
+                        .as_deref()
+                        .filter(|_| self.win.opts.number || self.win.opts.relativenumber)
+                    {
                         if self.vim_var_int("virtnum") == 0 {
-                            if super::sign::scl_limits(&self.win.opts).1 == -2 && sc.signs.as_ref().is_some_and(|r| r.cells.first().is_some_and(|c| c.0[0] != 0)) {
+                            if super::sign::scl_limits(&self.win.opts).1 == -2
+                                && sc
+                                    .signs
+                                    .as_ref()
+                                    .is_some_and(|r| r.cells.first().is_some_and(|c| c.0[0] != 0))
+                            {
                                 stcsign = true;
                             } else {
                                 let relnum = self.vim_var_int("relnum");
-                                let (nu, rnu) = (self.win.opts.number, self.win.opts.relativenumber);
-                                num = if !rnu || (nu && relnum == 0) { self.vim_var_int("lnum") } else { relnum };
+                                let (nu, rnu) =
+                                    (self.win.opts.number, self.win.opts.relativenumber);
+                                num = if !rnu || (nu && relnum == 0) {
+                                    self.vim_var_int("lnum")
+                                } else {
+                                    relnum
+                                };
                                 left_align_num = rnu && nu && relnum == 0;
                                 if !left_align_num {
                                     let it = slot!(curitem);
@@ -1331,7 +1716,11 @@ impl Editor {
                             }
                         }
                     } else if stcp.is_none() {
-                        num = if self.buf.ml_empty() { 0 } else { cur_line as i64 + 1 };
+                        num = if self.buf.ml_empty() {
+                            0
+                        } else {
+                            cur_line as i64 + 1
+                        };
                     }
                 }
                 b'L' => num = lines as i64,
@@ -1367,14 +1756,26 @@ impl Editor {
                 b'k' => {
                     fillable = false;
                     // `get_keymap_str` with `<%s>` into `TMPLEN` bytes: nothing when it does not fit.
-                    s = self.keymap_label().map(|p| format!("<{p}>")).filter(|t| t.len() < 70);
+                    s = self
+                        .keymap_label()
+                        .map(|p| format!("<{p}>"))
+                        .filter(|t| t.len() < 70);
                 }
                 b'N' => num = 0,
                 b'n' => num = self.buf.id as i64,
                 b'O' | b'o' => {
                     hex = opt_ch == b'O';
                     let l = self.buf.doc.text().line_to_offset(cur_line) as i64;
-                    num = if self.buf.ml_empty() { 0 } else { l + 1 + if !insert && empty_line { 0 } else { col_byte as i64 } };
+                    num = if self.buf.ml_empty() {
+                        0
+                    } else {
+                        l + 1
+                            + if !insert && empty_line {
+                                0
+                            } else {
+                                col_byte as i64
+                            }
+                    };
                 }
                 b'B' | b'b' => {
                     hex = opt_ch == b'B';
@@ -1417,12 +1818,21 @@ impl Editor {
                 }
                 b'q' => {
                     if self.buf.opts.buftype.starts_with('q') {
-                        s = Some(if self.win.llist_ref.is_some() { "[Location List]" } else { "[Quickfix List]" }.into());
+                        s = Some(
+                            if self.win.llist_ref.is_some() {
+                                "[Location List]"
+                            } else {
+                                "[Quickfix List]"
+                            }
+                            .into(),
+                        );
                     }
                 }
                 b'm' | b'M' => {
                     itemisflag = true;
-                    let k = usize::from(opt_ch == b'M') + usize::from(self.is_dirty()) * 2 + usize::from(!self.buf.opts.modifiable) * 4;
+                    let k = usize::from(opt_ch == b'M')
+                        + usize::from(self.is_dirty()) * 2
+                        + usize::from(!self.buf.opts.modifiable) * 4;
                     s = match k {
                         2 => Some("[+]"),
                         3 => Some(",+"),
@@ -1446,7 +1856,11 @@ impl Editor {
                             curr_hl_pos = curitem as i32;
                         }
                         let it = slot!(curitem);
-                        it.kind = if opt_ch == b'$' { Kind::HighlightCombining } else { Kind::Highlight };
+                        it.kind = if opt_ch == b'$' {
+                            Kind::HighlightCombining
+                        } else {
+                            Kind::Highlight
+                        };
                         it.start = out.len();
                         it.minwid = -id;
                         curitem += 1;
@@ -1457,41 +1871,63 @@ impl Editor {
                 _ => {}
             }
 
-            if stcsign
-                && let Some(sc) = stcp.as_deref() {
-                    let fdc = if opt_ch == b'C' { sc.fdc } else { 0 };
-                    let width = if opt_ch == b'C' { usize::from(fdc > 0) } else if opt_ch == b's' { self.win.scwidth } else { 1 };
-                    if width > 0 {
-                        foldsignitem = Some(curitem);
-                        let lnum = self.vim_var_int("lnum");
-                        let cul = self.win.opts.cul_number() && lnum == self.cursorline_row() as i64 + 1;
-                        let mut tmp = String::new();
-                        if fdc > 0 {
-                            slot!(curitem).minwid = -(self.hl_groups.name2id_pub(if cul { "CursorLineFold" } else { "FoldColumn" }) as i32);
-                            tmp.push_str(&sc.fold_cells);
-                        }
-                        let mut signlen = 0usize;
-                        for i in 0..width {
-                            slot!(curitem).start = out.len() + signlen;
-                            if fdc == 0 {
-                                let cell = sc.signs.as_ref().and_then(|r| r.cells.get(i)).filter(|c| c.0[0] != 0 && self.vim_var_int("virtnum") == 0);
-                                if let Some(&(text, hl)) = cell {
-                                    let t = super::sign::schar_text(text);
-                                    signlen += t.len();
-                                    tmp.push_str(&t);
-                                    slot!(curitem).minwid = -(if sc.sign_cul_id != 0 { sc.sign_cul_id } else { hl } as i32);
-                                } else {
-                                    tmp.push_str("  ");
-                                    signlen += 2;
-                                    slot!(curitem).minwid = 0;
-                                }
-                            }
-                            slot!(curitem).kind = if fdc > 0 { Kind::HighlightFold } else { Kind::HighlightSign };
-                            curitem += 1;
-                        }
-                        s = Some(tmp);
+            if stcsign && let Some(sc) = stcp.as_deref() {
+                let fdc = if opt_ch == b'C' { sc.fdc } else { 0 };
+                let width = if opt_ch == b'C' {
+                    usize::from(fdc > 0)
+                } else if opt_ch == b's' {
+                    self.win.scwidth
+                } else {
+                    1
+                };
+                if width > 0 {
+                    foldsignitem = Some(curitem);
+                    let lnum = self.vim_var_int("lnum");
+                    let cul =
+                        self.win.opts.cul_number() && lnum == self.cursorline_row() as i64 + 1;
+                    let mut tmp = String::new();
+                    if fdc > 0 {
+                        slot!(curitem).minwid = -(self.hl_groups.name2id_pub(if cul {
+                            "CursorLineFold"
+                        } else {
+                            "FoldColumn"
+                        }) as i32);
+                        tmp.push_str(&sc.fold_cells);
                     }
+                    let mut signlen = 0usize;
+                    for i in 0..width {
+                        slot!(curitem).start = out.len() + signlen;
+                        if fdc == 0 {
+                            let cell = sc
+                                .signs
+                                .as_ref()
+                                .and_then(|r| r.cells.get(i))
+                                .filter(|c| c.0[0] != 0 && self.vim_var_int("virtnum") == 0);
+                            if let Some(&(text, hl)) = cell {
+                                let t = super::sign::schar_text(text);
+                                signlen += t.len();
+                                tmp.push_str(&t);
+                                slot!(curitem).minwid = -(if sc.sign_cul_id != 0 {
+                                    sc.sign_cul_id
+                                } else {
+                                    hl
+                                } as i32);
+                            } else {
+                                tmp.push_str("  ");
+                                signlen += 2;
+                                slot!(curitem).minwid = 0;
+                            }
+                        }
+                        slot!(curitem).kind = if fdc > 0 {
+                            Kind::HighlightFold
+                        } else {
+                            Kind::HighlightSign
+                        };
+                        curitem += 1;
+                    }
+                    s = Some(tmp);
                 }
+            }
 
             // The item is a normal one now.
             {
@@ -1503,7 +1939,9 @@ impl Editor {
             if let Some(str_) = s.as_deref().filter(|t| !t.is_empty()) {
                 let mut t: &[u8] = str_.as_bytes();
                 if itemisflag {
-                    if t.len() > 1 && ((!prevchar_isitem && t[0] == b',') || (prevchar_isflag && t[0] == b' ')) {
+                    if t.len() > 1
+                        && ((!prevchar_isitem && t[0] == b',') || (prevchar_isflag && t[0] == b' '))
+                    {
                         t = &t[1..];
                     }
                     prevchar_isflag = true;
@@ -1525,7 +1963,10 @@ impl Editor {
                 }
                 if minwid > 0 {
                     while l < i64::from(minwid) && out.len() < out_end {
-                        if l + 1 == i64::from(minwid) && fillchar == '-' && t.first().is_some_and(u8::is_ascii_digit) {
+                        if l + 1 == i64::from(minwid)
+                            && fillchar == '-'
+                            && t.first().is_some_and(u8::is_ascii_digit)
+                        {
                             out.push(b' ');
                         } else {
                             out.extend(&fill);
@@ -1544,7 +1985,10 @@ impl Editor {
                 }
                 let mut k = 0;
                 while k < t.len() && out.len() < out_end {
-                    if fillable && t[k] == b' ' && (!t.get(k + 1).is_some_and(u8::is_ascii_digit) || fillchar != '-') {
+                    if fillable
+                        && t[k] == b' '
+                        && (!t.get(k + 1).is_some_and(u8::is_ascii_digit) || fillchar != '-')
+                    {
                         out.extend(&fill);
                     } else {
                         out.push(t[k]);
@@ -1591,7 +2035,10 @@ impl Editor {
                     out.extend(format!("{prefix}{first}>{exp}").as_bytes());
                 } else {
                     // `vim_snprintf_safelen`: what does not fit in the buffer is left out.
-                    let text = format!("{prefix}{}", fmt_num(num, mw.clamp(-(OUTLEN as i32), OUTLEN as i32), zeropad, hex));
+                    let text = format!(
+                        "{prefix}{}",
+                        fmt_num(num, mw.clamp(-(OUTLEN as i32), OUTLEN as i32), zeropad, hex)
+                    );
                     out.extend(&text.as_bytes()[..text.len().min(out_end - out.len())]);
                 }
             } else {
@@ -1610,26 +2057,60 @@ impl Editor {
         }
 
         let mut width = cells_of(&out) as i64;
-        if maxwidth > 0 && width > maxwidth as i64 && (stcp.is_none() || width > MAX_STCWIDTH as i64) {
+        if maxwidth > 0
+            && width > maxwidth as i64
+            && (stcp.is_none() || width > MAX_STCWIDTH as i64)
+        {
             // The result is too long: it is truncated at a `%<` item, or at the start.
-            stl_truncate(&mut width, 0, maxwidth as i64, &fill, &mut items, 0, &mut curitem, 0, &mut out);
+            stl_truncate(
+                &mut width,
+                0,
+                maxwidth as i64,
+                &fill,
+                &mut items,
+                0,
+                &mut curitem,
+                0,
+                &mut out,
+            );
         } else if width < maxwidth as i64 {
             // Room left: the `%=` items take it.
-            stl_expand(&mut width, maxwidth as i64, Padding::None, out_end.saturating_sub(out.len()), &fill, &mut items, 0, curitem, 0, &mut out);
+            stl_expand(
+                &mut width,
+                maxwidth as i64,
+                Padding::None,
+                out_end.saturating_sub(out.len()),
+                &fill,
+                &mut items,
+                0,
+                curitem,
+                0,
+                &mut out,
+            );
         }
         let width = width as usize;
         let itemcnt = curitem;
 
         let mut hl = Vec::new();
         for it in &items[..itemcnt] {
-            if matches!(it.kind, Kind::Highlight | Kind::HighlightCombining | Kind::HighlightFold | Kind::HighlightSign) {
+            if matches!(
+                it.kind,
+                Kind::Highlight
+                    | Kind::HighlightCombining
+                    | Kind::HighlightFold
+                    | Kind::HighlightSign
+            ) {
                 let item = match it.kind {
                     Kind::HighlightSign => b's',
                     Kind::HighlightFold => b'C',
                     Kind::HighlightCombining => b'$',
                     _ => 0,
                 };
-                hl.push(HlRec { start: it.start, userhl: it.minwid, item });
+                hl.push(HlRec {
+                    start: it.start,
+                    userhl: it.minwid,
+                    item,
+                });
             }
         }
         let mut click_recs = Vec::new();
@@ -1638,15 +2119,37 @@ impl Editor {
                 match it.kind {
                     Kind::TabPage => {
                         let def = if it.minwid == 0 {
-                            ClickDef { kind: 0, tabnr: 0, func: None }
+                            ClickDef {
+                                kind: 0,
+                                tabnr: 0,
+                                func: None,
+                            }
                         } else if it.minwid > 0 {
-                            ClickDef { kind: 1, tabnr: it.minwid, func: None }
+                            ClickDef {
+                                kind: 1,
+                                tabnr: it.minwid,
+                                func: None,
+                            }
                         } else {
-                            ClickDef { kind: 2, tabnr: -it.minwid, func: None }
+                            ClickDef {
+                                kind: 2,
+                                tabnr: -it.minwid,
+                                func: None,
+                            }
                         };
-                        click_recs.push(ClickRec { start: it.start, def });
+                        click_recs.push(ClickRec {
+                            start: it.start,
+                            def,
+                        });
                     }
-                    Kind::ClickFunc => click_recs.push(ClickRec { start: it.start, def: ClickDef { kind: 3, tabnr: it.minwid, func: it.cmd.clone() } }),
+                    Kind::ClickFunc => click_recs.push(ClickRec {
+                        start: it.start,
+                        def: ClickDef {
+                            kind: 3,
+                            tabnr: it.minwid,
+                            func: it.cmd.clone(),
+                        },
+                    }),
                     _ => {}
                 }
             }
@@ -1674,7 +2177,12 @@ impl Editor {
             }
         }
         let _ = &mut stcp;
-        StlOut { text: String::from_utf8_lossy(&out).into_owned(), width, hl, clicks: click_recs }
+        StlOut {
+            text: String::from_utf8_lossy(&out).into_owned(),
+            width,
+            hl,
+            clicks: click_recs,
+        }
     }
 
     /// `eval_to_string_safe`: the value of an expression as a string, none after an error (the message is given).
@@ -1684,8 +2192,14 @@ impl Editor {
         }
         // `g:actual_curbuf` and `g:actual_curwin` are the current buffer and window, not those of the window the text is for.
         let (cur_win, cur_buf) = self.actual_cur.unwrap_or((self.win.id, self.buf.id));
-        self.set_global_var("actual_curbuf", super::script::Value::Str(cur_buf.to_string().into()));
-        self.set_global_var("actual_curwin", super::script::Value::Str(cur_win.to_string().into()));
+        self.set_global_var(
+            "actual_curbuf",
+            super::script::Value::Str(cur_buf.to_string().into()),
+        );
+        self.set_global_var(
+            "actual_curwin",
+            super::script::Value::Str(cur_win.to_string().into()),
+        );
         let r = self.eval(lua_item(expr));
         self.unset_global_var("actual_curbuf");
         self.unset_global_var("actual_curwin");
@@ -1713,7 +2227,9 @@ impl Editor {
     fn string_chk(&mut self, v: &super::script::Value) -> Option<String> {
         use super::script::Value;
         match v {
-            Value::Float(_) | Value::List(_) | Value::Dict(_) | Value::Bool(_) | Value::None => Some(v.encode(super::script::value::Enc::String).0),
+            Value::Float(_) | Value::List(_) | Value::Dict(_) | Value::Bool(_) | Value::None => {
+                Some(v.encode(super::script::value::Enc::String).0)
+            }
             _ => match self.to_string(v) {
                 Ok(s) => Some(s),
                 Err(m) => {
@@ -1733,7 +2249,9 @@ impl Editor {
     }
 
     pub(super) fn set_vim_var_nr(&self, name: &str, n: i64) {
-        self.vim_vars.borrow_mut().insert(name.into(), super::script::Value::Int(n));
+        self.vim_vars
+            .borrow_mut()
+            .insert(name.into(), super::script::Value::Int(n));
     }
 }
 
@@ -1745,7 +2263,11 @@ fn getdigits(b: &[u8], i: &mut usize, def: i32) -> i32 {
         n = (n * 10 + i64::from(b[*i] - b'0')).min(i64::from(i32::MAX) + 1);
         *i += 1;
     }
-    if *i == start || n > i64::from(i32::MAX) { def } else { n as i32 }
+    if *i == start || n > i64::from(i32::MAX) {
+        def
+    } else {
+        n as i32
+    }
 }
 
 use super::script::{Value, funcs::int, value::DictMap};
@@ -1779,14 +2301,29 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
         int(0)
     };
     let Value::Str(fmt) = &a[0] else {
-        return err(e, "Wrong type for argument 1 when calling nvim_eval_statusline, expecting String".into());
+        return err(
+            e,
+            "Wrong type for argument 1 when calling nvim_eval_statusline, expecting String".into(),
+        );
     };
     let Value::Dict(d) = &a[1] else {
         return err(e, "Wrong type for argument 2 when calling nvim_eval_statusline, expecting Dict(eval_statusline) *".into());
     };
     // The keys and their types (`api_dict_to_keydict`).
-    let items: Vec<(String, Value)> = d.borrow().iter().map(|(k, v)| (k.to_string(), v.clone())).collect();
-    let (mut winid, mut maxwidth, mut fillchar, mut highlights, mut use_winbar, mut use_tabline, mut stc_lnum) = (None, None, None, false, false, false, None);
+    let items: Vec<(String, Value)> = d
+        .borrow()
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.clone()))
+        .collect();
+    let (
+        mut winid,
+        mut maxwidth,
+        mut fillchar,
+        mut highlights,
+        mut use_winbar,
+        mut use_tabline,
+        mut stc_lnum,
+    ) = (None, None, None, false, false, false, None);
     let as_bool = |v: &Value| -> Option<bool> {
         match v {
             Value::Bool(b) => Some(*b),
@@ -1798,15 +2335,30 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
         match k.as_str() {
             "winid" => match v {
                 Value::Int(n) => winid = Some(*n),
-                _ => return err(e, format!("Invalid 'winid': expected Window, got {}", api_type(v))),
+                _ => {
+                    return err(
+                        e,
+                        format!("Invalid 'winid': expected Window, got {}", api_type(v)),
+                    );
+                }
             },
             "maxwidth" => match v {
                 Value::Int(n) => maxwidth = Some(*n),
-                _ => return err(e, format!("Invalid 'maxwidth': expected Integer, got {}", api_type(v))),
+                _ => {
+                    return err(
+                        e,
+                        format!("Invalid 'maxwidth': expected Integer, got {}", api_type(v)),
+                    );
+                }
             },
             "fillchar" => match v {
                 Value::Str(t) => fillchar = Some(t.to_string()),
-                _ => return err(e, format!("Invalid 'fillchar': expected String, got {}", api_type(v))),
+                _ => {
+                    return err(
+                        e,
+                        format!("Invalid 'fillchar': expected String, got {}", api_type(v)),
+                    );
+                }
             },
             "highlights" | "use_winbar" | "use_tabline" => match as_bool(v) {
                 Some(b) => match k.as_str() {
@@ -1818,15 +2370,24 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
             },
             "use_statuscol_lnum" => match v {
                 Value::Int(n) => stc_lnum = Some(*n),
-                _ => return err(e, format!("Invalid 'use_statuscol_lnum': expected Integer, got {}", api_type(v))),
+                _ => {
+                    return err(
+                        e,
+                        format!(
+                            "Invalid 'use_statuscol_lnum': expected Integer, got {}",
+                            api_type(v)
+                        ),
+                    );
+                }
             },
             _ => return err(e, format!("Invalid key: '{k}'")),
         }
     }
     if !fmt.starts_with("%!")
-        && let Some(m) = check_stl_option(fmt) {
-            return err(e, m);
-        }
+        && let Some(m) = check_stl_option(fmt)
+    {
+        return err(e, m);
+    }
     let fillchar = match &fillchar {
         Some(t) => {
             let mut it = t.chars();
@@ -1856,7 +2417,9 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
             use_bools += 1;
         }
         if use_bools > 1 {
-            return Err("Can only use one of 'use_winbar', 'use_tabline' and 'use_statuscol_lnum'".into());
+            return Err(
+                "Can only use one of 'use_winbar', 'use_tabline' and 'use_statuscol_lnum'".into(),
+            );
         }
         let mut stcp = None;
         let (mut stc_hl, mut scl_hl) = (String::new(), String::new());
@@ -1865,35 +2428,70 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
             let row = (lnum - 1) as usize;
             let rs = e.row_signs(row);
             let cul = e.win.opts.cul_number() && row == e.cursorline_row();
-            let cul_id = if cul { rs.as_ref().map_or(0, |r| r.cul_hl) } else { 0 };
+            let cul_id = if cul {
+                rs.as_ref().map_or(0, |r| r.cul_hl)
+            } else {
+                0
+            };
             scl_hl = if cul { "CursorLineSign" } else { "SignColumn" }.into();
             let num_id = rs.as_ref().map_or(0, |r| r.num_hl);
             stc_hl = if num_id != 0 {
-                e.hl_groups.group_name(num_id as i64).unwrap_or("").to_string()
+                e.hl_groups
+                    .group_name(num_id as i64)
+                    .unwrap_or("")
+                    .to_string()
             } else if cul {
                 "CursorLineNr".into()
             } else if e.win.opts.relativenumber {
-                if row < e.win.line { "LineNrAbove" } else { "LineNrBelow" }.into()
+                if row < e.win.line {
+                    "LineNrAbove"
+                } else {
+                    "LineNrBelow"
+                }
+                .into()
             } else {
                 "LineNr".into()
             };
-            let w = e.win_rects().iter().find(|(id, _)| *id == e.win.id).map_or(80, |(_, r)| r.w);
+            let w = e
+                .win_rects()
+                .iter()
+                .find(|(id, _)| *id == e.win.id)
+                .map_or(80, |(_, r)| r.w);
             let fdc = e.fdc_count().min(w.saturating_sub(1));
             // The line of the fold column is not set by the API: a fold never starts in it.
-            let fold_cells = if fdc > 0 { e.fold_column_text_for(lnum, 0, fdc) } else { String::new() };
-            stcp = Some(StatusCol { width: 0, sign_cul_id: cul_id, signs: rs, fdc, fold_cells });
+            let fold_cells = if fdc > 0 {
+                e.fold_column_text_for(lnum, 0, fdc)
+            } else {
+                String::new()
+            };
+            stcp = Some(StatusCol {
+                width: 0,
+                sign_cul_id: cul_id,
+                signs: rs,
+                fdc,
+                fold_cells,
+            });
             let rel = e.rel_lnum_pub(row).abs();
             e.set_vim_var_nr("lnum", lnum);
             e.set_vim_var_nr("relnum", rel);
             e.set_vim_var_nr("virtnum", 0);
         } else if fill == '\0' && !use_tabline {
             let current = e.actual_cur.is_none_or(|(w, _)| w == wid);
-            fill = if use_winbar { e.fillchar_pub("wbr", ' ') } else if current { e.fillchar_pub("stl", ' ') } else { e.fillchar_pub("stlnc", ' ') };
+            fill = if use_winbar {
+                e.fillchar_pub("wbr", ' ')
+            } else if current {
+                e.fillchar_pub("stl", ' ')
+            } else {
+                e.fillchar_pub("stlnc", ' ')
+            };
         }
         let width_default = if stc_lnum.is_some() {
             e.lead_cols() + e.num_cols(e.line_count(), e.win.rows)
         } else {
-            e.win_rects().iter().find(|(id, _)| *id == e.win.id).map_or(80, |(_, r)| r.w)
+            e.win_rects()
+                .iter()
+                .find(|(id, _)| *id == e.win.id)
+                .map_or(80, |(_, r)| r.w)
         };
         let maxwidth = maxwidth.map_or(width_default, |m| m.max(0) as usize);
         let out = e.build_stl_str_hl(&fmt, StlOpt::None, fill, maxwidth, stcp.as_mut(), false);
@@ -1915,7 +2513,10 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
                 dict(vec![
                     ("start", int(start as i64)),
                     ("group", Value::Str(group.to_string().into())),
-                    ("groups", Value::list(groups.into_iter().map(|g| Value::Str(g.into())).collect())),
+                    (
+                        "groups",
+                        Value::list(groups.into_iter().map(|g| Value::Str(g.into())).collect()),
+                    ),
                 ])
             };
             let mut list = Vec::new();
@@ -1926,7 +2527,10 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
                 let grp = if h.userhl == 0 {
                     dflt.clone()
                 } else if h.userhl < 0 {
-                    e.hl_groups.group_name(i64::from(-h.userhl)).unwrap_or("").to_string()
+                    e.hl_groups
+                        .group_name(i64::from(-h.userhl))
+                        .unwrap_or("")
+                        .to_string()
                 } else {
                     format!("User{}", h.userhl)
                 };
@@ -1935,7 +2539,11 @@ pub(in crate::editor) fn f_nvim_eval_statusline(e: &mut Editor, a: &[Value]) -> 
                     b'C' => grp.clone(),
                     _ => dflt.clone(),
                 };
-                let groups = if combine != grp { vec![combine, grp.clone()] } else { vec![grp.clone()] };
+                let groups = if combine != grp {
+                    vec![combine, grp.clone()]
+                } else {
+                    vec![grp.clone()]
+                };
                 list.push(rec(h.start, &grp, groups));
             }
             res.push(("highlights", Value::list(list)));
@@ -1955,7 +2563,12 @@ pub(super) fn get_trans_bufname(b: &super::buffers::Buffer) -> String {
     let name = if b.path.is_none() || b.opts.bt_nofilename() || b.opts.buftype.starts_with('q') {
         b.name()
     } else {
-        super::short_name(&b.path_name().unwrap_or_default(), &std::env::var("HOME").unwrap_or_default())
+        super::short_name(
+            &b.path_name().unwrap_or_default(),
+            &std::env::var("HOME").unwrap_or_default(),
+        )
     };
-    name.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect()
+    name.chars()
+        .map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string()))
+        .collect()
 }

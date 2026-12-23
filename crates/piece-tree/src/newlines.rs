@@ -107,7 +107,11 @@ pub(crate) fn copy_positions(bytes: &[u8]) -> (Vec<u8>, Vec<u32>) {
     });
     // SAFETY: every block wrote its bytes, so `[0, bytes.len())` is initialized.
     unsafe { copy.set_len(bytes.len()) };
-    debug_assert_eq!(out.len(), memchr_iter(b'\n', bytes).count(), "newline scan disagrees with memchr");
+    debug_assert_eq!(
+        out.len(),
+        memchr_iter(b'\n', bytes).count(),
+        "newline scan disagrees with memchr"
+    );
     (copy, out)
 }
 
@@ -158,7 +162,12 @@ fn normalize_append_by(out: &mut Vec<u8>, src: &[u8], mask: impl Fn(&[u8; 64], u
 /// `src` is valid for reads and `dst` for writes of `len` bytes, and either `dst == src` or the two
 /// ranges do not overlap.
 #[inline(always)]
-unsafe fn normalize_raw(src: *const u8, len: usize, dst: *mut u8, mask: impl Fn(&[u8; 64], u8) -> u64) -> usize {
+unsafe fn normalize_raw(
+    src: *const u8,
+    len: usize,
+    dst: *mut u8,
+    mask: impl Fn(&[u8; 64], u8) -> u64,
+) -> usize {
     let load = |at: usize| -> [u8; 64] {
         let mut b = [0u8; 64];
         if at + 64 <= len {
@@ -179,7 +188,10 @@ unsafe fn normalize_raw(src: *const u8, len: usize, dst: *mut u8, mask: impl Fn(
         // block, already loaded.
         unsafe {
             if w + 64 <= len {
-                ptr::write_unaligned(dst.add(w).cast::<[u8; 64]>(), *from.as_ptr().cast::<[u8; 64]>());
+                ptr::write_unaligned(
+                    dst.add(w).cast::<[u8; 64]>(),
+                    *from.as_ptr().cast::<[u8; 64]>(),
+                );
             } else {
                 ptr::copy(from.as_ptr(), dst.add(w), n);
             }
@@ -234,12 +246,16 @@ pub(crate) fn eol_counts(bytes: &[u8]) -> (usize, usize, usize) {
 fn eol_counts_by(bytes: &[u8], mask: impl Fn(&[u8; 64], u8) -> u64) -> (usize, usize, usize) {
     // `carry`: the previous block ended with `\r`, so a `\n` in lane 0 completes a `\r\n`.
     let (mut lf, mut cr, mut crlf, mut carry) = (0, 0, 0, 0u64);
-    blocks_by(bytes, |b| (mask(b, b'\n'), mask(b, b'\r')), |(n, c), _| {
-        lf += n.count_ones() as usize;
-        cr += c.count_ones() as usize;
-        crlf += (n & (c << 1 | carry)).count_ones() as usize;
-        carry = c >> 63;
-    });
+    blocks_by(
+        bytes,
+        |b| (mask(b, b'\n'), mask(b, b'\r')),
+        |(n, c), _| {
+            lf += n.count_ones() as usize;
+            cr += c.count_ones() as usize;
+            crlf += (n & (c << 1 | carry)).count_ones() as usize;
+            carry = c >> 63;
+        },
+    );
     (lf, cr, crlf)
 }
 
@@ -252,7 +268,11 @@ fn positions_by(bytes: &[u8], mask: impl Fn(&[u8; 64]) -> u64) -> Vec<u32> {
     // Cannot overflow `u32`: `base + 64 <= bytes.len() <= u32::MAX` after a full block.
     blocks_by(bytes, mask, |m, base| push_block(&mut out, m, base as u32));
     // Every test (all debug builds) checks the whole result against memchr's counter.
-    debug_assert_eq!(out.len(), memchr_iter(b'\n', bytes).count(), "newline scan disagrees with memchr");
+    debug_assert_eq!(
+        out.len(),
+        memchr_iter(b'\n', bytes).count(),
+        "newline scan disagrees with memchr"
+    );
     out
 }
 
@@ -329,7 +349,9 @@ fn byte_mask64_swar(block: &[u8; 64], byte: u8) -> u64 {
     }
     // The multiply gathers the 8 high bits (positions 7, 15, ..) into the top byte: bit `i` of
     // it is byte `i` of the word, with no overlapping partial products.
-    zero.iter().enumerate().fold(0, |m, (i, z)| m | ((z >> 7).wrapping_mul(0x0102_0408_1020_4080) >> 56) << (i * 8))
+    zero.iter().enumerate().fold(0, |m, (i, z)| {
+        m | ((z >> 7).wrapping_mul(0x0102_0408_1020_4080) >> 56) << (i * 8)
+    })
 }
 
 /// Bit `i` of the result is set when byte `i` of `block` is `byte`.
@@ -352,7 +374,10 @@ fn byte_mask64(block: &[u8; 64], byte: u8) -> u64 {
         const WEIGHTS: [u8; 16] = [1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128];
         let w = vld1q_u8(WEIGHTS.as_ptr());
         // Three pairwise adds fold 4 x 16 weighted lane bytes into 8 bytes = the 64-bit mask.
-        let s = vpaddq_u8(vpaddq_u8(vandq_u8(e0, w), vandq_u8(e1, w)), vpaddq_u8(vandq_u8(e2, w), vandq_u8(e3, w)));
+        let s = vpaddq_u8(
+            vpaddq_u8(vandq_u8(e0, w), vandq_u8(e1, w)),
+            vpaddq_u8(vandq_u8(e2, w), vandq_u8(e3, w)),
+        );
         let s = vpaddq_u8(s, s);
         vgetq_lane_u64(vreinterpretq_u64_u8(s), 0)
     }
@@ -387,7 +412,12 @@ mod tests {
     use crate::test_util::Rng;
 
     fn naive(bytes: &[u8]) -> Vec<u32> {
-        bytes.iter().enumerate().filter(|&(_, &b)| b == b'\n').map(|(i, _)| i as u32).collect()
+        bytes
+            .iter()
+            .enumerate()
+            .filter(|&(_, &b)| b == b'\n')
+            .map(|(i, _)| i as u32)
+            .collect()
     }
 
     /// Bytes next to `\n` in value or bit pattern must never match: 0x0B, 0x8A (high bit set), 0xFF, 0.
@@ -400,22 +430,42 @@ mod tests {
     const LARGE: usize = 1_003;
 
     fn random_bytes(rng: &mut Rng, len: usize, one_in: usize) -> Vec<u8> {
-        (0..len).map(|_| if rng.below(one_in) == 0 { b'\n' } else { NOISE[rng.below(NOISE.len())] }).collect()
+        (0..len)
+            .map(|_| {
+                if rng.below(one_in) == 0 {
+                    b'\n'
+                } else {
+                    NOISE[rng.below(NOISE.len())]
+                }
+            })
+            .collect()
     }
 
     /// The public entry (native mask) and the portable mask must both give the naive result.
     fn check_all(bytes: &[u8], what: &str) {
         let expected = naive(bytes);
         assert_eq!(positions(bytes), expected, "native mask, {what}");
-        assert_eq!(copy_positions(bytes), (bytes.to_vec(), expected.clone()), "copy, {what}");
-        assert_eq!(positions_by(bytes, mask64_swar), expected, "swar mask, {what}");
+        assert_eq!(
+            copy_positions(bytes),
+            (bytes.to_vec(), expected.clone()),
+            "copy, {what}"
+        );
+        assert_eq!(
+            positions_by(bytes, mask64_swar),
+            expected,
+            "swar mask, {what}"
+        );
         let collect = |mask: &dyn Fn(&[u8; 64]) -> u64| {
             let mut got = Vec::new();
             each_by(bytes, mask, |i| got.push(i as u32));
             got
         };
         assert_eq!(collect(&mask64), expected, "callback, native mask, {what}");
-        assert_eq!(collect(&mask64_swar), expected, "callback, swar mask, {what}");
+        assert_eq!(
+            collect(&mask64_swar),
+            expected,
+            "callback, swar mask, {what}"
+        );
         let mut via_public = Vec::new();
         positions_callback(bytes, |i| via_public.push(i as u32));
         assert_eq!(via_public, expected, "positions_callback, {what}");
@@ -430,7 +480,11 @@ mod tests {
     /// Under Miri only the lengths next to a block boundary: every length took 258 s.
     #[cfg(miri)]
     fn lengths() -> Vec<usize> {
-        (0..=17).chain([31, 32, 33, 47, 48, 49, 63, 64, 65, 127, 128, 129, 255, 256, 257]).collect()
+        (0..=17)
+            .chain([
+                31, 32, 33, 47, 48, 49, 63, 64, 65, 127, 128, 129, 255, 256, 257,
+            ])
+            .collect()
     }
 
     #[test]
@@ -439,7 +493,10 @@ mod tests {
         // Densities from all newlines to none (the empty-block early out) and one per block or two.
         for len in lengths() {
             for one_in in [1, 2, 5, 64, 100, 1_000_000] {
-                check_all(&random_bytes(&mut rng, len, one_in), &format!("len {len}, one in {one_in}"));
+                check_all(
+                    &random_bytes(&mut rng, len, one_in),
+                    &format!("len {len}, one in {one_in}"),
+                );
             }
         }
     }
@@ -450,7 +507,10 @@ mod tests {
         // Source-like density (one in ~35), dense (the >8 hits path and capacity growth), and long
         // lines (mostly empty blocks).
         for one_in in [35, 3, 1000] {
-            check_all(&random_bytes(&mut rng, LARGE, one_in), &format!("one in {one_in}"));
+            check_all(
+                &random_bytes(&mut rng, LARGE, one_in),
+                &format!("one in {one_in}"),
+            );
         }
         assert_eq!(positions(b""), Vec::<u32>::new());
     }
@@ -461,10 +521,20 @@ mod tests {
     fn check_lanes(mask: impl Fn(&[u8; 64], u8) -> u64) {
         let mut rng = Rng(3);
         for byte in *b"\n\r" {
-            let noise = [byte + 1, byte - 1, byte | 0x80, 0xFF, 0x00, b'a', b'\n' ^ b'\r' ^ byte];
+            let noise = [
+                byte + 1,
+                byte - 1,
+                byte | 0x80,
+                0xFF,
+                0x00,
+                b'a',
+                b'\n' ^ b'\r' ^ byte,
+            ];
             for lane in 0..64 {
                 let mut block = [0u8; 64];
-                block.iter_mut().for_each(|b| *b = noise[rng.below(noise.len())]);
+                block
+                    .iter_mut()
+                    .for_each(|b| *b = noise[rng.below(noise.len())]);
                 block[lane] = byte;
                 assert_eq!(mask(&block, byte), 1 << lane, "byte {byte}, lane {lane}");
             }
@@ -496,7 +566,10 @@ mod tests {
     /// Both entries with both masks; `from` > 0 keeps a prefix untouched in place.
     fn check_normalize(b: &[u8], what: &str) {
         let want = naive_normalize(b);
-        for (name, mask) in [("native", &byte_mask64 as &dyn Fn(&[u8; 64], u8) -> u64), ("swar", &byte_mask64_swar)] {
+        for (name, mask) in [
+            ("native", &byte_mask64 as &dyn Fn(&[u8; 64], u8) -> u64),
+            ("swar", &byte_mask64_swar),
+        ] {
             let mut v = b.to_vec();
             normalize_in_place_by(&mut v, 0, mask);
             assert_eq!(v, want, "in place, {name}, {what}");
@@ -521,7 +594,13 @@ mod tests {
         for len in lengths() {
             for density in [1, 3, 40, 1_000_000] {
                 let b: Vec<u8> = (0..len)
-                    .map(|_| if rng.below(density) == 0 { BYTES[rng.below(2)] } else { BYTES[2 + rng.below(3)] })
+                    .map(|_| {
+                        if rng.below(density) == 0 {
+                            BYTES[rng.below(2)]
+                        } else {
+                            BYTES[2 + rng.below(3)]
+                        }
+                    })
                     .collect();
                 check_normalize(&b, &format!("len {len}, one in {density}"));
             }
@@ -534,13 +613,23 @@ mod tests {
         check_normalize(&b, "split pairs");
         check_normalize(&[b'\r'; 200], "all cr");
         check_normalize(&b"\r\n".repeat(150), "all crlf");
-        check_normalize(&random_bytes(&mut rng, LARGE, 35).iter().map(|&c| if c == 0x0B { b'\r' } else { c }).collect::<Vec<_>>(), "large");
+        check_normalize(
+            &random_bytes(&mut rng, LARGE, 35)
+                .iter()
+                .map(|&c| if c == 0x0B { b'\r' } else { c })
+                .collect::<Vec<_>>(),
+            "large",
+        );
     }
 
     /// `(\n, \r, \r\n)` counted byte by byte.
     fn naive_eol(b: &[u8]) -> (usize, usize, usize) {
         let count = |x| b.iter().filter(|&&c| c == x).count();
-        (count(b'\n'), count(b'\r'), b.windows(2).filter(|w| w == b"\r\n").count())
+        (
+            count(b'\n'),
+            count(b'\r'),
+            b.windows(2).filter(|w| w == b"\r\n").count(),
+        )
     }
 
     #[test]

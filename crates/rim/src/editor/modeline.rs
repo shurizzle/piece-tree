@@ -25,7 +25,13 @@ fn try_getdigits(b: &[u8], mut e: usize) -> (usize, Option<i64>) {
     let mut n: Option<i64> = Some(0);
     while let Some(d) = b.get(i).filter(|c| c.is_ascii_digit()) {
         let d = i64::from(d - b'0');
-        n = n.and_then(|n| n.checked_mul(10)).and_then(|n| if neg { n.checked_sub(d) } else { n.checked_add(d) });
+        n = n.and_then(|n| n.checked_mul(10)).and_then(|n| {
+            if neg {
+                n.checked_sub(d)
+            } else {
+                n.checked_add(d)
+            }
+        });
         i += 1;
     }
     if i > start {
@@ -45,12 +51,19 @@ fn find_modeline(b: &[u8]) -> Option<usize> {
             }
             // Accept both "vim" and "Vim".
             if (b[s] == b'v' || b[s] == b'V') && at(s + 1) == b'i' && at(s + 2) == b'm' {
-                let e = if matches!(at(s + 3), b'<' | b'=' | b'>') { s + 4 } else { s + 3 };
+                let e = if matches!(at(s + 3), b'<' | b'=' | b'>') {
+                    s + 4
+                } else {
+                    s + 3
+                };
                 let (e, vers) = try_getdigits(b, e);
                 // Overflow: `continue` skips `prev = *s` too.
                 let Some(vers) = vers else { continue };
                 let after = b.get(e + 1..).unwrap_or(&[]);
-                let white = after.iter().position(|&c| c != b' ' && c != b'\t').unwrap_or(after.len());
+                let white = after
+                    .iter()
+                    .position(|&c| c != b' ' && c != b'\t')
+                    .unwrap_or(after.len());
                 let c3 = at(s + 3);
                 if at(e) == b':'
                     && (b[s] != b'V' || after[white..].starts_with(b"set"))
@@ -85,7 +98,11 @@ impl Editor {
             lnum += 1;
         }
         let mut lnum = count;
-        while self.buf.opts.modeline && lnum > 0 && lnum > nmlines && lnum > count.saturating_sub(nmlines) {
+        while self.buf.opts.modeline
+            && lnum > 0
+            && lnum > nmlines
+            && lnum > count.saturating_sub(nmlines)
+        {
             if !self.chk_modeline(lnum) {
                 nmlines = 0;
             }
@@ -96,7 +113,9 @@ impl Editor {
     /// `chk_modeline`: line `lnum` (1-based) set the options of its modeline; false on an error.
     fn chk_modeline(&mut self, lnum: usize) -> bool {
         let line = self.buf.doc.text().line(lnum - 1).into_owned();
-        let Some(mut s) = find_modeline(line.as_bytes()) else { return true };
+        let Some(mut s) = find_modeline(line.as_bytes()) else {
+            return true;
+        };
         // Skip over "ex:", "vi:" or "vim:".
         let b = line.as_bytes();
         loop {

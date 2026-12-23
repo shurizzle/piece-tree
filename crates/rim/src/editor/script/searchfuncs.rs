@@ -49,7 +49,10 @@ impl Pat {
         let ic = o.ignorecase && !(smartcase && o.smartcase && pat.chars().any(char::is_uppercase));
         let full = format!("(?m){}{pat}", if ic { "(?i)" } else { "" });
         let bad = || format!("E383: Invalid search string: {pat}");
-        Ok(Pat { re: Regex::new(&full).map_err(|_| bad())?, groups: regex::Regex::new(&full).map_err(|_| bad())? })
+        Ok(Pat {
+            re: Regex::new(&full).map_err(|_| bad())?,
+            groups: regex::Regex::new(&full).map_err(|_| bad())?,
+        })
     }
 }
 
@@ -92,7 +95,11 @@ impl Search<'_> {
 
     /// The text of line `lnum` (1-based); empty past the last line.
     fn line(&self, lnum: usize) -> std::borrow::Cow<'_, str> {
-        if lnum == 0 || lnum > self.line_count() { "".into() } else { self.text.line(lnum - 1) }
+        if lnum == 0 || lnum > self.line_count() {
+            "".into()
+        } else {
+            self.text.line(lnum - 1)
+        }
     }
 
     fn passed(&self) -> bool {
@@ -111,13 +118,20 @@ impl Search<'_> {
         let start = self.text.line_to_offset(lnum - 1);
         let end = self.text.line_end(lnum - 1);
         let from = (start + col).min(end);
-        let Some(m) = self.text.find_from(&self.pat.re, from) else { return Err(None) };
+        let Some(m) = self.text.find_from(&self.pat.re, from) else {
+            return Err(None);
+        };
         // A match from the next line on is not this line's; one on the line break is (`$`, `\n`).
         if m.start > end {
             return Err(Some(self.pos(m.start).0));
         }
         let (el, ec) = self.pos(m.end);
-        Ok(Found { start: (0, m.start - start), end: (el - lnum, ec), nmatched: el - lnum + 1, abs: (m.start, m.end) })
+        Ok(Found {
+            start: (0, m.start - start),
+            end: (el - lnum, ec),
+            nmatched: el - lnum + 1,
+            abs: (m.start, m.end),
+        })
     }
 
     /// The last line at or above `lnum` (1-based) where a match starts, for a backward walk to go there at once.
@@ -125,7 +139,10 @@ impl Search<'_> {
         let end = self.text.line_end(lnum - 1);
         let m = if end == self.text.len() {
             // The last line: a match may start at the very end of the text (`$`).
-            self.text.find_from(&self.pat.re, end).filter(|m| m.start == end).or_else(|| self.text.rfind_before(&self.pat.re, end))
+            self.text
+                .find_from(&self.pat.re, end)
+                .filter(|m| m.start == end)
+                .or_else(|| self.text.rfind_before(&self.pat.re, end))
         } else {
             self.text.rfind_before(&self.pat.re, end + 1)
         }?;
@@ -135,15 +152,24 @@ impl Search<'_> {
     /// `first_submatch`: the number of the first group that took part in the match, 0 for none.
     fn first_submatch(&self, f: &Found) -> usize {
         let l0 = self.text.offset_to_line(f.abs.0);
-        let (a, b) = (self.text.line_to_offset(l0), self.text.line_end(self.text.offset_to_line(f.abs.1)));
+        let (a, b) = (
+            self.text.line_to_offset(l0),
+            self.text.line_end(self.text.offset_to_line(f.abs.1)),
+        );
         let hay = self.text.slice(a..b);
-        let Some(c) = self.pat.groups.captures_at(&hay, f.abs.0 - a) else { return 0 };
+        let Some(c) = self.pat.groups.captures_at(&hay, f.abs.0 - a) else {
+            return 0;
+        };
         (1..c.len()).find(|&i| c.get(i).is_some()).unwrap_or(0)
     }
 
     /// The bytes of the cluster at `col` of `line` (`utfc_ptr2len`), 0 at the end.
     fn clen(line: &str, col: usize) -> usize {
-        if col >= line.len() { 0 } else { graphemes::next(line, col) - col }
+        if col >= line.len() {
+            0
+        } else {
+            graphemes::next(line, col) - col
+        }
     }
 
     /// `searchit` with a count of 1: the match after (or before) `pos`, which it moves there; the number of the first group that
@@ -154,11 +180,19 @@ impl Search<'_> {
             0
         } else if pos.0 >= 1 && pos.0 <= count && pos.1 < MAXCOL - 2 {
             let line = self.line(pos.0);
-            if line.len() <= pos.1 { 1 } else { Self::clen(&line, pos.1) }
+            if line.len() <= pos.1 {
+                1
+            } else {
+                Self::clen(&line, pos.1)
+            }
         } else {
             1
         };
-        let extra_col = if forward == options.start { 0 } else { start_char_len };
+        let extra_col = if forward == options.start {
+            0
+        } else {
+            start_char_len
+        };
         let start_pos = *pos;
         let mut at_first_line = true;
         if pos.0 == 0 {
@@ -177,18 +211,39 @@ impl Search<'_> {
         for wrapped in [false, true] {
             while lnum > 0 && lnum as usize <= count {
                 let l = lnum as usize;
-                if self.stop_lnum != 0 && (if forward { l > self.stop_lnum } else { l < self.stop_lnum }) {
+                if self.stop_lnum != 0
+                    && (if forward {
+                        l > self.stop_lnum
+                    } else {
+                        l < self.stop_lnum
+                    })
+                {
                     break;
                 }
                 if self.passed() {
                     self.timed_out = true;
                     break;
                 }
-                let col = if at_first_line && options.col { pos.1 } else { 0 };
+                let col = if at_first_line && options.col {
+                    pos.1
+                } else {
+                    0
+                };
                 let mut next = lnum + dir;
                 match self.exec(l, col) {
                     Ok(m) => {
-                        if let Some(r) = self.take_match(pos, l, m, forward, at_first_line, wrapped, start_pos, extra_col, options, &mut first_match) {
+                        if let Some(r) = self.take_match(
+                            pos,
+                            l,
+                            m,
+                            forward,
+                            at_first_line,
+                            wrapped,
+                            start_pos,
+                            extra_col,
+                            options,
+                            &mut first_match,
+                        ) {
                             return Some(r);
                         }
                     }
@@ -200,7 +255,13 @@ impl Search<'_> {
                         } else {
                             self.last_line_with_match(l).map_or(0, |s| s as isize)
                         };
-                        if wrapped && (if forward { (lnum..target).contains(&(start_pos.0 as isize)) } else { (target + 1..=lnum).contains(&(start_pos.0 as isize)) }) {
+                        if wrapped
+                            && (if forward {
+                                (lnum..target).contains(&(start_pos.0 as isize))
+                            } else {
+                                (target + 1..=lnum).contains(&(start_pos.0 as isize))
+                            })
+                        {
                             break;
                         }
                         if (forward && target > lnum + 1) || (!forward && target < lnum - 1) {
@@ -242,7 +303,11 @@ impl Search<'_> {
         let count = self.line_count();
         let mut submatch_of = m;
         if forward && at_first_line {
-            let mut ptr = if l + m.start.0 > count { String::new() } else { self.line(l + m.start.0).into_owned() };
+            let mut ptr = if l + m.start.0 > count {
+                String::new()
+            } else {
+                self.line(l + m.start.0).into_owned()
+            };
             loop {
                 if m.start.0 != 0 {
                     break;
@@ -250,7 +315,8 @@ impl Search<'_> {
                 let before = if options.end && *first_match {
                     m.nmatched == 1 && (m.end.1 as isize - 1) < (start_pos.1 + extra_col) as isize
                 } else {
-                    (m.start.1 as isize - isize::from(m.start.1 >= ptr.len())) < (start_pos.1 + extra_col) as isize
+                    (m.start.1 as isize - isize::from(m.start.1 >= ptr.len()))
+                        < (start_pos.1 + extra_col) as isize
                 };
                 if !before {
                     break;
@@ -293,9 +359,12 @@ impl Search<'_> {
             let mut ptr = self.line(l).into_owned();
             loop {
                 let earlier = if options.end {
-                    l + cur.end.0 < start_pos.0 || (l + cur.end.0 == start_pos.0 && (cur.end.1 as isize - 1) < (start_pos.1 + extra_col) as isize)
+                    l + cur.end.0 < start_pos.0
+                        || (l + cur.end.0 == start_pos.0
+                            && (cur.end.1 as isize - 1) < (start_pos.1 + extra_col) as isize)
                 } else {
-                    l + cur.start.0 < start_pos.0 || (l + cur.start.0 == start_pos.0 && cur.start.1 < start_pos.1 + extra_col)
+                    l + cur.start.0 < start_pos.0
+                        || (l + cur.start.0 == start_pos.0 && cur.start.1 < start_pos.1 + extra_col)
                 };
                 if wrapped || earlier {
                     ok = true;
@@ -309,13 +378,21 @@ impl Search<'_> {
                         break;
                     }
                     let c = cur.end.1;
-                    if c == cur.start.1 && c < ptr.len() { c + Self::clen(&ptr, c) } else { c }
+                    if c == cur.start.1 && c < ptr.len() {
+                        c + Self::clen(&ptr, c)
+                    } else {
+                        c
+                    }
                 } else {
                     if cur.start.0 > 0 {
                         break;
                     }
                     let c = cur.start.1;
-                    if c < ptr.len() { c + Self::clen(&ptr, c) } else { c }
+                    if c < ptr.len() {
+                        c + Self::clen(&ptr, c)
+                    } else {
+                        c
+                    }
                 };
                 if matchcol >= ptr.len() {
                     if self.passed() {
@@ -324,7 +401,13 @@ impl Search<'_> {
                     break;
                 }
                 match self.exec(l + cur.start.0, matchcol) {
-                    Ok(n) => cur = Found { start: (n.start.0 + cur.start.0, n.start.1), end: (n.end.0 + cur.start.0, n.end.1), ..n },
+                    Ok(n) => {
+                        cur = Found {
+                            start: (n.start.0 + cur.start.0, n.start.1),
+                            end: (n.end.0 + cur.start.0, n.end.1),
+                            ..n
+                        }
+                    }
                     Err(_) => {
                         if self.passed() {
                             ok = false;
@@ -338,7 +421,11 @@ impl Search<'_> {
                 return None;
             }
         }
-        self.end_pos = if options.end && m.start != m.end { (l + m.start.0, m.start.1) } else { (l + m.end.0, m.end.1) };
+        self.end_pos = if options.end && m.start != m.end {
+            (l + m.start.0, m.start.1)
+        } else {
+            (l + m.end.0, m.end.1)
+        };
         if options.end && !(m.start.0 == m.end.0 && m.start.1 == m.end.1) {
             *pos = (l + m.end.0, m.end.1);
             if m.end.1 == 0 {
@@ -369,7 +456,10 @@ impl Editor {
     /// The cursor as a `pos_T`.
     fn cursor_pos(&self) -> Pos {
         let l = self.win.line;
-        (l + 1, graphemes::byte_of(&self.buf.doc.text().line(l), self.win.col))
+        (
+            l + 1,
+            graphemes::byte_of(&self.buf.doc.text().line(l), self.win.col),
+        )
     }
 
     /// Puts the cursor at a `pos_T`, on the cluster that holds the byte (`check_cursor` follows).
@@ -402,7 +492,12 @@ fn valid_skip(v: Option<&Value>) -> bool {
 }
 
 /// `get_search_arg`: the direction (true forward) and the flags; None after an error (given). `w` and `W` set `wrap`.
-fn get_search_arg(e: &mut Editor, v: Option<&Value>, flags: Option<&mut Sp>, wrap: &mut bool) -> Option<bool> {
+fn get_search_arg(
+    e: &mut Editor,
+    v: Option<&Value>,
+    flags: Option<&mut Sp>,
+    wrap: &mut bool,
+) -> Option<bool> {
     let Some(v) = v else { return Some(true) };
     let s = e.str_chk(v)?;
     let mut forward = true;
@@ -446,8 +541,14 @@ fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) 
     let pat = e.tv_str(&a[0]);
     // (`p_ws`, unless the flags say otherwise.)
     let mut wrap = e.buf.opts.wrapscan;
-    let Some(forward) = get_search_arg(e, a.get(1), Some(flags), &mut wrap) else { return 0 };
-    let options = Opts { start: flags.start, end: flags.end, col: flags.column };
+    let Some(forward) = get_search_arg(e, a.get(1), Some(flags), &mut wrap) else {
+        return 0;
+    };
+    let options = Opts {
+        start: flags.start,
+        end: flags.end,
+        col: flags.column,
+    };
     let (mut lnum_stop, mut time_limit, mut use_skip) = (0, 0, false);
     if a.len() > 2 {
         lnum_stop = i64::from(e.nr_chk(&a[2]).unwrap_or(-1) as i32);
@@ -470,7 +571,16 @@ fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) 
     let Some(p) = compile(e, &pat) else { return 0 };
     let text = e.buf.doc.text().clone();
     let from_match_end = e.buf.opts.cpoptions.contains('c');
-    let mut s = Search { text: &text, pat: &p, wrap, stop_lnum: lnum_stop as usize, deadline: deadline(time_limit), timed_out: false, from_match_end, end_pos: (0, 0) };
+    let mut s = Search {
+        text: &text,
+        pat: &p,
+        wrap,
+        stop_lnum: lnum_stop as usize,
+        deadline: deadline(time_limit),
+        timed_out: false,
+        from_match_end,
+        end_pos: (0, 0),
+    };
     let save_cursor = e.cursor_pos();
     let mut pos = save_cursor;
     let mut firstpos: Pos = (0, 0);
@@ -503,7 +613,11 @@ fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) 
     }
     let mut retval = 0;
     if let Some(sub) = found {
-        retval = if flags.subpat { sub as i64 } else { pos.0 as i64 };
+        retval = if flags.subpat {
+            sub as i64
+        } else {
+            pos.0 as i64
+        };
         if flags.setpcmark {
             e.set_jump();
         }
@@ -550,7 +664,11 @@ pub(super) fn f_search(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_searchpos(e: &mut Editor, a: &[Value]) -> Value {
     let (mut mp, mut flags) = ((0, 0), Sp::default());
     let n = search_cmn(e, a, &mut mp, &mut flags);
-    let (l, c) = if n > 0 { (mp.0 as i64, mp.1 as i64) } else { (0, 0) };
+    let (l, c) = if n > 0 {
+        (mp.0 as i64, mp.1 as i64)
+    } else {
+        (0, 0)
+    };
     let mut v = vec![int(l), int(c)];
     if flags.subpat {
         v.push(int(n));
@@ -560,11 +678,17 @@ pub(super) fn f_searchpos(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `searchpair_cmn`: the arguments of `searchpair()` and `searchpairpos()` checked, then `do_searchpair`.
 fn searchpair_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos) -> i64 {
-    let (Some(spat), Some(mpat), Some(epat)) = (e.str_chk(&a[0]), e.str_chk(&a[1]), e.str_chk(&a[2])) else { return 0 };
+    let (Some(spat), Some(mpat), Some(epat)) =
+        (e.str_chk(&a[0]), e.str_chk(&a[1]), e.str_chk(&a[2]))
+    else {
+        return 0;
+    };
     let mut flags = Sp::default();
     // (`p_ws`, unless the flags say otherwise.)
     let mut wrap = e.buf.opts.wrapscan;
-    let Some(forward) = get_search_arg(e, a.get(3), Some(&mut flags), &mut wrap) else { return 0 };
+    let Some(forward) = get_search_arg(e, a.get(3), Some(&mut flags), &mut wrap) else {
+        return 0;
+    };
     if flags.end || flags.subpat || (flags.nomove && flags.setpcmark) {
         let f = e.tv_str(&a[3]);
         e.error(format!("E475: Invalid argument: {f}"));
@@ -574,7 +698,11 @@ fn searchpair_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos) -> i64 {
         wrap = false;
     }
     let (mut lnum_stop, mut time_limit) = (0, 0);
-    let skip = if a.len() > 4 { Some(a[4].clone()) } else { None };
+    let skip = if a.len() > 4 {
+        Some(a[4].clone())
+    } else {
+        None
+    };
     if a.len() > 5 {
         lnum_stop = i64::from(e.nr_chk(&a[5]).unwrap_or(-1) as i32);
         if lnum_stop < 0 {
@@ -591,16 +719,40 @@ fn searchpair_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos) -> i64 {
             }
         }
     }
-    do_searchpair(e, (&spat, &mpat, &epat), forward, wrap, skip.as_ref(), flags, match_pos, lnum_stop as usize, time_limit)
+    do_searchpair(
+        e,
+        (&spat, &mpat, &epat),
+        forward,
+        wrap,
+        skip.as_ref(),
+        flags,
+        match_pos,
+        lnum_stop as usize,
+        time_limit,
+    )
 }
 
 /// `do_searchpair`: the match of the pair around the cursor, skipping nested pairs; the line (or with `m` the count), 0 for none
 /// and -1 when the skip expression failed.
 #[allow(clippy::too_many_arguments)]
-fn do_searchpair(e: &mut Editor, (spat, mpat, epat): (&str, &str, &str), forward: bool, wrap: bool, skip: Option<&Value>, flags: Sp, match_pos: &mut Pos, lnum_stop: usize, time_limit: i64) -> i64 {
+fn do_searchpair(
+    e: &mut Editor,
+    (spat, mpat, epat): (&str, &str, &str),
+    forward: bool,
+    wrap: bool,
+    skip: Option<&Value>,
+    flags: Sp,
+    match_pos: &mut Pos,
+    lnum_stop: usize,
+    time_limit: i64,
+) -> i64 {
     // pat2 finds the start and the end (in nested pairs), pat3 the middle too (in the top pair). 'cpoptions' is empty here.
     let pat2 = format!("({spat})|({epat})");
-    let pat3 = if mpat.is_empty() { pat2.clone() } else { format!("({spat})|({epat})|({mpat})") };
+    let pat3 = if mpat.is_empty() {
+        pat2.clone()
+    } else {
+        format!("({spat})|({epat})|({mpat})")
+    };
     let compile = |e: &mut Editor, p: &str| match Pat::new(e, p, true) {
         Ok(p) => Some(p),
         Err(_) => {
@@ -608,27 +760,47 @@ fn do_searchpair(e: &mut Editor, (spat, mpat, epat): (&str, &str, &str), forward
             None
         }
     };
-    let (Some(p2), Some(p3)) = (compile(e, &pat2), compile(e, &pat3)) else { return 0 };
+    let (Some(p2), Some(p3)) = (compile(e, &pat2), compile(e, &pat3)) else {
+        return 0;
+    };
     let use_skip = valid_skip(skip);
     let text = e.buf.doc.text().clone();
     let dl = deadline(time_limit);
     let save_cursor = e.cursor_pos();
     let mut pos = save_cursor;
     let (mut firstpos, mut foundpos): (Pos, Pos) = ((0, 0), (0, 0));
-    let mut options = Opts { start: flags.start, ..Opts::default() };
+    let mut options = Opts {
+        start: flags.start,
+        ..Opts::default()
+    };
     let mut inner = false;
     let (mut nest, mut retval) = (1i64, 0i64);
     loop {
         let pat = if inner { &p2 } else { &p3 };
-        let mut s = Search { text: &text, pat, wrap, stop_lnum: lnum_stop, deadline: dl, timed_out: false, from_match_end: false, end_pos: (0, 0) };
+        let mut s = Search {
+            text: &text,
+            pat,
+            wrap,
+            stop_lnum: lnum_stop,
+            deadline: dl,
+            timed_out: false,
+            from_match_end: false,
+            end_pos: (0, 0),
+        };
         let n = s.searchit(&mut pos, forward, options);
-        let Some(n) = n.filter(|_| !(firstpos.0 != 0 && pos == firstpos)) else { break };
+        let Some(n) = n.filter(|_| !(firstpos.0 != 0 && pos == firstpos)) else {
+            break;
+        };
         if firstpos.0 == 0 {
             firstpos = pos;
         }
         if pos == foundpos {
             // The same match again (a `\zs` at the end of a pattern searching backward): one char on.
-            pos = if forward { incl(&text, pos) } else { decl(&text, pos) };
+            pos = if forward {
+                incl(&text, pos)
+            } else {
+                decl(&text, pos)
+            };
         }
         foundpos = pos;
         options.start = false;
@@ -689,7 +861,11 @@ fn incl(text: &Text, (l, c): Pos) -> Pos {
             return (l, n);
         }
     }
-    if l < text.line_count() { (l + 1, 0) } else { (l, c) }
+    if l < text.line_count() {
+        (l + 1, 0)
+    } else {
+        (l, c)
+    }
 }
 
 /// `decl`: one char back, to the end of the line above at the start of one.
@@ -698,7 +874,11 @@ fn decl(text: &Text, (l, c): Pos) -> Pos {
         let line = text.line(l - 1);
         return (l, graphemes::prev(&line, c.min(line.len())));
     }
-    if l > 1 { (l - 1, text.line(l - 2).len()) } else { (l, c) }
+    if l > 1 {
+        (l - 1, text.line(l - 2).len())
+    } else {
+        (l, c)
+    }
 }
 
 /// `current_search` of `gn` and `gN` (and `dgn`...): the next (previous) match of the last search pattern, or the one under the cursor,
@@ -707,7 +887,9 @@ fn decl(text: &Text, (l, c): Pos) -> Pos {
 pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: bool) -> bool {
     let visual = matches!(e.mode, crate::editor::Mode::Visual(_));
     // ('selection' exclusive: the cursor one char past the end of the area is the caller's to correct first.)
-    let Some(p) = compile(e, "") else { return false };
+    let Some(p) = compile(e, "") else {
+        return false;
+    };
     let text = e.buf.doc.text().clone();
     let cursor = e.cursor_pos();
     let to_pos_t = |(l, c): crate::editor::Pos| (l + 1, graphemes::byte_of(&text.line(l), c));
@@ -715,10 +897,23 @@ pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: b
     let skip_first_backward = forward && visual && cursor < anchor;
     let mut pos = cursor;
     if visual {
-        pos = if forward { inc_vim(&text, pos, true) } else { dec_vim(&text, pos, true) };
+        pos = if forward {
+            inc_vim(&text, pos, true)
+        } else {
+            dec_vim(&text, pos, true)
+        };
     }
     let wrap = e.buf.opts.wrapscan;
-    let mut s = Search { text: &text, pat: &p, wrap, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: e.buf.opts.cpoptions.contains('c'), end_pos: (0, 0) };
+    let mut s = Search {
+        text: &text,
+        pat: &p,
+        wrap,
+        stop_lnum: 0,
+        deadline: None,
+        timed_out: false,
+        from_match_end: e.buf.opts.cpoptions.contains('c'),
+        end_pos: (0, 0),
+    };
     // `is_zero_width`: the first match of the text, from its start.
     let mut z = (0, 0);
     if s.searchit(&mut z, true, Opts::default()).is_none() {
@@ -735,7 +930,10 @@ pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: b
         }
         // The trick is to search backward first and then forward, so that a match under the cursor is found (`gN` the other way).
         let dir = if forward { i == 1 } else { i == 0 };
-        let opts = Opts { end: !dir && !zero_width, ..Opts::default() };
+        let opts = Opts {
+            end: !dir && !zero_width,
+            ..Opts::default()
+        };
         end_pos = pos;
         // (No wrapping in the first round.)
         s.wrap = i == 1 && wrap;
@@ -752,7 +950,11 @@ pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: b
             return false;
         } else {
             // From the other end of the text.
-            pos = if forward { (0, 0) } else { (text.line_count(), text.line(text.line_count() - 1).len()) };
+            pos = if forward {
+                (0, 0)
+            } else {
+                (text.line_count(), text.line(text.line_count() - 1).len())
+            };
         }
     }
     let from_pos_t = |(l, c): Pos| {
@@ -764,7 +966,11 @@ pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: b
     let mut va = if visual { anchor } else { start_pos };
     let mut cur = end_pos;
     if va < end_pos && forward {
-        cur = if skip_first_backward { pos } else { dec_vim(&text, cur, false) };
+        cur = if skip_first_backward {
+            pos
+        } else {
+            dec_vim(&text, cur, false)
+        };
     } else if visual && cur < va && forward {
         cur = pos;
     }
@@ -792,9 +998,17 @@ fn inc_vim(text: &Text, (l, c): Pos, skip_nul: bool) -> Pos {
             return (l, n);
         }
         // (`incl`: on from the NUL too.)
-        return if l < text.line_count() { (l + 1, 0) } else { (l, n) };
+        return if l < text.line_count() {
+            (l + 1, 0)
+        } else {
+            (l, n)
+        };
     }
-    if l < text.line_count() { (l + 1, 0) } else { (l, c) }
+    if l < text.line_count() {
+        (l + 1, 0)
+    } else {
+        (l, c)
+    }
 }
 
 /// `dec`, or `decl` (`skip_nul`: to the last char of the line above, not its end).
@@ -822,7 +1036,11 @@ pub(super) fn f_searchpair(e: &mut Editor, a: &[Value]) -> Value {
 /// `searchpairpos(...)`: `[lnum, col]` of the match, `[0, 0]` for none.
 pub(super) fn f_searchpairpos(e: &mut Editor, a: &[Value]) -> Value {
     let mut mp = (0, 0);
-    let (l, c) = if searchpair_cmn(e, a, &mut mp) > 0 { (mp.0 as i64, mp.1 as i64) } else { (0, 0) };
+    let (l, c) = if searchpair_cmn(e, a, &mut mp) > 0 {
+        (mp.0 as i64, mp.1 as i64)
+    } else {
+        (0, 0)
+    };
     Value::list(vec![int(l), int(c)])
 }
 
@@ -844,7 +1062,8 @@ pub(in crate::editor) struct SearchStat {
 /// last search pattern (or `pattern`).
 pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
     let mut pos = e.cursor_pos();
-    let (mut pattern, mut maxcount, mut timeout, mut recompute) = (None, e.buf.opts.maxsearchcount as i64, 40i64, true);
+    let (mut pattern, mut maxcount, mut timeout, mut recompute) =
+        (None, e.buf.opts.maxsearchcount as i64, 40i64, true);
     let out = DictMap::new();
     if let Some(v) = a.first() {
         // `tv_check_for_nonnull_dict_arg`.
@@ -854,19 +1073,27 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
         };
         let get = |k: &str| d.borrow().get(k).cloned();
         if let Some(v) = get("timeout") {
-            let Some(n) = e.nr_chk(&v) else { return Value::dict(out) };
+            let Some(n) = e.nr_chk(&v) else {
+                return Value::dict(out);
+            };
             timeout = i64::from(n as i32);
         }
         if let Some(v) = get("maxcount") {
-            let Some(n) = e.nr_chk(&v) else { return Value::dict(out) };
+            let Some(n) = e.nr_chk(&v) else {
+                return Value::dict(out);
+            };
             maxcount = i64::from(n as i32);
         }
         if let Some(v) = get("recompute") {
-            let Some(n) = e.nr_chk(&v) else { return Value::dict(out) };
+            let Some(n) = e.nr_chk(&v) else {
+                return Value::dict(out);
+            };
             recompute = n != 0;
         }
         if let Some(v) = get("pattern") {
-            let Some(s) = e.str_chk(&v) else { return Value::dict(out) };
+            let Some(s) = e.str_chk(&v) else {
+                return Value::dict(out);
+            };
             pattern = Some(s);
         }
         if let Some(v) = get("pos") {
@@ -879,8 +1106,12 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
                 e.error("E475: Invalid argument: List format should be [lnum, col, off]");
                 return Value::dict(out);
             }
-            let Some(lnum) = e.nr_chk(&items[0]) else { return Value::dict(out) };
-            let Some(col) = e.nr_chk(&items[1]) else { return Value::dict(out) };
+            let Some(lnum) = e.nr_chk(&items[0]) else {
+                return Value::dict(out);
+            };
+            let Some(col) = e.nr_chk(&items[1]) else {
+                return Value::dict(out);
+            };
             if e.nr_chk(&items[2]).is_none() {
                 return Value::dict(out);
             }
@@ -900,7 +1131,13 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
         return Value::dict(out);
     };
     let mut out = out;
-    for (k, v) in [("current", st.cur), ("total", st.cnt), ("exact_match", i64::from(st.exact_match)), ("incomplete", st.incomplete), ("maxcount", st.last_maxcount)] {
+    for (k, v) in [
+        ("current", st.cur),
+        ("total", st.cnt),
+        ("exact_match", i64::from(st.exact_match)),
+        ("incomplete", st.incomplete),
+        ("maxcount", st.last_maxcount),
+    ] {
         out.insert(k.into(), int(v));
     }
     Value::dict(out)
@@ -921,32 +1158,73 @@ impl Editor {
     /// search that went there from `cursor`; a search on from the last place goes one up or down without counting again. None when the
     /// pattern does not compile.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::editor) fn update_search_stat(&mut self, dirc: u8, p: Pos, cursor: Pos, pat: &str, recompute: bool, maxcount: i64, timeout: i64) -> Option<Stat> {
+    pub(in crate::editor) fn update_search_stat(
+        &mut self,
+        dirc: u8,
+        p: Pos,
+        cursor: Pos,
+        pat: &str,
+        recompute: bool,
+        maxcount: i64,
+        timeout: i64,
+    ) -> Option<Stat> {
         let re = Pat::new(self, pat, true).ok()?;
         let tick = self.buf.changedtick;
         let cpo_c = self.buf.opts.cpoptions.contains('c');
         let buf = self.buf.id;
         let text = self.buf.doc.text().clone();
         let st = &mut self.search_stat;
-        let stat = |st: &SearchStat| Stat { cur: st.cur, cnt: st.cnt, exact_match: st.exact_match, incomplete: st.incomplete, last_maxcount: st.last_maxcount };
+        let stat = |st: &SearchStat| Stat {
+            cur: st.cur,
+            cnt: st.cnt,
+            exact_match: st.exact_match,
+            incomplete: st.incomplete,
+            last_maxcount: st.last_maxcount,
+        };
         if dirc == 0 && !recompute && st.lastpos.0 != 0 {
             return Some(stat(st));
         }
         st.last_maxcount = maxcount;
         let wraparound = (dirc == b'?' && st.lastpos < p) || (dirc == b'/' && p < st.lastpos);
-        let same = st.chgtick == tick && st.lastpat.as_deref() == Some(pat) && st.lastpos == cursor && st.lbuf == buf;
+        let same = st.chgtick == tick
+            && st.lastpat.as_deref() == Some(pat)
+            && st.lastpos == cursor
+            && st.lbuf == buf;
         if !same || wraparound || st.cur < 0 || (maxcount > 0 && st.cur > maxcount) || recompute {
-            (st.cur, st.cnt, st.exact_match, st.incomplete, st.lastpos, st.lbuf) = (0, 0, false, 0, (0, 0), buf);
+            (
+                st.cur,
+                st.cnt,
+                st.exact_match,
+                st.incomplete,
+                st.lastpos,
+                st.lbuf,
+            ) = (0, 0, false, 0, (0, 0), buf);
         }
         // Searching backwards and having jumped to the first match, `cur` stays over 1.
-        if st.lastpos == cursor && !wraparound && (if dirc == 0 || dirc == b'/' { st.cur < st.cnt } else { st.cur > 1 }) {
+        if st.lastpos == cursor
+            && !wraparound
+            && (if dirc == 0 || dirc == b'/' {
+                st.cur < st.cnt
+            } else {
+                st.cur > 1
+            })
+        {
             st.cur += match dirc {
                 0 => 0,
                 b'/' => 1,
                 _ => -1,
             };
         } else {
-            let mut s = Search { text: &text, pat: &re, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: cpo_c, end_pos: (0, 0) };
+            let mut s = Search {
+                text: &text,
+                pat: &re,
+                wrap: false,
+                stop_lnum: 0,
+                deadline: None,
+                timed_out: false,
+                from_match_end: cpo_c,
+                end_pos: (0, 0),
+            };
             let limit = deadline(timeout);
             let mut done_search = false;
             let mut lastpos = st.lastpos;
@@ -971,7 +1249,8 @@ impl Editor {
                 }
             }
             if done_search {
-                (st.lastpat, st.chgtick, st.lbuf, st.lastpos) = (Some(pat.to_string()), tick, buf, p);
+                (st.lastpat, st.chgtick, st.lbuf, st.lastpos) =
+                    (Some(pat.to_string()), tick, buf, p);
             }
         }
         Some(stat(st))
@@ -1037,10 +1316,15 @@ fn is_ident(line: &[u8], offset: usize) -> bool {
 /// file, outside comments, before the cursor line; the cursor goes there. False (the cursor stays) when there is none.
 fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool {
     // `\V\<name\>` for a keyword, `\Vname` else; 'smartcase' is off.
-    let word = name.chars().next().is_some_and(|c| super::super::wordclass::iswordc(c, &e.buf.opts.kw));
+    let word = name
+        .chars()
+        .next()
+        .is_some_and(|c| super::super::wordclass::iswordc(c, &e.buf.opts.kw));
     let esc = regex::escape(name);
     let pat = if word { format!(r"\<{esc}\>") } else { esc };
-    let Ok(p) = Pat::new(e, &pat, false) else { return false };
+    let Ok(p) = Pat::new(e, &pat, false) else {
+        return false;
+    };
     let text = e.buf.doc.text().clone();
     let old_pos = e.cursor_pos();
     let par_line = if locally && let Some((p, _)) = e.findpar(false, 1, e.win.line, b'{', false) {
@@ -1060,7 +1344,16 @@ fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool
     let mut cursor = (e.win.line + 1, 0);
     let mut found_pos: Pos = (0, 0);
     let mut options = Opts::default();
-    let mut s = Search { text: &text, pat: &p, wrap: false, stop_lnum: 0, deadline: None, timed_out: false, from_match_end: e.buf.opts.cpoptions.contains('c'), end_pos: (0, 0) };
+    let mut s = Search {
+        text: &text,
+        pat: &p,
+        wrap: false,
+        stop_lnum: 0,
+        deadline: None,
+        timed_out: false,
+        from_match_end: e.buf.opts.cpoptions.contains('c'),
+        end_pos: (0, 0),
+    };
     let mut t;
     loop {
         t = s.searchit(&mut cursor, true, options).is_some();
@@ -1071,8 +1364,14 @@ fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool
             // `findmatchlimit(NULL, '}', FM_FORWARD, maxtravel)`: a `}` past `maxtravel` (to the start line) is after the start
             // line, which the check below leaves alone, so the limit needs no port.
             let cpo = &e.buf.opts.cpoptions;
-            if let Some((l, c, _)) = e.findmatchlimit(cursor.0 - 1, cursor.1, '}', 1, (cpo.contains('%'), cpo.contains('M')), &e.buf.opts.matchpairs)
-                && l + 1 < old_pos.0
+            if let Some((l, c, _)) = e.findmatchlimit(
+                cursor.0 - 1,
+                cursor.1,
+                '}',
+                1,
+                (cpo.contains('%'), cpo.contains('M')),
+                &e.buf.opts.matchpairs,
+            ) && l + 1 < old_pos.0
             {
                 cursor = (l + 1, c);
                 continue;

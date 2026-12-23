@@ -10,7 +10,10 @@ use std::cell::Cell;
 
 use super::{
     Editor,
-    fold::{set_fold_changed, FD_LEVEL, FD_OPEN, Fold, MAXLNUM, Small, fold_find, fold_remove, fold_split, gap_mut, mark_adjust_rec},
+    fold::{
+        FD_LEVEL, FD_OPEN, Fold, MAXLNUM, Small, fold_find, fold_remove, fold_split, gap_mut,
+        mark_adjust_rec, set_fold_changed,
+    },
     script::Value,
 };
 
@@ -83,7 +86,13 @@ impl Editor {
             bot += ctx;
         }
         top = top.min(nlines);
-        let mut fline = FLine { lvl: 0, lvl_next: -1, end: MAX_LEVEL + 1, had_end: MAX_LEVEL + 1, ..Default::default() };
+        let mut fline = FLine {
+            lvl: 0,
+            lvl_next: -1,
+            end: MAX_LEVEL + 1,
+            had_end: MAX_LEVEL + 1,
+            ..Default::default()
+        };
         self.win.fold.invalid_top = top;
         self.win.fold.invalid_bot = bot;
         if g == Getter::Marker {
@@ -130,10 +139,15 @@ impl Editor {
                 }
                 let folds = &self.win.fold.folds;
                 let mut fp: Option<usize> = None;
-                if start <= end && let Ok(i) = fold_find(folds, end) {
+                if start <= end
+                    && let Ok(i) = fold_find(folds, end)
+                {
                     fp = Some(i).filter(|&i| folds[i].top + folds[i].len - 1 > end);
                 }
-                if fp.is_none() && fline.lvl == 0 && let Ok(i) = fold_find(folds, fline.lnum) {
+                if fp.is_none()
+                    && fline.lvl == 0
+                    && let Ok(i) = fold_find(folds, fline.lnum)
+                {
                     fp = Some(i).filter(|&i| folds[i].top < fline.lnum);
                 }
                 if let Some(i) = fp {
@@ -168,7 +182,16 @@ impl Editor {
     /// `foldUpdateIEMSRecurse`: the folds of the array at `path` (`level` deep) for the lines from `startlnum`; the line numbers are
     /// relative to the start of the fold that holds the array. Returns `bot`, which grows for lines that need to be looked at too.
     #[allow(clippy::too_many_arguments)]
-    fn iems_recurse(&mut self, path: &[usize], level: i64, startlnum: i64, flp: &mut FLine, g: Getter, mut bot: i64, topflags: u8) -> i64 {
+    fn iems_recurse(
+        &mut self,
+        path: &[usize],
+        level: i64,
+        startlnum: i64,
+        flp: &mut FLine,
+        g: Getter,
+        mut bot: i64,
+        topflags: u8,
+    ) -> i64 {
         let mut fp: Option<usize> = None;
         // With the marker method, a start line that does not start a fold of this level and a level that is not zero: use the
         // previous fold, but not one that starts at or below `startlnum`, it must be deleted.
@@ -237,11 +260,21 @@ impl Editor {
             }
             // At the start of the first nested fold and at the end of the current fold: existing folds at this level before the
             // current one may need to be deleted or truncated.
-            if fp.is_none() && (lvl != level || flp.lnum_save >= bot || flp.start != 0 || flp.had_end <= MAX_LEVEL || flp.lnum == linecount) {
+            if fp.is_none()
+                && (lvl != level
+                    || flp.lnum_save >= bot
+                    || flp.start != 0
+                    || flp.had_end <= MAX_LEVEL
+                    || flp.lnum == linecount)
+            {
                 // Remove or update folds that have lines between startlnum and firstlnum.
                 loop {
                     // Whether this fold may be concatenated with a previous one that touches it.
-                    let concat = if flp.start != 0 || flp.had_end <= MAX_LEVEL { 0 } else { 1 };
+                    let concat = if flp.start != 0 || flp.had_end <= MAX_LEVEL {
+                        0
+                    } else {
+                        1
+                    };
                     // Find an existing fold to re-use: one that includes `startlnum`, or one that ends just before it or starts after.
                     let gap = self.fg(path);
                     let len = gap.len();
@@ -267,7 +300,11 @@ impl Editor {
                                 Err(i) => f = i,
                             }
                         }
-                        if !cond && f < len && ((lvl < level && gap[f].top < flp.lnum) || (lvl >= level && gap[f].top <= flp.lnum_save)) {
+                        if !cond
+                            && f < len
+                            && ((lvl < level && gap[f].top < flp.lnum)
+                                || (lvl >= level && gap[f].top <= flp.lnum_save))
+                        {
                             cond = true;
                         }
                         fp = Some(f);
@@ -285,10 +322,24 @@ impl Editor {
                                 p.push(fpi);
                                 if ftop > firstlnum {
                                     // The start of this fold moves up: the nested folds move down.
-                                    mark_adjust_rec(self.fg(&p), 0, MAXLNUM, ftop - firstlnum, 0, false);
+                                    mark_adjust_rec(
+                                        self.fg(&p),
+                                        0,
+                                        MAXLNUM,
+                                        ftop - firstlnum,
+                                        0,
+                                        false,
+                                    );
                                 } else {
                                     // The fold moves down: the nested folds move relatively up.
-                                    mark_adjust_rec(self.fg(&p), 0, firstlnum - ftop - 1, MAXLNUM, ftop - firstlnum, false);
+                                    mark_adjust_rec(
+                                        self.fg(&p),
+                                        0,
+                                        firstlnum - ftop - 1,
+                                        MAXLNUM,
+                                        ftop - firstlnum,
+                                        false,
+                                    );
                                 }
                                 let gap = self.fg(path);
                                 gap[fpi].len += gap[fpi].top - firstlnum;
@@ -298,7 +349,11 @@ impl Editor {
                             } else if (flp.start != 0 && lvl == level) || firstlnum != startlnum {
                                 // The fold spanned from above `startlnum` to below `firstlnum`; it is valid above `startlnum` but
                                 // now has a break: split it, in the nested folds too.
-                                let (breakstart, breakend) = if firstlnum != startlnum { (startlnum, firstlnum) } else { (flp.lnum, flp.lnum) };
+                                let (breakstart, breakend) = if firstlnum != startlnum {
+                                    (startlnum, firstlnum)
+                                } else {
+                                    (flp.lnum, flp.lnum)
+                                };
                                 let mut p: Vec<usize> = path.to_vec();
                                 p.push(fpi);
                                 fold_remove(self.fg(&p), breakstart - ftop, breakend - ftop);
@@ -338,7 +393,16 @@ impl Editor {
                         // Insert a new fold.
                         let gap = self.fg(path);
                         let i = if gap.is_empty() { 0 } else { f };
-                        gap.insert(i, Fold { top: firstlnum, len: bot - firstlnum + 1, nested: Vec::new(), flags: FD_OPEN, small: Cell::new(Small::Maybe) });
+                        gap.insert(
+                            i,
+                            Fold {
+                                top: firstlnum,
+                                len: bot - firstlnum + 1,
+                                nested: Vec::new(),
+                                flags: FD_OPEN,
+                                small: Cell::new(Small::Maybe),
+                            },
+                        );
                         // The new fold continues until `bot`, unless the end is found earlier. When the containing fold is open the new
                         // one is open; the first fold depends on the containing fold, any other is closed if the one above it is.
                         if topflags == FD_OPEN {
@@ -380,7 +444,8 @@ impl Editor {
                 flp.off += ftop;
                 let mut p: Vec<usize> = path.to_vec();
                 p.push(fpi);
-                bot = self.iems_recurse(&p, level + 1, startlnum2 - ftop, flp, g, bot - ftop, fflags);
+                bot =
+                    self.iems_recurse(&p, level + 1, startlnum2 - ftop, flp, g, bot - ftop, fflags);
                 let ftop = self.fg(path)[fpi].top;
                 flp.lnum += ftop;
                 flp.lnum_save += ftop;
@@ -463,7 +528,14 @@ impl Editor {
                     // Make the fold that includes `lnum` start at `lnum`.
                     let (t2, mut p) = (gap[i2].top, path.to_vec());
                     p.push(i2);
-                    mark_adjust_rec(self.fg(&p), 0, flp.lnum - t2 - 1, MAXLNUM, t2 - flp.lnum, false);
+                    mark_adjust_rec(
+                        self.fg(&p),
+                        0,
+                        flp.lnum - t2 - 1,
+                        MAXLNUM,
+                        t2 - flp.lnum,
+                        false,
+                    );
                     let gap = self.fg(path);
                     gap[i2].len -= flp.lnum - t2;
                     gap[i2].top = flp.lnum;
@@ -501,7 +573,15 @@ impl Editor {
         let nlines = self.line_count() as i64;
         // An empty line or one that starts with a char of 'foldignore': the level depends on the surrounding lines; the first and the
         // last line can't be undefined.
-        if s.is_empty() || self.win.opts.fold.ignore.as_bytes().contains(&s.as_bytes()[0]) {
+        if s.is_empty()
+            || self
+                .win
+                .opts
+                .fold
+                .ignore
+                .as_bytes()
+                .contains(&s.as_bytes()[0])
+        {
             flp.lvl = if lnum == 1 || lnum == nlines { 0 } else { -1 };
         } else {
             let blanks = &line[..line.len() - s.len()];
@@ -518,9 +598,18 @@ impl Editor {
         // Default: no start found, the next level is the one of this line.
         flp.start = 0;
         flp.lvl_next = flp.lvl;
-        let line = self.buf.doc.text().line((flp.lnum + flp.off) as usize - 1).to_string();
+        let line = self
+            .buf
+            .doc
+            .text()
+            .line((flp.lnum + flp.off) as usize - 1)
+            .to_string();
         let mut s = line.as_str();
-        let atoi = |s: &str| -> i64 { s.bytes().take_while(u8::is_ascii_digit).fold(0i64, |n, d| n.saturating_mul(10).saturating_add(i64::from(d - b'0'))) };
+        let atoi = |s: &str| -> i64 {
+            s.bytes().take_while(u8::is_ascii_digit).fold(0i64, |n, d| {
+                n.saturating_mul(10).saturating_add(i64::from(d - b'0'))
+            })
+        };
         while !s.is_empty() {
             if !fstart.is_empty() && s.starts_with(fstart) {
                 // A start marker: set the level.
@@ -566,7 +655,9 @@ impl Editor {
         let lnum = flp.lnum + flp.off;
         let syntax = self.win.opts.fold.is_syntax();
         if !syntax {
-            self.vim_vars.borrow_mut().insert("lnum".into(), Value::Int(lnum));
+            self.vim_vars
+                .borrow_mut()
+                .insert("lnum".into(), Value::Int(lnum));
         }
         flp.start = 0;
         flp.had_end = flp.end;
@@ -630,7 +721,13 @@ impl Editor {
 
     /// `eval_foldexpr`: the value of 'foldexpr' as a number and the special char before it, if any.
     fn eval_foldexpr(&mut self) -> (i64, Option<char>) {
-        let arg = self.win.opts.fold.expr.trim_start_matches([' ', '\t']).to_string();
+        let arg = self
+            .win
+            .opts
+            .fold
+            .expr
+            .trim_start_matches([' ', '\t'])
+            .to_string();
         let v = match self.eval0(&arg).0 {
             Ok(v) => v,
             Err(_) => return (0, None),
@@ -654,7 +751,12 @@ impl Editor {
                     Some(b'+') => (false, &t[1..]),
                     _ => (false, t),
                 };
-                let n = digits.bytes().take_while(u8::is_ascii_digit).fold(0i64, |n, d| n.saturating_mul(10).saturating_add(i64::from(d - b'0')));
+                let n = digits
+                    .bytes()
+                    .take_while(u8::is_ascii_digit)
+                    .fold(0i64, |n, d| {
+                        n.saturating_mul(10).saturating_add(i64::from(d - b'0'))
+                    });
                 (if neg { -n } else { n }, c)
             }
             _ => (0, None),
@@ -670,7 +772,11 @@ fn merge_folds(gap: &mut Vec<Fold>, i1: usize, i2: usize) {
 }
 
 fn merge_into(fp1: &mut Fold, fp2: Fold) {
-    let Fold { len: len2, nested: mut gap2, .. } = fp2;
+    let Fold {
+        len: len2,
+        nested: mut gap2,
+        ..
+    } = fp2;
     // If the last nested fold in `fp1` touches the first nested fold in `fp2`, merge them recursively.
     if let (Ok(i3), Ok(i4)) = (fold_find(&fp1.nested, fp1.len - 1), fold_find(&gap2, 0)) {
         let f4 = gap2.remove(i4);

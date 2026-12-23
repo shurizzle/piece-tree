@@ -48,17 +48,32 @@ pub(super) fn f_synidattr(e: &mut Editor, a: &[Value]) -> Value {
     // `ui_rgb_attached()`: rim's terminal takes RGB colors with 'termguicolors'.
     let rgb = e.buf.opts.termguicolors;
     let modec = match a.get(2) {
-        Some(v) => e.tv_str(v).bytes().next().map(|c| c.to_ascii_lowercase()).filter(|c| matches!(c, b'c' | b'g')).unwrap_or_default(),
+        Some(v) => e
+            .tv_str(v)
+            .bytes()
+            .next()
+            .map(|c| c.to_ascii_lowercase())
+            .filter(|c| matches!(c, b'c' | b'g'))
+            .unwrap_or_default(),
         None if rgb => b'g',
         None => b'c',
     };
-    Value::Str(e.hl_groups.syn_id_attr(id, &what, modec, rgb).unwrap_or_default().into())
+    Value::Str(
+        e.hl_groups
+            .syn_id_attr(id, &what, modec, rgb)
+            .unwrap_or_default()
+            .into(),
+    )
 }
 
 /// `synIDtrans({synID})`: the group a group is drawn as.
 pub(super) fn f_synidtrans(e: &mut Editor, a: &[Value]) -> Value {
     let id = e.nr(&a[0]) as i32;
-    int(if id > 0 { e.hl_groups.final_id_pub(id as usize) as i64 } else { 0 })
+    int(if id > 0 {
+        e.hl_groups.final_id_pub(id as usize) as i64
+    } else {
+        0
+    })
 }
 
 /// `synID({lnum}, {col}, {trans})`: no `:syntax` item anywhere.
@@ -105,20 +120,37 @@ pub(in crate::editor) const FIRST_MATCH_ID: i64 = 1000;
 impl Editor {
     /// The window `id` to change, wherever it is.
     fn window_mut(&mut self, id: usize) -> Option<&mut crate::editor::windows::Window> {
-        if self.win.id == id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) }
+        if self.win.id == id {
+            Some(&mut self.win)
+        } else {
+            self.windows.iter_mut().find(|w| w.id == id)
+        }
     }
 
     /// `match_add`: the id of the new match, -1 after an error (given) or for an empty group or pattern.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::editor) fn match_add(&mut self, win: usize, grp: &str, pat: Option<&str>, prio: i64, id: i64, pos_list: Option<&[Value]>, conceal: Option<&str>) -> i64 {
+    pub(in crate::editor) fn match_add(
+        &mut self,
+        win: usize,
+        grp: &str,
+        pat: Option<&str>,
+        prio: i64,
+        id: i64,
+        pos_list: Option<&[Value]>,
+        conceal: Option<&str>,
+    ) -> i64 {
         if grp.is_empty() || pat.is_some_and(str::is_empty) {
             return -1;
         }
         if id < -1 || id == 0 {
-            self.error(format!("E799: Invalid ID: {id} (must be greater than or equal to 1)"));
+            self.error(format!(
+                "E799: Invalid ID: {id} (must be greater than or equal to 1)"
+            ));
             return -1;
         }
-        let Some(w) = self.window_mut(win) else { return -1 };
+        let Some(w) = self.window_mut(win) else {
+            return -1;
+        };
         // The next id moves on also when the match then fails.
         let id = if id == -1 {
             w.next_match_id += 1;
@@ -160,7 +192,9 @@ impl Editor {
                         return -1;
                     };
                     // `(linenr_T)`, `(colnr_T)`: 32 bits.
-                    let Some(lnum) = self.nr_chk(first) else { return -1 };
+                    let Some(lnum) = self.nr_chk(first) else {
+                        return -1;
+                    };
                     let lnum = i64::from(lnum as i32);
                     if lnum <= 0 {
                         continue;
@@ -200,10 +234,22 @@ impl Editor {
             }
             i += 1;
         }
-        let m = MatchItem { id, priority: prio, pattern: pat.map(str::to_string), re, hlg_id, pos, conceal: conceal.and_then(|c| c.chars().next()) };
+        let m = MatchItem {
+            id,
+            priority: prio,
+            pattern: pat.map(str::to_string),
+            re,
+            hlg_id,
+            pos,
+            conceal: conceal.and_then(|c| c.chars().next()),
+        };
         let w = self.window_mut(win).expect("the window was found above");
         // After the matches of the same or a lower priority.
-        let at = w.matches.iter().position(|c| prio < c.priority).unwrap_or(w.matches.len());
+        let at = w
+            .matches
+            .iter()
+            .position(|c| prio < c.priority)
+            .unwrap_or(w.matches.len());
         w.matches.insert(at, m);
         id
     }
@@ -212,11 +258,15 @@ impl Editor {
     pub(in crate::editor) fn match_delete(&mut self, win: usize, id: i64, perr: bool) -> i64 {
         if id < 1 {
             if perr {
-                self.error(format!("E802: Invalid ID: {id} (must be greater than or equal to 1)"));
+                self.error(format!(
+                    "E802: Invalid ID: {id} (must be greater than or equal to 1)"
+                ));
             }
             return -1;
         }
-        let Some(w) = self.window_mut(win) else { return -1 };
+        let Some(w) = self.window_mut(win) else {
+            return -1;
+        };
         match w.matches.iter().position(|m| m.id == id) {
             Some(i) => {
                 w.matches.remove(i);
@@ -240,7 +290,11 @@ impl Editor {
         let win = self.win.id;
         self.match_delete(win, id as i64, false);
         let end = match_arg_end(arg);
-        if end <= 4 && !arg[end..].trim_start_matches([' ', '\t']).starts_with(|c: char| !matches!(c, '|' | '"' | '\n')) {
+        if end <= 4
+            && !arg[end..]
+                .trim_start_matches([' ', '\t'])
+                .starts_with(|c: char| !matches!(c, '|' | '"' | '\n'))
+        {
             // No argument, or `none`.
             return Ok(());
         }
@@ -249,7 +303,10 @@ impl Editor {
         let Some(delim) = arg[p..].bytes().next() else {
             return Err(format!("E475: Invalid argument: {arg}"));
         };
-        let after = arg.get(end + 1..).unwrap_or("").trim_start_matches([' ', '\t']);
+        let after = arg
+            .get(end + 1..)
+            .unwrap_or("")
+            .trim_start_matches([' ', '\t']);
         if end < arg.len() && !(after.is_empty() || after.starts_with(['|', '"', '\n'])) {
             // `eap->errmsg`: `do_one_cmd` adds the command line when it is not typed.
             let mut m = format!("E488: Trailing characters: {}", &arg[end..]);
@@ -274,7 +331,11 @@ pub(super) fn match_arg_end(arg: &str) -> usize {
     if ends(arg) {
         return 0;
     }
-    if arg.len() >= 4 && arg.is_char_boundary(4) && arg[..4].eq_ignore_ascii_case("none") && (arg[4..].starts_with([' ', '\t']) || ends(&arg[4..])) {
+    if arg.len() >= 4
+        && arg.is_char_boundary(4)
+        && arg[..4].eq_ignore_ascii_case("none")
+        && (arg[4..].starts_with([' ', '\t']) || ends(&arg[4..]))
+    {
         return 4;
     }
     let g_end = arg.find([' ', '\t']).unwrap_or(arg.len());
@@ -287,7 +348,9 @@ pub(super) fn match_arg_end(arg: &str) -> usize {
 
 /// `get_optional_window`: the window of argument `idx`, the current one when it is not there; None after `E957`.
 fn get_optional_window(e: &mut Editor, a: &[Value], idx: usize) -> Option<usize> {
-    let Some(v) = a.get(idx) else { return Some(e.win.id) };
+    let Some(v) = a.get(idx) else {
+        return Some(e.win.id);
+    };
     let w = super::funcs::find_win_by_nr_or_id(e, v);
     if w.is_none() {
         e.error("E957: Invalid window number");
@@ -323,9 +386,21 @@ fn match_opts(e: &mut Editor, a: &[Value]) -> Option<(i64, i64, Option<String>, 
     let (mut prio, mut id, mut conceal, mut win) = (10, -1, None, e.win.id);
     let mut error = false;
     if let Some(v) = a.get(2) {
-        prio = e.nr_chk(v).map_or_else(|| { error = true; -1 }, |n| i64::from(n as i32));
+        prio = e.nr_chk(v).map_or_else(
+            || {
+                error = true;
+                -1
+            },
+            |n| i64::from(n as i32),
+        );
         if let Some(v) = a.get(3) {
-            id = e.nr_chk(v).map_or_else(|| { error = true; -1 }, |n| i64::from(n as i32));
+            id = e.nr_chk(v).map_or_else(
+                || {
+                    error = true;
+                    -1
+                },
+                |n| i64::from(n as i32),
+            );
             if let Some(v) = a.get(4) {
                 conceal = matchadd_dict_arg(e, v, &mut win).ok()?;
             }
@@ -336,8 +411,12 @@ fn match_opts(e: &mut Editor, a: &[Value]) -> Option<(i64, i64, Option<String>, 
 
 /// `matchadd({group}, {pattern} [, {priority} [, {id} [, {dict}]]])`.
 pub(super) fn f_matchadd(e: &mut Editor, a: &[Value]) -> Value {
-    let (Some(grp), Some(pat)) = (e.str_chk(&a[0]), e.str_chk(&a[1])) else { return int(-1) };
-    let Some((prio, id, conceal, win)) = match_opts(e, a) else { return int(-1) };
+    let (Some(grp), Some(pat)) = (e.str_chk(&a[0]), e.str_chk(&a[1])) else {
+        return int(-1);
+    };
+    let Some((prio, id, conceal, win)) = match_opts(e, a) else {
+        return int(-1);
+    };
     if (1..=3).contains(&id) {
         e.error(format!("E798: ID is reserved for \":match\": {id}"));
         return int(-1);
@@ -347,7 +426,9 @@ pub(super) fn f_matchadd(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `matchaddpos({group}, {pos} [, {priority} [, {id} [, {dict}]]])`.
 pub(super) fn f_matchaddpos(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(grp) = e.str_chk(&a[0]) else { return int(-1) };
+    let Some(grp) = e.str_chk(&a[0]) else {
+        return int(-1);
+    };
     let Value::List(l) = &a[1] else {
         e.error("E686: Argument of matchaddpos() must be a List");
         return int(-1);
@@ -356,7 +437,9 @@ pub(super) fn f_matchaddpos(e: &mut Editor, a: &[Value]) -> Value {
     if items.is_empty() {
         return int(-1);
     }
-    let Some((prio, id, conceal, win)) = match_opts(e, a) else { return int(-1) };
+    let Some((prio, id, conceal, win)) = match_opts(e, a) else {
+        return int(-1);
+    };
     // Only 1 and 2: `:3match` is free for this one (as in C).
     if id == 1 || id == 2 {
         e.error(format!("E798: ID is reserved for \"match\": {id}"));
@@ -367,7 +450,9 @@ pub(super) fn f_matchaddpos(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `matchdelete({id} [, {win}])`.
 pub(super) fn f_matchdelete(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(win) = get_optional_window(e, a, 1) else { return int(-1) };
+    let Some(win) = get_optional_window(e, a, 1) else {
+        return int(-1);
+    };
     let id = i64::from(e.nr(&a[0]) as i32);
     int(e.match_delete(win, id, true))
 }
@@ -384,8 +469,13 @@ pub(super) fn f_clearmatches(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `getmatches([{win}])`.
 pub(super) fn f_getmatches(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(win) = get_optional_window(e, a, 0) else { return Value::list(Vec::new()) };
-    let matches = e.window_by_id(win).map(|w| w.matches.clone()).unwrap_or_default();
+    let Some(win) = get_optional_window(e, a, 0) else {
+        return Value::list(Vec::new());
+    };
+    let matches = e
+        .window_by_id(win)
+        .map(|w| w.matches.clone())
+        .unwrap_or_default();
     let mut out = Vec::new();
     for m in matches {
         let mut d = DictMap::new();
@@ -399,14 +489,21 @@ pub(super) fn f_getmatches(e: &mut Editor, a: &[Value]) -> Value {
                     if col > 0 {
                         l.extend([int(col), int(len)]);
                     }
-                    d.insert(crate::rc::format(format_args!("pos{}", i + 1)), Value::list(l));
+                    d.insert(
+                        crate::rc::format(format_args!("pos{}", i + 1)),
+                        Value::list(l),
+                    );
                 }
             }
             Some(p) => {
                 d.insert("pattern".into(), Value::Str(p.as_str().into()));
             }
         }
-        let group = e.hl_groups.group_name(m.hlg_id as i64).unwrap_or("").to_string();
+        let group = e
+            .hl_groups
+            .group_name(m.hlg_id as i64)
+            .unwrap_or("")
+            .to_string();
         d.insert("group".into(), Value::Str(group.into()));
         d.insert("priority".into(), int(m.priority));
         d.insert("id".into(), int(m.id));
@@ -430,13 +527,21 @@ pub(super) fn f_setmatches(e: &mut Editor, a: &[Value]) -> Value {
     let mut dicts = Vec::new();
     for (idx, item) in items.iter().enumerate() {
         let Value::Dict(d) = item else {
-            e.error(format!("E474: List item {idx} is either not a dictionary or an empty one"));
+            e.error(format!(
+                "E474: List item {idx} is either not a dictionary or an empty one"
+            ));
             return int(-1);
         };
         let b = d.borrow();
-        if !(b.contains_key("group") && (b.contains_key("pattern") || b.contains_key("pos1")) && b.contains_key("priority") && b.contains_key("id")) {
+        if !(b.contains_key("group")
+            && (b.contains_key("pattern") || b.contains_key("pos1"))
+            && b.contains_key("priority")
+            && b.contains_key("id"))
+        {
             drop(b);
-            e.error(format!("E474: List item {idx} is missing one of the required keys"));
+            e.error(format!(
+                "E474: List item {idx} is missing one of the required keys"
+            ));
             return int(-1);
         }
         dicts.push(d.clone());
@@ -468,9 +573,25 @@ pub(super) fn f_setmatches(e: &mut Editor, a: &[Value]) -> Value {
         let r = match pos {
             None => {
                 let pat = get("pattern").map(|v| e.tv_str(&v)).unwrap_or_default();
-                e.match_add(win, &group, Some(&pat), priority, id, None, conceal.as_deref())
+                e.match_add(
+                    win,
+                    &group,
+                    Some(&pat),
+                    priority,
+                    id,
+                    None,
+                    conceal.as_deref(),
+                )
             }
-            Some(s) => e.match_add(win, &group, None, priority, id, Some(&s), conceal.as_deref()),
+            Some(s) => e.match_add(
+                win,
+                &group,
+                None,
+                priority,
+                id,
+                Some(&s),
+                conceal.as_deref(),
+            ),
         };
         failed |= r != id;
     }
@@ -485,7 +606,13 @@ pub(super) fn f_matcharg(e: &mut Editor, a: &[Value]) -> Value {
     }
     let m = e.win.matches.iter().find(|m| m.id == id).cloned();
     let (g, p) = match m {
-        Some(m) => (e.hl_groups.group_name(m.hlg_id as i64).unwrap_or("").to_string(), m.pattern.unwrap_or_default()),
+        Some(m) => (
+            e.hl_groups
+                .group_name(m.hlg_id as i64)
+                .unwrap_or("")
+                .to_string(),
+            m.pattern.unwrap_or_default(),
+        ),
         None => (String::new(), String::new()),
     };
     Value::list(vec![Value::Str(g.into()), Value::Str(p.into())])
@@ -494,7 +621,14 @@ pub(super) fn f_matcharg(e: &mut Editor, a: &[Value]) -> Value {
 // ---- matchstrlist(), matchbufline() -----------------------------------------------------------------
 
 /// `get_matches_in_str`: every match of `re` in `s` as a Dictionary (`idx` or `lnum`, `byteidx`, `text`, `submatches`).
-fn get_matches_in_str(s: &str, re: &Regex, out: &mut Vec<Value>, idx: i64, submatches: bool, matchbuf: bool) {
+fn get_matches_in_str(
+    s: &str,
+    re: &Regex,
+    out: &mut Vec<Value>,
+    idx: i64,
+    submatches: bool,
+    matchbuf: bool,
+) {
     let t = piece_tree::Text::from(s);
     let mut start = 0;
     while let Some(m) = t.find_from(re, start) {
@@ -504,7 +638,13 @@ fn get_matches_in_str(s: &str, re: &Regex, out: &mut Vec<Value>, idx: i64, subma
         d.insert("text".into(), Value::Str(s[m.clone()].into()));
         if submatches {
             // `\1` to `\9`: a group that did not take part is an empty String.
-            let groups = (1..10).map(|i| Value::Str(t.replacement_at(re, m.start, &format!("${{{i}}}")).map_or_else(String::new, |(_, g)| g).into()));
+            let groups = (1..10).map(|i| {
+                Value::Str(
+                    t.replacement_at(re, m.start, &format!("${{{i}}}"))
+                        .map_or_else(String::new, |(_, g)| g)
+                        .into(),
+                )
+            });
             d.insert("submatches".into(), Value::list(groups.collect()));
         }
         out.push(Value::dict(d));
@@ -518,7 +658,9 @@ fn get_matches_in_str(s: &str, re: &Regex, out: &mut Vec<Value>, idx: i64, subma
 
 /// The `submatches` item of the options of `matchstrlist()` and `matchbufline()`: Err after `E475`.
 fn submatches_opt(e: &mut Editor, v: Option<&Value>) -> Result<bool, ()> {
-    let Some(Value::Dict(d)) = v else { return Ok(false) };
+    let Some(Value::Dict(d)) = v else {
+        return Ok(false);
+    };
     let item = d.borrow().get("submatches").cloned();
     match item {
         None => Ok(false),
@@ -533,22 +675,35 @@ fn submatches_opt(e: &mut Editor, v: Option<&Value>) -> Result<bool, ()> {
 /// The pattern of `matchstrlist()` and `matchbufline()` with 'ignorecase' (not 'smartcase'); None when it does not compile.
 // shortcut: a Rust regex, as for `match()`; when rim has Vim's regexp engine, use it here
 fn ic_regex(e: &Editor, pat: &str) -> Option<Regex> {
-    Regex::new(&if e.buf.opts.ignorecase { format!("(?i){pat}") } else { pat.to_string() }).ok()
+    Regex::new(&if e.buf.opts.ignorecase {
+        format!("(?i){pat}")
+    } else {
+        pat.to_string()
+    })
+    .ok()
 }
 
 /// `matchstrlist({list}, {pattern} [, {dict}])`.
 pub(super) fn f_matchstrlist(e: &mut Editor, a: &[Value]) -> Value {
     if !e.check_arg(matches!(a[0], Value::List(_)), "E1211: List", 0)
         || !e.check_arg(matches!(a[1], Value::Str(_)), "E1174: String", 1)
-        || !a.get(2).is_none_or(|v| e.check_arg(matches!(v, Value::Dict(_)), "E1206: Dictionary", 2))
+        || !a
+            .get(2)
+            .is_none_or(|v| e.check_arg(matches!(v, Value::Dict(_)), "E1206: Dictionary", 2))
     {
         return Value::list(Vec::new());
     }
-    let Value::List(l) = &a[0] else { unreachable!("checked above") };
+    let Value::List(l) = &a[0] else {
+        unreachable!("checked above")
+    };
     let items: Vec<Value> = l.borrow().iter().cloned().collect();
     let pat = e.tv_str(&a[1]);
-    let Some(re) = ic_regex(e, &pat) else { return Value::list(Vec::new()) };
-    let Ok(submatches) = submatches_opt(e, a.get(2)) else { return Value::list(Vec::new()) };
+    let Some(re) = ic_regex(e, &pat) else {
+        return Value::list(Vec::new());
+    };
+    let Ok(submatches) = submatches_opt(e, a.get(2)) else {
+        return Value::list(Vec::new());
+    };
     let mut out = Vec::new();
     for (idx, item) in items.iter().enumerate() {
         if let Value::Str(s) = item {
@@ -566,7 +721,9 @@ pub(super) fn f_matchbufline(e: &mut Editor, a: &[Value]) -> Value {
         || !e.check_arg(matches!(a[1], Value::Str(_)), "E1174: String", 1)
         || !e.check_arg(str_or_nr(&a[2]), "E1220: String or Number", 2)
         || !e.check_arg(str_or_nr(&a[3]), "E1220: String or Number", 3)
-        || !a.get(4).is_none_or(|v| e.check_arg(matches!(v, Value::Dict(_)), "E1206: Dictionary", 4))
+        || !a
+            .get(4)
+            .is_none_or(|v| e.check_arg(matches!(v, Value::Dict(_)), "E1206: Dictionary", 4))
     {
         return empty();
     }
@@ -600,13 +757,24 @@ pub(super) fn f_matchbufline(e: &mut Editor, a: &[Value]) -> Value {
         e.error("E475: Invalid value for argument end_lnum");
         return empty();
     }
-    let Ok(submatches) = submatches_opt(e, a.get(4)) else { return empty() };
-    let Some(re) = ic_regex(e, &pat) else { return empty() };
+    let Ok(submatches) = submatches_opt(e, a.get(4)) else {
+        return empty();
+    };
+    let Some(re) = ic_regex(e, &pat) else {
+        return empty();
+    };
     let text = e.buffer(buf).expect("checked above").doc.text().clone();
     let elnum = elnum.min(text.line_count() as i64);
     let mut out = Vec::new();
     for l in slnum..=elnum {
-        get_matches_in_str(&text.line(l as usize - 1), &re, &mut out, l, submatches, true);
+        get_matches_in_str(
+            &text.line(l as usize - 1),
+            &re,
+            &mut out,
+            l,
+            submatches,
+            true,
+        );
     }
     Value::list(out)
 }

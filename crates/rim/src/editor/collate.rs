@@ -15,7 +15,9 @@ pub(super) fn strcoll(a: &str, b: &str) -> Ordering {
             libc::setlocale(libc::LC_COLLATE, c"".as_ptr());
         }
     });
-    let (Ok(x), Ok(y)) = (CString::new(a), CString::new(b)) else { return a.as_bytes().cmp(b.as_bytes()) };
+    let (Ok(x), Ok(y)) = (CString::new(a), CString::new(b)) else {
+        return a.as_bytes().cmp(b.as_bytes());
+    };
     // SAFETY: both pointers are valid NUL-terminated strings that live through the call.
     unsafe { libc::strcoll(x.as_ptr(), y.as_ptr()).cmp(&0) }
 }

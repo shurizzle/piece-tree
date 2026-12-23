@@ -6,7 +6,11 @@
 //! editor; the others keep them in their `TabPage`, and `swap_tab` exchanges the two when the current tab page changes.
 
 use super::Editor;
-use super::script::auevents::{EVENT_BUFENTER, EVENT_BUFLEAVE, EVENT_TABCLOSED, EVENT_TABCLOSEDPRE, EVENT_TABENTER, EVENT_TABLEAVE, EVENT_TABNEW, EVENT_TABNEWENTERED, EVENT_WINENTER, EVENT_WINLEAVE, EVENT_WINNEW};
+use super::script::auevents::{
+    EVENT_BUFENTER, EVENT_BUFLEAVE, EVENT_TABCLOSED, EVENT_TABCLOSEDPRE, EVENT_TABENTER,
+    EVENT_TABLEAVE, EVENT_TABNEW, EVENT_TABNEWENTERED, EVENT_WINENTER, EVENT_WINLEAVE,
+    EVENT_WINNEW,
+};
 use super::windows::{Rect, Split};
 
 /// `tabpage_T`: what a tab page that is not the current one keeps (for the current one the fields are stale).
@@ -53,7 +57,12 @@ impl TabPage {
             localdir: None,
             prevdir: None,
             floats: Vec::new(),
-            screen: Rect { x: 0, y: 0, w: 0, h: 0 },
+            screen: Rect {
+                x: 0,
+                y: 0,
+                w: 0,
+                h: 0,
+            },
             tl_h: 0,
             ch_used: ch,
             ls_used: ls,
@@ -107,17 +116,35 @@ impl Editor {
         // Use the 'tabline' option if it's set (`win_redr_custom(NULL)`: its own window is the current one).
         let tal = self.buf.opts.tabline.clone();
         if !tal.is_empty() {
-            let (spans, out) = self.custom_spans_dual(&tal, super::stl::StlOpt::Tabline, ' ', cols, "TabLineFill", true);
+            let (spans, out) = self.custom_spans_dual(
+                &tal,
+                super::stl::StlOpt::Tabline,
+                ' ',
+                cols,
+                "TabLineFill",
+                true,
+            );
             self.tab_click_defs = super::stl::click_defs(&out, cols, false);
             return spans;
         }
         let env = self.buf.opts.env();
-        let env_alt = super::highlight::Env { gui: !env.gui, ..env };
-        let global = |e: &Self, name: &str| -> Attr { (e.hl_groups.style(name, env).unwrap_or_default(), e.hl_groups.style(name, env_alt).unwrap_or_default()) };
+        let env_alt = super::highlight::Env {
+            gui: !env.gui,
+            ..env
+        };
+        let global = |e: &Self, name: &str| -> Attr {
+            (
+                e.hl_groups.style(name, env).unwrap_or_default(),
+                e.hl_groups.style(name, env_alt).unwrap_or_default(),
+            )
+        };
         // `win_hl_attr(wp, hlf)`: the group as 'winhighlight' of the window makes it.
-        let of_win = |e: &Self, whl: &super::render::WinHl, name: &str| -> Attr { whl.group(name).unwrap_or_else(|| global(e, name)) };
+        let of_win = |e: &Self, whl: &super::render::WinHl, name: &str| -> Attr {
+            whl.group(name).unwrap_or_else(|| global(e, name))
+        };
         // `hl_combine_attr(attr_fill, ..)`: the labels are drawn over `TabLineFill`, as the groups of a 'tabline' are (0.13).
-        let over_fill = |fill: Attr, a: Attr| -> Attr { (fill.0.combine(a.0), fill.1.combine(a.1)) };
+        let over_fill =
+            |fill: Attr, a: Attr| -> Attr { (fill.0.combine(a.0), fill.1.combine(a.1)) };
         let attr_fill = global(self, "TabLineFill");
         let attr_nosel = over_fill(attr_fill, global(self, "TabLine"));
         // `t_colors < 8`: the labels are told apart by `|` and the rest is `_`.
@@ -125,14 +152,23 @@ impl Editor {
         let cols_i = cols as i64;
         let mut cells = TabLineCells(vec![(" ".into(), attr_fill); cols]);
         let ntabs = self.tabs.len() as i64;
-        let tabwidth = if ntabs > 0 { (cols_i - 1 + ntabs / 2) / ntabs } else { 0 }.max(6);
+        let tabwidth = if ntabs > 0 {
+            (cols_i - 1 + ntabs / 2) / ntabs
+        } else {
+            0
+        }
+        .max(6);
         let (mut attr, mut tabcount, mut col) = (attr_nosel, 0, 0i64);
         for i in 0..self.tabs.len() {
             if col >= cols_i - 4 {
                 break;
             }
             let scol = col;
-            let cwp = if i == self.cur_tab { self.win.id } else { self.tabs[i].curwin };
+            let cwp = if i == self.cur_tab {
+                self.win.id
+            } else {
+                self.tabs[i].curwin
+            };
             let whl = self.win_hl(cwp, false);
             if i == self.cur_tab {
                 attr = over_fill(attr_fill, of_win(self, &whl, "TabLineSel"));
@@ -148,7 +184,9 @@ impl Editor {
             col += 1;
             let (mut modified, mut wincount) = (false, 0);
             for w in self.tab_win_list(i) {
-                let Some(w) = self.window_by_id(w) else { continue };
+                let Some(w) = self.window_by_id(w) else {
+                    continue;
+                };
                 if !w.config.focusable || w.config.hide {
                     continue;
                 }
@@ -175,7 +213,10 @@ impl Editor {
             let room = scol - col + tabwidth - 1;
             if room > 0 {
                 let buf = self.window_by_id(cwp).map_or(self.buf.id, |w| w.buf);
-                let name = self.buffer(buf).map(super::stl::get_trans_bufname).unwrap_or_default();
+                let name = self
+                    .buffer(buf)
+                    .map(super::stl::get_trans_bufname)
+                    .unwrap_or_default();
                 let name = super::script::shorten_dir_len(&name, 1);
                 let width = |s: &str| super::stl::cells_of_pub(s.as_bytes()) as i64;
                 let (mut len, mut p) = (width(&name), name.as_str());
@@ -193,11 +234,19 @@ impl Editor {
             // Store the tab page number in tab_click_defs[], so that the mouse knows where each one is.
             tabcount += 1;
             let (a, b) = (scol.max(0) as usize, (col.max(0) as usize).min(cols));
-            self.tab_click_defs[a..b.max(a)].fill(ClickDef { kind: 1, tabnr: tabcount, func: None });
+            self.tab_click_defs[a..b.max(a)].fill(ClickDef {
+                kind: 1,
+                tabnr: tabcount,
+                func: None,
+            });
         }
         // Use 0 as tabpage number here, so that double-click opens a tabpage after the last one, and single-click goes to the next tabpage.
         let col = (col.max(0) as usize).min(cols);
-        self.tab_click_defs[col..cols].fill(ClickDef { kind: 1, tabnr: 0, func: None });
+        self.tab_click_defs[col..cols].fill(ClickDef {
+            kind: 1,
+            tabnr: 0,
+            func: None,
+        });
         for c in col..cols {
             cells.put(c, if use_sep_chars { "_" } else { " " }, attr_fill);
         }
@@ -207,14 +256,22 @@ impl Editor {
             let n = cols_i - col as i64 - several * 3;
             let sc_width = n.min(10);
             if sc_width > 0 {
-                let sc: String = self.showcmd_text().chars().take(sc_width as usize).collect();
+                let sc: String = self
+                    .showcmd_text()
+                    .chars()
+                    .take(sc_width as usize)
+                    .collect();
                 cells.puts((cols_i - sc_width - several * 2) as usize, &sc, attr_nosel);
             }
         }
         // Put an "X" for closing the current tab if there are several.
         if tabcount > 1 && cols > 0 {
             cells.put(cols - 1, "X", attr_nosel);
-            self.tab_click_defs[cols - 1] = ClickDef { kind: 2, tabnr: 999, func: None };
+            self.tab_click_defs[cols - 1] = ClickDef {
+                kind: 2,
+                tabnr: 999,
+                func: None,
+            };
         }
         let mut spans: Vec<Span> = Vec::new();
         for (text, (a, b)) in cells.0 {
@@ -265,7 +322,11 @@ impl Editor {
 
     /// The current window of tab page `i`.
     pub(super) fn tab_curwin(&self, i: usize) -> usize {
-        if i == self.cur_tab { self.win.id } else { self.tabs[i].curwin }
+        if i == self.cur_tab {
+            self.win.id
+        } else {
+            self.tabs[i].curwin
+        }
     }
 
     /// `find_tabpage(n)`: 0 is the current tab page, 1 the first; None for no such tab page.
@@ -279,18 +340,31 @@ impl Editor {
 
     /// `tp_localdir` of tab page `i`.
     pub(super) fn tab_localdir(&self, i: usize) -> Option<String> {
-        if i == self.cur_tab { self.tp_localdir.clone() } else { self.tabs[i].localdir.clone() }
+        if i == self.cur_tab {
+            self.tp_localdir.clone()
+        } else {
+            self.tabs[i].localdir.clone()
+        }
     }
 
     /// `tp_vars` of tab page `i`.
     pub(super) fn tab_vars_of(&self, i: usize) -> super::script::Vars {
-        if i == self.cur_tab { self.tab_vars.clone() } else { self.tabs[i].vars.clone() }
+        if i == self.cur_tab {
+            self.tab_vars.clone()
+        } else {
+            self.tabs[i].vars.clone()
+        }
     }
 
     /// `switch_win(win, tp, true)` and `restore_win`: `f` runs with tab page `i` and its window `id` current, as far as the layout
     /// goes (`unuse_tabpage`, `use_tabpage`: no autocommands, no screen work); the current tab page and window come back after,
     /// and the current window of tab page `i` stays what it was.
-    pub(super) fn with_tab_window<R>(&mut self, i: usize, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
+    pub(super) fn with_tab_window<R>(
+        &mut self,
+        i: usize,
+        id: usize,
+        f: impl FnOnce(&mut Self) -> R,
+    ) -> R {
         if i == self.cur_tab {
             return self.with_window(id, f);
         }
@@ -301,7 +375,9 @@ impl Editor {
         self.swap_tab(back);
         self.swap_tab(i);
         self.cur_tab = i;
-        let actual = self.actual_cur.replace(self.actual_cur.unwrap_or((orig, self.buf.id)));
+        let actual = self
+            .actual_cur
+            .replace(self.actual_cur.unwrap_or((orig, self.buf.id)));
         // (`switch_win_noblock` and `restore_win_noblock` leave `w_cursor` alone: no `check_cursor`.)
         self.park_and_take_ext(id, false);
         let r = f(self);
@@ -313,7 +389,11 @@ impl Editor {
                 let keep = self.tabs[c].curwin;
                 self.swap_tab(c);
                 // Don't change the curwin of the tabpage we temporarily visited.
-                self.tabs[c].curwin = if self.tabs[c].handle == h_i { old_tp_curwin } else { keep };
+                self.tabs[c].curwin = if self.tabs[c].handle == h_i {
+                    old_tp_curwin
+                } else {
+                    keep
+                };
                 self.swap_tab(j);
                 self.cur_tab = j;
             }
@@ -334,17 +414,24 @@ impl Editor {
 
     /// `b_nwindows`: the windows of every tab page that show buffer `buf`.
     pub(super) fn win_list_all_tabs_showing(&self, buf: usize) -> usize {
-        self.all_tab_windows().into_iter().filter(|&w| self.win_buf(w) == buf).count()
+        self.all_tab_windows()
+            .into_iter()
+            .filter(|&w| self.win_buf(w) == buf)
+            .count()
     }
 
     /// `FOR_ALL_TAB_WINDOWS`: the windows of every tab page, the tab pages in order.
     pub(super) fn all_tab_windows(&self) -> Vec<usize> {
-        (0..self.tabs.len()).flat_map(|i| self.tab_win_list(i)).collect()
+        (0..self.tabs.len())
+            .flat_map(|i| self.tab_win_list(i))
+            .collect()
     }
 
     /// `win_find_tabpage`: the index of the tab page window `id` is in.
     pub(super) fn tab_of_win(&self, id: usize) -> Option<usize> {
-        (0..self.tabs.len()).find(|&i| self.tab_win_list(i).contains(&id) || (i == self.cur_tab && id == self.win.id))
+        (0..self.tabs.len()).find(|&i| {
+            self.tab_win_list(i).contains(&id) || (i == self.cur_tab && id == self.win.id)
+        })
     }
 
     /// Exchanges the layout of the editor with the one tab page `i` keeps.
@@ -369,7 +456,15 @@ impl Editor {
 
     /// The area the windows and the tab pages line have now (`Rows` less 'cmdheight').
     fn cur_area(&self) -> Rect {
-        Rect { x: 0, y: 0, w: self.cols.max(1), h: self.term_rows.saturating_sub(self.buf.opts.cmdheight).max(1) }
+        Rect {
+            x: 0,
+            y: 0,
+            w: self.cols.max(1),
+            h: self
+                .term_rows
+                .saturating_sub(self.buf.opts.cmdheight)
+                .max(1),
+        }
     }
 
     /// `win_new_screen_rows` and `win_new_screen_cols` of the current tab page: its frames take the area there is now (the screen or
@@ -443,7 +538,7 @@ impl Editor {
             self.update_topline();
             self.park_and_take(cur);
         }
-        self.win_fix_current_dir();
+        self.update_cwd(true);
         if enter_au {
             self.au_buf(EVENT_WINENTER, self.buf.id);
         }
@@ -525,7 +620,9 @@ impl Editor {
 
     /// `goto_tabpage_lastused`: the tab page used before (`g<Tab>`); false when there is none.
     pub(super) fn goto_tabpage_lastused(&mut self) -> bool {
-        let Some(i) = self.lastused_tab.and_then(|h| self.tab_by_handle(h)) else { return false };
+        let Some(i) = self.lastused_tab.and_then(|h| self.tab_by_handle(h)) else {
+            return false;
+        };
         self.goto_tabpage_tp(i, true, true);
         true
     }
@@ -533,7 +630,12 @@ impl Editor {
     /// `goto_tabpage_win`: tab page `i`, then its window `id`.
     pub(super) fn goto_tabpage_win(&mut self, i: usize, id: usize) {
         self.goto_tabpage_tp(i, true, true);
-        if self.tabs.get(self.cur_tab).is_some_and(|t| Some(t.handle) == self.tabs.get(i).map(|t| t.handle)) && self.win_list().contains(&id) {
+        if self
+            .tabs
+            .get(self.cur_tab)
+            .is_some_and(|t| Some(t.handle) == self.tabs.get(i).map(|t| t.handle))
+            && self.win_list().contains(&id)
+        {
             self.win_enter(id);
         }
     }
@@ -550,7 +652,13 @@ impl Editor {
         }
         let old_nr = self.cur_tab + 1;
         let t = self.tabs.remove(self.cur_tab);
-        let at = if nr <= 0 { 0 } else if dst < self.cur_tab { dst + 1 } else { dst };
+        let at = if nr <= 0 {
+            0
+        } else if dst < self.cur_tab {
+            dst + 1
+        } else {
+            dst
+        };
         self.tabs.insert(at, t);
         self.cur_tab = at;
         self.tabmoved_au(old_nr, at + 1);
@@ -564,7 +672,12 @@ impl Editor {
 
     /// `win_new_tabpage(after, filename, enter, &first)`: the handle of the new tab page and its window. Without `enter` the current
     /// tab page stays (`unuse_tabpage`, no `leave_tabpage`); `WinNew` and `TabNew` run in the new window (`switch_win_noblock`).
-    pub(super) fn win_new_tabpage_ext(&mut self, after: i64, filename: Option<&str>, enter: bool) -> Option<(usize, usize)> {
+    pub(super) fn win_new_tabpage_ext(
+        &mut self,
+        after: i64,
+        filename: Option<&str>,
+        enter: bool,
+    ) -> Option<(usize, usize)> {
         if self.window_layout_locked() {
             return None;
         }
@@ -580,13 +693,23 @@ impl Editor {
         // `win_alloc_firstwin(old_curtab->tp_curwin)`: `win_init` makes it like the window of the old tab page.
         let mut w = self.new_split_window();
         self.copy_loclist_stack(self.win.id, &mut w);
-        (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
+        (w.jumps, w.jump_add, w.jump_idx) = (
+            self.win.jumps.clone(),
+            self.win.jump_add.clone(),
+            self.win.jump_idx,
+        );
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
-        (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        (w.wrow, w.fraction, w.prev_fraction_row) =
+            (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         // We don't want cursor- and scroll-binding in the first window.
         (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
         let id = w.id;
-        let mut tp = TabPage::new(handle, id, self.buf.opts.cmdheight, self.buf.opts.laststatus);
+        let mut tp = TabPage::new(
+            handle,
+            id,
+            self.buf.opts.cmdheight,
+            self.buf.opts.laststatus,
+        );
         tp.localdir = self.tabs[old].localdir.clone();
         let at = match after {
             1 => 0,
@@ -623,13 +746,23 @@ impl Editor {
         let handle = self.last_tab_handle;
         let mut w = self.new_split_window();
         self.copy_loclist_stack(self.win.id, &mut w);
-        (w.jumps, w.jump_add, w.jump_idx) = (self.win.jumps.clone(), self.win.jump_add.clone(), self.win.jump_idx);
+        (w.jumps, w.jump_add, w.jump_idx) = (
+            self.win.jumps.clone(),
+            self.win.jump_add.clone(),
+            self.win.jump_idx,
+        );
         (w.tagstack, w.tagstackidx) = (self.win.tagstack.clone(), self.win.tagstackidx);
-        (w.wrow, w.fraction, w.prev_fraction_row) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        (w.wrow, w.fraction, w.prev_fraction_row) =
+            (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         // We don't want cursor- and scroll-binding in the first window.
         (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
         let id = w.id;
-        let mut tp = TabPage::new(handle, id, self.buf.opts.cmdheight, self.buf.opts.laststatus);
+        let mut tp = TabPage::new(
+            handle,
+            id,
+            self.buf.opts.cmdheight,
+            self.buf.opts.laststatus,
+        );
         tp.localdir = self.tabs[old].localdir.clone();
         let at = match after {
             1 => 0,
@@ -656,7 +789,10 @@ impl Editor {
         self.tab_refit();
         self.invalidate_screen();
         // Trigger autocommands in the context of the new window.
-        if let Some(i) = self.tab_by_handle(handle).filter(|&i| self.tab_win_list(i).contains(&id)) {
+        if let Some(i) = self
+            .tab_by_handle(handle)
+            .filter(|&i| self.tab_win_list(i).contains(&id))
+        {
             self.with_tab_window(i, id, |e| {
                 e.au_buf(EVENT_WINNEW, e.buf.id);
                 e.apply_autocmds(EVENT_TABNEW, filename, filename, false, Some(e.buf.id));
@@ -667,7 +803,11 @@ impl Editor {
 
     /// `may_open_tabpage`: `:tab {cmd}` opens a new tab page instead of splitting a window (once for the command).
     pub(super) fn may_open_tabpage(&mut self) -> bool {
-        let n = if self.scripts.cmod_tab == 0 { self.postponed_split_tab } else { self.scripts.cmod_tab };
+        let n = if self.scripts.cmod_tab == 0 {
+            self.postponed_split_tab
+        } else {
+            self.scripts.cmod_tab
+        };
         if n == 0 {
             return false;
         }
@@ -688,9 +828,11 @@ impl Editor {
         let ptp = self.tabs[self.cur_tab].handle;
         self.goto_tabpage_tp(i, false, false);
         self.in_tabclosedpre = true;
-        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed + 1, self.close_disallowed + 1);
+        (self.split_disallowed, self.close_disallowed) =
+            (self.split_disallowed + 1, self.close_disallowed + 1);
         self.apply_autocmds(EVENT_TABCLOSEDPRE, None, None, false, None);
-        (self.split_disallowed, self.close_disallowed) = (self.split_disallowed - 1, self.close_disallowed - 1);
+        (self.split_disallowed, self.close_disallowed) =
+            (self.split_disallowed - 1, self.close_disallowed - 1);
         self.in_tabclosedpre = false;
         // The tab page may have been closed: the first one then.
         let back = self.tab_by_handle(ptp).unwrap_or(0);
@@ -712,7 +854,11 @@ impl Editor {
             return self.cur_tab + 1;
         }
         // Find the last but one tab page.
-        if self.cur_tab > 0 { self.cur_tab - 1 } else { 1 }
+        if self.cur_tab > 0 {
+            self.cur_tab - 1
+        } else {
+            1
+        }
     }
 
     /// `close_last_window_tabpage`: window `id`, the only one of the current tab page, is closed by going to another tab page first
@@ -764,24 +910,35 @@ impl Editor {
         if self.window_by_id(id).is_none() {
             return false;
         }
-        let only = |e: &Self| e.tab_by_handle(h).is_some_and(|i| e.tab_win_list(i).len() == 1);
+        let only = |e: &Self| {
+            e.tab_by_handle(h)
+                .is_some_and(|i| e.tab_win_list(i).len() == 1)
+        };
         if only(self) && !self.tabs[i].did_tabclosedpre {
             self.trigger_tabclosedpre(i);
             if self.window_by_id(id).is_none() {
                 return false;
             }
         }
-        let Some(buf) = self.window_by_id(id).map(|w| w.buf) else { return false };
+        let Some(buf) = self.window_by_id(id).map(|w| w.buf) else {
+            return false;
+        };
         // `close_buffer`: the buffer leaves the window (it is hidden or unloaded).
         self.qf_unlist_on_close(id);
         let (b, opts, lnum, col) = {
             let w = self.window_by_id(id).expect("checked");
-            (w.buf, w.opts.clone(), if w.line == 0 { 0 } else { w.line + 1 }, w.col)
+            (
+                w.buf,
+                w.opts.clone(),
+                if w.line == 0 { 0 } else { w.line + 1 },
+                w.col,
+            )
         };
         self.save_winopts(b, id, opts, (lnum, col));
         // `close_buffer(win, buf, free_buf ? DOBUF_UNLOAD : 0)`: `BufWinLeave` and the unload when no other window shows it.
         if !self.shown_in_a_window_but(buf, id) {
-            let action = self.leave_action(buf, free_buf.then_some(super::bufdel::BufAction::Unload));
+            let action =
+                self.leave_action(buf, free_buf.then_some(super::bufdel::BufAction::Unload));
             self.au.left = Some(buf);
             self.au_win_leave(buf, action.is_some());
             if let Some(a) = action
@@ -791,7 +948,9 @@ impl Editor {
             }
         }
         // Autocommands may have closed the tab page or made it the current one.
-        let Some(i) = self.tab_by_handle(h) else { return false };
+        let Some(i) = self.tab_by_handle(h) else {
+            return false;
+        };
         if i == self.cur_tab || !self.tab_win_list(i).contains(&id) {
             return false;
         }
@@ -834,7 +993,11 @@ impl Editor {
         self.free_window(id);
         if free_idx > 0 {
             let s = free_idx.to_string();
-            let b = if self.buffer(buf).is_some() { buf } else { self.buf.id };
+            let b = if self.buffer(buf).is_some() {
+                buf
+            } else {
+                self.buf.id
+            };
             self.apply_autocmds(EVENT_TABCLOSED, Some(&s), Some(&s), false, Some(b));
         }
         true
@@ -842,7 +1005,13 @@ impl Editor {
 
     /// `get_tabpage_arg`: the tab page `:tabnext`, `:tabclose`, `:tabonly`, `:tabmove` name with their argument or count; the
     /// error is the command's.
-    pub(super) fn get_tabpage_arg(&self, name: &str, arg: &str, count: Option<i64>, cmd_before: &str) -> Result<i64, String> {
+    pub(super) fn get_tabpage_arg(
+        &self,
+        name: &str,
+        arg: &str,
+        count: Option<i64>,
+        cmd_before: &str,
+    ) -> Result<i64, String> {
         let unaccept0 = i64::from(name != "tabmove");
         let cur = self.cur_tabnr() as i64;
         let last = self.tabs.len() as i64;
@@ -889,7 +1058,11 @@ impl Editor {
             }
             let mut tab = n;
             // `:-tabmove`: the count follows a `-`.
-            if unaccept0 == 0 && cmd_before.trim_end_matches(|c: char| c.is_ascii_digit() || c == ' ' || c == '\t').ends_with('-') {
+            if unaccept0 == 0
+                && cmd_before
+                    .trim_end_matches(|c: char| c.is_ascii_digit() || c == ' ' || c == '\t')
+                    .ends_with('-')
+            {
                 tab -= 1;
                 if tab < unaccept0 {
                     return Err("E16: Invalid range".into());
@@ -912,7 +1085,13 @@ impl Editor {
     }
 
     /// `ex_tabnext` (`:tabnext`, `:tabprevious`, `:tabNext`, `:tabfirst`, `:tabrewind`, `:tablast`).
-    pub(super) fn ex_tabnext(&mut self, name: &str, arg: &str, count: Option<i64>, before: &str) -> Result<(), String> {
+    pub(super) fn ex_tabnext(
+        &mut self,
+        name: &str,
+        arg: &str,
+        count: Option<i64>,
+        before: &str,
+    ) -> Result<(), String> {
         match name {
             "tabfirst" | "tabrewind" => self.goto_tabpage(1),
             "tablast" => self.goto_tabpage(LAST_TAB_NR),
@@ -943,7 +1122,13 @@ impl Editor {
 
     /// `ex_splitview` of `:tabnew`, `:tabedit` and `:tabfind`: a new tab page (after the `:tab` one, or tab page `count`), then
     /// `do_exedit`; `TabNewEntered`; the window left gets the file as its alternate one.
-    pub(super) fn ex_tab_splitview(&mut self, name: &str, forceit: bool, count: Option<i64>, arg: &str) -> Result<(), String> {
+    pub(super) fn ex_tab_splitview(
+        &mut self,
+        name: &str,
+        forceit: bool,
+        count: Option<i64>,
+        arg: &str,
+    ) -> Result<(), String> {
         let old = self.win.id;
         let fname = if name == "tabfind" {
             let f = if !self.get_findfunc().0.is_empty() {
@@ -957,15 +1142,26 @@ impl Editor {
         } else {
             arg.to_string()
         };
-        let after = if self.scripts.cmod_tab != 0 { self.scripts.cmod_tab } else { count.map_or(0, |n| n + 1) };
+        let after = if self.scripts.cmod_tab != 0 {
+            self.scripts.cmod_tab
+        } else {
+            count.map_or(0, |n| n + 1)
+        };
         if !self.win_new_tabpage(after, Some(&fname)) {
             return Ok(());
         }
-        let r = if fname.is_empty() { self.enew(forceit, true, true) } else { self.edit_file(&fname, forceit, false) };
+        let r = if fname.is_empty() {
+            self.enew(forceit, true, true)
+        } else {
+            self.edit_file(&fname, forceit, false)
+        };
         self.au_buf(EVENT_TABNEWENTERED, self.buf.id);
         let cur = self.buf.id;
         // (`win_valid`: only a window of the current tab page, which the old one is only when autocommands went back.)
-        if self.win.id != old && self.win_list().contains(&old) && self.window_by_id(old).is_some_and(|w| w.buf != cur) {
+        if self.win.id != old
+            && self.win_list().contains(&old)
+            && self.window_by_id(old).is_some_and(|w| w.buf != cur)
+        {
             self.with_window(old, |e| e.win.alt = Some(cur));
         }
         r
@@ -981,7 +1177,11 @@ impl Editor {
     /// `qf_goto_tabwin_with_file`: the first window of any tab page that shows buffer `fnum` is entered.
     pub(super) fn qf_goto_tabwin_with_file(&mut self, fnum: usize) -> bool {
         for i in 0..self.tabs.len() {
-            if let Some(w) = self.tab_win_list(i).into_iter().find(|&w| self.win_buf(w) == fnum) {
+            if let Some(w) = self
+                .tab_win_list(i)
+                .into_iter()
+                .find(|&w| self.win_buf(w) == fnum)
+            {
                 self.goto_tabpage_win(i, w);
                 return true;
             }
@@ -990,14 +1190,25 @@ impl Editor {
     }
 
     /// `ex_tabmove`.
-    pub(super) fn ex_tabmove(&mut self, arg: &str, count: Option<i64>, before: &str) -> Result<(), String> {
+    pub(super) fn ex_tabmove(
+        &mut self,
+        arg: &str,
+        count: Option<i64>,
+        before: &str,
+    ) -> Result<(), String> {
         let n = self.get_tabpage_arg("tabmove", arg, count, before)?;
         self.tabpage_move(n);
         Ok(())
     }
 
     /// `ex_tabclose`.
-    pub(super) fn ex_tabclose(&mut self, forceit: bool, arg: &str, count: Option<i64>, before: &str) -> Result<(), String> {
+    pub(super) fn ex_tabclose(
+        &mut self,
+        forceit: bool,
+        arg: &str,
+        count: Option<i64>,
+        before: &str,
+    ) -> Result<(), String> {
         if self.tabs.len() == 1 {
             self.error("E784: Cannot close last tab page");
             return Ok(());
@@ -1019,7 +1230,13 @@ impl Editor {
     }
 
     /// `ex_tabonly`.
-    pub(super) fn ex_tabonly(&mut self, forceit: bool, arg: &str, count: Option<i64>, before: &str) -> Result<(), String> {
+    pub(super) fn ex_tabonly(
+        &mut self,
+        forceit: bool,
+        arg: &str,
+        count: Option<i64>,
+        before: &str,
+    ) -> Result<(), String> {
         if self.tabs.len() == 1 {
             self.info("Already only one tab page");
             return Ok(());
@@ -1031,7 +1248,9 @@ impl Editor {
         self.goto_tabpage(n);
         // Repeat this up to a 1000 times, because autocommands may mess up the lists.
         for _ in 0..1000 {
-            let Some(i) = (0..self.tabs.len()).find(|&i| i != self.cur_tab) else { break };
+            let Some(i) = (0..self.tabs.len()).find(|&i| i != self.cur_tab) else {
+                break;
+            };
             let h = self.tabs[i].handle;
             self.tabpage_close_other(i, forceit);
             // if we failed to close it quit
@@ -1087,11 +1306,17 @@ impl Editor {
             self.tabs[i].did_tabclosedpre = true;
         }
         for _ in 0..1000 {
-            let Some(i) = self.tab_by_handle(h) else { return };
-            let Some(&wp) = self.tab_win_list(i).last() else { return };
+            let Some(i) = self.tab_by_handle(h) else {
+                return;
+            };
+            let Some(&wp) = self.tab_win_list(i).last() else {
+                return;
+            };
             self.ex_win_close_other(forceit, wp, i);
             // Autocommands may delete the tab page under our fingers.
-            let Some(i) = self.tab_by_handle(h) else { return };
+            let Some(i) = self.tab_by_handle(h) else {
+                return;
+            };
             // We may fail to close a window with a modified buffer.
             if self.tab_win_list(i).last() == Some(&wp) {
                 self.tabs[i].did_tabclosedpre = false;
@@ -1103,10 +1328,23 @@ impl Editor {
     /// `ex_win_close(forceit, win, tp)` for a window of another tab page: a changed buffer that would be lost is not closed (`E37`,
     /// `E162` with 'confirm').
     fn ex_win_close_other(&mut self, forceit: bool, id: usize, i: usize) {
-        let Some(buf) = self.window_by_id(id).map(|w| w.buf) else { return };
-        let hidden = self.buffer(buf).is_some_and(|b| b.opts.bufhidden.starts_with('h')) || (self.buf_hide() && !self.buffer(buf).is_some_and(|b| b.opts.bufhidden.starts_with(['u', 'd', 'w'])));
+        let Some(buf) = self.window_by_id(id).map(|w| w.buf) else {
+            return;
+        };
+        let hidden = self
+            .buffer(buf)
+            .is_some_and(|b| b.opts.bufhidden.starts_with('h'))
+            || (self.buf_hide()
+                && !self
+                    .buffer(buf)
+                    .is_some_and(|b| b.opts.bufhidden.starts_with(['u', 'd', 'w'])));
         let mut dirty = self.buffer(buf).is_some_and(|b| b.is_dirty());
-        let nwin = usize::from(self.win.buf == buf) + self.windows.iter().filter(|w| w.buf == buf && Some(w.id) != self.aucmd_win).count();
+        let nwin = usize::from(self.win.buf == buf)
+            + self
+                .windows
+                .iter()
+                .filter(|w| w.buf == buf && Some(w.id) != self.aucmd_win)
+                .count();
         if !hidden && dirty && nwin <= 1 && !forceit {
             if !(self.confirm_on() && self.buf.opts.write) {
                 self.error(super::ex::DIRTY);
@@ -1124,20 +1362,39 @@ impl Editor {
     /// `ex_tabs`: `:tabs`, the tab pages and their windows (`>` current window, `#` the window of the tab page used before, `+`
     /// changed).
     pub(super) fn ex_tabs(&mut self) {
-        let lastused_win = self.lastused_tab.and_then(|h| self.tab_by_handle(h)).map(|i| self.tab_curwin(i));
+        let lastused_win = self
+            .lastused_tab
+            .and_then(|h| self.tab_by_handle(h))
+            .map(|i| self.tab_curwin(i));
         let home = std::env::var("HOME").unwrap_or_default();
         let mut rows = Vec::new();
         for i in 0..self.tabs.len() {
             rows.push(format!("Tab page {}", i + 1));
             for id in self.tab_win_list(i) {
-                if self.window_by_id(id).is_some_and(|w| !w.config.focusable || w.config.hide) {
+                if self
+                    .window_by_id(id)
+                    .is_some_and(|w| !w.config.focusable || w.config.hide)
+                {
                     continue;
                 }
                 let b = self.win_buf(id);
-                let mark = if id == self.win.id { '>' } else if Some(id) == lastused_win { '#' } else { ' ' };
+                let mark = if id == self.win.id {
+                    '>'
+                } else if Some(id) == lastused_win {
+                    '#'
+                } else {
+                    ' '
+                };
                 let dirty = self.buffer(b).is_some_and(|b| b.is_dirty());
-                let name = self.buffer(b).map(|b| super::short_name(&b.name(), &home)).unwrap_or_default();
-                rows.push(format!("{mark} {} {}", if dirty { '+' } else { ' ' }, super::messages::trans(&name, false)));
+                let name = self
+                    .buffer(b)
+                    .map(|b| super::short_name(&b.name(), &home))
+                    .unwrap_or_default();
+                rows.push(format!(
+                    "{mark} {} {}",
+                    if dirty { '+' } else { ' ' },
+                    super::messages::trans(&name, false)
+                ));
             }
         }
         self.info_rows_paged(rows.join("\n"), false, super::messages::AfterQ::RowText);
@@ -1153,7 +1410,9 @@ use super::script::usercmd::{api_err, api_type};
 fn api_tabpage(v: &Value, argn: usize, fname: &str) -> Result<i64, String> {
     match v {
         Value::Int(n) => Ok(*n),
-        _ => Err(format!("Wrong type for argument {argn} when calling {fname}, expecting Tabpage")),
+        _ => Err(format!(
+            "Wrong type for argument {argn} when calling {fname}, expecting Tabpage"
+        )),
     }
 }
 
@@ -1161,7 +1420,9 @@ fn api_tabpage(v: &Value, argn: usize, fname: &str) -> Result<i64, String> {
 fn api_string(v: &Value, argn: usize, fname: &str) -> Result<String, String> {
     match v {
         Value::Str(s) => Ok(s.to_string()),
-        _ => Err(format!("Wrong type for argument {argn} when calling {fname}, expecting String")),
+        _ => Err(format!(
+            "Wrong type for argument {argn} when calling {fname}, expecting String"
+        )),
     }
 }
 
@@ -1170,7 +1431,9 @@ pub(in crate::editor) fn api_arg_bool(v: &Value, argn: usize, fname: &str) -> Re
     match v {
         Value::Bool(b) => Ok(*b),
         Value::Int(n) if *n >= 0 => Ok(*n != 0),
-        _ => Err(format!("Wrong type for argument {argn} when calling {fname}, expecting Boolean")),
+        _ => Err(format!(
+            "Wrong type for argument {argn} when calling {fname}, expecting Boolean"
+        )),
     }
 }
 
@@ -1188,7 +1451,9 @@ pub(in crate::editor) fn api_roundtrip(v: &Value) -> Value {
     fn go(v: &Value, seen: &mut Vec<Value>) -> Value {
         match v {
             Value::Func(_) | Value::Partial(_) => Value::None,
-            Value::Blob(b) => Value::Str(super::super::rc::Rc::<str>::from_utf8_lossy(&b.borrow().bytes)),
+            Value::Blob(b) => Value::Str(super::super::rc::Rc::<str>::from_utf8_lossy(
+                &b.borrow().bytes,
+            )),
             Value::List(_) | Value::Dict(_) if seen.iter().any(|s| same(s, v)) => Value::None,
             Value::List(l) => {
                 seen.push(v.clone());
@@ -1198,7 +1463,11 @@ pub(in crate::editor) fn api_roundtrip(v: &Value) -> Value {
             }
             Value::Dict(d) => {
                 seen.push(v.clone());
-                let items = d.borrow().iter().map(|(k, x)| (k.clone(), go(x, seen))).collect();
+                let items = d
+                    .borrow()
+                    .iter()
+                    .map(|(k, x)| (k.clone(), go(x, seen)))
+                    .collect();
                 seen.pop();
                 Value::dict(items)
             }
@@ -1214,7 +1483,10 @@ impl Editor {
         if n == 0 {
             return Ok(self.cur_tab);
         }
-        usize::try_from(n).ok().and_then(|h| self.tab_by_handle(h)).ok_or_else(|| format!("Invalid tabpage id: {n}"))
+        usize::try_from(n)
+            .ok()
+            .and_then(|h| self.tab_by_handle(h))
+            .ok_or_else(|| format!("Invalid tabpage id: {n}"))
     }
 
     /// `textlock_check`: the API functions with `FUNC_API_TEXTLOCK` fail while the text is locked (`E565`).
@@ -1256,7 +1528,12 @@ pub(in crate::editor) fn f_nvim_set_current_tabpage(e: &mut Editor, a: &[Value])
 pub(in crate::editor) fn f_nvim_tabpage_list_wins(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| -> Result<Value, String> {
         let i = e.find_tab_by_handle(api_tabpage(&a[0], 1, "nvim_tabpage_list_wins")?)?;
-        Ok(Value::list(e.tab_win_list(i).into_iter().map(|w| Value::Int(w as i64)).collect()))
+        Ok(Value::list(
+            e.tab_win_list(i)
+                .into_iter()
+                .map(|w| Value::Int(w as i64))
+                .collect(),
+        ))
     })();
     match r {
         Ok(v) => v,
@@ -1275,14 +1552,19 @@ pub(in crate::editor) fn f_nvim_tabpage_get_var(e: &mut Editor, a: &[Value]) -> 
         let i = e.find_tab_by_handle(n)?;
         let vars = e.tab_vars_of(i);
         let v = vars.borrow().get(&name).cloned();
-        v.map(|v| api_roundtrip(&v)).ok_or_else(|| format!("Key not found: {name}"))
+        v.map(|v| api_roundtrip(&v))
+            .ok_or_else(|| format!("Key not found: {name}"))
     })();
     api_result(e, r)
 }
 
 /// `nvim_tabpage_set_var({tabpage}, {name}, {value})` and `nvim_tabpage_del_var({tabpage}, {name})`: `dict_set_var`.
 fn tabpage_set_var(e: &mut Editor, a: &[Value], del: bool) -> Value {
-    let fname = if del { "nvim_tabpage_del_var" } else { "nvim_tabpage_set_var" };
+    let fname = if del {
+        "nvim_tabpage_del_var"
+    } else {
+        "nvim_tabpage_set_var"
+    };
     let r = (|| {
         let n = api_tabpage(&a[0], 1, fname)?;
         let name = api_string(&a[1], 2, fname)?;
@@ -1301,7 +1583,8 @@ fn tabpage_set_var(e: &mut Editor, a: &[Value], del: bool) -> Value {
             }
         }
         if del {
-            d.remove(&name).ok_or_else(|| format!("Key not found: {name}"))?;
+            d.remove(&name)
+                .ok_or_else(|| format!("Key not found: {name}"))?;
         } else {
             d.insert(name.as_str().into(), api_roundtrip(&a[2]));
         }
@@ -1322,7 +1605,11 @@ pub(in crate::editor) fn f_nvim_tabpage_del_var(e: &mut Editor, a: &[Value]) -> 
 pub(in crate::editor) fn f_nvim_tabpage_get_win(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| {
         let i = e.find_tab_by_handle(api_tabpage(&a[0], 1, "nvim_tabpage_get_win")?)?;
-        Ok(Value::Int(if i == e.cur_tab { e.win.id } else { e.tabs[i].curwin } as i64))
+        Ok(Value::Int(if i == e.cur_tab {
+            e.win.id
+        } else {
+            e.tabs[i].curwin
+        } as i64))
     })();
     api_result(e, r)
 }
@@ -1331,11 +1618,19 @@ pub(in crate::editor) fn f_nvim_tabpage_get_win(e: &mut Editor, a: &[Value]) -> 
 pub(in crate::editor) fn f_nvim_tabpage_set_win(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| {
         let n = api_tabpage(&a[0], 1, "nvim_tabpage_set_win")?;
-        let Value::Int(w) = &a[1] else { return Err("Wrong type for argument 2 when calling nvim_tabpage_set_win, expecting Window".into()) };
+        let Value::Int(w) = &a[1] else {
+            return Err(
+                "Wrong type for argument 2 when calling nvim_tabpage_set_win, expecting Window"
+                    .into(),
+            );
+        };
         let i = e.find_tab_by_handle(n)?;
         let wp = e.find_window_by_handle(*w)?;
         if !e.tab_win_list(i).contains(&wp) {
-            return Err(format!("Window does not belong to tabpage {}", e.tabs[i].handle));
+            return Err(format!(
+                "Window does not belong to tabpage {}",
+                e.tabs[i].handle
+            ));
         }
         if i == e.cur_tab {
             let ((), m) = e.api_try(|e| e.win_goto(wp));
@@ -1353,7 +1648,11 @@ pub(in crate::editor) fn f_nvim_tabpage_set_win(e: &mut Editor, a: &[Value]) -> 
 
 /// `nvim_tabpage_get_number({tabpage})`: `tabpage_index`.
 pub(in crate::editor) fn f_nvim_tabpage_get_number(e: &mut Editor, a: &[Value]) -> Value {
-    let r = (|| Ok(Value::Int(e.find_tab_by_handle(api_tabpage(&a[0], 1, "nvim_tabpage_get_number")?)? as i64 + 1)))();
+    let r = (|| {
+        Ok(Value::Int(
+            e.find_tab_by_handle(api_tabpage(&a[0], 1, "nvim_tabpage_get_number")?)? as i64 + 1,
+        ))
+    })();
     api_result(e, r)
 }
 
@@ -1368,9 +1667,16 @@ pub(in crate::editor) fn f_nvim_tabpage_is_valid(e: &mut Editor, a: &[Value]) ->
 /// `nvim_win_get_tabpage({window})`: `win_find_tabpage`.
 pub(in crate::editor) fn f_nvim_win_get_tabpage(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| {
-        let Value::Int(w) = &a[0] else { return Err("Wrong type for argument 1 when calling nvim_win_get_tabpage, expecting Window".into()) };
+        let Value::Int(w) = &a[0] else {
+            return Err(
+                "Wrong type for argument 1 when calling nvim_win_get_tabpage, expecting Window"
+                    .into(),
+            );
+        };
         let id = e.find_window_by_handle(*w)?;
-        Ok(Value::Int(e.tab_of_win(id).map_or(0, |i| e.tabs[i].handle) as i64))
+        Ok(Value::Int(
+            e.tab_of_win(id).map_or(0, |i| e.tabs[i].handle) as i64
+        ))
     })();
     api_result(e, r)
 }
@@ -1379,21 +1685,39 @@ pub(in crate::editor) fn f_nvim_win_get_tabpage(e: &mut Editor, a: &[Value]) -> 
 pub(in crate::editor) fn f_nvim_open_tabpage(e: &mut Editor, a: &[Value]) -> Value {
     let r = (|| {
         const F: &str = "nvim_open_tabpage";
-        let Value::Int(bn) = &a[0] else { return Err(format!("Wrong type for argument 1 when calling {F}, expecting Buffer")) };
+        let Value::Int(bn) = &a[0] else {
+            return Err(format!(
+                "Wrong type for argument 1 when calling {F}, expecting Buffer"
+            ));
+        };
         let enter = api_arg_bool(&a[1], 2, F)?;
-        let o = super::script::usercmd::keydict(&a[2], &["after"])
-            .map_err(|m| if m.is_empty() { format!("Wrong type for argument 3 when calling {F}, expecting Dict(tabpage_config) *") } else { m })?;
+        let o = super::script::usercmd::keydict(&a[2], &["after"]).map_err(|m| {
+            if m.is_empty() {
+                format!(
+                    "Wrong type for argument 3 when calling {F}, expecting Dict(tabpage_config) *"
+                )
+            } else {
+                m
+            }
+        })?;
         let mut after = -1;
         for (k, v) in &o {
             match v {
                 Value::Int(n) => after = *n,
-                v => return Err(format!("Invalid '{k}': expected Integer, got {}", api_type(v))),
+                v => {
+                    return Err(format!(
+                        "Invalid '{k}': expected Integer, got {}",
+                        api_type(v)
+                    ));
+                }
             }
         }
         e.api_textlock()?;
         let b = super::script::usercmd::find_buffer(e, *bn)?;
         let (r, m) = e.api_try(|e| e.win_new_tabpage_ext(after + 1, None, enter));
-        let Some((tp, wp)) = r else { return Err(m.unwrap_or_else(|| "Failed to create new tabpage".into())) };
+        let Some((tp, wp)) = r else {
+            return Err(m.unwrap_or_else(|| "Failed to create new tabpage".into()));
+        };
         let closed = |e: &Editor| e.tab_by_handle(tp).is_none();
         if closed(e) {
             return Err("Tabpage was closed immediately".into());

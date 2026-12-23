@@ -2,23 +2,26 @@
 //! buffer that shows the list (`qf_fill_buffer`, 'quickfixtextfunc'), the cursor kept on the current entry (`qf_win_pos_update`) and
 //! `<CR>` in it (`qf_view_result`).
 
-use super::quickfix::{qf_fmt_text, qf_range_text, qf_types, Qflt, QF_STACK, QF_WINHEIGHT};
+use super::Editor;
+use super::quickfix::{QF_STACK, QF_WINHEIGHT, Qflt, qf_fmt_text, qf_range_text, qf_types};
+use super::script::Value;
 use super::script::funcs::int;
 use super::script::value::DictMap;
-use super::script::Value;
-use super::Editor;
 
 impl Editor {
     /// `is_qf_win`: whether window `w` shows stack `qi`.
     fn is_qf_win(&self, w: usize, qi: usize) -> bool {
         // A window displaying the quickfix buffer will have the w_llist_ref field set to NULL.  A window displaying a location list buffer
         // will have the w_llist_ref pointing to the location list.
-        let Some(win) = self.window_by_id(w) else { return false };
+        let Some(win) = self.window_by_id(w) else {
+            return false;
+        };
         if !self.buffer(win.buf).is_some_and(|b| b.opts.bt_quickfix()) {
             return false;
         }
         let kind = self.qf.stacks.get(&qi).map(|q| q.kind);
-        (kind == Some(Qflt::Quickfix) && win.llist_ref.is_none()) || (kind == Some(Qflt::Location) && win.llist_ref == Some(qi))
+        (kind == Some(Qflt::Quickfix) && win.llist_ref.is_none())
+            || (kind == Some(Qflt::Location) && win.llist_ref == Some(qi))
     }
 
     /// `qf_find_win`: the window that shows stack `qi`.
@@ -36,20 +39,30 @@ impl Editor {
             // buffer is no longer present
             self.qf_set_bufnr(qi, 0);
         }
-        self.all_tab_windows().into_iter().find(|&w| self.is_qf_win(w, qi)).and_then(|w| self.window_by_id(w)).map(|w| w.buf)
+        self.all_tab_windows()
+            .into_iter()
+            .find(|&w| self.is_qf_win(w, qi))
+            .and_then(|w| self.window_by_id(w))
+            .map(|w| w.buf)
     }
 
     /// `qf_set_title_var`: `w:quickfix_title` of window `w` when the list has a title.
     fn qf_set_title_var(&mut self, w: usize, title: Option<&str>) {
         let Some(t) = title else { return };
         if let Some(win) = self.window_mut_any(w) {
-            win.vars.borrow_mut().insert("quickfix_title".into(), Value::Str(t.into()));
+            win.vars
+                .borrow_mut()
+                .insert("quickfix_title".into(), Value::Str(t.into()));
         }
     }
 
     /// `qf_update_win_titlevar`: `w:quickfix_title` in the windows of stack `qi`.
     pub(super) fn qf_update_win_titlevar(&mut self, qi: usize) {
-        let title = self.qi(qi).lists.get(self.qi(qi).curlist).and_then(|l| l.title.clone());
+        let title = self
+            .qi(qi)
+            .lists
+            .get(self.qi(qi).curlist)
+            .and_then(|l| l.title.clone());
         for w in self.all_tab_windows() {
             if self.is_qf_win(w, qi) {
                 self.qf_set_title_var(w, title.as_deref());
@@ -70,11 +83,18 @@ impl Editor {
 
     /// `qf_win_pos_update`: the cursor of the list window on the current entry; whether there is such a window.
     pub(super) fn qf_win_pos_update(&mut self, qi: usize, old_qf_index: usize) -> bool {
-        let qf_index = self.qi(qi).lists.get(self.qi(qi).curlist).map_or(0, |l| l.index);
+        let qf_index = self
+            .qi(qi)
+            .lists
+            .get(self.qi(qi).curlist)
+            .map_or(0, |l| l.index);
         // Put the cursor on the current error in the quickfix window, so that it's viewable.
         let win = self.qf_find_win(qi);
         if let Some(w) = win {
-            let count = self.window_by_id(w).and_then(|x| self.buffer(x.buf)).map_or(0, |b| b.doc.text().line_count());
+            let count = self
+                .window_by_id(w)
+                .and_then(|x| self.buffer(x.buf))
+                .map_or(0, |b| b.doc.text().line_count());
             if qf_index <= count && old_qf_index != qf_index {
                 self.qf_win_goto(w, qf_index);
             }
@@ -84,22 +104,31 @@ impl Editor {
 
     /// `qf_current_entry`: the number of the current entry of the list window `w` shows.
     pub(super) fn qf_current_entry(&self, w: usize) -> usize {
-        let qi = if self.is_ll_window(w) { self.window_by_id(w).and_then(|x| x.llist_ref) } else { Some(QF_STACK) };
-        qi.and_then(|q| self.qf.stacks.get(&q)).and_then(|q| q.lists.get(q.curlist)).map_or(0, |l| l.index)
+        let qi = if self.is_ll_window(w) {
+            self.window_by_id(w).and_then(|x| x.llist_ref)
+        } else {
+            Some(QF_STACK)
+        };
+        qi.and_then(|q| self.qf.stacks.get(&q))
+            .and_then(|q| q.lists.get(q.curlist))
+            .map_or(0, |l| l.index)
     }
 
     /// `qf_update_buffer`: the buffer of the window of stack `qi`, if there is one, shows the current list again (from the entry after
     /// `old_last` only, for entries added).
     pub(super) fn qf_update_buffer(&mut self, qi: usize, old_last: Option<usize>) {
         // Check if a buffer for the quickfix list exists.  Update it.
-        let Some(buf) = self.qf_find_buf(qi) else { return };
+        let Some(buf) = self.qf_find_buf(qi) else {
+            return;
+        };
         let mut qf_winid = 0;
         if self.qi(qi).kind == Qflt::Location {
             let win = if self.win.llist == Some(qi) {
                 Some(self.win.id)
             } else {
                 // Find the file window (non-quickfix) with this location list
-                self.qf_find_win_with_loclist(qi).or_else(|| self.qf_find_win(qi))
+                self.qf_find_win_with_loclist(qi)
+                    .or_else(|| self.qf_find_win(qi))
             };
             let Some(w) = win else { return };
             qf_winid = w;
@@ -122,7 +151,13 @@ impl Editor {
     }
 
     /// `call_qftf_func`: the lines 'quickfixtextfunc' (of the list, else the global one) gives for entries `start..=end`.
-    fn call_qftf_func(&mut self, qi: usize, qf_winid: usize, start: usize, end: usize) -> Option<Vec<Value>> {
+    fn call_qftf_func(
+        &mut self,
+        qi: usize,
+        qf_winid: usize,
+        start: usize,
+        end: usize,
+    ) -> Option<Vec<Value>> {
         // this doesn't work properly recursively
         if self.qf.qftf_recursive {
             return None;
@@ -182,7 +217,11 @@ impl Editor {
         g.push_str("| ");
         // Remove newlines and leading whitespace from the text.  For an unrecognized line keep the indent, the compiler may mark a word with
         // ^^^^.
-        let t = if g.len() > 3 { q.text.trim_start_matches([' ', '\t']) } else { &q.text };
+        let t = if g.len() > 3 {
+            q.text.trim_start_matches([' ', '\t'])
+        } else {
+            &q.text
+        };
         g.push_str(&qf_fmt_text(t));
         g
     }
@@ -191,8 +230,17 @@ impl Editor {
     /// its text, or after it from the entry after `old_last`.
     fn qf_fill_buffer(&mut self, qi: usize, old_last: Option<usize>, qf_winid: usize) {
         // `ml_delete` and `ml_append` save nothing for undo and ignore 'modifiable'.
-        let (ma, synced, sandbox, modified) = (self.buf.opts.modifiable, self.buf.undo.synced, self.scripts.sandbox, self.buf.modified);
-        (self.buf.opts.modifiable, self.buf.undo.synced, self.scripts.sandbox) = (true, false, 0);
+        let (ma, synced, sandbox, modified) = (
+            self.buf.opts.modifiable,
+            self.buf.undo.synced,
+            self.scripts.sandbox,
+            self.buf.modified,
+        );
+        (
+            self.buf.opts.modifiable,
+            self.buf.undo.synced,
+            self.scripts.sandbox,
+        ) = (true, false, 0);
         self.qf_fill_buffer_raw(qi, old_last, qf_winid);
         // (Nor do they call `changed()`.)
         self.buf.modified = modified;
@@ -231,7 +279,10 @@ impl Editor {
             // Add one line for each error
             let (mut k, mut lnum) = match old_last {
                 None => (0, 0),
-                Some(o) => (if o + 1 < l.items.len() { o + 1 } else { o }, self.line_count()),
+                Some(o) => (
+                    if o + 1 < l.items.len() { o + 1 } else { o },
+                    self.line_count(),
+                ),
             };
             let qftf_list = self.call_qftf_func(qi, qf_winid, lnum + 1, l.items.len());
             let mut qftf_i = 0;
@@ -283,8 +334,20 @@ impl Editor {
             let _ = self.set_cmd_in("filetype=qf", super::options::Scope::Local);
             self.buf.opts.modifiable = false;
             let b = self.buf.id;
-            self.apply_autocmds(super::script::auevents::EVENT_BUFREADPOST, Some("quickfix"), None, false, Some(b));
-            self.apply_autocmds(super::script::auevents::EVENT_BUFWINENTER, Some("quickfix"), None, false, Some(b));
+            self.apply_autocmds(
+                super::script::auevents::EVENT_BUFREADPOST,
+                Some("quickfix"),
+                None,
+                false,
+                Some(b),
+            );
+            self.apply_autocmds(
+                super::script::auevents::EVENT_BUFWINENTER,
+                Some("quickfix"),
+                None,
+                false,
+                Some(b),
+            );
             self.buf.ro_locked -= 1;
         }
         // Restore KeyTyped, setting 'filetype' may reset it.
@@ -307,9 +370,15 @@ impl Editor {
     /// `win_close_buffer`: when a quickfix/location list window is closed and the buffer is displayed in only one window, then unlist the
     /// buffer.
     pub(super) fn qf_unlist_on_close(&mut self, w: usize) {
-        let Some(buf) = self.window_by_id(w).map(|x| x.buf) else { return };
+        let Some(buf) = self.window_by_id(w).map(|x| x.buf) else {
+            return;
+        };
         // `b_nwindows`: the windows of every tab page.
-        let shown = self.all_tab_windows().into_iter().filter(|&x| self.window_by_id(x).is_some_and(|y| y.buf == buf)).count();
+        let shown = self
+            .all_tab_windows()
+            .into_iter()
+            .filter(|&x| self.window_by_id(x).is_some_and(|y| y.buf == buf))
+            .count();
         if shown == 1
             && let Some(b) = self.buffer_mut(buf)
             && b.opts.bt_quickfix()
@@ -336,7 +405,9 @@ impl Editor {
 
     /// `ex_cwindow`: the list window is opened when the list has valid entries, closed when not.
     pub(super) fn ex_cwindow(&mut self, loclist: bool, count: Option<i64>) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         // Look for an existing quickfix window.
         let win = self.qf_find_win(qi);
         // If a quickfix window is open but we have no errors to display, close the window.  If a quickfix window is not open, then open it
@@ -353,7 +424,9 @@ impl Editor {
 
     /// `ex_cclose`.
     pub(super) fn ex_cclose(&mut self, loclist: bool) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, false) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, false) else {
+            return;
+        };
         // Find existing quickfix window and close it.
         if let Some(w) = self.qf_find_win(qi)
             && let Err(e) = self.win_close(w, false)
@@ -364,16 +437,24 @@ impl Editor {
 
     /// `qf_goto_cwindow`: to the list window, made `sz` high (wide for `vertsplit`) for `resize`.
     fn qf_goto_cwindow(&mut self, qi: usize, resize: bool, sz: usize, vertsplit: bool) -> bool {
-        let Some(w) = self.qf_find_win(qi) else { return false };
+        let Some(w) = self.qf_find_win(qi) else {
+            return false;
+        };
         self.win_enter(w);
         if resize {
-            let rect = self.win_rects().into_iter().find(|(id, _)| *id == w).map(|(_, r)| r);
+            let rect = self
+                .win_rects()
+                .into_iter()
+                .find(|(id, _)| *id == w)
+                .map(|(_, r)| r);
             if let Some(r) = rect {
                 if vertsplit {
                     if sz != r.w {
                         self.win_set_size(w, true, sz);
                     }
-                } else if sz != r.h.saturating_sub(1) && r.h + self.win_area(self.screen).y < self.screen.h {
+                } else if sz != r.h.saturating_sub(1)
+                    && r.h + self.win_area(self.screen).y < self.screen.h
+                {
                     self.win_set_size(w, false, sz);
                 }
             }
@@ -390,7 +471,11 @@ impl Editor {
         let win = self.win.id;
         let is_qf = self.qi(qi).kind == Qflt::Quickfix;
         // Default is to open the window below the current window or at the bottom, except when :belowright or :aboveleft is used.
-        let mut flags = if self.scripts.cmod_split == 0 { if is_qf { WSP_BOT } else { WSP_BELOW } } else { 0 };
+        let mut flags = if self.scripts.cmod_split == 0 {
+            if is_qf { WSP_BOT } else { WSP_BELOW }
+        } else {
+            0
+        };
         flags |= WSP_NEWLOC;
         // Create a snapshot for quickfix window (not for location list) so that when closing it, we can restore to the previous window
         if is_qf {
@@ -441,7 +526,13 @@ impl Editor {
         }
         // Only set the height when still in the same tab page and there is no window to the side.
         let w = self.win.id;
-        if self.tabs[self.cur_tab].handle == prevtab && self.win_rects().into_iter().find(|(id, _)| *id == w).is_some_and(|(_, r)| r.w == self.cols) {
+        if self.tabs[self.cur_tab].handle == prevtab
+            && self
+                .win_rects()
+                .into_iter()
+                .find(|(id, _)| *id == w)
+                .is_some_and(|(_, r)| r.w == self.cols)
+        {
             self.win_set_size(w, false, height);
         }
         // set 'winfixheight'
@@ -454,7 +545,9 @@ impl Editor {
 
     /// `ex_copen`: `:copen`, `:lopen`: to the window of the list, opened when there is none.
     pub(super) fn ex_copen(&mut self, loclist: bool, count: Option<i64>) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         self.incr_quickfix_busy();
         let height = count.map_or(QF_WINHEIGHT, |n| n.max(0) as usize);
         // stop Visual mode
@@ -462,13 +555,17 @@ impl Editor {
         // Find an existing quickfix window, or open a new one.
         let vert = self.scripts.cmod_split & super::script::cmdline::WSP_VERT != 0;
         // Find an existing quickfix window (not for `:tab copen`), or open a new one.
-        if !(self.scripts.cmod_tab == 0 && self.qf_goto_cwindow(qi, count.is_some(), height, vert)) && !self.qf_open_new_cwindow(qi, height) {
+        if !(self.scripts.cmod_tab == 0 && self.qf_goto_cwindow(qi, count.is_some(), height, vert))
+            && !self.qf_open_new_cwindow(qi, height)
+        {
             self.decr_quickfix_busy();
             return;
         }
         let (title, lnum) = {
             let q = self.qi(qi);
-            q.lists.get(q.curlist).map_or((None, 0), |l| (l.title.clone(), l.index))
+            q.lists
+                .get(q.curlist)
+                .map_or((None, 0), |l| (l.title.clone(), l.index))
         };
         let w = self.win.id;
         self.qf_set_title_var(w, title.as_deref());
@@ -479,7 +576,9 @@ impl Editor {
             self.qf_fill_empty();
         }
         self.decr_quickfix_busy();
-        self.win.line = lnum.saturating_sub(1).min(self.line_count().saturating_sub(1));
+        self.win.line = lnum
+            .saturating_sub(1)
+            .min(self.line_count().saturating_sub(1));
         self.win.col = 0;
         self.clamp_normal();
         // scroll to show the line
@@ -498,17 +597,40 @@ impl Editor {
         let _ = self.set_cmd_in("filetype=qf", super::options::Scope::Local);
         self.buf.opts.modifiable = false;
         let b = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_BUFREADPOST, Some("quickfix"), None, false, Some(b));
-        self.apply_autocmds(super::script::auevents::EVENT_BUFWINENTER, Some("quickfix"), None, false, Some(b));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_BUFREADPOST,
+            Some("quickfix"),
+            None,
+            false,
+            Some(b),
+        );
+        self.apply_autocmds(
+            super::script::auevents::EVENT_BUFWINENTER,
+            Some("quickfix"),
+            None,
+            false,
+            Some(b),
+        );
         self.buf.ro_locked -= 1;
     }
 
     /// `ex_cbottom`: the cursor of the list window on its last line.
     pub(super) fn ex_cbottom(&mut self, loclist: bool) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         if let Some(w) = self.qf_find_win(qi) {
-            let (line, count) = self.window_by_id(w).map_or((0, 0), |x| (x.line, self.buffer(x.buf).map_or(0, |b| b.doc.text().line_count())));
-            let line = if w == self.win.id { self.win.line } else { line };
+            let (line, count) = self.window_by_id(w).map_or((0, 0), |x| {
+                (
+                    x.line,
+                    self.buffer(x.buf).map_or(0, |b| b.doc.text().line_count()),
+                )
+            });
+            let line = if w == self.win.id {
+                self.win.line
+            } else {
+                line
+            };
             if line + 1 != count {
                 self.qf_win_goto(w, count);
             }
@@ -518,7 +640,11 @@ impl Editor {
     /// `qf_view_result`: `<CR>` in a list window goes to the entry under the cursor; `CTRL-W <CR>` (`split`) in a new window.
     pub(super) fn qf_view_result(&mut self, split: bool) {
         let ll = self.is_ll_window(self.win.id);
-        let qi = if ll { self.get_loc_list(self.win.id) } else { Some(self.ql_info()) };
+        let qi = if ll {
+            self.get_loc_list(self.win.id)
+        } else {
+            Some(self.ql_info())
+        };
         let Some(qi) = qi else { return };
         if self.qi(qi).cur_empty() {
             self.error(super::quickfix::E_NO_ERRORS);
@@ -531,6 +657,11 @@ impl Editor {
             self.do_cmdline(Some("clearjumps".into()), false, false, false);
             return;
         }
-        self.do_cmdline(Some(if ll { ".ll" } else { ".cc" }.into()), false, false, false);
+        self.do_cmdline(
+            Some(if ll { ".ll" } else { ".cc" }.into()),
+            false,
+            false,
+            false,
+        );
     }
 }

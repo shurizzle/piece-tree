@@ -10,8 +10,16 @@ pub(super) type Digr = (u8, u8, u32);
 /// `getexactdigraph`: the user digraphs first, then the table; `char2` when there is none (or it was deleted with 0), `char2` with
 /// the high bit for a space and a char when `meta_char`.
 fn getexactdigraph(user: &[Digr], char1: u32, char2: u32, meta_char: bool) -> u32 {
-    let find = |t: &[Digr]| t.iter().find(|&&(a, b, _)| (u32::from(a), u32::from(b)) == (char1, char2)).map(|d| d.2);
-    match find(user).filter(|&r| r != 0).or_else(|| find(DIGRAPHS)).unwrap_or(0) {
+    let find = |t: &[Digr]| {
+        t.iter()
+            .find(|&&(a, b, _)| (u32::from(a), u32::from(b)) == (char1, char2))
+            .map(|d| d.2)
+    };
+    match find(user)
+        .filter(|&r| r != 0)
+        .or_else(|| find(DIGRAPHS))
+        .unwrap_or(0)
+    {
         0 if char1 == u32::from(b' ') && meta_char => char2 | 0x80,
         0 => char2,
         r => r,
@@ -38,7 +46,10 @@ pub(super) fn typed(user: &[Digr], a: char, b: char) -> char {
 /// `registerdigraph`: a digraph defined again gets the new result in its place.
 pub(super) fn register(user: &mut Vec<Digr>, char1: u32, char2: u32, n: u32) {
     let (a, b) = (char1 as u8, char2 as u8);
-    match user.iter_mut().find(|d| (u32::from(d.0), u32::from(d.1)) == (char1, char2)) {
+    match user
+        .iter_mut()
+        .find(|d| (u32::from(d.0), u32::from(d.1)) == (char1, char2))
+    {
         Some(d) => d.2 = n,
         None => user.push((a, b, n)),
     }
@@ -108,14 +119,21 @@ struct Out {
 
 impl Out {
     fn new() -> Self {
-        Self { rows: vec![Row::default()], col: 0 }
+        Self {
+            rows: vec![Row::default()],
+            col: 0,
+        }
     }
 
     /// `msg_outtrans`.
     fn puts(&mut self, s: &str) {
         let t = super::messages::trans(s, false);
         self.col += super::graphemes::count_cells(&t);
-        self.rows.last_mut().expect("a listing always has a row").text.push_str(&t);
+        self.rows
+            .last_mut()
+            .expect("a listing always has a row")
+            .text
+            .push_str(&t);
     }
 
     fn newline(&mut self) {
@@ -129,7 +147,10 @@ impl Out {
             self.newline();
         }
         self.puts(msg);
-        self.rows.last_mut().expect("a listing always has a row").header = true;
+        self.rows
+            .last_mut()
+            .expect("a listing always has a row")
+            .header = true;
         self.newline();
     }
 
@@ -140,7 +161,9 @@ impl Out {
             return;
         }
         if let Some(previous) = previous {
-            if let Some(i) = (0..HEADERS.len() - 1).find(|&i| *previous < HEADERS[i].0 && r >= HEADERS[i].0 && r < HEADERS[i + 1].0) {
+            if let Some(i) = (0..HEADERS.len() - 1)
+                .find(|&i| *previous < HEADERS[i].0 && r >= HEADERS[i].0 && r < HEADERS[i + 1].0)
+            {
                 self.header(HEADERS[i].1);
             }
             *previous = r;
@@ -151,7 +174,11 @@ impl Out {
         if !self.col.is_multiple_of(LIST_WIDTH) {
             let to = (self.col / LIST_WIDTH + 1) * LIST_WIDTH;
             let pad = " ".repeat(to - self.col);
-            self.rows.last_mut().expect("a listing always has a row").text.push_str(&pad);
+            self.rows
+                .last_mut()
+                .expect("a listing always has a row")
+                .text
+                .push_str(&pad);
             self.col = to;
         }
         self.puts(&format!("{}{} ", char::from(a), char::from(b)));
@@ -160,7 +187,8 @@ impl Out {
         let composing = r >= 128 && super::graphemes::count(&format!(" {c}")) == 1;
         self.puts(&format!("{}{c}", if composing { " " } else { "" }));
         // `char2cells`: the cells of the char as a message shows it (`^I` for a Tab), a composing one is 1.
-        let cells = super::graphemes::count_cells(&super::messages::trans(&c.to_string(), false)).max(1);
+        let cells =
+            super::graphemes::count_cells(&super::messages::trans(&c.to_string(), false)).max(1);
         self.puts(&format!("{} {r:3}", if cells == 1 { " " } else { "" }));
         let row = self.rows.last_mut().expect("a listing always has a row");
         if !row.has_cell {
@@ -173,7 +201,11 @@ impl Out {
 /// `listdigraphs`: every digraph of the table that gives a char of its own, then the user ones; with `use_headers` (`:digraphs!`)
 /// the name of each block. Returns the text and, per row, what `printdigraph` writes to a redirection after `q` at `-- More --`
 /// (its cell, or for a header the cell of the digraph below it).
-pub(super) fn listdigraphs(user: &[Digr], use_headers: bool, columns: usize) -> (String, Vec<String>) {
+pub(super) fn listdigraphs(
+    user: &[Digr],
+    use_headers: bool,
+    columns: usize,
+) -> (String, Vec<String>) {
     let mut out = Out::new();
     let mut previous = 0u32;
     for &(a, b, _) in DIGRAPHS {
@@ -201,14 +233,22 @@ pub(super) fn listdigraphs(user: &[Digr], use_headers: bool, columns: usize) -> 
             }
         })
         .collect();
-    let text = out.rows.into_iter().map(|r| r.text).collect::<Vec<_>>().join("\n");
+    let text = out
+        .rows
+        .into_iter()
+        .map(|r| r.text)
+        .collect::<Vec<_>>()
+        .join("\n");
     (text, tails)
 }
 
 /// `check_digraph_chars_valid`.
 pub(super) fn check_chars(char1: u32, char2: u32) -> Result<(), String> {
     if char2 == 0 {
-        return Err(format!("E1214: Digraph must be just two characters: {}", char::from_u32(char1).unwrap_or('\u{fffd}')));
+        return Err(format!(
+            "E1214: Digraph must be just two characters: {}",
+            char::from_u32(char1).unwrap_or('\u{fffd}')
+        ));
     }
     if char1 == 0x1b || char2 == 0x1b {
         return Err("E104: Escape not allowed in digraph".into());
@@ -227,7 +267,9 @@ pub(super) fn putdigraph(user: &mut Vec<Digr>, s: &str) -> Result<(), String> {
     };
     loop {
         white(&mut i);
-        let Some(&char1) = s.get(i) else { return Ok(()) };
+        let Some(&char1) = s.get(i) else {
+            return Ok(());
+        };
         let char2 = s.get(i + 1).copied().unwrap_or(0);
         i += if char2 == 0 { 1 } else { 2 };
         check_chars(u32::from(char1), u32::from(char2))?;
@@ -259,8 +301,14 @@ fn pair((a, b, r): Digr) -> Value {
     // when Strings can hold any bytes
     let chars: String = [char::from(a), char::from(b)].into_iter().collect();
     // `utf_char2bytes` of 0 is the end of the string.
-    let result = char::from_u32(r).filter(|&c| c != '\0').map(String::from).unwrap_or_default();
-    Value::list(vec![Value::Str(chars.as_str().into()), Value::Str(result.as_str().into())])
+    let result = char::from_u32(r)
+        .filter(|&c| c != '\0')
+        .map(String::from)
+        .unwrap_or_default();
+    Value::list(vec![
+        Value::Str(chars.as_str().into()),
+        Value::Str(result.as_str().into()),
+    ])
 }
 
 impl Editor {
@@ -277,14 +325,21 @@ impl Editor {
                 }
             };
         }
-        self.error(format!("E1214: Digraph must be just two characters: {}", s.as_deref().unwrap_or("[NULL]")));
+        self.error(format!(
+            "E1214: Digraph must be just two characters: {}",
+            s.as_deref().unwrap_or("[NULL]")
+        ));
         None
     }
 
     /// `digraph_set_common`.
     fn digraph_set_common(&mut self, chars: &Value, digraph: &Value) -> bool {
-        let Some((a, b)) = self.get_digraph_chars(chars) else { return false };
-        let Some(d) = self.str_chk(digraph) else { return false };
+        let Some((a, b)) = self.get_digraph_chars(chars) else {
+            return false;
+        };
+        let Some(d) = self.str_chk(digraph) else {
+            return false;
+        };
         let mut it = d.chars();
         let n = it.next().map_or(0, |c| c as u32);
         if it.next().is_some() {
@@ -297,13 +352,21 @@ impl Editor {
 }
 
 pub(in crate::editor) fn f_digraph_get(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(s) = e.str_chk(&a[0]) else { return Value::Str("".into()) };
+    let Some(s) = e.str_chk(&a[0]) else {
+        return Value::Str("".into());
+    };
     let &[c1, c2] = s.as_bytes() else {
         e.error(format!("E1214: Digraph must be just two characters: {s}"));
         return Value::Str("".into());
     };
     let code = digraph_get(&e.user_digraphs, u32::from(c1), u32::from(c2), false);
-    Value::Str(char::from_u32(code).map(String::from).unwrap_or_default().as_str().into())
+    Value::Str(
+        char::from_u32(code)
+            .map(String::from)
+            .unwrap_or_default()
+            .as_str()
+            .into(),
+    )
 }
 
 pub(in crate::editor) fn f_digraph_getlist(e: &mut Editor, a: &[Value]) -> Value {
@@ -344,16 +407,30 @@ pub(in crate::editor) fn f_digraph_setlist(e: &mut Editor, a: &[Value]) -> Value
 mod tests {
     use super::*;
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn table_is_looked_up_both_ways_and_user_digraphs_win() {
         assert!(DIGRAPHS.len() > 1300);
-        for (a, b, c, want) in [('e', ':', 'ë', 'ë'), ('E', 'u', '€', '€'), ('a', '!', 'à', 'à'), ('-', '>', '→', '→'), ('a', '*', 'α', 'α'), ('1', '2', '½', '½')] {
+        for (a, b, c, want) in [
+            ('e', ':', 'ë', 'ë'),
+            ('E', 'u', '€', '€'),
+            ('a', '!', 'à', 'à'),
+            ('-', '>', '→', '→'),
+            ('a', '*', 'α', 'α'),
+            ('1', '2', '½', '½'),
+        ] {
             assert_eq!((typed(&[], a, b), typed(&[], b, a)), (c, c), "{a}{b}");
             assert_eq!(typed(&[], a, b), want);
         }
         assert_eq!(typed(&[], 'Z', 'Q'), 'Q', "unknown: the second character");
-        assert_eq!(typed(&[], ' ', 'a'), '\u{e1}', "a space and a character: the high bit");
+        assert_eq!(
+            typed(&[], ' ', 'a'),
+            '\u{e1}',
+            "a space and a character: the high bit"
+        );
         assert_eq!(typed(&[], ' ', '€'), '€');
         // A user digraph wins over the table; defined again it keeps its place; 0 deletes it.
         let mut user = Vec::new();
@@ -366,7 +443,10 @@ mod tests {
         assert!(!list(&user, true).contains(&(b'e', b':', 'ë' as u32)));
         register(&mut user, 'e' as u32, ':' as u32, 0);
         assert_eq!(typed(&user, 'e', ':'), 'ë');
-        assert_eq!(putdigraph(&mut user, "xy 65 zw"), Err("E39: Number expected".into()));
+        assert_eq!(
+            putdigraph(&mut user, "xy 65 zw"),
+            Err("E39: Number expected".into())
+        );
         assert_eq!(typed(&user, 'x', 'y'), 'A');
     }
 }

@@ -30,7 +30,11 @@ fn char_pieces(text: &str) -> Vec<Piece> {
 
 /// Pieces of varying lengths (1..=4 chars) covering `text`.
 fn mixed_pieces(text: &str) -> Vec<Piece> {
-    let bounds: Vec<usize> = text.char_indices().map(|(i, _)| i).chain([text.len()]).collect();
+    let bounds: Vec<usize> = text
+        .char_indices()
+        .map(|(i, _)| i)
+        .chain([text.len()])
+        .collect();
     let mut lens = Vec::new();
     let mut i = 0;
     while i + 1 < bounds.len() {
@@ -148,7 +152,10 @@ fn store_creates_then_reuses_add_chunk() {
     let add = add.expect("first store creates an add chunk");
     assert!(Arc::ptr_eq(&a.chunk, &add));
     let (b, next) = store(Some(&add), "c\nd");
-    assert!(Arc::ptr_eq(&b.chunk, &add) && next.is_none(), "same add chunk: nothing to replace");
+    assert!(
+        Arc::ptr_eq(&b.chunk, &add) && next.is_none(),
+        "same add chunk: nothing to replace"
+    );
     assert_eq!((b.start, b.nl_first, b.text(), b.lf()), (3, 1, "c\nd", 1));
     assert_eq!(a.text(), "ab\n", "earlier piece unchanged");
 }
@@ -167,19 +174,30 @@ fn store_moves_to_a_bigger_chunk_when_full() {
 fn try_extend_only_at_the_published_end() {
     let (p, add) = store(None, "ab");
     let add = add.unwrap();
-    let longer = p.try_extend(&add, "c\n", 1).expect("piece ends at the published end");
+    let longer = p
+        .try_extend(&add, "c\n", 1)
+        .expect("piece ends at the published end");
     assert_eq!((longer.text(), longer.lf(), p.text()), ("abc\n", 1, "ab"));
-    assert!(p.try_extend(&add, "x", 0).is_none(), "the chunk grew past `p`");
+    assert!(
+        p.try_extend(&add, "x", 0).is_none(),
+        "the chunk grew past `p`"
+    );
     assert_eq!(longer.try_extend(&add, "d", 0).unwrap().text(), "abc\nd");
     let other = Chunk::exact("q");
-    assert!(longer.try_extend(&other, "x", 0).is_none(), "different chunk");
+    assert!(
+        longer.try_extend(&other, "x", 0).is_none(),
+        "different chunk"
+    );
 }
 
 #[test]
 fn extend_in_place_outcomes() {
     // Three pieces, the typed one (in the add chunk) first, in the middle and last: both subtrees
     // of the root are walked. Pieces of other chunks never end where the add chunk does.
-    let (x, y) = (Piece::whole(Chunk::exact("xx")), Piece::whole(Chunk::exact("yy\n")));
+    let (x, y) = (
+        Piece::whole(Chunk::exact("xx")),
+        Piece::whole(Chunk::exact("yy\n")),
+    );
     for at in 0..3 {
         let (typed, add) = store(None, "ab");
         let add = add.unwrap();
@@ -192,27 +210,51 @@ fn extend_in_place_outcomes() {
 
         // Another owner on the path: refused, nothing appended or changed.
         let keep = t.clone();
-        assert_eq!(extend_in_place(&mut t, off, &add, "c\n", 1), InPlace::Shared);
-        assert_eq!((add.fill().len, content(&t), content(&keep)), (2, before.clone(), before.clone()));
+        assert_eq!(
+            extend_in_place(&mut t, off, &add, "c\n", 1),
+            InPlace::Shared
+        );
+        assert_eq!(
+            (add.fill().len, content(&t), content(&keep)),
+            (2, before.clone(), before.clone())
+        );
         drop(keep);
 
         // No piece ends inside `ab`, and the piece of another chunk ends elsewhere.
-        assert_eq!(extend_in_place(&mut t, off - 1, &add, "c", 0), InPlace::Declined);
+        assert_eq!(
+            extend_in_place(&mut t, off - 1, &add, "c", 0),
+            InPlace::Declined
+        );
         let other = if at == 0 { off + 2 } else { 2 };
-        assert_eq!(extend_in_place(&mut t, other, &add, "c", 0), InPlace::Declined, "another chunk");
+        assert_eq!(
+            extend_in_place(&mut t, other, &add, "c", 0),
+            InPlace::Declined,
+            "another chunk"
+        );
         assert_eq!(add.fill().len, 2);
 
         // Unique path: grows in place, totals fixed, and again.
         assert_eq!(extend_in_place(&mut t, off, &add, "c\n", 1), InPlace::Done);
         assert_tree(&t, &format!("{head}abc\n{tail}"));
-        assert_eq!(extend_in_place(&mut t, off + 2, &add, "d", 0), InPlace::Done);
+        assert_eq!(
+            extend_in_place(&mut t, off + 2, &add, "d", 0),
+            InPlace::Done
+        );
         assert_tree(&t, &format!("{head}abc\nd{tail}"));
     }
     let (typed, add) = store(None, "ab");
     let add = add.unwrap();
-    assert_eq!(extend_in_place(&mut None, 0, &add, "c", 0), InPlace::Declined, "empty tree");
+    assert_eq!(
+        extend_in_place(&mut None, 0, &add, "c", 0),
+        InPlace::Declined,
+        "empty tree"
+    );
     let mut t = append_all(&[typed]);
-    assert_eq!(extend_in_place(&mut t, 0, &add, "c", 0), InPlace::Declined, "nothing ends at 0");
+    assert_eq!(
+        extend_in_place(&mut t, 0, &add, "c", 0),
+        InPlace::Declined,
+        "nothing ends at 0"
+    );
 }
 
 #[test]
@@ -220,9 +262,18 @@ fn extend_in_place_declines_when_the_chunk_is_full() {
     let (p, add) = store(None, &"x".repeat(MIN_ADD_BYTES - 1));
     let add = add.unwrap();
     let mut t = append_all(&[p]);
-    assert_eq!(extend_in_place(&mut t, MIN_ADD_BYTES - 1, &add, "yz", 0), InPlace::Declined);
-    assert_eq!((add.fill().len as usize, len(&t)), (MIN_ADD_BYTES - 1, MIN_ADD_BYTES - 1));
-    assert_eq!(extend_in_place(&mut t, MIN_ADD_BYTES - 1, &add, "y", 0), InPlace::Done);
+    assert_eq!(
+        extend_in_place(&mut t, MIN_ADD_BYTES - 1, &add, "yz", 0),
+        InPlace::Declined
+    );
+    assert_eq!(
+        (add.fill().len as usize, len(&t)),
+        (MIN_ADD_BYTES - 1, MIN_ADD_BYTES - 1)
+    );
+    assert_eq!(
+        extend_in_place(&mut t, MIN_ADD_BYTES - 1, &add, "y", 0),
+        InPlace::Done
+    );
     assert_eq!(len(&t), MIN_ADD_BYTES);
 }
 
@@ -240,8 +291,21 @@ fn in_place_edits_match_the_persistent_ones() {
     let big = sample(if cfg!(miri) { 60 } else { 400 });
     let starts: [(&str, Vec<Piece>); 3] = [
         ("empty", Vec::new()),
-        ("small pieces", mixed_pieces(&sample(if cfg!(miri) { 20 } else { 60 }))),
-        ("big pieces", cut(&big, [big.len() / 3, big.len() / 3 + 1, big.len() - 2 * (big.len() / 3) - 1])),
+        (
+            "small pieces",
+            mixed_pieces(&sample(if cfg!(miri) { 20 } else { 60 })),
+        ),
+        (
+            "big pieces",
+            cut(
+                &big,
+                [
+                    big.len() / 3,
+                    big.len() / 3 + 1,
+                    big.len() - 2 * (big.len() / 3) - 1,
+                ],
+            ),
+        ),
     ];
     for (seed, (_, ps)) in starts.into_iter().enumerate() {
         let mut rng = Rng(seed as u64 + 5);
@@ -265,7 +329,12 @@ fn in_place_edits_match_the_persistent_ones() {
             } else {
                 // Short ranges are mostly inside one piece; longer ones sometimes span several.
                 let x = rng.boundary(&m);
-                let y = m[x..].char_indices().map(|(i, _)| x + i).chain([m.len()]).nth(1 + rng.below(6)).unwrap_or(m.len());
+                let y = m[x..]
+                    .char_indices()
+                    .map(|(i, _)| x + i)
+                    .chain([m.len()])
+                    .nth(1 + rng.below(6))
+                    .unwrap_or(m.len());
                 if x == y {
                     continue;
                 }
@@ -289,10 +358,22 @@ fn in_place_edits_match_the_persistent_ones() {
 fn delete_mut_cases() {
     let s = "0123456789abcdef";
     for at in 0..3 {
-        let mut ps = vec![Piece::whole(Chunk::exact("xx")), Piece::whole(Chunk::exact(s)), Piece::whole(Chunk::exact("yy"))];
+        let mut ps = vec![
+            Piece::whole(Chunk::exact("xx")),
+            Piece::whole(Chunk::exact(s)),
+            Piece::whole(Chunk::exact("yy")),
+        ];
         ps.rotate_left(at);
-        let first: usize = ps.iter().take_while(|p| p.len() != s.len()).map(Piece::len).sum();
-        let spanning = if first > 0 { (first - 1, first + 2) } else { (first + 15, first + 17) };
+        let first: usize = ps
+            .iter()
+            .take_while(|p| p.len() != s.len())
+            .map(Piece::len)
+            .sum();
+        let spanning = if first > 0 {
+            (first - 1, first + 2)
+        } else {
+            (first + 15, first + 17)
+        };
         let cases = [
             (first, first + 3),
             (first + 13, first + 16),
@@ -334,7 +415,12 @@ fn delete_mut_wide_ranges() {
             }
             let x = rng.boundary(&m);
             let span = 1 + rng.below(m.len() / 2 + 1);
-            let y = m[x..].char_indices().map(|(i, _)| x + i).chain([m.len()]).nth(span).unwrap_or(m.len());
+            let y = m[x..]
+                .char_indices()
+                .map(|(i, _)| x + i)
+                .chain([m.len()])
+                .nth(span)
+                .unwrap_or(m.len());
             if x == y {
                 continue;
             }
@@ -379,7 +465,10 @@ fn join2_every_height_combination() {
     for a in 0..n {
         for b in 0..n {
             let expected = text_of(&ps[..a + b]);
-            assert_tree(&join2(append_all(&ps[..a]), prepend_all(&ps[a..a + b])), &expected);
+            assert_tree(
+                &join2(append_all(&ps[..a]), prepend_all(&ps[a..a + b])),
+                &expected,
+            );
         }
     }
 }
@@ -387,9 +476,15 @@ fn join2_every_height_combination() {
 #[test]
 fn split_at_every_offset() {
     // The 120-char text adds nothing new under Miri.
-    for n in [0, 1, 2, 3, 7, 30, 120].into_iter().take(if cfg!(miri) { 6 } else { 7 }) {
+    for n in [0, 1, 2, 3, 7, 30, 120]
+        .into_iter()
+        .take(if cfg!(miri) { 6 } else { 7 })
+    {
         let s = sample(n);
-        for t in [append_all(&mixed_pieces(&s)), prepend_all(&mixed_pieces(&s))] {
+        for t in [
+            append_all(&mixed_pieces(&s)),
+            prepend_all(&mixed_pieces(&s)),
+        ] {
             for off in (0..=s.len()).filter(|&i| s.is_char_boundary(i)) {
                 let (l, r) = split(t.clone(), off);
                 assert_tree(&l, &s[..off]);
@@ -408,7 +503,11 @@ fn expose_moves_out_of_unique_node() {
     let t = node(Some(child.clone()), ps[1].clone(), None).unwrap();
     drop(child);
     let (l, _, _) = expose(t);
-    assert_eq!(Arc::count(l.as_ref().unwrap()), 1, "child moved, not cloned");
+    assert_eq!(
+        Arc::count(l.as_ref().unwrap()),
+        1,
+        "child moved, not cloned"
+    );
 }
 
 #[test]
@@ -417,19 +516,31 @@ fn expose_clones_shared_node() {
     let t = node(node(None, ps[0].clone(), None), ps[1].clone(), None).unwrap();
     let keep = t.clone();
     let (l, _, _) = expose(t);
-    assert_eq!(Arc::count(l.as_ref().unwrap()), 2, "child shared with `keep`");
+    assert_eq!(
+        Arc::count(l.as_ref().unwrap()),
+        2,
+        "child shared with `keep`"
+    );
     assert_tree(&Some(keep), "ab");
 }
 
 #[test]
 fn rotations_preserve_order() {
     let ps = char_pieces("abc");
-    let right_heavy = node(None, ps[0].clone(), node(None, ps[1].clone(), node(None, ps[2].clone(), None)));
+    let right_heavy = node(
+        None,
+        ps[0].clone(),
+        node(None, ps[1].clone(), node(None, ps[2].clone(), None)),
+    );
     let t = rotate_left(right_heavy);
     assert_tree(&t, "abc");
     assert_eq!(t.as_ref().unwrap().piece.text(), "b");
 
-    let left_heavy = node(node(node(None, ps[0].clone(), None), ps[1].clone(), None), ps[2].clone(), None);
+    let left_heavy = node(
+        node(node(None, ps[0].clone(), None), ps[1].clone(), None),
+        ps[2].clone(),
+        None,
+    );
     let t = rotate_right(left_heavy);
     assert_tree(&t, "abc");
     assert_eq!(t.as_ref().unwrap().piece.text(), "b");
@@ -443,7 +554,11 @@ fn height_stays_logarithmic() {
     let max_height = |n: usize| (1.4405 * ((n + 2) as f64).log2()).floor() as u8;
     for t in [append_all(&ps), prepend_all(&ps)] {
         let (h, _, _) = check(&t);
-        assert!(h <= max_height(ps.len()), "height {h} for {} pieces", ps.len());
+        assert!(
+            h <= max_height(ps.len()),
+            "height {h} for {} pieces",
+            ps.len()
+        );
     }
 }
 
@@ -509,7 +624,11 @@ fn extend_at_every_offset() {
             let mut calls = 0;
             let out = extend_at(&t, off, |p| {
                 calls += 1;
-                assert_eq!(p.text(), ps[target.unwrap()].text(), "called on the piece ending at {off}");
+                assert_eq!(
+                    p.text(),
+                    ps[target.unwrap()].text(),
+                    "called on the piece ending at {off}"
+                );
                 Some(z.clone())
             });
             match target {
@@ -554,7 +673,10 @@ fn insert_at_keeps_balance_under_many_inserts() {
         let off = match i % 3 {
             0 => 0,
             1 => m.len(),
-            _ => (0..=m.len() / 2).rev().find(|&o| m.is_char_boundary(o)).unwrap(),
+            _ => (0..=m.len() / 2)
+                .rev()
+                .find(|&o| m.is_char_boundary(o))
+                .unwrap(),
         };
         t = insert_at(&t, off, p.clone());
         m.insert_str(off, p.text());
@@ -570,7 +692,9 @@ fn delete_in_every_range() {
     for t in [append_all(&ps), prepend_all(&ps)] {
         for &a in &bounds {
             for &b in bounds.iter().filter(|&&b| b > a) {
-                let inside = spans(&ps).iter().any(|&(start, end)| start <= a && b <= end);
+                let inside = spans(&ps)
+                    .iter()
+                    .any(|&(start, end)| start <= a && b <= end);
                 match delete_in(&t, a, b) {
                     Some(out) => {
                         assert!(inside, "{a}..{b} spans pieces");

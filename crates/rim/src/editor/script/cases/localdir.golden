@@ -314,3 +314,279 @@ R R R R R R 0 0 0 0 0
 
 a 
 R b
+"---
+
+R/a R R R R/a R 0 0 1
+"---
+
+pre buffer a buffer v:false
+post buffer R/a buffer v:false
+R/a R R R R/a R 0 0 1
+pre global R global v:false
+post global R global v:false
+R R R R R R 0 0 0
+R R R R R R 0 0 0
+"---
+
+pre buffer a buffer v:false
+post buffer R/a buffer v:false
+R/a R/c R R R/a R 1 0 1
+pre window R/c window v:false
+post window R/c window v:false
+R/c R/c R R R R 1 0 0
+"---
+
+pre window a window v:false
+post window R/a window v:false
+pre global R global v:false
+post global R global v:false
+R R R R R R 0 0 0
+pre tabpage a tabpage v:false
+post tabpage R/a tabpage v:false
+pre global R global v:false
+post global R global v:false
+R R R R R R 0 0 0
+R R R R R R 0 0 0
+"---
+
+pre tabpage a tabpage v:false
+post tabpage R/a tabpage v:false
+pre window R/c window v:false
+post window R/c window v:false
+pre tabpage R/a tabpage v:false
+post tabpage R/a tabpage v:false
+R/a R/a R/a R R R 0 1 0
+pre global b global v:false
+post global R/a/b global v:false
+R/a/b R/a/b R/a/b R/a/b R/a/b R/a/b 0 0 0
+"---
+
+Error in {file}:
+line   10:
+E186: No previous directory
+"---
+
+R/a R R R R/a R 0 0 1
+R/c R R R R/c R 0 0 1
+"---
+
+R/a R R R R/a R 0 0 1
+R/a R R R R/a R 0 0 1
+R R R R R R 0 0 0
+"---
+
+pre buffer c buffer v:false
+post buffer R/c buffer v:false
+R
+R/c R R R R/c R 0 0 1
+pre buffer R/a buffer v:false
+post buffer R/a buffer v:false
+R/c
+R/a R R R R/a R 0 0 1
+"---
+
+pre buffer a buffer v:false
+post buffer R/a buffer v:false
+R/a
+R/a R/c R/c R/c R/a R/c 0 0 1
+pre global R/c global v:false
+post global R/c global v:false
+R/c R/c R/c R/c R/c R/c 0 0 0
+"---
+
+
+[buffer] R/a
+
+[buffer] R/a
+
+[window] R/c
+"---
+
+Error in {file}:
+line   10:
+E5006: Window and tab scope must be -1 when using buffer scope
+
+"---
+
+Error in {file}:
+line   10:
+E5006: Window and tab scope must be -1 when using buffer scope
+
+"---
+
+Error in {file}:
+line   10:
+E5007: Cannot find buffer number.
+
+"---
+
+Error in {file}:
+line   10:
+E5007: Cannot find buffer number.
+0
+"---
+
+Error in {file}:
+line   10:
+E474: Invalid argument
+
+"---
+
+Error in {file}:
+line   10:
+E5001: Argument cannot be -1 if preceding argument is >= 0.
+0
+"---
+
+Error in {file}:
+line   10:
+E475: Invalid value for argument scope: nosuch
+R
+"---
+
+R 0 0 R
+"---
+
+R R R R R R 0 0 0
+"---
+
+R R R R R R 0 0 0
+"---
+
+['cd R', 'badd +0 x.txt', 'lua vim.api.nvim_create_autocmd(''BufEnter'', { once = true, buffer = vim.fn.bufadd([==[x.txt]==]), callback = function() vim.cmd.bcd({ [==[R/a]==], magic = { file = false, bar = false } }) end })', 'edit R/x.txt']
+"---
+
+['cd R', 'badd +0 x.txt', 'badd +0 y.txt', 'lua vim.api.nvim_create_autocmd(''BufEnter'', { once = true, buffer = vim.fn.bufadd([==[y.txt]==]), callback = function() vim.cmd.bcd({ [==[R/a]==], magic = { file = false, bar = false } }) end })', 'edit R/y.txt', 'lcd R/c']
+"---
+
+['cd R', 'badd +1 x.txt', 'lua vim.api.nvim_create_autocmd(''BufEnter'', { once = true, buffer = vim.fn.bufadd([==[x.txt]==]), callback = function() vim.cmd.bcd({ [==[R/a]==], magic = { file = false, bar = false } }) end })']
+"---
+
+[]
+"---
+
+
+R R
+"---
+
+
+R R
+R
+"---
+
+R/a
+R
+R R R R R R 0 0 0
+"---
+
+R/a 1
+R 2
+R R R R R R 0 0 0
+"---
+
+R z
+
+"z" 
+"z" [New] 0L, 0B written
+R R R R R R 0 0 0
+"---
+
+pre buffer a buffer v:false
+post buffer R/a buffer v:false
+pre global R global v:false
+post global R global v:false
+R R R R R R 0 0 0
+pre buffer R/a buffer v:true
+post buffer R/a buffer v:true
+R/a R R R R/a R 0 0 1
+"---
+
+pre window a window v:false
+post window R/a window v:false
+pre buffer R/c buffer v:false
+post buffer R/c buffer v:false
+R/c R/a R R R/c R 1 0 1
+pre window R/a window v:false
+post window R/a window v:false
+R/a R/a R R R R 1 0 0
+R/a R/a R R R R 1 0 0
+"---
+
+pre buffer a buffer v:false
+post buffer R/a buffer v:false
+pre global R global v:false
+post global R global v:false
+R R R R R R 0 0 0
+
+pre buffer R/a buffer v:false
+post buffer R/a buffer v:false
+R/a R R R R/a R 0 0 1
+"---
+
+R/c
+R/a R R R R/a R 0 0 1
+"---
+
+pre buffer a buffer v:false
+post buffer R/a buffer v:false
+R/a R/c R/c R/c R/a R/c 0 0 1
+pre global R/c global v:false
+post global R/c global v:false
+R/c R/c R/c R/c R/c R/c 0 0 0
+R/c R/c R/c R/c R/c R/c 0 0 0
+"---
+
+ 
+R/a/z a/z
+"---
+
+R/x R/x
+x
+"---
+
+R/c R R R R/c R 0 0 1
+"---
+
+R/a R R R R/a R 0 0 1
+R R R R R R 0 0 0
+"---
+
+Error in {file}:
+line   10:
+E344: Can't find directory "nosuch" in cdpath
+E472: Command failed
+R R R R R R 0 0 0
+"---
+
+R R R R R R 0 0 0
+R/a R R R R/a R 0 0 1
+R R R R R R 0 0 0
+"---
+
+2 buffers wiped out
+R 0
+Already only one window
+Already only one tab page
+R y 0
+R/a/b c% x 1
+R y 0
+R/a/b c% x 0
+"---
+
+R/a
+R/a
+R/a
+R/a R/a R/a R/a R/a R/a 0 0 0
+R/a R/a R/a R/a R/a R/a 0 0 1
+"---
+
+R/a
+R/a
+R/c R/c R/c R R R 0 1 0
+R/a R/c R/c R R/a R 0 1 1
+"---
+
+R/a
+R/a/b
+R R R R R R 0 0 0
+R/a/b R R R R/a/b R 0 0 1

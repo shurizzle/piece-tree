@@ -5,16 +5,15 @@
 //!
 //! A position is a byte offset into the text (`*arg` in C); `at` gives 0 past the end, the NUL.
 
-use crate::rc::RcString;
 use super::value::DictMap;
 use super::value::RcStr;
+use crate::rc::RcString;
 use std::cmp::Ordering;
 
-
-use super::{Res, Value, value::str_to_float};
-use crate::editor::Editor;
 use super::keycodes::{self, Key};
 use super::lval::NameLen;
+use super::{Res, Value, value::str_to_float};
+use crate::editor::Editor;
 
 /// `MAX_FUNC_ARGS`: arguments of one call; more is `E740`.
 const MAX_FUNC_ARGS: usize = 20;
@@ -67,13 +66,23 @@ pub(super) fn vim_str2nr(s: &str, strict: bool) -> (i64, usize) {
     let b = s.as_bytes();
     let negative = at(s, 0) == b'-';
     let start = usize::from(negative);
-    let (radix, mut p) = if at(s, start) == b'0' && start + 1 < b.len() && !matches!(at(s, start + 1), b'8' | b'9') {
+    let (radix, mut p) = if at(s, start) == b'0'
+        && start + 1 < b.len()
+        && !matches!(at(s, start + 1), b'8' | b'9')
+    {
         match at(s, start + 1) {
             b'x' | b'X' if at(s, start + 2).is_ascii_hexdigit() => (16, start + 2),
             b'b' | b'B' if matches!(at(s, start + 2), b'0' | b'1') => (2, start + 2),
             b'o' | b'O' if matches!(at(s, start + 2), b'0'..=b'7') => (8, start + 2),
             // The old octal form: 0 and octal digits only.
-            b'0'..=b'7' if b[start + 1..].iter().take_while(|x| x.is_ascii_digit()).all(|x| *x <= b'7') => (8, start),
+            b'0'..=b'7'
+                if b[start + 1..]
+                    .iter()
+                    .take_while(|x| x.is_ascii_digit())
+                    .all(|x| *x <= b'7') =>
+            {
+                (8, start)
+            }
             _ => (10, start),
         }
     } else {
@@ -82,14 +91,22 @@ pub(super) fn vim_str2nr(s: &str, strict: bool) -> (i64, usize) {
     let mut un: u64 = 0;
     while let Some(d) = (at(s, p) as char).to_digit(radix) {
         let (d, r) = (u64::from(d), u64::from(radix));
-        un = if un < u64::MAX / r || (un == u64::MAX / r && (radix != 10 || d <= u64::MAX % 10)) { r * un + d } else { u64::MAX };
+        un = if un < u64::MAX / r || (un == u64::MAX / r && (radix != 10 || d <= u64::MAX % 10)) {
+            r * un + d
+        } else {
+            u64::MAX
+        };
         p += 1;
     }
     if strict && at(s, p).is_ascii_alphanumeric() {
         return (0, 0);
     }
     let n = if negative {
-        if un > i64::MAX as u64 { i64::MIN } else { -(un as i64) }
+        if un > i64::MAX as u64 {
+            i64::MIN
+        } else {
+            -(un as i64)
+        }
     } else {
         un.min(i64::MAX as u64) as i64
     };
@@ -110,7 +127,11 @@ pub(super) fn string2float(s: &str) -> (f64, usize) {
     }
     let mut e = usize::from(matches!(at(s, 0), b'-' | b'+'));
     // `strtod` reads a hexadecimal float too: "0x10" is 16.0, "0x1.8p1" is 3.0.
-    if at(s, e) == b'0' && matches!(at(s, e + 1), b'x' | b'X') && (at(s, e + 2).is_ascii_hexdigit() || (at(s, e + 2) == b'.' && at(s, e + 3).is_ascii_hexdigit())) {
+    if at(s, e) == b'0'
+        && matches!(at(s, e + 1), b'x' | b'X')
+        && (at(s, e + 2).is_ascii_hexdigit()
+            || (at(s, e + 2) == b'.' && at(s, e + 3).is_ascii_hexdigit()))
+    {
         let neg = at(s, 0) == b'-';
         let mut p = e + 2;
         let mut m = 0f64;
@@ -136,7 +157,9 @@ pub(super) fn string2float(s: &str) -> (f64, usize) {
             if at(s, x).is_ascii_digit() {
                 let mut n = 0i32;
                 while at(s, x).is_ascii_digit() {
-                    n = n.saturating_mul(10).saturating_add(i32::from(at(s, x) - b'0'));
+                    n = n
+                        .saturating_mul(10)
+                        .saturating_add(i32::from(at(s, x) - b'0'));
                     x += 1;
                 }
                 m *= 2f64.powi(if eneg { -n } else { n });
@@ -205,11 +228,15 @@ impl Editor {
         let ret = self.eval1(arg, &mut p, ev);
         self.scripts.emsg_skip -= u32::from(!ev);
         let res = match ret {
-            Ok(_) if !ends_excmd(at(arg, p)) => Err(format!("E488: Trailing characters: {}", &arg[p..])),
+            Ok(_) if !ends_excmd(at(arg, p)) => {
+                Err(format!("E488: Trailing characters: {}", &arg[p..]))
+            }
             Ok(v) => Ok(v),
             Err(Fail::Msg(m)) => Err(m),
             // `eval1_emsg`: the invalid expression is reported unless a more specific error was given.
-            Err(Fail::Silent) if self.scripts.called_emsg != called || self.aborting() => Err(String::new()),
+            Err(Fail::Silent) if self.scripts.called_emsg != called || self.aborting() => {
+                Err(String::new())
+            }
             Err(Fail::Silent) => Err(format!("E15: Invalid expression: \"{arg}\"")),
         };
         (res, p)
@@ -225,7 +252,11 @@ impl Editor {
 
     /// `eval_items`, calling `each` with every value right after it is evaluated: what `ex_echo` shows
     /// of an item comes before what the evaluation of the next one reports.
-    pub(in crate::editor) fn eval_items_with(&mut self, arg: &str, mut each: impl FnMut(&mut Editor, Value)) -> Option<String> {
+    pub(in crate::editor) fn eval_items_with(
+        &mut self,
+        arg: &str,
+        mut each: impl FnMut(&mut Editor, Value),
+    ) -> Option<String> {
         let mut p = 0;
         while !matches!(at(arg, p), 0 | b'|' | b'\n') {
             let start = p;
@@ -234,8 +265,12 @@ impl Editor {
                 Ok(v) => each(self, v),
                 Err(Fail::Msg(m)) => return Some(m),
                 // `eval1_emsg`: no E15 after a more specific error.
-                Err(Fail::Silent) if self.scripts.called_emsg != called || self.aborting() => return Some(String::new()),
-                Err(Fail::Silent) => return Some(format!("E15: Invalid expression: \"{}\"", &arg[start..])),
+                Err(Fail::Silent) if self.scripts.called_emsg != called || self.aborting() => {
+                    return Some(String::new());
+                }
+                Err(Fail::Silent) => {
+                    return Some(format!("E15: Invalid expression: \"{}\"", &arg[start..]));
+                }
             }
             p = skipwhite(arg, p);
         }
@@ -248,7 +283,9 @@ impl Editor {
         if end == 0 {
             return false;
         }
-        let Some(v) = self.lookup_var(&s[..end]) else { return false };
+        let Some(v) = self.lookup_var(&s[..end]) else {
+            return false;
+        };
         let mut p = end;
         self.scripts.emsg_skip += 1;
         let ok = self.handle_subscript(s, &mut p, v, true).is_ok();
@@ -273,7 +310,11 @@ impl Editor {
         let falsy = at(s, *p + 1) == b'?';
         let mut result = false;
         if ev {
-            result = if falsy { self.tv2bool(&rettv) } else { self.to_int(&rettv)? != 0 };
+            result = if falsy {
+                self.tv2bool(&rettv)
+            } else {
+                self.to_int(&rettv)? != 0
+            };
         }
         if falsy {
             *p += 1;
@@ -380,7 +421,11 @@ impl Editor {
                     len = 5;
                 }
                 let next = at(s, *p + len);
-                (!next.is_ascii_alphanumeric() && next != b'_').then_some(if len == 2 { "is" } else { "isnot" })
+                (!next.is_ascii_alphanumeric() && next != b'_').then_some(if len == 2 {
+                    "is"
+                } else {
+                    "isnot"
+                })
             }
             _ => None,
         };
@@ -399,7 +444,9 @@ impl Editor {
         *p = skipwhite(s, *p + len);
         let var2 = self.eval5(s, p, ev)?;
         if ev {
-            return Ok(Value::Int(i64::from(self.typval_compare(&rettv, &var2, op, ic)?)));
+            return Ok(Value::Int(i64::from(
+                self.typval_compare(&rettv, &var2, op, ic)?,
+            )));
         }
         Ok(rettv)
     }
@@ -412,7 +459,10 @@ impl Editor {
             if !matches!(op, b'+' | b'-' | b'.') {
                 break;
             }
-            if ev && (op != b'+' || !matches!(rettv, Value::List(_) | Value::Blob(_))) && (op == b'.' || !matches!(rettv, Value::Float(_))) {
+            if ev
+                && (op != b'+' || !matches!(rettv, Value::List(_) | Value::Blob(_)))
+                && (op == b'.' || !matches!(rettv, Value::Float(_)))
+            {
                 // Checked before the second operand is evaluated: no side effects after an error.
                 if op == b'.' {
                     self.check_str(&rettv)?;
@@ -431,8 +481,21 @@ impl Editor {
                         let (a, b) = (self.to_string(&rettv)?, self.to_string(&var2)?);
                         Value::Str((a + &b).into())
                     }
-                    (b'+', Value::Blob(x), Value::Blob(y)) => Value::blob(x.borrow().bytes.iter().chain(y.borrow().bytes.iter()).copied().collect()),
-                    (b'+', Value::List(x), Value::List(y)) => Value::list(x.borrow().iter().chain(y.borrow().iter()).cloned().collect()),
+                    (b'+', Value::Blob(x), Value::Blob(y)) => Value::blob(
+                        x.borrow()
+                            .bytes
+                            .iter()
+                            .chain(y.borrow().bytes.iter())
+                            .copied()
+                            .collect(),
+                    ),
+                    (b'+', Value::List(x), Value::List(y)) => Value::list(
+                        x.borrow()
+                            .iter()
+                            .chain(y.borrow().iter())
+                            .cloned()
+                            .collect(),
+                    ),
                     _ => self.addsub_number(&rettv, &var2, op)?,
                 };
             }
@@ -462,14 +525,32 @@ impl Editor {
 
     /// `eval_addsub_number`.
     fn addsub_number(&self, a: &Value, b: &Value, op: u8) -> R<Value> {
-        let n1 = if let Value::Float(_) = a { 0 } else { self.to_int(a)? };
-        let n2 = if let Value::Float(_) = b { 0 } else { self.to_int(b)? };
+        let n1 = if let Value::Float(_) = a {
+            0
+        } else {
+            self.to_int(a)?
+        };
+        let n2 = if let Value::Float(_) = b {
+            0
+        } else {
+            self.to_int(b)?
+        };
         if matches!(a, Value::Float(_)) || matches!(b, Value::Float(_)) {
-            let f = |v: &Value, n: i64| if let Value::Float(f) = v { *f } else { n as f64 };
+            let f = |v: &Value, n: i64| {
+                if let Value::Float(f) = v {
+                    *f
+                } else {
+                    n as f64
+                }
+            };
             let (x, y) = (f(a, n1), f(b, n2));
             return Ok(Value::Float(if op == b'+' { x + y } else { x - y }));
         }
-        Ok(Value::Int(if op == b'+' { n1.wrapping_add(n2) } else { n1.wrapping_sub(n2) }))
+        Ok(Value::Int(if op == b'+' {
+            n1.wrapping_add(n2)
+        } else {
+            n1.wrapping_sub(n2)
+        }))
     }
 
     /// `eval6`: `*`, `/`, `%`.
@@ -488,10 +569,24 @@ impl Editor {
 
     /// `eval_multdiv_number`.
     fn multdiv_number(&self, a: &Value, b: &Value, op: u8) -> R<Value> {
-        let n1 = if let Value::Float(_) = a { 0 } else { self.to_int(a)? };
-        let n2 = if let Value::Float(_) = b { 0 } else { self.to_int(b)? };
+        let n1 = if let Value::Float(_) = a {
+            0
+        } else {
+            self.to_int(a)?
+        };
+        let n2 = if let Value::Float(_) = b {
+            0
+        } else {
+            self.to_int(b)?
+        };
         if matches!(a, Value::Float(_)) || matches!(b, Value::Float(_)) {
-            let f = |v: &Value, n: i64| if let Value::Float(f) = v { *f } else { n as f64 };
+            let f = |v: &Value, n: i64| {
+                if let Value::Float(f) = v {
+                    *f
+                } else {
+                    n as f64
+                }
+            };
             let (x, y) = (f(a, n1), f(b, n2));
             return Ok(Value::Float(match op {
                 b'*' => x * y,
@@ -535,18 +630,32 @@ impl Editor {
             return Err(format!("E1169: Expression too recursive: {}", &s[*p..]).into());
         }
         self.scripts.expr_depth += 1;
-        let r = stacker::maybe_grow(64 * 1024, 1024 * 1024, || self.eval7_inner(s, p, ev, want_string, start_leader, &mut end_leader));
+        let r = stacker::maybe_grow(64 * 1024, 1024 * 1024, || {
+            self.eval7_inner(s, p, ev, want_string, start_leader, &mut end_leader)
+        });
         self.scripts.expr_depth -= 1;
         r
     }
 
-    fn eval7_inner(&mut self, s: &str, p: &mut usize, ev: bool, want_string: bool, start_leader: usize, end_leader: &mut usize) -> R<Value> {
+    fn eval7_inner(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        ev: bool,
+        want_string: bool,
+        start_leader: usize,
+        end_leader: &mut usize,
+    ) -> R<Value> {
         // `None`: NOTDONE, it must be a variable or function name.
         let done = match at(s, *p) {
             b'0'..=b'9' => {
                 let v = self.eval_number(s, p, ev, want_string)?;
                 // The "-" and "+" in front apply now: it matters when "->" follows.
-                Some(if ev && *end_leader > start_leader { self.eval7_leader(v, true, s, start_leader, end_leader)? } else { v })
+                Some(if ev && *end_leader > start_leader {
+                    self.eval7_leader(v, true, s, start_leader, end_leader)?
+                } else {
+                    v
+                })
             }
             b'"' => Some(self.eval_string(s, p, ev)?),
             b'\'' => Some(self.eval_lit_string(s, p, ev)?),
@@ -567,7 +676,16 @@ impl Editor {
                 if let Some(c) = name {
                     *p += c.len_utf8();
                 }
-                Some(if ev { Value::Str(name.map(|c| if c == '@' { '"' } else { c }).and_then(|c| self.reg(c)).map_or_else(String::new, |r| r.text).into()) } else { Value::None })
+                Some(if ev {
+                    Value::Str(
+                        name.map(|c| if c == '@' { '"' } else { c })
+                            .and_then(|c| self.reg(c))
+                            .map_or_else(String::new, |r| r.text)
+                            .into(),
+                    )
+                } else {
+                    Value::None
+                })
             }
             b'(' => {
                 *p = skipwhite(s, *p + 1);
@@ -587,7 +705,9 @@ impl Editor {
                 let mut q = name_at;
                 let (len, alias) = match self.get_name_len(s, &mut q, ev, true) {
                     NameLen::Found(len, alias) => (len, alias),
-                    NameLen::None(m) | NameLen::Bad(m) => return Err(m.map_or(Fail::Silent, Fail::Msg)),
+                    NameLen::None(m) | NameLen::Bad(m) => {
+                        return Err(m.map_or(Fail::Silent, Fail::Msg));
+                    }
                 };
                 *p = skipwhite(s, q);
                 let name = alias.as_deref().unwrap_or(&s[name_at..name_at + len]);
@@ -624,9 +744,24 @@ impl Editor {
 
     /// `eval7_leader`: the `!`, `-` and `+` in front of an operand, applied from the right up to
     /// `start`; `end` is left where it stopped.
-    fn eval7_leader(&self, rettv: Value, numeric_only: bool, s: &str, start: usize, end: &mut usize) -> R<Value> {
-        let mut float = if let Value::Float(f) = rettv { Some(f) } else { None };
-        let mut val = if float.is_some() { 0 } else { self.to_int(&rettv)? };
+    fn eval7_leader(
+        &self,
+        rettv: Value,
+        numeric_only: bool,
+        s: &str,
+        start: usize,
+        end: &mut usize,
+    ) -> R<Value> {
+        let mut float = if let Value::Float(f) = rettv {
+            Some(f)
+        } else {
+            None
+        };
+        let mut val = if float.is_some() {
+            0
+        } else {
+            self.to_int(&rettv)?
+        };
         while *end > start {
             *end -= 1;
             match at(s, *end) {
@@ -692,7 +827,14 @@ impl Editor {
             let mut bp = *p + 2;
             while at(s, bp).is_ascii_hexdigit() {
                 if !at(s, bp + 1).is_ascii_hexdigit() {
-                    return Err(if ev { Fail::Msg("E973: Blob literal should have an even number of hex characters".into()) } else { Fail::Silent });
+                    return Err(if ev {
+                        Fail::Msg(
+                            "E973: Blob literal should have an even number of hex characters"
+                                .into(),
+                        )
+                    } else {
+                        Fail::Silent
+                    });
                 }
                 let hex = |c: u8| (c as char).to_digit(16).expect("a hex digit") as u8;
                 bytes.push(hex(at(s, bp)) << 4 | hex(at(s, bp + 1)));
@@ -707,7 +849,11 @@ impl Editor {
         let (n, len) = vim_str2nr(&s[*p..], true);
         if len == 0 {
             // Without evaluating, `eval0` reports it.
-            return Err(if ev { Fail::Msg(format!("E15: Invalid expression: \"{}\"", &s[*p..])) } else { Fail::Silent });
+            return Err(if ev {
+                Fail::Msg(format!("E15: Invalid expression: \"{}\"", &s[*p..]))
+            } else {
+                Fail::Silent
+            });
         }
         *p += len;
         Ok(if ev { Value::Int(n) } else { Value::None })
@@ -767,7 +913,8 @@ impl Editor {
                     let mut nr = 0u32;
                     let mut n = 0;
                     while n < max && at(s, i).is_ascii_hexdigit() {
-                        nr = nr.wrapping_shl(4) | (at(s, i) as char).to_digit(16).expect("a hex digit");
+                        nr = nr.wrapping_shl(4)
+                            | (at(s, i) as char).to_digit(16).expect("a hex digit");
                         i += 1;
                         n += 1;
                     }
@@ -836,7 +983,11 @@ impl Editor {
             return Err(format!("E115: Missing quote: {}", self.tail(s, start)).into());
         }
         *p = q + 1;
-        Ok(if ev { Value::Str(out.into()) } else { Value::None })
+        Ok(if ev {
+            Value::Str(out.into())
+        } else {
+            Value::None
+        })
     }
 
     /// `eval_list`.
@@ -900,7 +1051,11 @@ impl Editor {
             if at(s, *p) != b':' {
                 return Err(format!("E720: Missing colon in Dictionary: {}", &s[*p..]).into());
             }
-            let key = if ev { Some(self.to_string(&key)?) } else { None };
+            let key = if ev {
+                Some(self.to_string(&key)?)
+            } else {
+                None
+            };
             *p = skipwhite(s, *p + 1);
             let v = self.eval1(s, p, ev)?;
             if let Some(k) = key {
@@ -952,7 +1107,13 @@ impl Editor {
             let caps = &self.tty_caps();
             Some(Value::Str(match name {
                 "t_Co" if caps.max_colors > 1 => caps.max_colors.to_string().into(),
-                "term" | "ttytype" => if caps.term.is_empty() { "nvim".into() } else { caps.term.as_str().into() },
+                "term" | "ttytype" => {
+                    if caps.term.is_empty() {
+                        "nvim".into()
+                    } else {
+                        caps.term.as_str().into()
+                    }
+                }
                 _ => "".into(),
             }))
         } else if global {
@@ -961,9 +1122,13 @@ impl Editor {
             // A global-local option has no local value until it is set: -1.
             Some(Value::Int(self.win.opts.scrolloff.map_or(-1, |n| n as i64)))
         } else if scope_local && crate::editor::options::long(name) == Some("sidescrolloff") {
-            Some(Value::Int(self.win.opts.sidescrolloff.map_or(-1, |n| n as i64)))
+            Some(Value::Int(
+                self.win.opts.sidescrolloff.map_or(-1, |n| n as i64),
+            ))
         } else if scope_local && crate::editor::options::long(name) == Some("scrolloffpad") {
-            Some(Value::Int(self.win.opts.scrolloffpad.map_or(-1, |n| n as i64)))
+            Some(Value::Int(
+                self.win.opts.scrolloffpad.map_or(-1, |n| n as i64),
+            ))
         } else if scope_local && crate::editor::options::long(name) == Some("fillchars") {
             Some(Value::Str(self.win.opts.fillchars.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("listchars") {
@@ -973,10 +1138,17 @@ impl Editor {
         } else if scope_local && crate::editor::options::long(name) == Some("virtualedit") {
             Some(Value::Str(self.win.opts.ve.as_str().into()))
         } else if scope_local && crate::editor::options::long(name) == Some("autocomplete") {
-            Some(Value::Int(self.buf.opts.local_autocomplete.map_or(-1, i64::from)))
+            Some(Value::Int(
+                self.buf.opts.local_autocomplete.map_or(-1, i64::from),
+            ))
         } else if scope_local && crate::editor::options::long(name) == Some("autoread") {
-            Some(Value::Int(self.buf.opts.local_autoread.map_or(-1, i64::from)))
-        } else if scope_local && let Some(l) = crate::editor::options::long(name).and_then(|n| self.buf.opts.gl_local(n)) {
+            Some(Value::Int(
+                self.buf.opts.local_autoread.map_or(-1, i64::from),
+            ))
+        } else if scope_local
+            && let Some(l) =
+                crate::editor::options::long(name).and_then(|n| self.buf.opts.gl_local(n))
+        {
             Some(Value::Str(l.into()))
         } else if scope_local && crate::editor::options::long(name) == Some("statusline") {
             Some(Value::Str(self.win.opts.statusline.as_str().into()))
@@ -1004,12 +1176,20 @@ impl Editor {
         if q == from {
             return Err(Fail::Silent);
         }
-        Ok(Value::Str(std::env::var(&s[from..q]).unwrap_or_default().into()))
+        Ok(Value::Str(
+            std::env::var(&s[from..q]).unwrap_or_default().into(),
+        ))
     }
 
     /// `get_func_arguments`: the arguments after `(` or `,` up to the `)`; `base` is the first
     /// argument of a `->` call. `Ok(false)`: the arguments are not well formed.
-    pub(super) fn get_func_arguments(&mut self, s: &str, argp: &mut usize, ev: bool, args: &mut Vec<Value>) -> R<bool> {
+    pub(super) fn get_func_arguments(
+        &mut self,
+        s: &str,
+        argp: &mut usize,
+        ev: bool,
+        args: &mut Vec<Value>,
+    ) -> R<bool> {
         let mut ok = true;
         // The base of a `->` call is already in `args` and does not count (`argv_add_base` adds it later in Neovim).
         let start = args.len();
@@ -1052,11 +1232,22 @@ impl Editor {
         self.call_with(s, p, name, ev, Vec::new())
     }
 
-    fn call_with(&mut self, s: &str, p: &mut usize, name: &str, ev: bool, mut args: Vec<Value>) -> R<Value> {
+    fn call_with(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        name: &str,
+        ev: bool,
+        mut args: Vec<Value>,
+    ) -> R<Value> {
         let mut argp = *p;
         let start = args.len();
         // `a:firstline` and `a:lastline`: the range of the `:call` for its function, the cursor line for any other.
-        let range = self.scripts.call_range_cmd.take().unwrap_or_else(|| (self.win.line + 1, self.win.line + 1));
+        let range = self
+            .scripts
+            .call_range_cmd
+            .take()
+            .unwrap_or_else(|| (self.win.line + 1, self.win.line + 1));
         let ok = self.get_func_arguments(s, &mut argp, ev, &mut args)?;
         *p = skipwhite(s, argp);
         if !ok {
@@ -1074,9 +1265,11 @@ impl Editor {
             // A variable that holds a Funcref or partial is called through it (`deref_func_name`).
             let r = if let Some(f) = self.deref_func_var(name) {
                 // A variable that was found: an unknown function is not callable (`found_var`).
-                self.call_value(&f, args, None).map_err(|m| match m.strip_prefix("E117: Unknown function: ") {
-                    Some(n) => format!("E1085: Not a callable type: {n}"),
-                    None => m,
+                self.call_value(&f, args, None).map_err(|m| {
+                    match m.strip_prefix("E117: Unknown function: ") {
+                        Some(n) => format!("E1085: Not a callable type: {n}"),
+                        None => m,
+                    }
                 })
             } else {
                 self.call(name, args)
@@ -1092,18 +1285,32 @@ impl Editor {
     }
 
     /// `handle_subscript`: `[idx]`, `[a:b]`, `.key`, `->name()`.
-    pub(super) fn handle_subscript(&mut self, s: &str, p: &mut usize, mut rettv: Value, ev: bool) -> R<Value> {
+    pub(super) fn handle_subscript(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        mut rettv: Value,
+        ev: bool,
+    ) -> R<Value> {
         // The Dictionary the last `.key` or `[key]` was taken from, to be `self` for a function that is called or bound.
         let mut selfdict: Option<super::value::Dict> = None;
         loop {
             let c = at(s, *p);
-            let subscript = (c == b'[' || (c == b'.' && matches!(rettv, Value::Dict(_))) || (c == b'(' && (!ev || matches!(rettv, Value::Func(_) | Value::Partial(_))))) && *p > 0 && !matches!(at(s, *p - 1), b' ' | b'\t');
+            let subscript = (c == b'['
+                || (c == b'.' && matches!(rettv, Value::Dict(_)))
+                || (c == b'(' && (!ev || matches!(rettv, Value::Func(_) | Value::Partial(_)))))
+                && *p > 0
+                && !matches!(at(s, *p - 1), b' ' | b'\t');
             if c == b'-' && at(s, *p + 1) == b'>' {
                 rettv = self.eval_method(s, p, rettv, ev)?;
             } else if c == b'(' && subscript {
                 rettv = self.call_func_rettv(s, p, &rettv, ev, None, selfdict.take())?;
             } else if subscript {
-                selfdict = if let Value::Dict(d) = &rettv { Some(d.clone()) } else { None };
+                selfdict = if let Value::Dict(d) = &rettv {
+                    Some(d.clone())
+                } else {
+                    None
+                };
                 rettv = self.eval_index(s, p, rettv, ev)?;
             } else {
                 // Turn "dict.Func" into a partial for "Func" bound to "dict".
@@ -1134,19 +1341,42 @@ impl Editor {
         };
         let fp = match func_id.and_then(|id| self.scripts.func_ids.get(&id).cloned()) {
             Some(fp) => Some(fp),
-            None => self.fname_trans_sid(&name).ok().and_then(|f| self.find_func(&f)),
+            None => self
+                .fname_trans_sid(&name)
+                .ok()
+                .and_then(|f| self.find_func(&f)),
         };
         match fp {
-            Some(fp) if fp.flags & super::userfunc::FC_DICT != 0 => Value::Partial(super::value::Gc::new(super::value::Partial { name, func_id, args, dict: Some(selfdict), auto: true })),
+            Some(fp) if fp.flags & super::userfunc::FC_DICT != 0 => {
+                Value::Partial(super::value::Gc::new(super::value::Partial {
+                    name,
+                    func_id,
+                    args,
+                    dict: Some(selfdict),
+                    auto: true,
+                }))
+            }
             _ => rettv,
         }
     }
 
     /// `call_func_rettv`: `value(args)`, the value being a Funcref or partial; `*p` is at the `(`.
-    pub(super) fn call_func_rettv(&mut self, s: &str, p: &mut usize, f: &Value, ev: bool, base: Option<Value>, selfdict: Option<super::value::Dict>) -> R<Value> {
+    pub(super) fn call_func_rettv(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        f: &Value,
+        ev: bool,
+        base: Option<Value>,
+        selfdict: Option<super::value::Dict>,
+    ) -> R<Value> {
         let mut argp = *p;
         let mut args: Vec<Value> = base.into_iter().collect();
-        let range = self.scripts.call_range_cmd.take().unwrap_or_else(|| (self.win.line + 1, self.win.line + 1));
+        let range = self
+            .scripts
+            .call_range_cmd
+            .take()
+            .unwrap_or_else(|| (self.win.line + 1, self.win.line + 1));
         let ok = self.get_func_arguments(s, &mut argp, ev, &mut args)?;
         *p = skipwhite(s, argp);
         let name = match f {
@@ -1181,10 +1411,16 @@ impl Editor {
         // `base->{lambda}(args)`: the lambda is the function.
         if at(s, from) == b'{' {
             let mut q = from;
-            let Some(f) = self.get_lambda_tv(s, &mut q, ev)? else { return Err(Fail::Silent) };
+            let Some(f) = self.get_lambda_tv(s, &mut q, ev)? else {
+                return Err(Fail::Silent);
+            };
             *p = q;
             if at(s, *p) != b'(' {
-                return Err(if at(s, skipwhite(s, *p)) == b'(' { "E274: No white space allowed before parenthesis".into() } else { "E107: Missing parentheses: lambda".into() });
+                return Err(if at(s, skipwhite(s, *p)) == b'(' {
+                    "E274: No white space allowed before parenthesis".into()
+                } else {
+                    "E107: Missing parentheses: lambda".into()
+                });
             }
             return self.call_func_rettv(s, p, &f, ev, Some(base), None);
         }
@@ -1260,7 +1496,14 @@ impl Editor {
     }
 
     /// `eval_index_inner` (without the exclusive form `slice()` uses).
-    fn eval_index_inner(&mut self, rettv: Value, range: bool, var1: Option<Value>, var2: Option<Value>, key: Option<String>) -> R<Value> {
+    fn eval_index_inner(
+        &mut self,
+        rettv: Value,
+        range: bool,
+        var1: Option<Value>,
+        var2: Option<Value>,
+        key: Option<String>,
+    ) -> R<Value> {
         let is_dict = matches!(rettv, Value::Dict(_));
         let mut n1 = match &var1 {
             // `tv_get_number`: the error is given and the index is 0.
@@ -1292,7 +1535,11 @@ impl Editor {
                     } else if n2 >= len {
                         n2 = len;
                     }
-                    if n1 >= len || n2 < 0 || n1 > n2 { &[] } else { &bytes[n1 as usize..=n2.min(len - 1) as usize] }
+                    if n1 >= len || n2 < 0 || n1 > n2 {
+                        &[]
+                    } else {
+                        &bytes[n1 as usize..=n2.min(len - 1) as usize]
+                    }
                 } else if n1 < 0 || n1 >= len {
                     &[]
                 } else {
@@ -1326,7 +1573,14 @@ impl Editor {
                 if n2 < 0 || n2 + 1 < n1 {
                     n2 = -1;
                 }
-                Ok(Value::list(if n2 < n1 { Vec::new() } else { l.items[n1 as usize..=n2 as usize].iter().map(|i| i.tv.clone()).collect() }))
+                Ok(Value::list(if n2 < n1 {
+                    Vec::new()
+                } else {
+                    l.items[n1 as usize..=n2 as usize]
+                        .iter()
+                        .map(|i| i.tv.clone())
+                        .collect()
+                }))
             }
             Value::Blob(b) => {
                 // `tv_blob_slice_or_index`: an index out of range is an error given, and the Blob stays what it was.
@@ -1341,7 +1595,11 @@ impl Editor {
                     } else if n2 >= len {
                         n2 = len - 1;
                     }
-                    Ok(if n1 >= len || n2 < 0 || n1 > n2 { Value::null_blob() } else { Value::blob(bytes[n1 as usize..=n2 as usize].to_vec()) })
+                    Ok(if n1 >= len || n2 < 0 || n1 > n2 {
+                        Value::null_blob()
+                    } else {
+                        Value::blob(bytes[n1 as usize..=n2 as usize].to_vec())
+                    })
                 } else {
                     let idx = if n1 < 0 { len + n1 } else { n1 };
                     if (0..len).contains(&idx) {
@@ -1358,7 +1616,9 @@ impl Editor {
                     None => self.to_string(&var1.expect("a key"))?,
                 };
                 let found = d.borrow().get(&k).cloned();
-                found.ok_or_else(|| Fail::Msg(format!("E716: Key not present in Dictionary: \"{k}\"")))
+                found.ok_or_else(|| {
+                    Fail::Msg(format!("E716: Key not present in Dictionary: \"{k}\""))
+                })
             }
             other => Ok(other),
         }
@@ -1385,8 +1645,20 @@ impl Editor {
             }
             return Ok(self.equal(a, b, ic, 0)? != neg);
         }
-        for (what, code, bad) in [("List", "E691", "E692: Invalid operation for List"), ("Dictionary", "E735", "E736: Invalid operation for Dictionary")] {
-            let kind = |v: &Value| matches!((what, v), ("List", Value::List(_)) | ("Dictionary", Value::Dict(_)));
+        for (what, code, bad) in [
+            ("List", "E691", "E692: Invalid operation for List"),
+            (
+                "Dictionary",
+                "E735",
+                "E736: Invalid operation for Dictionary",
+            ),
+        ] {
+            let kind = |v: &Value| {
+                matches!(
+                    (what, v),
+                    ("List", Value::List(_)) | ("Dictionary", Value::Dict(_))
+                )
+            };
             if !kind(a) && !kind(b) {
                 continue;
             }
@@ -1444,7 +1716,11 @@ impl Editor {
         if matching {
             return Ok(self.regex_find(&x, &y, ic)?.is_some() != neg);
         }
-        let ord = if ic { x.to_lowercase().cmp(&y.to_lowercase()) } else { x.cmp(&y) };
+        let ord = if ic {
+            x.to_lowercase().cmp(&y.to_lowercase())
+        } else {
+            x.cmp(&y)
+        };
         Ok(match op {
             "==" | "is" => ord == Ordering::Equal,
             "!=" | "isnot" => ord != Ordering::Equal,
@@ -1472,7 +1748,12 @@ impl Editor {
         match (&d1, &d2) {
             (None, None) => {}
             (Some(x), Some(y)) => {
-                if !self.equal(&Value::Dict(x.clone()), &Value::Dict(y.clone()), ic, depth + 1)? {
+                if !self.equal(
+                    &Value::Dict(x.clone()),
+                    &Value::Dict(y.clone()),
+                    ic,
+                    depth + 1,
+                )? {
                     return Ok(false);
                 }
             }
@@ -1531,11 +1812,19 @@ impl Editor {
             }
             (Value::Int(x), Value::Int(y)) => Ok(x == y),
             (Value::Float(x), Value::Float(y)) => Ok(x == y),
-            (Value::Str(x), Value::Str(y)) => Ok(if ic { x.to_lowercase() == y.to_lowercase() } else { x == y }),
+            (Value::Str(x), Value::Str(y)) => Ok(if ic {
+                x.to_lowercase() == y.to_lowercase()
+            } else {
+                x == y
+            }),
             (Value::Bool(x), Value::Bool(y)) => Ok(x == y),
             (Value::None, Value::None) => Ok(true),
-            (Value::Blob(x), Value::Blob(y)) => Ok(super::value::Gc::ptr_eq(x, y) || x.borrow().bytes == y.borrow().bytes),
-            (Value::Func(_) | Value::Partial(_), Value::Func(_) | Value::Partial(_)) => self.func_equal(a, b, ic, depth),
+            (Value::Blob(x), Value::Blob(y)) => {
+                Ok(super::value::Gc::ptr_eq(x, y) || x.borrow().bytes == y.borrow().bytes)
+            }
+            (Value::Func(_) | Value::Partial(_), Value::Func(_) | Value::Partial(_)) => {
+                self.func_equal(a, b, ic, depth)
+            }
             _ => Ok(false),
         }
     }

@@ -16,7 +16,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use calloop::channel::Sender;
 use parking_lot::{Condvar, Mutex};
-use rustix::event::{FdSetElement, FdSetIter, fd_set_bound, fd_set_insert, fd_set_num_elements, select};
+use rustix::event::{
+    FdSetElement, FdSetIter, fd_set_bound, fd_set_insert, fd_set_num_elements, select,
+};
 
 /// What `hold` and the thread share.
 struct Shared {
@@ -55,10 +57,16 @@ impl Thread {
     pub fn spawn(tty: OwnedFd, tx: Sender<Vec<u8>>) -> io::Result<Self> {
         let (wake_rd, wake_wr) = rustix::pipe::pipe()?;
         rustix::fs::fcntl_setfl(&wake_rd, rustix::fs::OFlags::NONBLOCK)?;
-        let shared = Arc::new(Shared { state: Mutex::new(State::default()), changed: Condvar::new(), wake: wake_wr });
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State::default()),
+            changed: Condvar::new(),
+            wake: wake_wr,
+        });
         let queued = Arc::new(AtomicUsize::new(0));
         let (s, q) = (Arc::clone(&shared), Arc::clone(&queued));
-        std::thread::Builder::new().name("rim-tty".into()).spawn(move || run(&s, &tty, &wake_rd, &tx, &q))?;
+        std::thread::Builder::new()
+            .name("rim-tty".into())
+            .spawn(move || run(&s, &tty, &wake_rd, &tx, &q))?;
         Ok(Self { shared, queued })
     }
 
@@ -143,7 +151,10 @@ mod tests {
     use std::io::Write;
     use std::time::Duration;
 
-    #[cfg_attr(miri, ignore = "needs select(2) and a thread: foreign code Miri cannot run")]
+    #[cfg_attr(
+        miri,
+        ignore = "needs select(2) and a thread: foreign code Miri cannot run"
+    )]
     #[test]
     fn the_thread_reads_what_a_pipe_gets_and_stops_on_hold() {
         let (rd, wr) = rustix::pipe::pipe().unwrap();
@@ -161,7 +172,8 @@ mod tests {
         let mut w = std::fs::File::from(wr);
         w.write_all(b"abc").unwrap();
         while got.len() < 3 {
-            el.dispatch(Some(Duration::from_millis(500)), &mut got).unwrap();
+            el.dispatch(Some(Duration::from_millis(500)), &mut got)
+                .unwrap();
             while t.counter().load(Ordering::Acquire) > 0 {
                 t.counter().fetch_sub(1, Ordering::AcqRel);
             }
@@ -170,11 +182,13 @@ mod tests {
         // On hold it reads nothing, and takes it after.
         let hold = t.hold();
         w.write_all(b"def").unwrap();
-        el.dispatch(Some(Duration::from_millis(150)), &mut got).unwrap();
+        el.dispatch(Some(Duration::from_millis(150)), &mut got)
+            .unwrap();
         assert_eq!(got, b"abc");
         drop(hold);
         while got.len() < 6 {
-            el.dispatch(Some(Duration::from_millis(500)), &mut got).unwrap();
+            el.dispatch(Some(Duration::from_millis(500)), &mut got)
+                .unwrap();
         }
         assert_eq!(got, b"abcdef");
     }

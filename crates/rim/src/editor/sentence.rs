@@ -23,7 +23,9 @@ fn inmacro(opt: &[u8], s: &[u8]) -> bool {
     while o(m) != 0 {
         // A space in the option matches a space in the line or the line having ended.
         if (o(m) == g(0) || (o(m) == b' ' && (g(0) == 0 || g(0) == b' ')))
-            && (o(m + 1) == g(1) || ((o(m + 1) == 0 || o(m + 1) == b' ') && (g(0) == 0 || g(1) == 0 || g(1) == b' ')))
+            && (o(m + 1) == g(1)
+                || ((o(m + 1) == 0 || o(m + 1) == b' ')
+                    && (g(0) == 0 || g(1) == 0 || g(1) == b' ')))
         {
             break;
         }
@@ -43,7 +45,10 @@ impl Editor {
 
     /// `gchar_pos`: the character at `p`, 0 at the NUL (or past it).
     fn gchar(&self, p: P) -> u32 {
-        self.text_line(p.l).get(p.c..).and_then(|s| s.chars().next()).map_or(0, |c| c as u32)
+        self.text_line(p.l)
+            .get(p.c..)
+            .and_then(|s| s.chars().next())
+            .map_or(0, |c| c as u32)
     }
 
     fn is_char_in(c: u32, set: &str) -> bool {
@@ -138,7 +143,13 @@ impl Editor {
     /// `current_sent` (`is`, `as`): from `cur`, with the Visual anchor `vis` when Visual mode is active. Returns the new anchor
     /// (the start of the area for an operator), the cursor, and whether the end is inclusive (in Visual mode: whether the area is
     /// new, `VIsual_mode = 'v'`, and not an extension of the old one).
-    pub(super) fn current_sent(&self, cur: P, vis: Option<P>, mut count: usize, include: bool) -> (P, P, bool) {
+    pub(super) fn current_sent(
+        &self,
+        cur: P,
+        vis: Option<P>,
+        mut count: usize,
+        include: bool,
+    ) -> (P, P, bool) {
         let (mut start_pos, mut pos, mut cursor) = (cur, cur, cur);
         self.findsent_at(true, &mut cursor);
         if !vis.is_some_and(|v| start_pos != v) {
@@ -153,7 +164,11 @@ impl Editor {
                 self.findsent_at(false, &mut cursor);
                 start_pos = cursor;
             }
-            let ncount = if include { count * 2 } else { count - usize::from(start_blank) };
+            let ncount = if include {
+                count * 2
+            } else {
+                count - usize::from(start_blank)
+            };
             if ncount > 0 {
                 self.findsent_forward(&mut cursor, ncount, true);
             } else {
@@ -263,7 +278,13 @@ impl Editor {
         let mut count = count;
         let mut pos = from;
         let mut noskip = false;
-        let step = |e: &Self, p: &mut P| if forward { e.sent_incl(p) } else { e.sent_decl(p) };
+        let step = |e: &Self, p: &mut P| {
+            if forward {
+                e.sent_incl(p)
+            } else {
+                e.sent_decl(p)
+            }
+        };
         while count > 0 {
             count -= 1;
             let prev_pos = pos;
@@ -286,7 +307,10 @@ impl Editor {
                 if pos.l + 1 == self.line_count() {
                     return None;
                 }
-                pos = P { l: pos.l + 1, c: pos.c };
+                pos = P {
+                    l: pos.l + 1,
+                    c: pos.c,
+                };
                 found = true;
             } else if !forward {
                 self.sent_decl(&mut pos);
@@ -296,11 +320,16 @@ impl Editor {
                 let mut found_dot = false;
                 loop {
                     let c = self.gchar(pos);
-                    if !(c == u32::from(b' ') || c == u32::from(b'\t') || Self::is_char_in(c, ".!?)]\"'")) {
+                    if !(c == u32::from(b' ')
+                        || c == u32::from(b'\t')
+                        || Self::is_char_in(c, ".!?)]\"'"))
+                    {
                         break;
                     }
                     let mut tpos = pos;
-                    if self.sent_decl(&mut tpos) == -1 || (self.text_line(tpos.l).is_empty() && forward) {
+                    if self.sent_decl(&mut tpos) == -1
+                        || (self.text_line(tpos.l).is_empty() && forward)
+                    {
                         break;
                     }
                     if found_dot {
@@ -309,7 +338,9 @@ impl Editor {
                     if Self::is_char_in(c, ".!?") {
                         found_dot = true;
                     }
-                    if Self::is_char_in(c, ")]\"'") && !Self::is_char_in(self.gchar(tpos), ".!?)]\"'") {
+                    if Self::is_char_in(c, ")]\"'")
+                        && !Self::is_char_in(self.gchar(tpos), ".!?)]\"'")
+                    {
                         break;
                     }
                     self.sent_decl(&mut pos);
@@ -383,7 +414,14 @@ impl Editor {
 
     /// `findpar`: the line of the `count`-th next or previous paragraph (`what` 0) or section (`{` or `}`) from line
     /// `from`, with the position and whether the last char is included.
-    pub(super) fn findpar(&self, forward: bool, count: usize, from: usize, what: u8, both: bool) -> Option<(P, bool)> {
+    pub(super) fn findpar(
+        &self,
+        forward: bool,
+        count: usize,
+        from: usize,
+        what: u8,
+        both: bool,
+    ) -> Option<(P, bool)> {
         let last = self.line_count() as i64 - 1;
         let dir: i64 = if forward { 1 } else { -1 };
         let mut curr = from as i64;
@@ -430,21 +468,46 @@ impl Editor {
             if line.is_empty() {
                 return Some((P { l, c: 0 }, false));
             }
-            return Some((P { l, c: line.floor_char_boundary(line.len() - 1) }, true));
+            return Some((
+                P {
+                    l,
+                    c: line.floor_char_boundary(line.len() - 1),
+                },
+                true,
+            ));
         }
         Some((P { l, c: 0 }, false))
     }
 
     /// The `(`, `)`, `{` and `}` motions: the target (char column) and the kind of motion.
-    pub(super) fn sentence_motion(&mut self, key: char, n: usize) -> Option<(super::Pos, super::Kind)> {
-        let from = P { l: self.win.line, c: self.offset_of((self.win.line, self.win.col)) - self.buf.doc.text().line_to_offset(self.win.line) };
+    pub(super) fn sentence_motion(
+        &mut self,
+        key: char,
+        n: usize,
+    ) -> Option<(super::Pos, super::Kind)> {
+        let from = P {
+            l: self.win.line,
+            c: self.offset_of((self.win.line, self.win.col))
+                - self.buf.doc.text().line_to_offset(self.win.line),
+        };
         let (p, incl) = match key {
             '(' | ')' => {
                 let p = self.findsent(key == ')', n, from)?;
                 // `adjust_cursor`: not on the NUL past the end of a line, and then the motion includes the last char.
-                if p.c > 0 && self.gchar(p) == 0 && !self.visual_past() && !self.virtual_active() && self.ve_flags() & super::options::VE_ONEMORE == 0 {
+                if p.c > 0
+                    && self.gchar(p) == 0
+                    && !self.visual_past()
+                    && !self.virtual_active()
+                    && self.ve_flags() & super::options::VE_ONEMORE == 0
+                {
                     let line = self.text_line(p.l);
-                    (P { l: p.l, c: line.floor_char_boundary(p.c - 1) }, true)
+                    (
+                        P {
+                            l: p.l,
+                            c: line.floor_char_boundary(p.c - 1),
+                        },
+                        true,
+                    )
                 } else {
                     (p, false)
                 }
@@ -452,6 +515,13 @@ impl Editor {
             _ => self.findpar(key == '}', n, from.l, 0, false)?,
         };
         let pos = self.pos_of(self.buf.doc.text().line_to_offset(p.l) + p.c);
-        Some((pos, if incl { super::Kind::Inclusive } else { super::Kind::Exclusive }))
+        Some((
+            pos,
+            if incl {
+                super::Kind::Inclusive
+            } else {
+                super::Kind::Exclusive
+            },
+        ))
     }
 }

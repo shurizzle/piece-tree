@@ -18,7 +18,12 @@ fn string(s: impl AsRef<str>) -> Value {
 
 /// `last_buffer_nr()`: the highest buffer number.
 pub(super) fn f_last_buffer_nr(e: &mut Editor, _: &[Value]) -> Value {
-    int(e.all_buffers().iter().map(|b| b.id as i64).max().unwrap_or(0))
+    int(e
+        .all_buffers()
+        .iter()
+        .map(|b| b.id as i64)
+        .max()
+        .unwrap_or(0))
 }
 
 /// `getwinpos([{timeout}])`: the position of the window of the terminal, which a TUI does not know.
@@ -44,7 +49,13 @@ pub(super) fn f_windowsversion(_: &mut Editor, _: &[Value]) -> Value {
 /// `gettext({text})`: the translation of the message, which is the text itself (rim has no translations).
 pub(super) fn f_gettext(e: &mut Editor, a: &[Value]) -> Value {
     // `tv_check_for_nonempty_string_arg`: the type first.
-    if !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0) || !e.check_arg(matches!(&a[0], Value::Str(s) if !s.is_empty()), "E1175: Non-empty string", 0) {
+    if !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0)
+        || !e.check_arg(
+            matches!(&a[0], Value::Str(s) if !s.is_empty()),
+            "E1175: Non-empty string",
+            0,
+        )
+    {
         return int(0);
     }
     a[0].clone()
@@ -71,7 +82,11 @@ pub(super) fn f_diff_hlid(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `concat_fnames(a, b, true)`: a slash between them unless `a` is empty or ends in one.
 fn concat_fnames(a: &str, b: &str) -> String {
-    if a.is_empty() || a.ends_with('/') { format!("{a}{b}") } else { format!("{a}/{b}") }
+    if a.is_empty() || a.ends_with('/') {
+        format!("{a}{b}")
+    } else {
+        format!("{a}/{b}")
+    }
 }
 
 /// `swapfilelist()`: `recover_names(NULL, false, list)`, the swap files of each directory of 'directory', as
@@ -84,9 +99,21 @@ pub(super) fn f_swapfilelist(e: &mut Editor, _: &[Value]) -> Value {
     while !p.is_empty() {
         let dir = copy_option_part(&mut p, ",");
         // Names that start with a dot are special on Unix: a pattern of their own.
-        let names: Vec<String> = ["*.sw?", ".*.sw?", ".sw?"].iter().map(|n| if dir == "." { (*n).to_string() } else { concat_fnames(&dir, n) }).collect();
+        let names: Vec<String> = ["*.sw?", ".*.sw?", ".sw?"]
+            .iter()
+            .map(|n| {
+                if dir == "." {
+                    (*n).to_string()
+                } else {
+                    concat_fnames(&dir, n)
+                }
+            })
+            .collect();
         let pats: Vec<&str> = names.iter().map(String::as_str).collect();
-        for f in e.expand_wildcards(&pats, EW_KEEPALL | EW_FILE | EW_SILENT).unwrap_or_default() {
+        for f in e
+            .expand_wildcards(&pats, EW_KEEPALL | EW_FILE | EW_SILENT)
+            .unwrap_or_default()
+        {
             out.push(string(f));
         }
     }
@@ -95,7 +122,9 @@ pub(super) fn f_swapfilelist(e: &mut Editor, _: &[Value]) -> Value {
 
 /// `swapname({buf})`: the swap file of the buffer.
 pub(super) fn f_swapname(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(id) = e.tv_get_buf_emsg(&a[0]) else { return string("") };
+    let Some(id) = e.tv_get_buf_emsg(&a[0]) else {
+        return string("");
+    };
     string(e.swap_name(id))
 }
 
@@ -109,10 +138,15 @@ pub(super) fn f_swapinfo(e: &mut Editor, a: &[Value]) -> Value {
 pub(in crate::editor) fn format_swap(e: &mut Editor, path: &str) -> String {
     let d = swapfile_dict(path);
     let get = |k: &str| d.get(k).map(Value::text).unwrap_or_default();
-    let base = std::path::Path::new(path).file_name().map_or(path.into(), |s| s.to_string_lossy().into_owned());
+    let base = std::path::Path::new(path)
+        .file_name()
+        .map_or(path.into(), |s| s.to_string_lossy().into_owned());
     let mtime = match d.get("mtime") {
         Some(t) => {
-            let v = super::strfuncs::f_strftime(e, &[Value::Str("%a %b %d %H:%M:%S %Y".into()), t.clone()]);
+            let v = super::strfuncs::f_strftime(
+                e,
+                &[Value::Str("%a %b %d %H:%M:%S %Y".into()), t.clone()],
+            );
             e.tv_str(&v)
         }
         None => "?".into(),
@@ -122,14 +156,31 @@ pub(in crate::editor) fn format_swap(e: &mut Editor, path: &str) -> String {
         lines.push(format!("         [{}]", err.text()));
     } else {
         let fname = get("fname");
-        lines.push(format!("         file name: {}", if fname.is_empty() { "[No Name]" } else { &fname }));
-        lines.push(format!("          modified: {}", if get("dirty") == "1" { "YES" } else { "no" }));
+        lines.push(format!(
+            "         file name: {}",
+            if fname.is_empty() {
+                "[No Name]"
+            } else {
+                &fname
+            }
+        ));
+        lines.push(format!(
+            "          modified: {}",
+            if get("dirty") == "1" { "YES" } else { "no" }
+        ));
         let (user, host) = (get("user"), get("host"));
-        let parts: Vec<String> = [("user name", user), ("host name", host)].into_iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| format!("{k}: {v}")).collect();
+        let parts: Vec<String> = [("user name", user), ("host name", host)]
+            .into_iter()
+            .filter(|(_, v)| !v.is_empty())
+            .map(|(k, v)| format!("{k}: {v}"))
+            .collect();
         if !parts.is_empty() {
             lines.push(format!("         {}", parts.join("   ")));
         }
-        if let Some(Value::Int(pid)) = d.get("pid").filter(|p| matches!(p, Value::Int(n) if *n > 0)) {
+        if let Some(Value::Int(pid)) = d
+            .get("pid")
+            .filter(|p| matches!(p, Value::Int(n) if *n > 0))
+        {
             lines.push(format!("        process ID: {pid} (STILL RUNNING)"));
         }
     }
@@ -189,29 +240,48 @@ fn swapfile_dict(fname: &str) -> DictMap {
 /// `swapfile_proc_running`: the process that wrote the swap file when it still runs, else 0; a file older than the last boot
 /// was written by none.
 fn swapfile_proc_running(pid: i64, fname: &str) -> i64 {
-    let booted = std::fs::read_to_string("/proc/uptime").ok().and_then(|u| u.split_whitespace().next()?.parse::<f64>().ok());
-    let mtime = std::fs::metadata(fname).ok().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let booted = std::fs::read_to_string("/proc/uptime")
+        .ok()
+        .and_then(|u| u.split_whitespace().next()?.parse::<f64>().ok());
+    let mtime = std::fs::metadata(fname)
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
     if let (Some(up), Some(mt)) = (booted, mtime)
         && (mt.as_secs() as i64) < now as i64 - up as i64
     {
         return 0;
     }
     // `os_proc_running`: `kill(pid, 0)` without an error but `ESRCH`.
-    let running = pid > 0 && rustix::process::Pid::from_raw(pid as i32).is_some_and(|p| !matches!(rustix::process::test_kill_process(p), Err(rustix::io::Errno::SRCH)));
+    let running = pid > 0
+        && rustix::process::Pid::from_raw(pid as i32).is_some_and(|p| {
+            !matches!(
+                rustix::process::test_kill_process(p),
+                Err(rustix::io::Errno::SRCH)
+            )
+        });
     if running { pid } else { 0 }
 }
 
 /// `filecopy({from}, {to})`: copies a file (a link as a link), not over an existing one; 1 when it did.
 pub(super) fn f_filecopy(e: &mut Editor, a: &[Value]) -> Value {
-    if e.check_secure() || !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0) || !e.check_arg(matches!(a[1], Value::Str(_)), "E1174: String", 1) {
+    if e.check_secure()
+        || !e.check_arg(matches!(a[0], Value::Str(_)), "E1174: String", 0)
+        || !e.check_arg(matches!(a[1], Value::Str(_)), "E1174: String", 1)
+    {
         return int(0);
     }
     let (from, to) = (e.tv_str(&a[0]), e.tv_str(&a[1]));
-    let Ok(m) = std::fs::symlink_metadata(&from) else { return int(0) };
+    let Ok(m) = std::fs::symlink_metadata(&from) else {
+        return int(0);
+    };
     let ok = if m.file_type().is_symlink() {
         // `vim_copyfile`: a link is made again, pointing where it points.
-        std::fs::read_link(&from).is_ok_and(|t| !t.as_os_str().is_empty() && std::os::unix::fs::symlink(t, &to).is_ok())
+        std::fs::read_link(&from)
+            .is_ok_and(|t| !t.as_os_str().is_empty() && std::os::unix::fs::symlink(t, &to).is_ok())
     } else if m.is_file() {
         // `os_copy(.., UV_FS_COPYFILE_EXCL)`: never over an existing file; the mode bits come along.
         !std::path::Path::new(&to).exists() && std::fs::copy(&from, &to).is_ok()
@@ -259,7 +329,10 @@ fn undo_file_name(e: &mut Editor, ffname: &str) -> Option<String> {
                     let failed = first_missing(dir);
                     let msg = err.to_string();
                     let msg = msg.split(" (os error").next().unwrap_or(&msg).to_string();
-                    e.error(format!("E5003: Unable to create directory \"{failed}\" for undo file: {}", msg.to_lowercase()));
+                    e.error(format!(
+                        "E5003: Unable to create directory \"{failed}\" for undo file: {}",
+                        msg.to_lowercase()
+                    ));
                 }
             }
         }
@@ -276,7 +349,12 @@ fn undo_file_name(e: &mut Editor, ffname: &str) -> Option<String> {
 /// The first directory of `dir` that does not exist (`os_mkdir_recurse`'s `failed_dir`).
 fn first_missing(dir: &str) -> String {
     let p = std::path::Path::new(dir);
-    p.ancestors().filter(|a| !a.as_os_str().is_empty() && !a.exists()).last().unwrap_or(p).display().to_string()
+    p.ancestors()
+        .filter(|a| !a.as_os_str().is_empty() && !a.exists())
+        .last()
+        .unwrap_or(p)
+        .display()
+        .to_string()
 }
 
 /// `resolve_symlink`: the file at the end of the links of `fname`, made absolute; none when `fname` is no link.
@@ -298,7 +376,11 @@ fn resolve_symlink(e: &mut Editor, fname: &str) -> Option<String> {
                 }
             }
             // Not a link (`EINVAL`) or no such file: the name so far, the given one at the first step.
-            Err(err) if matches!(err.raw_os_error(), Some(libc::EINVAL | libc::ENOENT)) && depth > 1 => break,
+            Err(err)
+                if matches!(err.raw_os_error(), Some(libc::EINVAL | libc::ENOENT)) && depth > 1 =>
+            {
+                break;
+            }
             Err(_) => return None,
         }
     }
@@ -307,7 +389,12 @@ fn resolve_symlink(e: &mut Editor, fname: &str) -> Option<String> {
 
 /// `getcellwidths()`: the table of `setcellwidths()`.
 pub(super) fn f_getcellwidths(_: &mut Editor, _: &[Value]) -> Value {
-    Value::list(graphemes::cell_widths().into_iter().map(|(a, b, w)| Value::list(vec![int(a.into()), int(b.into()), int(w.into())])).collect())
+    Value::list(
+        graphemes::cell_widths()
+            .into_iter()
+            .map(|(a, b, w)| Value::list(vec![int(a.into()), int(b.into()), int(w.into())]))
+            .collect(),
+    )
 }
 
 /// `setcellwidths({list})`: the cells chars of 0x80 and above take, `[first, last, width]` for each range; an empty List clears
@@ -343,7 +430,9 @@ pub(super) fn f_setcellwidths(e: &mut Editor, a: &[Value]) -> Value {
             got.push(n);
         }
         if got.len() != 3 {
-            e.error(format!("E1110: List item {item} does not contain 3 numbers"));
+            e.error(format!(
+                "E1110: List item {item} does not contain 3 numbers"
+            ));
             return int(0);
         }
         table.push((got[0], got[1], got[2]));
@@ -355,18 +444,42 @@ pub(super) fn f_setcellwidths(e: &mut Editor, a: &[Value]) -> Value {
             return int(0);
         }
     }
-    let table = table.into_iter().map(|(a, b, w)| (a.clamp(0, u32::MAX.into()) as u32, b.clamp(0, u32::MAX.into()) as u32, w as u8)).collect();
+    let table = table
+        .into_iter()
+        .map(|(a, b, w)| {
+            (
+                a.clamp(0, u32::MAX.into()) as u32,
+                b.clamp(0, u32::MAX.into()) as u32,
+                w as u8,
+            )
+        })
+        .collect();
     let old = graphemes::set_cell_widths(table);
     // `check_chars_options`: no char of 'fillchars' or 'listchars', global or of a window, may become wide.
-    let lcs: Vec<String> = [e.global_opts.listchars.clone(), e.win.opts.listchars.clone()].into_iter().chain(e.windows.iter().map(|w| w.opts.listchars.clone())).collect();
-    let mut values = vec![e.global_opts.fillchars.clone(), e.win.opts.fillchars.clone()];
+    let lcs: Vec<String> = [
+        e.global_opts.listchars.clone(),
+        e.win.opts.listchars.clone(),
+    ]
+    .into_iter()
+    .chain(e.windows.iter().map(|w| w.opts.listchars.clone()))
+    .collect();
+    let mut values = vec![
+        e.global_opts.fillchars.clone(),
+        e.win.opts.fillchars.clone(),
+    ];
     values.extend(e.windows.iter().map(|w| w.opts.fillchars.clone()));
-    if values.iter().any(|v| crate::editor::options::check_fillchars(v).is_err()) {
+    if values
+        .iter()
+        .any(|v| crate::editor::options::check_fillchars(v).is_err())
+    {
         graphemes::set_cell_widths(old);
         e.error("E835: Conflicts with value of 'fillchars'");
         return int(0);
     }
-    if lcs.iter().any(|v| crate::editor::options::parse_listchars(v).is_err()) {
+    if lcs
+        .iter()
+        .any(|v| crate::editor::options::parse_listchars(v).is_err())
+    {
         graphemes::set_cell_widths(old);
         e.error("E834: Conflicts with value of 'listchars'");
         return int(0);

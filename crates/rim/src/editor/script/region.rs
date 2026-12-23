@@ -33,7 +33,11 @@ fn list2fpos(e: &mut Editor, v: &Value) -> Option<(i64, i64, i64, i64)> {
     if !(3..=5).contains(&items.len()) {
         return None;
     }
-    let (fnum, lnum, col) = (e.nr_chk(&items[0])?, e.nr_chk(&items[1])?, e.nr_chk(&items[2])?);
+    let (fnum, lnum, col) = (
+        e.nr_chk(&items[0])?,
+        e.nr_chk(&items[1])?,
+        e.nr_chk(&items[2])?,
+    );
     let add = match items.get(3) {
         Some(off) => e.nr_chk(off)?.max(0),
         None => 0,
@@ -43,7 +47,9 @@ fn list2fpos(e: &mut Editor, v: &Value) -> Option<(i64, i64, i64, i64)> {
 
 /// `getregionpos`: `None` is `FAIL`.
 fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
-    if !e.check_arg(matches!(a[0], Value::List(_)), "E1211: List", 0) || !e.check_arg(matches!(a[1], Value::List(_)), "E1211: List", 1) {
+    if !e.check_arg(matches!(a[0], Value::List(_)), "E1211: List", 0)
+        || !e.check_arg(matches!(a[1], Value::List(_)), "E1211: List", 1)
+    {
         return None;
     }
     if let Some(o) = a.get(2)
@@ -112,8 +118,16 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
         }
         let virtual_op = e.virtual_active();
         // Adjustment: the columns are bytes from 0.
-        let mut p1 = (pos[0].0 as usize - 1, pos[0].1 as usize - 1, pos[0].2 as usize);
-        let mut p2 = (pos[1].0 as usize - 1, pos[1].1 as usize - 1, pos[1].2 as usize);
+        let mut p1 = (
+            pos[0].0 as usize - 1,
+            pos[0].1 as usize - 1,
+            pos[0].2 as usize,
+        );
+        let mut p2 = (
+            pos[1].0 as usize - 1,
+            pos[1].1 as usize - 1,
+            pos[1].2 as usize,
+        );
         if p1 >= p2 {
             std::mem::swap(&mut p1, &mut p2);
         }
@@ -170,7 +184,14 @@ fn getregionpos(e: &mut Editor, a: &[Value]) -> Option<Region> {
             p2.1 += c.len_utf8() - 1;
         }
         let _ = (virtual_op,);
-        Some(Region { p1, p2, inclusive, kind, block, buf: id })
+        Some(Region {
+            p1,
+            p2,
+            inclusive,
+            kind,
+            block,
+            buf: id,
+        })
     })
 }
 
@@ -179,7 +200,13 @@ fn piece(e: &Editor, r: &Region, l: usize) -> (isize, (usize, usize), isize, boo
     let line = e.buf.doc.text().line(l);
     if let Some(op) = &r.block {
         let bd = block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false, false);
-        return (bd.startspaces, (bd.textcol, bd.textlen), bd.endspaces, bd.is_one_char, bd.start_char_vcols);
+        return (
+            bd.startspaces,
+            (bd.textcol, bd.textlen),
+            bd.endspaces,
+            bd.is_one_char,
+            bd.start_char_vcols,
+        );
     }
     // `charwise_block_prep`.
     let virtual_op = e.virtual_active();
@@ -220,23 +247,42 @@ fn piece(e: &Editor, r: &Region, l: usize) -> (isize, (usize, usize), isize, boo
     if endcol == usize::MAX {
         endcol = line.len();
     }
-    let len = if startcol > endcol || is_one { 0 } else { endcol - startcol + usize::from(r.inclusive) };
-    (startspaces, (startcol, len), endspaces, is_one, start_char_vcols)
+    let len = if startcol > endcol || is_one {
+        0
+    } else {
+        endcol - startcol + usize::from(r.inclusive)
+    };
+    (
+        startspaces,
+        (startcol, len),
+        endspaces,
+        is_one,
+        start_char_vcols,
+    )
 }
 
 pub(super) fn f_getregion(e: &mut Editor, a: &[Value]) -> Value {
     let mut out = Vec::new();
-    let Some(r) = getregionpos(e, a) else { return Value::list(out) };
+    let Some(r) = getregionpos(e, a) else {
+        return Value::list(out);
+    };
     e.with_buffer(r.buf, |e| {
         for l in r.p1.0..=r.p2.0 {
             let line = e.buf.doc.text().line(l);
-            let text = if r.kind == Kind::Line || (r.kind == Kind::Char && r.p1.0 < l && l < r.p2.0) {
+            let text = if r.kind == Kind::Line || (r.kind == Kind::Char && r.p1.0 < l && l < r.p2.0)
+            {
                 line.to_string()
             } else {
                 let (start, (textcol, textlen), end, _, _) = piece(e, &r, l);
                 // (A string stops at a NUL: what is past the end of the line is not there.)
                 let from = textcol.min(line.len());
-                format!("{}{}{}", " ".repeat(start.max(0) as usize), line.get(from..(textcol + textlen).min(line.len())).unwrap_or(""), " ".repeat(end.max(0) as usize))
+                format!(
+                    "{}{}{}",
+                    " ".repeat(start.max(0) as usize),
+                    line.get(from..(textcol + textlen).min(line.len()))
+                        .unwrap_or(""),
+                    " ".repeat(end.max(0) as usize)
+                )
             };
             out.push(Value::Str(text.replace('\0', "\n").into()));
         }
@@ -246,7 +292,9 @@ pub(super) fn f_getregion(e: &mut Editor, a: &[Value]) -> Value {
 
 pub(super) fn f_getregionpos(e: &mut Editor, a: &[Value]) -> Value {
     let mut out = Vec::new();
-    let Some(r) = getregionpos(e, a) else { return Value::list(out) };
+    let Some(r) = getregionpos(e, a) else {
+        return Value::list(out);
+    };
     let allow_eol = match a.get(2) {
         Some(Value::Dict(d)) => {
             let v = d.borrow().to_map().get("eol").cloned();
@@ -264,11 +312,21 @@ pub(super) fn f_getregionpos(e: &mut Editor, a: &[Value]) -> Value {
             if r.kind == Kind::Line {
                 (c1, off1, c2, off2) = (1, 0, max, 0);
             } else {
-                let (startspaces, (textcol, textlen), endspaces, mut one_char, start_char_vcols) = piece(e, &r, l);
+                let (startspaces, (textcol, textlen), endspaces, mut one_char, start_char_vcols) =
+                    piece(e, &r, l);
                 let (textcol, textlen) = (textcol as i64, textlen as i64);
-                let prev = |i: usize| line[..line.floor_char_boundary(i.min(line.len()))].char_indices().next_back().map_or(0, |(p, _)| p) as i64;
+                let prev = |i: usize| {
+                    line[..line.floor_char_boundary(i.min(line.len()))]
+                        .char_indices()
+                        .next_back()
+                        .map_or(0, |(p, _)| p) as i64
+                };
                 let (start_vcol_bd, op_start_vcol) = match &r.block {
-                    Some(op) => (block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false, false).start_vcol as i64, op.start_vcol as i64),
+                    Some(op) => (
+                        block_prep(&line, e.buf.opts.tabs(), e.wrap_w(), op, false, false)
+                            .start_vcol as i64,
+                        op.start_vcol as i64,
+                    ),
                     None => (0, 0),
                 };
                 if one_char {
@@ -314,7 +372,9 @@ pub(super) fn f_getregionpos(e: &mut Editor, a: &[Value]) -> Value {
             } else if c2 > line_len + 1 {
                 c2 = line_len + 1;
             }
-            let pos = |c: i64, off: i64| Value::list(vec![int(fnum), int(l as i64 + 1), int(c), int(off)]);
+            let pos = |c: i64, off: i64| {
+                Value::list(vec![int(fnum), int(l as i64 + 1), int(c), int(off)])
+            };
             out.push(Value::list(vec![pos(c1, off1), pos(c2, off2)]));
         }
     });

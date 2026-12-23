@@ -72,8 +72,18 @@ impl Editor {
     }
 
     /// The first match of `pat` in `s` as a byte range.
-    pub(super) fn regex_find(&self, s: &str, pat: &str, ic: bool) -> Res<Option<std::ops::Range<usize>>> {
-        let re = Regex::new(&if ic { format!("(?i){pat}") } else { pat.to_string() }).map_err(|_| format!("E383: Invalid search string: {pat}"))?;
+    pub(super) fn regex_find(
+        &self,
+        s: &str,
+        pat: &str,
+        ic: bool,
+    ) -> Res<Option<std::ops::Range<usize>>> {
+        let re = Regex::new(&if ic {
+            format!("(?i){pat}")
+        } else {
+            pat.to_string()
+        })
+        .map_err(|_| format!("E383: Invalid search string: {pat}"))?;
         Ok(Text::from(s).find_from(&re, 0))
     }
 }

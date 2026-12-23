@@ -78,7 +78,15 @@ pub fn hold() -> Option<tty::Hold> {
 fn add_tty(handle: &LoopHandle<'static, Shared>) -> io::Result<Tty> {
     let stdin = io::stdin();
     let is_stdin = rustix::termios::isatty(&stdin);
-    let fd: OwnedFd = if is_stdin { stdin.as_fd().try_clone_to_owned()? } else { OpenOptions::new().read(true).write(true).open("/dev/tty")?.into() };
+    let fd: OwnedFd = if is_stdin {
+        stdin.as_fd().try_clone_to_owned()?
+    } else {
+        OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open("/dev/tty")?
+            .into()
+    };
     // The fall back needs a descriptor of its own, and a poller that takes the tty has to be known before the loop gets it: a source the
     // poller refuses can leave the descriptor registered in it (the next one with that number then fails with `AlreadyExists`).
     let spare = fd.try_clone()?;
@@ -116,27 +124,44 @@ fn add_tty(handle: &LoopHandle<'static, Shared>) -> io::Result<Tty> {
 
 /// Whether the poller of this platform takes `fd` (kqueue does not take a tty opened by name): tried on a loop of its own, thrown away.
 fn poller_takes(fd: &OwnedFd) -> bool {
-    let Ok(dup) = fd.try_clone() else { return false };
-    let Ok(probe) = EventLoop::<()>::try_new() else { return false };
-    probe.handle().insert_source(Generic::new(dup, Interest::READ, Mode::Level), |_, _, ()| Ok(PostAction::Continue)).is_ok()
+    let Ok(dup) = fd.try_clone() else {
+        return false;
+    };
+    let Ok(probe) = EventLoop::<()>::try_new() else {
+        return false;
+    };
+    probe
+        .handle()
+        .insert_source(
+            Generic::new(dup, Interest::READ, Mode::Level),
+            |_, _, ()| Ok(PostAction::Continue),
+        )
+        .is_ok()
 }
 
 /// SIGWINCH wakes the loop through a pipe, so the next frame has the new size; SIGUSR1 too, for its `Signal` autocommands (it
 /// would end the process otherwise).
-fn add_signal(handle: &LoopHandle<'static, Shared>, signal: i32, on: fn(&mut Shared)) -> io::Result<()> {
+fn add_signal(
+    handle: &LoopHandle<'static, Shared>,
+    signal: i32,
+    on: fn(&mut Shared),
+) -> io::Result<()> {
     let (rd, wr) = UnixStream::pair()?;
     rd.set_nonblocking(true)?;
     wr.set_nonblocking(true)?;
     signal_hook::low_level::pipe::register(signal, wr)?;
     handle
-        .insert_source(Generic::new(rd, Interest::READ, Mode::Level), move |_, s, st: &mut Shared| {
-            let mut sink = [0u8; 64];
-            let mut r: &UnixStream = s;
-            while r.read(&mut sink).is_ok_and(|n| n > 0) {}
-            st.woke = true;
-            on(st);
-            Ok(PostAction::Continue)
-        })
+        .insert_source(
+            Generic::new(rd, Interest::READ, Mode::Level),
+            move |_, s, st: &mut Shared| {
+                let mut sink = [0u8; 64];
+                let mut r: &UnixStream = s;
+                while r.read(&mut sink).is_ok_and(|n| n > 0) {}
+                st.woke = true;
+                on(st);
+                Ok(PostAction::Continue)
+            },
+        )
         .map_err(|e| io::Error::other(e.to_string()))?;
     Ok(())
 }
@@ -154,80 +179,92 @@ fn input_waiting(sh: &Shared, tty: &Tty, queued: &Arc<AtomicUsize>) -> bool {
 
 /// The keys of the terminal for `getchar()`: the screen is drawn when it has to wait, and the loop is run (nested) until a key comes, the
 /// time is over, or a lone `ESC` has waited long enough to be one.
-fn key_reader(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdout>>>) -> KeyReader {
-    Box::new(move |editor: &mut Editor, wait: Option<Duration>, peek: bool| {
-        let end = wait.map(|w| Instant::now() + w);
-        let mut drawn = false;
-        loop {
-            {
-                let mut sh = shared.borrow_mut();
-                // What is parsed: the first key (the mouse and paste events of a wait for a key are dropped).
-                while let Some(ev) = sh.input.peek() {
-                    if let InEvent::Key(k) = ev {
-                        let k = *k;
-                        if !peek {
-                            sh.input.pop();
+fn key_reader(
+    el: Loop,
+    shared: Rc<RefCell<Shared>>,
+    out: Rc<RefCell<BufWriter<Stdout>>>,
+) -> KeyReader {
+    Box::new(
+        move |editor: &mut Editor, wait: Option<Duration>, peek: bool| {
+            let end = wait.map(|w| Instant::now() + w);
+            let mut drawn = false;
+            loop {
+                {
+                    let mut sh = shared.borrow_mut();
+                    // What is parsed: the first key (the mouse and paste events of a wait for a key are dropped).
+                    while let Some(ev) = sh.input.peek() {
+                        if let InEvent::Key(k) = ev {
+                            let k = *k;
+                            if !peek {
+                                sh.input.pop();
+                            }
+                            return Some(k);
                         }
-                        return Some(k);
-                    }
-                    // A click answers the dialog that waits (`inputlist()`).
-                    if let InEvent::Mouse(m) = ev
-                        && editor.dialog
-                        && matches!(m.kind, crate::keys::MouseEventKind::Down(crate::keys::MouseButton::Left))
-                    {
-                        editor.dialog_click = Some(usize::from(m.row));
+                        // A click answers the dialog that waits (`inputlist()`).
+                        if let InEvent::Mouse(m) = ev
+                            && editor.dialog
+                            && matches!(
+                                m.kind,
+                                crate::keys::MouseEventKind::Down(crate::keys::MouseButton::Left)
+                            )
+                        {
+                            editor.dialog_click = Some(usize::from(m.row));
+                            sh.input.pop();
+                            return Some(
+                                crate::keys::KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY)
+                                    .into(),
+                            );
+                        }
                         sh.input.pop();
-                        return Some(crate::keys::KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY).into());
                     }
-                    sh.input.pop();
+                    if sh.quit || sh.err.is_some() {
+                        return None;
+                    }
                 }
-                if sh.quit || sh.err.is_some() {
+                // A blocking wait (`getchar()`; not `getchar(0)` or a peek) runs the main loop's events: the timers due, whose
+                // changes are drawn before it waits on.
+                let waiting = !peek && wait != Some(Duration::ZERO);
+                if waiting && (editor.run_timers() | editor.run_jobs()) {
+                    drawn = false;
+                }
+                let left = end.map(|e| e.saturating_duration_since(Instant::now()));
+                // A wait that is not over shows what there is first (what the script has echoed).
+                if !drawn && left != Some(Duration::ZERO) {
+                    drawn = true;
+                    if let Err(e) = editor.render(&mut *out.borrow_mut()) {
+                        shared.borrow_mut().err = Some(e);
+                        return None;
+                    }
+                }
+                let esc = shared.borrow().esc_left(editor.keycode_wait());
+                let timeout = match (left, esc) {
+                    (Some(a), Some(b)) => Some(a.min(b)),
+                    (a, b) => a.or(b),
+                };
+                let timer = if waiting { editor.timer_wait() } else { None };
+                let timeout = match (timeout, timer) {
+                    (Some(a), Some(b)) => Some(a.min(b)),
+                    (a, b) => a.or(b),
+                };
+                let mut sh = shared.borrow_mut();
+                sh.fed = false;
+                if let Err(e) = el.borrow_mut().dispatch(timeout, &mut sh) {
+                    sh.err = Some(io::Error::other(e.to_string()));
+                    return None;
+                }
+                if sh.fed {
+                    continue;
+                }
+                if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
+                    sh.input.flush();
+                    continue;
+                }
+                if end.is_some_and(|e| Instant::now() >= e) && !sh.input.has_events() {
                     return None;
                 }
             }
-            // A blocking wait (`getchar()`; not `getchar(0)` or a peek) runs the main loop's events: the timers due, whose
-            // changes are drawn before it waits on.
-            let waiting = !peek && wait != Some(Duration::ZERO);
-            if waiting && (editor.run_timers() | editor.run_jobs()) {
-                drawn = false;
-            }
-            let left = end.map(|e| e.saturating_duration_since(Instant::now()));
-            // A wait that is not over shows what there is first (what the script has echoed).
-            if !drawn && left != Some(Duration::ZERO) {
-                drawn = true;
-                if let Err(e) = editor.render(&mut *out.borrow_mut()) {
-                    shared.borrow_mut().err = Some(e);
-                    return None;
-                }
-            }
-            let esc = shared.borrow().esc_left(editor.keycode_wait());
-            let timeout = match (left, esc) {
-                (Some(a), Some(b)) => Some(a.min(b)),
-                (a, b) => a.or(b),
-            };
-            let timer = if waiting { editor.timer_wait() } else { None };
-            let timeout = match (timeout, timer) {
-                (Some(a), Some(b)) => Some(a.min(b)),
-                (a, b) => a.or(b),
-            };
-            let mut sh = shared.borrow_mut();
-            sh.fed = false;
-            if let Err(e) = el.borrow_mut().dispatch(timeout, &mut sh) {
-                sh.err = Some(io::Error::other(e.to_string()));
-                return None;
-            }
-            if sh.fed {
-                continue;
-            }
-            if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
-                sh.input.flush();
-                continue;
-            }
-            if end.is_some_and(|e| Instant::now() >= e) && !sh.input.has_events() {
-                return None;
-            }
-        }
-    })
+        },
+    )
 }
 
 /// `:sleep`: the loop runs for `dur`: the screen is drawn first (what a script echoed is seen), what is scheduled runs, `CTRL-C` ends it
@@ -284,7 +321,13 @@ fn poller(el: Loop, shared: Rc<RefCell<Shared>>) -> crate::editor::Poller {
         if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
             sh.input.flush();
         }
-        let ev = sh.input.peek().map(|ev| if let InEvent::Key(k) = ev { Some(*k) } else { None });
+        let ev = sh.input.peek().map(|ev| {
+            if let InEvent::Key(k) = ev {
+                Some(*k)
+            } else {
+                None
+            }
+        });
         if take && ev.is_some() {
             sh.input.pop();
         }
@@ -294,7 +337,11 @@ fn poller(el: Loop, shared: Rc<RefCell<Shared>>) -> crate::editor::Poller {
 
 /// The wait of 'autocompletedelay': the screen is drawn, the loop runs until `dur` passed or an event came (true then; it is left in
 /// the queue).
-fn waiter(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdout>>>) -> crate::editor::Waiter {
+fn waiter(
+    el: Loop,
+    shared: Rc<RefCell<Shared>>,
+    out: Rc<RefCell<BufWriter<Stdout>>>,
+) -> crate::editor::Waiter {
     Box::new(move |editor: &mut Editor, dur: Duration| {
         let end = Instant::now() + dur;
         if let Err(e) = editor.render(&mut *out.borrow_mut()) {
@@ -357,24 +404,51 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
 }
 
 /// `suspend` gives the terminal back, stops the process and sets the terminal up again when it continues.
-pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspend: &dyn Fn() -> io::Result<()>) -> io::Result<u8> {
+pub fn run(
+    mut editor: Editor,
+    out: BufWriter<Stdout>,
+    mut mouse_on: bool,
+    suspend: &dyn Fn() -> io::Result<()>,
+) -> io::Result<u8> {
     let mut motion_on = false;
-    let el: Loop = Rc::new(RefCell::new(EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?));
+    let el: Loop = Rc::new(RefCell::new(
+        EventLoop::try_new().map_err(|e| io::Error::other(e.to_string()))?,
+    ));
     let handle = el.borrow().handle();
     let tty = add_tty(&handle)?;
-    add_signal(&handle, signal_hook::consts::SIGWINCH, |st| st.resized = true)?;
+    add_signal(&handle, signal_hook::consts::SIGWINCH, |st| {
+        st.resized = true
+    })?;
     add_signal(&handle, signal_hook::consts::SIGUSR1, |st| st.usr1 = true)?;
     // A write that ends wakes the loop, which takes its outcome (`Editor::poll_saves`): nothing polls for it.
     let (ping, ping_source) = calloop::ping::make_ping().map_err(io::Error::other)?;
-    handle.insert_source(ping_source, |(), _, st: &mut Shared| st.woke = true).map_err(|e| io::Error::other(e.to_string()))?;
+    handle
+        .insert_source(ping_source, |(), _, st: &mut Shared| st.woke = true)
+        .map_err(|e| io::Error::other(e.to_string()))?;
     editor.set_waker(Arc::new(move || ping.ping()));
-    let queued = if let Tty::Thread(t) = &tty { t.counter() } else { Arc::new(AtomicUsize::new(0)) };
+    let queued = if let Tty::Thread(t) = &tty {
+        t.counter()
+    } else {
+        Arc::new(AtomicUsize::new(0))
+    };
     if let Tty::Thread(t) = &tty {
         THREAD.with(|slot| *slot.borrow_mut() = Some(Rc::clone(t)));
     }
-    let shared = Rc::new(RefCell::new(Shared { input: Input::default(), fed: false, woke: false, usr1: false, resized: true, quit: false, err: None }));
+    let shared = Rc::new(RefCell::new(Shared {
+        input: Input::default(),
+        fed: false,
+        woke: false,
+        usr1: false,
+        resized: true,
+        quit: false,
+        err: None,
+    }));
     let out = Rc::new(RefCell::new(out));
-    editor.set_key_reader(key_reader(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
+    editor.set_key_reader(key_reader(
+        Rc::clone(&el),
+        Rc::clone(&shared),
+        Rc::clone(&out),
+    ));
     editor.set_sleeper(sleeper(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
     editor.set_waiter(waiter(Rc::clone(&el), Rc::clone(&shared), Rc::clone(&out)));
     editor.set_poller(poller(Rc::clone(&el), Rc::clone(&shared)));
@@ -432,7 +506,8 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             if waiting && last_frame.elapsed() < MAX_SKIP && hold.holds() {
                 // Text of a paste waits to be given: the editor is as the last frame left it, and the next frame will show it.
                 skipped = true;
-            } else if waiting && last_frame.elapsed() < MAX_SKIP && editor.can_settle(size.0.into()) {
+            } else if waiting && last_frame.elapsed() < MAX_SKIP && editor.can_settle(size.0.into())
+            {
                 editor.settle(size.0.into(), size.1.into());
                 skipped = true;
             } else {
@@ -500,11 +575,22 @@ pub fn run(mut editor: Editor, out: BufWriter<Stdout>, mut mouse_on: bool, suspe
             (Some(a), Some(b)) => Some(a.min(b)),
             (a, b) => a.or(b),
         };
-        let timeout = if skipped { Some(timeout.map_or(MAX_SKIP, |t| t.min(MAX_SKIP)).min(MAX_SKIP.saturating_sub(last_frame.elapsed())).max(Duration::from_millis(1))) } else { timeout };
+        let timeout = if skipped {
+            Some(
+                timeout
+                    .map_or(MAX_SKIP, |t| t.min(MAX_SKIP))
+                    .min(MAX_SKIP.saturating_sub(last_frame.elapsed()))
+                    .max(Duration::from_millis(1)),
+            )
+        } else {
+            timeout
+        };
         {
             let mut sh = shared.borrow_mut();
             (sh.fed, sh.woke) = (false, false);
-            el.borrow_mut().dispatch(timeout, &mut sh).map_err(|e| io::Error::other(e.to_string()))?;
+            el.borrow_mut()
+                .dispatch(timeout, &mut sh)
+                .map_err(|e| io::Error::other(e.to_string()))?;
             if sh.quit {
                 // The autocommands of leaving may read keys: the loop's state is let go first.
                 drop(sh);

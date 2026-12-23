@@ -1,14 +1,16 @@
 //! Minimal vim-like terminal editor on top of `piece-tree`.
 
 mod editor;
+mod evloop;
 mod input;
 mod keys;
 mod rc;
 mod string_builder;
-mod evloop;
 mod term;
 mod tty;
 
+use std::io::Write;
+use std::time::Instant;
 use std::{
     env,
     io::{self, BufWriter},
@@ -16,8 +18,6 @@ use std::{
     process::ExitCode,
     time::Duration,
 };
-use std::time::Instant;
-use std::io::Write;
 
 use editor::{Background, Editor};
 use terminal_colorsaurus::{QueryOptions, ThemeMode};
@@ -44,7 +44,6 @@ const MAX_DEFER: Duration = Duration::from_millis(100);
 /// Longest a run of events handled without drawing (input waiting: `Editor::settle`, not a frame) may last before one is drawn.
 const MAX_SKIP: Duration = Duration::from_millis(30);
 
-
 fn main() -> ExitCode {
     let r = run();
     // `vim_deltempdir`: what `tempname()` made goes, also after an error.
@@ -64,13 +63,24 @@ fn parse_dash_p(text: &str) -> Option<i64> {
     if !rest.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    Some(if rest.is_empty() { 0 } else { rest.parse().unwrap_or(i64::MAX) })
+    Some(if rest.is_empty() {
+        0
+    } else {
+        rest.parse().unwrap_or(i64::MAX)
+    })
 }
 
 fn run() -> io::Result<u8> {
     // `command_line_scan`: `-d` is diff mode, `-i` the ShaDa file, `-n` disables swap files,
     // `-r`/`-L` recovery mode, `-p[N]` tab pages, `-c`/`+cmd`/`--cmd` commands, `--` ends the options.
-    let (mut diff, mut no_swap, mut recovery, mut files, mut options, mut shadafile) = (false, false, false, Vec::<PathBuf>::new(), true, None::<String>);
+    let (mut diff, mut no_swap, mut recovery, mut files, mut options, mut shadafile) = (
+        false,
+        false,
+        false,
+        Vec::<PathBuf>::new(),
+        true,
+        None::<String>,
+    );
     let mut tabs: Option<i64> = None;
     // `-e`/`-E`: Ex mode (`params.exmode`); rim reads stdin only for `-`, so `-E` (`input_istext`) is `-e`.
     let mut exmode = false;
@@ -84,7 +94,10 @@ fn run() -> io::Result<u8> {
             exmode = true;
         } else if options && (a == "-es" || a == "-Es" || (exmode && a == "-")) {
             // shortcut: `-es` and `-e -` (`silent_mode`, `vim._core.exmode.run()` over stdin) are not ported, when batch Ex scripts are needed
-            return Err(io::Error::new(io::ErrorKind::Unsupported, format!("{text}: silent Ex mode is not supported")));
+            return Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                format!("{text}: silent Ex mode is not supported"),
+            ));
         } else if options && let Some(n) = parse_dash_p(&text) {
             tabs = Some(n);
         } else if options && a == "-n" {
@@ -95,23 +108,36 @@ fn run() -> io::Result<u8> {
             options = false;
         } else if options && a == "-i" {
             let Some(v) = argv.next() else {
-                return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"-i\""));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "Argument missing after: \"-i\"",
+                ));
             };
             shadafile = Some(v.to_string_lossy().into_owned());
         } else if options && a == "-c" {
             let Some(v) = argv.next() else {
-                return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"-c\""));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "Argument missing after: \"-c\"",
+                ));
             };
             commands.push(v.to_string_lossy().into_owned());
         } else if options && a == "--cmd" {
             let Some(v) = argv.next() else {
-                return Err(io::Error::new(io::ErrorKind::InvalidInput, "Argument missing after: \"--cmd\""));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "Argument missing after: \"--cmd\"",
+                ));
             };
             pre_commands.push(v.to_string_lossy().into_owned());
         } else if options && text.starts_with("-c") && text.len() > 2 {
             commands.push(text[2..].to_string());
         } else if options && text.starts_with('+') {
-            commands.push(if text == "+" { "$".into() } else { text[1..].to_string() });
+            commands.push(if text == "+" {
+                "$".into()
+            } else {
+                text[1..].to_string()
+            });
         } else {
             let mut p = PathBuf::from(a);
             // A directory after a file in diff mode is the file of the same name in it.
@@ -123,7 +149,13 @@ fn run() -> io::Result<u8> {
     }
     let no_files = files.is_empty();
     // `-p` alone: one tab page per file (`GARGCOUNT`); `-p0` is the same (`window_count == 0`).
-    let tab_count = tabs.map(|n| if n == 0 { files.iter().filter(|p| p.as_os_str() != "-").count() as i64 } else { n });
+    let tab_count = tabs.map(|n| {
+        if n == 0 {
+            files.iter().filter(|p| p.as_os_str() != "-").count() as i64
+        } else {
+            n
+        }
+    });
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
@@ -163,7 +195,10 @@ fn run() -> io::Result<u8> {
         editor.set_termguicolors(true);
     }
     // After the background, so `set bg=` wins; before the other files, which copy the options.
-    if let Some(dir) = env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config"))) {
+    if let Some(dir) = env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+    {
         editor.set_runtime(dir.join("rim"));
         editor.load_init(&dir.join("rim").join("init.vim"));
     }
@@ -220,14 +255,22 @@ fn run() -> io::Result<u8> {
 /// Mouse reporting by button events with SGR coordinates, as `tui_mouse_on` and `tui_mouse_off` of Neovim set them.
 fn mouse_out(on: bool) -> io::Result<()> {
     let mut out = io::stdout();
-    out.write_all(if on { b"\x1b[?1002h\x1b[?1006h" } else { b"\x1b[?1006l\x1b[?1002l" })?;
+    out.write_all(if on {
+        b"\x1b[?1002h\x1b[?1006h"
+    } else {
+        b"\x1b[?1006l\x1b[?1002l"
+    })?;
     out.flush()
 }
 
 /// Turns the terminal's mouse reporting on or off when `want` differs from `on`.
 fn set_mouse(on: &mut bool, want: bool) -> io::Result<()> {
     if want != *on {
-        if want { mouse_out(true)? } else { mouse_out(false)? }
+        if want {
+            mouse_out(true)?
+        } else {
+            mouse_out(false)?
+        }
         *on = want;
         MOUSE_ON.store(want, std::sync::atomic::Ordering::Relaxed);
     }
@@ -263,7 +306,11 @@ fn read_clipboard() -> Option<String> {
     let _restore = Restore(mouse);
     // The thread that reads the tty does not take the answer.
     let _hold = evloop::hold();
-    query_terminal(b"\x1b]52;c;?\x07", CLIPBOARD_WAIT, editor::parse_osc52_reply)
+    query_terminal(
+        b"\x1b]52;c;?\x07",
+        CLIPBOARD_WAIT,
+        editor::parse_osc52_reply,
+    )
 }
 
 /// What the terminal can do that its terminfo entry does not say: left and right margins (`DECSLRM`, mode 69) and synchronized output
@@ -273,7 +320,11 @@ fn probe_modes() -> (bool, bool) {
     let asked = if env::var("TERM_PROGRAM").as_deref() == Ok("Apple_Terminal") {
         None
     } else {
-        query_terminal(b"\x1b[?69$p\x1b[?2026$p\x1b[c", MODES_WAIT, editor::parse_mode_reply)
+        query_terminal(
+            b"\x1b[?69$p\x1b[?2026$p\x1b[c",
+            MODES_WAIT,
+            editor::parse_mode_reply,
+        )
     };
     let (margins, sync) = asked.unwrap_or((false, false));
     match env::var("RIM_MARGINS").as_deref() {
@@ -285,7 +336,11 @@ fn probe_modes() -> (bool, bool) {
 
 /// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `parse` has an answer to what has
 /// come so far; None when it has none in `wait`.
-fn query_terminal<T>(request: &[u8], wait: Duration, parse: impl Fn(&[u8]) -> Option<T>) -> Option<T> {
+fn query_terminal<T>(
+    request: &[u8],
+    wait: Duration,
+    parse: impl Fn(&[u8]) -> Option<T>,
+) -> Option<T> {
     use rustix::event::{PollFd, PollFlags, Timespec, poll};
     use std::os::fd::AsFd;
     let mut out = io::stdout();
@@ -295,7 +350,11 @@ fn query_terminal<T>(request: &[u8], wait: Duration, parse: impl Fn(&[u8]) -> Op
     // `poll` does not work on a tty opened by name on macOS (it reports it ready at once), so
     // that one is read without blocking and retried until the deadline.
     let stdin = io::stdin();
-    let tty = if rustix::termios::isatty(&stdin) { None } else { Some(std::fs::File::open("/dev/tty").ok()?) };
+    let tty = if rustix::termios::isatty(&stdin) {
+        None
+    } else {
+        Some(std::fs::File::open("/dev/tty").ok()?)
+    };
     if let Some(t) = &tty {
         rustix::io::ioctl_fionbio(t, true).ok()?;
     }
@@ -314,7 +373,10 @@ fn query_terminal<T>(request: &[u8], wait: Duration, parse: impl Fn(&[u8]) -> Op
                 n => n.ok()?,
             }
         } else {
-            let timeout = Timespec { tv_sec: left.as_secs() as _, tv_nsec: left.subsec_nanos().into() };
+            let timeout = Timespec {
+                tv_sec: left.as_secs() as _,
+                tv_nsec: left.subsec_nanos().into(),
+            };
             if poll(&mut [PollFd::new(&fd, PollFlags::IN)], Some(&timeout)).ok()? == 0 {
                 return None;
             }
@@ -359,7 +421,12 @@ impl TerminalGuard {
     fn enter(caps: &editor::Caps) -> io::Result<Self> {
         let raw = term::RawMode::enter()?;
         let (enter, leave) = caps.enter_leave();
-        let guard = Self { enter: enter.clone(), leave, reset_color: caps.reset_cursor_color(), _raw: raw };
+        let guard = Self {
+            enter: enter.clone(),
+            leave,
+            reset_color: caps.reset_cursor_color(),
+            _raw: raw,
+        };
         let mut out = io::stdout();
         out.write_all(&enter)?;
         out.flush()?;

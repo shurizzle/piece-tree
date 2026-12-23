@@ -9,7 +9,8 @@ pub(super) const MAX_COUNT: usize = 1_000_000;
 
 /// Normal-mode keys after `normal_char` mapping: Ctrl+<letter> is its control char (Ctrl+D `\x04`,
 /// Ctrl+U `\x15`, ...; Tab is Ctrl+I `\x09`), Ctrl+^ is `\x1e`.
-pub(super) const MOTIONS: &str = "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} +-_\r\x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
+pub(super) const MOTIONS: &str =
+    "hjklwbeWBE0^$gGnNfFtT;,%*#HML`'|(){} +-_\r\x08\u{E0F2}\u{E0F3}\u{E0F4}/?";
 /// Ctrl+R redo, Ctrl+V block, Ctrl+A/X numbers, Ctrl+G file info, Ctrl+W windows, Ctrl+^ alternate
 /// buffer, Ctrl+O/Ctrl+I jumps, Ctrl+E/Ctrl+Y lines and Ctrl+F/Ctrl+B pages of scroll.
 pub(super) const COMMANDS: &str = "iaIAoOxXsDCYJpPRuU\x12:/?vV\x16~r.\x01\x18mqz@S\x07\x0c\x1a&\x17\x1e\x0f\x09\x05\x19\x06\x02\x04\x15\x1d\x14][\u{E0F5}\u{E0F6}";
@@ -46,14 +47,25 @@ pub(super) const fn g_key(c: char) -> char {
 
 /// The `c` of a `g<c>` key.
 fn g_of(k: char) -> Option<char> {
-    (0xE100..0xE180).contains(&(k as u32)).then(|| char::from_u32(k as u32 - 0xE100).expect("ASCII"))
+    (0xE100..0xE180)
+        .contains(&(k as u32))
+        .then(|| char::from_u32(k as u32 - 0xE100).expect("ASCII"))
 }
 
 /// Whether `k` (a parsed key) is a motion.
 /// `[` and `]` with an argument that makes them a motion: `[{`, `[(`, `]}`, `])`, `[#`, `]#`, `[*`, `[/`, `]*`, `]/`, `[m`, `]m`, `[M`, `]M`, `[[`,
 /// `[]`, `]]`, `][`, `[c`, `]c` (`nv_brackets`); `[z`, `]p` and the rest are commands.
 pub(super) fn is_bracket_motion(key: char, arg: Option<char>) -> bool {
-    matches!((key, arg), ('[', Some('{' | '(' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']' | 'c')) | (']', Some('}' | ')' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']' | 'c')))
+    matches!(
+        (key, arg),
+        (
+            '[',
+            Some('{' | '(' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']' | 'c')
+        ) | (
+            ']',
+            Some('}' | ')' | '*' | '/' | '#' | 'm' | 'M' | '[' | ']' | 'c')
+        )
+    )
 }
 
 /// `nv_down` and `nv_up` of the command table: `Ctrl+N` and `Ctrl+J` are `j`, `Ctrl+P` is `k`.
@@ -147,7 +159,12 @@ pub(super) fn op_pending(s: &str) -> bool {
     if reg.is_none() && register(&mut it, &mut reg).is_err() {
         return false;
     }
-    matches!((it.next(), it.peek()), (Some('d' | 'c' | 'y' | '<' | '>' | '!' | '='), _) | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w')) | (Some('z'), Some('f')))
+    matches!(
+        (it.next(), it.peek()),
+        (Some('d' | 'c' | 'y' | '<' | '>' | '!' | '='), _)
+            | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w'))
+            | (Some('z'), Some('f'))
+    )
 }
 
 pub(super) fn parse(s: &str) -> Parse {
@@ -162,7 +179,9 @@ pub(super) fn parse(s: &str) -> Parse {
     {
         return p;
     }
-    let Some(c) = it.next().map(nv_alias) else { return Parse::Incomplete };
+    let Some(c) = it.next().map(nv_alias) else {
+        return Parse::Incomplete;
+    };
     let op = match c {
         'd' | 'c' | 'y' | '<' | '>' | '!' | '=' => Some(c),
         'g' => match it.peek() {
@@ -208,7 +227,9 @@ pub(super) fn parse(s: &str) -> Parse {
                 c2 = Some(c2.unwrap_or(1) * n);
             }
         }
-        let Some(m) = it.next().map(nv_alias) else { return Parse::Incomplete };
+        let Some(m) = it.next().map(nv_alias) else {
+            return Parse::Incomplete;
+        };
         let key = if force.is_some() && (m == op || Some(m) == suffix || m == '_') {
             // `dv_`, `dvd`: `nv_lineop` as a motion; the type is forced afterwards.
             '_'
@@ -234,7 +255,10 @@ pub(super) fn parse(s: &str) -> Parse {
                 }
                 Some(_) => 'g',
             }
-        } else if MOTIONS.contains(m) || matches!(m, 'i' | 'a' | '[' | ']') || (op == 'd' && matches!(m, 'p' | 'o')) {
+        } else if MOTIONS.contains(m)
+            || matches!(m, 'i' | 'a' | '[' | ']')
+            || (op == 'd' && matches!(m, 'p' | 'o'))
+        {
             // `dp` and `do` are `:diffput` and `:diffget`.
             m
         } else {
@@ -254,22 +278,33 @@ pub(super) fn parse(s: &str) -> Parse {
             Some(G_END_MARK) => key = g_key('\x7f'),
             // `g<Home>` is `g0`.
             Some(HOME_KEY) => key = g_key('0'),
-            Some(c) if G_MOTIONS.contains(c) || (op.is_none() && G_COMMANDS.contains(c)) => key = g_key(c),
+            Some(c) if G_MOTIONS.contains(c) || (op.is_none() && G_COMMANDS.contains(c)) => {
+                key = g_key(c)
+            }
             Some(_) => return Parse::Invalid,
         }
     }
-    let arg = if ARG_KEYS.contains(key) || key == g_key('r') || (op.is_some() && matches!(key, 'i' | 'a')) {
-        let Some(a) = it.next() else { return Parse::Incomplete };
+    let arg = if ARG_KEYS.contains(key)
+        || key == g_key('r')
+        || (op.is_some() && matches!(key, 'i' | 'a'))
+    {
+        let Some(a) = it.next() else {
+            return Parse::Incomplete;
+        };
         // `nv_replace`, `nv_vreplace`: after `Ctrl+V` or `Ctrl+Q` the char is read literally (`get_literal`); `force` says so
         // (`had_ctrl_v`).
         if matches!(key, 'r') || key == g_key('r') {
             if matches!(a, '\x16' | '\x11') {
-                let Some(n) = it.next() else { return Parse::Incomplete };
+                let Some(n) = it.next() else {
+                    return Parse::Incomplete;
+                };
                 let c = match super::literal::Lit::begin(n) {
                     None => n,
                     Some(mut lit) => loop {
                         // (A char that ends the code without being part of it is left out.)
-                        let Some(d) = it.next() else { return Parse::Incomplete };
+                        let Some(d) = it.next() else {
+                            return Parse::Incomplete;
+                        };
                         match lit.push(d) {
                             super::literal::Push::More => {}
                             _ => break lit.finish().unwrap_or(n),
@@ -295,20 +330,41 @@ pub(super) fn parse(s: &str) -> Parse {
     let mut tail = Tail::default();
     // `CTRL-W g` reads one more char (`plain_vgetc`): `CTRL-W g]`, `CTRL-W g}`...
     if key == '\x17' && matches!(arg, Some('g' | '\x07')) {
-        let Some(x) = it.next() else { return Parse::Incomplete };
+        let Some(x) = it.next() else {
+            return Parse::Incomplete;
+        };
         tail.push(x);
     }
-    if let (Some(a), true) = (arg, matches!(key, 'f' | 'F' | 't' | 'T' | 'r') || key == g_key('r')) {
+    if let (Some(a), true) = (
+        arg,
+        matches!(key, 'f' | 'F' | 't' | 'T' | 'r') || key == g_key('r'),
+    ) {
         while let Some(&n) = it.peek() {
-            let all: String = std::iter::once(a).chain(tail.chars().iter().copied()).chain(std::iter::once(n)).collect();
+            let all: String = std::iter::once(a)
+                .chain(tail.chars().iter().copied())
+                .chain(std::iter::once(n))
+                .collect();
             if super::graphemes::iter(&all).count() != 1 || !tail.push(n) {
                 break;
             }
             it.next();
         }
     }
-    let opcount = if op == Some('d') && matches!(key, 'p' | 'o') { c1 } else { None };
-    Parse::Cmd(Cmd { reg, count, op, key, arg, tail, force, opcount })
+    let opcount = if op == Some('d') && matches!(key, 'p' | 'o') {
+        c1
+    } else {
+        None
+    };
+    Parse::Cmd(Cmd {
+        reg,
+        count,
+        op,
+        key,
+        arg,
+        tail,
+        force,
+        opcount,
+    })
 }
 
 fn register(it: &mut Peekable<Chars>, reg: &mut Option<char>) -> Result<(), Parse> {
@@ -350,7 +406,8 @@ pub(super) fn strip_counts(s: &str) -> String {
     }
     let Some(c) = it.next() else { return out };
     out.push(c);
-    let case_op = (c == 'g' && matches!(it.peek(), Some('u' | 'U' | '~'))) || (c == 'z' && it.peek() == Some(&'f'));
+    let case_op = (c == 'g' && matches!(it.peek(), Some('u' | 'U' | '~')))
+        || (c == 'z' && it.peek() == Some(&'f'));
     if case_op {
         out.extend(it.next());
     }
@@ -404,8 +461,17 @@ pub(super) fn normal_char(key: KeyEvent) -> Option<char> {
 }
 
 /// Special keys kept in register text (a macro), as private-use chars from U+E200.
-const SPECIAL: [KeyCode; 9] =
-    [KeyCode::Left, KeyCode::Right, KeyCode::Up, KeyCode::Down, KeyCode::Home, KeyCode::End, KeyCode::PageUp, KeyCode::PageDown, KeyCode::Delete];
+const SPECIAL: [KeyCode; 9] = [
+    KeyCode::Left,
+    KeyCode::Right,
+    KeyCode::Up,
+    KeyCode::Down,
+    KeyCode::Home,
+    KeyCode::End,
+    KeyCode::PageUp,
+    KeyCode::PageDown,
+    KeyCode::Delete,
+];
 
 /// `K_PASTE_START` and `K_PASTE_END`: the keys that fence the text of a paste in a redo or a recording, as `paste_store` does.
 pub(super) const PASTE_START_KEY: u8 = 252;
@@ -472,7 +538,9 @@ pub(super) fn special_key_char(name: &str) -> Option<char> {
         // Any other key: the char of `getchar.rs`.
         _ => {
             return match super::script::parse_key_name(name, true) {
-                Ok(Some((code, mods, len))) if len == name.len() => super::getchar::mkey_char(super::mapping::MKey { code, mods }),
+                Ok(Some((code, mods, len))) if len == name.len() => {
+                    super::getchar::mkey_char(super::mapping::MKey { code, mods })
+                }
                 _ => None,
             };
         }
@@ -481,7 +549,10 @@ pub(super) fn special_key_char(name: &str) -> Option<char> {
 }
 
 pub(super) fn is_ctrl_home_end_char(c: char) -> bool {
-    matches!(c, CTRL_HOME_CHAR | CTRL_END_CHAR | CTRL_PAGEDOWN_CHAR | CTRL_PAGEUP_CHAR)
+    matches!(
+        c,
+        CTRL_HOME_CHAR | CTRL_END_CHAR | CTRL_PAGEDOWN_CHAR | CTRL_PAGEUP_CHAR
+    )
 }
 
 /// A key as register text: chars as themselves, Ctrl+<letter> as its control char, Esc `\x1b`,
@@ -501,8 +572,11 @@ pub(super) fn key_char(key: KeyEvent) -> Option<char> {
         KeyCode::PageUp if key.modifiers.contains(KeyModifiers::CONTROL) => CTRL_PAGEUP_CHAR,
         KeyCode::Function(PASTE_START_KEY) => PASTE_START_CHAR,
         KeyCode::Function(PASTE_END_KEY) => PASTE_END_CHAR,
-        KeyCode::Function(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char"),
-        code => char::from_u32(0xE200 + SPECIAL.iter().position(|&k| k == code)? as u32).expect("private-use char"),
+        KeyCode::Function(n) if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) => {
+            char::from_u32(WHEEL_CHAR + u32::from(n - WHEEL_KEY)).expect("private-use char")
+        }
+        code => char::from_u32(0xE200 + SPECIAL.iter().position(|&k| k == code)? as u32)
+            .expect("private-use char"),
     })
 }
 
@@ -514,13 +588,17 @@ pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
             '\x1b' => KeyCode::Escape.into(),
             '\r' | '\n' => KeyCode::Enter.into(),
             '\x7f' => KeyCode::Backspace.into(),
-            c if (0xE200..0xE200 + SPECIAL.len() as u32).contains(&(c as u32)) => SPECIAL[c as usize - 0xE200].into(),
+            c if (0xE200..0xE200 + SPECIAL.len() as u32).contains(&(c as u32)) => {
+                SPECIAL[c as usize - 0xE200].into()
+            }
             PASTE_END_CHAR => KeyCode::Function(PASTE_END_KEY).into(),
             CTRL_HOME_CHAR => KeyEvent::new(KeyCode::Home, KeyModifiers::CONTROL),
             CTRL_END_CHAR => KeyEvent::new(KeyCode::End, KeyModifiers::CONTROL),
             CTRL_PAGEDOWN_CHAR => KeyEvent::new(KeyCode::PageDown, KeyModifiers::CONTROL),
             CTRL_PAGEUP_CHAR => KeyEvent::new(KeyCode::PageUp, KeyModifiers::CONTROL),
-            c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => KeyCode::Function(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into(),
+            c if (WHEEL_CHAR..WHEEL_CHAR + 12).contains(&(c as u32)) => {
+                KeyCode::Function(WHEEL_KEY + (c as u32 - WHEEL_CHAR) as u8).into()
+            }
             c => match super::getchar::char_mkey(c) {
                 Some(k) => return super::getchar::event_of(k),
                 None => char_key(c),
@@ -554,12 +632,20 @@ pub(super) fn text_keys(s: &str) -> Vec<KeyEvent> {
 /// The keys of a big paste: the markers around a reference to its text (`id` below `PASTE_REF_MAX`).
 pub(super) fn paste_ref_keys(id: usize) -> Vec<KeyEvent> {
     let id = char::from_u32(PASTE_REF_BASE + id as u32).expect("private-use char");
-    vec![KeyCode::Function(PASTE_START_KEY).into(), KeyCode::Function(PASTE_REF_KEY).into(), KeyCode::Char(id).into(), KeyCode::Function(PASTE_END_KEY).into()]
+    vec![
+        KeyCode::Function(PASTE_START_KEY).into(),
+        KeyCode::Function(PASTE_REF_KEY).into(),
+        KeyCode::Char(id).into(),
+        KeyCode::Function(PASTE_END_KEY).into(),
+    ]
 }
 
 /// The id a reference key `Char(c)` has.
 pub(super) fn paste_ref_id(c: char) -> Option<usize> {
-    (c as u32).checked_sub(PASTE_REF_BASE).map(|n| n as usize).filter(|&n| n < PASTE_REF_MAX)
+    (c as u32)
+        .checked_sub(PASTE_REF_BASE)
+        .map(|n| n as usize)
+        .filter(|&n| n < PASTE_REF_MAX)
 }
 
 /// The keys of a paste for a redo or a recording: the markers around one plain key per char.
@@ -611,10 +697,22 @@ mod tests {
     use super::*;
 
     fn cmd(count: Option<usize>, op: Option<char>, key: char, arg: Option<char>) -> Parse {
-        Parse::Cmd(Cmd { reg: None, count, op, key, arg, tail: Tail::default(), force: None, opcount: None })
+        Parse::Cmd(Cmd {
+            reg: None,
+            count,
+            op,
+            key,
+            arg,
+            tail: Tail::default(),
+            force: None,
+            opcount: None,
+        })
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn counts_operators_and_prefixes() {
         assert_eq!(parse("3dd"), cmd(Some(3), Some('d'), 'd', None));
@@ -625,7 +723,10 @@ mod tests {
         assert_eq!(parse("d0"), cmd(None, Some('d'), '0', None));
         assert_eq!(parse("gg"), cmd(None, None, 'g', None));
         assert_eq!(parse("dgg"), cmd(None, Some('d'), 'g', None));
-        assert_eq!(parse("99999999999999999999x"), cmd(Some(MAX_COUNT), None, 'x', None));
+        assert_eq!(
+            parse("99999999999999999999x"),
+            cmd(Some(MAX_COUNT), None, 'x', None)
+        );
         assert_eq!(parse("fx"), cmd(None, None, 'f', Some('x')));
         assert_eq!(parse("d2tx"), cmd(Some(2), Some('d'), 't', Some('x')));
         assert_eq!(parse("3r "), cmd(Some(3), None, 'r', Some(' ')));
@@ -643,7 +744,9 @@ mod tests {
         assert_eq!(parse("g+"), cmd(None, None, g_key('+'), None));
         assert_eq!(parse("dg-"), Parse::Invalid);
         assert!(!is_motion(g_key('-')) && is_motion('w') && !is_motion('x'));
-        for s in ["", "3", "d", "d2", "g", "dg", "f", "dt", "r", "di", "z", "\"", "\"a", "gu", "gug"] {
+        for s in [
+            "", "3", "d", "d2", "g", "dg", "f", "dt", "r", "di", "z", "\"", "\"a", "gu", "gug",
+        ] {
             assert_eq!(parse(s), Parse::Incomplete, "{s:?}");
         }
         for s in ["Z", "dz", "dx", "gx", "dy", "dr", "\"!", "gux"] {
@@ -651,12 +754,18 @@ mod tests {
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn case_operators() {
         assert_eq!(parse("guw"), cmd(None, Some(OP_LOWER), 'w', None));
         assert_eq!(parse("gUiw"), cmd(None, Some(OP_UPPER), 'i', Some('w')));
-        assert_eq!(parse("2g~~"), cmd(Some(2), Some(OP_TOGGLE), OP_TOGGLE, None));
+        assert_eq!(
+            parse("2g~~"),
+            cmd(Some(2), Some(OP_TOGGLE), OP_TOGGLE, None)
+        );
         assert_eq!(parse("guu"), cmd(None, Some(OP_LOWER), OP_LOWER, None));
         assert_eq!(parse("gugu"), cmd(None, Some(OP_LOWER), OP_LOWER, None));
         assert_eq!(parse("gUgU"), cmd(None, Some(OP_UPPER), OP_UPPER, None));
@@ -667,17 +776,34 @@ mod tests {
         assert_eq!(parse("gu3j"), cmd(Some(3), Some(OP_LOWER), 'j', None));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn registers() {
-        let reg = |r, count, op, key| Parse::Cmd(Cmd { reg: Some(r), count, op, key, arg: None, tail: Tail::default(), force: None, opcount: None });
+        let reg = |r, count, op, key| {
+            Parse::Cmd(Cmd {
+                reg: Some(r),
+                count,
+                op,
+                key,
+                arg: None,
+                tail: Tail::default(),
+                force: None,
+                opcount: None,
+            })
+        };
         assert_eq!(parse("\"ayy"), reg('a', None, Some('y'), 'y'));
         assert_eq!(parse("\"a3p"), reg('a', Some(3), None, 'p'));
         assert_eq!(parse("3\"+p"), reg('+', Some(3), None, 'p'));
         assert_eq!(parse("\"Add"), reg('A', None, Some('d'), 'd'));
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn strips_counts() {
         assert_eq!(strip_counts("2dd"), "dd");
@@ -691,7 +817,10 @@ mod tests {
         assert_eq!(strip_counts(""), "");
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn keys_round_trip() {
         for c in ['a', '\x1e'].into_iter().chain('\x01'..='\x1a') {
@@ -699,17 +828,28 @@ mod tests {
         }
         assert_eq!(char_key('\x09'), KeyCode::Tab.into());
         // Register text round trip, special keys included.
-        let keys: Vec<KeyEvent> = [KeyCode::Char('a'), KeyCode::Escape, KeyCode::Enter, KeyCode::Backspace, KeyCode::Tab, KeyCode::Left, KeyCode::Delete]
-            .into_iter()
-            .map(KeyEvent::from)
-            .chain([KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL)])
-            .collect();
+        let keys: Vec<KeyEvent> = [
+            KeyCode::Char('a'),
+            KeyCode::Escape,
+            KeyCode::Enter,
+            KeyCode::Backspace,
+            KeyCode::Tab,
+            KeyCode::Left,
+            KeyCode::Delete,
+        ]
+        .into_iter()
+        .map(KeyEvent::from)
+        .chain([KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL)])
+        .collect();
         let text: String = keys.iter().map(|&k| key_char(k).unwrap()).collect();
         assert_eq!(text, "a\x1b\r\x7f\t\u{e200}\u{e208}\x17");
         assert_eq!(text_keys(&text), keys);
         assert_eq!(text_keys("\n"), [KeyEvent::from(KeyCode::Enter)]);
         assert_eq!(key_char(KeyCode::Function(1).into()), None);
-        assert_eq!(normal_char(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::CONTROL)), None);
+        assert_eq!(
+            normal_char(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::CONTROL)),
+            None
+        );
         assert_eq!(normal_char(KeyCode::Function(1).into()), None);
     }
 }

@@ -133,14 +133,39 @@ pub(super) struct Geom {
 impl Geom {
     /// `w_height_outer`, `w_width_outer`: the float with its border, and its own status line (`float_status`).
     pub(super) fn outer(&self, status: usize) -> (usize, usize) {
-        (self.height + self.adj[0] + self.adj[2] + status, self.width + self.adj[1] + self.adj[3])
+        (
+            self.height + self.adj[0] + self.adj[2] + status,
+            self.width + self.adj[1] + self.adj[3],
+        )
     }
 }
 
 /// The keys of `Dict(win_config)`.
 const KEYS: &[&str] = &[
-    "external", "fixed", "focusable", "footer", "footer_pos", "hide", "height", "mouse", "relative", "row", "style", "noautocmd", "vertical", "win",
-    "width", "zindex", "anchor", "border", "bufpos", "col", "split", "title", "title_pos", "_cmdline_offset",
+    "external",
+    "fixed",
+    "focusable",
+    "footer",
+    "footer_pos",
+    "hide",
+    "height",
+    "mouse",
+    "relative",
+    "row",
+    "style",
+    "noautocmd",
+    "vertical",
+    "win",
+    "width",
+    "zindex",
+    "anchor",
+    "border",
+    "bufpos",
+    "col",
+    "split",
+    "title",
+    "title_pos",
+    "_cmdline_offset",
 ];
 
 /// `api_dict_to_keydict` of `Dict(win_config)`: each key has the type its field has.
@@ -151,15 +176,22 @@ fn typed(o: &[(String, Value)]) -> Result<(), String> {
                 api_bool(k, v)?;
                 (true, "")
             }
-            "footer_pos" | "relative" | "style" | "anchor" | "split" | "title_pos" => (matches!(v, Value::Str(_)), "String"),
-            "height" | "width" | "zindex" | "_cmdline_offset" => (matches!(v, Value::Int(_)), "Integer"),
+            "footer_pos" | "relative" | "style" | "anchor" | "split" | "title_pos" => {
+                (matches!(v, Value::Str(_)), "String")
+            }
+            "height" | "width" | "zindex" | "_cmdline_offset" => {
+                (matches!(v, Value::Int(_)), "Integer")
+            }
             "row" | "col" => (matches!(v, Value::Int(_) | Value::Float(_)), "Float"),
             "win" => (matches!(v, Value::Int(_)), "Window"),
             "bufpos" => (matches!(v, Value::List(_)), "Array"),
             _ => (true, ""),
         };
         if !ok {
-            return Err(format!("Invalid '{k}': expected {want}, got {}", api_type(v)));
+            return Err(format!(
+                "Invalid '{k}': expected {want}, got {}",
+                api_type(v)
+            ));
         }
     }
     Ok(())
@@ -201,18 +233,36 @@ impl Keys {
 
 /// `api_err_conflict`.
 fn conflict(name: &str, name2: &str) -> String {
-    if name2.contains(' ') { format!("Conflict: '{name}' not allowed with {name2}") } else { format!("Conflict: '{name}' not allowed with '{name2}'") }
+    if name2.contains(' ') {
+        format!("Conflict: '{name}' not allowed with {name2}")
+    } else {
+        format!("Conflict: '{name}' not allowed with '{name2}'")
+    }
 }
 
 /// `api_err_required`.
 fn required(name: &str) -> String {
-    if name.contains(' ') { format!("Required: {name}") } else { format!("Required: '{name}'") }
+    if name.contains(' ') {
+        format!("Required: {name}")
+    } else {
+        format!("Required: '{name}'")
+    }
 }
 
 /// `parse_float_relative`.
 fn parse_relative(s: &str) -> Option<Rel> {
-    const ALL: [Rel; 6] = [Rel::Editor, Rel::Win, Rel::Cursor, Rel::Mouse, Rel::Tabline, Rel::Laststatus];
-    REL_NAMES.iter().position(|n| n.eq_ignore_ascii_case(s)).map(|i| ALL[i])
+    const ALL: [Rel; 6] = [
+        Rel::Editor,
+        Rel::Win,
+        Rel::Cursor,
+        Rel::Mouse,
+        Rel::Tabline,
+        Rel::Laststatus,
+    ];
+    REL_NAMES
+        .iter()
+        .position(|n| n.eq_ignore_ascii_case(s))
+        .map(|i| ALL[i])
 }
 
 /// `parse_border_style`: a style name or 1, 2, 4 or 8 chars (each a String or `[char, group]`), repeated to eight.
@@ -240,7 +290,9 @@ fn parse_border_style(e: &mut Editor, style: &Value, fc: &mut WinConfig) -> Resu
                         if parts.is_empty() || parts.len() > 2 {
                             return Err("Invalid 'border': expected 1 or 2-item Array".into());
                         }
-                        let Value::Str(s) = &parts[0] else { return Err("Invalid 'border': expected Array of Strings".into()) };
+                        let Value::Str(s) = &parts[0] else {
+                            return Err("Invalid 'border': expected Array of Strings".into());
+                        };
                         let hl = match parts.get(1) {
                             Some(h) => e.hl_id_of(h, "border char highlight")?,
                             None => 0,
@@ -248,7 +300,12 @@ fn parse_border_style(e: &mut Editor, style: &Value, fc: &mut WinConfig) -> Resu
                         (s.to_string(), hl)
                     }
                     Value::Str(s) => (s.to_string(), 0),
-                    v => return Err(format!("Invalid 'border': expected String or Array, got {}", api_type(v))),
+                    v => {
+                        return Err(format!(
+                            "Invalid 'border': expected String or Array, got {}",
+                            api_type(v)
+                        ));
+                    }
                 };
                 if !s.is_empty() && super::render::str_width(&s) > 1 {
                     return Err("Invalid 'border': expected only one-cell chars".into());
@@ -265,7 +322,11 @@ fn parse_border_style(e: &mut Editor, style: &Value, fc: &mut WinConfig) -> Resu
                 size <<= 1;
             }
             let c = |i: usize| !fc.border_chars[i].is_empty();
-            if (c(7) && c(1) && !c(0)) || (c(1) && c(3) && !c(2)) || (c(3) && c(5) && !c(4)) || (c(5) && c(7) && !c(6)) {
+            if (c(7) && c(1) && !c(0))
+                || (c(1) && c(3) && !c(2))
+                || (c(3) && c(5) && !c(4))
+                || (c(5) && c(7) && !c(6))
+            {
                 return Err("Invalid 'border': expected corner char between edge chars".into());
             }
             Ok(())
@@ -276,11 +337,18 @@ fn parse_border_style(e: &mut Editor, style: &Value, fc: &mut WinConfig) -> Resu
                 (fc.border, fc.title, fc.footer) = (false, None, None);
                 return Ok(());
             }
-            let Some((_, chars)) = NAMED.iter().find(|(n, _)| *n == &**s) else { return Err(invalid("'border'", s)) };
+            let Some((_, chars)) = NAMED.iter().find(|(n, _)| *n == &**s) else {
+                return Err(invalid("'border'", s));
+            };
             fc.border_chars = chars.map(String::from);
             fc.border_hl = [0; 8];
             if &**s == "shadow" {
-                let (blend, through) = (e.hl_groups.syn_check_group_pub("FloatShadow").unwrap_or(0), e.hl_groups.syn_check_group_pub("FloatShadowThrough").unwrap_or(0));
+                let (blend, through) = (
+                    e.hl_groups.syn_check_group_pub("FloatShadow").unwrap_or(0),
+                    e.hl_groups
+                        .syn_check_group_pub("FloatShadowThrough")
+                        .unwrap_or(0),
+                );
                 fc.border_hl[2] = through;
                 fc.border_hl[3..6].fill(blend);
                 fc.border_hl[6] = through;
@@ -293,17 +361,39 @@ fn parse_border_style(e: &mut Editor, style: &Value, fc: &mut WinConfig) -> Resu
 }
 
 /// `parse_bordertext`: the title or footer, a String or an Array of chunks.
-fn parse_bordertext(e: &mut Editor, v: &Value, footer: bool, fc: &mut WinConfig) -> Result<(), String> {
+fn parse_bordertext(
+    e: &mut Editor,
+    v: &Value,
+    footer: bool,
+    fc: &mut WinConfig,
+) -> Result<(), String> {
     let (chunks, width) = match v {
         Value::Str(s) if s.is_empty() => (None, 0),
-        Value::Str(s) => (Some(vec![VChunk { text: Some(s.to_string()), hl: -1 }]), super::render::str_width(s)),
-        Value::List(l) if l.borrow().is_empty() => return Err("Invalid 'title/footer': expected non-empty Array".into()),
+        Value::Str(s) => (
+            Some(vec![VChunk {
+                text: Some(s.to_string()),
+                hl: -1,
+            }]),
+            super::render::str_width(s),
+        ),
+        Value::List(l) if l.borrow().is_empty() => {
+            return Err("Invalid 'title/footer': expected non-empty Array".into());
+        }
         Value::List(_) => {
             let chunks = e.parse_extmark_virt_text(v)?;
-            let width = chunks.iter().filter_map(|c| c.text.as_deref()).map(super::render::str_width).sum();
+            let width = chunks
+                .iter()
+                .filter_map(|c| c.text.as_deref())
+                .map(super::render::str_width)
+                .sum();
             (Some(chunks), width)
         }
-        v => return Err(format!("Invalid 'title/footer': expected String or Array, got {}", api_type(v))),
+        v => {
+            return Err(format!(
+                "Invalid 'title/footer': expected String or Array, got {}",
+                api_type(v)
+            ));
+        }
     };
     if footer {
         (fc.footer, fc.footer_width) = (chunks, width);
@@ -314,8 +404,17 @@ fn parse_bordertext(e: &mut Editor, v: &Value, footer: bool, fc: &mut WinConfig)
 }
 
 /// `parse_bordertext_pos`: no position is `left` for a new window and the one it had for an existing window.
-fn parse_bordertext_pos(new: bool, pos: &str, footer: bool, fc: &mut WinConfig) -> Result<(), String> {
-    let align = if footer { &mut fc.footer_pos } else { &mut fc.title_pos };
+fn parse_bordertext_pos(
+    new: bool,
+    pos: &str,
+    footer: bool,
+    fc: &mut WinConfig,
+) -> Result<(), String> {
+    let align = if footer {
+        &mut fc.footer_pos
+    } else {
+        &mut fc.title_pos
+    };
     if pos.is_empty() {
         if new {
             *align = 0;
@@ -324,7 +423,16 @@ fn parse_bordertext_pos(new: bool, pos: &str, footer: bool, fc: &mut WinConfig) 
     }
     match ALIGN_NAMES.iter().position(|n| *n == pos) {
         Some(i) => *align = i as u8,
-        None => return Err(invalid(if footer { "'footer_pos'" } else { "'title_pos'" }, pos)),
+        None => {
+            return Err(invalid(
+                if footer {
+                    "'footer_pos'"
+                } else {
+                    "'title_pos'"
+                },
+                pos,
+            ));
+        }
     }
     Ok(())
 }
@@ -336,23 +444,36 @@ impl Editor {
     }
 
     pub(super) fn window_mut_any(&mut self, id: usize) -> Option<&mut super::windows::Window> {
-        if self.win.id == id { Some(&mut self.win) } else { self.windows.iter_mut().find(|w| w.id == id) }
+        if self.win.id == id {
+            Some(&mut self.win)
+        } else {
+            self.windows.iter_mut().find(|w| w.id == id)
+        }
     }
 
     /// `win_has_winnr`: whether window `id` has a number for the functions of Vimscript (`winnr()`, `win_getid()`...): a hidden window, or one
     /// that cannot be focused, has none unless it is the current one.
     pub(super) fn win_has_winnr(&self, id: usize) -> bool {
-        id == self.win.id || self.window_by_id(id).is_some_and(|w| !w.config.hide && w.config.focusable)
+        id == self.win.id
+            || self
+                .window_by_id(id)
+                .is_some_and(|w| !w.config.hide && w.config.focusable)
     }
 
     /// `win_has_winnr(wp, tp)` for a window of tab page `tab`: its current window, or a window that is not hidden and is focusable.
     pub(super) fn win_has_winnr_tp(&self, id: usize, tab: usize) -> bool {
-        id == self.tab_curwin(tab) || self.window_by_id(id).is_some_and(|w| !w.config.hide && w.config.focusable)
+        id == self.tab_curwin(tab)
+            || self
+                .window_by_id(id)
+                .is_some_and(|w| !w.config.hide && w.config.focusable)
     }
 
     /// The windows `win_has_winnr` numbers, in order.
     pub(super) fn winnr_list(&self) -> Vec<usize> {
-        self.win_list().into_iter().filter(|&id| self.win_has_winnr(id)).collect()
+        self.win_list()
+            .into_iter()
+            .filter(|&id| self.win_has_winnr(id))
+            .collect()
     }
 
     /// `find_window_by_handle`: 0 is the current window.
@@ -360,12 +481,22 @@ impl Editor {
         if n == 0 {
             return Ok(self.win.id);
         }
-        usize::try_from(n).ok().filter(|&id| self.window_by_id(id).is_some()).ok_or_else(|| format!("Invalid window id: {n}"))
+        usize::try_from(n)
+            .ok()
+            .filter(|&id| self.window_by_id(id).is_some())
+            .ok_or_else(|| format!("Invalid window id: {n}"))
     }
 
     /// `parse_win_config`: the keys `o` over `fc`; `wp` is the window being reconfigured, `reconf` that the size may be left out,
     /// `will_float` that the window is a float afterwards (the float-only keys are refused otherwise).
-    fn parse_win_config(&mut self, wp: Option<usize>, o: &Keys, fc: &mut WinConfig, reconf: bool, will_float: bool) -> Result<(), String> {
+    fn parse_win_config(
+        &mut self,
+        wp: Option<usize>,
+        o: &Keys,
+        fc: &mut WinConfig,
+        reconf: bool,
+        will_float: bool,
+    ) -> Result<(), String> {
         let wp_float = wp.is_some_and(|id| self.is_float(id));
         let (mut has_relative, mut relative_is_win, mut is_split) = (false, false, false);
         let rel = o.str("relative");
@@ -396,14 +527,20 @@ impl Editor {
         }
         if o.has("split") {
             let s = o.str("split");
-            if !["left", "right", "above", "below"].iter().any(|n| n.eq_ignore_ascii_case(&s)) {
+            if !["left", "right", "above", "below"]
+                .iter()
+                .any(|n| n.eq_ignore_ascii_case(&s))
+            {
                 return Err(invalid("'split'", &s));
             }
         }
         if o.has("anchor") {
             let s = o.str("anchor");
             if !s.is_empty() {
-                fc.anchor = ANCHOR_NAMES.iter().position(|n| n.eq_ignore_ascii_case(&s)).ok_or_else(|| invalid("'anchor'", &s))? as u8;
+                fc.anchor = ANCHOR_NAMES
+                    .iter()
+                    .position(|n| n.eq_ignore_ascii_case(&s))
+                    .ok_or_else(|| invalid("'anchor'", &s))? as u8;
             } else {
                 fc.anchor = 0;
                 return Err(invalid("'anchor'", &s));
@@ -444,7 +581,11 @@ impl Editor {
             };
             fc.bufpos = pos.ok_or("Invalid 'bufpos': expected [row, col] array")?;
             if !o.has("row") {
-                fc.row = if fc.anchor & ANCHOR_SOUTH != 0 { 0.0 } else { 1.0 };
+                fc.row = if fc.anchor & ANCHOR_SOUTH != 0 {
+                    0.0
+                } else {
+                    1.0
+                };
             }
             if !o.has("col") {
                 fc.col = 0.0;
@@ -487,7 +628,9 @@ impl Editor {
         } else {
             if o.has("win") {
                 if !is_split && !has_relative && !wp_float {
-                    return Err(required("non-float with 'win' requires 'split' or 'vertical'"));
+                    return Err(required(
+                        "non-float with 'win' requires 'split' or 'vertical'",
+                    ));
                 }
                 fc.window = o.int("win").max(0) as usize;
             }
@@ -570,9 +713,19 @@ impl Editor {
     /// text (`grid_adjust` of `w_grid`).
     pub(super) fn win_pos(&self, id: usize) -> ((i64, i64), (i64, i64)) {
         match self.window_by_id(id).and_then(|w| w.float) {
-            Some(g) => ((g.row, g.col), (g.row + g.adj[0] as i64 + self.above_of(id) as i64, g.col + g.adj[3] as i64)),
+            Some(g) => (
+                (g.row, g.col),
+                (
+                    g.row + g.adj[0] as i64 + self.above_of(id) as i64,
+                    g.col + g.adj[3] as i64,
+                ),
+            ),
             None => {
-                let p = self.win_rects().into_iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.y as i64, r.x as i64));
+                let p = self
+                    .win_rects()
+                    .into_iter()
+                    .find(|(w, _)| *w == id)
+                    .map_or((0, 0), |(_, r)| (r.y as i64, r.x as i64));
                 (p, (p.0 + self.above_of(id) as i64, p.1))
             }
         }
@@ -582,19 +735,40 @@ impl Editor {
     /// size of its text (`w_view_width`, `w_view_height`); None when it is not on the screen.
     pub(super) fn win_box(&self, id: usize) -> Option<(i64, i64, usize, usize)> {
         if let Some(g) = self.window_by_id(id).and_then(|w| w.float) {
-            return Some((g.row, g.col, g.width, g.height.saturating_sub(self.above_of(id) as usize)));
+            return Some((
+                g.row,
+                g.col,
+                g.width,
+                g.height.saturating_sub(self.above_of(id) as usize),
+            ));
         }
-        self.win_rects().into_iter().find(|(w, _)| *w == id).map(|(_, r)| (r.y as i64, r.x as i64, r.w, r.h.saturating_sub(1 + self.above_of(id) as usize)))
+        self.win_rects()
+            .into_iter()
+            .find(|(w, _)| *w == id)
+            .map(|(_, r)| {
+                (
+                    r.y as i64,
+                    r.x as i64,
+                    r.w,
+                    r.h.saturating_sub(1 + self.above_of(id) as usize),
+                )
+            })
     }
 
     /// `win_config_float`'s status line of float `id`: one row when its own 'statusline' is set and 'laststatus' is 1 or 2.
     pub(super) fn sync_float_status(&mut self, id: usize) {
         let ls = self.buf.opts.laststatus;
         let want = match self.window_by_id(id) {
-            Some(w) if w.float.is_some() && !w.opts.statusline.is_empty() && (ls == 1 || ls == 2) => 1,
+            Some(w)
+                if w.float.is_some() && !w.opts.statusline.is_empty() && (ls == 1 || ls == 2) =>
+            {
+                1
+            }
             _ => 0,
         };
-        let Some(w) = self.window_mut_any(id) else { return };
+        let Some(w) = self.window_mut_any(id) else {
+            return;
+        };
         if w.float.is_none() || w.status_height == want {
             return;
         }
@@ -641,14 +815,23 @@ impl Editor {
             fc.col += self.win.wcol as f64;
             fc.window = self.win.id;
         }
-        let (rows, cols, ch) = (self.term_rows as i64, self.cols as i64, self.buf.opts.cmdheight as i64);
+        let (rows, cols, ch) = (
+            self.term_rows as i64,
+            self.cols as i64,
+            self.buf.opts.cmdheight as i64,
+        );
         // `row += parent->w_winrow` and then `grid_adjust(&parent->w_grid)`: the border of a float, or the place of a window of the layout
         // once more (the place is right after the next redraw, `ui_ext_win_position`).
-        let parent = self.window_by_id(fc.window).filter(|_| fc.relative == Rel::Win).map(|p| {
-            let ((r, c), _) = self.win_pos(fc.window);
-            (r + p.grid_off.0, c + p.grid_off.1)
-        });
-        let Some(w) = self.window_mut_any(id) else { return };
+        let parent = self
+            .window_by_id(fc.window)
+            .filter(|_| fc.relative == Rel::Win)
+            .map(|p| {
+                let ((r, c), _) = self.win_pos(fc.window);
+                (r + p.grid_off.0, c + p.grid_off.1)
+            });
+        let Some(w) = self.window_mut_any(id) else {
+            return;
+        };
         let mut g = w.float.unwrap_or_default();
         let old = (g.width, g.height);
         let has_border = fc.border;
@@ -677,8 +860,12 @@ impl Editor {
     /// `ui_ext_win_position` of a float whose place changed (`w_pos_changed`): its place on the screen, from where it is anchored, kept
     /// inside the screen. A float anchored to a float whose place changed too is placed after it.
     pub(super) fn float_place(&mut self, id: usize) {
-        let Some(w) = self.window_by_id(id) else { return };
-        let (Some(g), c) = (w.float, w.config.clone()) else { return };
+        let Some(w) = self.window_by_id(id) else {
+            return;
+        };
+        let (Some(g), c) = (w.float, w.config.clone()) else {
+            return;
+        };
         if !g.pos_changed {
             return;
         }
@@ -687,7 +874,13 @@ impl Editor {
         {
             g.pos_changed = false;
         }
-        if c.relative == Rel::Win && c.window != id && self.window_by_id(c.window).and_then(|p| p.float).is_some_and(|p| p.pos_changed) {
+        if c.relative == Rel::Win
+            && c.window != id
+            && self
+                .window_by_id(c.window)
+                .and_then(|p| p.float)
+                .is_some_and(|p| p.pos_changed)
+        {
             self.float_place(c.window);
         }
         let (mut row, mut col) = (c.row, c.col);
@@ -708,7 +901,13 @@ impl Editor {
                 None => {}
             },
             // `row += Rows - p_ch - last_stl_height(false)`.
-            Rel::Laststatus => row += (self.term_rows - self.buf.opts.cmdheight) as f64 - f64::from(u8::from(self.buf.opts.laststatus >= 2 || self.buf.opts.laststatus == 1 && self.window_ids().len() > 1)),
+            Rel::Laststatus => {
+                row += (self.term_rows - self.buf.opts.cmdheight) as f64
+                    - f64::from(u8::from(
+                        self.buf.opts.laststatus >= 2
+                            || self.buf.opts.laststatus == 1 && self.window_ids().len() > 1,
+                    ))
+            }
             _ => {}
         }
         let (oh, ow) = g.outer(self.status_height(id));
@@ -716,7 +915,11 @@ impl Editor {
         let south = c.anchor & ANCHOR_SOUTH != 0;
         let mut r = row as i64 - if south { oh as i64 } else { 0 };
         let mut cc = col as i64 - if east { ow as i64 } else { 0 };
-        let above_ch = if c.zindex < ZINDEX_MESSAGES { self.buf.opts.cmdheight as i64 } else { 0 };
+        let above_ch = if c.zindex < ZINDEX_MESSAGES {
+            self.buf.opts.cmdheight as i64
+        } else {
+            0
+        };
         r = r.min(self.term_rows as i64 - oh as i64 - above_ch).max(0);
         if !c.fixed || east {
             cc = cc.min(self.cols as i64 - ow as i64).max(0);
@@ -742,10 +945,12 @@ impl Editor {
         }
         self.float_layout = Some(key);
         for id in self.floats.clone() {
-            let anchored = self.window_by_id(id).is_some_and(|w| match w.config.relative {
-                Rel::Win => !self.is_float(w.config.window),
-                _ => true,
-            });
+            let anchored = self
+                .window_by_id(id)
+                .is_some_and(|w| match w.config.relative {
+                    Rel::Win => !self.is_float(w.config.window),
+                    _ => true,
+                });
             if anchored
                 && let Some(w) = self.window_mut_any(id)
                 && let Some(g) = w.float.as_mut()
@@ -779,7 +984,17 @@ impl Editor {
             self.float_seq += 1;
             g.layer = self.float_seq;
         }
-        let mut v: Vec<(i64, u64, usize)> = self.floats.iter().filter_map(|&id| self.window_by_id(id).and_then(|w| w.float.filter(|_| !w.config.hide).map(|g| (w.config.zindex, g.layer, id)))).collect();
+        let mut v: Vec<(i64, u64, usize)> = self
+            .floats
+            .iter()
+            .filter_map(|&id| {
+                self.window_by_id(id).and_then(|w| {
+                    w.float
+                        .filter(|_| !w.config.hide)
+                        .map(|g| (w.config.zindex, g.layer, id))
+                })
+            })
+            .collect();
         v.sort_unstable();
         v.into_iter().map(|(_, _, id)| id).collect()
     }
@@ -807,13 +1022,25 @@ impl Editor {
 
     /// `win_float_find_preview`: the float of `popup`, the first one from the end of the window list.
     pub(super) fn win_float_find_preview(&self) -> Option<usize> {
-        self.floats.iter().rev().copied().find(|&id| self.window_by_id(id).is_some_and(|w| w.float_is_info))
+        self.floats
+            .iter()
+            .rev()
+            .copied()
+            .find(|&id| self.window_by_id(id).is_some_and(|w| w.float_is_info))
     }
 
     /// `win_float_create_preview`: a hidden float of `style` `minimal` that cannot be focused, at the cursor, with a scratch buffer of its own
     /// (`new_buf`) that is wiped when it is left; entered when `enter`. No autocommands run while it is made.
     pub(super) fn win_float_create_preview(&mut self, enter: bool, new_buf: bool) -> Option<usize> {
-        let fc = WinConfig { col: self.win.wcol as f64, row: self.win.wrow as f64, focusable: false, noautocmd: true, hide: true, minimal: true, ..WinConfig::default() };
+        let fc = WinConfig {
+            col: self.win.wcol as f64,
+            row: self.win.wrow as f64,
+            focusable: false,
+            noautocmd: true,
+            hide: true,
+            minimal: true,
+            ..WinConfig::default()
+        };
         let saved = self.au_event_disable_all();
         let wp = self.win_new_float(fc);
         if new_buf {
@@ -844,13 +1071,19 @@ impl Editor {
 
     /// `win_set_minimal_style`.
     pub(super) fn win_set_minimal_style(&mut self, id: usize) {
-        let Some(w) = self.window_mut_any(id) else { return };
+        let Some(w) = self.window_mut_any(id) else {
+            return;
+        };
         let o = &mut w.opts;
         // (No 'cursorcolumn', 'spell', 'colorcolumn' in rim.)
         (o.number, o.relativenumber, o.cursorline, o.list) = (false, false, false, false);
         // Hide EOB region: use " " fillchar and cleared highlighting
         if super::options::fillchar(&o.fillchars, "eob", '~') != ' ' {
-            o.fillchars = if o.fillchars.is_empty() { "eob: ".into() } else { format!("{},eob: ", o.fillchars) };
+            o.fillchars = if o.fillchars.is_empty() {
+                "eob: ".into()
+            } else {
+                format!("{},eob: ", o.fillchars)
+            };
         }
         // signcolumn: use 'auto'
         if !o.fold.signcolumn.starts_with('a') || o.fold.signcolumn.len() >= 8 {
@@ -861,7 +1094,11 @@ impl Editor {
             o.fold.column = "0".into();
         }
         // Hide EOB region: cleared highlighting
-        o.winhighlight = if o.winhighlight.is_empty() { "EndOfBuffer:".into() } else { format!("{},EndOfBuffer:", o.winhighlight) };
+        o.winhighlight = if o.winhighlight.is_empty() {
+            "EndOfBuffer:".into()
+        } else {
+            format!("{},EndOfBuffer:", o.winhighlight)
+        };
         // statuscolumn, statusline: cleared
         o.fold.statuscolumn.clear();
         o.statusline.clear();
@@ -870,14 +1107,31 @@ impl Editor {
 
     /// `nvim_open_win(buf, enter, config)`.
     fn open_win(&mut self, a: &[Value]) -> Result<i64, String> {
-        let Value::Int(bn) = &a[0] else { return Err("Wrong type for argument 1 when calling nvim_open_win, expecting Buffer".into()) };
+        let Value::Int(bn) = &a[0] else {
+            return Err(
+                "Wrong type for argument 1 when calling nvim_open_win, expecting Buffer".into(),
+            );
+        };
         let enter = super::tabpage::api_arg_bool(&a[1], 2, "nvim_open_win")?;
-        let o = keydict(&a[2], KEYS).map_err(|m| if m.is_empty() { "Wrong type for argument 3 when calling nvim_open_win, expecting Dict(win_config) *".into() } else { m })?;
+        let o = keydict(&a[2], KEYS).map_err(|m| {
+            if m.is_empty() {
+                "Wrong type for argument 3 when calling nvim_open_win, expecting Dict(win_config) *"
+                    .into()
+            } else {
+                m
+            }
+        })?;
         typed(&o)?;
         let o = Keys(o);
         let b = find_buffer(self, *bn)?;
         let mut fc = WinConfig::default();
-        self.parse_win_config(None, &o, &mut fc, false, !(o.has("split") || o.has("vertical")))?;
+        self.parse_win_config(
+            None,
+            &o,
+            &mut fc,
+            false,
+            !(o.has("split") || o.has("vertical")),
+        )?;
         if o.has("split") || o.has("vertical") {
             // shortcut: no window of the layout from the API, upgrade when a script needs one.
             return Err("Failed to create window".into());
@@ -904,7 +1158,9 @@ impl Editor {
         let wp = self.win_new_float(fc);
         if !noautocmd {
             // `switch_win_noblock`, `WinNew`, `restore_win_noblock`.
-            self.with_window(wp, |e| e.au_buf(super::script::auevents::EVENT_WINNEW, e.buf.id));
+            self.with_window(wp, |e| {
+                e.au_buf(super::script::auevents::EVENT_WINNEW, e.buf.id)
+            });
         }
         let mut alive = self.window_by_id(wp).is_some();
         if alive && enter {
@@ -939,17 +1195,28 @@ impl Editor {
 
     /// `nvim_win_set_config(win, config)` of a float.
     fn win_set_config(&mut self, a: &[Value]) -> Result<(), String> {
-        let Value::Int(n) = &a[0] else { return Err("Wrong type for argument 1 when calling nvim_win_set_config, expecting Window".into()) };
+        let Value::Int(n) = &a[0] else {
+            return Err(
+                "Wrong type for argument 1 when calling nvim_win_set_config, expecting Window"
+                    .into(),
+            );
+        };
         let o = keydict(&a[1], KEYS).map_err(|m| if m.is_empty() { "Wrong type for argument 2 when calling nvim_win_set_config, expecting Dict(win_config) *".into() } else { m })?;
         typed(&o)?;
         let o = Keys(o);
         let w = self.find_window_by_handle(*n)?;
         let was_split = !self.is_float(w);
-        let old = self.window_by_id(w).map(|x| x.config.clone()).unwrap_or_default();
+        let old = self
+            .window_by_id(w)
+            .map(|x| x.config.clone())
+            .unwrap_or_default();
         let old_minimal = old.minimal;
         let mut fc = old;
-        let to_split = o.str("relative").is_empty() && !(o.has("external") && o.bool("external")) && (o.has("split") || o.has("vertical") || was_split);
-        let will_float = (!was_split && !to_split) || !o.str("relative").is_empty() || o.bool("external");
+        let to_split = o.str("relative").is_empty()
+            && !(o.has("external") && o.bool("external"))
+            && (o.has("split") || o.has("vertical") || was_split);
+        let will_float =
+            (!was_split && !to_split) || !o.str("relative").is_empty() || o.bool("external");
         self.parse_win_config(Some(w), &o, &mut fc, !was_split || to_split, will_float)?;
         if to_split {
             // `win_config_split`: `vertical` alone keeps the side the window is on.
@@ -959,12 +1226,25 @@ impl Editor {
             } else if o.has("vertical") {
                 let right = old_split == "right" || self.buf.opts.splitright;
                 let below = old_split == "below" || self.buf.opts.splitbelow;
-                if o.bool("vertical") { if right { "right" } else { "left" } } else if below { "below" } else { "above" }.to_string()
+                if o.bool("vertical") {
+                    if right { "right" } else { "left" }
+                } else if below {
+                    "below"
+                } else {
+                    "above"
+                }
+                .to_string()
             } else {
                 old_split.to_string()
             };
-            if (o.has("split") || o.has("vertical")) && !(was_split && !o.has("win") && split == old_split) {
-                let parent = if o.int("win") == 0 { Some(self.win.id) } else { self.find_window_by_handle(o.int("win")).ok() };
+            if (o.has("split") || o.has("vertical"))
+                && !(was_split && !o.has("win") && split == old_split)
+            {
+                let parent = if o.int("win") == 0 {
+                    Some(self.win.id)
+                } else {
+                    self.find_window_by_handle(o.int("win")).ok()
+                };
                 if parent.is_some_and(|p| self.is_float(p)) {
                     return Err("Cannot split a floating window".into());
                 }
@@ -1017,7 +1297,12 @@ impl Editor {
 
     /// `nvim_win_get_config(win)`.
     fn win_get_config(&mut self, a: &[Value]) -> Result<Value, String> {
-        let Value::Int(n) = &a[0] else { return Err("Wrong type for argument 1 when calling nvim_win_get_config, expecting Window".into()) };
+        let Value::Int(n) = &a[0] else {
+            return Err(
+                "Wrong type for argument 1 when calling nvim_win_get_config, expecting Window"
+                    .into(),
+            );
+        };
         let id = self.find_window_by_handle(*n)?;
         let w = self.window_by_id(id).expect("a window");
         let (c, float) = (w.config.clone(), w.float);
@@ -1027,17 +1312,26 @@ impl Editor {
         d.insert("external".into(), b(c.external));
         d.insert("hide".into(), b(c.hide));
         d.insert("mouse".into(), b(c.mouse));
-        d.insert("style".into(), Value::Str(if c.minimal { "minimal" } else { "" }.into()));
+        d.insert(
+            "style".into(),
+            Value::Str(if c.minimal { "minimal" } else { "" }.into()),
+        );
         if float.is_some() {
             d.insert("width".into(), Value::Int(c.width));
             d.insert("height".into(), Value::Int(c.height));
             if c.relative == Rel::Win {
                 d.insert("win".into(), Value::Int(c.window as i64));
                 if c.bufpos.0 >= 0 {
-                    d.insert("bufpos".into(), Value::list(vec![Value::Int(c.bufpos.0), Value::Int(c.bufpos.1)]));
+                    d.insert(
+                        "bufpos".into(),
+                        Value::list(vec![Value::Int(c.bufpos.0), Value::Int(c.bufpos.1)]),
+                    );
                 }
             }
-            d.insert("anchor".into(), Value::Str(ANCHOR_NAMES[c.anchor as usize].into()));
+            d.insert(
+                "anchor".into(),
+                Value::Str(ANCHOR_NAMES[c.anchor as usize].into()),
+            );
             d.insert("row".into(), Value::Float(c.row));
             d.insert("col".into(), Value::Float(c.col));
             d.insert("zindex".into(), Value::Int(c.zindex));
@@ -1045,30 +1339,55 @@ impl Editor {
                 let border: Vec<Value> = (0..8)
                     .map(|i| {
                         let s = Value::Str(c.border_chars[i].as_str().into());
-                        match self.hl_groups.group_name(c.border_hl[i] as i64).filter(|n| c.border_hl[i] > 0 && !n.is_empty()) {
+                        match self
+                            .hl_groups
+                            .group_name(c.border_hl[i] as i64)
+                            .filter(|n| c.border_hl[i] > 0 && !n.is_empty())
+                        {
                             Some(name) => Value::list(vec![s, Value::Str(name.into())]),
                             None => s,
                         }
                     })
                     .collect();
                 d.insert("border".into(), Value::list(border));
-                for (k, chunks, pos) in [("title", &c.title, c.title_pos), ("footer", &c.footer, c.footer_pos)] {
+                for (k, chunks, pos) in [
+                    ("title", &c.title, c.title_pos),
+                    ("footer", &c.footer, c.footer_pos),
+                ] {
                     if let Some(ch) = chunks {
                         d.insert(k.into(), self.virt_text_array(ch, true));
-                        d.insert(format!("{k}_pos").as_str().into(), Value::Str(ALIGN_NAMES[pos as usize].into()));
+                        d.insert(
+                            format!("{k}_pos").as_str().into(),
+                            Value::Str(ALIGN_NAMES[pos as usize].into()),
+                        );
                     }
                 }
             } else {
                 d.insert("border".into(), Value::Str("none".into()));
             }
         } else {
-            let (w, h) = self.with_window(id, |e| (e.win.text_w.min(e.cols) + e.gutter(), e.win.rows));
-            let (rw, rh) = self.win_rects().into_iter().find(|(x, _)| *x == id).map_or((w, h), |(_, r)| (r.w, r.h.saturating_sub(1).max(1)));
+            let (w, h) =
+                self.with_window(id, |e| (e.win.text_w.min(e.cols) + e.gutter(), e.win.rows));
+            let (rw, rh) = self
+                .win_rects()
+                .into_iter()
+                .find(|(x, _)| *x == id)
+                .map_or((w, h), |(_, r)| (r.w, r.h.saturating_sub(1).max(1)));
             d.insert("width".into(), Value::Int(rw as i64));
             d.insert("height".into(), Value::Int(rh as i64));
             d.insert("split".into(), Value::Str(self.win_split_dir(id).into()));
         }
-        d.insert("relative".into(), Value::Str(if float.is_some() { REL_NAMES[c.relative as usize] } else { "" }.into()));
+        d.insert(
+            "relative".into(),
+            Value::Str(
+                if float.is_some() {
+                    REL_NAMES[c.relative as usize]
+                } else {
+                    ""
+                }
+                .into(),
+            ),
+        );
         if let Some(off) = c.cmdline_offset {
             d.insert("_cmdline_offset".into(), Value::Int(off));
         }
@@ -1078,8 +1397,20 @@ impl Editor {
     /// `win_split_dir`: where window `id` is from the window before it in its frame.
     fn win_split_dir(&self, id: usize) -> &'static str {
         match self.split.split_dir_of(id) {
-            Some((true, next)) => if next { "left" } else { "right" },
-            Some((false, next)) => if next { "above" } else { "below" },
+            Some((true, next)) => {
+                if next {
+                    "left"
+                } else {
+                    "right"
+                }
+            }
+            Some((false, next)) => {
+                if next {
+                    "above"
+                } else {
+                    "below"
+                }
+            }
             None => "left",
         }
     }
@@ -1109,8 +1440,15 @@ impl Editor {
         if !self.trigger_winclosed(id) {
             return Ok(());
         }
-        let Some(w) = self.window_by_id(id) else { return Ok(()) };
-        let (buf, opts, lnum, col) = (w.buf, w.opts.clone(), if w.line == 0 { 0 } else { w.line + 1 }, w.col);
+        let Some(w) = self.window_by_id(id) else {
+            return Ok(());
+        };
+        let (buf, opts, lnum, col) = (
+            w.buf,
+            w.opts.clone(),
+            if w.line == 0 { 0 } else { w.line + 1 },
+            w.col,
+        );
         if was_cur {
             if self.buf_nwindows() == 1 {
                 self.buf_win_leave(buf, free_buf.then_some(super::bufdel::BufAction::Unload));
@@ -1127,7 +1465,11 @@ impl Editor {
             let alt = self.next_not_preview_float(alt, id);
             self.park_and_take(alt);
         }
-        let gone_alist = self.windows.iter().find(|w| w.id == id).map_or(0, |w| w.alist);
+        let gone_alist = self
+            .windows
+            .iter()
+            .find(|w| w.id == id)
+            .map_or(0, |w| w.alist);
         // `win_free`: `qf_free_all(wp)`.
         self.qf_free_all(Some(id));
         self.windows.retain(|w| w.id != id);
@@ -1135,7 +1477,7 @@ impl Editor {
         self.alist_unlink_check(gone_alist);
         self.free_window(id);
         if was_cur {
-            self.win_fix_current_dir();
+            self.update_cwd(true);
         }
         if self.prevwin == Some(id) {
             self.prevwin = None;
@@ -1158,13 +1500,20 @@ impl Editor {
     /// `win_close`: the window the cursor goes to is not the preview window, nor a float that cannot be gone to, when another one is
     /// there (the next one in the list).
     fn next_not_preview_float(&self, wp: usize, gone: usize) -> usize {
-        let bad = |id: usize| self.window_by_id(id).is_some_and(|w| w.opts.previewwindow || w.float.is_some() && (w.config.hide || !w.config.focusable));
+        let bad = |id: usize| {
+            self.window_by_id(id).is_some_and(|w| {
+                w.opts.previewwindow || w.float.is_some() && (w.config.hide || !w.config.focusable)
+            })
+        };
         if !self.window_by_id(wp).is_some_and(|w| w.opts.previewwindow) {
             return wp;
         }
         let ids: Vec<usize> = self.win_list().into_iter().filter(|&i| i != gone).collect();
         let k = ids.iter().position(|&i| i == wp).unwrap_or(0);
-        (1..ids.len()).map(|j| ids[(k + j) % ids.len()]).find(|&id| !bad(id)).unwrap_or(wp)
+        (1..ids.len())
+            .map(|j| ids[(k + j) % ids.len()])
+            .find(|&id| !bad(id))
+            .unwrap_or(wp)
     }
 }
 
@@ -1197,7 +1546,12 @@ pub(in crate::editor) fn f_nvim_win_get_config(e: &mut Editor, a: &[Value]) -> V
 
 /// `nvim_win_get_height({win})`: `w_height`, the text and the window bar (without the status row).
 pub(in crate::editor) fn f_nvim_win_get_height(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Int(n) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_win_get_height, expecting Window") };
+    let Value::Int(n) = &a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_win_get_height, expecting Window",
+        );
+    };
     let id = match e.find_window_by_handle(*n) {
         Ok(id) => id,
         Err(m) => return api_err(e, m),
@@ -1208,7 +1562,12 @@ pub(in crate::editor) fn f_nvim_win_get_height(e: &mut Editor, a: &[Value]) -> V
 
 /// `nvim_win_close({win}, {force})`: `ex_win_close`.
 pub(in crate::editor) fn f_nvim_win_close(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Int(n) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_win_close, expecting Window") };
+    let Value::Int(n) = &a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_win_close, expecting Window",
+        );
+    };
     let force = match super::tabpage::api_arg_bool(&a[1], 2, "nvim_win_close") {
         Ok(b) => b,
         Err(m) => return api_err(e, m),
@@ -1227,7 +1586,12 @@ pub(in crate::editor) fn f_nvim_win_close(e: &mut Editor, a: &[Value]) -> Value 
 
 /// `nvim_win_hide({win})`: `win_close(w, false, false)`.
 pub(in crate::editor) fn f_nvim_win_hide(e: &mut Editor, a: &[Value]) -> Value {
-    let Value::Int(n) = &a[0] else { return api_err(e, "Wrong type for argument 1 when calling nvim_win_hide, expecting Window") };
+    let Value::Int(n) = &a[0] else {
+        return api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_win_hide, expecting Window",
+        );
+    };
     let id = match e.find_window_by_handle(*n) {
         Ok(id) => id,
         Err(m) => return api_err(e, m),
@@ -1258,7 +1622,13 @@ impl Editor {
         let tab = self.tab_of_win(wp).unwrap_or(self.cur_tab);
         let (ok, m) = self.api_try(|e| {
             e.with_tab_window(tab, wp, |e| {
-                let ok = e.do_buffer_goto(false, super::buffers::BufStart::First, true, b as i64, false);
+                let ok = e.do_buffer_goto(
+                    false,
+                    super::buffers::BufStart::First,
+                    true,
+                    b as i64,
+                    false,
+                );
                 e.validate_cursor();
                 ok
             })
@@ -1266,13 +1636,26 @@ impl Editor {
         if let Some(m) = m {
             return Err(m);
         }
-        if ok { Ok(()) } else { Err(format!("Failed to switch to buffer {b}")) }
+        if ok {
+            Ok(())
+        } else {
+            Err(format!("Failed to switch to buffer {b}"))
+        }
     }
 
     /// `win_float_remove` (`:fclose`): the floats, the highest first, close until `count` did (all of them with `bang`); a hidden or a
     /// 'winpinned' one stays.
     pub(super) fn win_float_remove(&mut self, bang: bool, count: usize) -> Result<(), String> {
-        let mut wins: Vec<(usize, i64)> = self.floats.iter().rev().filter_map(|&id| self.window_by_id(id).filter(|w| !w.config.hide && !w.opts.winpinned).map(|w| (id, w.config.zindex))).collect();
+        let mut wins: Vec<(usize, i64)> = self
+            .floats
+            .iter()
+            .rev()
+            .filter_map(|&id| {
+                self.window_by_id(id)
+                    .filter(|w| !w.config.hide && !w.opts.winpinned)
+                    .map(|w| (id, w.config.zindex))
+            })
+            .collect();
         wins.sort_by_key(|&(_, z)| std::cmp::Reverse(z));
         let mut count = count;
         for (id, _) in wins {

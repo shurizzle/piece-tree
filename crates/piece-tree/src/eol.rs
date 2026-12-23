@@ -52,7 +52,9 @@ impl FromStr for LineEnding {
             "lf" => Ok(Self::Lf),
             "cr" => Ok(Self::Cr),
             "crlf" => Ok(Self::CrLf),
-            _ => Err(format!("unknown line ending {s:?}, expected lf, cr or crlf")),
+            _ => Err(format!(
+                "unknown line ending {s:?}, expected lf, cr or crlf"
+            )),
         }
     }
 }
@@ -61,7 +63,9 @@ impl FromStr for LineEnding {
 /// `\r` keeps its size), so it is compacted in place with no allocation. `s` itself when it has
 /// no `\r`.
 pub(crate) fn normalize_owned(s: String) -> String {
-    let Some(first) = memchr::memchr(b'\r', s.as_bytes()) else { return s };
+    let Some(first) = memchr::memchr(b'\r', s.as_bytes()) else {
+        return s;
+    };
     let mut b = s.into_bytes();
     crate::newlines::normalize_in_place(&mut b, first);
     // SAFETY: `b` was a `String`; only ASCII bytes were rewritten or removed, and the kept runs
@@ -149,8 +153,14 @@ mod tests {
 
     #[test]
     fn as_str_and_display() {
-        assert_eq!([Lf.as_str(), Cr.as_str(), CrLf.as_str()], ["\n", "\r", "\r\n"]);
-        assert_eq!([Lf.to_string(), Cr.to_string(), CrLf.to_string()], ["LF", "CR", "CRLF"]);
+        assert_eq!(
+            [Lf.as_str(), Cr.as_str(), CrLf.as_str()],
+            ["\n", "\r", "\r\n"]
+        );
+        assert_eq!(
+            [Lf.to_string(), Cr.to_string(), CrLf.to_string()],
+            ["LF", "CR", "CRLF"]
+        );
         assert_eq!(LineEnding::default(), Lf);
     }
 
@@ -160,10 +170,17 @@ mod tests {
         assert_eq!("CR".parse(), Ok(Cr));
         assert_eq!("CrLf".parse(), Ok(CrLf));
         for e in [Lf, Cr, CrLf] {
-            assert_eq!(e.to_string().parse(), Ok(e), "Display round-trips through FromStr");
+            assert_eq!(
+                e.to_string().parse(),
+                Ok(e),
+                "Display round-trips through FromStr"
+            );
         }
         let err = "lfcr".parse::<LineEnding>().unwrap_err();
-        assert_eq!(err, r#"unknown line ending "lfcr", expected lf, cr or crlf"#);
+        assert_eq!(
+            err,
+            r#"unknown line ending "lfcr", expected lf, cr or crlf"#
+        );
         assert!("".parse::<LineEnding>().is_err());
     }
 
@@ -181,7 +198,9 @@ mod tests {
         const ATOMS: [&str; 7] = ["a", "\r", "\n", "\r\n", "é", "🦀", "\r\r"];
         let mut rng = crate::test_util::Rng(7);
         for _ in 0..2000 {
-            let s: String = (0..rng.below(12)).map(|_| ATOMS[rng.below(ATOMS.len())]).collect();
+            let s: String = (0..rng.below(12))
+                .map(|_| ATOMS[rng.below(ATOMS.len())])
+                .collect();
             let want = s.replace("\r\n", "\n").replace('\r', "\n");
             assert_eq!(normalize(&s), want, "{s:?}");
             assert_eq!(normalize_owned(s.clone()), want, "{s:?}");

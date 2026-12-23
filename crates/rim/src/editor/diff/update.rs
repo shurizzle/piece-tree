@@ -5,9 +5,12 @@ use std::path::{Path, PathBuf};
 
 use piece_tree::LineEnding;
 
-use super::{diff_file_internal, diff_read, xdiff, Block, DB_COUNT, DIFF_ANCHOR, DIFF_IBLANK, DIFF_ICASE, DIFF_IWHITE, DIFF_IWHITEALL, DIFF_IWHITEEOL, E_INTERNAL, MAX_DIFF_ANCHORS};
-use crate::editor::script::{auevents, AddrType};
+use super::{
+    Block, DB_COUNT, DIFF_ANCHOR, DIFF_IBLANK, DIFF_ICASE, DIFF_IWHITE, DIFF_IWHITEALL,
+    DIFF_IWHITEEOL, E_INTERNAL, MAX_DIFF_ANCHORS, diff_file_internal, diff_read, xdiff,
+};
 use crate::editor::Editor;
+use crate::editor::script::{AddrType, auevents};
 
 /// `diffio_T` of the external diff: the three temp files (`din_fname`, `dout_fname`).
 struct DiffFiles {
@@ -28,7 +31,12 @@ impl Editor {
     /// Whether making the diffs needs more than reading the buffers: the anchors of 'diffanchors', the external `diff`, 'diffexpr'.
     /// A function that only reads leaves them out of date then, for the next `ex_diffupdate` of a command.
     pub(super) fn diff_update_needs_mut(&self, bufs: &[Option<usize>; DB_COUNT]) -> bool {
-        !self.diff_internal() || (self.diffg.opts.flags & DIFF_ANCHOR != 0 && bufs.iter().flatten().any(|&b| !self.diffanchors_of(b).is_empty()))
+        !self.diff_internal()
+            || (self.diffg.opts.flags & DIFF_ANCHOR != 0
+                && bufs
+                    .iter()
+                    .flatten()
+                    .any(|&b| !self.diffanchors_of(b).is_empty()))
     }
 
     /// 'diffanchors' of buffer `buf`: its own value, else the global one.
@@ -40,14 +48,21 @@ impl Editor {
     }
 
     /// `diff_try_update(dio, idx_orig, eap)`: the blocks of the diffs of `bufs` against buffer `idx_orig`, cut at the anchors.
-    pub(super) fn diff_try_update(&mut self, bufs: [Option<usize>; DB_COUNT], idx_orig: usize, force: bool) -> Vec<Block> {
+    pub(super) fn diff_try_update(
+        &mut self,
+        bufs: [Option<usize>; DB_COUNT],
+        idx_orig: usize,
+        force: bool,
+    ) -> Vec<Block> {
         let internal = self.diff_internal();
         let files = if internal {
             None
         } else {
             // We need three temp file names.
             let name = || crate::editor::script::sysfuncs::vim_tempname().map(PathBuf::from);
-            let (Some(orig), Some(new), Some(out)) = (name(), name(), name()) else { return Vec::new() };
+            let (Some(orig), Some(new), Some(out)) = (name(), name(), name()) else {
+                return Vec::new();
+            };
             let files = DiffFiles { orig, new, out };
             // Check external diff is actually working.
             if !self.check_external_diff(&files) {
@@ -91,13 +106,27 @@ impl Editor {
         // Split the files into multiple sections by anchors. Each section starts from one anchor (inclusive) and ends at the next
         // anchor (exclusive). Diff each section separately before combining the results. If we don't have any anchors, we will have one
         // big section of the entire file.
-        let range = |idx: usize, i: usize| (if i == 0 { 1 } else { anchors[idx][i - 1] }, if i == num_anchors { -1 } else { anchors[idx][i] - 1 });
+        let range = |idx: usize, i: usize| {
+            (
+                if i == 0 { 1 } else { anchors[idx][i - 1] },
+                if i == num_anchors {
+                    -1
+                } else {
+                    anchors[idx][i] - 1
+                },
+            )
+        };
         let mut blocks = Vec::new();
         for anchor_i in 0..=num_anchors {
             let mut section = Vec::new();
             // Write the first buffer to a tempfile or mmfile_t.
             let (start, end) = range(idx_orig, anchor_i);
-            let Some(orig) = self.diff_write(bufs[idx_orig].expect("the first buffer"), start, end, files.as_ref().map(|f| &*f.orig)) else {
+            let Some(orig) = self.diff_write(
+                bufs[idx_orig].expect("the first buffer"),
+                start,
+                end,
+                files.as_ref().map(|f| &*f.orig),
+            ) else {
                 // Clean up in-progress diff blocks
                 blocks.clear();
                 break;
@@ -111,8 +140,13 @@ impl Editor {
                 }
                 let (start, end) = range(idx_new, anchor_i);
                 // Write the other buffer and diff with the first one.
-                let Some(new) = self.diff_write(b, start, end, files.as_ref().map(|f| &*f.new)) else { continue };
-                let Some(hunks) = self.diff_file(files.as_ref(), &orig, &new) else { continue };
+                let Some(new) = self.diff_write(b, start, end, files.as_ref().map(|f| &*f.new))
+                else {
+                    continue;
+                };
+                let Some(hunks) = self.diff_file(files.as_ref(), &orig, &new) else {
+                    continue;
+                };
                 // Read the diff output and add each entry to the diff list.
                 diff_read(&mut section, &bufs, idx_orig, idx_new, &hunks);
                 if let Some(f) = &files {
@@ -143,7 +177,10 @@ impl Editor {
     fn parse_diffanchors(&mut self, buf: usize) -> Result<Vec<i64>, ()> {
         let dia = self.diffanchors_of(buf);
         // Find the first window tied to this buffer and ignore the rest. Will only matter for window-specific addresses like `.` or `''`.
-        let bufwin = self.win_list().into_iter().find(|&w| self.window_by_id(w).is_some_and(|w| w.buf == buf && w.opts.diff));
+        let bufwin = self.win_list().into_iter().find(|&w| {
+            self.window_by_id(w)
+                .is_some_and(|w| w.buf == buf && w.opts.diff)
+        });
         let Some(bufwin) = bufwin else {
             if dia.is_empty() {
                 return Ok(Vec::new());
@@ -187,7 +224,9 @@ impl Editor {
             }
         }
         if lines.len() == MAX_DIFF_ANCHORS && p < b.len() {
-            self.error(format!("E1549: Cannot have more than {MAX_DIFF_ANCHORS} diff anchors"));
+            self.error(format!(
+                "E1549: Cannot have more than {MAX_DIFF_ANCHORS} diff anchors"
+            ));
             return Err(());
         }
         Ok(lines)
@@ -195,9 +234,18 @@ impl Editor {
 
     /// `diff_write(buf, din, start, end)`: lines `start` to `end` (-1: the last) of buffer `buf`, in memory, or written to `path` with
     /// 'fileformat' "unix" (`buf_write` of a filter: `FilterWritePre`, `FilterWritePost`, no message). None when the write failed.
-    fn diff_write(&mut self, buf: usize, start: i64, end: i64, path: Option<&Path>) -> Option<Vec<u8>> {
-        let Some(path) = path else { return Some(self.diff_write_buffer(buf, start, end)) };
-        self.filter_write(buf, start, end, path, true).then(Vec::new)
+    fn diff_write(
+        &mut self,
+        buf: usize,
+        start: i64,
+        end: i64,
+        path: Option<&Path>,
+    ) -> Option<Vec<u8>> {
+        let Some(path) = path else {
+            return Some(self.diff_write_buffer(buf, start, end));
+        };
+        self.filter_write(buf, start, end, path, true)
+            .then(Vec::new)
     }
 
     /// `buf_write(buf, fname, NULL, start, end, NULL, false, false, false, true)`: the lines of a filter, written to `path` with
@@ -207,7 +255,16 @@ impl Editor {
         let end = if end < 0 { count } else { end };
         let name = path.to_string_lossy().into_owned();
         let event = |e: &mut Editor, ev: usize| {
-            e.with_buffer(buf, |e| e.apply_autocmds_exarg(ev, None, Some(&name), false, Some(buf), (String::new(), false)));
+            e.with_buffer(buf, |e| {
+                e.apply_autocmds_exarg(
+                    ev,
+                    None,
+                    Some(&name),
+                    false,
+                    Some(buf),
+                    (String::new(), false),
+                )
+            });
         };
         // Always use 'fileformat' set to "unix" (it is the line ending of the document: the one the file was read with goes along, so
         // the buffer does not look modified meanwhile).
@@ -222,7 +279,9 @@ impl Editor {
             None
         };
         event(self, auevents::EVENT_FILTERWRITEPRE);
-        let Some(b) = self.buffer(buf) else { return false };
+        let Some(b) = self.buffer(buf) else {
+            return false;
+        };
         let eol = b.doc.eol();
         let text = b.doc.text();
         // The line range specifies a completely empty file.
@@ -254,14 +313,22 @@ impl Editor {
         let old_win = self.win.id;
         // We need two temp file names.
         let name = || crate::editor::script::sysfuncs::vim_tempname().map(PathBuf::from);
-        let (Some(tmp_orig), Some(tmp_new)) = (name(), name()) else { return Ok(()) };
+        let (Some(tmp_orig), Some(tmp_new)) = (name(), name()) else {
+            return Ok(());
+        };
         let r = self.diffpatch_files(arg, &tmp_orig, &tmp_new, old_win);
         let _ = std::fs::remove_file(&tmp_orig);
         let _ = std::fs::remove_file(&tmp_new);
         r
     }
 
-    fn diffpatch_files(&mut self, arg: &str, tmp_orig: &Path, tmp_new: &Path, old_win: usize) -> Result<(), String> {
+    fn diffpatch_files(
+        &mut self,
+        arg: &str,
+        tmp_orig: &Path,
+        tmp_new: &Path,
+        old_win: usize,
+    ) -> Result<(), String> {
         // Write the current buffer to "tmp_orig".
         if !self.filter_write(self.buf.id, 1, -1, tmp_orig, false) {
             return Ok(());
@@ -271,16 +338,26 @@ impl Editor {
         let esc_name = self.shell_escape(&fullname, true, true);
         // Temporarily chdir to /tmp, to avoid patching files in the current directory when the patch file contains more than one
         // patch. Don't change directory if we can't return to the current.
-        let dirbuf = std::env::current_dir().ok().filter(|d| std::env::set_current_dir(d).is_ok());
+        let dirbuf = std::env::current_dir()
+            .ok()
+            .filter(|d| std::env::set_current_dir(d).is_ok());
         if dirbuf.is_some() {
-            let tempdir = crate::editor::script::sysfuncs::vim_gettempdir().unwrap_or_else(|| "/tmp".into());
+            let tempdir =
+                crate::editor::script::sysfuncs::vim_gettempdir().unwrap_or_else(|| "/tmp".into());
             let _ = std::env::set_current_dir(tempdir);
             self.shorten_fnames();
         }
         let [orig, new] = [tmp_orig, tmp_new].map(|p| p.to_string_lossy().into_owned());
         if !self.buf.opts.patchexpr.is_empty() {
             // Use 'patchexpr' to generate the new file.
-            self.eval_fname_expr("patchexpr", &[("fname_in", &orig), ("fname_diff", &fullname), ("fname_out", &new)]);
+            self.eval_fname_expr(
+                "patchexpr",
+                &[
+                    ("fname_in", &orig),
+                    ("fname_diff", &fullname),
+                    ("fname_out", &new),
+                ],
+            );
         } else {
             // Build the patch command and execute it. Ignore errors.
             let cmd = format!("patch -o {new} {orig} < {esc_name}");
@@ -359,7 +436,11 @@ impl Editor {
                     self.diff_file_external(files);
                     match std::fs::read(&files.out) {
                         // For normal diff there must be a line that contains "1c1". For unified diff "@@ -1 +1 @@".
-                        Ok(out) => ok = out.split(|&c| c == b'\n').any(|l| l.starts_with(b"1c1") || l.starts_with(b"@@ -1 +1 @@")),
+                        Ok(out) => {
+                            ok = out
+                                .split(|&c| c == b'\n')
+                                .any(|l| l.starts_with(b"1c1") || l.starts_with(b"@@ -1 +1 @@"))
+                        }
                         Err(_) => io_error = true,
                     }
                     let _ = std::fs::remove_file(&files.out);
@@ -393,7 +474,12 @@ impl Editor {
 
     /// `diff_file(dio)` and `diff_read`'s reading of its output: the hunks of the diff of `orig` and `new` (in memory) or of the temp
     /// files. None when there is none to read (`diff_read` gives up before it copies the blocks it did not see).
-    fn diff_file(&mut self, files: Option<&DiffFiles>, orig: &[u8], new: &[u8]) -> Option<Vec<xdiff::Hunk>> {
+    fn diff_file(
+        &mut self,
+        files: Option<&DiffFiles>,
+        orig: &[u8],
+        new: &[u8],
+    ) -> Option<Vec<xdiff::Hunk>> {
         let Some(files) = files else {
             return match diff_file_internal(&self.diffg.opts, orig, new) {
                 Ok(h) => Some(h),
@@ -413,7 +499,8 @@ impl Editor {
 
     /// `diff_file` with temp files: 'diffexpr' (`eval_diff`) or the `diff` command.
     fn diff_file_external(&mut self, files: &DiffFiles) {
-        let [orig, new, out] = [&files.orig, &files.new, &files.out].map(|p| p.to_string_lossy().into_owned());
+        let [orig, new, out] =
+            [&files.orig, &files.new, &files.out].map(|p| p.to_string_lossy().into_owned());
         if !self.buf.opts.diffexpr.is_empty() {
             // Use 'diffexpr' to generate the diff file.
             self.eval_diff(&orig, &new, &out);
@@ -429,7 +516,11 @@ impl Editor {
         let f = |flag: u32, s: &'static str| if flags & flag != 0 { s } else { "" };
         let mut cmd = format!(
             "diff {}{}{}{}{}{}{} {}",
-            if self.diffg.a_works == Some(false) { "" } else { "-a " },
+            if self.diffg.a_works == Some(false) {
+                ""
+            } else {
+                "-a "
+            },
             f(DIFF_IWHITE, "-b "),
             f(DIFF_IWHITEALL, "-w "),
             f(DIFF_IWHITEEOL, "-Z "),
@@ -449,18 +540,30 @@ impl Editor {
     /// `eval_diff(origfile, newfile, outfile)`: 'diffexpr' with `v:fname_in`, `v:fname_new` and `v:fname_out` set, in the script that set
     /// it; its value is not used.
     fn eval_diff(&mut self, orig: &str, new: &str, out: &str) {
-        self.eval_fname_expr("diffexpr", &[("fname_in", orig), ("fname_new", new), ("fname_out", out)]);
+        self.eval_fname_expr(
+            "diffexpr",
+            &[("fname_in", orig), ("fname_new", new), ("fname_out", out)],
+        );
     }
 
     /// `eval_diff`, `eval_patch`: the global option `name` evaluated with the `v:` variables `vars` set to these names, in the script of
     /// the option (`get_option_sctx`); errors are given, the value is not used, and the variables are emptied after.
     pub(super) fn eval_fname_expr(&mut self, name: &str, vars: &[(&str, &str)]) {
         for (k, v) in vars {
-            self.vim_vars.borrow_mut().insert((*k).into(), crate::editor::script::Value::Str((*v).into()));
+            self.vim_vars
+                .borrow_mut()
+                .insert((*k).into(), crate::editor::script::Value::Str((*v).into()));
         }
-        let sid = self.opt_last_set.get(&(name.to_string(), false)).map(|c| c.0);
+        let sid = self
+            .opt_last_set
+            .get(&(name.to_string(), false))
+            .map(|c| c.0);
         let saved = sid.map(|s| std::mem::replace(&mut self.scripts.cur, s));
-        let expr = if name == "diffexpr" { self.buf.opts.diffexpr.clone() } else { self.buf.opts.patchexpr.clone() };
+        let expr = if name == "diffexpr" {
+            self.buf.opts.diffexpr.clone()
+        } else {
+            self.buf.opts.patchexpr.clone()
+        };
         // errors are ignored
         if let Err(m) = self.eval(&expr)
             && !m.is_empty()
@@ -468,7 +571,9 @@ impl Editor {
             self.error(m);
         }
         for (k, _) in vars {
-            self.vim_vars.borrow_mut().insert((*k).into(), crate::editor::script::Value::Str("".into()));
+            self.vim_vars
+                .borrow_mut()
+                .insert((*k).into(), crate::editor::script::Value::Str("".into()));
         }
         if let Some(s) = saved {
             self.scripts.cur = s;
@@ -489,7 +594,11 @@ impl Editor {
         let vertical = self.diffg.opts.flags & super::DIFF_HORIZONTAL == 0;
         let count = if names.len() > 1 {
             // Don't change the windows if there was a command in the init file that already split some windows.
-            if self.window_ids().len() == 1 { self.make_windows(names.len(), vertical) } else { self.window_ids().len() }
+            if self.window_ids().len() == 1 {
+                self.make_windows(names.len(), vertical)
+            } else {
+                self.window_ids().len()
+            }
         } else {
             1
         };
@@ -504,7 +613,13 @@ impl Editor {
         let mut arg_idx = 1;
         for _ in 1..count {
             let wins = self.window_ids();
-            let Some(&next) = wins.iter().position(|&w| w == self.win.id).and_then(|k| wins.get(k + 1)) else { break };
+            let Some(&next) = wins
+                .iter()
+                .position(|&w| w == self.win.id)
+                .and_then(|k| wins.get(k + 1))
+            else {
+                break;
+            };
             self.win_enter(next);
             // Only open the file if there is no file in this window yet (that can happen when the init file has ":sall").
             if self.buf.id == first_buf || self.buf.path.is_none() {
@@ -524,7 +639,11 @@ impl Editor {
         self.au_no_enter -= 1;
         // make the first window the current window; avoid making a preview window the current window.
         let wins = self.window_ids();
-        let first = wins.iter().copied().find(|&w| !self.window_by_id(w).is_some_and(|x| x.opts.previewwindow)).or(wins.first().copied());
+        let first = wins
+            .iter()
+            .copied()
+            .find(|&w| !self.window_by_id(w).is_some_and(|x| x.opts.previewwindow))
+            .or(wins.first().copied());
         if let Some(w) = first {
             self.win_enter(w);
         }
@@ -550,7 +669,8 @@ impl Editor {
         } else {
             // Each window needs at least 'winminheight' lines and a statusline.
             let status = usize::from(o.laststatus >= 2);
-            (self.win.rows + status + o.winminheight).saturating_sub(o.winheight) / (o.winminheight + 1)
+            (self.win.rows + status + o.winminheight).saturating_sub(o.winheight)
+                / (o.winminheight + 1)
         };
         let count = count.min(maxcount.max(2));
         // Don't execute autocommands while creating the windows.
@@ -558,7 +678,8 @@ impl Editor {
         let mut todo = count - 1;
         while todo > 0 {
             let size = if vertical {
-                (self.win.width - (self.win.width.saturating_sub(todo)) / (todo + 1)).saturating_sub(1)
+                (self.win.width - (self.win.width.saturating_sub(todo)) / (todo + 1))
+                    .saturating_sub(1)
             } else {
                 let h = self.win.rows;
                 (h - (h.saturating_sub(todo)) / (todo + 1)).saturating_sub(1)
@@ -588,7 +709,9 @@ fn extract_hunks(out: &[u8]) -> Vec<xdiff::Hunk> {
             } else if line.starts_with("@@ ") {
                 style = DiffStyle::Unified;
             } else if line.starts_with("--- ") {
-                let (Some(a), Some(b)) = (lines.next(), lines.next()) else { continue };
+                let (Some(a), Some(b)) = (lines.next(), lines.next()) else {
+                    continue;
+                };
                 if !(a.starts_with("+++ ") && b.starts_with("@@ ")) {
                     continue;
                 }
@@ -624,7 +747,10 @@ fn getdigits(s: &[u8], p: &mut usize) -> i64 {
     while s.get(*p).is_some_and(u8::is_ascii_digit) {
         *p += 1;
     }
-    std::str::from_utf8(&s[st..*p]).ok().and_then(|d| d.parse::<i32>().ok()).map_or(0, i64::from)
+    std::str::from_utf8(&s[st..*p])
+        .ok()
+        .and_then(|d| d.parse::<i32>().ok())
+        .map_or(0, i64::from)
 }
 
 /// `parse_diff_ed`: a change `{first}[,{last}]c{first}[,{last}]`, an append `{first}a{first}[,{last}]` or a delete
@@ -651,8 +777,16 @@ fn parse_diff_ed(line: &str) -> Option<xdiff::Hunk> {
     if l1 < f1 || l2 < f2 {
         return None;
     }
-    let (lnum_orig, count_orig) = if difftype == b'a' { (f1 + 1, 0) } else { (f1, l1 - f1 + 1) };
-    let (lnum_new, count_new) = if difftype == b'd' { (f2 + 1, 0) } else { (f2, l2 - f2 + 1) };
+    let (lnum_orig, count_orig) = if difftype == b'a' {
+        (f1 + 1, 0)
+    } else {
+        (f1, l1 - f1 + 1)
+    };
+    let (lnum_new, count_new) = if difftype == b'd' {
+        (f2 + 1, 0)
+    } else {
+        (f2, l2 - f2 + 1)
+    };
     Some(hunk(lnum_orig, count_orig, lnum_new, count_new))
 }
 
@@ -697,8 +831,12 @@ fn parse_diff_unified(line: &str) -> Option<xdiff::Hunk> {
 /// `diffhunk_T` as the internal diff gives it (`xdiff_out`, lines from 1).
 fn hunk(lnum_orig: i64, count_orig: i64, lnum_new: i64, count_new: i64) -> xdiff::Hunk {
     let u = |n: i64| n.max(0) as usize;
-    xdiff::Hunk { start_a: u(lnum_orig), count_a: u(count_orig), start_b: u(lnum_new), count_b: u(count_new) }
-
+    xdiff::Hunk {
+        start_a: u(lnum_orig),
+        count_a: u(count_orig),
+        start_b: u(lnum_new),
+        count_b: u(count_new),
+    }
 }
 
 #[cfg(test)]
@@ -706,10 +844,20 @@ mod tests {
     use super::{extract_hunks, hunk};
 
     #[test]
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     fn ed_and_unified_output_give_the_hunks_of_the_internal_diff() {
-        let h = |v: &[(i64, i64, i64, i64)]| v.iter().map(|&(a, b, c, d)| hunk(a, b, c, d)).collect::<Vec<_>>();
-        assert_eq!(extract_hunks(b"warning\n2c2\n< a\n---\n> b\n4a5,6\n> x\n> y\n7,8d8\n< p\n< q\n"), h(&[(2, 1, 2, 1), (5, 0, 5, 2), (7, 2, 9, 0)]));
+        let h = |v: &[(i64, i64, i64, i64)]| {
+            v.iter()
+                .map(|&(a, b, c, d)| hunk(a, b, c, d))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            extract_hunks(b"warning\n2c2\n< a\n---\n> b\n4a5,6\n> x\n> y\n7,8d8\n< p\n< q\n"),
+            h(&[(2, 1, 2, 1), (5, 0, 5, 2), (7, 2, 9, 0)])
+        );
         assert_eq!(extract_hunks(b"--- a\t1\n+++ b\t2\n@@ -2 +2 @@\n-a\n+b\n@@ -4,0 +5,2 @@\n+x\n+y\n@@ -7,2 +8,0 @@\n"), h(&[(2, 1, 2, 1), (5, 0, 5, 2), (7, 2, 9, 0)]));
         assert_eq!(extract_hunks(b"@@ -0,0 +0,1 @@\n+x\n"), h(&[(1, 0, 1, 1)]));
     }

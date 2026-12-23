@@ -15,7 +15,9 @@ fn sample(bytes: usize) -> String {
     let mut s = String::with_capacity(bytes + 64);
     let mut i = 0;
     while s.len() < bytes {
-        s.push_str(&format!("    let value_{i} = compute({i}, \"lorem ipsum ✓\");\n"));
+        s.push_str(&format!(
+            "    let value_{i} = compute({i}, \"lorem ipsum ✓\");\n"
+        ));
         i += 1;
     }
     s
@@ -27,7 +29,9 @@ fn main() {
     let start = base.line_to_offset(base.line_count() / 2);
     let mut seed = 1u64;
     let mut below = |n: usize| {
-        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         ((seed >> 33) % n as u64) as usize
     };
     for _ in 0..200 {

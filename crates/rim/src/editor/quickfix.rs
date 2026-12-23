@@ -6,10 +6,10 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use super::Editor;
 use super::script::Value;
 use super::script::funcs::int;
 use super::script::value::DictMap;
-use super::Editor;
 
 /// The id of the quickfix stack in `QfState::stacks`; the location list stacks have the ids after it.
 pub(super) const QF_STACK: usize = 0;
@@ -163,7 +163,14 @@ pub(super) struct QfInfo {
 
 impl QfInfo {
     fn new(kind: Qflt, n: usize) -> QfInfo {
-        QfInfo { refcount: i32::from(kind != Qflt::Quickfix), lists: Vec::new(), curlist: 0, maxcount: n, kind, bufnr: INVALID_QFBUFNR }
+        QfInfo {
+            refcount: i32::from(kind != Qflt::Quickfix),
+            lists: Vec::new(),
+            curlist: 0,
+            maxcount: n,
+            kind,
+            bufnr: INVALID_QFBUFNR,
+        }
     }
 
     fn stack_empty(&self) -> bool {
@@ -195,7 +202,11 @@ impl QfInfo {
         }
         self.lists.remove(0);
         if adjust {
-            self.curlist = if self.curlist == 0 { self.lists.len().saturating_sub(1) } else { self.curlist - 1 };
+            self.curlist = if self.curlist == 0 {
+                self.lists.len().saturating_sub(1)
+            } else {
+                self.curlist - 1
+            };
         } else {
             // The list goes, the slot stays for the new one (`memset` of the top).
             self.lists.push(QfList::default());
@@ -307,7 +318,9 @@ fn skipwhite(s: &str) -> &str {
 
 /// `atol` of the digits at the start.
 fn atol(s: &str) -> i64 {
-    s.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| a.wrapping_mul(10).wrapping_add(i64::from(d - b'0')))
+    s.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| {
+        a.wrapping_mul(10).wrapping_add(i64::from(d - b'0'))
+    })
 }
 
 /// `remove_bom`: the UTF-8 byte order mark at the start of a line.
@@ -348,7 +361,9 @@ impl Editor {
     pub(super) fn ql_info(&mut self) -> usize {
         if !self.qf.stacks.contains_key(&QF_STACK) {
             let n = self.global_opts.chistory as usize;
-            self.qf.stacks.insert(QF_STACK, QfInfo::new(Qflt::Quickfix, n));
+            self.qf
+                .stacks
+                .insert(QF_STACK, QfInfo::new(Qflt::Quickfix, n));
         }
         QF_STACK
     }
@@ -378,24 +393,35 @@ impl Editor {
 
     /// `IS_LL_WINDOW(wp)`: a window that shows a location list (its buffer is a `quickfix` one and it refers to a stack).
     pub(super) fn is_ll_window(&self, win: usize) -> bool {
-        self.window_by_id(win).is_some_and(|w| w.llist_ref.is_some() && self.buffer(w.buf).is_some_and(|b| b.opts.bt_quickfix()))
+        self.window_by_id(win).is_some_and(|w| {
+            w.llist_ref.is_some() && self.buffer(w.buf).is_some_and(|b| b.opts.bt_quickfix())
+        })
     }
 
     /// `IS_QF_WINDOW(wp)`.
     pub(super) fn is_qf_window(&self, win: usize) -> bool {
-        self.window_by_id(win).is_some_and(|w| w.llist_ref.is_none() && self.buffer(w.buf).is_some_and(|b| b.opts.bt_quickfix()))
+        self.window_by_id(win).is_some_and(|w| {
+            w.llist_ref.is_none() && self.buffer(w.buf).is_some_and(|b| b.opts.bt_quickfix())
+        })
     }
 
     /// `GET_LOC_LIST(wp)`: the location list stack of a window, the one it shows for a location list window.
     pub(super) fn get_loc_list(&self, win: usize) -> Option<usize> {
         let w = self.window_by_id(win)?;
-        if self.is_ll_window(win) { w.llist_ref } else { w.llist }
+        if self.is_ll_window(win) {
+            w.llist_ref
+        } else {
+            w.llist
+        }
     }
 
     /// `ll_get_or_alloc_list`.
     fn ll_get_or_alloc_list(&mut self, win: usize) -> usize {
         if self.is_ll_window(win) {
-            return self.window_by_id(win).and_then(|w| w.llist_ref).expect("a location list window");
+            return self
+                .window_by_id(win)
+                .and_then(|w| w.llist_ref)
+                .expect("a location list window");
         }
         // For a non-location list window, w_llist_ref should not point to a location list.
         let r = self.window_mut_any(win).and_then(|w| w.llist_ref.take());
@@ -433,7 +459,9 @@ impl Editor {
     pub(super) fn qf_free_all(&mut self, win: Option<usize>) {
         match win {
             Some(w) => {
-                let (a, b) = self.window_mut_any(w).map_or((None, None), |w| (w.llist.take(), w.llist_ref.take()));
+                let (a, b) = self
+                    .window_mut_any(w)
+                    .map_or((None, None), |w| (w.llist.take(), w.llist_ref.take()));
                 self.ll_free_all(a);
                 self.ll_free_all(b);
             }
@@ -513,7 +541,12 @@ impl Editor {
         }
         let kind = q.kind;
         let cur = q.curlist;
-        q.lists[cur] = QfList { title: title.map(str::to_string), kind, id, ..QfList::default() };
+        q.lists[cur] = QfList {
+            title: title.map(str::to_string),
+            kind,
+            id,
+            ..QfList::default()
+        };
     }
 
     /// `qf_resize_stack_base`: the stack holds `n` lists; the oldest ones go when there are more.
@@ -552,7 +585,9 @@ impl Editor {
             }
         } else if let Some(l) = self.window_by_id(win).and_then(|w| w.llist) {
             // `qf_sync_win_to_llw`.
-            let found = self.window_ids().into_iter().find(|&w| self.window_by_id(w).is_some_and(|x| x.llist_ref == Some(l)) && self.win_shows_qf(w));
+            let found = self.window_ids().into_iter().find(|&w| {
+                self.window_by_id(w).is_some_and(|x| x.llist_ref == Some(l)) && self.win_shows_qf(w)
+            });
             if let Some(w) = found.and_then(|w| self.window_mut_any(w)) {
                 w.opts.fold.lhistory = n as i64;
             }
@@ -563,7 +598,9 @@ impl Editor {
 
     /// Whether window `w` shows a `quickfix` buffer (`bt_quickfix(wp->w_buffer)`).
     pub(super) fn win_shows_qf(&self, w: usize) -> bool {
-        self.window_by_id(w).and_then(|w| self.buffer(w.buf)).is_some_and(|b| b.opts.bt_quickfix())
+        self.window_by_id(w)
+            .and_then(|w| self.buffer(w.buf))
+            .is_some_and(|b| b.opts.bt_quickfix())
     }
 
     /// `copy_loclist_stack`: window `to` gets a copy of the location lists of `from` (those it shows for a location list window).
@@ -571,14 +608,22 @@ impl Editor {
     /// window, each with a new id. (Rim makes that window anew each time it is used: only the ids the copies took are kept.)
     pub(super) fn qf_aucmd_win_alloc(&mut self) {
         let from = self.win.id;
-        let qi = if self.is_ll_window(from) { self.win.llist_ref } else { self.win.llist };
+        let qi = if self.is_ll_window(from) {
+            self.win.llist_ref
+        } else {
+            self.win.llist
+        };
         if let Some(qi) = qi {
             self.qf.last_qf_id += self.qi(qi).lists.len() as u32;
         }
     }
 
     pub(super) fn copy_loclist_stack(&mut self, from: usize, to: &mut super::windows::Window) {
-        let Some(qi) = (if self.is_ll_window(from) { self.window_by_id(from).and_then(|w| w.llist_ref) } else { self.window_by_id(from).and_then(|w| w.llist) }) else {
+        let Some(qi) = (if self.is_ll_window(from) {
+            self.window_by_id(from).and_then(|w| w.llist_ref)
+        } else {
+            self.window_by_id(from).and_then(|w| w.llist)
+        }) else {
             return;
         };
         let lhi = self.window_by_id(from).map_or(10, |w| w.opts.fold.lhistory) as usize;
@@ -597,7 +642,15 @@ impl Editor {
                 title: from_qfl.title.clone(),
                 ctx: from_qfl.ctx.clone(),
                 qftf: from_qfl.qftf.clone(),
-                items: from_qfl.items.iter().map(|q| QfLine { fname: None, cleared: false, ..q.clone() }).collect(),
+                items: from_qfl
+                    .items
+                    .iter()
+                    .map(|q| QfLine {
+                        fname: None,
+                        cleared: false,
+                        ..q.clone()
+                    })
+                    .collect(),
                 ptr: from_qfl.ptr,
                 index: from_qfl.index,
                 id: self.qf.last_qf_id,
@@ -622,11 +675,18 @@ impl Editor {
         let mut rest = efm.as_bytes();
         while !rest.is_empty() {
             let len = efm_option_part_len(rest);
-            let mut fmt = Efm { re: None, addr: [0; FMT_PATTERNS], prefix: 0, flags: 0, conthere: false };
+            let mut fmt = Efm {
+                re: None,
+                addr: [0; FMT_PATTERNS],
+                prefix: 0,
+                flags: 0,
+                conthere: false,
+            };
             let pat = self.efm_to_regpat(&rest[..len], &mut fmt)?;
             // `vim_regcomp(fmtstr, RE_MAGIC + RE_STRING)`, matched ignoring case.
             let fclass = self.isfname_class();
-            fmt.re = super::flp::translate_ext(&String::from_utf8_lossy(&pat), Some(&fclass)).and_then(|t| regex::Regex::new(&format!("(?i){t}")).ok());
+            fmt.re = super::flp::translate_ext(&String::from_utf8_lossy(&pat), Some(&fclass))
+                .and_then(|t| regex::Regex::new(&format!("(?i){t}")).ok());
             // shortcut: a part with what the translation to the `regex` crate lacks (`\%[`, `\z`, backreferences...) matches no line,
             // Neovim gives the error of its regexp engine; when such patterns are needed.
             out.push(fmt);
@@ -668,7 +728,9 @@ impl Editor {
                         self.error(format!("E372: Too many %{} in format string", c as char));
                         return None;
                     }
-                    if (idx != 0 && idx < FMT_PATTERN_R && b"DXOPQ".contains(&fmt.prefix)) || (idx == FMT_PATTERN_R && !b"OPQ".contains(&fmt.prefix)) {
+                    if (idx != 0 && idx < FMT_PATTERN_R && b"DXOPQ".contains(&fmt.prefix))
+                        || (idx == FMT_PATTERN_R && !b"OPQ".contains(&fmt.prefix))
+                    {
                         self.error(format!("E373: Unexpected %{} in format string", c as char));
                         return None;
                     }
@@ -748,7 +810,10 @@ impl Editor {
                     if b"DXAEWINCZGOPQ".contains(&c) && c != 0 {
                         fmt.prefix = c;
                     } else {
-                        self.error(format!("E376: Invalid %{} in format string prefix", printable(c)));
+                        self.error(format!(
+                            "E376: Invalid %{} in format string prefix",
+                            printable(c)
+                        ));
                         return None;
                     }
                 } else {
@@ -783,7 +848,9 @@ impl Editor {
                     let _ = std::io::Read::read_to_end(&mut std::io::stdin(), &mut v);
                     Some(v)
                 } else {
-                    std::fs::read(name).ok().filter(|_| !std::path::Path::new(name).is_dir())
+                    std::fs::read(name)
+                        .ok()
+                        .filter(|_| !std::path::Path::new(name).is_dir())
                 };
                 let Some(data) = data else {
                     self.error(format!("E40: Can't open errorfile {name}"));
@@ -801,13 +868,21 @@ impl Editor {
                     }
                     // shortcut: only Latin-1 is converted ('makeencoding'), other encodings are read as they are, until rim has iconv
                     if enc.is_some_and(is_latin1) && l.iter().any(|&b| b >= 0x80) {
-                        l = l.iter().map(|&b| char::from(b)).collect::<String>().into_bytes();
+                        l = l
+                            .iter()
+                            .map(|&b| char::from(b))
+                            .collect::<String>()
+                            .into_bytes();
                     }
                     lines.push(l);
                 }
             }
             Src::Buf(buf, first, last) => {
-                let Some(b) = self.buffer(*buf) else { return Some(Reader { lines: Vec::new().into_iter() }) };
+                let Some(b) = self.buffer(*buf) else {
+                    return Some(Reader {
+                        lines: Vec::new().into_iter(),
+                    });
+                };
                 let t = b.doc.text();
                 for l in *first..=*last {
                     if l < 1 || l as usize > t.line_count() {
@@ -837,13 +912,22 @@ impl Editor {
             }
             remove_bom(l);
         }
-        Some(Reader { lines: lines.into_iter() })
+        Some(Reader {
+            lines: lines.into_iter(),
+        })
     }
 
     // ---- parsing -----------------------------------------------------------------------------------------------------------------
 
     /// `qf_parse_line`.
-    fn qf_parse_line(&mut self, qi: usize, qf_idx: usize, linebuf: &[u8], fmts: &[Efm], fields: &mut Fields) -> St {
+    fn qf_parse_line(
+        &mut self,
+        qi: usize,
+        qf_idx: usize,
+        linebuf: &[u8],
+        fmts: &[Efm],
+        fields: &mut Fields,
+    ) -> St {
         let mut linebuf = linebuf.to_vec();
         'restofline: loop {
             // If there was no %> item start at the first pattern
@@ -904,7 +988,13 @@ impl Editor {
                         }
                     } else if b"OPQ".contains(&idx) {
                         // global file names
-                        let st = self.qf_parse_file_pfx(idx, fields, qi, qf_idx, tail.map(|t| &linebuf[t..]));
+                        let st = self.qf_parse_file_pfx(
+                            idx,
+                            fields,
+                            qi,
+                            qf_idx,
+                            tail.map(|t| &linebuf[t..]),
+                        );
                         if st == St::Multiscan {
                             let t = tail.expect("a tail");
                             let s = skipwhite_b(&linebuf[t..]);
@@ -931,7 +1021,14 @@ impl Editor {
     }
 
     /// `qf_parse_get_fields`: the fields of a line one part of 'errorformat' matches, and where its `%r` starts.
-    fn qf_parse_get_fields(&mut self, linebuf: &[u8], fmt: &Efm, fields: &mut Fields, multiline: bool, multiscan: bool) -> (St, Option<usize>) {
+    fn qf_parse_get_fields(
+        &mut self,
+        linebuf: &[u8],
+        fmt: &Efm,
+        fields: &mut Fields,
+        multiline: bool,
+        multiscan: bool,
+    ) -> (St, Option<usize>) {
         if multiscan && !b"OPQ".contains(&fmt.prefix) {
             return (St::Fail, None);
         }
@@ -942,16 +1039,32 @@ impl Editor {
         if !multiscan {
             fields.errmsg.clear();
         }
-        (fields.lnum, fields.end_lnum, fields.col, fields.end_col, fields.use_viscol, fields.enr, fields.typ) = (0, 0, 0, 0, false, -1, 0);
+        (
+            fields.lnum,
+            fields.end_lnum,
+            fields.col,
+            fields.end_col,
+            fields.use_viscol,
+            fields.enr,
+            fields.typ,
+        ) = (0, 0, 0, 0, false, -1, 0);
         let line = String::from_utf8_lossy(linebuf);
-        let Some(re) = &fmt.re else { return (St::Fail, None) };
-        let Some(caps) = re.captures(&line) else { return (St::Fail, None) };
+        let Some(re) = &fmt.re else {
+            return (St::Fail, None);
+        };
+        let Some(caps) = re.captures(&line) else {
+            return (St::Fail, None);
+        };
         // `qf_parse_match`.
         let idx = fmt.prefix;
         if (idx == b'C' || idx == b'Z') && !multiline {
             return (St::Fail, None);
         }
-        fields.typ = if b"EWIN".contains(&idx) && idx != 0 { idx } else { 0 };
+        fields.typ = if b"EWIN".contains(&idx) && idx != 0 {
+            idx
+        } else {
+            0
+        };
         let mut tail = None;
         // Extract error message data from matched line.  We check for an actual submatch, because "\[" and "\]" in the 'errorformat' may
         // cause the wrong submatch to be used.
@@ -965,7 +1078,14 @@ impl Editor {
                     Some(m) => {
                         fields.namebuf = super::script::docmd::expand_env(m.as_str());
                         // For separate filename patterns (%O, %P and %Q), the specified file should exist.
-                        if b"OPQ".contains(&idx) && idx != 0 && !std::path::Path::new(&fields.namebuf).exists() { St::Fail } else { St::Ok }
+                        if b"OPQ".contains(&idx)
+                            && idx != 0
+                            && !std::path::Path::new(&fields.namebuf).exists()
+                        {
+                            St::Fail
+                        } else {
+                            St::Ok
+                        }
                     }
                 }
             } else if i == FMT_PATTERN_M {
@@ -1084,7 +1204,14 @@ impl Editor {
     }
 
     /// `qf_parse_file_pfx`: `%O`, `%P` and `%Q`.
-    fn qf_parse_file_pfx(&mut self, idx: u8, fields: &mut Fields, qi: usize, qf_idx: usize, tail: Option<&[u8]>) -> St {
+    fn qf_parse_file_pfx(
+        &mut self,
+        idx: u8,
+        fields: &mut Fields,
+        qi: usize,
+        qf_idx: usize,
+        tail: Option<&[u8]>,
+    ) -> St {
         fields.valid = false;
         if fields.namebuf.is_empty() || std::path::Path::new(&fields.namebuf).exists() {
             let l = &mut self.qi_mut(qi).lists[qf_idx];
@@ -1112,7 +1239,12 @@ impl Editor {
             if empty {
                 return St::Fail;
             }
-            let need_fnum = self.qi(qi).lists[qf_idx].items.last().expect("an entry").fnum == 0;
+            let need_fnum = self.qi(qi).lists[qf_idx]
+                .items
+                .last()
+                .expect("an entry")
+                .fnum
+                == 0;
             let fnum = if need_fnum {
                 let (dir, cur) = {
                     let l = &self.qi(qi).lists[qf_idx];
@@ -1129,7 +1261,10 @@ impl Editor {
             } else {
                 0
             };
-            let prev = self.qi_mut(qi).lists[qf_idx].items.last_mut().expect("an entry");
+            let prev = self.qi_mut(qi).lists[qf_idx]
+                .items
+                .last_mut()
+                .expect("an entry");
             if !fields.errmsg.is_empty() {
                 prev.text.push('\n');
                 prev.text.push_str(&fields.errmsg);
@@ -1168,8 +1303,16 @@ impl Editor {
     // ---- entries -----------------------------------------------------------------------------------------------------------------
 
     /// `qf_get_fnum`: the buffer of file `directory/fname` (made, unlisted, when there is none); sets `b_has_qf_entry`.
-    fn qf_get_fnum(&mut self, qi: usize, qf_idx: usize, directory: Option<&str>, fname: Option<&str>) -> usize {
-        let Some(fname) = fname.filter(|f| !f.is_empty()) else { return 0 };
+    fn qf_get_fnum(
+        &mut self,
+        qi: usize,
+        qf_idx: usize,
+        directory: Option<&str>,
+        fname: Option<&str>,
+    ) -> usize {
+        let Some(fname) = fname.filter(|f| !f.is_empty()) else {
+            return 0;
+        };
         let bufname = match directory {
             Some(dir) if !fname.starts_with('/') => {
                 // Here we check if the file really exists.  This should normally be true, but if make works without "leaving directory"-messages
@@ -1197,7 +1340,11 @@ impl Editor {
         };
         let kind = self.qi(qi).kind;
         if let Some(b) = self.buffer_mut(buf) {
-            b.has_qf_entry = if kind == Qflt::Quickfix { BUF_HAS_QF_ENTRY } else { BUF_HAS_LL_ENTRY };
+            b.has_qf_entry = if kind == Qflt::Quickfix {
+                BUF_HAS_QF_ENTRY
+            } else {
+                BUF_HAS_LL_ENTRY
+            };
         }
         buf
     }
@@ -1205,7 +1352,16 @@ impl Editor {
     /// `buflist_new(name, NULL, 0, BLN_NOOPT)`: the buffer of a file, or a new unlisted one.
     fn qf_buflist_new(&mut self, name: &str) -> usize {
         let path = super::fname(name);
-        if let Some(id) = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id) {
+        if let Some(id) = self
+            .all_buffers()
+            .iter()
+            .find(|b| {
+                b.path
+                    .as_deref()
+                    .is_some_and(|p| super::buffers::same_file(p, &path))
+            })
+            .map(|b| b.id)
+        {
             return id;
         }
         let id = self.buflist_add_path(path);
@@ -1216,12 +1372,23 @@ impl Editor {
 
     /// `qf_add_entry`: an entry at the end of a list. A buffer number is used as it is, else the buffer of `dir/fname`.
     #[allow(clippy::too_many_arguments)]
-    fn qf_add_entry(&mut self, qi: usize, qf_idx: usize, dir: Option<&str>, fname: Option<&str>, e: QfLine) {
+    fn qf_add_entry(
+        &mut self,
+        qi: usize,
+        qf_idx: usize,
+        dir: Option<&str>,
+        fname: Option<&str>,
+        e: QfLine,
+    ) {
         let mut e = e;
         let kind = self.qi(qi).kind;
         if e.fnum != 0 {
             if let Some(b) = self.buffer_mut(e.fnum) {
-                b.has_qf_entry |= if kind == Qflt::Quickfix { BUF_HAS_QF_ENTRY } else { BUF_HAS_LL_ENTRY };
+                b.has_qf_entry |= if kind == Qflt::Quickfix {
+                    BUF_HAS_QF_ENTRY
+                } else {
+                    BUF_HAS_LL_ENTRY
+                };
             }
         } else {
             e.fnum = self.qf_get_fnum(qi, qf_idx, dir, fname);
@@ -1229,7 +1396,10 @@ impl Editor {
         e.fname = None;
         if let Some(f) = fname {
             let full = super::script::docmd::fix_fname(f);
-            if let Some(ffname) = self.buffer(e.fnum).and_then(|b| b.path.as_ref()).map(|p| p.display().to_string())
+            if let Some(ffname) = self
+                .buffer(e.fnum)
+                .and_then(|b| b.path.as_ref())
+                .map(|p| p.display().to_string())
                 && !fnames_equal(&full, &ffname)
             {
                 e.fname = Some(path_try_shorten_fname(&full));
@@ -1269,7 +1439,16 @@ impl Editor {
     /// one past the last). For a buffer its local 'errorformat' is used when the global one is asked for. The count of entries, -1 for an
     /// error.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn qf_init_ext(&mut self, qi: usize, qf_idx: usize, src: Src, errorformat: Option<&str>, newlist: bool, title: Option<&str>, enc: Option<&str>) -> i64 {
+    pub(super) fn qf_init_ext(
+        &mut self,
+        qi: usize,
+        qf_idx: usize,
+        src: Src,
+        errorformat: Option<&str>,
+        newlist: bool,
+        title: Option<&str>,
+        enc: Option<&str>,
+    ) -> i64 {
         // Do not used the cached buffer, it may have been wiped out.
         self.qf.last_bufname = None;
         let reader = self.qf_read_lines(&src, enc);
@@ -1296,8 +1475,15 @@ impl Editor {
             // Use the local value of 'errorformat' if it's set.
             let efm = match (errorformat, &src) {
                 (None, Src::Buf(b, ..)) => {
-                    let local = self.buffer(*b).map(|b| b.opts.local_errorformat.clone()).unwrap_or_default();
-                    if local.is_empty() { self.global_opts.errorformat.clone() } else { local }
+                    let local = self
+                        .buffer(*b)
+                        .map(|b| b.opts.local_errorformat.clone())
+                        .unwrap_or_default();
+                    if local.is_empty() {
+                        self.global_opts.errorformat.clone()
+                    } else {
+                        local
+                    }
                 }
                 (None, _) => self.global_opts.errorformat.clone(),
                 (Some(e), _) => e.to_string(),
@@ -1385,19 +1571,38 @@ impl Editor {
     }
 
     /// `qf_init`: an error file into the quickfix list, or the location list of `win`.
-    fn qf_init(&mut self, win: Option<usize>, efile: &str, errorformat: Option<&str>, newlist: bool, title: &str, enc: Option<&str>) -> i64 {
+    fn qf_init(
+        &mut self,
+        win: Option<usize>,
+        efile: &str,
+        errorformat: Option<&str>,
+        newlist: bool,
+        title: &str,
+        enc: Option<&str>,
+    ) -> i64 {
         let qi = match win {
             None => self.ql_info(),
             Some(w) => self.ll_get_or_alloc_list(w),
         };
         let cur = self.qi(qi).curlist;
-        self.qf_init_ext(qi, cur, Src::File(efile), errorformat, newlist, Some(title), enc)
+        self.qf_init_ext(
+            qi,
+            cur,
+            Src::File(efile),
+            errorformat,
+            newlist,
+            Some(title),
+            enc,
+        )
     }
 }
 
 /// Whether a value of 'makeencoding' names Latin-1.
 fn is_latin1(enc: &str) -> bool {
-    matches!(enc.to_ascii_lowercase().replace('_', "-").as_str(), "latin1" | "latin-1" | "iso-8859-1" | "iso8859-1" | "iso-8859" | "iso8859")
+    matches!(
+        enc.to_ascii_lowercase().replace('_', "-").as_str(),
+        "latin1" | "latin-1" | "iso-8859-1" | "iso8859-1" | "iso-8859" | "iso8859"
+    )
 }
 
 /// The bytes of a line given as a String or a List item, at most `LINE_MAXLEN - 1` (`qf_grow_linebuf`).
@@ -1421,17 +1626,29 @@ fn is_printc(c: u8) -> bool {
 
 /// A char of an error message, as `%c` of `semsg` writes it.
 fn printable(c: u8) -> String {
-    if c == 0 { String::new() } else { (c as char).to_string() }
+    if c == 0 {
+        String::new()
+    } else {
+        (c as char).to_string()
+    }
 }
 
 /// `concat_fnames(dir, fname, true)`.
 pub(super) fn concat_fnames(dir: &str, fname: &str) -> String {
-    if dir.is_empty() || dir.ends_with('/') { format!("{dir}{fname}") } else { format!("{dir}/{fname}") }
+    if dir.is_empty() || dir.ends_with('/') {
+        format!("{dir}{fname}")
+    } else {
+        format!("{dir}/{fname}")
+    }
 }
 
 /// `path_fnamecmp`: the names compared as the file system does (case ignored on macOS and Windows, as 'fileignorecase').
 fn fnames_equal(a: &str, b: &str) -> bool {
-    if cfg!(any(target_os = "macos", windows)) { a.to_lowercase() == b.to_lowercase() } else { a == b }
+    if cfg!(any(target_os = "macos", windows)) {
+        a.to_lowercase() == b.to_lowercase()
+    } else {
+        a == b
+    }
 }
 
 /// `path_try_shorten_fname`: a full name under the current directory without it.
@@ -1447,7 +1664,9 @@ fn qf_push_dir(dirbuf: &str, stack: &mut Vec<String>, is_file_stack: bool) -> Op
         return Some(dirbuf.to_string());
     }
     // Okay we don't have an absolute path.  dirbuf must be a subdir of one of the directories on the stack.  Let's search...
-    let found = stack.iter().position(|d| std::path::Path::new(&concat_fnames(d, dirbuf)).is_dir());
+    let found = stack
+        .iter()
+        .position(|d| std::path::Path::new(&concat_fnames(d, dirbuf)).is_dir());
     match found {
         Some(k) => {
             let dirname = concat_fnames(&stack[k], dirbuf);
@@ -1479,7 +1698,8 @@ fn qf_guess_filepath(l: &mut QfList, filename: &str) -> Option<String> {
     if l.dir_stack.is_empty() {
         return None;
     }
-    let k = (1..l.dir_stack.len()).find(|&k| std::path::Path::new(&concat_fnames(&l.dir_stack[k], filename)).exists());
+    let k = (1..l.dir_stack.len())
+        .find(|&k| std::path::Path::new(&concat_fnames(&l.dir_stack[k], filename)).exists());
     // clean up all dirs we already left
     let end = k.unwrap_or(l.dir_stack.len());
     l.dir_stack.drain(1..end);
@@ -1497,7 +1717,11 @@ pub(super) fn qf_types(c: u8, nr: i64) -> String {
         0 | 1 => String::new(),
         c => format!(" {}", c as char),
     };
-    if nr <= 0 { p } else { format!("{p} {:>3}", nr as i32) }
+    if nr <= 0 {
+        p
+    } else {
+        format!("{p} {:>3}", nr as i32)
+    }
 }
 
 /// `qf_fmt_text`: the line breaks of a message become one blank, with the blanks after them.
@@ -1545,7 +1769,9 @@ fn get_list_range(s: &str, n1: &mut i64, n2: &mut i64) -> Option<usize> {
         if d == 0 {
             return (0, if neg { 1 } else { 0 });
         }
-        let v = s[st..st + d].bytes().fold(0i64, |a, c| a.saturating_mul(10).saturating_add(i64::from(c - b'0')));
+        let v = s[st..st + d].bytes().fold(0i64, |a, c| {
+            a.saturating_mul(10).saturating_add(i64::from(c - b'0'))
+        });
         (if neg { -v } else { v }, st + d)
     };
     let mut p = s.len() - skipwhite(s).len();
@@ -1593,7 +1819,8 @@ impl Editor {
             }
             None => self.qf.stacks.contains_key(&QF_STACK).then_some(QF_STACK),
         };
-        qi.and_then(|q| self.qf.stacks.get(&q)).is_some_and(|q| q.lists.iter().any(|l| l.id == qf_id))
+        qi.and_then(|q| self.qf.stacks.get(&q))
+            .is_some_and(|q| q.lists.iter().any(|l| l.id == qf_id))
     }
 
     /// `qf_get_entry`: the entry `errornr` (for no direction) or the `errornr`th valid one in direction `dir`, as `(ptr, index)`; none
@@ -1659,7 +1886,14 @@ impl Editor {
     }
 
     /// `qf_jump_newwin`: goes to an entry of the current list of `qi`, in a new window for `newwin`.
-    pub(super) fn qf_jump_newwin(&mut self, qi: usize, dir: Dir, errornr: i64, forceit: bool, newwin: bool) {
+    pub(super) fn qf_jump_newwin(
+        &mut self,
+        qi: usize,
+        dir: Dir,
+        errornr: i64,
+        forceit: bool,
+        newwin: bool,
+    ) {
         let old_swb = self.global_opts.switchbuf.clone();
         let old_key_typed = self.key_typed;
         if self.qi(qi).stack_empty() || self.qi(qi).cur_empty() {
@@ -1676,7 +1910,9 @@ impl Editor {
         let (mut ptr, mut index) = (old_ptr, old_index);
         let mut keep = true;
         'theend: {
-            let Some((p, i)) = self.qf_get_entry(&l, errornr, dir) else { break 'theend };
+            let Some((p, i)) = self.qf_get_entry(&l, errornr, dir) else {
+                break 'theend;
+            };
             (ptr, index) = (p, i);
             {
                 let c = self.qi_mut(qi).cur_mut();
@@ -1687,7 +1923,8 @@ impl Editor {
             let prev_winid = self.win.id;
             let mut opened_window = false;
             let entry = l.items[ptr].clone();
-            let mut retval = self.qf_jump_open_window(qi, curlist, ptr, &entry, newwin, &mut opened_window);
+            let mut retval =
+                self.qf_jump_open_window(qi, curlist, ptr, &entry, newwin, &mut opened_window);
             if retval == Jr::Fail {
                 (ptr, index) = (old_ptr, old_index);
                 break 'theend;
@@ -1699,7 +1936,17 @@ impl Editor {
             if retval == Jr::NotDone {
                 break 'theend;
             }
-            retval = self.qf_jump_to_buffer(qi, ptr, index, &entry, forceit, prev_winid, &mut opened_window, old_key_typed, print_message);
+            retval = self.qf_jump_to_buffer(
+                qi,
+                ptr,
+                index,
+                &entry,
+                forceit,
+                prev_winid,
+                &mut opened_window,
+                old_key_typed,
+                print_message,
+            );
             if retval == Jr::Abort {
                 // Quickfix/location list was modified by an autocmd
                 keep = false;
@@ -1729,14 +1976,31 @@ impl Editor {
     }
 
     /// `qf_jump_open_window`: in the window of a list another window is used (or opened) to show the file.
-    fn qf_jump_open_window(&mut self, qi: usize, curlist: usize, ptr: usize, entry: &QfLine, newwin: bool, opened_window: &mut bool) -> Jr {
+    fn qf_jump_open_window(
+        &mut self,
+        qi: usize,
+        curlist: usize,
+        ptr: usize,
+        entry: &QfLine,
+        newwin: bool,
+        opened_window: &mut bool,
+    ) -> Jr {
         let (tick, kind) = {
             let l = &self.qi(qi).lists[curlist];
             (l.changedtick, l.kind)
         };
-        let changed = |e: &Editor| !e.qi_exists(qi) || e.qi(qi).curlist != curlist || e.qi(qi).cur().changedtick != tick || e.qi(qi).cur().items.len() <= ptr;
+        let changed = |e: &Editor| {
+            !e.qi_exists(qi)
+                || e.qi(qi).curlist != curlist
+                || e.qi(qi).cur().changedtick != tick
+                || e.qi(qi).cur().items.len() <= ptr
+        };
         if changed(self) {
-            self.error(if kind == Qflt::Quickfix { E_QF_CHANGED } else { E_LL_CHANGED });
+            self.error(if kind == Qflt::Quickfix {
+                E_QF_CHANGED
+            } else {
+                E_LL_CHANGED
+            });
             return Jr::Abort;
         }
         // If currently in the quickfix window, find another window to show the file.
@@ -1750,7 +2014,11 @@ impl Editor {
             }
         }
         if changed(self) {
-            self.error(if kind == Qflt::Quickfix { E_QF_CHANGED } else { E_LL_CHANGED });
+            self.error(if kind == Qflt::Quickfix {
+                E_QF_CHANGED
+            } else {
+                E_LL_CHANGED
+            });
             return Jr::Abort;
         }
         Jr::Ok
@@ -1758,7 +2026,18 @@ impl Editor {
 
     /// `qf_jump_to_buffer`: the file of the entry, then its line, the folds and the message.
     #[allow(clippy::too_many_arguments)]
-    fn qf_jump_to_buffer(&mut self, qi: usize, ptr: usize, index: usize, entry: &QfLine, forceit: bool, prev_winid: usize, opened_window: &mut bool, openfold: bool, print_message: bool) -> Jr {
+    fn qf_jump_to_buffer(
+        &mut self,
+        qi: usize,
+        ptr: usize,
+        index: usize,
+        entry: &QfLine,
+        forceit: bool,
+        prev_winid: usize,
+        opened_window: &mut bool,
+        openfold: bool,
+        print_message: bool,
+    ) -> Jr {
         let old_curbuf = self.buf.id;
         let old_lnum = self.win.line;
         let mut retval = Jr::Ok;
@@ -1772,8 +2051,19 @@ impl Editor {
         if self.buf.id == old_curbuf {
             self.set_jump();
         }
-        self.qf_jump_goto_line(entry.lnum, entry.col, entry.viscol, entry.pattern.as_deref());
-        if self.global_opts.foldopen.split(',').any(|f| f == "quickfix" || f == "all") && openfold {
+        self.qf_jump_goto_line(
+            entry.lnum,
+            entry.col,
+            entry.viscol,
+            entry.pattern.as_deref(),
+        );
+        if self
+            .global_opts
+            .foldopen
+            .split(',')
+            .any(|f| f == "quickfix" || f == "all")
+            && openfold
+        {
             self.fold_open_cursor();
         }
         if print_message {
@@ -1783,7 +2073,15 @@ impl Editor {
     }
 
     /// `qf_jump_edit_buffer`.
-    fn qf_jump_edit_buffer(&mut self, qi: usize, ptr: usize, entry: &QfLine, forceit: bool, prev_winid: usize, opened_window: &mut bool) -> Jr {
+    fn qf_jump_edit_buffer(
+        &mut self,
+        qi: usize,
+        ptr: usize,
+        entry: &QfLine,
+        forceit: bool,
+        prev_winid: usize,
+        opened_window: &mut bool,
+    ) -> Jr {
         let (curlist, tick, kind, save_id) = {
             let q = self.qi(qi);
             (q.curlist, q.cur().changedtick, q.kind, q.cur().id)
@@ -1796,7 +2094,9 @@ impl Editor {
                 self.error(super::ex::WINFIXBUF);
                 return Jr::Fail;
             }
-            if let Some(p) = self.prevwin.filter(|&p| self.window_by_id(p).is_some_and(|w| !w.opts.winfixbuf) && !self.win_shows_qf(p)) {
+            if let Some(p) = self.prevwin.filter(|&p| {
+                self.window_by_id(p).is_some_and(|w| !w.opts.winfixbuf) && !self.win_shows_qf(p)
+            }) {
                 // 'winfixbuf' is set; attempt to change to a window without it that isn't a quickfix/location list window.
                 self.win_enter(p);
             }
@@ -1815,7 +2115,10 @@ impl Editor {
             retval = self.qf_buflist_getfile(fnum, forceit);
         }
         // If a location list, check whether the associated window is still present.
-        if kind == Qflt::Location && self.window_by_id(prev_winid).is_none() && self.win.llist != Some(qi) {
+        if kind == Qflt::Location
+            && self.window_by_id(prev_winid).is_none()
+            && self.win.llist != Some(qi)
+        {
             self.error("E924: Current window was closed");
             *opened_window = false;
             return Jr::Abort;
@@ -1825,8 +2128,16 @@ impl Editor {
             return Jr::Abort;
         }
         // Check if the list was changed.  The pointers may happen to be identical, thus also check qf_changedtick.
-        if !self.qi_exists(qi) || self.qi(qi).curlist != curlist || self.qi(qi).cur().changedtick != tick || self.qi(qi).cur().items.len() <= ptr {
-            self.error(if kind == Qflt::Quickfix { E_QF_CHANGED } else { E_LL_CHANGED });
+        if !self.qi_exists(qi)
+            || self.qi(qi).curlist != curlist
+            || self.qi(qi).cur().changedtick != tick
+            || self.qi(qi).cur().items.len() <= ptr
+        {
+            self.error(if kind == Qflt::Quickfix {
+                E_QF_CHANGED
+            } else {
+                E_LL_CHANGED
+            });
             return Jr::Abort;
         }
         if retval { Jr::Ok } else { Jr::Fail }
@@ -1850,7 +2161,8 @@ impl Editor {
         let swb = self.global_opts.switchbuf.clone();
         let has = |f: &str| swb.split(',').any(|x| x == f);
         // If 'switchbuf' contains "split", "vsplit" or "newtab" and the current buffer isn't empty: open new tab or window
-        if wp.is_none() && (has("split") || has("vsplit") || has("newtab")) && !self.buf_is_empty() {
+        if wp.is_none() && (has("split") || has("vsplit") || has("newtab")) && !self.buf_is_empty()
+        {
             if has("newtab") {
                 self.tabpage_new();
             } else {
@@ -1910,7 +2222,9 @@ impl Editor {
                 // Move the cursor to the first line in the buffer
                 let re = match pat.strip_prefix("^\\V").and_then(|p| p.strip_suffix("\\$")) {
                     // The pattern of `%s`: the line as it is.
-                    Some(lit) if !lit.contains('\\') => piece_tree::Regex::new(&format!("(?m)^{}$", regex::escape(lit))).ok(),
+                    Some(lit) if !lit.contains('\\') => {
+                        piece_tree::Regex::new(&format!("(?m)^{}$", regex::escape(lit))).ok()
+                    }
                     _ => super::script::searchfuncs::search_regex(self, pat),
                 };
                 let Some(re) = re else { return };
@@ -1933,7 +2247,14 @@ impl Editor {
     }
 
     /// `qf_jump_print_msg`: `(N of M): text`.
-    fn qf_jump_print_msg(&mut self, qi: usize, index: usize, entry: &QfLine, old_curbuf: usize, old_lnum: usize) {
+    fn qf_jump_print_msg(
+        &mut self,
+        qi: usize,
+        index: usize,
+        entry: &QfLine,
+        old_curbuf: usize,
+        old_lnum: usize,
+    ) {
         let count = self.qi(qi).cur().items.len();
         let msg = format!(
             "({index} of {count}){}{}: {}",
@@ -1958,12 +2279,16 @@ impl Editor {
 
     /// `qf_find_win_with_loclist`: a window that is not a list window and uses stack `ll`.
     pub(super) fn qf_find_win_with_loclist(&self, ll: usize) -> Option<usize> {
-        self.window_ids().into_iter().find(|&w| self.window_by_id(w).is_some_and(|x| x.llist == Some(ll)) && !self.win_shows_qf(w))
+        self.window_ids().into_iter().find(|&w| {
+            self.window_by_id(w).is_some_and(|x| x.llist == Some(ll)) && !self.win_shows_qf(w)
+        })
     }
 
     /// `bt_normal` of the buffer of window `w`.
     fn win_bt_normal(&self, w: usize) -> bool {
-        self.window_by_id(w).and_then(|w| self.buffer(w.buf)).is_some_and(|b| b.opts.buftype.is_empty())
+        self.window_by_id(w)
+            .and_then(|w| self.buffer(w.buf))
+            .is_some_and(|b| b.opts.buftype.is_empty())
     }
 
     /// `win_set_loclist`.
@@ -2000,11 +2325,20 @@ impl Editor {
     }
 
     /// `qf_goto_win_with_ll_file`.
-    fn qf_goto_win_with_ll_file(&mut self, use_win: Option<usize>, fnum: usize, ll_ref: Option<usize>) {
+    fn qf_goto_win_with_ll_file(
+        &mut self,
+        use_win: Option<usize>,
+        fnum: usize,
+        ll_ref: Option<usize>,
+    ) {
         let wins = self.window_ids();
         let win = use_win.unwrap_or_else(|| {
             // Find the window showing the selected file in the current tab page.
-            if let Some(w) = wins.iter().copied().find(|&w| self.window_by_id(w).is_some_and(|x| x.buf == fnum)) {
+            if let Some(w) = wins
+                .iter()
+                .copied()
+                .find(|&w| self.window_by_id(w).is_some_and(|x| x.buf == fnum))
+            {
                 return w;
             }
             // Find a previous usable window
@@ -2044,8 +2378,15 @@ impl Editor {
             if self.is_qf_window(wins[k]) {
                 // Didn't find it, go to the window before the quickfix window, unless 'switchbuf' contains 'uselast': in this case we try
                 // to jump to the previously used window first.
-                let uselast = self.global_opts.switchbuf.split(',').any(|f| f == "uselast");
-                if let Some(p) = self.prevwin.filter(|&p| uselast && self.window_by_id(p).is_some_and(|w| !w.opts.winfixbuf)) {
+                let uselast = self
+                    .global_opts
+                    .switchbuf
+                    .split(',')
+                    .any(|f| f == "uselast");
+                if let Some(p) = self
+                    .prevwin
+                    .filter(|&p| uselast && self.window_by_id(p).is_some_and(|w| !w.opts.winfixbuf))
+                {
                     break p;
                 } else if let Some(a) = altwin {
                     break a;
@@ -2056,7 +2397,12 @@ impl Editor {
                 }
             }
             // Remember a usable window.
-            if altwin.is_none() && self.window_by_id(wins[k]).is_some_and(|w| !w.opts.previewwindow && !w.opts.winfixbuf) && self.win_bt_normal(wins[k]) {
+            if altwin.is_none()
+                && self
+                    .window_by_id(wins[k])
+                    .is_some_and(|w| !w.opts.previewwindow && !w.opts.winfixbuf)
+                && self.win_bt_normal(wins[k])
+            {
                 altwin = Some(wins[k]);
             }
         };
@@ -2064,7 +2410,12 @@ impl Editor {
     }
 
     /// `qf_jump_to_usable_window`: from a list window, to a window for file `fnum` (a new one for `newwin`).
-    fn qf_jump_to_usable_window(&mut self, fnum: usize, newwin: bool, opened_window: &mut bool) -> bool {
+    fn qf_jump_to_usable_window(
+        &mut self,
+        fnum: usize,
+        newwin: bool,
+        opened_window: &mut bool,
+    ) -> bool {
         // If opening a new window, then don't use the location list referred by the current window.  Otherwise two windows will refer to
         // the same location list.
         let ll_ref = if newwin { None } else { self.win.llist_ref };
@@ -2105,7 +2456,9 @@ impl Editor {
 
     /// `qf_list`: `:clist`, `:llist`.
     pub(super) fn qf_list(&mut self, loclist: bool, forceit: bool, arg: &str) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         if self.qi(qi).stack_empty() || self.qi(qi).cur_empty() {
             self.error(E_NO_ERRORS);
             return;
@@ -2153,7 +2506,8 @@ impl Editor {
                 // `qf_list_entry`.
                 let module = q.module.as_deref().filter(|m| !m.is_empty());
                 let fname = if module.is_none() && q.fnum != 0 {
-                    self.buffer(q.fnum).and_then(|b| q.fname.clone().or_else(|| b.path_name()))
+                    self.buffer(q.fnum)
+                        .and_then(|b| q.fname.clone().or_else(|| b.path_name()))
                 } else {
                     None
                 };
@@ -2184,7 +2538,11 @@ impl Editor {
                 if q.lnum != 0 {
                     row.push(':');
                 }
-                let mut g = if q.lnum != 0 { qf_range_text(q) } else { String::new() };
+                let mut g = if q.lnum != 0 {
+                    qf_range_text(q)
+                } else {
+                    String::new()
+                };
                 g.push_str(&qf_types(q.typ, q.nr));
                 row.push_str(&g);
                 row.push(':');
@@ -2197,14 +2555,26 @@ impl Editor {
                 tails.push(row.clone());
                 // Remove newlines and leading whitespace from the text.  For an unrecognized line keep the indent, the compiler may mark a
                 // word with ^^^^.
-                let t = qf_fmt_text(if fname.is_some() || q.lnum != 0 { skipwhite(&q.text) } else { &q.text });
-                row.push_str(&super::ex::msg_prt_line(&t, self.win.opts.list, self.buf.opts.tabs(), &lcs));
+                let t = qf_fmt_text(if fname.is_some() || q.lnum != 0 {
+                    skipwhite(&q.text)
+                } else {
+                    &q.text
+                });
+                row.push_str(&super::ex::msg_prt_line(
+                    &t,
+                    self.win.opts.list,
+                    self.buf.opts.tabs(),
+                    &lcs,
+                ));
                 rows.push(row);
             }
         }
         let filter = self.scripts.cmod_filter.take();
         if !rows.is_empty() {
-            self.info_rows_paged_at_col(format!("\n{}", rows.join("\n")), super::messages::AfterQ::Lines(tails));
+            self.info_rows_paged_at_col(
+                format!("\n{}", rows.join("\n")),
+                super::messages::AfterQ::Lines(tails),
+            );
         }
         self.scripts.cmod_filter = filter;
     }
@@ -2213,8 +2583,15 @@ impl Editor {
     fn qf_msg(&mut self, qi: usize, which: usize, lead: &str) {
         let q = self.qi(qi);
         // (An empty stack has an empty first list in Neovim's array.)
-        let (count, title) = q.lists.get(which).map_or((0, None), |l| (l.items.len(), l.title.as_ref()));
-        let mut buf = format!("{lead}error list {} of {}; {count} errors ", which + 1, q.lists.len());
+        let (count, title) = q
+            .lists
+            .get(which)
+            .map_or((0, None), |l| (l.items.len(), l.title.as_ref()));
+        let mut buf = format!(
+            "{lead}error list {} of {}; {count} errors ",
+            which + 1,
+            q.lists.len()
+        );
         if let Some(t) = title {
             while buf.len() < 34 {
                 buf.push(' ');
@@ -2222,13 +2599,19 @@ impl Editor {
             buf.push_str(t);
         }
         let room = self.cols.saturating_sub(1);
-        let buf = if super::messages::cells(&buf) > room { super::messages::trunc_string(&buf, room) } else { buf };
+        let buf = if super::messages::cells(&buf) > room {
+            super::messages::trunc_string(&buf, room)
+        } else {
+            buf
+        };
         self.info(buf);
     }
 
     /// `qf_age`: `:colder`, `:cnewer`, `:lolder`, `:lnewer`.
     pub(super) fn qf_age(&mut self, loclist: bool, older: bool, count: Option<i64>) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         let mut count = count.unwrap_or(1);
         while count > 0 {
             count -= 1;
@@ -2287,8 +2670,20 @@ impl Editor {
     /// `qf_mark_adjust`: the entries of buffer `buf` in the quickfix stack (for no window) or the location lists of `win` follow a change
     /// of lines `line1..=line2` (1-based); `amount` `None` is `MAXLNUM`, the lines are gone.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn qf_mark_adjust(&mut self, buf: usize, has_flag: u8, win: Option<usize>, line1: i64, line2: i64, amount: Option<i64>, amount_after: i64) -> bool {
-        if self.buffer(buf).is_none_or(|b| b.has_qf_entry & has_flag == 0) {
+    pub(super) fn qf_mark_adjust(
+        &mut self,
+        buf: usize,
+        has_flag: u8,
+        win: Option<usize>,
+        line1: i64,
+        line2: i64,
+        amount: Option<i64>,
+        amount_after: i64,
+    ) -> bool {
+        if self
+            .buffer(buf)
+            .is_none_or(|b| b.has_qf_entry & has_flag == 0)
+        {
             return false;
         }
         let qi = match win {
@@ -2298,7 +2693,9 @@ impl Editor {
                 None => return false,
             },
         };
-        let Some(q) = self.qf.stacks.get_mut(&qi) else { return false };
+        let Some(q) = self.qf.stacks.get_mut(&qi) else {
+            return false;
+        };
         let mut found_one = false;
         for l in &mut q.lists {
             for e in &mut l.items {
@@ -2320,16 +2717,38 @@ impl Editor {
 
     /// The `qf_mark_adjust` calls of `mark_adjust_internal`: the quickfix stack, then the location lists of the windows (a flag that no
     /// entry is left is cleared).
-    pub(super) fn qf_mark_adjust_all(&mut self, line1: i64, line2: i64, amount: Option<i64>, amount_after: i64) {
+    pub(super) fn qf_mark_adjust_all(
+        &mut self,
+        line1: i64,
+        line2: i64,
+        amount: Option<i64>,
+        amount_after: i64,
+    ) {
         let buf = self.buf.id;
         // quickfix marks
-        if !self.qf_mark_adjust(buf, BUF_HAS_QF_ENTRY, None, line1, line2, amount, amount_after) {
+        if !self.qf_mark_adjust(
+            buf,
+            BUF_HAS_QF_ENTRY,
+            None,
+            line1,
+            line2,
+            amount,
+            amount_after,
+        ) {
             self.buf.has_qf_entry &= !BUF_HAS_QF_ENTRY;
         }
         // location lists
         let mut found_one = false;
         for w in self.win_list() {
-            found_one |= self.qf_mark_adjust(buf, BUF_HAS_LL_ENTRY, Some(w), line1, line2, amount, amount_after);
+            found_one |= self.qf_mark_adjust(
+                buf,
+                BUF_HAS_LL_ENTRY,
+                Some(w),
+                line1,
+                line2,
+                amount,
+                amount_after,
+            );
         }
         if !found_one {
             self.buf.has_qf_entry &= !BUF_HAS_LL_ENTRY;
@@ -2340,12 +2759,19 @@ impl Editor {
 
     /// `qf_get_size`: the entries of the current list of the command, for `ADDR_QUICKFIX`.
     pub(super) fn qf_get_size(&mut self, loclist: bool) -> usize {
-        self.qf_cmd_get_stack(loclist, false).filter(|&q| !self.qi(q).stack_empty()).map_or(0, |q| self.qi(q).cur().items.len())
+        self.qf_cmd_get_stack(loclist, false)
+            .filter(|&q| !self.qi(q).stack_empty())
+            .map_or(0, |q| self.qi(q).cur().items.len())
     }
 
     /// `qf_get_valid_size`: the valid entries (`:cdo`), or the files of them (`:cfdo`).
     pub(super) fn qf_get_valid_size(&mut self, loclist: bool, fdo: bool) -> usize {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, false).filter(|&q| !self.qi(q).stack_empty()) else { return 0 };
+        let Some(qi) = self
+            .qf_cmd_get_stack(loclist, false)
+            .filter(|&q| !self.qi(q).stack_empty())
+        else {
+            return 0;
+        };
         let mut prev_fnum = 0;
         let mut sz = 0;
         for e in &self.qi(qi).cur().items {
@@ -2364,12 +2790,19 @@ impl Editor {
 
     /// `qf_get_cur_idx`.
     pub(super) fn qf_get_cur_idx(&mut self, loclist: bool) -> usize {
-        self.qf_cmd_get_stack(loclist, false).filter(|&q| !self.qi(q).stack_empty()).map_or(0, |q| self.qi(q).cur().index)
+        self.qf_cmd_get_stack(loclist, false)
+            .filter(|&q| !self.qi(q).stack_empty())
+            .map_or(0, |q| self.qi(q).cur().index)
     }
 
     /// `qf_get_cur_valid_idx`: the number of the current entry among the valid ones (or of its file for `fdo`); 1 for none.
     pub(super) fn qf_get_cur_valid_idx(&mut self, loclist: bool, fdo: bool) -> usize {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, false).filter(|&q| !self.qi(q).stack_empty()) else { return 1 };
+        let Some(qi) = self
+            .qf_cmd_get_stack(loclist, false)
+            .filter(|&q| !self.qi(q).stack_empty())
+        else {
+            return 1;
+        };
         let l = self.qi(qi).cur();
         // Check if the list has valid errors.
         if !l.has_valid_entries() {
@@ -2394,8 +2827,16 @@ impl Editor {
     }
 
     /// `ex_cc`: `:cc`, `:crewind`, `:cfirst`, `:clast`, their `l` forms, and the jumps of `:cdo` and `:cfdo` (`fdo`).
-    pub(super) fn ex_cc(&mut self, name: &str, loclist: bool, forceit: bool, count: Option<(i64, i64)>) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+    pub(super) fn ex_cc(
+        &mut self,
+        name: &str,
+        loclist: bool,
+        forceit: bool,
+        count: Option<(i64, i64)>,
+    ) {
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         let mut errornr = match (count, name) {
             (Some((_, l2)), _) => l2,
             (None, "cc" | "ll") => 0,
@@ -2406,14 +2847,26 @@ impl Editor {
         if matches!(name, "cdo" | "ldo" | "cfdo" | "lfdo") {
             let n = count.map_or(1, |(l1, _)| l1.max(0) as usize);
             let fdo = matches!(name, "cfdo" | "lfdo");
-            errornr = if self.qi(qi).stack_empty() { 1 } else { qf_get_nth_valid_entry(self.qi(qi).cur(), n, fdo) as i64 };
+            errornr = if self.qi(qi).stack_empty() {
+                1
+            } else {
+                qf_get_nth_valid_entry(self.qi(qi).cur(), n, fdo) as i64
+            };
         }
         self.qf_jump(qi, Dir::None, errornr, forceit);
     }
 
     /// `ex_cnext`: `:cnext`, `:cNext`, `:cprevious`, `:cnfile`, `:cNfile`, `:cpfile`, their `l` forms, and the steps of `:cdo` and `:cfdo`.
-    pub(super) fn ex_cnext(&mut self, name: &str, loclist: bool, forceit: bool, count: Option<i64>) {
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+    pub(super) fn ex_cnext(
+        &mut self,
+        name: &str,
+        loclist: bool,
+        forceit: bool,
+        count: Option<i64>,
+    ) {
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         let is_do = matches!(name, "cdo" | "ldo" | "cfdo" | "lfdo");
         let errornr = match count {
             Some(n) if !is_do => n,
@@ -2437,12 +2890,18 @@ impl Editor {
         }
         let loclist = name.starts_with('l');
         // Check whether the current buffer has any quickfix entries
-        let flag = if loclist { BUF_HAS_LL_ENTRY } else { BUF_HAS_QF_ENTRY };
+        let flag = if loclist {
+            BUF_HAS_LL_ENTRY
+        } else {
+            BUF_HAS_QF_ENTRY
+        };
         if self.buf.has_qf_entry & flag == 0 {
             self.error(E_NO_ERRORS);
             return;
         }
-        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else { return };
+        let Some(qi) = self.qf_cmd_get_stack(loclist, true) else {
+            return;
+        };
         if self.qi(qi).stack_empty() || !self.qi(qi).cur().has_valid_entries() {
             self.error(E_NO_ERRORS);
             return;
@@ -2451,8 +2910,18 @@ impl Editor {
         let forward = matches!(&name[1..], "below" | "after");
         let linewise = matches!(&name[1..], "below" | "above");
         // A quickfix entry column number is 1 based whereas cursor column number is 0 based. Adjust the column number.
-        let pos = (self.win.line as i64 + 1, self.line_byte(self.win.line, self.win.col) as i64 + 1);
-        let errornr = qf_find_nth_adj_entry(self.qi(qi).cur(), self.buf.id, pos, count.unwrap_or(0), forward, linewise);
+        let pos = (
+            self.win.line as i64 + 1,
+            self.line_byte(self.win.line, self.win.col) as i64 + 1,
+        );
+        let errornr = qf_find_nth_adj_entry(
+            self.qi(qi).cur(),
+            self.buf.id,
+            pos,
+            count.unwrap_or(0),
+            forward,
+            linewise,
+        );
         if errornr > 0 {
             self.qf_jump(qi, Dir::None, errornr as i64, false);
         } else {
@@ -2498,12 +2967,43 @@ fn qf_get_nth_valid_entry(l: &QfList, n: usize, fdo: bool) -> usize {
 
 /// `qf_find_nth_adj_entry`: the number of the `n`th entry after (or before) position `pos` (line, 1-based byte column) in buffer `bnr`;
 /// 0 for none.
-fn qf_find_nth_adj_entry(l: &QfList, bnr: usize, pos: (i64, i64), n: i64, forward: bool, linewise: bool) -> usize {
+fn qf_find_nth_adj_entry(
+    l: &QfList,
+    bnr: usize,
+    pos: (i64, i64),
+    n: i64,
+    forward: bool,
+    linewise: bool,
+) -> usize {
     let it = &l.items;
-    let after = |q: &QfLine| if linewise { q.lnum > pos.0 } else { q.lnum > pos.0 || (q.lnum == pos.0 && q.col > pos.1) };
-    let before = |q: &QfLine| if linewise { q.lnum < pos.0 } else { q.lnum < pos.0 || (q.lnum == pos.0 && q.col < pos.1) };
-    let on_or_after = |q: &QfLine| if linewise { q.lnum >= pos.0 } else { q.lnum > pos.0 || (q.lnum == pos.0 && q.col >= pos.1) };
-    let on_or_before = |q: &QfLine| if linewise { q.lnum <= pos.0 } else { q.lnum < pos.0 || (q.lnum == pos.0 && q.col <= pos.1) };
+    let after = |q: &QfLine| {
+        if linewise {
+            q.lnum > pos.0
+        } else {
+            q.lnum > pos.0 || (q.lnum == pos.0 && q.col > pos.1)
+        }
+    };
+    let before = |q: &QfLine| {
+        if linewise {
+            q.lnum < pos.0
+        } else {
+            q.lnum < pos.0 || (q.lnum == pos.0 && q.col < pos.1)
+        }
+    };
+    let on_or_after = |q: &QfLine| {
+        if linewise {
+            q.lnum >= pos.0
+        } else {
+            q.lnum > pos.0 || (q.lnum == pos.0 && q.col >= pos.1)
+        }
+    };
+    let on_or_before = |q: &QfLine| {
+        if linewise {
+            q.lnum <= pos.0
+        } else {
+            q.lnum < pos.0 || (q.lnum == pos.0 && q.col <= pos.1)
+        }
+    };
     // `qf_find_first_entry_on_line`.
     let first_on_line = |mut k: usize| {
         while k > 0 && it[k].fnum == it[k - 1].fnum && it[k].lnum == it[k - 1].lnum {
@@ -2512,7 +3012,9 @@ fn qf_find_nth_adj_entry(l: &QfList, bnr: usize, pos: (i64, i64), n: i64, forwar
         k
     };
     // `qf_find_closest_entry`: find the first entry in this file
-    let Some(mut k) = it.iter().position(|q| q.fnum == bnr) else { return 0 };
+    let Some(mut k) = it.iter().position(|q| q.fnum == bnr) else {
+        return 0;
+    };
     if forward {
         // `qf_find_entry_after_pos`.
         if !after(&it[k]) {
@@ -2550,7 +3052,10 @@ fn qf_find_nth_adj_entry(l: &QfList, bnr: usize, pos: (i64, i64), n: i64, forwar
                 let first = k;
                 if linewise {
                     // Treat all the entries on the same line in this file as one
-                    while k + 1 < it.len() && it[k].fnum == it[k + 1].fnum && it[k].lnum == it[k + 1].lnum {
+                    while k + 1 < it.len()
+                        && it[k].fnum == it[k + 1].fnum
+                        && it[k].lnum == it[k + 1].lnum
+                    {
                         k += 1;
                     }
                 }
@@ -2639,9 +3144,23 @@ impl Editor {
     /// `apply_autocmds(EVENT_QUICKFIXCMDPRE/POST, name, fname, force, curbuf)`.
     fn qf_cmd_event(&mut self, pre: bool, au_name: &str, with_fname: bool) -> bool {
         use super::script::auevents::{EVENT_QUICKFIXCMDPOST, EVENT_QUICKFIXCMDPRE};
-        let fname = if with_fname { self.curbuf_fname() } else { None };
+        let fname = if with_fname {
+            self.curbuf_fname()
+        } else {
+            None
+        };
         let b = self.buf.id;
-        self.apply_autocmds(if pre { EVENT_QUICKFIXCMDPRE } else { EVENT_QUICKFIXCMDPOST }, Some(au_name), fname.as_deref(), with_fname, Some(b))
+        self.apply_autocmds(
+            if pre {
+                EVENT_QUICKFIXCMDPRE
+            } else {
+                EVENT_QUICKFIXCMDPOST
+            },
+            Some(au_name),
+            fname.as_deref(),
+            with_fname,
+            Some(b),
+        )
     }
 
     /// `grep_internal`: `:grep` with 'grepprg' `internal` is `:vimgrep`.
@@ -2651,7 +3170,11 @@ impl Editor {
 
     /// The 'grepprg' of the current buffer.
     fn grepprg(&self) -> String {
-        if self.buf.opts.local_grepprg.is_empty() { self.global_opts.grepprg.clone() } else { self.buf.opts.local_grepprg.clone() }
+        if self.buf.opts.local_grepprg.is_empty() {
+            self.global_opts.grepprg.clone()
+        } else {
+            self.buf.opts.local_grepprg.clone()
+        }
     }
 
     /// `replace_makeprg`: the line of `:make` and `:grep` is 'makeprg' or 'grepprg' with `$*` replaced by the argument (or the argument
@@ -2671,7 +3194,11 @@ impl Editor {
         };
         let arg = skipwhite(arg);
         // Replace $* by given arguments
-        let cmd = if program.contains("$*") { program.replace("$*", arg) } else { format!("{program} {arg}") };
+        let cmd = if program.contains("$*") {
+            program.replace("$*", arg)
+        } else {
+            format!("{program} {arg}")
+        };
         Some(cmd)
     }
 
@@ -2685,7 +3212,9 @@ impl Editor {
             }
             return name;
         }
-        let Some(p) = mef.find("##") else { return Some(mef) };
+        let Some(p) = mef.find("##") else {
+            return Some(mef);
+        };
         // Keep trying until the name doesn't exist yet.
         loop {
             let (start, off) = match self.qf.mef {
@@ -2710,7 +3239,9 @@ impl Editor {
         }
         let wp = is_loclist_cmd(name).then_some(self.win.id);
         self.autowrite_all();
-        let Some(fname) = self.get_mef_name() else { return };
+        let Some(fname) = self.get_mef_name() else {
+            return;
+        };
         // in case it's not unique
         let _ = std::fs::remove_file(&fname);
         // `make_get_fullcmd`: 'shellquote' around the command, then 'shellpipe' and the file.
@@ -2723,7 +3254,9 @@ impl Editor {
         // `do_shell(cmd, 0)`.
         let argv = self.shell_argv(&full);
         let (status, out) = super::script::run_command(&argv, None);
-        self.vim_vars.borrow_mut().insert("shell_error".into(), int(status));
+        self.vim_vars
+            .borrow_mut()
+            .insert("shell_error".into(), int(status));
         let mut text = format!(":!{}\n\n", super::messages::trans(&full, false));
         if let Some(o) = out {
             text.push_str(&String::from_utf8_lossy(&o));
@@ -2732,9 +3265,18 @@ impl Editor {
             text.push_str(&format!("\nshell returned {status}\n"));
         }
         // `do_shell` puts `\r` before the line break: a redirection gets it.
-        self.info_whole_redir(text, ":!".len() + super::messages::trans(&full, false).len());
+        self.info_whole_redir(
+            text,
+            ":!".len() + super::messages::trans(&full, false).len(),
+        );
         let b = self.buf.id;
-        self.apply_autocmds(super::script::auevents::EVENT_SHELLCMDPOST, None, None, false, Some(b));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_SHELLCMDPOST,
+            None,
+            None,
+            false,
+            Some(b),
+        );
         self.incr_quickfix_busy();
         let errorformat = if matches!(name, "make" | "lmake") {
             self.global_opts.errorformat.clone()
@@ -2744,7 +3286,14 @@ impl Editor {
             self.buf.opts.local_grepformat.clone()
         };
         let newlist = !matches!(name, "grepadd" | "lgrepadd");
-        let res = self.qf_init(wp, &fname, Some(&errorformat), newlist, &qf_cmdtitle(cmd), enc.as_deref());
+        let res = self.qf_init(
+            wp,
+            &fname,
+            Some(&errorformat),
+            newlist,
+            &qf_cmdtitle(cmd),
+            enc.as_deref(),
+        );
         'cleanup: {
             let qi = match wp {
                 None => self.ql_info(),
@@ -2774,7 +3323,11 @@ impl Editor {
 
     /// 'makeencoding' of the current buffer, none when empty.
     fn makeencoding(&self) -> Option<String> {
-        let e = if self.buf.opts.local_makeencoding.is_empty() { &self.global_opts.makeencoding } else { &self.buf.opts.local_makeencoding };
+        let e = if self.buf.opts.local_makeencoding.is_empty() {
+            &self.global_opts.makeencoding
+        } else {
+            &self.buf.opts.local_makeencoding
+        };
         (!e.is_empty()).then(|| e.clone())
     }
 
@@ -2795,7 +3348,14 @@ impl Editor {
         // jump to the first error.  :caddfile adds to an existing quickfix list. If there is no quickfix list then a new list is created.
         let ef = self.global_opts.errorfile.clone();
         let efm = self.global_opts.errorformat.clone();
-        let res = self.qf_init(wp, &ef, Some(&efm), !matches!(name, "caddfile" | "laddfile"), &qf_cmdtitle(cmdline), enc.as_deref());
+        let res = self.qf_init(
+            wp,
+            &ef,
+            Some(&efm),
+            !matches!(name, "caddfile" | "laddfile"),
+            &qf_cmdtitle(cmdline),
+            enc.as_deref(),
+        );
         let qi = match wp {
             None => self.ql_info(),
             Some(w) => match self.get_loc_list(w) {
@@ -2825,7 +3385,14 @@ impl Editor {
     }
 
     /// `ex_cbuffer`: `:cbuffer`, `:cgetbuffer`, `:caddbuffer` and their `l` forms.
-    pub(super) fn ex_cbuffer(&mut self, name: &str, forceit: bool, range: Option<(i64, i64)>, arg: &str, cmdline: &str) {
+    pub(super) fn ex_cbuffer(
+        &mut self,
+        name: &str,
+        forceit: bool,
+        range: Option<(i64, i64)>,
+        arg: &str,
+        cmdline: &str,
+    ) {
         if self.qf_cmd_event(true, name, true) && self.aborting() {
             return;
         }
@@ -2860,7 +3427,15 @@ impl Editor {
         }
         self.incr_quickfix_busy();
         let cur = self.qi(qi).curlist;
-        let mut res = self.qf_init_ext(qi, cur, Src::Buf(buf, line1, line2), None, !matches!(name, "caddbuffer" | "laddbuffer"), Some(&title), None);
+        let mut res = self.qf_init_ext(
+            qi,
+            cur,
+            Src::Buf(buf, line1, line2),
+            None,
+            !matches!(name, "caddbuffer" | "laddbuffer"),
+            Some(&title),
+            None,
+        );
         if self.qi(qi).stack_empty() {
             self.decr_quickfix_busy();
             return;
@@ -2907,7 +3482,13 @@ impl Editor {
     }
 
     /// `cexpr_core`.
-    pub(super) fn cexpr_core(&mut self, name: &str, forceit: bool, tv: Value, cmdline: &str) -> bool {
+    pub(super) fn cexpr_core(
+        &mut self,
+        name: &str,
+        forceit: bool,
+        tv: Value,
+        cmdline: &str,
+    ) -> bool {
         let (qi, wp) = self.qf_cmd_get_or_alloc_stack(is_loclist_cmd(name));
         let src = match &tv {
             Value::Str(s) => Src::Str(s),
@@ -2919,7 +3500,15 @@ impl Editor {
         };
         self.incr_quickfix_busy();
         let cur = self.qi(qi).curlist;
-        let res = self.qf_init_ext(qi, cur, src, None, !matches!(name, "caddexpr" | "laddexpr"), Some(&qf_cmdtitle(cmdline)), None);
+        let res = self.qf_init_ext(
+            qi,
+            cur,
+            src,
+            None,
+            !matches!(name, "caddexpr" | "laddexpr"),
+            Some(&qf_cmdtitle(cmdline)),
+            None,
+        );
         if self.qi(qi).stack_empty() {
             self.decr_quickfix_busy();
             return false;
@@ -2943,7 +3532,14 @@ impl Editor {
     // ---- :vimgrep ----------------------------------------------------------------------------------------------------------------
 
     /// `ex_vimgrep`: `:vimgrep`, `:vimgrepadd`, their `l` forms, and `:grep` with 'grepprg' `internal`.
-    pub(super) fn ex_vimgrep(&mut self, name: &str, forceit: bool, count: Option<i64>, arg: &str, cmdline: &str) {
+    pub(super) fn ex_vimgrep(
+        &mut self,
+        name: &str,
+        forceit: bool,
+        count: Option<i64>,
+        arg: &str,
+        cmdline: &str,
+    ) {
         if !self.check_can_set_curbuf(forceit) {
             return;
         }
@@ -2977,7 +3573,10 @@ impl Editor {
             None
         } else {
             // shortcut: the pattern is a Rust regex, as the other searches of rim, not Vim's syntax
-            let full = format!("{}{pat}", if self.buf.opts.ignorecase { "(?i)" } else { "" });
+            let full = format!(
+                "{}{pat}",
+                if self.buf.opts.ignorecase { "(?i)" } else { "" }
+            );
             match regex::Regex::new(&full) {
                 Ok(r) => Some(r),
                 Err(_) => {
@@ -3001,12 +3600,16 @@ impl Editor {
         }
         use super::script::expand::{EW_FILE, EW_NOTFOUND, EW_NOTWILD};
         let pats: Vec<&str> = words.iter().map(String::as_str).collect();
-        let fnames = self.expand_wildcards(&pats, EW_FILE | EW_NOTFOUND | EW_NOTWILD).unwrap_or_default();
+        let fnames = self
+            .expand_wildcards(&pats, EW_FILE | EW_NOTFOUND | EW_NOTWILD)
+            .unwrap_or_default();
         if fnames.is_empty() {
             self.error("E479: No match");
             return;
         }
-        if !matches!(name, "grepadd" | "lgrepadd" | "vimgrepadd" | "lvimgrepadd") || self.qi(qi).stack_empty() {
+        if !matches!(name, "grepadd" | "lgrepadd" | "vimgrepadd" | "lvimgrepadd")
+            || self.qi(qi).stack_empty()
+        {
             // make place for a new list
             self.qf_new_list(qi, Some(&title));
         }
@@ -3035,7 +3638,14 @@ impl Editor {
                 let (lines, dummy) = match loaded {
                     Some(b) => {
                         let t = self.buffer(b).expect("loaded").doc.text();
-                        (Some((0..t.line_count()).map(|l| t.line(l).into_owned()).collect::<Vec<_>>()), None)
+                        (
+                            Some(
+                                (0..t.line_count())
+                                    .map(|l| t.line(l).into_owned())
+                                    .collect::<Vec<_>>(),
+                            ),
+                            None,
+                        )
                     }
                     None => {
                         let (id, lines) = self.vgr_load_dummy_buf(f, &fname);
@@ -3066,11 +3676,27 @@ impl Editor {
                     (None, Some(d)) if !duplicate_name => d,
                     _ => 0,
                 };
-                let found = vgr_scan(&lines, re.as_ref(), &spat, flags.contains('g'), tomatch, &self.buf.opts.kw);
+                let found = vgr_scan(
+                    &lines,
+                    re.as_ref(),
+                    &spat,
+                    flags.contains('g'),
+                    tomatch,
+                    &self.buf.opts.kw,
+                );
                 let found_match = !found.is_empty();
                 let cur = self.qi(qi).curlist;
                 for (lnum, end_lnum, col, end_col, text) in found {
-                    let e = QfLine { fnum, text, lnum, end_lnum, col, end_col, valid: true, ..QfLine::default() };
+                    let e = QfLine {
+                        fnum,
+                        text,
+                        lnum,
+                        end_lnum,
+                        col,
+                        end_col,
+                        valid: true,
+                        ..QfLine::default()
+                    };
                     self.qf_add_entry(qi, cur, None, Some(&fname), e);
                     tomatch -= 1;
                 }
@@ -3079,8 +3705,11 @@ impl Editor {
                     first_match_buf = Some(d);
                 }
                 // `:hide` keeps the dummy buffer loaded, unless its 'bufhidden' unloads it.
-                let bh = self.buffer(d).map_or(String::new(), |b| b.opts.bufhidden.clone());
-                let hide = self.scripts.cmod_hide && !(bh.starts_with('u') || bh.starts_with('w') || bh.starts_with('d'));
+                let bh = self
+                    .buffer(d)
+                    .map_or(String::new(), |b| b.opts.bufhidden.clone());
+                let hide = self.scripts.cmod_hide
+                    && !(bh.starts_with('u') || bh.starts_with('w') || bh.starts_with('d'));
                 if duplicate_name {
                     // Never keep a dummy buffer if there is another buffer with the same name.
                     self.close_buffer_action(d, super::bufdel::BufAction::Wipe);
@@ -3094,7 +3723,13 @@ impl Editor {
                     // The buffer is still loaded, the Filetype autocommands need to be done now, in that buffer.
                     self.with_buffer(d, |e| {
                         let (ft, name) = (e.buf.opts.filetype.clone(), e.buf.path_name());
-                        e.apply_autocmds(super::script::auevents::EVENT_FILETYPE, Some(&ft), name.as_deref(), true, Some(d));
+                        e.apply_autocmds(
+                            super::script::auevents::EVENT_FILETYPE,
+                            Some(&ft),
+                            name.as_deref(),
+                            true,
+                            Some(d),
+                        );
                     });
                 }
             }
@@ -3116,7 +3751,10 @@ impl Editor {
         let save_qfid = self.qi(qi).cur().id;
         self.qf_cmd_event(false, au_name, true);
         // The QuickFixCmdPost autocmd may free the quickfix list. Check the list is still valid.
-        if !self.qflist_valid(wp, save_qfid) || !self.qi_exists(qi) || !self.qf_restore_list(qi, save_qfid) {
+        if !self.qflist_valid(wp, save_qfid)
+            || !self.qi_exists(qi)
+            || !self.qf_restore_list(qi, save_qfid)
+        {
             self.decr_quickfix_busy();
             return;
         }
@@ -3159,14 +3797,24 @@ fn skip_vimgrep_pat(p: &str) -> Option<(String, String, &str)> {
     }
     let spat = body[..end].to_string();
     let mut rest = &body[end + first.len_utf8()..];
-    let n = rest.bytes().take_while(|b| matches!(b, b'g' | b'j' | b'f')).count();
+    let n = rest
+        .bytes()
+        .take_while(|b| matches!(b, b'g' | b'j' | b'f'))
+        .count();
     let flags = rest[..n].to_string();
     rest = &rest[n..];
     Some((spat, flags, rest))
 }
 
 /// `vgr_match_buflines`: the matches of a pattern in lines, as (line, end line, column, end column, text of the line), at most `tomatch`.
-fn vgr_scan(lines: &[String], re: Option<&regex::Regex>, spat: &str, global: bool, tomatch: i64, kw: &super::wordclass::Chartab) -> Vec<(i64, i64, i64, i64, String)> {
+fn vgr_scan(
+    lines: &[String],
+    re: Option<&regex::Regex>,
+    spat: &str,
+    global: bool,
+    tomatch: i64,
+    kw: &super::wordclass::Chartab,
+) -> Vec<(i64, i64, i64, i64, String)> {
     let mut out = Vec::new();
     let mut left = tomatch;
     for (k, line) in lines.iter().enumerate() {
@@ -3178,7 +3826,13 @@ fn vgr_scan(lines: &[String], re: Option<&regex::Regex>, spat: &str, global: boo
             Some(re) => {
                 let mut col = 0;
                 while let Some(m) = re.find_at(line, col).filter(|_| col <= line.len()) {
-                    out.push((lnum, lnum, m.start() as i64 + 1, m.end() as i64 + 1, line.clone()));
+                    out.push((
+                        lnum,
+                        lnum,
+                        m.start() as i64 + 1,
+                        m.end() as i64 + 1,
+                        line.clone(),
+                    ));
                     left -= 1;
                     if left == 0 || !global {
                         break;
@@ -3196,7 +3850,11 @@ fn vgr_scan(lines: &[String], re: Option<&regex::Regex>, spat: &str, global: boo
                 // Fuzzy string match
                 let mut col = 0;
                 while col <= line.len() {
-                    let Some(pos) = super::script::fuzzy::fuzzy_match_positions(&line[col..], spat, kw) else { break };
+                    let Some(pos) =
+                        super::script::fuzzy::fuzzy_match_positions(&line[col..], spat, kw)
+                    else {
+                        break;
+                    };
                     out.push((lnum, 0, pos[0] as i64 + col as i64 + 1, 0, line.clone()));
                     left -= 1;
                     if left == 0 || !global {
@@ -3272,7 +3930,11 @@ impl Editor {
     /// `get_qfline_items`: an entry as a Dictionary.
     fn qfline_dict(&self, q: &QfLine) -> Value {
         // Handle entries with a non-existing buffer number.
-        let bufnum = if q.fnum != 0 && self.buffer(q.fnum).is_none() { 0 } else { q.fnum };
+        let bufnum = if q.fnum != 0 && self.buffer(q.fnum).is_none() {
+            0
+        } else {
+            q.fnum
+        };
         let mut d = DictMap::new();
         d.insert("bufnr".into(), int(bufnum as i64));
         d.insert("lnum".into(), int(i64::from(q.lnum as i32)));
@@ -3284,7 +3946,14 @@ impl Editor {
         d.insert("module".into(), s(q.module.as_deref().unwrap_or("")));
         d.insert("pattern".into(), s(q.pattern.as_deref().unwrap_or("")));
         d.insert("text".into(), s(&q.text));
-        d.insert("type".into(), s(&if q.typ == 0 { String::new() } else { char::from(q.typ).to_string() }));
+        d.insert(
+            "type".into(),
+            s(&if q.typ == 0 {
+                String::new()
+            } else {
+                char::from(q.typ).to_string()
+            }),
+        );
         if let Some(u) = &q.user_data {
             d.insert("user_data".into(), u.clone());
         }
@@ -3294,14 +3963,22 @@ impl Editor {
 
     /// `get_errorlist`: the entries of list `idx` (the current one for none) of stack `qi`, or entry `eidx` only.
     fn get_errorlist(&self, qi: Option<usize>, idx: Option<usize>, eidx: i64) -> Vec<Value> {
-        let Some(q) = qi.and_then(|q| self.qf.stacks.get(&q)) else { return Vec::new() };
+        let Some(q) = qi.and_then(|q| self.qf.stacks.get(&q)) else {
+            return Vec::new();
+        };
         if eidx < 0 {
             return Vec::new();
         }
         let idx = idx.unwrap_or(q.curlist);
-        let Some(l) = q.lists.get(idx) else { return Vec::new() };
+        let Some(l) = q.lists.get(idx) else {
+            return Vec::new();
+        };
         if eidx > 0 {
-            return l.items.get(eidx as usize - 1).map(|e| vec![self.qfline_dict(e)]).unwrap_or_default();
+            return l
+                .items
+                .get(eidx as usize - 1)
+                .map(|e| vec![self.qfline_dict(e)])
+                .unwrap_or_default();
         }
         l.items.iter().map(|e| self.qfline_dict(e)).collect()
     }
@@ -3312,7 +3989,12 @@ impl Editor {
     }
 
     /// `qf_get_list_from_lines`: the entries `lines` make with 'errorformat' (or `efm`), no list changed.
-    fn qf_get_list_from_lines(&mut self, what: &super::script::value::DictData, lines: &Value, ret: &mut DictMap) -> bool {
+    fn qf_get_list_from_lines(
+        &mut self,
+        what: &super::script::value::DictData,
+        lines: &Value,
+        ret: &mut DictMap,
+    ) -> bool {
         // Only a List value is supported
         let Value::List(l) = lines else { return false };
         let mut efm = self.global_opts.errorformat.clone();
@@ -3333,7 +4015,11 @@ impl Editor {
     }
 
     /// `qf_getprop_qfidx`: the list `nr` or `id` of `what` names, the current one by default; none when there is no such list.
-    fn qf_getprop_qfidx(&mut self, qi: usize, what: &super::script::value::DictData) -> Option<usize> {
+    fn qf_getprop_qfidx(
+        &mut self,
+        qi: usize,
+        what: &super::script::value::DictData,
+    ) -> Option<usize> {
         let q = self.qi(qi);
         let mut idx = Some(q.curlist);
         if let Some(v) = what.get("nr") {
@@ -3359,7 +4045,11 @@ impl Editor {
     }
 
     /// `qf_get_properties`: what `getqflist({what})` returns (`win` for `getloclist()`).
-    fn qf_get_properties(&mut self, win: Option<usize>, what: &super::script::value::DictData) -> DictMap {
+    fn qf_get_properties(
+        &mut self,
+        win: Option<usize>,
+        what: &super::script::value::DictData,
+    ) -> DictMap {
         let mut ret = DictMap::new();
         if let Some(lines) = what.get("lines") {
             let lines = lines.clone();
@@ -3371,7 +4061,9 @@ impl Editor {
             Some(w) => self.get_loc_list(w),
         };
         let flags = keys2flags(what, win.is_some());
-        let idx = qi.filter(|&q| !self.qi(q).stack_empty()).and_then(|q| self.qf_getprop_qfidx(q, what));
+        let idx = qi
+            .filter(|&q| !self.qi(q).stack_empty())
+            .and_then(|q| self.qf_getprop_qfidx(q, what));
         // List is not present or is empty
         let (Some(qi), Some(idx)) = (qi, idx) else {
             // `qf_getprop_defaults`.
@@ -3430,7 +4122,10 @@ impl Editor {
             ret.insert("winid".into(), int(self.qf_winid(Some(qi))));
         }
         if flags & GL_ITEMS != 0 {
-            ret.insert("items".into(), Value::list(self.get_errorlist(Some(qi), Some(idx), eidx)));
+            ret.insert(
+                "items".into(),
+                Value::list(self.get_errorlist(Some(qi), Some(idx), eidx)),
+            );
         }
         if flags & GL_CONTEXT != 0 {
             ret.insert("context".into(), l.ctx.clone().unwrap_or_else(|| s("")));
@@ -3440,7 +4135,11 @@ impl Editor {
         }
         if flags & GL_IDX != 0 {
             // `qf_getprop_idx`: for empty lists, current index is set to 0
-            let e = if eidx == 0 { if l.empty() { 0 } else { l.index as i64 } } else { eidx };
+            let e = if eidx == 0 {
+                if l.empty() { 0 } else { l.index as i64 }
+            } else {
+                eidx
+            };
             ret.insert("idx".into(), int(e));
         }
         if flags & GL_SIZE != 0 {
@@ -3453,21 +4152,31 @@ impl Editor {
             && flags & GL_FILEWINID != 0
         {
             // `qf_getprop_filewinid`.
-            let id = if self.is_ll_window(w) { self.qf_find_win_with_loclist(qi).map_or(0, |x| x as i64) } else { 0 };
+            let id = if self.is_ll_window(w) {
+                self.qf_find_win_with_loclist(qi).map_or(0, |x| x as i64)
+            } else {
+                0
+            };
             ret.insert("filewinid".into(), int(id));
         }
         if flags & GL_QFBUFNR != 0 {
             ret.insert("qfbufnr".into(), int(self.qf_getprop_qfbufnr(Some(qi))));
         }
         if flags & GL_QFTF != 0 {
-            ret.insert("quickfixtextfunc".into(), l.qftf.clone().unwrap_or_else(|| s("")));
+            ret.insert(
+                "quickfixtextfunc".into(),
+                l.qftf.clone().unwrap_or_else(|| s("")),
+            );
         }
         ret
     }
 
     /// `qf_getprop_qfbufnr`.
     fn qf_getprop_qfbufnr(&self, qi: Option<usize>) -> i64 {
-        qi.and_then(|q| self.qf.stacks.get(&q)).map(|q| q.bufnr).filter(|&b| self.buffer(b).is_some()).map_or(0, |b| b as i64)
+        qi.and_then(|q| self.qf.stacks.get(&q))
+            .map(|q| q.bufnr)
+            .filter(|&b| self.buffer(b).is_some())
+            .map_or(0, |b| b as i64)
     }
 
     /// `get_qf_loc_list`.
@@ -3503,7 +4212,13 @@ impl Editor {
     // ---- setting -----------------------------------------------------------------------------------------------------------------
 
     /// `qf_add_entry_from_dict`: an entry made of a Dictionary; whether it is valid.
-    fn qf_add_entry_from_dict(&mut self, qi: usize, idx: usize, d: &super::script::value::DictData, first_entry: bool) -> bool {
+    fn qf_add_entry_from_dict(
+        &mut self,
+        qi: usize,
+        idx: usize,
+        d: &super::script::value::DictData,
+        first_entry: bool,
+    ) -> bool {
         if first_entry {
             self.qf.did_bufnr_emsg = false;
         }
@@ -3518,7 +4233,11 @@ impl Editor {
         let end_col = get_nr(self, "end_col") as i32 as i64;
         let vcol = get_nr(self, "vcol") as i8 != 0;
         let nr = get_nr(self, "nr") as i32 as i64;
-        let typ = d.get("type").and_then(|v| self.str_chk(v)).and_then(|t| t.bytes().next()).unwrap_or(0);
+        let typ = d
+            .get("type")
+            .and_then(|v| self.str_chk(v))
+            .and_then(|t| t.bytes().next())
+            .unwrap_or(0);
         let pattern = get_str(self, "pattern");
         let text = get_str(self, "text").unwrap_or_default();
         let user_data = d.get("user_data").cloned();
@@ -3559,13 +4278,26 @@ impl Editor {
 
     /// `qf_add_entries`: the Dictionaries of `list` into list `idx` of `qi`: a new list (` `), added (`a`), in place of the entries (`r`),
     /// or in place with the entry nearest to the current one selected (`u`).
-    fn qf_add_entries(&mut self, qi: usize, idx: usize, list: &[Value], title: &str, action: char) -> bool {
+    fn qf_add_entries(
+        &mut self,
+        qi: usize,
+        idx: usize,
+        list: &[Value],
+        title: &str,
+        action: char,
+    ) -> bool {
         let mut idx = idx;
         let mut old_last = None;
         let mut valid_entry = false;
         // If there's an entry selected in the quickfix list, remember its location (file, line, column), so we can select the nearest entry
         // in the updated quickfix list.
-        let prev = self.qi(qi).lists.get(idx).and_then(|l| l.items.get(l.ptr)).map(|e| (e.fnum, e.lnum, e.col)).unwrap_or((0, 0, 0));
+        let prev = self
+            .qi(qi)
+            .lists
+            .get(idx)
+            .and_then(|l| l.items.get(l.ptr))
+            .map(|e| (e.fnum, e.lnum, e.col))
+            .unwrap_or((0, 0, 0));
         let mut select_first_entry = false;
         let mut select_nearest_entry = false;
         if action == ' ' || idx == self.qi(qi).lists.len() {
@@ -3598,7 +4330,9 @@ impl Editor {
             let l = &self.qi(qi).lists[idx];
             let entry = l.items.len() - 1;
             let closer = |o: usize| entry_is_closer_to_target(&l.items[entry], &l.items[o], prev);
-            if (select_first_entry && to_select.is_none()) || (select_nearest_entry && to_select.is_none_or(closer)) {
+            if (select_first_entry && to_select.is_none())
+                || (select_nearest_entry && to_select.is_none_or(closer))
+            {
                 to_select = Some(entry);
             }
         }
@@ -3619,7 +4353,13 @@ impl Editor {
     }
 
     /// `qf_setprop_get_qfidx`: the list `nr` or `id` of `what` names; `newlist` is whether a list is to be made.
-    fn qf_setprop_get_qfidx(&self, qi: usize, what: &super::script::value::DictData, action: char, newlist: &mut bool) -> Option<usize> {
+    fn qf_setprop_get_qfidx(
+        &self,
+        qi: usize,
+        what: &super::script::value::DictData,
+        action: char,
+        newlist: &mut bool,
+    ) -> Option<usize> {
         let q = self.qi(qi);
         // default is the current list
         let mut idx = q.curlist as i64;
@@ -3635,7 +4375,11 @@ impl Editor {
                         // When creating a new list, accept qf_idx pointing to the next non-available list and add the new list at the end of
                         // the stack.
                         *newlist = true;
-                        idx = if q.stack_empty() { 0 } else { q.lists.len() as i64 - 1 };
+                        idx = if q.stack_empty() {
+                            0
+                        } else {
+                            q.lists.len() as i64 - 1
+                        };
                     } else if idx < 0 || idx >= q.lists.len() as i64 {
                         return None;
                     } else if action != ' ' {
@@ -3664,10 +4408,18 @@ impl Editor {
     }
 
     /// `qf_set_properties`: what `setqflist([], action, {what})` sets.
-    fn qf_set_properties(&mut self, qi: usize, what: &super::script::value::DictData, action: char, title: &str) -> bool {
+    fn qf_set_properties(
+        &mut self,
+        qi: usize,
+        what: &super::script::value::DictData,
+        action: char,
+        title: &str,
+    ) -> bool {
         let mut newlist = action == ' ' || self.qi(qi).stack_empty();
         // List not found
-        let Some(mut idx) = self.qf_setprop_get_qfidx(qi, what, action, &mut newlist) else { return false };
+        let Some(mut idx) = self.qf_setprop_get_qfidx(qi, what, action, &mut newlist) else {
+            return false;
+        };
         if newlist {
             self.qi_mut(qi).curlist = idx;
             self.qf_new_list(qi, Some(title));
@@ -3693,7 +4445,13 @@ impl Editor {
                 Value::List(l) => {
                     let items: Vec<Value> = l.borrow().items.iter().map(|i| i.tv.clone()).collect();
                     let title_save = self.qi(qi).lists[idx].title.clone().unwrap_or_default();
-                    self.qf_add_entries(qi, idx, &items, &title_save, if action == ' ' { 'a' } else { action })
+                    self.qf_add_entries(
+                        qi,
+                        idx,
+                        &items,
+                        &title_save,
+                        if action == ' ' { 'a' } else { action },
+                    )
                 }
                 _ => false,
             };
@@ -3707,7 +4465,9 @@ impl Editor {
                     efm = e.to_string();
                 }
                 // Only a List value is supported
-                let Value::List(l) = v else { break 'lines false };
+                let Value::List(l) = v else {
+                    break 'lines false;
+                };
                 if action == 'r' || action == 'u' {
                     self.qi_mut(qi).lists[idx].free_items();
                 }
@@ -3738,7 +4498,9 @@ impl Editor {
                 let l = self.qi(qi).lists[idx].clone();
                 let old = l.index;
                 // `get_nth_entry`.
-                let Some((ptr, index)) = self.qf_get_entry(&l, newidx, Dir::None) else { break 'idx false };
+                let Some((ptr, index)) = self.qf_get_entry(&l, newidx, Dir::None) else {
+                    break 'idx false;
+                };
                 if l.items.is_empty() {
                     break 'idx false;
                 }
@@ -3820,7 +4582,14 @@ impl Editor {
     }
 
     /// `set_errorlist`.
-    fn set_errorlist(&mut self, win: Option<usize>, list: &[Value], action: char, title: &str, what: Option<&super::script::value::DictData>) -> bool {
+    fn set_errorlist(
+        &mut self,
+        win: Option<usize>,
+        list: &[Value],
+        action: char,
+        title: &str,
+        what: Option<&super::script::value::DictData>,
+    ) -> bool {
         let qi = match win {
             Some(w) => self.ll_get_or_alloc_list(w),
             None => self.ql_info(),
@@ -3887,7 +4656,14 @@ impl Editor {
                 }
             }
         }
-        let title = title.unwrap_or_else(|| (if win.is_some() { ":setloclist()" } else { ":setqflist()" }).to_string());
+        let title = title.unwrap_or_else(|| {
+            (if win.is_some() {
+                ":setloclist()"
+            } else {
+                ":setqflist()"
+            })
+            .to_string()
+        });
         self.qf.setlist_recursive += 1;
         let l: Vec<Value> = list.borrow().items.iter().map(|i| i.tv.clone()).collect();
         let ok = self.set_errorlist(win, &l, action, &title, what.as_ref());
@@ -3922,7 +4698,13 @@ fn entry_is_closer_to_target(entry: &QfLine, other: &QfLine, target: (usize, i64
     if lnum == 0 {
         return false;
     }
-    let dist = |x: i64, t: i64| if x != 0 { (x - t).abs() } else { i64::from(i32::MAX) };
+    let dist = |x: i64, t: i64| {
+        if x != 0 {
+            (x - t).abs()
+        } else {
+            i64::from(i32::MAX)
+        }
+    };
     let (a, b) = (dist(entry.lnum, lnum), dist(other.lnum, lnum));
     if a != b {
         return a < b;
@@ -3968,7 +4750,9 @@ impl Editor {
             "quickfixtextfunc" => {
                 let v = self.global_opts.quickfixtextfunc.clone();
                 match self.option_set_callback_value(&v) {
-                    Ok((text, cb)) => (self.global_opts.quickfixtextfunc, self.qf.qftf_cb) = (text, cb),
+                    Ok((text, cb)) => {
+                        (self.global_opts.quickfixtextfunc, self.qf.qftf_cb) = (text, cb)
+                    }
                     Err(()) => return false,
                 }
             }
@@ -3995,9 +4779,15 @@ impl Editor {
         let loclist = is_loclist_cmd(name);
         let fdo = matches!(name, "cfdo" | "lfdo");
         self.qf.addr = if t == super::script::range::AddrType::QuickfixValid {
-            (self.qf_get_cur_valid_idx(loclist, fdo) as i64, self.qf_get_valid_size(loclist, fdo) as i64)
+            (
+                self.qf_get_cur_valid_idx(loclist, fdo) as i64,
+                self.qf_get_valid_size(loclist, fdo) as i64,
+            )
         } else {
-            (self.qf_get_cur_idx(loclist) as i64, self.qf_get_size(loclist) as i64)
+            (
+                self.qf_get_cur_idx(loclist) as i64,
+                self.qf_get_size(loclist) as i64,
+            )
         };
     }
 }
@@ -4006,34 +4796,125 @@ impl Editor {
 pub(in crate::editor) fn is_qf_cmd(name: &str) -> bool {
     matches!(
         name,
-        "cc" | "ll" | "crewind" | "lrewind" | "cfirst" | "lfirst" | "clast" | "llast" | "cnext" | "lnext" | "cNext" | "lNext" | "cprevious" | "lprevious" | "cnfile" | "lnfile"
-            | "cNfile" | "lNfile" | "cpfile" | "lpfile" | "cabove" | "labove" | "cbelow" | "lbelow" | "cbefore" | "lbefore" | "cafter" | "lafter" | "colder" | "lolder"
-            | "cnewer" | "lnewer" | "chistory" | "lhistory" | "clist" | "llist" | "cwindow" | "lwindow" | "copen" | "lopen" | "cclose" | "lclose" | "cbottom" | "lbottom"
-            | "make" | "lmake" | "grep" | "grepadd" | "lgrep" | "lgrepadd" | "cfile" | "cgetfile" | "caddfile" | "lfile" | "lgetfile" | "laddfile" | "cbuffer"
-            | "cgetbuffer" | "caddbuffer" | "lbuffer" | "lgetbuffer" | "laddbuffer" | "cexpr" | "cgetexpr" | "caddexpr" | "lexpr" | "lgetexpr" | "laddexpr" | "vimgrep"
-            | "vimgrepadd" | "lvimgrep" | "lvimgrepadd"
+        "cc" | "ll"
+            | "crewind"
+            | "lrewind"
+            | "cfirst"
+            | "lfirst"
+            | "clast"
+            | "llast"
+            | "cnext"
+            | "lnext"
+            | "cNext"
+            | "lNext"
+            | "cprevious"
+            | "lprevious"
+            | "cnfile"
+            | "lnfile"
+            | "cNfile"
+            | "lNfile"
+            | "cpfile"
+            | "lpfile"
+            | "cabove"
+            | "labove"
+            | "cbelow"
+            | "lbelow"
+            | "cbefore"
+            | "lbefore"
+            | "cafter"
+            | "lafter"
+            | "colder"
+            | "lolder"
+            | "cnewer"
+            | "lnewer"
+            | "chistory"
+            | "lhistory"
+            | "clist"
+            | "llist"
+            | "cwindow"
+            | "lwindow"
+            | "copen"
+            | "lopen"
+            | "cclose"
+            | "lclose"
+            | "cbottom"
+            | "lbottom"
+            | "make"
+            | "lmake"
+            | "grep"
+            | "grepadd"
+            | "lgrep"
+            | "lgrepadd"
+            | "cfile"
+            | "cgetfile"
+            | "caddfile"
+            | "lfile"
+            | "lgetfile"
+            | "laddfile"
+            | "cbuffer"
+            | "cgetbuffer"
+            | "caddbuffer"
+            | "lbuffer"
+            | "lgetbuffer"
+            | "laddbuffer"
+            | "cexpr"
+            | "cgetexpr"
+            | "caddexpr"
+            | "lexpr"
+            | "lgetexpr"
+            | "laddexpr"
+            | "vimgrep"
+            | "vimgrepadd"
+            | "lvimgrep"
+            | "lvimgrepadd"
     )
 }
 
 impl Editor {
     /// The quickfix commands: `range` the two lines when one was given, `count` its last line; `cmdline` the command line (for titles).
-    pub(super) fn ex_qf_cmd(&mut self, name: &str, forceit: bool, range: Option<(i64, i64)>, count: Option<i64>, arg: &str, cmdline: &str) {
+    pub(super) fn ex_qf_cmd(
+        &mut self,
+        name: &str,
+        forceit: bool,
+        range: Option<(i64, i64)>,
+        count: Option<i64>,
+        arg: &str,
+        cmdline: &str,
+    ) {
         let ll = name.starts_with('l');
         match name {
-            "cc" | "ll" | "crewind" | "lrewind" | "cfirst" | "lfirst" | "clast" | "llast" => self.ex_cc(name, ll, forceit, range),
-            "cnext" | "lnext" | "cNext" | "lNext" | "cprevious" | "lprevious" | "cnfile" | "lnfile" | "cNfile" | "lNfile" | "cpfile" | "lpfile" => self.ex_cnext(name, ll, forceit, count),
-            "cabove" | "labove" | "cbelow" | "lbelow" | "cbefore" | "lbefore" | "cafter" | "lafter" => self.ex_cbelow(name, count),
-            "colder" | "lolder" | "cnewer" | "lnewer" => self.qf_age(ll, name.contains("older"), count),
+            "cc" | "ll" | "crewind" | "lrewind" | "cfirst" | "lfirst" | "clast" | "llast" => {
+                self.ex_cc(name, ll, forceit, range)
+            }
+            "cnext" | "lnext" | "cNext" | "lNext" | "cprevious" | "lprevious" | "cnfile"
+            | "lnfile" | "cNfile" | "lNfile" | "cpfile" | "lpfile" => {
+                self.ex_cnext(name, ll, forceit, count)
+            }
+            "cabove" | "labove" | "cbelow" | "lbelow" | "cbefore" | "lbefore" | "cafter"
+            | "lafter" => self.ex_cbelow(name, count),
+            "colder" | "lolder" | "cnewer" | "lnewer" => {
+                self.qf_age(ll, name.contains("older"), count)
+            }
             "chistory" | "lhistory" => self.qf_history(ll, count),
             "clist" | "llist" => self.qf_list(ll, forceit, arg),
             "cwindow" | "lwindow" => self.ex_cwindow(ll, count),
             "copen" | "lopen" => self.ex_copen(ll, count),
             "cclose" | "lclose" => self.ex_cclose(ll),
             "cbottom" | "lbottom" => self.ex_cbottom(ll),
-            "make" | "lmake" | "grep" | "grepadd" | "lgrep" | "lgrepadd" if !self.grep_internal(name) => self.ex_make(name, forceit, arg),
-            "cfile" | "cgetfile" | "caddfile" | "lfile" | "lgetfile" | "laddfile" => self.ex_cfile(name, forceit, arg, cmdline),
-            "cbuffer" | "cgetbuffer" | "caddbuffer" | "lbuffer" | "lgetbuffer" | "laddbuffer" => self.ex_cbuffer(name, forceit, range, arg, cmdline),
-            "cexpr" | "cgetexpr" | "caddexpr" | "lexpr" | "lgetexpr" | "laddexpr" => self.ex_cexpr(name, forceit, arg, cmdline),
+            "make" | "lmake" | "grep" | "grepadd" | "lgrep" | "lgrepadd"
+                if !self.grep_internal(name) =>
+            {
+                self.ex_make(name, forceit, arg)
+            }
+            "cfile" | "cgetfile" | "caddfile" | "lfile" | "lgetfile" | "laddfile" => {
+                self.ex_cfile(name, forceit, arg, cmdline)
+            }
+            "cbuffer" | "cgetbuffer" | "caddbuffer" | "lbuffer" | "lgetbuffer" | "laddbuffer" => {
+                self.ex_cbuffer(name, forceit, range, arg, cmdline)
+            }
+            "cexpr" | "cgetexpr" | "caddexpr" | "lexpr" | "lgetexpr" | "laddexpr" => {
+                self.ex_cexpr(name, forceit, arg, cmdline)
+            }
             _ => self.ex_vimgrep(name, forceit, count, arg, cmdline),
         }
     }
@@ -4041,7 +4922,13 @@ impl Editor {
 
 impl Editor {
     /// `set_errorlist(wp, list, action, title, NULL)` for the other modules (`:ltag`).
-    pub(super) fn set_errorlist_pub(&mut self, win: Option<usize>, list: &[Value], action: char, title: &str) -> bool {
+    pub(super) fn set_errorlist_pub(
+        &mut self,
+        win: Option<usize>,
+        list: &[Value],
+        action: char,
+        title: &str,
+    ) -> bool {
         self.set_errorlist(win, list, action, title, None)
     }
 }
@@ -4056,7 +4943,12 @@ impl Editor {
         self.set_sfname(id, f);
         // `buflist_new(.., BLN_DUMMY)`: `buflist_setfpos` for no window, line 1.
         if let Some(b) = self.buffer_mut(id) {
-            b.wininfo = vec![super::buffers::WinInfo { win: None, opts: None, lnum: 1, col: 0 }];
+            b.wininfo = vec![super::buffers::WinInfo {
+                win: None,
+                opts: None,
+                lnum: 1,
+                col: 0,
+            }];
         }
         let path = std::path::PathBuf::from(f);
         let lines = self.with_buffer(id, |e| {
@@ -4080,10 +4972,20 @@ impl Editor {
             }
             e.buf.modelines_pending = false;
             if let Some(name) = e.buf.path_name() {
-                e.apply_autocmds(super::script::auevents::EVENT_BUFREADPOST, None, Some(&name), false, Some(id));
+                e.apply_autocmds(
+                    super::script::auevents::EVENT_BUFREADPOST,
+                    None,
+                    Some(&name),
+                    false,
+                    Some(id),
+                );
             }
             let t = e.buf.doc.text();
-            Some((0..t.line_count()).map(|l| t.line(l).into_owned()).collect::<Vec<_>>())
+            Some(
+                (0..t.line_count())
+                    .map(|l| t.line(l).into_owned())
+                    .collect::<Vec<_>>(),
+            )
         });
         self.au_event_restore(save_ei);
         if lines.is_none() {

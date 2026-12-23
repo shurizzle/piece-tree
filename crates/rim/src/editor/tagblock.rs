@@ -16,7 +16,11 @@ pub(super) struct Tag {
 impl Editor {
     /// The char at `p`, NUL at the end of its line.
     fn gch(&self, p: Pos) -> char {
-        if p.1 < self.line_chars(p.0) { self.char_at(p) } else { '\0' }
+        if p.1 < self.line_chars(p.0) {
+            self.char_at(p)
+        } else {
+            '\0'
+        }
     }
 
     /// `in_html_tag`: the cursor is on a `<aaa>` (`end_tag`: `</aaa>`) tag; `<aaa/>` does not count.
@@ -64,7 +68,8 @@ impl Editor {
     /// `do_searchpair("<[^ \t>/!]\+\%(\_s\_[^>]\{-}[^/]>\|$\|\_s\=>\)", "", "</[^>]*>", BACKWARD, ...)`: the start of the unclosed tag before
     /// byte `from`.
     fn tag_back(text: &str, from: usize) -> Option<usize> {
-        let start = Regex::new(r"\A<[^ \t>/!\n]+(?:[ \t\n][^>]*?[^/\n]>|(?m:$)|[ \t\n]?>)").expect("a valid pattern");
+        let start = Regex::new(r"\A<[^ \t>/!\n]+(?:[ \t\n][^>]*?[^/\n]>|(?m:$)|[ \t\n]?>)")
+            .expect("a valid pattern");
         let end = Regex::new(r"\A</[^>\n]*>").expect("a valid pattern");
         let (mut nest, mut i) = (1, from);
         while let Some(k) = memchr::memrchr(b'<', &text.as_bytes()[..i]) {
@@ -104,8 +109,19 @@ impl Editor {
     }
 
     /// `current_tagblock`: from `cur`, with the Visual anchor `vis` when Visual mode is active.
-    pub(super) fn current_tagblock(&self, cur: Pos, vis: Option<Pos>, count_arg: usize, include: bool) -> Result<Tag, ()> {
-        let text = self.buf.doc.text().slice(0..self.buf.doc.text().len()).into_owned();
+    pub(super) fn current_tagblock(
+        &self,
+        cur: Pos,
+        vis: Option<Pos>,
+        count_arg: usize,
+        include: bool,
+    ) -> Result<Tag, ()> {
+        let text = self
+            .buf
+            .doc
+            .text()
+            .slice(0..self.buf.doc.text().len())
+            .into_owned();
         let excl = self.sel_exclusive();
         let (mut count, mut do_include, mut is_inclusive) = (count_arg, include, true);
         let mut cursor = cur;
@@ -148,7 +164,9 @@ impl Editor {
             // Search backwards for the unclosed `<aaa>`: its position is `start_pos`.
             for _ in 0..count {
                 let from = self.offset_of(cursor);
-                let Some(k) = Self::tag_back(&text, from) else { return Err(()) };
+                let Some(k) = Self::tag_back(&text, from) else {
+                    return Err(());
+                };
                 cursor = self.pos_of(k);
             }
             let mut start_pos = cursor;
@@ -157,7 +175,10 @@ impl Editor {
             let line = self.buf.doc.text().line(cursor.0);
             let b0 = self.line_byte(cursor.0, cursor.1);
             // The name ends at a `>`, a blank, a Tab or the end of the line.
-            let name: String = line[b0.min(line.len())..].chars().take_while(|c| !matches!(c, '>' | ' ' | '\t')).collect();
+            let name: String = line[b0.min(line.len())..]
+                .chars()
+                .take_while(|c| !matches!(c, '>' | ' ' | '\t'))
+                .collect();
             if name.is_empty() {
                 return Err(());
             }
@@ -223,13 +244,25 @@ impl Editor {
                 } else if excl {
                     self.inc_cur(&mut cursor);
                 }
-                return Ok(Tag { start: start_pos, end: cursor, inclusive: true });
+                return Ok(Tag {
+                    start: start_pos,
+                    end: cursor,
+                    inclusive: true,
+                });
             }
             if end_pos < start_pos {
                 // No text between the tags: an empty area.
-                return Ok(Tag { start: start_pos, end: start_pos, inclusive: false });
+                return Ok(Tag {
+                    start: start_pos,
+                    end: start_pos,
+                    inclusive: false,
+                });
             }
-            return Ok(Tag { start: start_pos, end: end_pos, inclusive: is_inclusive });
+            return Ok(Tag {
+                start: start_pos,
+                end: end_pos,
+                inclusive: is_inclusive,
+            });
         }
     }
 }

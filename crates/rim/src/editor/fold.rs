@@ -172,7 +172,14 @@ pub(super) fn fold_find(gap: &[Fold], lnum: i64) -> Result<usize, usize> {
 }
 
 /// `check_closed`: whether fold `fp` is closed, and the state to check the folds it holds.
-pub(super) fn check_closed(env: &FoldEnv, fp: &Fold, use_level: &mut bool, level: i64, maybe_small: &mut bool, lnum_off: i64) -> bool {
+pub(super) fn check_closed(
+    env: &FoldEnv,
+    fp: &Fold,
+    use_level: &mut bool,
+    level: i64,
+    maybe_small: &mut bool,
+    lnum_off: i64,
+) -> bool {
     let mut closed = false;
     // If the flag is `FD_LEVEL` this fold and all folds it contains depend on 'foldlevel'.
     if *use_level || fp.flags == FD_LEVEL {
@@ -239,7 +246,14 @@ impl FoldState {
             }
             first += fp.top;
             last += fp.top;
-            had_folded = check_closed(env, fp, &mut use_level, level, &mut maybe_small, lnum - lnum_rel);
+            had_folded = check_closed(
+                env,
+                fp,
+                &mut use_level,
+                level,
+                &mut maybe_small,
+                lnum - lnum_rel,
+            );
             if had_folded {
                 last += fp.len - 1;
                 break;
@@ -250,10 +264,23 @@ impl FoldState {
             level += 1;
         }
         if !had_folded {
-            return (None, FoldInfo { level, lnum: lnum - lnum_rel, low_level: if low_level == 0 { level } else { low_level }, lines: 0 });
+            return (
+                None,
+                FoldInfo {
+                    level,
+                    lnum: lnum - lnum_rel,
+                    low_level: if low_level == 0 { level } else { low_level },
+                    lines: 0,
+                },
+            );
         }
         last = last.min(env.nlines);
-        let info = FoldInfo { level: level + 1, lnum: first, low_level: if low_level == 0 { level + 1 } else { low_level }, lines: last - lnum + 1 };
+        let info = FoldInfo {
+            level: level + 1,
+            lnum: first,
+            low_level: if low_level == 0 { level + 1 } else { low_level },
+            lines: last - lnum + 1,
+        };
         (Some((first, last)), info)
     }
 
@@ -323,14 +350,24 @@ pub(super) struct ManualResult {
 impl FoldState {
     /// `setManualFoldWin`: opens or closes the fold that holds `lnum`. The caller gives `E490` when nothing was found and it has no
     /// `donep`, and redraws when `done & DONE_ACTION`.
-    pub fn set_manual_fold(&mut self, fdl: i64, lnum: i64, opening: bool, recurse: bool) -> ManualResult {
+    pub fn set_manual_fold(
+        &mut self,
+        fdl: i64,
+        lnum: i64,
+        opening: bool,
+        recurse: bool,
+    ) -> ManualResult {
         let (mut lnum, mut off, mut level) = (lnum, 0i64, 0i64);
         let (mut use_level, mut found_fold) = (false, false);
         let (mut next, mut done) = (MAXLNUM, 0u8);
         let mut path: Vec<usize> = Vec::new();
         let mut found: Option<Vec<usize>> = None;
         loop {
-            let gap: &[Fold] = if path.is_empty() { &self.folds } else { &node(&self.folds, &path).nested };
+            let gap: &[Fold] = if path.is_empty() {
+                &self.folds
+            } else {
+                &node(&self.folds, &path).nested
+            };
             let i = match fold_find(gap, lnum) {
                 Ok(i) => i,
                 Err(low) => {
@@ -388,7 +425,11 @@ impl FoldState {
             self.manual = true;
             done |= DONE_FOLD;
         }
-        ManualResult { next, done, found_fold }
+        ManualResult {
+            next,
+            done,
+            found_fold,
+        }
     }
 
     /// `newFoldLevelWin` (the part before `changed_window_setting`): the first level of folds depends on `'foldlevel'` again.
@@ -430,7 +471,11 @@ impl FoldState {
         let mut i = 0;
         if !self.folds.is_empty() {
             loop {
-                let gap: &[Fold] = if path.is_empty() { &self.folds } else { &node(&self.folds, &path).nested };
+                let gap: &[Fold] = if path.is_empty() {
+                    &self.folds
+                } else {
+                    &node(&self.folds, &path).nested
+                };
                 match fold_find(gap, start_rel) {
                     Err(low) => {
                         i = low;
@@ -484,7 +529,16 @@ impl FoldState {
                 f.top -= start_rel;
             }
         }
-        gap.insert(i, Fold { top: start_rel, len: end_rel - start_rel + 1, nested: inner, flags: FD_CLOSED, small: Cell::new(Small::Maybe) });
+        gap.insert(
+            i,
+            Fold {
+                top: start_rel,
+                len: end_rel - start_rel + 1,
+                nested: inner,
+                flags: FD_CLOSED,
+                small: Cell::new(Small::Maybe),
+            },
+        );
         path.push(i);
         // We want the new fold to be closed. If it would remain open because of using 'foldlevel', need to adjust `fd_flags` of the
         // containing folds.
@@ -557,7 +611,14 @@ impl FoldState {
             };
             if !last {
                 // Check if this fold is closed.
-                if check_closed(env, &gap[fp as usize], &mut use_level, level, &mut maybe_small, lnum_off) {
+                if check_closed(
+                    env,
+                    &gap[fp as usize],
+                    &mut use_level,
+                    level,
+                    &mut maybe_small,
+                    lnum_off,
+                ) {
                     last = true;
                 }
                 // `[z` and `]z` stop at a closed fold.
@@ -610,7 +671,14 @@ impl FoldState {
     }
 
     /// `foldMarkAdjust`: updates the line numbers of the folds for inserted and deleted lines. `insert_mode` is `State & MODE_INSERT`.
-    pub fn mark_adjust(&mut self, mut line1: i64, mut line2: i64, amount: i64, amount_after: i64, insert_mode: bool) {
+    pub fn mark_adjust(
+        &mut self,
+        mut line1: i64,
+        mut line2: i64,
+        amount: i64,
+        amount_after: i64,
+        insert_mode: bool,
+    ) {
         // If deleting marks from line1 to line2, but not deleting all those lines, set line2 so that only deleted lines have their folds
         // removed.
         if amount == MAXLNUM && line2 >= line1 && line2 - line1 >= -amount_after {
@@ -623,16 +691,34 @@ impl FoldState {
         if insert_mode && amount == 1 && line2 == MAXLNUM {
             line1 -= 1;
         }
-        mark_adjust_rec(&mut self.folds, line1, line2, amount, amount_after, insert_mode);
+        mark_adjust_rec(
+            &mut self.folds,
+            line1,
+            line2,
+            amount,
+            amount_after,
+            insert_mode,
+        );
     }
 }
 
-pub(super) fn mark_adjust_rec(gap: &mut Vec<Fold>, line1: i64, line2: i64, amount: i64, amount_after: i64, insert_mode: bool) {
+pub(super) fn mark_adjust_rec(
+    gap: &mut Vec<Fold>,
+    line1: i64,
+    line2: i64,
+    amount: i64,
+    amount_after: i64,
+    insert_mode: bool,
+) {
     if gap.is_empty() {
         return;
     }
     // In Insert mode an inserted line at the top of a fold is considered part of the fold, otherwise it isn't.
-    let top = if insert_mode && amount == 1 && line2 == MAXLNUM { line1 + 1 } else { line1 };
+    let top = if insert_mode && amount == 1 && line2 == MAXLNUM {
+        line1 + 1
+    } else {
+        line1
+    };
     // Find the fold containing or just below `line1`.
     let mut i = match fold_find(gap, line1) {
         Ok(i) | Err(i) => i,
@@ -662,7 +748,14 @@ pub(super) fn mark_adjust_rec(gap: &mut Vec<Fold>, line1: i64, line2: i64, amoun
         } else if gap[i].top < top {
             // 2 or 3: need to correct nested folds too
             let fp_top = gap[i].top;
-            mark_adjust_rec(&mut gap[i].nested, line1 - fp_top, line2 - fp_top, amount, amount_after, insert_mode);
+            mark_adjust_rec(
+                &mut gap[i].nested,
+                line1 - fp_top,
+                line2 - fp_top,
+                amount,
+                amount_after,
+                insert_mode,
+            );
             if last <= line2 {
                 // 2. fold contains line1, line2 is below fold
                 if amount == MAXLNUM {
@@ -678,11 +771,25 @@ pub(super) fn mark_adjust_rec(gap: &mut Vec<Fold>, line1: i64, line2: i64, amoun
             // 5. fold is below line1 and contains line2; need to correct nested folds too
             let fp_top = gap[i].top;
             if amount == MAXLNUM {
-                mark_adjust_rec(&mut gap[i].nested, 0, line2 - fp_top, amount, amount_after + (fp_top - top), insert_mode);
+                mark_adjust_rec(
+                    &mut gap[i].nested,
+                    0,
+                    line2 - fp_top,
+                    amount,
+                    amount_after + (fp_top - top),
+                    insert_mode,
+                );
                 gap[i].len -= line2 - fp_top + 1;
                 gap[i].top = line1;
             } else {
-                mark_adjust_rec(&mut gap[i].nested, 0, line2 - fp_top, amount, amount_after - amount, insert_mode);
+                mark_adjust_rec(
+                    &mut gap[i].nested,
+                    0,
+                    line2 - fp_top,
+                    amount,
+                    amount_after - amount,
+                    insert_mode,
+                );
                 gap[i].len += amount_after - amount;
                 gap[i].top += amount;
             }
@@ -705,7 +812,13 @@ fn truncate_fold(f: &mut Fold, end: i64) {
 /// `foldSplit`: fold `i` continues below `bot`, so the part from `bot + 1` becomes a fold of its own.
 pub(super) fn fold_split(gap: &mut Vec<Fold>, i: usize, top: i64, bot: i64) {
     let rel = bot + 1 - gap[i].top;
-    let mut next = Fold { top: bot + 1, len: gap[i].len - rel, nested: Vec::new(), flags: gap[i].flags, small: Cell::new(Small::Maybe) };
+    let mut next = Fold {
+        top: bot + 1,
+        len: gap[i].len - rel,
+        nested: Vec::new(),
+        flags: gap[i].flags,
+        small: Cell::new(Small::Maybe),
+    };
     gap[i].small.set(Small::Maybe);
     // Nested folds below `bot` go to the new fold; the caller removed the ones between `top` and `bot`.
     let (Ok(k) | Err(k)) = fold_find(&gap[i].nested, rel);
@@ -754,7 +867,14 @@ pub(super) fn fold_remove(gap: &mut Vec<Fold>, top: i64, bot: i64) {
             if gap[i].top + gap[i].len - 1 > bot {
                 // 5: make the fold that includes `bot` start below `bot`.
                 let ft = gap[i].top;
-                mark_adjust_rec(&mut gap[i].nested, 0, bot - ft, MAXLNUM, ft - bot - 1, false);
+                mark_adjust_rec(
+                    &mut gap[i].nested,
+                    0,
+                    bot - ft,
+                    MAXLNUM,
+                    ft - bot - 1,
+                    false,
+                );
                 gap[i].len -= bot - ft + 1;
                 gap[i].top = bot + 1;
                 break;
@@ -789,7 +909,14 @@ pub(super) fn fold_move_range(gap: &mut [Fold], line1: i64, line2: i64, dest: i6
                 return;
             } else if end > line2 {
                 // 3: remove nested folds between `line1` and `line2` and reduce the length of the fold.
-                mark_adjust_rec(&mut gap[i].nested, line1 - t, line2 - t, MAXLNUM, -range_len, false);
+                mark_adjust_rec(
+                    &mut gap[i].nested,
+                    line1 - t,
+                    line2 - t,
+                    MAXLNUM,
+                    -range_len,
+                    false,
+                );
                 gap[i].len -= range_len;
             } else {
                 // 2: truncate the fold above `line1`.
@@ -818,7 +945,14 @@ pub(super) fn fold_move_range(gap: &mut [Fold], line1: i64, line2: i64, dest: i6
     } else if fold_end(&gap[fp]) > dest {
         // 7: remove nested folds and shrink.
         let t = gap[fp].top;
-        mark_adjust_rec(&mut gap[fp].nested, line2 + 1 - t, dest - t, MAXLNUM, -move_len, false);
+        mark_adjust_rec(
+            &mut gap[fp].nested,
+            line2 + 1 - t,
+            dest - t,
+            MAXLNUM,
+            -move_len,
+            false,
+        );
         gap[fp].len -= move_len;
         gap[fp].top += move_len;
         return;

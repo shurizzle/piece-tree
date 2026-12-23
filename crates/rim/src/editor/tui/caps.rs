@@ -3,7 +3,10 @@
 
 use std::env;
 
-use terminfo::{Database, Value, expand::{Context, Expand, Parameter}};
+use terminfo::{
+    Database, Value,
+    expand::{Context, Expand, Parameter},
+};
 
 use super::expand::Program;
 
@@ -66,9 +69,11 @@ pub enum Cap {
 
 /// The terminfo names, one for each `Cap`.
 const NAMES: [&str; Cap::Count as usize] = [
-    "cup", "home", "cr", "cub1", "cuf1", "cud1", "cuu1", "cub", "cuf", "cud", "cuu", "clear", "ed", "el", "ech", "csr", "smglr", "dl1", "dl", "il1",
-    "il", "sgr0", "sgr", "bold", "smul", "smso", "rev", "dim", "blink", "sitm", "smxx", "invis", "setaf", "setab", "setrgbf", "setrgbb", "Smulx",
-    "civis", "cnorm", "Ss", "Se", "Cs", "Cr", "smcup", "rmcup", "smkx", "rmkx", "bel", "flash",
+    "cup", "home", "cr", "cub1", "cuf1", "cud1", "cuu1", "cub", "cuf", "cud", "cuu", "clear", "ed",
+    "el", "ech", "csr", "smglr", "dl1", "dl", "il1", "il", "sgr0", "sgr", "bold", "smul", "smso",
+    "rev", "dim", "blink", "sitm", "smxx", "invis", "setaf", "setab", "setrgbf", "setrgbb",
+    "Smulx", "civis", "cnorm", "Ss", "Se", "Cs", "Cr", "smcup", "rmcup", "smkx", "rmkx", "bel",
+    "flash",
 ];
 
 /// What does not come from terminfo.
@@ -95,14 +100,19 @@ impl Env {
     pub fn from_process() -> Env {
         let var = |n: &str| env::var(n).ok().filter(|v| !v.is_empty());
         let num = |n: &str| var(n).and_then(|v| v.parse().ok()).unwrap_or(0);
-        let konsole = var("KONSOLE_PROFILE_NAME").is_some() || var("KONSOLE_DBUS_SESSION").is_some();
+        let konsole =
+            var("KONSOLE_PROFILE_NAME").is_some() || var("KONSOLE_DBUS_SESSION").is_some();
         Env {
             term: var("TERM").unwrap_or_default(),
             colorterm: var("COLORTERM"),
             term_program: var("TERM_PROGRAM"),
             term_program_version: var("TERM_PROGRAM_VERSION"),
             vte_version: num("VTE_VERSION"),
-            konsole_version: if num("KONSOLE_VERSION") != 0 { num("KONSOLE_VERSION") } else { i32::from(konsole) },
+            konsole_version: if num("KONSOLE_VERSION") != 0 {
+                num("KONSOLE_VERSION")
+            } else {
+                i32::from(konsole)
+            },
             xterm_version: var("XTERM_VERSION").is_some(),
             tmux: var("TMUX").is_some(),
         }
@@ -110,7 +120,11 @@ impl Env {
 
     /// `terminfo_is_term_family`: `term` is `family` or starts with `family-`.
     fn is(&self, family: &str) -> bool {
-        self.term == family || self.term.strip_prefix(family).is_some_and(|r| r.starts_with('-'))
+        self.term == family
+            || self
+                .term
+                .strip_prefix(family)
+                .is_some_and(|r| r.starts_with('-'))
     }
 
     fn colorterm_has(&self, s: &str) -> bool {
@@ -152,14 +166,24 @@ impl Caps {
 
     /// The terminfo entry of `env.term` from the database (or the built-in one), patched and augmented.
     pub fn load(env: &Env) -> Caps {
-        let mut caps = Database::from_name(&env.term).ok().map_or_else(Caps::builtin, |db| Caps::from_db(&db));
+        let mut caps = Database::from_name(&env.term)
+            .ok()
+            .map_or_else(Caps::builtin, |db| Caps::from_db(&db));
         // Truecolor support must be checked before patching and augmenting.
-        caps.rgb = env.colorterm.as_deref().is_some_and(|c| c == "truecolor" || c == "24bit") || caps.rgb || (caps.get(Cap::SetRgbForeground).is_some() && caps.get(Cap::SetRgbBackground).is_some());
+        caps.rgb = env
+            .colorterm
+            .as_deref()
+            .is_some_and(|c| c == "truecolor" || c == "24bit")
+            || caps.rgb
+            || (caps.get(Cap::SetRgbForeground).is_some()
+                && caps.get(Cap::SetRgbBackground).is_some());
         caps.term.clone_from(&env.term);
         caps.patch_bugs(env);
         caps.augment(env);
         caps.compile_all();
-        caps.immediate_wrap_after_last_column = ["conemu", "cygwin", "win32con", "interix"].iter().any(|f| env.is(f));
+        caps.immediate_wrap_after_last_column = ["conemu", "cygwin", "win32con", "interix"]
+            .iter()
+            .any(|f| env.is(f));
         caps
     }
 
@@ -176,12 +200,30 @@ impl Caps {
             _ => 0,
         };
         let flag = |n: &str| matches!(db.raw(n), Some(Value::True));
-        Caps { progs: vec![None; Cap::Count as usize], defs, bce: flag("bce"), max_colors, term: String::new(), rgb: flag("Tc") || flag("RGB"), ext: Ext::default(), immediate_wrap_after_last_column: false }
+        Caps {
+            progs: vec![None; Cap::Count as usize],
+            defs,
+            bce: flag("bce"),
+            max_colors,
+            term: String::new(),
+            rgb: flag("Tc") || flag("RGB"),
+            ext: Ext::default(),
+            immediate_wrap_after_last_column: false,
+        }
     }
 
     /// An `xterm-256color` entry, for a `$TERM` the database does not have.
     pub fn builtin() -> Caps {
-        let mut caps = Caps { defs: vec![None; Cap::Count as usize], progs: vec![None; Cap::Count as usize], bce: true, max_colors: 256, term: String::new(), rgb: false, ext: Ext::default(), immediate_wrap_after_last_column: false };
+        let mut caps = Caps {
+            defs: vec![None; Cap::Count as usize],
+            progs: vec![None; Cap::Count as usize],
+            bce: true,
+            max_colors: 256,
+            term: String::new(),
+            rgb: false,
+            ext: Ext::default(),
+            immediate_wrap_after_last_column: false,
+        };
         for (cap, v) in [
             (Cap::CursorAddress, "\x1b[%i%p1%d;%p2%dH"),
             (Cap::CursorHome, "\x1b[H"),
@@ -256,19 +298,44 @@ impl Caps {
 
     /// Compiles the strings once the entry is final.
     fn compile_all(&mut self) {
-        self.progs = self.defs.iter().map(|d| d.as_deref().and_then(Program::compile)).collect();
+        self.progs = self
+            .defs
+            .iter()
+            .map(|d| d.as_deref().and_then(Program::compile))
+            .collect();
     }
 
     /// `patch_terminfo_bugs`: what the terminfo entries get wrong or lack, and the terminals that claim to be another one.
     fn patch_bugs(&mut self, env: &Env) {
-        let nsterm = env.term_program.as_deref().is_some_and(|p| p.contains("Apple_Terminal")) || env.is("nsterm");
-        let (xterm, hterm, kitty, linuxvt) = (env.is("xterm") || nsterm, env.is("hterm"), env.is("xterm-kitty"), env.is("linux"));
-        let (rxvt, teraterm, putty, screen, st) = (env.is("rxvt"), env.is("teraterm"), env.is("putty"), env.is("screen"), env.is("st"));
+        let nsterm = env
+            .term_program
+            .as_deref()
+            .is_some_and(|p| p.contains("Apple_Terminal"))
+            || env.is("nsterm");
+        let (xterm, hterm, kitty, linuxvt) = (
+            env.is("xterm") || nsterm,
+            env.is("hterm"),
+            env.is("xterm-kitty"),
+            env.is("linux"),
+        );
+        let (rxvt, teraterm, putty, screen, st) = (
+            env.is("rxvt"),
+            env.is("teraterm"),
+            env.is("putty"),
+            env.is("screen"),
+            env.is("st"),
+        );
         let tmux = env.is("tmux") || env.tmux;
         let gnome = env.is("gnome") || env.is("vte");
-        let iterm = ["iterm", "iterm2", "iTerm.app", "iTerm2.app"].iter().any(|f| env.is(f));
-        let (alacritty, foot, ghostty) = (env.is("alacritty"), env.is("foot"), env.is("xterm-ghostty"));
-        let iterm_env = env.term_program.as_deref().is_some_and(|p| p.contains("iTerm.app"));
+        let iterm = ["iterm", "iterm2", "iTerm.app", "iTerm2.app"]
+            .iter()
+            .any(|f| env.is(f));
+        let (alacritty, foot, ghostty) =
+            (env.is("alacritty"), env.is("foot"), env.is("xterm-ghostty"));
+        let iterm_env = env
+            .term_program
+            .as_deref()
+            .is_some_and(|p| p.contains("iTerm.app"));
         let iterm_pretending_xterm = xterm && iterm_env;
         let gnome_pretending_xterm = xterm && env.colorterm_has("gnome-terminal");
         let mate_pretending_xterm = xterm && env.colorterm_has("mate-terminal");
@@ -276,7 +343,11 @@ impl Caps {
         let (vte, konsole) = (env.vte_version, env.konsole_version);
 
         // The terminfo cnorm starts with DECRST 12 (blink off), which takes the cursor style away from the user.
-        if let Some(n) = self.get(Cap::CursorNormal).and_then(|n| n.strip_prefix(b"\x1b[?12l")).map(<[u8]>::to_vec) {
+        if let Some(n) = self
+            .get(Cap::CursorNormal)
+            .and_then(|n| n.strip_prefix(b"\x1b[?12l"))
+            .map(<[u8]>::to_vec)
+        {
             self.defs[Cap::CursorNormal as usize] = Some(n);
         }
         if tmux || screen || kitty {
@@ -300,7 +371,19 @@ impl Caps {
                 self.max_colors = 256;
                 self.set(Cap::SetAForeground, XTERM_SETAF_256_COLON);
                 self.set(Cap::SetABackground, XTERM_SETAB_256_COLON);
-            } else if konsole != 0 || xterm || gnome || rxvt || st || putty || linuxvt || mate_pretending_xterm || gnome_pretending_xterm || tmux || env.colorterm_has("256") || env.term.contains("256") {
+            } else if konsole != 0
+                || xterm
+                || gnome
+                || rxvt
+                || st
+                || putty
+                || linuxvt
+                || mate_pretending_xterm
+                || gnome_pretending_xterm
+                || tmux
+                || env.colorterm_has("256")
+                || env.term.contains("256")
+            {
                 self.max_colors = 256;
                 self.set(Cap::SetAForeground, XTERM_SETAF_256);
                 self.set(Cap::SetABackground, XTERM_SETAB_256);
@@ -316,7 +399,24 @@ impl Caps {
             self.defs[Cap::ResetCursorStyle as usize] = None;
         }
         // DECSCUSR is widely supported, also by terminals whose terminfo lacks `Ss` and `Se`.
-        if xterm || putty || hterm || vte != 0 || konsole != 0 || tmux || screen || st || iterm || iterm_pretending_xterm || teraterm || alacritty || env.is("cygwin") || foot || kitty || ghostty || (linuxvt && (env.xterm_version || env.colorterm.is_some())) {
+        if xterm
+            || putty
+            || hterm
+            || vte != 0
+            || konsole != 0
+            || tmux
+            || screen
+            || st
+            || iterm
+            || iterm_pretending_xterm
+            || teraterm
+            || alacritty
+            || env.is("cygwin")
+            || foot
+            || kitty
+            || ghostty
+            || (linuxvt && (env.xterm_version || env.colorterm.is_some()))
+        {
             self.set(Cap::SetCursorStyle, "\x1b[%p1%d q");
             self.set(Cap::ResetCursorStyle, "\x1b[0 q");
         }
@@ -324,20 +424,38 @@ impl Caps {
 
     /// `augment_terminfo`: what is not in terminfo at all.
     fn augment(&mut self, env: &Env) {
-        let nsterm = env.term_program.as_deref().is_some_and(|p| p.contains("Apple_Terminal")) || env.is("nsterm");
+        let nsterm = env
+            .term_program
+            .as_deref()
+            .is_some_and(|p| p.contains("Apple_Terminal"))
+            || env.is("nsterm");
         let xterm = env.is("xterm") || nsterm;
         let (hterm, rxvt, putty) = (env.is("hterm"), env.is("rxvt"), env.is("putty"));
         let tmux = env.is("tmux") || env.tmux;
         let screen = env.is("screen");
-        let iterm = ["iterm", "iterm2", "iTerm.app", "iTerm2.app"].iter().any(|f| env.is(f));
-        let iterm_env = env.term_program.as_deref().is_some_and(|p| p.contains("iTerm.app"));
+        let iterm = ["iterm", "iterm2", "iTerm.app", "iTerm2.app"]
+            .iter()
+            .any(|f| env.is(f));
+        let iterm_env = env
+            .term_program
+            .as_deref()
+            .is_some_and(|p| p.contains("iTerm.app"));
         let true_xterm = xterm && env.xterm_version;
         // The cursor color: `Cs` takes a string (`#rrggbb`) where its format has `%s`, else a number.
         let (alacritty, st) = (env.is("alacritty"), env.is("st"));
         if self.get(Cap::SetCursorColor).is_none() {
             if iterm || (xterm && iterm_env) {
-                self.set(Cap::SetCursorColor, if tmux { "\x1bPtmux;\x1b\x1b]Pl%p1%06x\x1b\x1b\\\x1b\\" } else { "\x1b]Pl%p1%06x\x1b\\" });
-            } else if (xterm || hterm || rxvt || tmux || alacritty || st) && (env.vte_version == 0 || env.vte_version >= 3900) {
+                self.set(
+                    Cap::SetCursorColor,
+                    if tmux {
+                        "\x1bPtmux;\x1b\x1b]Pl%p1%06x\x1b\x1b\\\x1b\\"
+                    } else {
+                        "\x1b]Pl%p1%06x\x1b\\"
+                    },
+                );
+            } else if (xterm || hterm || rxvt || tmux || alacritty || st)
+                && (env.vte_version == 0 || env.vte_version >= 3900)
+            {
                 self.set(Cap::SetCursorColor, "\x1b]12;%p1%s\x07");
             }
         }
@@ -348,13 +466,32 @@ impl Caps {
             self.ext.reset_scroll_region = Some("\x1b[r");
         }
         // Colons, as ISO 8613-6 says, where they are known to work.
-        let has_colon_rgb = !tmux && !screen && env.vte_version == 0 && (iterm || (xterm && iterm_env) || true_xterm);
-        let (fg, bg) = if has_colon_rgb { ("\x1b[38:2:%p1%d:%p2%d:%p3%dm", "\x1b[48:2:%p1%d:%p2%d:%p3%dm") } else { ("\x1b[38;2;%p1%d;%p2%d;%p3%dm", "\x1b[48;2;%p1%d;%p2%d;%p3%dm") };
+        let has_colon_rgb = !tmux
+            && !screen
+            && env.vte_version == 0
+            && (iterm || (xterm && iterm_env) || true_xterm);
+        let (fg, bg) = if has_colon_rgb {
+            (
+                "\x1b[38:2:%p1%d:%p2%d:%p3%dm",
+                "\x1b[48:2:%p1%d:%p2%d:%p3%dm",
+            )
+        } else {
+            (
+                "\x1b[38;2;%p1%d;%p2%d;%p3%dm",
+                "\x1b[48;2;%p1%d;%p2%d;%p3%dm",
+            )
+        };
         self.set_if_empty(Cap::SetRgbForeground, fg);
         self.set_if_empty(Cap::SetRgbBackground, bg);
         // Extended underline: terminfo has `Smulx`, else the terminals that are known to take it.
-        let weztermv = (env.term_program.as_deref() == Some("WezTerm")).then_some(env.term_program_version.as_deref()).flatten();
-        if self.get(Cap::SetUnderlineStyle).is_none() && (env.vte_version >= 5102 || env.konsole_version >= 221_170 || weztermv.is_some_and(|v| v > "20210203-095643")) {
+        let weztermv = (env.term_program.as_deref() == Some("WezTerm"))
+            .then_some(env.term_program_version.as_deref())
+            .flatten();
+        if self.get(Cap::SetUnderlineStyle).is_none()
+            && (env.vte_version >= 5102
+                || env.konsole_version >= 221_170
+                || weztermv.is_some_and(|v| v > "20210203-095643"))
+        {
             self.set(Cap::SetUnderlineStyle, "\x1b[4:%p1%dm");
         }
     }
@@ -369,12 +506,22 @@ impl Caps {
 
     /// `kTerm_set_cursor_color`: the color as `#rrggbb` when the string takes one (`%s`), else as the number `0xrrggbb`.
     pub fn set_cursor_color(&self, (r, g, b): (u8, u8, u8), out: &mut Vec<u8>) {
-        let Some(def) = self.get(Cap::SetCursorColor) else { return };
+        let Some(def) = self.get(Cap::SetCursorColor) else {
+            return;
+        };
         if def.windows(2).any(|w| w == b"%s") {
             let hex = format!("#{r:02x}{g:02x}{b:02x}");
-            let _ = def.expand(&mut *out, &[Parameter::String(hex.into_bytes())], &mut Context::default());
+            let _ = def.expand(
+                &mut *out,
+                &[Parameter::String(hex.into_bytes())],
+                &mut Context::default(),
+            );
         } else {
-            self.format(Cap::SetCursorColor, &[i32::from(r) << 16 | i32::from(g) << 8 | i32::from(b)], out);
+            self.format(
+                Cap::SetCursorColor,
+                &[i32::from(r) << 16 | i32::from(g) << 8 | i32::from(b)],
+                out,
+            );
         }
     }
 
@@ -391,8 +538,10 @@ impl Caps {
 }
 
 // Colons, like ISO 8613-6:1994/ITU T.416:1993 says, and the semicolons that every terminal takes.
-const XTERM_SETAF_256_COLON: &str = "\x1b[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38:5:%p1%d%;m";
-const XTERM_SETAB_256_COLON: &str = "\x1b[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48:5:%p1%d%;m";
+const XTERM_SETAF_256_COLON: &str =
+    "\x1b[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38:5:%p1%d%;m";
+const XTERM_SETAB_256_COLON: &str =
+    "\x1b[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48:5:%p1%d%;m";
 const XTERM_SETAF_256: &str = "\x1b[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38;5;%p1%d%;m";
 const XTERM_SETAB_256: &str = "\x1b[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48;5;%p1%d%;m";
 const XTERM_SETAF_16: &str = "\x1b[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e39%;m";
@@ -408,7 +557,10 @@ mod tests {
         String::from_utf8(out).unwrap()
     }
 
-    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
+    #[cfg_attr(
+        miri,
+        ignore = "reads the terminfo database (the home directory, files); no unsafe of rim"
+    )]
     #[test]
     fn builtin_entry_expands_its_parameters() {
         let caps = Caps::builtin();
@@ -420,47 +572,94 @@ mod tests {
         assert_eq!(fmt(&caps, Cap::SetLrMargin, &[0, 5]), "");
     }
 
-    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
+    #[cfg_attr(
+        miri,
+        ignore = "reads the terminfo database (the home directory, files); no unsafe of rim"
+    )]
     #[test]
     fn term_family_is_the_name_or_a_dash_suffix() {
-        let env = Env { term: "xterm-256color".into(), ..Env::default() };
+        let env = Env {
+            term: "xterm-256color".into(),
+            ..Env::default()
+        };
         assert!(env.is("xterm") && !env.is("xter") && !env.is("xterm-256"));
-        assert!(Env { term: "xterm".into(), ..Env::default() }.is("xterm"));
+        assert!(
+            Env {
+                term: "xterm".into(),
+                ..Env::default()
+            }
+            .is("xterm")
+        );
     }
 
-    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
+    #[cfg_attr(
+        miri,
+        ignore = "reads the terminfo database (the home directory, files); no unsafe of rim"
+    )]
     #[test]
     fn xterm_gets_margins_italics_and_a_cursor_style() {
-        let env = Env { term: "xterm-256color".into(), ..Env::default() };
+        let env = Env {
+            term: "xterm-256color".into(),
+            ..Env::default()
+        };
         let mut caps = Caps::builtin();
         caps.patch_bugs(&env);
         caps.augment(&env);
         assert_eq!(fmt(&caps, Cap::SetLrMargin, &[0, 5]), "\x1b[1;6s");
         assert_eq!(fmt(&caps, Cap::SetCursorStyle, &[6]), "\x1b[6 q");
         assert_eq!(caps.ext.reset_scroll_region, Some("\x1b[r"));
-        assert_eq!(fmt(&caps, Cap::SetRgbForeground, &[1, 2, 3]), "\x1b[38;2;1;2;3m");
+        assert_eq!(
+            fmt(&caps, Cap::SetRgbForeground, &[1, 2, 3]),
+            "\x1b[38;2;1;2;3m"
+        );
         // The cursor shape of the user is not reset by cnorm.
         assert_eq!(fmt(&caps, Cap::CursorNormal, &[]), "\x1b[?25h");
     }
 
-    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
+    #[cfg_attr(
+        miri,
+        ignore = "reads the terminfo database (the home directory, files); no unsafe of rim"
+    )]
     #[test]
     fn tmux_has_no_bce_and_the_true_xterm_colons() {
         let mut caps = Caps::builtin();
-        caps.patch_bugs(&Env { term: "tmux-256color".into(), ..Env::default() });
+        caps.patch_bugs(&Env {
+            term: "tmux-256color".into(),
+            ..Env::default()
+        });
         assert!(!caps.bce);
         let mut caps = Caps::builtin();
-        let env = Env { term: "xterm-256color".into(), xterm_version: true, ..Env::default() };
+        let env = Env {
+            term: "xterm-256color".into(),
+            xterm_version: true,
+            ..Env::default()
+        };
         caps.patch_bugs(&env);
         caps.augment(&env);
-        assert_eq!(fmt(&caps, Cap::SetRgbBackground, &[1, 2, 3]), "\x1b[48:2:1:2:3m");
+        assert_eq!(
+            fmt(&caps, Cap::SetRgbBackground, &[1, 2, 3]),
+            "\x1b[48:2:1:2:3m"
+        );
     }
 
-    #[cfg_attr(miri, ignore = "reads the terminfo database (the home directory, files); no unsafe of rim")]
+    #[cfg_attr(
+        miri,
+        ignore = "reads the terminfo database (the home directory, files); no unsafe of rim"
+    )]
     #[test]
     fn colorterm_makes_truecolor() {
-        let caps = Caps::load(&Env { term: "no-such-terminal".into(), colorterm: Some("truecolor".into()), ..Env::default() });
+        let caps = Caps::load(&Env {
+            term: "no-such-terminal".into(),
+            colorterm: Some("truecolor".into()),
+            ..Env::default()
+        });
         assert!(caps.rgb && caps.max_colors == 256);
-        assert!(!Caps::load(&Env { term: "no-such-terminal".into(), ..Env::default() }).rgb);
+        assert!(
+            !Caps::load(&Env {
+                term: "no-such-terminal".into(),
+                ..Env::default()
+            })
+            .rgb
+        );
     }
 }

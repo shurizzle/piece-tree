@@ -49,7 +49,10 @@ fn find_marker(data: &[u8], marker: &[u8]) -> Option<(usize, bool)> {
     if let Some(i) = memchr::memmem::find(data, marker) {
         return Some((i, true));
     }
-    (1..marker.len()).rev().find(|&n| data.ends_with(&marker[..n])).map(|n| (data.len() - n, false))
+    (1..marker.len())
+        .rev()
+        .find(|&n| data.ends_with(&marker[..n]))
+        .map(|n| (data.len() - n, false))
 }
 
 impl Input {
@@ -75,7 +78,11 @@ impl Input {
         };
         let mut rest = data;
         while !rest.is_empty() {
-            let marker = if self.paste == 0 { START_PASTE } else { END_PASTE };
+            let marker = if self.paste == 0 {
+                START_PASTE
+            } else {
+                END_PASTE
+            };
             let (at, whole) = find_marker(rest, marker).unwrap_or((rest.len(), false));
             let (before, after) = rest.split_at(at);
             if self.paste == 0 {
@@ -139,15 +146,25 @@ impl Input {
     fn send(&mut self, last: bool) {
         let (end, text) = match std::str::from_utf8(&self.pbuf) {
             Ok(s) => (s.len(), s.to_owned()),
-            Err(e) if !last && e.error_len().is_none() => (e.valid_up_to(), String::from_utf8_lossy(&self.pbuf[..e.valid_up_to()]).into_owned()),
-            Err(_) => (self.pbuf.len(), String::from_utf8_lossy(&self.pbuf).into_owned()),
+            Err(e) if !last && e.error_len().is_none() => (
+                e.valid_up_to(),
+                String::from_utf8_lossy(&self.pbuf[..e.valid_up_to()]).into_owned(),
+            ),
+            Err(_) => (
+                self.pbuf.len(),
+                String::from_utf8_lossy(&self.pbuf).into_owned(),
+            ),
         };
         self.pbuf.drain(..end);
         // A piece in the middle with nothing in it (the start of a char is all that came) is not worth an event.
         if text.is_empty() && !last && self.paste == 2 {
             return;
         }
-        let phase = if last { if self.paste == 2 { 3 } else { -1 } } else { self.paste };
+        let phase = if last {
+            if self.paste == 2 { 3 } else { -1 }
+        } else {
+            self.paste
+        };
         if !last && self.paste == 1 {
             self.paste = 2;
         }
@@ -229,7 +246,10 @@ mod tests {
 
     const NONE: KeyModifiers = KeyModifiers::NONE;
 
-    #[cfg_attr(miri, ignore = "safe logic; the parser of termina is not what Miri is for here")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe logic; the parser of termina is not what Miri is for here"
+    )]
     #[test]
     fn keys_are_the_ones_the_editor_names() {
         let c = KeyModifiers::CONTROL;
@@ -264,7 +284,10 @@ mod tests {
         i.feed(b"\x1b", || t);
         assert_eq!((i.pop(), i.wait_since()), (None, Some(t)));
         i.flush();
-        assert_eq!((i.pop(), i.wait_since()), (Some(k(KeyCode::Escape, NONE)), None));
+        assert_eq!(
+            (i.pop(), i.wait_since()),
+            (Some(k(KeyCode::Escape, NONE)), None)
+        );
         // `ESC [` and then `A`: one key, however long between, and a flush of what waits gives it up only if it cannot go on.
         i.feed(b"\x1b[", || t);
         i.flush();
@@ -280,7 +303,10 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe logic")]
     #[test]
     fn esc_then_a_key_in_one_read_is_alt() {
-        assert_eq!(events(&[b"\x1b", b"j"], true), [k(KeyCode::Char('j'), KeyModifiers::ALT)]);
+        assert_eq!(
+            events(&[b"\x1b", b"j"], true),
+            [k(KeyCode::Char('j'), KeyModifiers::ALT)]
+        );
         assert_eq!(events(&[b"\x1b"], true), [k(KeyCode::Escape, NONE)]);
         assert_eq!(events(&[b"\x1b\x1b"], true), [k(KeyCode::Escape, NONE)]);
     }
@@ -288,16 +314,42 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe logic")]
     #[test]
     fn mouse_and_paste() {
-        let m = |kind, column, row, modifiers| InEvent::Mouse(MouseEvent { kind, column, row, modifiers });
-        assert_eq!(events(&[b"\x1b[<0;10;5M"], false), [m(MouseEventKind::Down(MouseButton::Left), 9, 4, NONE)]);
-        assert_eq!(events(&[b"\x1b[<32;11;5M"], false), [m(MouseEventKind::Drag(MouseButton::Left), 10, 4, NONE)]);
-        assert_eq!(events(&[b"\x1b[<68;10;5M"], false), [m(MouseEventKind::ScrollUp, 9, 4, KeyModifiers::SHIFT)]);
-        assert_eq!(events(&[b"\x1b[<66;10;5M"], false), [m(MouseEventKind::ScrollLeft, 9, 4, NONE)]);
+        let m = |kind, column, row, modifiers| {
+            InEvent::Mouse(MouseEvent {
+                kind,
+                column,
+                row,
+                modifiers,
+            })
+        };
+        assert_eq!(
+            events(&[b"\x1b[<0;10;5M"], false),
+            [m(MouseEventKind::Down(MouseButton::Left), 9, 4, NONE)]
+        );
+        assert_eq!(
+            events(&[b"\x1b[<32;11;5M"], false),
+            [m(MouseEventKind::Drag(MouseButton::Left), 10, 4, NONE)]
+        );
+        assert_eq!(
+            events(&[b"\x1b[<68;10;5M"], false),
+            [m(MouseEventKind::ScrollUp, 9, 4, KeyModifiers::SHIFT)]
+        );
+        assert_eq!(
+            events(&[b"\x1b[<66;10;5M"], false),
+            [m(MouseEventKind::ScrollLeft, 9, 4, NONE)]
+        );
         assert_eq!(
             events(&[b"\x1b[200~hel", b"lo\nx\x1b[2", b"01~"], false),
-            [InEvent::Paste("hel".into(), 1), InEvent::Paste("lo\nx".into(), 2), InEvent::Paste("".into(), 3)]
+            [
+                InEvent::Paste("hel".into(), 1),
+                InEvent::Paste("lo\nx".into(), 2),
+                InEvent::Paste("".into(), 3)
+            ]
         );
-        assert_eq!(events(&[b"\x1b[200~hello\nx\x1b[201~"], false), [InEvent::Paste("hello\nx".into(), -1)]);
+        assert_eq!(
+            events(&[b"\x1b[200~hello\nx\x1b[201~"], false),
+            [InEvent::Paste("hello\nx".into(), -1)]
+        );
     }
 
     #[cfg_attr(miri, ignore = "safe logic")]
@@ -305,7 +357,10 @@ mod tests {
     fn what_the_editor_does_not_take_is_dropped() {
         // The answer to a request of the mode `2026`.
         assert_eq!(events(&[b"\x1b[?2026;2$y"], false), []);
-        assert_eq!(events(&[b"\x1b[I", b"\x1b[O"], false), [InEvent::Focus(true), InEvent::Focus(false)]);
+        assert_eq!(
+            events(&[b"\x1b[I", b"\x1b[O"], false),
+            [InEvent::Focus(true), InEvent::Focus(false)]
+        );
     }
 
     #[cfg_attr(miri, ignore = "safe logic")]
@@ -313,17 +368,43 @@ mod tests {
     fn a_paste_is_cut_into_the_pieces_of_neovims_tui() {
         let p = |s: &str, n| InEvent::Paste(s.into(), n);
         // The markers split anywhere across reads; keys before and after the paste are keys.
-        assert_eq!(events(&[b"a\x1b[2", b"00~hi", b"\x1b[20", b"1~b"], false), [k(KeyCode::Char('a'), NONE), p("hi", 1), p("", 3), k(KeyCode::Char('b'), NONE)]);
+        assert_eq!(
+            events(&[b"a\x1b[2", b"00~hi", b"\x1b[20", b"1~b"], false),
+            [
+                k(KeyCode::Char('a'), NONE),
+                p("hi", 1),
+                p("", 3),
+                k(KeyCode::Char('b'), NONE)
+            ]
+        );
         // A read with nothing but the start gives the first piece empty; a read with the end only gives the last one.
-        assert_eq!(events(&[b"\x1b[200~", b"x", b"\x1b[201~"], false), [p("", 1), p("x", 2), p("", 3)]);
+        assert_eq!(
+            events(&[b"\x1b[200~", b"x", b"\x1b[201~"], false),
+            [p("", 1), p("x", 2), p("", 3)]
+        );
         // A start inside a paste is text, a lone `ESC` too, and an end without a start is dropped.
-        assert_eq!(events(&[b"\x1b[200~a\x1b[200~b\x1bc\x1b[201~"], false), [p("a\x1b[200~b\x1bc", -1)]);
-        assert_eq!(events(&[b"\x1b[201~z"], false), [k(KeyCode::Char('z'), NONE)]);
+        assert_eq!(
+            events(&[b"\x1b[200~a\x1b[200~b\x1bc\x1b[201~"], false),
+            [p("a\x1b[200~b\x1bc", -1)]
+        );
+        assert_eq!(
+            events(&[b"\x1b[201~z"], false),
+            [k(KeyCode::Char('z'), NONE)]
+        );
         // A char cut by the end of a read waits for its rest.
         let euro = "\u{20ac}".as_bytes();
-        assert_eq!(events(&[b"\x1b[200~a", &euro[..2], &euro[2..], b"\x1b[201~"], false), [p("a", 1), p("\u{20ac}", 2), p("", 3)]);
+        assert_eq!(
+            events(
+                &[b"\x1b[200~a", &euro[..2], &euro[2..], b"\x1b[201~"],
+                false
+            ),
+            [p("a", 1), p("\u{20ac}", 2), p("", 3)]
+        );
         // Bytes that are not text are replaced.
-        assert_eq!(events(&[b"\x1b[200~\xff\x1b[201~"], false), [p("\u{fffd}", -1)]);
+        assert_eq!(
+            events(&[b"\x1b[200~\xff\x1b[201~"], false),
+            [p("\u{fffd}", -1)]
+        );
         // A piece holds at most 4096 bytes: the paste is cut there, in one read too.
         let big = "x".repeat(KEY_BUFFER_SIZE * 2 + 5);
         let mut data = b"\x1b[200~".to_vec();
@@ -331,7 +412,11 @@ mod tests {
         data.extend_from_slice(b"\x1b[201~");
         assert_eq!(
             events(&[&data], false),
-            [p(&big[..KEY_BUFFER_SIZE], 1), p(&big[..KEY_BUFFER_SIZE], 2), p(&big[..5], 3)]
+            [
+                p(&big[..KEY_BUFFER_SIZE], 1),
+                p(&big[..KEY_BUFFER_SIZE], 2),
+                p(&big[..5], 3)
+            ]
         );
         // What may be a marker and is not goes on when `'ttimeoutlen'` passes: outside a paste to the parser, inside to the text.
         let mut i = Input::default();
@@ -354,6 +439,13 @@ mod tests {
         assert!(i.take_ctrl_c());
         assert!(!i.take_ctrl_c());
         let keys: Vec<_> = std::iter::from_fn(|| i.pop()).collect();
-        assert_eq!(keys, [k(KeyCode::Char('a'), NONE), k(KeyCode::Char('b'), NONE), k(KeyCode::Char('c'), NONE)]);
+        assert_eq!(
+            keys,
+            [
+                k(KeyCode::Char('a'), NONE),
+                k(KeyCode::Char('b'), NONE),
+                k(KeyCode::Char('c'), NONE)
+            ]
+        );
     }
 }

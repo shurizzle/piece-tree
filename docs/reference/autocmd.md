@@ -70,7 +70,7 @@ and nesting stops at 10 (`E218`).
 | `FileChangedShell`, `FileChangedShellPost` | a file changed outside rim (`:checktime`, the checks after `:!`, entering a buffer, focus gained: [checktime.md](checktime.md)); buffers may not change while the first runs (`E811`) |
 | `MarkSet` | `m`, `:mark`, `:k`, `setpos()`, `:delmarks` (line and column 0, only for a mark that was set); deferred as Neovim's (`aucmd_defer`): it runs when the main loop waits or at `:sleep`, with the buffer of the mark current and `v:event` `name`, `line`, `col` |
 | `TabMoved` | `:tabmove`, `:+tabmove`... (`tabpage_move`), deferred as `MarkSet`: `<amatch>` the old number, `v:event` `tabnr_old`, `tabnr_new` |
-| `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd`, `chdir()`, entering a window with another local directory (`changed_window` true) |
+| `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd`, `:bcd` (scope `buffer`; none while a `:bcd` keeps the process in its directory), `:lcd!`/`:tcd!`/`:bcd!`, `chdir()`, entering a buffer with a `:bcd` directory (scope `buffer`) or a window with another local directory (`changed_window` true); not while a buffer is changed in its directory without being current |
 
 A write on a thread (`:w` of the buffer's own file) is waited for when a `BufWritePost` autocommand matches, so the event comes after the
 file is written. A redirection gets the line `"name" ` of `filemess` that a write (and `:read`) begins with, as Neovim's does.

@@ -17,10 +17,17 @@ fn tty() -> io::Result<BorrowedFd<'static>> {
         if termios::isatty(&stdin) {
             stdin.as_fd().try_clone_to_owned().ok()
         } else {
-            OpenOptions::new().read(true).write(true).open("/dev/tty").ok().map(OwnedFd::from)
+            OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open("/dev/tty")
+                .ok()
+                .map(OwnedFd::from)
         }
     });
-    fd.as_ref().map(OwnedFd::as_fd).ok_or_else(|| io::Error::other("no terminal"))
+    fd.as_ref()
+        .map(OwnedFd::as_fd)
+        .ok_or_else(|| io::Error::other("no terminal"))
 }
 
 /// The terminal is in raw mode (`cfmakeraw`: no echo, no line editing, no signals from keys, every byte as it is) while this lives.
@@ -86,10 +93,23 @@ mod tests {
     fn pty() -> (OwnedFd, OwnedFd) {
         let (mut m, mut s) = (-1, -1);
         // SAFETY: `openpty` fills the two descriptors it is given and takes no other pointer.
-        let r = unsafe { libc::openpty(&mut m, &mut s, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()) };
+        let r = unsafe {
+            libc::openpty(
+                &mut m,
+                &mut s,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+            )
+        };
         assert_eq!(r, 0);
         // SAFETY: both descriptors were just opened and nothing else owns them.
-        unsafe { (std::os::fd::FromRawFd::from_raw_fd(m), std::os::fd::FromRawFd::from_raw_fd(s)) }
+        unsafe {
+            (
+                std::os::fd::FromRawFd::from_raw_fd(m),
+                std::os::fd::FromRawFd::from_raw_fd(s),
+            )
+        }
     }
 
     #[cfg_attr(miri, ignore = "needs a pty: foreign code Miri cannot run")]
@@ -103,16 +123,33 @@ mod tests {
         assert!(!during.intersects(LocalModes::ICANON | LocalModes::ECHO | LocalModes::ISIG));
         raw.leave_on(slave.as_fd()).unwrap();
         // `PENDIN` is the kernel's own mark that input has to be retyped after a change of mode.
-        assert_eq!(termios::tcgetattr(&slave).unwrap().local_modes - LocalModes::PENDIN, cooked);
+        assert_eq!(
+            termios::tcgetattr(&slave).unwrap().local_modes - LocalModes::PENDIN,
+            cooked
+        );
     }
 
     #[cfg_attr(miri, ignore = "needs a pty: foreign code Miri cannot run")]
     #[test]
     fn the_size_is_columns_then_rows() {
         let (_master, slave) = pty();
-        let w = libc::winsize { ws_row: 24, ws_col: 80, ws_xpixel: 0, ws_ypixel: 0 };
+        let w = libc::winsize {
+            ws_row: 24,
+            ws_col: 80,
+            ws_xpixel: 0,
+            ws_ypixel: 0,
+        };
         // SAFETY: `TIOCSWINSZ` reads one `winsize` through the pointer, which is valid for the call.
-        assert_eq!(unsafe { libc::ioctl(std::os::fd::AsRawFd::as_raw_fd(&slave), libc::TIOCSWINSZ, &w) }, 0);
+        assert_eq!(
+            unsafe {
+                libc::ioctl(
+                    std::os::fd::AsRawFd::as_raw_fd(&slave),
+                    libc::TIOCSWINSZ,
+                    &w,
+                )
+            },
+            0
+        );
         assert_eq!(size_on(slave.as_fd()).unwrap(), (80, 24));
     }
 }

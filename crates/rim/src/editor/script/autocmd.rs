@@ -24,7 +24,14 @@ pub(in crate::editor) const NUM_EVENTS: usize = EVENT_NAMES.len();
 /// The groups Neovim's defaults (`_defaults.lua`) create, in that order.
 // shortcut: only the groups are made, not their autocommands (Lua callbacks and one `CmdwinEnter` command), so a listing of
 // `:autocmd` lacks them; when rim gets those features, add the autocommands.
-const DEFAULT_GROUPS: [&str; 6] = ["nvim.popupmenu", "nvim.terminal", "nvim.cmdwin", "nvim.swapfile", "nvim.tty", "nvim.tty.attach"];
+const DEFAULT_GROUPS: [&str; 6] = [
+    "nvim.popupmenu",
+    "nvim.terminal",
+    "nvim.cmdwin",
+    "nvim.swapfile",
+    "nvim.tty",
+    "nvim.tty.attach",
+];
 
 /// `AutoPat`: a pattern of one or more autocommands that follow each other.
 pub(in crate::editor) struct AutoPat {
@@ -231,7 +238,11 @@ pub(in crate::editor) enum WriteAu {
 /// The `Cmd`, `Pre` and `Post` events of a write.
 fn write_events(append: bool, whole: bool) -> (usize, usize, usize) {
     if append {
-        (EVENT_FILEAPPENDCMD, EVENT_FILEAPPENDPRE, EVENT_FILEAPPENDPOST)
+        (
+            EVENT_FILEAPPENDCMD,
+            EVENT_FILEAPPENDPRE,
+            EVENT_FILEAPPENDPOST,
+        )
     } else if whole {
         (EVENT_BUFWRITECMD, EVENT_BUFWRITEPRE, EVENT_BUFWRITEPOST)
     } else {
@@ -246,7 +257,13 @@ pub(in crate::editor) fn event_name2nr(s: &str) -> (usize, &str) {
     let name = &s[..end];
     let rest = &s[end..];
     let rest = rest.strip_prefix(',').unwrap_or(rest);
-    (EVENT_NAMES.iter().find(|e| e.0.eq_ignore_ascii_case(name)).map_or(NUM_EVENTS, |e| e.1), rest)
+    (
+        EVENT_NAMES
+            .iter()
+            .find(|e| e.0.eq_ignore_ascii_case(name))
+            .map_or(NUM_EVENTS, |e| e.1),
+        rest,
+    )
 }
 
 /// `event_nr2name`.
@@ -272,7 +289,10 @@ fn event_ignored(event: usize, mut ei: &str, global: bool) -> bool {
         if unignore {
             ei = &ei[1..];
         }
-        if ei.len() >= 3 && ei[..3].eq_ignore_ascii_case("all") && matches!(ei.as_bytes().get(3), None | Some(b',')) {
+        if ei.len() >= 3
+            && ei[..3].eq_ignore_ascii_case("all")
+            && matches!(ei.as_bytes().get(3), None | Some(b','))
+        {
             ignored = global || win_local(event);
             ei = &ei[(3 + usize::from(ei.len() > 3)).min(ei.len())..];
         } else {
@@ -296,7 +316,10 @@ fn event_ignored(event: usize, mut ei: &str, global: bool) -> bool {
 /// `check_ei`: every item of 'eventignore' (`win`: 'eventignorewin', which takes only window events) is an event or `all`.
 pub(in crate::editor) fn check_ei(mut ei: &str, win: bool) -> bool {
     while !ei.is_empty() {
-        if ei.len() >= 3 && ei[..3].eq_ignore_ascii_case("all") && matches!(ei.as_bytes().get(3), None | Some(b',')) {
+        if ei.len() >= 3
+            && ei[..3].eq_ignore_ascii_case("all")
+            && matches!(ei.as_bytes().get(3), None | Some(b','))
+        {
             ei = &ei[(3 + usize::from(ei.len() > 3)).min(ei.len())..];
         } else {
             ei = ei.strip_prefix('-').unwrap_or(ei);
@@ -343,7 +366,9 @@ fn path_tail(f: &str) -> &str {
 
 /// `transstr`: control characters shown as `^X`.
 fn transstr(s: &str) -> String {
-    s.chars().map(|c| crate::editor::graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect()
+    s.chars()
+        .map(|c| crate::editor::graphemes::transchar(c).unwrap_or_else(|| c.to_string()))
+        .collect()
 }
 
 impl Autocmds {
@@ -386,7 +411,10 @@ impl Autocmds {
 
     /// `expand_get_augroup_name`: the names of the groups by number, `END` last.
     pub(in crate::editor) fn augroup_names(&self) -> Vec<String> {
-        (1..=self.next_id).filter_map(|g| self.augroup_name(g)).map(String::from).collect()
+        (1..=self.next_id)
+            .filter_map(|g| self.augroup_name(g))
+            .map(String::from)
+            .collect()
     }
 
     /// `augroup_name`.
@@ -426,7 +454,11 @@ impl Autocmds {
     /// `aucmd_del_for_event_and_group`.
     pub(in crate::editor) fn del_for_event_and_group(&mut self, event: usize, group: i32) {
         for i in 0..self.events[event].len() {
-            if self.events[event][i].pat.as_ref().is_some_and(|p| p.group == group) {
+            if self.events[event][i]
+                .pat
+                .as_ref()
+                .is_some_and(|p| p.group == group)
+            {
                 self.aucmd_del(event, i);
             }
         }
@@ -450,7 +482,16 @@ impl Autocmds {
     pub(in crate::editor) fn autocmds_of(&self, event: usize) -> impl Iterator<Item = AuInfo<'_>> {
         self.events[event].iter().filter_map(|ac| {
             let ap = ac.pat.as_ref()?;
-            Some(AuInfo { group: ap.group, pat: &ap.pat, buflocal_nr: ap.buflocal_nr, id: ac.id, desc: ac.desc.as_deref(), cmd: &ac.cmd, callback: ac.callback.as_deref(), once: ac.once })
+            Some(AuInfo {
+                group: ap.group,
+                pat: &ap.pat,
+                buflocal_nr: ap.buflocal_nr,
+                id: ac.id,
+                desc: ac.desc.as_deref(),
+                cmd: &ac.cmd,
+                callback: ac.callback.as_deref(),
+                once: ac.once,
+            })
         })
     }
 
@@ -487,7 +528,11 @@ fn arg_event_skip(arg: &str, have_group: bool) -> Result<&str, String> {
     while !pat.is_empty() && !pat.starts_with(['|', ' ', '\t']) {
         let (e, rest) = event_name2nr(pat);
         if e >= NUM_EVENTS {
-            return Err(if have_group { format!("E216: No such event: {pat}") } else { format!("E216: No such group or event: {pat}") });
+            return Err(if have_group {
+                format!("E216: No such event: {pat}")
+            } else {
+                format!("E216: No such group or event: {pat}")
+            });
         }
         pat = rest;
     }
@@ -519,7 +564,9 @@ impl Editor {
             let digits = &pat[8..pat.len() - 1];
             if digits.bytes().all(|b| b.is_ascii_digit()) {
                 // `atoi`.
-                return digits.parse::<u64>().map_or(usize::MAX, |n| usize::try_from(n.min(i32::MAX as u64)).unwrap_or(0));
+                return digits.parse::<u64>().map_or(usize::MAX, |n| {
+                    usize::try_from(n.min(i32::MAX as u64)).unwrap_or(0)
+                });
             }
         }
         0
@@ -528,7 +575,10 @@ impl Editor {
     /// `aupat_normalize_buflocal_pat`.
     pub(in crate::editor) fn normalize_buflocal(&self, pat: &str) -> (String, usize) {
         let nr = self.buflocal_nr(pat);
-        (format!("<buffer={}>", if nr == 0 { self.buf.id } else { nr }), nr)
+        (
+            format!("<buffer={}>", if nr == 0 { self.buf.id } else { nr }),
+            nr,
+        )
     }
 
     /// `ex_autocmd`: `:autocmd` and `:augroup`.
@@ -555,7 +605,11 @@ impl Editor {
         } else {
             let mut out = String::new();
             for (name, id) in &self.au.groups {
-                out.push_str(if *id > 0 { name } else { self.au.augroup_name(*id).unwrap_or("") });
+                out.push_str(if *id > 0 {
+                    name
+                } else {
+                    self.au.augroup_name(*id).unwrap_or("")
+                });
                 out.push_str("  ");
             }
             self.info_puts(out);
@@ -571,7 +625,12 @@ impl Editor {
 
     /// `augroup_del`: `legacy` keeps the autocommands of a group still in use (the group becomes "--Deleted--"), else they
     /// go with it. `id_for_error` > 0 is the id the group was looked up by, for the error. `Err` is the error message.
-    pub(in crate::editor) fn augroup_del_mode(&mut self, name: Option<&str>, id_for_error: i32, legacy: bool) -> Result<(), String> {
+    pub(in crate::editor) fn augroup_del_mode(
+        &mut self,
+        name: Option<&str>,
+        id_for_error: i32,
+        legacy: bool,
+    ) -> Result<(), String> {
         let group = name.map_or(AUGROUP_ERROR, |n| self.au.augroup_find(n));
         if group == AUGROUP_ERROR {
             let name = name.unwrap_or("[NULL]");
@@ -586,7 +645,13 @@ impl Editor {
             return Err("E936: Cannot delete the current group".into());
         }
         if legacy {
-            if self.au.events.iter().flatten().any(|ac| ac.pat.as_ref().is_some_and(|p| p.group == group)) {
+            if self
+                .au
+                .events
+                .iter()
+                .flatten()
+                .any(|ac| ac.pat.as_ref().is_some_and(|p| p.group == group))
+            {
                 self.warn("W19: Deleting augroup that is still in use");
                 if let Some(g) = self.au.groups.iter_mut().find(|g| g.0 == name) {
                     g.1 = AUGROUP_DELETED;
@@ -597,7 +662,11 @@ impl Editor {
         } else {
             for event in 0..NUM_EVENTS {
                 for i in 0..self.au.events[event].len() {
-                    if self.au.events[event][i].pat.as_ref().is_some_and(|p| p.group == group) {
+                    if self.au.events[event][i]
+                        .pat
+                        .as_ref()
+                        .is_some_and(|p| p.group == group)
+                    {
                         self.au.aucmd_del(event, i);
                     }
                 }
@@ -633,7 +702,9 @@ impl Editor {
             // The pattern ends at white space that is not escaped.
             let b = pat.as_bytes();
             let mut end = 0;
-            while end < b.len() && (!matches!(b[end], b' ' | b'\t') || (end > 0 && b[end - 1] == b'\\')) {
+            while end < b.len()
+                && (!matches!(b[end], b' ' | b'\t') || (end > 0 && b[end - 1] == b'\\'))
+            {
                 end += 1;
             }
             pat_s = pat[..end].to_string();
@@ -649,7 +720,11 @@ impl Editor {
                     continue;
                 }
                 for f in ["++once", "++nested", "nested"] {
-                    let r = if f == "++once" { flag_get(&mut once, &mut cmd, f) } else { flag_get(&mut nested, &mut cmd, f) };
+                    let r = if f == "++once" {
+                        flag_get(&mut once, &mut cmd, f)
+                    } else {
+                        flag_get(&mut nested, &mut cmd, f)
+                    };
                     if let Err(m) = r {
                         self.error(m);
                         invalid = true;
@@ -731,7 +806,13 @@ impl Editor {
 
     /// `au_show_for_event`: the autocommands of `event` (of `group`, with the patterns `pat`) added to `rows`.
     /// The names of the group and the event are in `Title` (a deleted group in `ErrorMsg`), a callback in `SpecialKey`.
-    fn au_show_for_event(&self, rows: &mut Vec<crate::editor::messages::MsgBuf>, group: i32, event: usize, pat: &str) {
+    fn au_show_for_event(
+        &self,
+        rows: &mut Vec<crate::editor::messages::MsgBuf>,
+        group: i32,
+        event: usize,
+        pat: &str,
+    ) {
         use crate::editor::messages::MsgBuf;
         if self.au.events[event].is_empty() {
             return;
@@ -747,7 +828,11 @@ impl Editor {
                     break;
                 }
                 let p = &rest[s..s + len];
-                pats.push(if is_buflocal(p) { self.normalize_buflocal(p).0 } else { p.to_string() });
+                pats.push(if is_buflocal(p) {
+                    self.normalize_buflocal(p).0
+                } else {
+                    p.to_string()
+                });
                 rest = &rest[s + len..];
             }
             if pats.is_empty() {
@@ -755,7 +840,11 @@ impl Editor {
             }
         }
         let verbose = self.buf.opts.verbose > 0;
-        let names = if verbose { self.script_names() } else { Default::default() };
+        let names = if verbose {
+            self.script_names()
+        } else {
+            Default::default()
+        };
         let mut last_group = AUGROUP_ERROR;
         for p in &pats {
             let mut last_ap: Option<&Rc<AutoPat>> = None;
@@ -769,7 +858,11 @@ impl Editor {
                     rows.push(MsgBuf::default());
                     let row = rows.last_mut().unwrap();
                     if ap.group != AUGROUP_DEFAULT {
-                        match self.au.augroup_name(ap.group).filter(|_| ap.group != AUGROUP_DELETED) {
+                        match self
+                            .au
+                            .augroup_name(ap.group)
+                            .filter(|_| ap.group != AUGROUP_DELETED)
+                        {
                             Some(n) => row.puts_hl(n, "Title"),
                             None => row.puts_hl("--Deleted--", "ErrorMsg"),
                         }
@@ -797,7 +890,11 @@ impl Editor {
                 match &ac.desc {
                     // `snprintf` into 100 bytes.
                     Some(d) => {
-                        let mut m = if ac.has_fn() { format!(" [{d}]") } else { format!("{handler} [{d}]") };
+                        let mut m = if ac.has_fn() {
+                            format!(" [{d}]")
+                        } else {
+                            format!("{handler} [{d}]")
+                        };
                         if m.len() > 99 {
                             m.truncate(m.floor_char_boundary(99));
                         }
@@ -810,10 +907,20 @@ impl Editor {
                     None => row.outtrans(&handler),
                 }
                 if verbose && ac.sid != 0 {
-                    let file = names.get(&ac.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", ac.sid));
+                    let file = names
+                        .get(&ac.sid)
+                        .cloned()
+                        .unwrap_or_else(|| format!("anonymous :source (script id {})", ac.sid));
                     rows.push(MsgBuf::default());
                     let row = rows.last_mut().unwrap();
-                    row.puts(&format!("\tLast set from {file}{}", if ac.lnum > 0 { format!(" line {}", ac.lnum) } else { String::new() }));
+                    row.puts(&format!(
+                        "\tLast set from {file}{}",
+                        if ac.lnum > 0 {
+                            format!(" line {}", ac.lnum)
+                        } else {
+                            String::new()
+                        }
+                    ));
                 }
             }
         }
@@ -821,8 +928,21 @@ impl Editor {
 
     /// `do_autocmd_event`: for one event, deletes (`del`) and adds (`cmd` not empty) autocommands. False on failure.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::editor) fn do_autocmd_event(&mut self, event: usize, pat: &str, once: bool, nested: bool, cmd: &str, del: bool, group: i32) -> bool {
-        let findgroup = if group == AUGROUP_ALL { self.au.current } else { group };
+    pub(in crate::editor) fn do_autocmd_event(
+        &mut self,
+        event: usize,
+        pat: &str,
+        once: bool,
+        nested: bool,
+        cmd: &str,
+        del: bool,
+        group: i32,
+    ) -> bool {
+        let findgroup = if group == AUGROUP_ALL {
+            self.au.current
+        } else {
+            group
+        };
         if del
             && cmd.is_empty()
             && event == EVENT_SWAPEXISTS
@@ -842,10 +962,18 @@ impl Editor {
             }
             let raw = &rest[s..s + len];
             rest = &rest[s + len..];
-            let p = if is_buflocal(raw) { self.normalize_buflocal(raw).0 } else { raw.to_string() };
+            let p = if is_buflocal(raw) {
+                self.normalize_buflocal(raw).0
+            } else {
+                raw.to_string()
+            };
             if del {
                 for i in 0..self.au.events[event].len() {
-                    if self.au.events[event][i].pat.as_ref().is_some_and(|ap| ap.group == findgroup && ap.pat == p) {
+                    if self.au.events[event][i]
+                        .pat
+                        .as_ref()
+                        .is_some_and(|ap| ap.group == findgroup && ap.pat == p)
+                    {
                         self.au.aucmd_del(event, i);
                     }
                 }
@@ -859,26 +987,59 @@ impl Editor {
     }
 
     /// `autocmd_register`: adds `cmd` for `event` and the pattern `pat`.
-    fn autocmd_register(&mut self, event: usize, pat: &str, group: i32, once: bool, nested: bool, cmd: &str) -> bool {
+    fn autocmd_register(
+        &mut self,
+        event: usize,
+        pat: &str,
+        group: i32,
+        once: bool,
+        nested: bool,
+        cmd: &str,
+    ) -> bool {
         self.autocmd_register_id(0, event, pat, group, once, nested, None, cmd, None)
     }
 
     /// `autocmd_register` with the `id`, `desc` and `callback` of `nvim_create_autocmd()`.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::editor) fn autocmd_register_id(&mut self, id: i64, event: usize, pat: &str, group: i32, once: bool, nested: bool, desc: Option<&str>, cmd: &str, callback: Option<&str>) -> bool {
+    pub(in crate::editor) fn autocmd_register_id(
+        &mut self,
+        id: i64,
+        event: usize,
+        pat: &str,
+        group: i32,
+        once: bool,
+        nested: bool,
+        desc: Option<&str>,
+        cmd: &str,
+        callback: Option<&str>,
+    ) -> bool {
         // The turns of 'modified' before the first `OptionSet` autocommand were not queued (`has_event`).
         self.queue_modified_turns(true);
-        let findgroup = if group == AUGROUP_ALL { self.au.current } else { group };
+        let findgroup = if group == AUGROUP_ALL {
+            self.au.current
+        } else {
+            group
+        };
         let buflocal = is_buflocal(pat);
-        let (pat, buflocal_nr) = if buflocal { self.normalize_buflocal(pat) } else { (pat.to_string(), 0) };
+        let (pat, buflocal_nr) = if buflocal {
+            self.normalize_buflocal(pat)
+        } else {
+            (pat.to_string(), 0)
+        };
         // The pattern of the last autocommand is used again when it is the same.
-        let last = self.au.events[event].iter().rev().find_map(|ac| ac.pat.as_ref().map(Some)).flatten();
+        let last = self.au.events[event]
+            .iter()
+            .rev()
+            .find_map(|ac| ac.pat.as_ref().map(Some))
+            .flatten();
         let ap = match last.filter(|ap| ap.group == findgroup && ap.pat == pat) {
             Some(ap) => ap.clone(),
             None => {
                 let (allow_dirs, re) = if buflocal {
                     if buflocal_nr == 0 || self.buffer(buflocal_nr).is_none() {
-                        self.error(format!("E680: <buffer={buflocal_nr}>: invalid buffer number"));
+                        self.error(format!(
+                            "E680: <buffer={buflocal_nr}>: invalid buffer number"
+                        ));
                         return false;
                     }
                     (false, None)
@@ -900,13 +1061,24 @@ impl Editor {
                 if event == EVENT_MODECHANGED && !self.au.has_event(EVENT_MODECHANGED) {
                     self.au.last_mode = self.get_mode();
                 }
-                if matches!(event, EVENT_CURSORMOVED | EVENT_CURSORMOVEDI) && !self.au.has_event(event) {
+                if matches!(event, EVENT_CURSORMOVED | EVENT_CURSORMOVEDI)
+                    && !self.au.has_event(event)
+                {
                     self.au.last_cursormoved = Some(self.cursor_au());
                 }
-                if matches!(event, EVENT_WINSCROLLED | EVENT_WINRESIZED) && !self.au.has_event(EVENT_WINSCROLLED) && !self.au.has_event(EVENT_WINRESIZED) {
+                if matches!(event, EVENT_WINSCROLLED | EVENT_WINRESIZED)
+                    && !self.au.has_event(EVENT_WINSCROLLED)
+                    && !self.au.has_event(EVENT_WINRESIZED)
+                {
                     self.snapshot_windows_scroll_size();
                 }
-                Rc::new(AutoPat { group: findgroup, pat, buflocal_nr, allow_dirs, re })
+                Rc::new(AutoPat {
+                    group: findgroup,
+                    pat,
+                    buflocal_nr,
+                    allow_dirs,
+                    re,
+                })
             }
         };
         let (sid, lnum) = self.current_sctx();
@@ -927,11 +1099,25 @@ impl Editor {
 
     /// `nvim_create_autocmd(event, {buffer = buf, nested = true, callback = ...})` of a Lua callback of the runtime that rim runs
     /// natively.
-    pub(in crate::editor) fn autocmd_register_native(&mut self, event: usize, buf: usize, native: NativeAu) {
+    pub(in crate::editor) fn autocmd_register_native(
+        &mut self,
+        event: usize,
+        buf: usize,
+        native: NativeAu,
+    ) {
         let id = self.au.next_autocmd_id;
         self.au.next_autocmd_id += 1;
-        if self.autocmd_register_id(id, event, &format!("<buffer={buf}>"), AUGROUP_DEFAULT, false, true, None, "", None)
-            && let Some(ac) = self.au.events[event].last_mut()
+        if self.autocmd_register_id(
+            id,
+            event,
+            &format!("<buffer={buf}>"),
+            AUGROUP_DEFAULT,
+            false,
+            true,
+            None,
+            "",
+            None,
+        ) && let Some(ac) = self.au.events[event].last_mut()
         {
             // The script context of a Lua callback is Lua, not the script that opened the window.
             (ac.native, ac.sid, ac.lnum) = (Some(native), 0, 0);
@@ -940,19 +1126,34 @@ impl Editor {
 
     /// `get_v_event` + `restore_v_event` around `run`: `v:event` (the same Dictionary) holds `items`, read-only, while it runs,
     /// then its old items again; a reference kept to it sees them go.
-    pub(in crate::editor) fn with_v_event<R>(&mut self, items: Vec<(&str, Value)>, run: impl FnOnce(&mut Self) -> R) -> R {
+    pub(in crate::editor) fn with_v_event<R>(
+        &mut self,
+        items: Vec<(&str, Value)>,
+        run: impl FnOnce(&mut Self) -> R,
+    ) -> R {
         use super::value::{DI_FIX, DI_RO, DictItem, Lock};
         let d = match self.vim_vars.borrow().get("event") {
             Some(Value::Dict(d)) => d.clone(),
             _ => {
-                let Value::Dict(d) = Value::dict(Default::default()) else { unreachable!() };
+                let Value::Dict(d) = Value::dict(Default::default()) else {
+                    unreachable!()
+                };
                 d
             }
         };
-        self.vim_vars.borrow_mut().insert("event".into(), Value::Dict(d.clone()));
+        self.vim_vars
+            .borrow_mut()
+            .insert("event".into(), Value::Dict(d.clone()));
         let saved = std::mem::take(&mut d.borrow_mut().map);
         for (k, v) in items {
-            d.borrow_mut().map.insert(k.into(), DictItem { tv: v, lock: Lock::Unlocked, flags: DI_RO | DI_FIX });
+            d.borrow_mut().map.insert(
+                k.into(),
+                DictItem {
+                    tv: v,
+                    lock: Lock::Unlocked,
+                    flags: DI_RO | DI_FIX,
+                },
+            );
         }
         let r = run(self);
         d.borrow_mut().map = saved;
@@ -961,14 +1162,27 @@ impl Editor {
 
     /// `do_autocmd_dirchanged` of a command (`kCdCauseManual`): `DirChangedPre` (`pre`, `v:event.directory`) or `DirChanged`
     /// (`v:event.cwd`), the pattern is the scope, `<afile>` the directory.
-    pub(in crate::editor) fn do_autocmd_dirchanged(&mut self, dir: &str, scope: &str, changed_window: bool, pre: bool) {
-        let event = if pre { EVENT_DIRCHANGEDPRE } else { EVENT_DIRCHANGED };
+    pub(in crate::editor) fn do_autocmd_dirchanged(
+        &mut self,
+        dir: &str,
+        scope: &str,
+        changed_window: bool,
+        pre: bool,
+    ) {
+        let event = if pre {
+            EVENT_DIRCHANGEDPRE
+        } else {
+            EVENT_DIRCHANGED
+        };
         if self.au.dir_recursive || !self.au.has_event(event) {
             return;
         }
         self.au.dir_recursive = true;
         let items = vec![
-            (if pre { "directory" } else { "cwd" }, Value::Str(dir.into())),
+            (
+                if pre { "directory" } else { "cwd" },
+                Value::Str(dir.into()),
+            ),
             ("scope", Value::Str(scope.into())),
             ("changed_window", Value::Bool(changed_window)),
         ];
@@ -986,7 +1200,14 @@ impl Editor {
         use crate::editor::{Mode, VKind};
         match &self.mode {
             Mode::Confirm => "r?".into(),
-            Mode::Insert => format!("{}{}", match self.replacing { Some(crate::editor::replace::Replace::Virtual) => "Rv", Some(_) => "R", None => "i" }, if self.ins_compl_active() {
+            Mode::Insert => format!(
+                "{}{}",
+                match self.replacing {
+                    Some(crate::editor::replace::Replace::Virtual) => "Rv",
+                    Some(_) => "R",
+                    None => "i",
+                },
+                if self.ins_compl_active() {
                     "c"
                 } else if self.compl.mode == crate::editor::insexpand::Cx::NotDefinedYet {
                     "x"
@@ -994,7 +1215,9 @@ impl Editor {
                     ""
                 }
             ),
-            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => if self.line_over { "cr" } else { "c" }.into(),
+            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => {
+                if self.line_over { "cr" } else { "c" }.into()
+            }
             // `CTRL-O` in Select mode: Visual mode for one command, then Select mode again (`restart_VIsual_select`): `vs`.
             Mode::Visual(kind) => format!(
                 "{}{}",
@@ -1006,7 +1229,11 @@ impl Editor {
                     (VKind::Line, true) => "S",
                     (VKind::Block, true) => "\x13",
                 },
-                if !self.select && self.restart_select != 0 { "s" } else { "" }
+                if !self.select && self.restart_select != 0 {
+                    "s"
+                } else {
+                    ""
+                }
             ),
             Mode::Normal => {
                 let mut m = String::from("n");
@@ -1020,7 +1247,11 @@ impl Editor {
                     }
                 } else if self.insert_one.is_some() {
                     m.push('i');
-                    m.push(match self.replacing { Some(crate::editor::replace::Replace::Virtual) => 'V', Some(_) => 'R', None => 'I' });
+                    m.push(match self.replacing {
+                        Some(crate::editor::replace::Replace::Virtual) => 'V',
+                        Some(_) => 'R',
+                        None => 'I',
+                    });
                 }
                 m
             }
@@ -1038,7 +1269,10 @@ impl Editor {
         }
         let last = self.au.last_mode.clone();
         let pat = format!("{last}:{cur}");
-        let items = vec![("new_mode", Value::Str(cur.as_str().into())), ("old_mode", Value::Str(last.as_str().into()))];
+        let items = vec![
+            ("new_mode", Value::Str(cur.as_str().into())),
+            ("old_mode", Value::Str(last.as_str().into())),
+        ];
         self.with_v_event(items, |e| {
             let id = e.buf.id;
             e.apply_autocmds(EVENT_MODECHANGED, Some(&pat), None, false, Some(id));
@@ -1058,7 +1292,12 @@ impl Editor {
 
     /// `changed_common`: an edit of the lines `lnum` to `lnume` (excluded, from 0) that adds `xtra` lines always gives `CursorMoved`
     /// when it touches the cursor line.
-    pub(in crate::editor) fn cursormoved_changed(&mut self, lnum: usize, lnume: usize, xtra: isize) {
+    pub(in crate::editor) fn cursormoved_changed(
+        &mut self,
+        lnum: usize,
+        lnume: usize,
+        xtra: isize,
+    ) {
         let line = self.win.line;
         if let Some(last) = &mut self.au.last_cursormoved
             && last.0 == self.win.id
@@ -1077,17 +1316,27 @@ impl Editor {
     /// `.` (the stuff buffer) or a command. `waiting`: the loop is about to wait for a key (`SafeState`).
     pub(in crate::editor) fn normal_check_au(&mut self, waiting: bool) {
         use crate::editor::Mode;
-        if self.exec_normal > 0 || self.replaying || !self.pending.is_empty() || !matches!(self.mode, Mode::Normal | Mode::Visual(_)) {
+        if self.exec_normal > 0
+            || self.replaying
+            || !self.pending.is_empty()
+            || !matches!(self.mode, Mode::Normal | Mode::Visual(_))
+        {
             return;
         }
         // `normal_check_stuff_buffer`.
         self.may_check_timestamps();
         let id = self.buf.id;
-        if !self.finish_op && self.au.has_event(EVENT_CURSORMOVED) && self.au.last_cursormoved != Some(self.cursor_au()) {
+        if !self.finish_op
+            && self.au.has_event(EVENT_CURSORMOVED)
+            && self.au.last_cursormoved != Some(self.cursor_au())
+        {
             self.apply_autocmds(EVENT_CURSORMOVED, None, None, false, Some(id));
             self.au.last_cursormoved = Some(self.cursor_au());
         }
-        if !self.finish_op && self.au.has_event(EVENT_TEXTCHANGED) && self.buf.last_changedtick != self.buf.changedtick {
+        if !self.finish_op
+            && self.au.has_event(EVENT_TEXTCHANGED)
+            && self.buf.last_changedtick != self.buf.changedtick
+        {
             self.apply_autocmds(EVENT_TEXTCHANGED, None, None, false, Some(id));
             self.buf.last_changedtick = self.buf.changedtick;
         }
@@ -1107,14 +1356,19 @@ impl Editor {
         if self.char_avail() || self.mode != crate::editor::Mode::Insert {
             return;
         }
-        if self.au.has_event(EVENT_CURSORMOVEDI) && self.au.last_cursormoved != Some(self.cursor_au()) {
+        if self.au.has_event(EVENT_CURSORMOVEDI)
+            && self.au.last_cursormoved != Some(self.cursor_au())
+        {
             // An autocommand may call `getcurpos()`.
             self.update_curswant();
             self.ins_apply_autocmds(EVENT_CURSORMOVEDI);
             self.au.last_cursormoved = Some(self.cursor_au());
         }
         let pum = self.pum_visible();
-        if self.au.has_event(EVENT_TEXTCHANGEDI) && self.buf.last_changedtick_i != self.buf.changedtick && !pum {
+        if self.au.has_event(EVENT_TEXTCHANGEDI)
+            && self.buf.last_changedtick_i != self.buf.changedtick
+            && !pum
+        {
             let (id, tick) = (self.buf.id, self.buf.changedtick);
             self.apply_autocmds(EVENT_TEXTCHANGEDI, None, None, false, Some(id));
             self.buf.last_changedtick_i = self.buf.changedtick;
@@ -1123,7 +1377,10 @@ impl Editor {
             }
         }
         // `TextChangedP` while the pop-up menu is displayed: `TextChangedI` will be triggered when it closes.
-        if self.au.has_event(EVENT_TEXTCHANGEDP) && self.buf.last_changedtick_pum != self.buf.changedtick && pum {
+        if self.au.has_event(EVENT_TEXTCHANGEDP)
+            && self.buf.last_changedtick_pum != self.buf.changedtick
+            && pum
+        {
             let (id, tick) = (self.buf.id, self.buf.changedtick);
             self.apply_autocmds(EVENT_TEXTCHANGEDP, None, None, false, Some(id));
             self.buf.last_changedtick_pum = self.buf.changedtick;
@@ -1142,9 +1399,27 @@ impl Editor {
         rects
             .iter()
             .map(|&(id, r)| {
-                let w = if id == self.win.id { &self.win } else { self.windows.iter().find(|w| w.id == id).expect("a window of the layout") };
+                let w = if id == self.win.id {
+                    &self.win
+                } else {
+                    self.windows
+                        .iter()
+                        .find(|w| w.id == id)
+                        .expect("a window of the layout")
+                };
                 let skipcol = if w.opts.wrap { w.top_sub as i64 } else { 0 };
-                (id, w.opts.fold.eventignorewin.clone(), [r.w as i64, r.h.saturating_sub(1) as i64, w.top as i64 + 1, w.topfill, w.left as i64, skipcol])
+                (
+                    id,
+                    w.opts.fold.eventignorewin.clone(),
+                    [
+                        r.w as i64,
+                        r.h.saturating_sub(1) as i64,
+                        w.top as i64 + 1,
+                        w.topfill,
+                        w.left as i64,
+                        skipcol,
+                    ],
+                )
             })
             .collect()
     }
@@ -1158,7 +1433,14 @@ impl Editor {
     }
 
     fn last_scroll(&self, id: usize) -> [i64; 6] {
-        if id == self.win.id { self.win.last_scroll } else { self.windows.iter().find(|w| w.id == id).map_or([0; 6], |w| w.last_scroll) }
+        if id == self.win.id {
+            self.win.last_scroll
+        } else {
+            self.windows
+                .iter()
+                .find(|w| w.id == id)
+                .map_or([0; 6], |w| w.last_scroll)
+        }
     }
 
     /// `snapshot_windows_scroll_size`.
@@ -1179,7 +1461,10 @@ impl Editor {
     /// `may_trigger_win_scrolled_resized`: `WinResized` with the windows whose size changed, then `WinScrolled` with what changed in
     /// each window and in all of them, once for all the windows; the pattern is the first window that changed.
     pub(in crate::editor) fn may_trigger_win_scrolled_resized(&mut self) {
-        let (do_resize, do_scroll) = (self.au.has_event(EVENT_WINRESIZED), self.au.has_event(EVENT_WINSCROLLED));
+        let (do_resize, do_scroll) = (
+            self.au.has_event(EVENT_WINRESIZED),
+            self.au.has_event(EVENT_WINSCROLLED),
+        );
         if self.au.scrolled_recursive || !(do_scroll || do_resize) || !self.au.did_scroll_snapshot {
             return;
         }
@@ -1187,13 +1472,21 @@ impl Editor {
         let mut scroll_dict: Vec<(String, Value)> = Vec::new();
         let mut tot = [0i64; 6];
         let info = |v: [i64; 6]| {
-            let keys = ["width", "height", "topline", "topfill", "leftcol", "skipcol"];
-            Value::dict(keys.iter().zip(v).map(|(k, n)| ((*k).into(), Value::Int(n))).collect())
+            let keys = [
+                "width", "height", "topline", "topfill", "leftcol", "skipcol",
+            ];
+            Value::dict(
+                keys.iter()
+                    .zip(v)
+                    .map(|(k, n)| ((*k).into(), Value::Int(n)))
+                    .collect(),
+            )
         };
         for (id, eiw, now) in self.scroll_sizes() {
             let last = self.last_scroll(id);
             let ignore_scroll = event_ignored(EVENT_WINSCROLLED, &eiw, false);
-            let size_changed = !event_ignored(EVENT_WINRESIZED, &eiw, false) && last[..2] != now[..2];
+            let size_changed =
+                !event_ignored(EVENT_WINRESIZED, &eiw, false) && last[..2] != now[..2];
             if size_changed {
                 sized.push(id);
                 first_size.get_or_insert(id);
@@ -1223,10 +1516,18 @@ impl Editor {
         // A scroll or a resize the autocommands make is told of later.
         self.snapshot_windows_scroll_size();
         self.au.scrolled_recursive = true;
-        let buf_of = |e: &Self, id: usize| if id == e.win.id { Some(e.win.buf) } else { e.windows.iter().find(|w| w.id == id).map(|w| w.buf) };
+        let buf_of = |e: &Self, id: usize| {
+            if id == e.win.id {
+                Some(e.win.buf)
+            } else {
+                e.windows.iter().find(|w| w.id == id).map(|w| w.buf)
+            }
+        };
         if trigger_resize && let Some(id) = first_size {
             let pat = id.to_string();
-            let buf = buf_of(self, id).filter(|&b| self.buffer(b).is_some()).unwrap_or(self.buf.id);
+            let buf = buf_of(self, id)
+                .filter(|&b| self.buffer(b).is_some())
+                .unwrap_or(self.buf.id);
             let windows = Value::list(sized.iter().map(|&w| Value::Int(w as i64)).collect());
             self.with_v_event(vec![("windows", windows)], |e| {
                 e.apply_autocmds(EVENT_WINRESIZED, Some(&pat), Some(&pat), false, Some(buf));
@@ -1234,8 +1535,13 @@ impl Editor {
         }
         if trigger_scroll && let Some(id) = first_scroll {
             let pat = id.to_string();
-            let buf = buf_of(self, id).filter(|&b| self.buffer(b).is_some()).unwrap_or(self.buf.id);
-            let items: Vec<(&str, Value)> = scroll_dict.iter().map(|(k, v)| (k.as_str(), v.clone())).collect();
+            let buf = buf_of(self, id)
+                .filter(|&b| self.buffer(b).is_some())
+                .unwrap_or(self.buf.id);
+            let items: Vec<(&str, Value)> = scroll_dict
+                .iter()
+                .map(|(k, v)| (k.as_str(), v.clone()))
+                .collect();
             self.with_v_event(items, |e| {
                 e.apply_autocmds(EVENT_WINSCROLLED, Some(&pat), Some(&pat), false, Some(buf));
             });
@@ -1254,7 +1560,17 @@ impl Editor {
     pub fn ui_enter(&mut self, attached: bool) {
         let id = self.buf.id;
         self.with_v_event(vec![("chan", Value::Int(1))], |e| {
-            e.apply_autocmds(if attached { EVENT_UIENTER } else { EVENT_UILEAVE }, None, None, false, Some(id));
+            e.apply_autocmds(
+                if attached {
+                    EVENT_UIENTER
+                } else {
+                    EVENT_UILEAVE
+                },
+                None,
+                None,
+                false,
+                Some(id),
+            );
         });
     }
 
@@ -1262,9 +1578,15 @@ impl Editor {
     /// functions of `:defer` that run as the quit unwinds them see it.
     pub(in crate::editor) fn exiting_vars(&mut self) {
         self.set_vim_var_nr("exiting", self.exit_value);
-        let empty = self.vim_vars.borrow().get("exitreason").is_none_or(|v| matches!(v, Value::Str(s) if s.is_empty()));
+        let empty = self
+            .vim_vars
+            .borrow()
+            .get("exitreason")
+            .is_none_or(|v| matches!(v, Value::Str(s) if s.is_empty()));
         if empty {
-            self.vim_vars.borrow_mut().insert("exitreason".into(), Value::Str("quit".into()));
+            self.vim_vars
+                .borrow_mut()
+                .insert("exitreason".into(), Value::Str("quit".into()));
         }
     }
 
@@ -1276,17 +1598,29 @@ impl Editor {
             return;
         }
         // The commands of the autocommands run to their end: the quit that got here is not one of theirs.
-        let quit = (std::mem::take(&mut self.quit), std::mem::take(&mut self.scripts.quitting));
+        let quit = (
+            std::mem::take(&mut self.quit),
+            std::mem::take(&mut self.scripts.quitting),
+        );
         self.exiting_vars();
         let mut done = Vec::new();
         for w in self.window_ids() {
-            let b = if w == self.win.id { Some(self.win.buf) } else { self.windows.iter().find(|x| x.id == w).map(|x| x.buf) };
+            let b = if w == self.win.id {
+                Some(self.win.buf)
+            } else {
+                self.windows.iter().find(|x| x.id == w).map(|x| x.buf)
+            };
             if let Some(b) = b.filter(|b| !done.contains(b) && self.buffer(*b).is_some()) {
                 done.push(b);
                 self.au_bufname(EVENT_BUFWINLEAVE, b);
             }
         }
-        let mut ids: Vec<usize> = self.all_buffers().iter().filter(|b| !b.unloaded).map(|b| b.id).collect();
+        let mut ids: Vec<usize> = self
+            .all_buffers()
+            .iter()
+            .filter(|b| !b.unloaded)
+            .map(|b| b.id)
+            .collect();
         ids.sort_unstable();
         for b in ids {
             if self.buffer(b).is_none_or(|x| x.unloaded) {
@@ -1331,13 +1665,27 @@ impl Editor {
     pub fn vim_suspend_resume(&mut self, suspend: bool) {
         if suspend != self.au.pending_vimresume {
             self.au.pending_vimresume = suspend;
-            self.apply_autocmds(if suspend { EVENT_VIMSUSPEND } else { EVENT_VIMRESUME }, None, None, false, None);
+            self.apply_autocmds(
+                if suspend {
+                    EVENT_VIMSUSPEND
+                } else {
+                    EVENT_VIMRESUME
+                },
+                None,
+                None,
+                false,
+                None,
+            );
         }
     }
 
     /// `may_trigger_safestate`: `SafeState` when nothing is pending and no key waits (`is_safe_now`).
     pub(in crate::editor) fn may_trigger_safestate(&mut self, safe: bool) {
-        self.was_safe = safe && !self.char_avail() && !self.replaying && !self.ex_normal_busy() && !self.scripts.global_busy;
+        self.was_safe = safe
+            && !self.char_avail()
+            && !self.replaying
+            && !self.ex_normal_busy()
+            && !self.scripts.global_busy;
         if self.was_safe {
             let id = self.buf.id;
             self.apply_autocmds(EVENT_SAFESTATE, None, None, false, Some(id));
@@ -1348,7 +1696,11 @@ impl Editor {
     /// is typed; not while a register is recorded or keys wait.
     pub(in crate::editor) fn cursorhold_event(&self) -> Option<usize> {
         use crate::editor::Mode;
-        if self.au.did_cursorhold || self.recording.is_some() || self.char_avail() || self.exec_normal > 0 {
+        if self.au.did_cursorhold
+            || self.recording.is_some()
+            || self.char_avail()
+            || self.exec_normal > 0
+        {
             return None;
         }
         let ev = match self.mode {
@@ -1361,7 +1713,9 @@ impl Editor {
 
     /// `nv_cursorhold` and the `K_CURSORHOLD` of `insert_handle_key`: the event, after `'updatetime'` without a key.
     pub(in crate::editor) fn cursorhold_au(&mut self) {
-        let Some(ev) = self.cursorhold_event() else { return };
+        let Some(ev) = self.cursorhold_event() else {
+            return;
+        };
         self.au.did_cursorhold = true;
         let id = self.buf.id;
         if ev == EVENT_CURSORHOLDI {
@@ -1372,11 +1726,20 @@ impl Editor {
     }
 
     /// `do_autocmd_textyankpost`: `op` is the operator (`y`, `d`, `c`), `regname` the register asked for, `reg` the one written.
-    pub(in crate::editor) fn textyankpost(&mut self, op: char, regname: Option<char>, reg: char, inclusive: bool, visual: bool) {
+    pub(in crate::editor) fn textyankpost(
+        &mut self,
+        op: char,
+        regname: Option<char>,
+        reg: char,
+        inclusive: bool,
+        visual: bool,
+    ) {
         if self.au.yank_recursive || !self.au.has_event(EVENT_TEXTYANKPOST) {
             return;
         }
-        let Some(r) = self.regs.get_key(reg).cloned() else { return };
+        let Some(r) = self.regs.get_key(reg).cloned() else {
+            return;
+        };
         self.au.yank_recursive = true;
         use crate::editor::registers::RegKind;
         let mut lines: Vec<&str> = r.text.split('\n').collect();
@@ -1422,7 +1785,12 @@ impl Editor {
     /// `ex_doautoall`: `:doautocmd` for every loaded buffer, the current one last.
     pub(in crate::editor) fn ex_doautoall(&mut self, arg: &str) {
         let (modelines, arg) = check_nomodeline(arg);
-        let mut ids: Vec<usize> = self.buffers.iter().filter(|b| !b.unloaded).map(|b| b.id).collect();
+        let mut ids: Vec<usize> = self
+            .buffers
+            .iter()
+            .filter(|b| !b.unloaded)
+            .map(|b| b.id)
+            .collect();
         ids.sort_unstable();
         let mut ok = true;
         for id in ids {
@@ -1486,12 +1854,27 @@ impl Editor {
     }
 
     /// `apply_autocmds`.
-    pub(in crate::editor) fn apply_autocmds(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, buf: Option<usize>) -> bool {
+    pub(in crate::editor) fn apply_autocmds(
+        &mut self,
+        event: usize,
+        fname: Option<&str>,
+        fname_io: Option<&str>,
+        force: bool,
+        buf: Option<usize>,
+    ) -> bool {
         self.apply_autocmds_group(event, fname, fname_io, force, AUGROUP_ALL, buf, None)
     }
 
     /// `apply_autocmds_exarg`: `v:cmdarg` and `v:cmdbang` are set from `eap` while the autocommands run.
-    pub(in crate::editor) fn apply_autocmds_exarg(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, buf: Option<usize>, eap: (String, bool)) -> bool {
+    pub(in crate::editor) fn apply_autocmds_exarg(
+        &mut self,
+        event: usize,
+        fname: Option<&str>,
+        fname_io: Option<&str>,
+        force: bool,
+        buf: Option<usize>,
+        eap: (String, bool),
+    ) -> bool {
         self.apply_autocmds_group(event, fname, fname_io, force, AUGROUP_ALL, buf, Some(eap))
     }
 
@@ -1504,7 +1887,11 @@ impl Editor {
         }
         let name = c.to_string();
         // In the order Neovim's hash table lists them.
-        let data = vec![("col", Value::Int(col as i64)), ("name", Value::Str(name.as_str().into())), ("line", Value::Int(line as i64))];
+        let data = vec![
+            ("col", Value::Int(col as i64)),
+            ("name", Value::Str(name.as_str().into())),
+            ("line", Value::Int(line as i64)),
+        ];
         self.queue_modified_turns(true);
         self.au.deferred.push((EVENT_MARKSET, name, buf, data));
     }
@@ -1515,10 +1902,15 @@ impl Editor {
         if !self.au.has_event(EVENT_TABMOVED) {
             return;
         }
-        let data = vec![("tabnr_old", Value::Int(old as i64)), ("tabnr_new", Value::Int(new as i64))];
+        let data = vec![
+            ("tabnr_old", Value::Int(old as i64)),
+            ("tabnr_new", Value::Int(new as i64)),
+        ];
         self.queue_modified_turns(true);
         let buf = self.buf.id;
-        self.au.deferred.push((EVENT_TABMOVED, old.to_string(), buf, data));
+        self.au
+            .deferred
+            .push((EVENT_TABMOVED, old.to_string(), buf, data));
     }
 
     /// `aucmd_defer_modified`: `OptionSet modified` for the turns `changed_internal()` and `unchanged()` made (`Buffer::set_modified`),
@@ -1542,13 +1934,23 @@ impl Editor {
         }
         turns.sort_unstable();
         for (_, buf, on) in turns {
-            self.au.deferred.push((EVENT_OPTIONSET, "modified".into(), buf, vec![("modified", Value::Bool(on))]));
+            self.au.deferred.push((
+                EVENT_OPTIONSET,
+                "modified".into(),
+                buf,
+                vec![("modified", Value::Bool(on))],
+            ));
         }
     }
 
     /// `deferred_optionset_modified`: `OptionSet modified` with `buf` current, as `:setlocal` would give it.
     fn optionset_modified_now(&mut self, buf: usize, on: bool) {
-        let ty = self.vim_vars.borrow().get("option_type").map(Value::text).unwrap_or_default();
+        let ty = self
+            .vim_vars
+            .borrow()
+            .get("option_type")
+            .map(Value::text)
+            .unwrap_or_default();
         if !self.scripts.started || !ty.is_empty() {
             return;
         }
@@ -1563,7 +1965,14 @@ impl Editor {
             set(e, "option_oldlocal", Value::Bool(!on));
             e.apply_autocmds(EVENT_OPTIONSET, Some("modified"), None, false, None);
             e.queue_modified_turns(false);
-            for k in ["option_new", "option_old", "option_oldlocal", "option_oldglobal", "option_type", "option_command"] {
+            for k in [
+                "option_new",
+                "option_old",
+                "option_oldlocal",
+                "option_oldglobal",
+                "option_type",
+                "option_command",
+            ] {
                 set(e, k, Value::Str("".into()));
             }
         });
@@ -1579,7 +1988,10 @@ impl Editor {
                 continue;
             }
             if event == EVENT_OPTIONSET {
-                self.optionset_modified_now(buf, matches!(data.first(), Some((_, Value::Bool(true)))));
+                self.optionset_modified_now(
+                    buf,
+                    matches!(data.first(), Some((_, Value::Bool(true)))),
+                );
                 continue;
             }
             self.with_v_event(data, |e| {
@@ -1599,19 +2011,40 @@ impl Editor {
     }
 
     fn buf_names(&self, id: usize) -> (Option<String>, Option<String>) {
-        let Some(b) = self.buffer(id) else { return (None, None) };
+        let Some(b) = self.buffer(id) else {
+            return (None, None);
+        };
         match &b.path {
             None => (None, None),
-            Some(p) => (Some(b.name()), Some(std::path::absolute(p).unwrap_or_else(|_| p.clone()).display().to_string())),
+            Some(p) => (
+                Some(b.name()),
+                Some(
+                    std::path::absolute(p)
+                        .unwrap_or_else(|_| p.clone())
+                        .display()
+                        .to_string(),
+                ),
+            ),
         }
     }
 
     /// `apply_autocmds_group`: runs the autocommands of `event` that match `fname` (the name of `buf` when None or empty).
     /// `eap`: the `v:cmdarg` and `v:cmdbang` of the command. True when some ran.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::editor) fn apply_autocmds_group(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, group: i32, buf: Option<usize>, eap: Option<(String, bool)>) -> bool {
+    pub(in crate::editor) fn apply_autocmds_group(
+        &mut self,
+        event: usize,
+        fname: Option<&str>,
+        fname_io: Option<&str>,
+        force: bool,
+        group: i32,
+        buf: Option<usize>,
+        eap: Option<(String, bool)>,
+    ) -> bool {
         // `autocmd_no_enter`, `autocmd_no_leave`: checked where these events are given.
-        if (self.au_no_enter > 0 && matches!(event, EVENT_WINENTER | EVENT_BUFENTER)) || (self.au_no_leave > 0 && matches!(event, EVENT_WINLEAVE | EVENT_BUFLEAVE)) {
+        if (self.au_no_enter > 0 && matches!(event, EVENT_WINENTER | EVENT_BUFENTER))
+            || (self.au_no_leave > 0 && matches!(event, EVENT_WINLEAVE | EVENT_BUFLEAVE))
+        {
             return false;
         }
         let retval = self.apply_inner(event, fname, fname_io, force, group, buf, eap);
@@ -1625,7 +2058,16 @@ impl Editor {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn apply_inner(&mut self, event: usize, fname: Option<&str>, fname_io: Option<&str>, force: bool, group: i32, buf: Option<usize>, eap: Option<(String, bool)>) -> bool {
+    fn apply_inner(
+        &mut self,
+        event: usize,
+        fname: Option<&str>,
+        fname_io: Option<&str>,
+        force: bool,
+        group: i32,
+        buf: Option<usize>,
+        eap: Option<(String, bool)>,
+    ) -> bool {
         if event >= NUM_EVENTS || self.au.events[event].is_empty() || self.au.blocked > 0 {
             return false;
         }
@@ -1642,7 +2084,12 @@ impl Editor {
             let win_ignore = if buf == Some(self.buf.id) {
                 event_ignored(event, &self.win.opts.fold.eventignorewin, false)
             } else if let Some(b) = buf {
-                let shown: Vec<&String> = self.windows.iter().filter(|w| w.buf == b).map(|w| &w.opts.fold.eventignorewin).collect();
+                let shown: Vec<&String> = self
+                    .windows
+                    .iter()
+                    .filter(|w| w.buf == b)
+                    .map(|w| &w.opts.fold.eventignorewin)
+                    .collect();
                 !shown.is_empty() && shown.iter().all(|ei| event_ignored(event, ei, false))
             } else {
                 false
@@ -1655,11 +2102,28 @@ impl Editor {
             self.error("E218: Autocommand nesting too deep");
             return false;
         }
-        let saved = (self.au.fname.take(), self.au.fname_full, self.au.bufnr, self.au.amatch.take(), self.au.busy, self.au.nested);
+        let saved = (
+            self.au.fname.take(),
+            self.au.fname_full,
+            self.au.bufnr,
+            self.au.amatch.take(),
+            self.au.busy,
+            self.au.nested,
+        );
         // `<afile>`.
         let afile = match fname_io {
             Some(f) => Some(f.to_string()),
-            None if matches!(event, EVENT_COLORSCHEME | EVENT_COLORSCHEMEPRE | EVENT_OPTIONSET | EVENT_MODECHANGED | EVENT_MARKSET) => None,
+            None if matches!(
+                event,
+                EVENT_COLORSCHEME
+                    | EVENT_COLORSCHEMEPRE
+                    | EVENT_OPTIONSET
+                    | EVENT_MODECHANGED
+                    | EVENT_MARKSET
+            ) =>
+            {
+                None
+            }
             None => match fname {
                 Some(f) if !f.is_empty() && !f.starts_with(['|', '"']) => Some(f.to_string()),
                 _ => buf.and_then(|b| self.buf_names(b).1),
@@ -1674,7 +2138,11 @@ impl Editor {
                 None => (String::new(), None),
                 // shortcut: rim has no 'syntax' option, its value is empty; when it gets one, use it.
                 Some(_) if event == EVENT_SYNTAX => (String::new(), None),
-                Some(b) if event == EVENT_FILETYPE => (self.buffer(b).map_or(String::new(), |b| b.opts.filetype.clone()), None),
+                Some(b) if event == EVENT_FILETYPE => (
+                    self.buffer(b)
+                        .map_or(String::new(), |b| b.opts.filetype.clone()),
+                    None,
+                ),
                 Some(b) => {
                     let (s, f) = self.buf_names(b);
                     (f.unwrap_or_default(), s)
@@ -1682,17 +2150,48 @@ impl Editor {
             },
             Some(f) => {
                 const NOT_EXPANDED: [usize; 32] = [
-                    EVENT_CMDATOM, EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVEPRE, EVENT_CMDLINELEAVE, EVENT_CMDUNDEFINED, EVENT_CURSORMOVEDC,
-                    EVENT_CMDWINENTER, EVENT_CMDWINLEAVE, EVENT_COLORSCHEME, EVENT_COLORSCHEMEPRE, EVENT_DIRCHANGED, EVENT_DIRCHANGEDPRE,
-                    EVENT_FILETYPE, EVENT_FUNCUNDEFINED, EVENT_MARKSET, EVENT_MENUPOPUP, EVENT_MODECHANGED, EVENT_OPTIONSET, EVENT_PROGRESS,
-                    EVENT_QUICKFIXCMDPOST, EVENT_QUICKFIXCMDPRE, EVENT_REMOTEREPLY, EVENT_SIGNAL, EVENT_SPELLFILEMISSING, EVENT_SYNTAX,
-                    EVENT_TABCLOSED, EVENT_TABMOVED, EVENT_USER, EVENT_WINCLOSED, EVENT_WINRESIZED, EVENT_WINSCROLLED,
+                    EVENT_CMDATOM,
+                    EVENT_CMDLINECHANGED,
+                    EVENT_CMDLINEENTER,
+                    EVENT_CMDLINELEAVEPRE,
+                    EVENT_CMDLINELEAVE,
+                    EVENT_CMDUNDEFINED,
+                    EVENT_CURSORMOVEDC,
+                    EVENT_CMDWINENTER,
+                    EVENT_CMDWINLEAVE,
+                    EVENT_COLORSCHEME,
+                    EVENT_COLORSCHEMEPRE,
+                    EVENT_DIRCHANGED,
+                    EVENT_DIRCHANGEDPRE,
+                    EVENT_FILETYPE,
+                    EVENT_FUNCUNDEFINED,
+                    EVENT_MARKSET,
+                    EVENT_MENUPOPUP,
+                    EVENT_MODECHANGED,
+                    EVENT_OPTIONSET,
+                    EVENT_PROGRESS,
+                    EVENT_QUICKFIXCMDPOST,
+                    EVENT_QUICKFIXCMDPRE,
+                    EVENT_REMOTEREPLY,
+                    EVENT_SIGNAL,
+                    EVENT_SPELLFILEMISSING,
+                    EVENT_SYNTAX,
+                    EVENT_TABCLOSED,
+                    EVENT_TABMOVED,
+                    EVENT_USER,
+                    EVENT_WINCLOSED,
+                    EVENT_WINRESIZED,
+                    EVENT_WINSCROLLED,
                 ];
                 if NOT_EXPANDED.contains(&event) {
                     self.au.fname_full = true;
                     (f.to_string(), Some(f.to_string()))
                 } else {
-                    (std::path::absolute(f).map_or_else(|_| f.to_string(), |p| p.display().to_string()), Some(f.to_string()))
+                    (
+                        std::path::absolute(f)
+                            .map_or_else(|_| f.to_string(), |p| p.display().to_string()),
+                        Some(f.to_string()),
+                    )
                 }
             }
         };
@@ -1705,7 +2204,14 @@ impl Editor {
         let saved_search = if self.au.busy {
             None
         } else {
-            Some((self.last_search.clone(), self.search_pat.clone(), self.sub_pat.clone(), self.last_sub_used, self.last_sub.as_ref().map(|s| s.pat.clone()), self.noh_done))
+            Some((
+                self.last_search.clone(),
+                self.search_pat.clone(),
+                self.sub_pat.clone(),
+                self.last_sub_used,
+                self.last_sub.as_ref().map(|s| s.pat.clone()),
+                self.noh_done,
+            ))
         };
         if !self.au.busy {
             self.buf.did_filetype = false;
@@ -1719,7 +2225,20 @@ impl Editor {
         self.au.nesting += 1;
         let tail = path_tail(&fname).to_string();
         let ausize = self.au.events[event].len();
-        self.au.apcs.push(Apc { lastpat: None, auidx: 0, ausize, fname, sfname, tail, group, event, arg_bufnr: self.au.bufnr, frame, sid: 0, lnum: 0 });
+        self.au.apcs.push(Apc {
+            lastpat: None,
+            auidx: 0,
+            ausize,
+            fname,
+            sfname,
+            tail,
+            group,
+            event,
+            arg_bufnr: self.au.bufnr,
+            frame,
+            sid: 0,
+            lnum: 0,
+        });
         let apc = self.au.apcs.len() - 1;
         self.aucmd_next(apc);
         let mut retval = false;
@@ -1728,7 +2247,9 @@ impl Editor {
             let saved_v = eap.as_ref().map(|(arg, bang)| {
                 let old_arg = self.vim_vars.borrow().get("cmdarg").cloned();
                 let old_bang = self.vim_var_int("cmdbang");
-                self.vim_vars.borrow_mut().insert("cmdarg".into(), super::Value::Str(arg.as_str().into()));
+                self.vim_vars
+                    .borrow_mut()
+                    .insert("cmdarg".into(), super::Value::Str(arg.as_str().into()));
                 self.set_vim_var_nr("cmdbang", i64::from(*bang));
                 (old_arg, old_bang)
             });
@@ -1745,7 +2266,14 @@ impl Editor {
             }
         }
         self.au.apcs.pop();
-        (self.au.fname, self.au.fname_full, self.au.bufnr, self.au.amatch, self.au.busy, self.au.nested) = saved;
+        (
+            self.au.fname,
+            self.au.fname_full,
+            self.au.bufnr,
+            self.au.amatch,
+            self.au.busy,
+            self.au.nested,
+        ) = saved;
         self.scripts.stack.truncate(frame);
         (self.scripts.cur, self.scripts.cur_seq) = saved_cur;
         self.scripts.calls = saved_calls;
@@ -1765,7 +2293,16 @@ impl Editor {
             self.set_no_hlsearch(noh);
         }
         // Some events don't set or reset the Changed flag. Check if still in the same buffer!
-        if self.buf.id == old_curbuf && matches!(event, EVENT_BUFREADPOST | EVENT_BUFWRITEPOST | EVENT_FILEAPPENDPOST | EVENT_VIMLEAVE | EVENT_VIMLEAVEPRE) {
+        if self.buf.id == old_curbuf
+            && matches!(
+                event,
+                EVENT_BUFREADPOST
+                    | EVENT_BUFWRITEPOST
+                    | EVENT_FILEAPPENDPOST
+                    | EVENT_VIMLEAVE
+                    | EVENT_VIMLEAVEPRE
+            )
+        {
             self.buf.modified = save_changed;
         }
         self.au.au_cleanup();
@@ -1784,12 +2321,19 @@ impl Editor {
         }
         for event in 0..NUM_EVENTS {
             for i in 0..self.au.events[event].len() {
-                if self.au.events[event][i].pat.as_ref().is_none_or(|p| p.buflocal_nr != buf) {
+                if self.au.events[event][i]
+                    .pat
+                    .as_ref()
+                    .is_none_or(|p| p.buflocal_nr != buf)
+                {
                     continue;
                 }
                 self.au.aucmd_del(event, i);
                 if self.buf.opts.verbose >= 6 {
-                    self.verbose_msg(format!("auto-removing autocommand: {} <buffer={buf}>", event_nr2name(event)));
+                    self.verbose_msg(format!(
+                        "auto-removing autocommand: {} <buffer={buf}>",
+                        event_nr2name(event)
+                    ));
                 }
             }
         }
@@ -1799,7 +2343,11 @@ impl Editor {
     /// `match_file_pat` with the names of the autocommands that run.
     fn au_matches(ap: &AutoPat, apc: &Apc) -> bool {
         let Some(re) = &ap.re else { return false };
-        if ap.allow_dirs { re.is_match(&apc.fname) || apc.sfname.as_deref().is_some_and(|s| re.is_match(s)) } else { re.is_match(&apc.tail) }
+        if ap.allow_dirs {
+            re.is_match(&apc.fname) || apc.sfname.as_deref().is_some_and(|s| re.is_match(s))
+        } else {
+            re.is_match(&apc.tail)
+        }
     }
 
     /// `aucmd_next`: the next autocommand that matches; its pattern names the entry of the execution stack.
@@ -1809,13 +2357,19 @@ impl Editor {
             (a.event, a.auidx, a.ausize)
         };
         for i in start..end {
-            let Some(ap) = self.au.events[event][i].pat.clone() else { continue };
+            let Some(ap) = self.au.events[event][i].pat.clone() else {
+                continue;
+            };
             let apc = &self.au.apcs[apc_i];
             if !apc.lastpat.as_ref().is_some_and(|l| Rc::ptr_eq(l, &ap)) {
                 if apc.group != AUGROUP_ALL && apc.group != ap.group {
                     continue;
                 }
-                if if ap.buflocal_nr == 0 { !Self::au_matches(&ap, apc) } else { ap.buflocal_nr != apc.arg_bufnr } {
+                if if ap.buflocal_nr == 0 {
+                    !Self::au_matches(&ap, apc)
+                } else {
+                    ap.buflocal_nr != apc.arg_bufnr
+                } {
                     continue;
                 }
                 let name = format!("{} Autocommands for \"{}\"", event_nr2name(event), ap.pat);
@@ -1847,7 +2401,15 @@ impl Editor {
         self.au.apcs[apc_i].lastpat.as_ref()?;
         let (event, i) = (self.au.apcs[apc_i].event, self.au.apcs[apc_i].auidx);
         let ac = &self.au.events[event][i];
-        let (mut cmd, once, nested, sid, lnum, callback, native) = (ac.cmd.clone(), ac.once, ac.nested, ac.sid, ac.lnum, ac.callback.clone(), ac.native);
+        let (mut cmd, once, nested, sid, lnum, callback, native) = (
+            ac.cmd.clone(),
+            ac.once,
+            ac.nested,
+            ac.sid,
+            ac.lnum,
+            ac.callback.clone(),
+            ac.native,
+        );
         if self.buf.opts.verbose >= 9 {
             let h = ac.handler_str();
             self.verbose_msg(format!("autocommand {h}\n"));
@@ -1858,7 +2420,11 @@ impl Editor {
         if let Some(f) = callback {
             // `au_callback`: a Vim function gets no argument and what it returns is not looked at. A "once" one is marked
             // removed while it runs, so that a `:doautocmd` in it does not run it again.
-            let pat = if once { self.au.events[event][i].pat.take() } else { None };
+            let pat = if once {
+                self.au.events[event][i].pat.take()
+            } else {
+                None
+            };
             if let Err(m) = self.call(&f, Vec::new()) {
                 self.error(m);
             }
@@ -1875,17 +2441,30 @@ impl Editor {
             }
             NativeAu::CmdwinBufWinLeave => self.cmdwin_buf_win_leave(),
         });
-        if once || (delete && self.au.events[event].get(i).is_some_and(|ac| ac.pat.is_some())) {
+        if once
+            || (delete
+                && self.au.events[event]
+                    .get(i)
+                    .is_some_and(|ac| ac.pat.is_some()))
+        {
             self.au.aucmd_del(event, i);
         }
         let apc = &mut self.au.apcs[apc_i];
-        apc.auidx = if apc.auidx < apc.ausize { apc.auidx + 1 } else { usize::MAX };
+        apc.auidx = if apc.auidx < apc.ausize {
+            apc.auidx + 1
+        } else {
+            usize::MAX
+        };
         Some(cmd)
     }
 
     /// `script_ctx` of the autocommand that runs at entry `frame` of the execution stack: its script and line.
     pub(super) fn aucmd_sctx(&self, frame: usize) -> Option<(usize, usize)> {
-        self.au.apcs.iter().find(|a| a.frame == frame).map(|a| (a.sid, a.lnum))
+        self.au
+            .apcs
+            .iter()
+            .find(|a| a.frame == frame)
+            .map(|a| (a.sid, a.lnum))
     }
 
     /// `<afile>`: the file name of the autocommands that run, made full the first time it is used.
@@ -1895,7 +2474,11 @@ impl Editor {
         {
             self.au.fname_full = true;
             // `FullName_save("")` is the current directory.
-            self.au.fname = Some(if f.is_empty() { crate::editor::buffers::cwd().unwrap_or_default() } else { std::path::absolute(f).map_or_else(|_| f.clone(), |p| p.display().to_string()) });
+            self.au.fname = Some(if f.is_empty() {
+                crate::editor::buffers::cwd().unwrap_or_default()
+            } else {
+                std::path::absolute(f).map_or_else(|_| f.clone(), |p| p.display().to_string())
+            });
         }
         self.au.fname.clone()
     }
@@ -1948,7 +2531,9 @@ impl Editor {
 
     /// `apply_autocmds(event, buf->b_fname, buf->b_fname, false, buf)`.
     pub(in crate::editor) fn au_bufname(&mut self, event: usize, id: usize) -> bool {
-        let f = self.buffer(id).and_then(crate::editor::buffers::Buffer::path_name);
+        let f = self
+            .buffer(id)
+            .and_then(crate::editor::buffers::Buffer::path_name);
         self.apply_autocmds(event, f.as_deref(), f.as_deref(), false, Some(id))
     }
 
@@ -1980,7 +2565,9 @@ impl Editor {
     // shortcut: an autocommand that matches but does not run (`aborting()`, a `<nomodeline>`...) leaves the buffer empty instead of
     // read, when it matters.
     pub(in crate::editor) fn bufreadcmd_wanted(&self, sfname: &str, buf: Option<usize>) -> bool {
-        !event_ignored(EVENT_BUFREADCMD, &self.buf.opts.eventignore, true) && !(self.au.busy && !self.au.nested) && self.has_autocmd(EVENT_BUFREADCMD, sfname, buf)
+        !event_ignored(EVENT_BUFREADCMD, &self.buf.opts.eventignore, true)
+            && !(self.au.busy && !self.au.nested)
+            && self.has_autocmd(EVENT_BUFREADCMD, sfname, buf)
     }
 
     /// The start of `readfile` for the current buffer: `BufReadCmd` instead of the read (true: the caller reads nothing and gives no
@@ -1988,12 +2575,21 @@ impl Editor {
     /// `BufReadPre` autocommand is there, it sees the buffer empty and the file is read again after it (`readfile` closes the file
     /// and opens it again), so that it may change the file.
     pub(in crate::editor) fn read_pre(&mut self) -> bool {
-        let Some(sfname) = self.buf.path_name() else { return false };
+        let Some(sfname) = self.buf.path_name() else {
+            return false;
+        };
         let id = self.buf.id;
         self.buf.au_did_filetype = false;
         if std::mem::take(&mut self.buf.read_cmd) {
             // `'[` is line 1 while it runs; `:write` then writes the file again (`BF_NOTEDITED` goes).
-            self.buf.marks.insert('[', crate::editor::buffers::Mark { line: 0, col: 0, coladd: 0 });
+            self.buf.marks.insert(
+                '[',
+                crate::editor::buffers::Mark {
+                    line: 0,
+                    col: 0,
+                    coladd: 0,
+                },
+            );
             self.buf.new_file = false;
             self.apply_autocmds(EVENT_BUFREADCMD, None, Some(&sfname), false, Some(id));
             if let Some(b) = self.buffer_mut(id) {
@@ -2002,10 +2598,18 @@ impl Editor {
             return true;
         }
         if self.buf.new_file {
-            self.apply_autocmds(EVENT_BUFNEWFILE, Some(&sfname), Some(&sfname), false, Some(id));
+            self.apply_autocmds(
+                EVENT_BUFNEWFILE,
+                Some(&sfname),
+                Some(&sfname),
+                false,
+                Some(id),
+            );
             return false;
         }
-        let reread = self.buf.path.clone().filter(|_| !self.buf.opts.bt_nofileread() && self.has_autocmd(EVENT_BUFREADPRE, &sfname, Some(id)));
+        let reread = self.buf.path.clone().filter(|_| {
+            !self.buf.opts.bt_nofileread() && self.has_autocmd(EVENT_BUFREADPRE, &sfname, Some(id))
+        });
         let Some(path) = reread else {
             self.apply_autocmds(EVENT_BUFREADPRE, None, Some(&sfname), false, Some(id));
             return false;
@@ -2027,7 +2631,10 @@ impl Editor {
             return fail(self, None);
         }
         if self.buf.id != id {
-            return fail(self, Some("E201: *ReadPre autocommands must not change current buffer"));
+            return fail(
+                self,
+                Some("E201: *ReadPre autocommands must not change current buffer"),
+            );
         }
         // Lines the autocommands put in the empty buffer stay below the ones read (`readfile` appends after line 0); the buffer is
         // modified then.
@@ -2043,7 +2650,12 @@ impl Editor {
                     self.buf.modified = true;
                 }
             }
-            Err(_) => return fail(self, Some("E200: *ReadPre autocommands made the file unreadable")),
+            Err(_) => {
+                return fail(
+                    self,
+                    Some("E200: *ReadPre autocommands made the file unreadable"),
+                );
+            }
         }
         self.buf.changedtick += 1;
         self.buf.read_ticks();
@@ -2052,7 +2664,9 @@ impl Editor {
 
     /// The end of `readfile`: `BufReadPost`, then `FileType` when no autocommand set the filetype the buffer has.
     pub(in crate::editor) fn read_post(&mut self) {
-        let Some(sfname) = self.buf.path_name().filter(|_| !self.buf.new_file) else { return };
+        let Some(sfname) = self.buf.path_name().filter(|_| !self.buf.new_file) else {
+            return;
+        };
         let id = self.buf.id;
         self.apply_autocmds(EVENT_BUFREADPOST, None, Some(&sfname), false, Some(id));
         if self.buf.id == id && !self.buf.au_did_filetype && !self.buf.opts.filetype.is_empty() {
@@ -2064,14 +2678,35 @@ impl Editor {
     /// `buf_write_do_autocmds`: the `Cmd` and `Pre` events of a write of buffer `id` to `sfname` (`FileAppend*` when `append`,
     /// `BufWrite*` for the whole buffer, else `FileWrite*`). `overwriting`: the file is the buffer's own.
     /// The autocommands run with that buffer current (`aucmd_prepbuf`).
-    pub(in crate::editor) fn write_pre(&mut self, id: usize, sfname: &str, append: bool, whole: bool, overwriting: bool, bang: bool) -> WriteAu {
+    pub(in crate::editor) fn write_pre(
+        &mut self,
+        id: usize,
+        sfname: &str,
+        append: bool,
+        whole: bool,
+        overwriting: bool,
+        bang: bool,
+    ) -> WriteAu {
         let (cmd, pre, _) = write_events(append, whole);
         let eap = (String::new(), bang);
-        let was_changed = self.buffer(id).is_some_and(crate::editor::buffers::Buffer::is_dirty);
+        let was_changed = self
+            .buffer(id)
+            .is_some_and(crate::editor::buffers::Buffer::is_dirty);
         let was_loaded = self.buffer(id).is_some_and(|b| !b.unloaded);
-        let did_cmd = self.au_in_buffer(id, |e| e.apply_autocmds_exarg(cmd, Some(sfname), Some(sfname), false, Some(id), eap.clone()));
+        let did_cmd = self.au_in_buffer(id, |e| {
+            e.apply_autocmds_exarg(
+                cmd,
+                Some(sfname),
+                Some(sfname),
+                false,
+                Some(id),
+                eap.clone(),
+            )
+        });
         if did_cmd {
-            let Some(b) = self.buffer_mut(id) else { return WriteAu::Done };
+            let Some(b) = self.buffer_mut(id) else {
+                return WriteAu::Done;
+            };
             if !append && whole && was_changed && !b.is_dirty() {
                 // The autocommands wrote it and reset 'modified': an undo sets it again.
                 b.undo.unchanged();
@@ -2090,14 +2725,25 @@ impl Editor {
             if overwriting {
                 self.ml_timestamp(id);
             }
-            return if failed || self.aborting() { WriteAu::Fail } else { WriteAu::Done };
+            return if failed || self.aborting() {
+                WriteAu::Fail
+            } else {
+                WriteAu::Done
+            };
         }
         if overwriting && self.buffer(id).is_some_and(|b| b.opts.bt_nofilename()) {
-            let bt = self.buffer(id).map(|b| b.opts.buftype.clone()).unwrap_or_default();
-            self.error(format!("E676: No matching autocommands for buftype={bt} buffer"));
+            let bt = self
+                .buffer(id)
+                .map(|b| b.opts.buftype.clone())
+                .unwrap_or_default();
+            self.error(format!(
+                "E676: No matching autocommands for buftype={bt} buffer"
+            ));
             return WriteAu::Fail;
         }
-        self.au_in_buffer(id, |e| e.apply_autocmds_exarg(pre, Some(sfname), Some(sfname), false, Some(id), eap));
+        self.au_in_buffer(id, |e| {
+            e.apply_autocmds_exarg(pre, Some(sfname), Some(sfname), false, Some(id), eap)
+        });
         if self.aborting() {
             return WriteAu::Fail;
         }
@@ -2109,14 +2755,34 @@ impl Editor {
     }
 
     /// The `Post` event of a write `write_pre` let through.
-    pub(in crate::editor) fn write_post(&mut self, id: usize, fname: &str, append: bool, whole: bool, bang: bool) {
+    pub(in crate::editor) fn write_post(
+        &mut self,
+        id: usize,
+        fname: &str,
+        append: bool,
+        whole: bool,
+        bang: bool,
+    ) {
         let (_, _, post) = write_events(append, whole);
-        self.au_in_buffer(id, |e| e.apply_autocmds_exarg(post, Some(fname), Some(fname), false, Some(id), (String::new(), bang)));
+        self.au_in_buffer(id, |e| {
+            e.apply_autocmds_exarg(
+                post,
+                Some(fname),
+                Some(fname),
+                false,
+                Some(id),
+                (String::new(), bang),
+            )
+        });
     }
 
     /// `aucmd_prepbuf` / `aucmd_restbuf` around `f`: buffer `id` is current while it runs, when it is still there.
     fn au_in_buffer<R>(&mut self, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
-        if self.buffer(id).is_some() { self.with_buffer(id, f) } else { f(self) }
+        if self.buffer(id).is_some() {
+            self.with_buffer(id, f)
+        } else {
+            f(self)
+        }
     }
 
     /// Whether a `Post` event of a write would run an autocommand (a write on a thread is waited for then).
@@ -2127,7 +2793,11 @@ impl Editor {
 
     /// `close_buffer` of buffer `id`, current, as it leaves its last window: `BufWinLeave`, then `BufHidden` when it stays loaded,
     /// or the events of `buf_freeall` when `action` (or 'bufhidden') frees it; the caller frees it after the switch.
-    pub(in crate::editor) fn buf_win_leave(&mut self, id: usize, action: Option<crate::editor::bufdel::BufAction>) {
+    pub(in crate::editor) fn buf_win_leave(
+        &mut self,
+        id: usize,
+        action: Option<crate::editor::bufdel::BufAction>,
+    ) {
         self.au_bufname(EVENT_BUFWINLEAVE, id);
         if self.buffer(id).is_none() {
             return;
@@ -2184,6 +2854,13 @@ impl Editor {
 
     /// The end of `enter_buffer`: what the buffer left still owes, the read of the buffer entered, `BufEnter`, `BufWinEnter`.
     pub(in crate::editor) fn enter_events(&mut self) {
+        self.enter_events_nocwd();
+        // `set_curbuf`: maybe cd to the buffer-local directory (`update_cwd(kCdCauseBuffer)`).
+        self.update_cwd(false);
+    }
+
+    /// `enter_events` without `update_cwd`: `do_ecmd` gives the file message first.
+    pub(in crate::editor) fn enter_events_nocwd(&mut self) {
         if let Some(l) = self.au.left {
             self.au_win_leave(l, false);
         }
@@ -2220,10 +2897,37 @@ impl Editor {
     }
 
     /// `has_autocmd`: an autocommand of `event` matches the file `sfname` or is local to `buf`.
-    pub(in crate::editor) fn has_autocmd(&self, event: usize, sfname: &str, buf: Option<usize>) -> bool {
-        let fname = std::path::absolute(sfname).map_or_else(|_| sfname.to_string(), |p| p.display().to_string());
-        let apc = Apc { lastpat: None, auidx: 0, ausize: 0, fname, sfname: Some(sfname.to_string()), tail: path_tail(sfname).to_string(), group: AUGROUP_ALL, event, arg_bufnr: 0, frame: 0, sid: 0, lnum: 0 };
-        self.au.events[event].iter().any(|ac| ac.pat.as_ref().is_some_and(|ap| if ap.buflocal_nr == 0 { Self::au_matches(ap, &apc) } else { buf == Some(ap.buflocal_nr) }))
+    pub(in crate::editor) fn has_autocmd(
+        &self,
+        event: usize,
+        sfname: &str,
+        buf: Option<usize>,
+    ) -> bool {
+        let fname = std::path::absolute(sfname)
+            .map_or_else(|_| sfname.to_string(), |p| p.display().to_string());
+        let apc = Apc {
+            lastpat: None,
+            auidx: 0,
+            ausize: 0,
+            fname,
+            sfname: Some(sfname.to_string()),
+            tail: path_tail(sfname).to_string(),
+            group: AUGROUP_ALL,
+            event,
+            arg_bufnr: 0,
+            frame: 0,
+            sid: 0,
+            lnum: 0,
+        };
+        self.au.events[event].iter().any(|ac| {
+            ac.pat.as_ref().is_some_and(|ap| {
+                if ap.buflocal_nr == 0 {
+                    Self::au_matches(ap, &apc)
+                } else {
+                    buf == Some(ap.buflocal_nr)
+                }
+            })
+        })
     }
 
     /// `:noautocmd`: 'eventignore' is "all" while the command runs; the old value is returned.
@@ -2238,7 +2942,11 @@ impl Editor {
     /// is returned.
     pub(in crate::editor) fn au_event_disable(&mut self, what: &str) -> String {
         let old = self.global_opts.eventignore.clone();
-        self.buf.opts.eventignore = if old.is_empty() { what.strip_prefix(',').unwrap_or(what).to_string() } else { format!("{old}{what}") };
+        self.buf.opts.eventignore = if old.is_empty() {
+            what.strip_prefix(',').unwrap_or(what).to_string()
+        } else {
+            format!("{old}{what}")
+        };
         self.share_global();
         old
     }
@@ -2251,9 +2959,40 @@ impl Editor {
 
 /// The global-local options (`scope = { 'global', 'buf' }` or `{ 'global', 'win' }` in `options.lua`).
 const GLOBAL_LOCAL: [&str; 34] = [
-    "autocomplete", "autoread", "backupcopy", "completeopt", "define", "dictionary", "diffanchors", "equalprg", "errorformat", "fillchars", "findfunc",
-    "formatprg", "fsync", "grepformat", "grepprg", "include", "keywordprg", "lispwords", "listchars", "makeencoding", "makeprg", "path", "scrolloff", "scrolloffpad",
-    "showbreak", "sidescrolloff", "statusline", "tagcase", "tags", "thesaurus", "thesaurusfunc", "undolevels", "virtualedit", "winbar",
+    "autocomplete",
+    "autoread",
+    "backupcopy",
+    "completeopt",
+    "define",
+    "dictionary",
+    "diffanchors",
+    "equalprg",
+    "errorformat",
+    "fillchars",
+    "findfunc",
+    "formatprg",
+    "fsync",
+    "grepformat",
+    "grepprg",
+    "include",
+    "keywordprg",
+    "lispwords",
+    "listchars",
+    "makeencoding",
+    "makeprg",
+    "path",
+    "scrolloff",
+    "scrolloffpad",
+    "showbreak",
+    "sidescrolloff",
+    "statusline",
+    "tagcase",
+    "tags",
+    "thesaurus",
+    "thesaurusfunc",
+    "undolevels",
+    "virtualedit",
+    "winbar",
 ];
 
 /// The values of an option before a `:set`: the one in use, the global and the local one.
@@ -2285,7 +3024,10 @@ impl Editor {
             return Ok(());
         }
         let ft = arg.strip_prefix("FALLBACK ").unwrap_or(arg);
-        let r = self.set_cmd_in(&format!("filetype={}", ft.replace(' ', "\\ ")), crate::editor::options::Scope::Local);
+        let r = self.set_cmd_in(
+            &format!("filetype={}", ft.replace(' ', "\\ ")),
+            crate::editor::options::Scope::Local,
+        );
         if ft.len() != arg.len() {
             self.buf.did_filetype = false;
         }
@@ -2293,10 +3035,18 @@ impl Editor {
     }
 
     /// The options a `:set` names, with their values before it (for `OptionSet` and `FileType`).
-    pub(in crate::editor) fn options_before(&mut self, args: &str, global: &crate::editor::options::Options, scope: crate::editor::options::Scope) -> Vec<OptOld> {
+    pub(in crate::editor) fn options_before(
+        &mut self,
+        args: &str,
+        global: &crate::editor::options::Options,
+        scope: crate::editor::options::Scope,
+    ) -> Vec<OptOld> {
         let mut out: Vec<OptOld> = Vec::new();
         for word in args.split([' ', '\t']) {
-            let n: String = word.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            let n: String = word
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect();
             let long = crate::editor::options::long(&n)
                 .or_else(|| n.strip_prefix("no").and_then(crate::editor::options::long))
                 .or_else(|| n.strip_prefix("inv").and_then(crate::editor::options::long));
@@ -2306,7 +3056,15 @@ impl Editor {
             }
             // A flag is a Boolean (`optval_as_tv`).
             let flag = self.buf.opts.kind(name) == Some(crate::editor::options::OptKind::Flag);
-            let as_tv = |v: Option<super::Value>| v.map(|v| if flag { super::Value::Bool(matches!(v, super::Value::Int(n) if n != 0)) } else { v });
+            let as_tv = |v: Option<super::Value>| {
+                v.map(|v| {
+                    if flag {
+                        super::Value::Bool(matches!(v, super::Value::Int(n) if n != 0))
+                    } else {
+                        v
+                    }
+                })
+            };
             let local = as_tv(self.buf.opts.lookup(name));
             let g = as_tv(global.lookup(name));
             let used = match scope {
@@ -2314,14 +3072,25 @@ impl Editor {
                 crate::editor::options::Scope::Both if GLOBAL_LOCAL.contains(&name) => g.clone(),
                 _ => local.clone(),
             };
-            out.push(OptOld { name, used, global: g, local });
+            out.push(OptOld {
+                name,
+                used,
+                global: g,
+                local,
+            });
         }
         out
     }
 
     /// After a `:set`: `FileType` for 'filetype' (`did_set_option`), then `OptionSet` for every option set
     /// (`apply_optionset_autocmd`). `:set` calls it after each of its arguments (`set_words`).
-    pub(in crate::editor) fn options_after(&mut self, olds: Vec<OptOld>, touched: &[&'static str], scope: crate::editor::options::Scope, modeline: bool) {
+    pub(in crate::editor) fn options_after(
+        &mut self,
+        olds: Vec<OptOld>,
+        touched: &[&'static str],
+        scope: crate::editor::options::Scope,
+        modeline: bool,
+    ) {
         use crate::editor::options::Scope;
         if touched.contains(&"winbar") {
             self.set_winbar_all();
@@ -2336,17 +3105,35 @@ impl Editor {
                 continue;
             }
             seen.push(name);
-            let Some(old) = olds.iter().find(|o| o.name == name) else { continue };
-            let new = if scope == Scope::Global { self.global_option(name) } else { self.buf.opts.lookup(name) };
-            let new = new.map(|v| if matches!(old.used, Some(super::Value::Bool(_))) { super::Value::Bool(matches!(v, super::Value::Int(n) if n != 0)) } else { v });
+            let Some(old) = olds.iter().find(|o| o.name == name) else {
+                continue;
+            };
+            let new = if scope == Scope::Global {
+                self.global_option(name)
+            } else {
+                self.buf.opts.lookup(name)
+            };
+            let new = new.map(|v| {
+                if matches!(old.used, Some(super::Value::Bool(_))) {
+                    super::Value::Bool(matches!(v, super::Value::Int(n) if n != 0))
+                } else {
+                    v
+                }
+            });
             if name == "filetype" && scope != Scope::Global {
-                let changed = new.as_ref().map(super::Value::text) != old.used.as_ref().map(super::Value::text);
+                let changed = new.as_ref().map(super::Value::text)
+                    != old.used.as_ref().map(super::Value::text);
                 if !modeline || changed {
                     self.do_filetype_autocmd(changed);
                 }
             }
             // `starting`, or an `OptionSet` that runs already.
-            let ty = self.vim_vars.borrow().get("option_type").map(super::Value::text).unwrap_or_default();
+            let ty = self
+                .vim_vars
+                .borrow()
+                .get("option_type")
+                .map(super::Value::text)
+                .unwrap_or_default();
             if !self.scripts.started || !ty.is_empty() || !self.au.has_event(EVENT_OPTIONSET) {
                 continue;
             }
@@ -2356,7 +3143,12 @@ impl Editor {
                     // (The value set: `lookup` gives `bufIsChanged()`.)
                     let on = self.buf.opts.modified;
                     self.queue_modified_turns(true);
-                    self.au.deferred.push((EVENT_OPTIONSET, "modified".into(), self.buf.id, vec![("modified", super::Value::Bool(on))]));
+                    self.au.deferred.push((
+                        EVENT_OPTIONSET,
+                        "modified".into(),
+                        self.buf.id,
+                        vec![("modified", super::Value::Bool(on))],
+                    ));
                 }
                 continue;
             }
@@ -2367,7 +3159,11 @@ impl Editor {
             };
             set(self, "option_old", v(&old.used));
             set(self, "option_new", v(&new));
-            set(self, "option_type", super::Value::Str(if local { "local" } else { "global" }.into()));
+            set(
+                self,
+                "option_type",
+                super::Value::Str(if local { "local" } else { "global" }.into()),
+            );
             match scope {
                 _ if modeline => {
                     set(self, "option_command", super::Value::Str("modeline".into()));
@@ -2378,7 +3174,11 @@ impl Editor {
                     set(self, "option_oldlocal", v(&old.used));
                 }
                 Scope::Global => {
-                    set(self, "option_command", super::Value::Str("setglobal".into()));
+                    set(
+                        self,
+                        "option_command",
+                        super::Value::Str("setglobal".into()),
+                    );
                     set(self, "option_oldglobal", v(&old.used));
                 }
                 Scope::Both => {
@@ -2391,7 +3191,14 @@ impl Editor {
             // A turn of 'modified' inside `OptionSet` is not queued (`aucmd_defer_modified`).
             self.queue_modified_turns(false);
             // `reset_v_option_vars`.
-            for k in ["option_new", "option_old", "option_oldlocal", "option_oldglobal", "option_type", "option_command"] {
+            for k in [
+                "option_new",
+                "option_old",
+                "option_oldlocal",
+                "option_oldglobal",
+                "option_type",
+                "option_command",
+            ] {
                 set(self, k, super::Value::Str("".into()));
             }
         }

@@ -161,9 +161,17 @@ pub(super) fn init() -> DictMap {
     // What depends on the host and the run: the locale (`LC_ALL`, then the category, then `LANG`, as `setlocale` reads
     // them), the program, the start time and the arguments.
     let locale = |cat: &str| {
-        ["LC_ALL", cat, "LANG"].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty())).unwrap_or_else(|| "C".into())
+        ["LC_ALL", cat, "LANG"]
+            .iter()
+            .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
+            .unwrap_or_else(|| "C".into())
     };
-    for (k, cat) in [("lang", "LC_MESSAGES"), ("ctype", "LC_CTYPE"), ("collate", "LC_COLLATE"), ("lc_time", "LC_TIME")] {
+    for (k, cat) in [
+        ("lang", "LC_MESSAGES"),
+        ("ctype", "LC_CTYPE"),
+        ("collate", "LC_COLLATE"),
+        ("lc_time", "LC_TIME"),
+    ] {
         m.insert(k.into(), Value::Str(locale(cat).into()));
     }
     m.insert("progname".into(), Value::Str("rim".into()));
@@ -177,15 +185,31 @@ pub(super) fn init() -> DictMap {
     m.insert("exiting".into(), Value::None);
     #[cfg(not(miri))]
     if let Ok(t) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
-        nr(&mut m, "starttime", i64::try_from(t.as_nanos()).unwrap_or(i64::MAX));
+        nr(
+            &mut m,
+            "starttime",
+            i64::try_from(t.as_nanos()).unwrap_or(i64::MAX),
+        );
     }
-    m.insert("argv".into(), Value::list(std::env::args().map(|s| Value::Str(s.into())).collect()));
+    m.insert(
+        "argv".into(),
+        Value::list(std::env::args().map(|s| Value::Str(s.into())).collect()),
+    );
     nr(&mut m, "version", 801);
     nr(&mut m, "versionlong", 801 * 10000 + 2424);
     nr(&mut m, "searchforward", 1);
     nr(&mut m, "hlsearch", 1);
     nr(&mut m, "count1", 1);
-    for (k, n) in [("t_number", 0), ("t_string", 1), ("t_func", 2), ("t_list", 3), ("t_dict", 4), ("t_float", 5), ("t_bool", 6), ("t_blob", 10)] {
+    for (k, n) in [
+        ("t_number", 0),
+        ("t_string", 1),
+        ("t_func", 2),
+        ("t_list", 3),
+        ("t_dict", 4),
+        ("t_float", 5),
+        ("t_bool", 6),
+        ("t_blob", 10),
+    ] {
         nr(&mut m, k, n);
     }
     m.insert("msgpack_types".into(), super::mpjson::msgpack_types());
@@ -206,7 +230,9 @@ pub(super) fn check_set(name: &str) -> Result<VType, String> {
         return Err(format!("E461: Illegal variable name: v:{name}"));
     };
     if flags & RO != 0 {
-        return Err(format!("E46: Cannot change read-only variable \"v:{name}\""));
+        return Err(format!(
+            "E46: Cannot change read-only variable \"v:{name}\""
+        ));
     }
     Ok(t)
 }

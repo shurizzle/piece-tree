@@ -9,12 +9,8 @@
 
 use std::rc::Rc;
 
+use super::script::{Value, funcs::int, value::DictMap};
 use super::{Editor, buffers::Buffer};
-use super::script::{
-    Value,
-    funcs::int,
-    value::DictMap,
-};
 
 type Res<T> = Result<T, String>;
 
@@ -58,7 +54,11 @@ pub(super) fn schar_text(t: [u32; 2]) -> String {
 
 /// `schar_get`: the chars of a `schar_T`.
 fn schar_str(v: u32) -> String {
-    let bytes: Vec<u8> = v.to_le_bytes().into_iter().take_while(|&b| b != 0).collect();
+    let bytes: Vec<u8> = v
+        .to_le_bytes()
+        .into_iter()
+        .take_while(|&b| b != 0)
+        .collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }
 
@@ -114,18 +114,35 @@ impl Sign {
 #[derive(Clone, Copy, Debug)]
 pub(super) enum SignOp {
     /// `by`: the same splice in bytes, as `on_bytes` of Neovim has it (the buffer has a line break after its last line).
-    Splice { start: (usize, usize), old: (usize, usize), new: (usize, usize), by: By },
+    Splice {
+        start: (usize, usize),
+        old: (usize, usize),
+        new: (usize, usize),
+        by: By,
+    },
     /// All the `n` rows of the buffer go (a splice to nothing for the signs); the buffer keeps one empty row, which the tree-sitter folds
     /// hear of (`on_bytes` has 1 new row).
     Whole { n: usize, by: By },
     /// The undo of `Whole`.
     Unwhole { n: usize, by: By },
     /// `by`: the bytes of the first row, of the `n` rows, and of the row they go to.
-    Move { start: usize, n: usize, new_row: usize, by: By },
+    Move {
+        start: usize,
+        n: usize,
+        new_row: usize,
+        by: By,
+    },
     /// `ExtmarkSavePos`: where a key of an extmark was before a delete took the text it was in, or before `extmark_set` moved it inside an open
     /// undo block (`undo`, put back by an undo); where `extmark_set` put it, moved or created there (`redo`, put back by a redo: the splices only
     /// redo the shifts). None: the splices place it.
-    SavePos { ns: u32, id: u32, end: bool, undo: Option<(usize, usize)>, redo: Option<(usize, usize)>, invalidated: bool },
+    SavePos {
+        ns: u32,
+        id: u32,
+        end: bool,
+        undo: Option<(usize, usize)>,
+        redo: Option<(usize, usize)>,
+        invalidated: bool,
+    },
 }
 
 /// A splice as `on_bytes` has it: start, old extent, new extent, in bytes.
@@ -146,7 +163,11 @@ impl By {
 
     /// The same splice seen from the text it made: an undo.
     fn rev(self) -> Self {
-        By { start: self.start, old: self.new, new: self.old }
+        By {
+            start: self.start,
+            old: self.new,
+            new: self.old,
+        }
     }
 }
 
@@ -181,7 +202,10 @@ impl Ns {
 
 /// `sign_item_cmp` after the row: priority and id and age, the higher first.
 fn item_cmp(a: &Sign, b: &Sign) -> std::cmp::Ordering {
-    b.prio.cmp(&a.prio).then(b.id.cmp(&a.id)).then(b.add_id.cmp(&a.add_id))
+    b.prio
+        .cmp(&a.prio)
+        .then(b.id.cmp(&a.id))
+        .then(b.add_id.cmp(&a.add_id))
 }
 
 /// `sign_row_cmp`.
@@ -244,35 +268,70 @@ fn extent(s: &str) -> (usize, usize) {
 
 /// The bytes two texts share at the start and at the end (on char boundaries, the end not overlapping the start).
 fn common_ends(a: &str, b: &str) -> (usize, usize) {
-    let pre = a.chars().zip(b.chars()).take_while(|(x, y)| x == y).map(|(x, _)| x.len_utf8()).sum::<usize>();
-    let suf = a[pre..].chars().rev().zip(b[pre..].chars().rev()).take_while(|(x, y)| x == y).map(|(x, _)| x.len_utf8()).sum::<usize>();
+    let pre = a
+        .chars()
+        .zip(b.chars())
+        .take_while(|(x, y)| x == y)
+        .map(|(x, _)| x.len_utf8())
+        .sum::<usize>();
+    let suf = a[pre..]
+        .chars()
+        .rev()
+        .zip(b[pre..].chars().rev())
+        .take_while(|(x, y)| x == y)
+        .map(|(x, _)| x.len_utf8())
+        .sum::<usize>();
     (pre, suf)
 }
 
 /// `unrelative`: the end of a text with `extent` that starts at `start`.
 fn end_of(start: (usize, usize), ext: (usize, usize)) -> (usize, usize) {
-    if ext.0 == 0 { (start.0, start.1 + ext.1) } else { (start.0 + ext.0, ext.1) }
+    if ext.0 == 0 {
+        (start.0, start.1 + ext.1)
+    } else {
+        (start.0 + ext.0, ext.1)
+    }
 }
 
 impl Buffer {
     pub(super) fn apply_sign_op(&mut self, op: SignOp) {
         // `on_bytes`: the splices in the form of Neovim's callback (one for a move: a delete and an insert).
         let splices: [Option<Splice>; 2] = match op {
-            SignOp::Splice { start, old, new, by } => [Some((start, old, new, by)), None],
+            SignOp::Splice {
+                start,
+                old,
+                new,
+                by,
+            } => [Some((start, old, new, by)), None],
             SignOp::Whole { n, by } => [Some(((0, 0), (n, 0), (1, 0), by)), None],
             SignOp::Unwhole { n, by } => [Some(((0, 0), (1, 0), (n, 0), by)), None],
-            SignOp::Move { start, n, new_row, by } => [Some(((start, 0), (n, 0), (0, 0), By::new(by.start, by.old, 0))), Some(((new_row, 0), (0, 0), (n, 0), By::new(by.new, 0, by.old)))],
+            SignOp::Move {
+                start,
+                n,
+                new_row,
+                by,
+            } => [
+                Some(((start, 0), (n, 0), (0, 0), By::new(by.start, by.old, 0))),
+                Some(((new_row, 0), (0, 0), (n, 0), By::new(by.new, 0, by.old))),
+            ],
             SignOp::SavePos { .. } => [None, None],
         };
         for (start, old, new, by) in splices.into_iter().flatten() {
             #[cfg(test)]
-            SPLICE_LOG.with(|l| l.borrow_mut().push(format!("{} {} {} {} {} {} {} {} {}", start.0, start.1, by.start, old.0, old.1, by.old, new.0, new.1, by.new)));
+            SPLICE_LOG.with(|l| {
+                l.borrow_mut().push(format!(
+                    "{} {} {} {} {} {} {} {} {}",
+                    start.0, start.1, by.start, old.0, old.1, by.old, new.0, new.1, by.new
+                ))
+            });
             if let Some(s) = &mut self.syntax {
                 s.fold_splice(start, old, new, By::new(by.start, by.old, by.new));
             }
         }
         match op {
-            SignOp::Splice { start, old, new, .. } => {
+            SignOp::Splice {
+                start, old, new, ..
+            } => {
                 self.signs_splice(start, old, new);
                 self.extmarks_splice(start, old, new);
             }
@@ -285,7 +344,9 @@ impl Buffer {
                 self.signs_splice((0, 0), (0, 0), (n, 0));
                 self.extmarks_splice((0, 0), (1, 0), (n, 0));
             }
-            SignOp::Move { start, n, new_row, .. } => {
+            SignOp::Move {
+                start, n, new_row, ..
+            } => {
                 self.signs_move(start, n, new_row);
                 self.extmarks_move(start, n, new_row);
             }
@@ -299,21 +360,32 @@ impl Buffer {
             return;
         }
         let end = (start + n, 0);
-        let (saved, rest): (Vec<Sign>, Vec<Sign>) = std::mem::take(&mut self.signs).into_iter().partition(|s| (s.row, s.col) >= (start, 0) && (s.row, s.col) < end);
+        let (saved, rest): (Vec<Sign>, Vec<Sign>) = std::mem::take(&mut self.signs)
+            .into_iter()
+            .partition(|s| (s.row, s.col) >= (start, 0) && (s.row, s.col) < end);
         self.signs = rest;
         self.signs_splice((start, 0), (n, 0), (0, 0));
         self.signs_splice((new_row, 0), (0, 0), (n, 0));
         for mut s in saved {
             s.row = new_row + (s.row - start);
             // `marktree_put_key`: the mark is put in its place in the tree.
-            let at = self.signs.iter().position(|o| (o.row, o.col) > (s.row, s.col)).unwrap_or(self.signs.len());
+            let at = self
+                .signs
+                .iter()
+                .position(|o| (o.row, o.col) > (s.row, s.col))
+                .unwrap_or(self.signs.len());
             self.signs.insert(at, s);
         }
     }
 
     /// `extmark_splice_delete` and `marktree_splice` for the signs: the text from `start` with `old` rows and columns of extent is
     /// replaced by one with `new`.
-    pub(super) fn signs_splice(&mut self, start: (usize, usize), old: (usize, usize), new: (usize, usize)) {
+    pub(super) fn signs_splice(
+        &mut self,
+        start: (usize, usize),
+        old: (usize, usize),
+        new: (usize, usize),
+    ) {
         if self.signs.is_empty() {
             return;
         }
@@ -322,7 +394,8 @@ impl Buffer {
         // A delete: the signs on the deleted lines go (`no_undo` and `invalidate`): those at or after the start and above the row the
         // deleted text ends on.
         if old != (0, 0) {
-            self.signs.retain(|s| !((s.row, s.col) >= start && s.row < old_end.0));
+            self.signs
+                .retain(|s| !((s.row, s.col) >= start && s.row < old_end.0));
         }
         for s in &mut self.signs {
             let p = (s.row, s.col);
@@ -336,7 +409,11 @@ impl Buffer {
             } else {
                 // After it: the row moves, and the column on the row the old text ended on.
                 let row = p.0 + new_end.0 - old_end.0;
-                let col = if p.0 == old_end.0 { p.1 + new_end.1 - old_end.1 } else { p.1 };
+                let col = if p.0 == old_end.0 {
+                    p.1 + new_end.1 - old_end.1
+                } else {
+                    p.1
+                };
                 (row, col)
             };
             (s.row, s.col) = np;
@@ -348,7 +425,12 @@ impl Editor {
     /// The one empty line of a buffer is deleted: no text changes, but the buffer is `ML_EMPTY` and `deleted_lines_mark` takes the signs on
     /// the line (`extmark_adjust` with `made_empty`: one row replaced by one row).
     pub(super) fn sign_empty_line_deleted(&mut self) {
-        self.sign_op(SignOp::Splice { start: (0, 0), old: (1, 0), new: (1, 0), by: By::new(0, 1, 1) });
+        self.sign_op(SignOp::Splice {
+            start: (0, 0),
+            old: (1, 0),
+            new: (1, 0),
+            by: By::new(0, 1, 1),
+        });
     }
 
     /// The splice of an edit is kept in the open undo header and applied to the signs (`extmark_splice_impl`).
@@ -366,11 +448,29 @@ impl Editor {
             }
             _ => Vec::new(),
         };
-        if let Some(h) = self.buf.undo.newhead.and_then(|n| self.buf.undo.headers.get_mut(n)) {
+        if let Some(h) = self
+            .buf
+            .undo
+            .newhead
+            .and_then(|n| self.buf.undo.headers.get_mut(n))
+        {
             h.signs.extend(saved);
             // Small inserts within a line merge with each other, and so do small deletes (`extmark_splice_impl`).
             let merged = match (op, h.signs.last_mut()) {
-                (SignOp::Splice { start, old, new, by }, Some(SignOp::Splice { start: ls, old: lo, new: ln, by: lb })) if old.0 == 0 && new.0 == 0 && ls.0 == start.0 && lo.0 == 0 && ln.0 == 0 => {
+                (
+                    SignOp::Splice {
+                        start,
+                        old,
+                        new,
+                        by,
+                    },
+                    Some(SignOp::Splice {
+                        start: ls,
+                        old: lo,
+                        new: ln,
+                        by: lb,
+                    }),
+                ) if old.0 == 0 && new.0 == 0 && ls.0 == start.0 && lo.0 == 0 && ln.0 == 0 => {
                     if old.1 == 0 && start.1 >= ls.1 && start.1 <= ls.1 + ln.1 {
                         ln.1 += new.1;
                         lb.new += by.new;
@@ -395,11 +495,26 @@ impl Editor {
             }
         }
         // `insertchar` inserts a batch of typed chars with one `ins_str`: one splice for all of them.
-        if let Some(SignOp::Splice { start: hs, old: (0, 0), new: (0, hn), by: hb }) = self.held_splice
-            && let SignOp::Splice { start, old: (0, 0), new: (0, n), by } = op
+        if let Some(SignOp::Splice {
+            start: hs,
+            old: (0, 0),
+            new: (0, hn),
+            by: hb,
+        }) = self.held_splice
+            && let SignOp::Splice {
+                start,
+                old: (0, 0),
+                new: (0, n),
+                by,
+            } = op
             && start == (hs.0, hs.1 + hn)
         {
-            self.held_splice = Some(SignOp::Splice { start: hs, old: (0, 0), new: (0, hn + n), by: By::new(hb.start, 0, hb.new + by.new) });
+            self.held_splice = Some(SignOp::Splice {
+                start: hs,
+                old: (0, 0),
+                new: (0, hn + n),
+                by: By::new(hb.start, 0, hb.new + by.new),
+            });
         } else {
             self.flush_held_splice();
             self.held_splice = Some(op);
@@ -424,11 +539,42 @@ impl Editor {
         if undo {
             for op in ops.iter().rev() {
                 self.buf.apply_sign_op(match *op {
-                    SignOp::Splice { start, old, new, by } => SignOp::Splice { start, old: new, new: old, by: by.rev() },
+                    SignOp::Splice {
+                        start,
+                        old,
+                        new,
+                        by,
+                    } => SignOp::Splice {
+                        start,
+                        old: new,
+                        new: old,
+                        by: by.rev(),
+                    },
                     SignOp::Whole { n, by } => SignOp::Unwhole { n, by: by.rev() },
                     SignOp::Unwhole { n, by } => SignOp::Whole { n, by: by.rev() },
-                    SignOp::Move { start, n, new_row, by } => SignOp::Move { start: new_row, n, new_row: start, by: By { start: by.new, old: by.old, new: by.start } },
-                    SignOp::SavePos { ns, id, end, undo, invalidated, .. } => {
+                    SignOp::Move {
+                        start,
+                        n,
+                        new_row,
+                        by,
+                    } => SignOp::Move {
+                        start: new_row,
+                        n,
+                        new_row: start,
+                        by: By {
+                            start: by.new,
+                            old: by.old,
+                            new: by.start,
+                        },
+                    },
+                    SignOp::SavePos {
+                        ns,
+                        id,
+                        end,
+                        undo,
+                        invalidated,
+                        ..
+                    } => {
                         if let Some(pos) = undo {
                             self.buf.ext_setraw(ns, id, end, pos, invalidated);
                         }
@@ -440,7 +586,13 @@ impl Editor {
             for op in ops {
                 match op {
                     // The mark was valid when it was set: one that undo invalidated is revived.
-                    SignOp::SavePos { ns, id, end, redo: Some(pos), .. } => self.buf.ext_setraw(ns, id, end, pos, true),
+                    SignOp::SavePos {
+                        ns,
+                        id,
+                        end,
+                        redo: Some(pos),
+                        ..
+                    } => self.buf.ext_setraw(ns, id, end, pos, true),
                     SignOp::SavePos { .. } => {}
                     op => self.buf.apply_sign_op(op),
                 }
@@ -461,7 +613,11 @@ impl Editor {
             let bs = ed.start as isize - cum;
             cum += ed.new_len as isize - ed.old_len as isize;
             // The edits of an undo or redo step are not always in order: they are skipped as `adjust_marks` does.
-            if ed.start < prev_end || bs < 0 || bs as usize + ed.old_len > before.len() || ed.start + ed.new_len > after.len() {
+            if ed.start < prev_end
+                || bs < 0
+                || bs as usize + ed.old_len > before.len()
+                || ed.start + ed.new_len > after.len()
+            {
                 prev_end = prev_end.max(ed.start + ed.new_len);
                 continue;
             }
@@ -474,72 +630,185 @@ impl Editor {
             // The edit as the command asks it (a join: the line break and the blanks around it go, a space may come, `do_join`).
             if let (Some((off, taken, put)), 1) = (self.splice_as_now, edits.len()) {
                 let row = before.offset_to_line(off);
-                let (old, new) = (extent(&before.slice(off..off + taken)), extent(&after.slice(off..off + put)));
-                self.sign_op(SignOp::Splice { start: (row, off - before.line_to_offset(row)), old, new, by: By::new(off, taken, put) });
+                let (old, new) = (
+                    extent(&before.slice(off..off + taken)),
+                    extent(&after.slice(off..off + put)),
+                );
+                self.sign_op(SignOp::Splice {
+                    start: (row, off - before.line_to_offset(row)),
+                    old,
+                    new,
+                    by: By::new(off, taken, put),
+                });
                 continue;
             }
             // Lines added, the command says which rows.
-            if let Some(r) = self.line_add_now.filter(|_| ed.old_len == 0 && ed.new_len > 0) {
-                self.sign_op(SignOp::Splice { start: (r, 0), old: (0, 0), new: (inserted.matches('\n').count(), 0), by: By::new(after.line_to_offset(r.min(after.line_count() - 1)), 0, ed.new_len) });
+            if let Some(r) = self
+                .line_add_now
+                .filter(|_| ed.old_len == 0 && ed.new_len > 0)
+            {
+                self.sign_op(SignOp::Splice {
+                    start: (r, 0),
+                    old: (0, 0),
+                    new: (inserted.matches('\n').count(), 0),
+                    by: By::new(
+                        after.line_to_offset(r.min(after.line_count() - 1)),
+                        0,
+                        ed.new_len,
+                    ),
+                });
                 continue;
             }
             // Lines taken away, the command says which rows (the bytes can be `\nX` or `X\n` when a row is empty).
-            if let Some((r, c)) = self.line_del_now.filter(|_| ed.new_len == 0 && ed.old_len > 0 && !self.marks_chardel) {
-                let by = By::new(before.line_to_offset(r.min(before.line_count() - 1)), ed.old_len, 0);
-                self.sign_op(if r == 0 && c == before.line_count() { SignOp::Whole { n: c, by: By::new(0, before.len() + 1, 1) } } else { SignOp::Splice { start: (r, 0), old: (c, 0), new: (0, 0), by } });
+            if let Some((r, c)) = self
+                .line_del_now
+                .filter(|_| ed.new_len == 0 && ed.old_len > 0 && !self.marks_chardel)
+            {
+                let by = By::new(
+                    before.line_to_offset(r.min(before.line_count() - 1)),
+                    ed.old_len,
+                    0,
+                );
+                self.sign_op(if r == 0 && c == before.line_count() {
+                    SignOp::Whole {
+                        n: c,
+                        by: By::new(0, before.len() + 1, 1),
+                    }
+                } else {
+                    SignOp::Splice {
+                        start: (r, 0),
+                        old: (c, 0),
+                        new: (0, 0),
+                        by,
+                    }
+                });
                 continue;
             }
             // A delete of whole lines is `deleted_lines_mark`: `count` rows and no column. The text of the edit leaves out the line break
             // the last line of the buffer does not have, or takes the one before it.
-            if ed.new_len == 0 && ed.old_len > 0 && (self.marks_dellines || !removed.starts_with('\n') || removed.len() > 1 || self.marks_chardel) {
+            if ed.new_len == 0
+                && ed.old_len > 0
+                && (self.marks_dellines
+                    || !removed.starts_with('\n')
+                    || removed.len() > 1
+                    || self.marks_chardel)
+            {
                 let to_end = bs + ed.old_len == before.len();
                 let r = removed.matches('\n').count();
                 if removed.starts_with('\n') && to_end && start != (0, 0) {
-                    self.sign_op(SignOp::Splice { start: (row + 1, 0), old: (r, 0), new: (0, 0), by: By::new(ed.start + 1, ed.old_len, 0) });
+                    self.sign_op(SignOp::Splice {
+                        start: (row + 1, 0),
+                        old: (r, 0),
+                        new: (0, 0),
+                        by: By::new(ed.start + 1, ed.old_len, 0),
+                    });
                     continue;
                 }
-                if !self.marks_chardel && start.1 == 0 && (removed.ends_with('\n') || (to_end && row == 0)) {
+                if !self.marks_chardel
+                    && start.1 == 0
+                    && (removed.ends_with('\n') || (to_end && row == 0))
+                {
                     // The whole buffer goes with all its lines, the last one empty or not.
-                    let n = r + usize::from(!removed.ends_with('\n') || (to_end && start == (0, 0)));
-                    let by = By::new(ed.start, ed.old_len + usize::from(!removed.ends_with('\n')), 0);
-                    self.sign_op(if start == (0, 0) && after.is_empty() { SignOp::Whole { n, by: By::new(0, before.len() + 1, 1) } } else { SignOp::Splice { start: (row, 0), old: (n, 0), new: (0, 0), by } });
+                    let n =
+                        r + usize::from(!removed.ends_with('\n') || (to_end && start == (0, 0)));
+                    let by = By::new(
+                        ed.start,
+                        ed.old_len + usize::from(!removed.ends_with('\n')),
+                        0,
+                    );
+                    self.sign_op(if start == (0, 0) && after.is_empty() {
+                        SignOp::Whole {
+                            n,
+                            by: By::new(0, before.len() + 1, 1),
+                        }
+                    } else {
+                        SignOp::Splice {
+                            start: (row, 0),
+                            old: (n, 0),
+                            new: (0, 0),
+                            by,
+                        }
+                    });
                     continue;
                 }
             }
             // Lines opened below a line (`appended_lines_mark(lnum, count)`: `extmark_adjust` puts the rows at the start of the next line,
             // so that what is on the line above does not move, an empty one too).
             // On an empty line the same text is also a line put above it (`:t0`): only the commands that open lines below say so.
-            if ed.old_len == 0 && inserted.starts_with('\n') && (before.slice(bs..before.floor_char_boundary((bs + 1).min(before.len()))) == "\n" || bs == before.len()) && self.marks_below {
+            if ed.old_len == 0
+                && inserted.starts_with('\n')
+                && (before.slice(bs..before.floor_char_boundary((bs + 1).min(before.len())))
+                    == "\n"
+                    || bs == before.len())
+                && self.marks_below
+            {
                 let n = inserted.matches('\n').count();
-                self.sign_op(SignOp::Splice { start: (row + 1, 0), old: (0, 0), new: (n, 0), by: By::new(ed.start + 1, 0, ed.new_len) });
+                self.sign_op(SignOp::Splice {
+                    start: (row + 1, 0),
+                    old: (0, 0),
+                    new: (n, 0),
+                    by: By::new(ed.start + 1, 0, ed.new_len),
+                });
                 continue;
             }
             // Whole lines replaced by whole lines (`:sort`: the new lines go in, then the old ones are deleted).
             let whole = |t: &str, to_end: bool| t.ends_with('\n') || to_end;
-            if ed.old_len > 0 && ed.new_len > 0 && start.1 == 0 && (removed.contains('\n') || inserted.contains('\n')) && whole(&removed, bs + ed.old_len == before.len()) && whole(&inserted, ed.start + ed.new_len == after.len()) {
+            if ed.old_len > 0
+                && ed.new_len > 0
+                && start.1 == 0
+                && (removed.contains('\n') || inserted.contains('\n'))
+                && whole(&removed, bs + ed.old_len == before.len())
+                && whole(&inserted, ed.start + ed.new_len == after.len())
+            {
                 let n = removed.matches('\n').count() + usize::from(!removed.ends_with('\n'));
                 let m = inserted.matches('\n').count() + usize::from(!inserted.ends_with('\n'));
-                self.sign_op(SignOp::Splice { start: (row, 0), old: (n, 0), new: (m, 0), by: By::new(ed.start, ed.old_len + usize::from(!removed.ends_with('\n')), ed.new_len + usize::from(!inserted.ends_with('\n'))) });
+                self.sign_op(SignOp::Splice {
+                    start: (row, 0),
+                    old: (n, 0),
+                    new: (m, 0),
+                    by: By::new(
+                        ed.start,
+                        ed.old_len + usize::from(!removed.ends_with('\n')),
+                        ed.new_len + usize::from(!inserted.ends_with('\n')),
+                    ),
+                });
                 continue;
             }
             // A replacement of a text by one that holds most of it (a line rewritten for a char) is the change of the middle only: that is
             // what the commands report (`del_bytes`, `ins_bytes`).
             let (pre, suf) = common_ends(&removed, &inserted);
-            let (r, i) = (&removed[pre..removed.len() - suf], &inserted[pre..inserted.len() - suf]);
+            let (r, i) = (
+                &removed[pre..removed.len() - suf],
+                &inserted[pre..inserted.len() - suf],
+            );
             // The same number of chars in one line (`gU`, `~`, `r`): one splice for each char that changed (`swapchar` deletes and
             // inserts a char at a time).
-            if !r.contains('\n') && !i.contains('\n') && r.chars().count() == i.chars().count() && r.chars().count() > 1 {
+            if !r.contains('\n')
+                && !i.contains('\n')
+                && r.chars().count() == i.chars().count()
+                && r.chars().count() > 1
+            {
                 let mut col = start.1 + pre;
                 for (a, b) in r.chars().zip(i.chars()) {
                     if a != b {
-                        self.sign_op(SignOp::Splice { start: (start.0, col), old: (0, a.len_utf8()), new: (0, b.len_utf8()), by: By::new(ed.start + (col - start.1), a.len_utf8(), b.len_utf8()) });
+                        self.sign_op(SignOp::Splice {
+                            start: (start.0, col),
+                            old: (0, a.len_utf8()),
+                            new: (0, b.len_utf8()),
+                            by: By::new(ed.start + (col - start.1), a.len_utf8(), b.len_utf8()),
+                        });
                     }
                     col += b.len_utf8();
                 }
                 continue;
             }
             let start = (start.0, start.1 + pre);
-            self.sign_op(SignOp::Splice { start, old: extent(r), new: extent(i), by: By::new(ed.start + pre, r.len(), i.len()) });
+            self.sign_op(SignOp::Splice {
+                start,
+                old: extent(r),
+                new: extent(i),
+                by: By::new(ed.start + pre, r.len(), i.len()),
+            });
         }
     }
 
@@ -580,17 +849,33 @@ impl Editor {
     }
 
     /// `buf_set_sign`: the sign extmark is made or changed (`extmark_set`); `id` is 0 for a new id.
-    fn buf_set_sign(&mut self, buf: usize, id: &mut u32, group: Option<&str>, prio: i64, lnum: usize, def: &SignDef) {
+    fn buf_set_sign(
+        &mut self,
+        buf: usize,
+        id: &mut u32,
+        group: Option<&str>,
+        prio: i64,
+        lnum: usize,
+        def: &SignDef,
+    ) {
         if let Some(g) = group.filter(|g| !self.namespaces.iter().any(|n| &**n == *g)) {
             self.namespaces.push(g.into());
         }
-        let ns: Option<Rc<str>> = group.map(|g| self.namespaces.iter().find(|n| &***n == g).expect("made").clone());
+        let ns: Option<Rc<str>> = group.map(|g| {
+            self.namespaces
+                .iter()
+                .find(|n| &***n == g)
+                .expect("made")
+                .clone()
+        });
         self.sign_add_seq += 1;
         let add_id = self.sign_add_seq - 1;
         let lines = self.buffer(buf).map_or(1, |b| b.doc.text().line_count());
         let row = lnum.min(lines).saturating_sub(1);
         let has_hl = def.line_hl != 0 || def.num_hl != 0 || def.cul_hl != 0;
-        let Some(b) = self.buffer_mut(buf) else { return };
+        let Some(b) = self.buffer_mut(buf) else {
+            return;
+        };
         let counter = b.sign_ids.entry(ns.clone()).or_insert(0);
         let mut mark = Sign {
             ns: ns.clone(),
@@ -628,17 +913,32 @@ impl Editor {
         }
         mark.id = *id;
         // `marktree_put`: after the marks at the same position, so that the older ones come first.
-        let at = b.signs.iter().position(|s| (s.row, s.col) > (row, 0)).unwrap_or(b.signs.len());
+        let at = b
+            .signs
+            .iter()
+            .position(|s| (s.row, s.col) > (row, 0))
+            .unwrap_or(b.signs.len());
         b.signs.insert(at, mark);
     }
 
     /// `buf_mod_sign`: change the sign `id` of a group; its line, or 0 when there is none.
-    fn buf_mod_sign(&mut self, buf: usize, id: &mut u32, group: Option<&str>, prio: i64, def: &SignDef) -> usize {
+    fn buf_mod_sign(
+        &mut self,
+        buf: usize,
+        id: &mut u32,
+        group: Option<&str>,
+        prio: i64,
+        def: &SignDef,
+    ) -> usize {
         let ns = self.group_ns(group);
         if matches!(ns, Ns::Missing) || (group.is_some() && ns == Ns::Global) {
             return 0;
         }
-        let found = self.buf_signs(buf).iter().find(|s| ns.matches(s) && s.id == *id && !matches!(ns, Ns::All)).map(|s| s.row);
+        let found = self
+            .buf_signs(buf)
+            .iter()
+            .find(|s| ns.matches(s) && s.id == *id && !matches!(ns, Ns::All))
+            .map(|s| s.row);
         match found {
             Some(row) => {
                 self.buf_set_sign(buf, id, group, prio, row + 1, def);
@@ -656,40 +956,74 @@ impl Editor {
         }
         match ns {
             Ns::All => 0,
-            _ => self.buf_signs(buf).iter().find(|s| ns.matches(s) && s.id == id).map_or(0, |s| s.row + 1),
+            _ => self
+                .buf_signs(buf)
+                .iter()
+                .find(|s| ns.matches(s) && s.id == id)
+                .map_or(0, |s| s.row + 1),
         }
     }
 
     /// `buf_delete_signs`: false for FAIL.
-    fn buf_delete_signs(&mut self, buf: usize, group: Option<&str>, id: u32, atlnum: usize) -> bool {
+    fn buf_delete_signs(
+        &mut self,
+        buf: usize,
+        group: Option<&str>,
+        id: u32,
+        atlnum: usize,
+    ) -> bool {
         let ns = self.group_ns(group);
         if matches!(ns, Ns::Missing) {
             return false;
         }
         let row = atlnum.saturating_sub(1);
-        let Some(b) = self.buffer_mut(buf) else { return false };
+        let Some(b) = self.buffer_mut(buf) else {
+            return false;
+        };
         if atlnum > 0 {
             if b.signs.is_empty() {
                 return false;
             }
             // Signs at a line are collected, and the one of the highest priority goes. A row of 0 does not stop the walk (`row &&`).
-            let mut found: Vec<Sign> = b.signs.iter().filter(|s| s.row >= row && !(row > 0 && s.row > row) && s.is_sign() && (id == 0 || s.id == id) && ns.matches(s)).cloned().collect();
+            let mut found: Vec<Sign> = b
+                .signs
+                .iter()
+                .filter(|s| {
+                    s.row >= row
+                        && !(row > 0 && s.row > row)
+                        && s.is_sign()
+                        && (id == 0 || s.id == id)
+                        && ns.matches(s)
+                })
+                .cloned()
+                .collect();
             if found.is_empty() {
                 return false;
             }
             found.sort_by(row_cmp);
             let first = &found[0];
-            if let Some(i) = b.signs.iter().position(|s| s.ns == first.ns && s.id == first.id) {
+            if let Some(i) = b
+                .signs
+                .iter()
+                .position(|s| s.ns == first.ns && s.id == first.id)
+            {
                 b.signs.remove(i);
             }
             return true;
         }
-        b.signs.retain(|s| !(s.is_sign() && (id == 0 || s.id == id) && ns.matches(s)));
+        b.signs
+            .retain(|s| !(s.is_sign() && (id == 0 || s.id == id) && ns.matches(s)));
         true
     }
 
     /// `sign_unplace_inner`.
-    fn sign_unplace_inner(&mut self, buf: usize, id: u32, group: Option<&str>, atlnum: usize) -> bool {
+    fn sign_unplace_inner(
+        &mut self,
+        buf: usize,
+        id: u32,
+        group: Option<&str>,
+        atlnum: usize,
+    ) -> bool {
         if !self.buf_has_signs(buf) {
             return false;
         }
@@ -700,7 +1034,9 @@ impl Editor {
         if matches!(ns, Ns::Missing) {
             return false;
         }
-        let Some(b) = self.buffer_mut(buf) else { return false };
+        let Some(b) = self.buffer_mut(buf) else {
+            return false;
+        };
         match b.signs.iter().position(|s| ns.matches(s) && s.id == id) {
             Some(i) => {
                 b.signs.remove(i);
@@ -711,7 +1047,13 @@ impl Editor {
     }
 
     /// `sign_unplace`: one buffer, or every one with none.
-    fn sign_unplace(&mut self, buf: Option<usize>, id: u32, group: Option<&str>, atlnum: usize) -> bool {
+    fn sign_unplace(
+        &mut self,
+        buf: Option<usize>,
+        id: u32,
+        group: Option<&str>,
+        atlnum: usize,
+    ) -> bool {
         match buf {
             Some(b) => self.sign_unplace_inner(b, id, group, atlnum),
             None => {
@@ -727,7 +1069,15 @@ impl Editor {
     }
 
     /// `sign_place`: false for FAIL (the message is given).
-    fn sign_place(&mut self, id: &mut u32, group: Option<&str>, name: &str, buf: usize, lnum: usize, prio: i64) -> bool {
+    fn sign_place(
+        &mut self,
+        id: &mut u32,
+        group: Option<&str>,
+        name: &str,
+        buf: usize,
+        lnum: usize,
+        prio: i64,
+    ) -> bool {
         if group.is_some_and(|g| g.is_empty() || g.starts_with('*')) {
             return false;
         }
@@ -737,7 +1087,15 @@ impl Editor {
         };
         let def = self.sign_defs[i].clone();
         // The default priority of the sign.
-        let prio = if prio == -1 { if def.priority != -1 { def.priority } else { DEF_PRIO } } else { prio };
+        let prio = if prio == -1 {
+            if def.priority != -1 {
+                def.priority
+            } else {
+                DEF_PRIO
+            }
+        } else {
+            prio
+        };
         let lnum = if lnum > 0 {
             self.buf_set_sign(buf, id, group, prio, lnum, &def);
             lnum
@@ -753,10 +1111,24 @@ impl Editor {
 
     /// `sign_define_by_name`; false for FAIL.
     #[allow(clippy::too_many_arguments)]
-    fn sign_define_by_name(&mut self, name: &str, icon: Option<&str>, text: Option<&str>, linehl: Option<&str>, texthl: Option<&str>, culhl: Option<&str>, numhl: Option<&str>, prio: i64) -> bool {
+    fn sign_define_by_name(
+        &mut self,
+        name: &str,
+        icon: Option<&str>,
+        text: Option<&str>,
+        linehl: Option<&str>,
+        texthl: Option<&str>,
+        culhl: Option<&str>,
+        numhl: Option<&str>,
+        prio: i64,
+    ) -> bool {
         let new_sign = self.sign_def_idx(name).is_none();
         if new_sign {
-            self.sign_defs.push(SignDef { name: name.into(), priority: 0, ..SignDef::default() });
+            self.sign_defs.push(SignDef {
+                name: name.into(),
+                priority: 0,
+                ..SignDef::default()
+            });
         }
         let i = self.sign_def_idx(name).expect("just made");
         if let Some(icon) = icon {
@@ -775,7 +1147,11 @@ impl Editor {
         let mut ids = [0usize; 4];
         for (k, arg) in [linehl, texthl, culhl, numhl].into_iter().enumerate() {
             if let Some(a) = arg {
-                ids[k] = if a.is_empty() { 0 } else { self.syn_check_group_msg(a) };
+                ids[k] = if a.is_empty() {
+                    0
+                } else {
+                    self.syn_check_group_msg(a)
+                };
             }
         }
         let d = &mut self.sign_defs[i];
@@ -796,7 +1172,8 @@ impl Editor {
             for b in self.buffers.iter_mut().chain([&mut self.buf]) {
                 for s in b.signs.iter_mut().filter(|s| *s.name == *name) {
                     s.text = d.text;
-                    (s.text_hl, s.line_hl, s.num_hl, s.cul_hl) = (d.text_hl, d.line_hl, d.num_hl, d.cul_hl);
+                    (s.text_hl, s.line_hl, s.num_hl, s.cul_hl) =
+                        (d.text_hl, d.line_hl, d.num_hl, d.cul_hl);
                 }
             }
         }
@@ -832,15 +1209,26 @@ impl Editor {
     fn sign_list_defined(&self, d: &SignDef) -> String {
         let mut s = format!("sign {}", d.name);
         if let Some(icon) = &d.icon {
-            s.push_str(&format!(" icon={} (not supported)", super::messages::trans(icon, false)));
+            s.push_str(&format!(
+                " icon={} (not supported)",
+                super::messages::trans(icon, false)
+            ));
         }
         if d.has_text() {
-            s.push_str(&format!(" text={}", super::messages::trans(&d.text_str(), false)));
+            s.push_str(&format!(
+                " text={}",
+                super::messages::trans(&d.text_str(), false)
+            ));
         }
         if d.priority > 0 {
             s.push_str(&format!(" priority={}", d.priority));
         }
-        for (arg, hl) in [(" linehl=", d.line_hl), (" texthl=", d.text_hl), (" culhl=", d.cul_hl), (" numhl=", d.num_hl)] {
+        for (arg, hl) in [
+            (" linehl=", d.line_hl),
+            (" texthl=", d.text_hl),
+            (" culhl=", d.cul_hl),
+            (" numhl=", d.num_hl),
+        ] {
             if hl > 0 {
                 s.push_str(arg);
                 s.push_str(self.hl_groups.group_name(hl as i64).unwrap_or("NONE"));
@@ -861,17 +1249,42 @@ impl Editor {
         for b in bufs {
             let mut rows = Vec::new();
             if self.buf_has_signs(b) {
-                let name = self.buffer(b).map_or_else(|| "[NULL]".to_string(), |x| if x.path.is_some() { x.name() } else { "[NULL]".into() });
+                let name = self.buffer(b).map_or_else(
+                    || "[NULL]".to_string(),
+                    |x| {
+                        if x.path.is_some() {
+                            x.name()
+                        } else {
+                            "[NULL]".into()
+                        }
+                    },
+                );
                 rows.push(format!("Signs for {name}:"));
             }
             if !matches!(ns, Ns::Missing) {
-                let mut signs: Vec<Sign> = self.buf_signs(b).iter().filter(|s| s.is_sign() && ns.matches(s)).cloned().collect();
+                let mut signs: Vec<Sign> = self
+                    .buf_signs(b)
+                    .iter()
+                    .filter(|s| s.is_sign() && ns.matches(s))
+                    .cloned()
+                    .collect();
                 if !signs.is_empty() {
                     signs.sort_by(row_cmp);
                     for s in &signs {
-                        let name = if s.name.is_empty() { String::new() } else { format!("  name={}", self.sign_shown_name(s)) };
-                        let grp = s.ns.as_ref().map_or(String::new(), |g| format!("  group={g}"));
-                        rows.push(format!("    line={}  id={}{grp}{name}  priority={}", s.row + 1, s.id, s.prio));
+                        let name = if s.name.is_empty() {
+                            String::new()
+                        } else {
+                            format!("  name={}", self.sign_shown_name(s))
+                        };
+                        let grp =
+                            s.ns.as_ref()
+                                .map_or(String::new(), |g| format!("  group={g}"));
+                        rows.push(format!(
+                            "    line={}  id={}{grp}{name}  priority={}",
+                            s.row + 1,
+                            s.id,
+                            s.prio
+                        ));
                     }
                 }
             }
@@ -897,7 +1310,10 @@ impl Editor {
             let col = self.first_non_blank(line);
             self.set_col(col);
         } else {
-            let Some(name) = self.buffer(buf).and_then(|b| b.path.as_ref().map(|_| b.name())) else {
+            let Some(name) = self
+                .buffer(buf)
+                .and_then(|b| b.path.as_ref().map(|_| b.name()))
+            else {
                 self.error("E934: Cannot jump to a buffer that does not have a name");
                 return -1;
             };
@@ -909,7 +1325,8 @@ impl Editor {
 
     /// `:sign define {name} {args}`.
     fn sign_define_cmd(&mut self, name: &str, cmdline: &str) {
-        let (mut icon, mut text, mut linehl, mut texthl, mut culhl, mut numhl, mut prio) = (None, None, None, None, None, None, -1i64);
+        let (mut icon, mut text, mut linehl, mut texthl, mut culhl, mut numhl, mut prio) =
+            (None, None, None, None, None, None, -1i64);
         let mut rest = cmdline;
         loop {
             let arg = rest.trim_start_matches([' ', '\t']);
@@ -945,7 +1362,15 @@ impl Editor {
     }
 
     /// `:sign place`.
-    fn sign_place_cmd(&mut self, buf: Option<usize>, lnum: i64, name: Option<&str>, id: i64, group: Option<&str>, prio: i64) {
+    fn sign_place_cmd(
+        &mut self,
+        buf: Option<usize>,
+        lnum: i64,
+        name: Option<&str>,
+        id: i64,
+        group: Option<&str>,
+        prio: i64,
+    ) {
         if id <= 0 {
             if lnum >= 0 || name.is_some() || group == Some("") {
                 self.error("E474: Invalid argument");
@@ -967,7 +1392,14 @@ impl Editor {
     }
 
     /// `:sign unplace`.
-    fn sign_unplace_cmd(&mut self, buf: Option<usize>, lnum: i64, name: Option<&str>, id: i64, group: Option<&str>) {
+    fn sign_unplace_cmd(
+        &mut self,
+        buf: Option<usize>,
+        lnum: i64,
+        name: Option<&str>,
+        id: i64,
+        group: Option<&str>,
+    ) {
         if lnum >= 0 || name.is_some() || group == Some("") {
             self.error("E474: Invalid argument");
             return;
@@ -983,7 +1415,14 @@ impl Editor {
     }
 
     /// `:sign jump`.
-    fn sign_jump_cmd(&mut self, buf: Option<usize>, lnum: i64, name: Option<&str>, id: i64, group: Option<&str>) {
+    fn sign_jump_cmd(
+        &mut self,
+        buf: Option<usize>,
+        lnum: i64,
+        name: Option<&str>,
+        id: i64,
+        group: Option<&str>,
+    ) {
         if name.is_none() && group.is_none() && id == -1 {
             self.error("E471: Argument required");
             return;
@@ -997,7 +1436,17 @@ impl Editor {
 
     /// `parse_sign_cmd_args`: false after an error.
     #[allow(clippy::too_many_arguments)]
-    fn parse_sign_cmd_args(&mut self, cmd: usize, arg: &str, name: &mut Option<String>, id: &mut i64, group: &mut Option<String>, prio: &mut i64, buf: &mut Option<usize>, lnum: &mut i64) -> bool {
+    fn parse_sign_cmd_args(
+        &mut self,
+        cmd: usize,
+        arg: &str,
+        name: &mut Option<String>,
+        id: &mut i64,
+        group: &mut Option<String>,
+        prio: &mut i64,
+        buf: &mut Option<usize>,
+        lnum: &mut i64,
+    ) -> bool {
         let mut arg = arg;
         let mut filename: Option<String> = None;
         let mut lnum_arg = false;
@@ -1005,7 +1454,9 @@ impl Editor {
         // The first argument could be the id of a placed sign.
         if arg.starts_with(|c: char| c.is_ascii_digit()) {
             let (digits, rest) = split_digits(arg);
-            *id = digits.parse::<i64>().map_or(i64::from(i32::MAX), |n| n.min(i64::from(i32::MAX)));
+            *id = digits
+                .parse::<i64>()
+                .map_or(i64::from(i32::MAX), |n| n.min(i64::from(i32::MAX)));
             if !rest.is_empty() && !rest.starts_with([' ', '\t']) {
                 *id = -1;
                 arg = arg1;
@@ -1085,7 +1536,11 @@ impl Editor {
         if idx <= 2 {
             if idx == 2 && arg.is_empty() {
                 // `:sign list`: every sign, in the order of the map.
-                let lines: Vec<String> = self.sign_defs.iter().map(|d| self.sign_list_defined(d)).collect();
+                let lines: Vec<String> = self
+                    .sign_defs
+                    .iter()
+                    .map(|d| self.sign_list_defined(d))
+                    .collect();
                 for l in lines {
                     self.info(l);
                 }
@@ -1094,7 +1549,10 @@ impl Editor {
             } else {
                 // The name; the leading zeroes of a number are not part of it ("099" is "99", "0" stays).
                 let end = arg.find([' ', '\t']).unwrap_or(arg.len());
-                let (mut name, rest) = (&arg[..end], arg[end..].strip_prefix([' ', '\t']).unwrap_or(&arg[end..]));
+                let (mut name, rest) = (
+                    &arg[..end],
+                    arg[end..].strip_prefix([' ', '\t']).unwrap_or(&arg[end..]),
+                );
                 while name.len() > 1 && name.starts_with('0') {
                     name = &name[1..];
                 }
@@ -1114,8 +1572,11 @@ impl Editor {
             }
             return Ok(());
         }
-        let (mut id, mut lnum, mut name, mut group, mut prio, mut buf) = (-1i64, -1i64, None, None, -1i64, None);
-        if !self.parse_sign_cmd_args(idx, arg, &mut name, &mut id, &mut group, &mut prio, &mut buf, &mut lnum) {
+        let (mut id, mut lnum, mut name, mut group, mut prio, mut buf) =
+            (-1i64, -1i64, None, None, -1i64, None);
+        if !self.parse_sign_cmd_args(
+            idx, arg, &mut name, &mut id, &mut group, &mut prio, &mut buf, &mut lnum,
+        ) {
             return Ok(());
         }
         let (name, group) = (name.as_deref(), group.as_deref());
@@ -1130,7 +1591,14 @@ impl Editor {
     /// `buflist_findname_exp`: the buffer of a file name.
     pub(super) fn buflist_findname_exp(&mut self, fname: &str) -> Option<usize> {
         let path = super::fname(&super::script::docmd::expand_env(fname));
-        self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|p| super::buffers::same_file(p, &path))).map(|b| b.id)
+        self.all_buffers()
+            .iter()
+            .find(|b| {
+                b.path
+                    .as_deref()
+                    .is_some_and(|p| super::buffers::same_file(p, &path))
+            })
+            .map(|b| b.id)
     }
 }
 
@@ -1141,7 +1609,9 @@ fn atoi(s: &str) -> i64 {
         Some(r) => (true, r),
         None => (false, t.strip_prefix('+').unwrap_or(t)),
     };
-    let n: i64 = t.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| a.wrapping_mul(10).wrapping_add(i64::from(d - b'0')));
+    let n: i64 = t.bytes().take_while(u8::is_ascii_digit).fold(0i64, |a, d| {
+        a.wrapping_mul(10).wrapping_add(i64::from(d - b'0'))
+    });
     i64::from(if neg { n.wrapping_neg() } else { n } as i32)
 }
 
@@ -1163,9 +1633,23 @@ fn info_dict(e: &Editor, d: &SignDef) -> Value {
     if d.priority > 0 {
         m.insert("priority".into(), int(d.priority));
     }
-    for (key, hl) in [("linehl", d.line_hl), ("texthl", d.text_hl), ("culhl", d.cul_hl), ("numhl", d.num_hl)] {
+    for (key, hl) in [
+        ("linehl", d.line_hl),
+        ("texthl", d.text_hl),
+        ("culhl", d.cul_hl),
+        ("numhl", d.num_hl),
+    ] {
         if hl > 0 {
-            m.insert(key.into(), Value::Str(e.hl_groups.group_name(hl as i64).unwrap_or("NONE").to_string().into()));
+            m.insert(
+                key.into(),
+                Value::Str(
+                    e.hl_groups
+                        .group_name(hl as i64)
+                        .unwrap_or("NONE")
+                        .to_string()
+                        .into(),
+                ),
+            );
         }
     }
     Value::dict(m)
@@ -1176,7 +1660,10 @@ fn placed_dict(e: &Editor, s: &Sign) -> Value {
     let mut m = DictMap::new();
     m.insert("name".into(), Value::Str(e.sign_shown_name(s).into()));
     m.insert("id".into(), int(i64::from(s.id)));
-    m.insert("group".into(), Value::Str(s.ns.as_deref().unwrap_or("").to_string().into()));
+    m.insert(
+        "group".into(),
+        Value::Str(s.ns.as_deref().unwrap_or("").to_string().into()),
+    );
     m.insert("lnum".into(), int(s.row as i64 + 1));
     m.insert("priority".into(), int(s.prio));
     Value::dict(m)
@@ -1185,7 +1672,13 @@ fn placed_dict(e: &Editor, s: &Sign) -> Value {
 impl Editor {
     /// `get_buffer_signs`: the signs of a buffer in the order of the mark tree.
     pub(in crate::editor) fn buffer_signs_list(&self, buf: usize) -> Value {
-        Value::list(self.buf_signs(buf).iter().filter(|s| s.is_sign()).map(|s| placed_dict(self, s)).collect())
+        Value::list(
+            self.buf_signs(buf)
+                .iter()
+                .filter(|s| s.is_sign())
+                .map(|s| placed_dict(self, s))
+                .collect(),
+        )
     }
 
     /// `get_buf_arg`: the buffer of a Number or a String, with `E158` when there is none.
@@ -1219,7 +1712,8 @@ impl Editor {
                 _ => return -1,
             },
         };
-        let (mut icon, mut linehl, mut text, mut texthl, mut culhl, mut numhl, mut prio) = (None, None, None, None, None, None, -1);
+        let (mut icon, mut linehl, mut text, mut texthl, mut culhl, mut numhl, mut prio) =
+            (None, None, None, None, None, None, -1);
         if let Some(d) = dict {
             icon = self.dict_str(d, "icon");
             linehl = self.dict_str(d, "linehl");
@@ -1231,7 +1725,20 @@ impl Editor {
                 prio = self.nr_chk(&v).unwrap_or(0);
             }
         }
-        if self.sign_define_by_name(&name, icon.as_deref(), text.as_deref(), linehl.as_deref(), texthl.as_deref(), culhl.as_deref(), numhl.as_deref(), prio) { 0 } else { -1 }
+        if self.sign_define_by_name(
+            &name,
+            icon.as_deref(),
+            text.as_deref(),
+            linehl.as_deref(),
+            texthl.as_deref(),
+            culhl.as_deref(),
+            numhl.as_deref(),
+            prio,
+        ) {
+            0
+        } else {
+            -1
+        }
     }
 }
 
@@ -1250,7 +1757,9 @@ pub(in crate::editor) fn f_sign_define(e: &mut Editor, a: &[Value]) -> Value {
         }
         return Value::list(out);
     }
-    let Some(name) = e.str_chk(&a[0]) else { return int(-1) };
+    let Some(name) = e.str_chk(&a[0]) else {
+        return int(-1);
+    };
     if let Some(d) = a.get(1)
         && !e.check_arg(matches!(d, Value::Dict(_)), "E1206: Dictionary", 1)
     {
@@ -1265,7 +1774,11 @@ pub(in crate::editor) fn f_sign_getdefined(e: &mut Editor, a: &[Value]) -> Value
         None => e.sign_defs.clone(),
         Some(v) => {
             let n = e.tv_str(v);
-            e.sign_defs.iter().filter(|d| *d.name == *n).cloned().collect()
+            e.sign_defs
+                .iter()
+                .filter(|d| *d.name == *n)
+                .cloned()
+                .collect()
         }
     };
     Value::list(defs.iter().map(|d| info_dict(e, d)).collect())
@@ -1275,7 +1788,9 @@ pub(in crate::editor) fn f_sign_getdefined(e: &mut Editor, a: &[Value]) -> Value
 pub(in crate::editor) fn f_sign_getplaced(e: &mut Editor, a: &[Value]) -> Value {
     let (mut buf, mut lnum, mut id, mut group) = (None, 0usize, 0i64, None::<String>);
     if let Some(b) = a.first() {
-        let Some(bn) = e.get_buf_arg(b) else { return Value::list(Vec::new()) };
+        let Some(bn) = e.get_buf_arg(b) else {
+            return Value::list(Vec::new());
+        };
         buf = Some(bn);
         if let Some(d) = a.get(1) {
             if !e.check_arg(matches!(d, Value::Dict(_)), "E1206: Dictionary", 1) {
@@ -1295,7 +1810,9 @@ pub(in crate::editor) fn f_sign_getplaced(e: &mut Editor, a: &[Value]) -> Value 
                 }
             }
             if let Some(v) = Editor::dict_item(d, "group") {
-                let Some(g) = e.str_chk(&v) else { return Value::list(Vec::new()) };
+                let Some(g) = e.str_chk(&v) else {
+                    return Value::list(Vec::new());
+                };
                 group = Some(g).filter(|g| !g.is_empty());
             }
         }
@@ -1315,7 +1832,14 @@ pub(in crate::editor) fn f_sign_getplaced(e: &mut Editor, a: &[Value]) -> Value 
 }
 
 /// `sign_get_placed_in_buf`.
-fn placed_in_buf(e: &Editor, buf: usize, lnum: usize, id: i64, group: Option<&str>, out: &mut Vec<Value>) {
+fn placed_in_buf(
+    e: &Editor,
+    buf: usize,
+    lnum: usize,
+    id: i64,
+    group: Option<&str>,
+    out: &mut Vec<Value>,
+) {
     let mut d = DictMap::new();
     d.insert("bufnr".into(), int(buf as i64));
     let ns = e.group_ns(group);
@@ -1328,7 +1852,10 @@ fn placed_in_buf(e: &Editor, buf: usize, lnum: usize, id: i64, group: Option<&st
                 let row = s.row + 1;
                 !(lnum > 0 && s.row >= lnum && row > lnum)
                     && ns.matches(s)
-                    && ((lnum == 0 && id == 0) || (id == 0 && lnum == row) || (lnum == 0 && id == i64::from(s.id)) || (lnum == row && id == i64::from(s.id)))
+                    && ((lnum == 0 && id == 0)
+                        || (id == 0 && lnum == row)
+                        || (lnum == 0 && id == i64::from(s.id))
+                        || (lnum == row && id == i64::from(s.id)))
                     && s.is_sign()
                     && (lnum == 0 || s.row + 1 >= lnum)
             })
@@ -1342,20 +1869,40 @@ fn placed_in_buf(e: &Editor, buf: usize, lnum: usize, id: i64, group: Option<&st
 
 /// `sign_jump({id}, {group}, {buf})`.
 pub(in crate::editor) fn f_sign_jump(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(id) = e.nr_chk(&a[0]) else { return int(-1) };
+    let Some(id) = e.nr_chk(&a[0]) else {
+        return int(-1);
+    };
     if id <= 0 {
         e.error("E474: Invalid argument");
         return int(-1);
     }
-    let Some(group) = e.str_chk(&a[1]) else { return int(-1) };
-    let Some(buf) = e.get_buf_arg(&a[2]) else { return int(-1) };
-    int(e.sign_jump(id as u32, Some(group).filter(|g| !g.is_empty()).as_deref(), buf))
+    let Some(group) = e.str_chk(&a[1]) else {
+        return int(-1);
+    };
+    let Some(buf) = e.get_buf_arg(&a[2]) else {
+        return int(-1);
+    };
+    int(e.sign_jump(
+        id as u32,
+        Some(group).filter(|g| !g.is_empty()).as_deref(),
+        buf,
+    ))
 }
 
 impl Editor {
     /// `sign_place_from_dict`: the id, or -1.
-    fn sign_place_from_dict(&mut self, id_tv: Option<&Value>, group_tv: Option<&Value>, name_tv: Option<&Value>, buf_tv: Option<&Value>, dict: Option<&Value>) -> i64 {
-        let pick = |tv: Option<&Value>, key: &str| tv.cloned().or_else(|| dict.and_then(|d| Self::dict_item(d, key)));
+    fn sign_place_from_dict(
+        &mut self,
+        id_tv: Option<&Value>,
+        group_tv: Option<&Value>,
+        name_tv: Option<&Value>,
+        buf_tv: Option<&Value>,
+        dict: Option<&Value>,
+    ) -> i64 {
+        let pick = |tv: Option<&Value>, key: &str| {
+            tv.cloned()
+                .or_else(|| dict.and_then(|d| Self::dict_item(d, key)))
+        };
         let mut id = 0i64;
         if let Some(v) = pick(id_tv, "id") {
             let Some(n) = self.nr_chk(&v) else { return -1 };
@@ -1370,10 +1917,18 @@ impl Editor {
             let Some(g) = self.str_chk(&v) else { return -1 };
             group = Some(g).filter(|g| !g.is_empty());
         }
-        let Some(nv) = pick(name_tv, "name") else { return -1 };
-        let Some(name) = self.str_chk(&nv) else { return -1 };
-        let Some(bv) = pick(buf_tv, "buffer") else { return -1 };
-        let Some(buf) = self.get_buf_arg(&bv) else { return -1 };
+        let Some(nv) = pick(name_tv, "name") else {
+            return -1;
+        };
+        let Some(name) = self.str_chk(&nv) else {
+            return -1;
+        };
+        let Some(bv) = pick(buf_tv, "buffer") else {
+            return -1;
+        };
+        let Some(buf) = self.get_buf_arg(&bv) else {
+            return -1;
+        };
         let mut lnum = 0i64;
         if let Some(v) = dict.and_then(|d| Self::dict_item(d, "lnum")) {
             lnum = super::script::funcs::tv_get_lnum(self, &v);
@@ -1388,7 +1943,11 @@ impl Editor {
             prio = i64::from(n as i32);
         }
         let mut uid = id as u32;
-        if self.sign_place(&mut uid, group.as_deref(), &name, buf, lnum as usize, prio) { i64::from(uid) } else { -1 }
+        if self.sign_place(&mut uid, group.as_deref(), &name, buf, lnum as usize, prio) {
+            i64::from(uid)
+        } else {
+            -1
+        }
     }
 
     /// `sign_unplace_from_dict`: 0, or -1.
@@ -1401,7 +1960,9 @@ impl Editor {
         let (mut buf, mut id) = (None, 0u32);
         if let Some(d) = dict {
             if let Some(v) = Self::dict_item(d, "buffer") {
-                let Some(b) = self.get_buf_arg(&v) else { return -1 };
+                let Some(b) = self.get_buf_arg(&v) else {
+                    return -1;
+                };
                 buf = Some(b);
             }
             if let Some(v) = Self::dict_item(d, "id") {
@@ -1413,7 +1974,11 @@ impl Editor {
                 id = n as u32;
             }
         }
-        if self.sign_unplace(buf, id, group.as_deref(), 0) { 0 } else { -1 }
+        if self.sign_unplace(buf, id, group.as_deref(), 0) {
+            0
+        } else {
+            -1
+        }
     }
 }
 
@@ -1531,7 +2096,12 @@ impl Editor {
         let mut i = 0;
         while i < signs.len() {
             let row = signs[i].row;
-            let n = signs.iter().skip(i).take_while(|s| s.row == row).filter(|s| s.f_text && s.text[0] != 0).count();
+            let n = signs
+                .iter()
+                .skip(i)
+                .take_while(|s| s.row == row)
+                .filter(|s| s.f_text && s.text[0] != 0)
+                .count();
             best = best.max(n);
             i += signs.iter().skip(i).take_while(|s| s.row == row).count();
         }
@@ -1543,7 +2113,11 @@ impl Editor {
     pub(super) fn win_redraw_signcols(&mut self) {
         let (min, max) = self.scl_range();
         let has_text = self.buf.signs.iter().any(|s| s.f_text);
-        let width = if min == 0 && max == 1 { usize::from(has_text) } else { (max.max(0) as usize).min(self.sign_max_per_row()) };
+        let width = if min == 0 && max == 1 {
+            usize::from(has_text)
+        } else {
+            (max.max(0) as usize).min(self.sign_max_per_row())
+        };
         self.win.scwidth = (min.max(0) as usize).max(width);
     }
 
@@ -1569,14 +2143,28 @@ impl Editor {
 
     /// `decor_redraw_signs` for a row (0-based).
     pub(super) fn row_signs(&self, row: usize) -> Option<RowSigns> {
-        let mut hits = self.buf.signs.iter().filter(|s| s.row == row && s.is_sign()).peekable();
+        let mut hits = self
+            .buf
+            .signs
+            .iter()
+            .filter(|s| s.row == row && s.is_sign())
+            .peekable();
         hits.peek()?;
         let mut signs: Vec<&Sign> = hits.collect();
         let num_text = signs.iter().filter(|s| s.text[0] != 0).count();
-        let width = if self.scl_range().0 == -2 { 1 } else { self.sign_width() };
+        let width = if self.scl_range().0 == -2 {
+            1
+        } else {
+            self.sign_width()
+        };
         let len = width.min(num_text);
         signs.sort_by(|a, b| item_cmp(a, b));
-        let mut out = RowSigns { cells: Vec::new(), line_hl: 0, cul_hl: 0, num_hl: 0 };
+        let mut out = RowSigns {
+            cells: Vec::new(),
+            line_hl: 0,
+            cul_hl: 0,
+            num_hl: 0,
+        };
         for s in signs {
             if out.cells.len() < len && s.text[0] != 0 {
                 out.cells.push((s.text, s.text_hl));
@@ -1595,18 +2183,46 @@ impl Editor {
     }
 
     /// The style of a highlight group number in both color planes: the one the terminal shows, and the other.
-    pub(super) fn group_hl_both(&self, id: usize) -> Option<(super::highlight::Style, super::highlight::Style)> {
+    pub(super) fn group_hl_both(
+        &self,
+        id: usize,
+    ) -> Option<(super::highlight::Style, super::highlight::Style)> {
         let env = self.buf.opts.env();
-        Some((self.group_hl_in(id, env)?, self.group_hl_in(id, super::highlight::Env { gui: !env.gui, ..env })?))
+        Some((
+            self.group_hl_in(id, env)?,
+            self.group_hl_in(
+                id,
+                super::highlight::Env {
+                    gui: !env.gui,
+                    ..env
+                },
+            )?,
+        ))
     }
 
     /// The style of the number of a line: `LineNr`, `CursorLineNr` on the cursor line, over which the `numhl` of a sign goes.
-    pub(super) fn number_style(&self, on_cursor: bool, rs: Option<&RowSigns>) -> super::render::Style {
+    pub(super) fn number_style(
+        &self,
+        on_cursor: bool,
+        rs: Option<&RowSigns>,
+    ) -> super::render::Style {
         use super::render::Style;
-        let plain = if on_cursor { Style::CurrentNumber } else { Style::Number };
-        let Some(id) = rs.filter(|r| r.num_hl != 0 && self.group_hl(r.num_hl).is_some()).map(|r| r.num_hl) else { return plain };
+        let plain = if on_cursor {
+            Style::CurrentNumber
+        } else {
+            Style::Number
+        };
+        let Some(id) = rs
+            .filter(|r| r.num_hl != 0 && self.group_hl(r.num_hl).is_some())
+            .map(|r| r.num_hl)
+        else {
+            return plain;
+        };
         self.both_planes(|env| {
-            let base = self.hl_groups.style(if on_cursor { "CursorLineNr" } else { "LineNr" }, env).unwrap_or_default();
+            let base = self
+                .hl_groups
+                .style(if on_cursor { "CursorLineNr" } else { "LineNr" }, env)
+                .unwrap_or_default();
             base.combine(self.group_hl_in(id, env).unwrap_or_default())
         })
     }
@@ -1616,33 +2232,67 @@ impl Editor {
         self.group_hl_in(id, self.buf.opts.env())
     }
 
-    fn group_hl_in(&self, id: usize, env: super::highlight::Env) -> Option<super::highlight::Style> {
+    fn group_hl_in(
+        &self,
+        id: usize,
+        env: super::highlight::Env,
+    ) -> Option<super::highlight::Style> {
         let name = self.hl_groups.group_name(id as i64)?;
         self.hl_groups.style(name, env)
     }
 
     /// A style that is the same group in both color planes (the one the terminal shows and the other one): Neovim tells cells apart
     /// by both, and `Style::Syntax` has only the first.
-    pub(super) fn both_planes(&self, f: impl Fn(super::highlight::Env) -> super::highlight::Style) -> super::render::Style {
+    pub(super) fn both_planes(
+        &self,
+        f: impl Fn(super::highlight::Env) -> super::highlight::Style,
+    ) -> super::render::Style {
         let env = self.buf.opts.env();
-        super::render::Style::Dual(f(env), f(super::highlight::Env { gui: !env.gui, ..env }))
+        super::render::Style::Dual(
+            f(env),
+            f(super::highlight::Env {
+                gui: !env.gui,
+                ..env
+            }),
+        )
     }
     /// The same for the group of a tree-sitter capture (`Style::Code`).
-    pub(super) fn code_planes(&self, f: impl Fn(super::highlight::Env) -> super::highlight::Style) -> super::render::Style {
+    pub(super) fn code_planes(
+        &self,
+        f: impl Fn(super::highlight::Env) -> super::highlight::Style,
+    ) -> super::render::Style {
         let env = self.buf.opts.env();
-        super::render::Style::Code(f(env), f(super::highlight::Env { gui: !env.gui, ..env }))
+        super::render::Style::Code(
+            f(env),
+            f(super::highlight::Env {
+                gui: !env.gui,
+                ..env
+            }),
+        )
     }
 
     /// The sign column of a row: the signs of `rs` side by side, blanks where there is none, or all blanks for the rows after the first
     /// of a wrapped line (`draw_sign`). `SignColumn`, or `CursorLineSign` on the cursor line with 'cursorline'.
-    pub(super) fn sign_col_spans(&self, rs: Option<&RowSigns>, first_row: bool, on_cursor: bool) -> Vec<super::render::Span> {
+    pub(super) fn sign_col_spans(
+        &self,
+        rs: Option<&RowSigns>,
+        first_row: bool,
+        on_cursor: bool,
+    ) -> Vec<super::render::Span> {
         use super::render::Span;
         let width = self.sign_width();
         let cul = on_cursor && self.win.opts.cul_number();
-        let base = |env| self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
+        let base = |env| {
+            self.hl_groups
+                .style(if cul { "CursorLineSign" } else { "SignColumn" }, env)
+                .unwrap_or_default()
+        };
         let mut out = Vec::new();
         for i in 0..width {
-            match rs.filter(|_| first_row).and_then(|r| r.cells.get(i).map(|c| (r, c))) {
+            match rs
+                .filter(|_| first_row)
+                .and_then(|r| r.cells.get(i).map(|c| (r, c)))
+            {
                 Some((r, &(text, hl))) => {
                     // `sign_cul_attr` on the cursor line, else the group of the text.
                     let id = if cul && r.cul_hl != 0 { r.cul_hl } else { hl };
@@ -1650,30 +2300,52 @@ impl Editor {
                     if text[1] != 0 {
                         t.push_str(&schar_str(text[1]));
                     }
-                    out.push(Span { style: self.both_planes(|env| base(env).combine(self.group_hl_in(id, env).unwrap_or_default())), text: t });
+                    out.push(Span {
+                        style: self.both_planes(|env| {
+                            base(env).combine(self.group_hl_in(id, env).unwrap_or_default())
+                        }),
+                        text: t,
+                    });
                 }
-                None => out.push(Span { style: self.both_planes(base), text: "  ".into() }),
+                None => out.push(Span {
+                    style: self.both_planes(base),
+                    text: "  ".into(),
+                }),
             }
         }
         out
     }
 
     /// 'signcolumn' `number` and a sign with text on the line: the number column holds the sign (`draw_sign` with `nrcol`).
-    pub(super) fn sign_in_number(&self, rs: Option<&RowSigns>, num_w: usize, on_cursor: bool) -> Option<super::render::Span> {
+    pub(super) fn sign_in_number(
+        &self,
+        rs: Option<&RowSigns>,
+        num_w: usize,
+        on_cursor: bool,
+    ) -> Option<super::render::Span> {
         use super::render::Span;
         if self.scl_range().0 != -2 || num_w < 3 {
             return None;
         }
         let &(text, hl) = rs?.cells.first()?;
         let cul = on_cursor && self.win.opts.cul_number();
-        let base = |env| self.hl_groups.style(if cul { "CursorLineSign" } else { "SignColumn" }, env).unwrap_or_default();
+        let base = |env| {
+            self.hl_groups
+                .style(if cul { "CursorLineSign" } else { "SignColumn" }, env)
+                .unwrap_or_default()
+        };
         let r = rs?;
         let id = if cul && r.cul_hl != 0 { r.cul_hl } else { hl };
         let mut t = schar_str(text[0]);
         if text[1] != 0 {
             t.push_str(&schar_str(text[1]));
         }
-        Some(Span { style: self.both_planes(|env| base(env).combine(self.group_hl_in(id, env).unwrap_or_default())), text: format!("{}{t} ", " ".repeat(num_w - 3)) })
+        Some(Span {
+            style: self.both_planes(|env| {
+                base(env).combine(self.group_hl_in(id, env).unwrap_or_default())
+            }),
+            text: format!("{}{t} ", " ".repeat(num_w - 3)),
+        })
     }
 }
 
@@ -1701,6 +2373,10 @@ pub(super) fn scl_limits(o: &super::options::WinOpts) -> (i32, i32) {
 /// The width `check_signcolumn` leaves a window that had `scwidth`.
 pub(super) fn check_scl(o: &super::options::WinOpts, scwidth: usize) -> usize {
     let (min, max) = scl_limits(o);
-    let kept = if min <= 0 { 0 } else { (max as usize).min(scwidth) };
+    let kept = if min <= 0 {
+        0
+    } else {
+        (max as usize).min(scwidth)
+    };
     (min.max(0) as usize).max(kept)
 }

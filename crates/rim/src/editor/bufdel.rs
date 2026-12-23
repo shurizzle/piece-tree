@@ -64,7 +64,11 @@ impl Editor {
 
     /// The first and the last number a `%` or `$` stands for: of every buffer, or of the loaded ones (0, 0 when none is).
     pub(super) fn buffer_bounds(&self, t: AddrType) -> (i64, i64) {
-        let ids: Vec<usize> = self.buffer_ids().into_iter().filter(|&i| t != AddrType::LoadedBuffers || !self.is_unloaded(i)).collect();
+        let ids: Vec<usize> = self
+            .buffer_ids()
+            .into_iter()
+            .filter(|&i| t != AddrType::LoadedBuffers || !self.is_unloaded(i))
+            .collect();
         match (ids.first(), ids.last()) {
             (Some(&a), Some(&b)) => (a as i64, b as i64),
             _ => (0, 0),
@@ -79,16 +83,26 @@ impl Editor {
         while at + 1 < ids.len() && (ids[at] as i64) < lnum {
             at += 1;
         }
-        let step = |from: usize, forward: bool| -> Option<usize> { if forward { (from + 1 < ids.len()).then_some(from + 1) } else { from.checked_sub(1) } };
+        let step = |from: usize, forward: bool| -> Option<usize> {
+            if forward {
+                (from + 1 < ids.len()).then_some(from + 1)
+            } else {
+                from.checked_sub(1)
+            }
+        };
         let mut count = offset;
         while count != 0 {
             count += if count < 0 { 1 } else { -1 };
-            let Some(mut n) = step(at, offset >= 0) else { break };
+            let Some(mut n) = step(at, offset >= 0) else {
+                break;
+            };
             at = n;
             if loaded {
                 // Skip the buffers that are not loaded.
                 while self.is_unloaded(ids[at]) {
-                    let Some(m) = step(at, offset >= 0) else { break };
+                    let Some(m) = step(at, offset >= 0) else {
+                        break;
+                    };
                     n = m;
                     at = n;
                 }
@@ -110,9 +124,28 @@ impl Editor {
             // Start from `lastwin` to close floating windows with the same buffer first; the only window of the layout stays
             // (`one_window`).
             let layout = self.window_ids();
-            let ids: Vec<usize> = self.win_list().into_iter().filter(|&w| !(layout.len() == 1 && w == layout[0])).collect();
-            let shows = |e: &Editor, w: usize| if w == e.win.id { e.win.buf == buf } else { e.windows.iter().find(|x| x.id == w).is_some_and(|x| x.buf == buf) };
-            let Some(&target) = ids.iter().rev().find(|&&w| shows(self, w) && (!keep_curwin || w != self.win.id)) else { break };
+            let ids: Vec<usize> = self
+                .win_list()
+                .into_iter()
+                .filter(|&w| !(layout.len() == 1 && w == layout[0]))
+                .collect();
+            let shows = |e: &Editor, w: usize| {
+                if w == e.win.id {
+                    e.win.buf == buf
+                } else {
+                    e.windows
+                        .iter()
+                        .find(|x| x.id == w)
+                        .is_some_and(|x| x.buf == buf)
+                }
+            };
+            let Some(&target) = ids
+                .iter()
+                .rev()
+                .find(|&&w| shows(self, w) && (!keep_curwin || w != self.win.id))
+            else {
+                break;
+            };
             if self.win_close(target, false).is_err() {
                 break;
             }
@@ -122,7 +155,9 @@ impl Editor {
         while i < self.tabs.len() {
             if i != self.cur_tab {
                 // Start from the last window to close floating windows with the same buffer first.
-                if let Some(wp) = self.tab_win_list(i).into_iter().rev().find(|&w| self.win_buf(w) == buf && self.buffer(buf).is_some_and(|b| b.locked == 0)) {
+                if let Some(wp) = self.tab_win_list(i).into_iter().rev().find(|&w| {
+                    self.win_buf(w) == buf && self.buffer(buf).is_some_and(|b| b.locked == 0)
+                }) {
                     if self.split_disallowed > 0 || self.close_disallowed > 0 {
                         self.error(super::windows::E1312);
                         return;
@@ -143,7 +178,10 @@ impl Editor {
     /// The end of `close_buffer(win, buf, action)` for a buffer no window shows: its text goes; with `Del` it is unlisted and
     /// forgets what it knew (windows, marks, variables), with `Wipe` it leaves the list. A buffer without a file is deleted.
     pub(super) fn close_buffer_action(&mut self, id: usize, action: BufAction) {
-        let del = action != BufAction::Unload || self.buffer(id).is_some_and(|b| b.path.is_none() && b.title.is_none());
+        let del = action != BufAction::Unload
+            || self
+                .buffer(id)
+                .is_some_and(|b| b.path.is_none() && b.title.is_none());
         self.au_win_leave(id, true);
         // `can_unload_buffer`: a buffer whose autocommands run is not freed again.
         if self.buffer(id).is_none_or(|b| b.locked > 0) {
@@ -161,7 +199,9 @@ impl Editor {
             self.swap_close_buffer(id);
         }
         let global = self.global_opts.clone();
-        let Some(b) = self.buffers.iter_mut().find(|b| b.id == id) else { return };
+        let Some(b) = self.buffers.iter_mut().find(|b| b.id == id) else {
+            return;
+        };
         b.unload();
         if action == BufAction::Wipe {
             self.buffers.retain(|b| b.id != id);
@@ -176,9 +216,9 @@ impl Editor {
                         if i < w.jump_add.len() {
                             w.jump_add.remove(i);
                         }
-                if i < w.jump_add.len() {
-                    w.jump_add.remove(i);
-                }
+                        if i < w.jump_add.len() {
+                            w.jump_add.remove(i);
+                        }
                     }
                 }
                 // Remove all tag stack entries that match the deleted buffer.
@@ -193,18 +233,44 @@ impl Editor {
             }
         } else if del {
             // `free_buffer_stuff(buf, kBffClearWinInfo | kBffInitChangedtick)`, `b_p_bl = false`.
-            (b.listed, b.wininfo, b.marks, b.vars, b.changes, b.changes_meta, b.change_idx, b.last_visual, b.last, b.opts) = (false, Vec::new(), std::collections::HashMap::new(), Default::default(), Vec::new(), Vec::new(), 0, None, 0, global);
+            (
+                b.listed,
+                b.wininfo,
+                b.marks,
+                b.vars,
+                b.changes,
+                b.changes_meta,
+                b.change_idx,
+                b.last_visual,
+                b.last,
+                b.opts,
+            ) = (
+                false,
+                Vec::new(),
+                std::collections::HashMap::new(),
+                Default::default(),
+                Vec::new(),
+                Vec::new(),
+                0,
+                None,
+                0,
+                global,
+            );
             // `buf_clear_file` ends with `unchanged()`, which counts for `b:changedtick` even when the flag was off.
             b.changedtick += 1;
             // `uc_clear(&buf->b_ucmds)`, `map_clear_mode` of the mappings and the abbreviations.
             b.ucmds.clear();
+            (b.localdir, b.prevdir) = (None, None);
             (b.maps, b.abbrs) = (Default::default(), super::mapping::MapTable::flat());
         }
     }
 
     /// `buf_freeall` of buffer `id` as `action` frees it: `BufUnload`, `BufDelete`, `BufWipeout`, the buffer locked meanwhile.
     pub(super) fn free_buffer_events(&mut self, id: usize, action: BufAction) {
-        let del = action != BufAction::Unload || self.buffer(id).is_some_and(|b| b.path.is_none() && b.title.is_none());
+        let del = action != BufAction::Unload
+            || self
+                .buffer(id)
+                .is_some_and(|b| b.path.is_none() && b.title.is_none());
         if let Some(b) = self.buffer_mut(id) {
             b.locked += 1;
         }
@@ -234,7 +300,13 @@ impl Editor {
 
     /// `do_buffer_ext` for `DOBUF_UNLOAD`, `DOBUF_DEL` and `DOBUF_WIPE`: `start` is `Current` (the current buffer) or `First`
     /// with the number of the buffer in `count`. True when it was done.
-    fn do_buffer_del(&mut self, action: BufAction, start: BufStart, count: i64, forceit: bool) -> bool {
+    fn do_buffer_del(
+        &mut self,
+        action: BufAction,
+        start: BufStart,
+        count: i64,
+        forceit: bool,
+    ) -> bool {
         let ids = self.buffer_ids();
         let cur = self.buf.id;
         let buf = match start {
@@ -250,7 +322,9 @@ impl Editor {
         }
         if !forceit && self.buf_changed(buf) {
             if !(self.confirm_on() && self.buf.opts.write) {
-                self.error(format!("E89: No write since last change for buffer {buf} (add ! to override)"));
+                self.error(format!(
+                    "E89: No write since last change for buffer {buf} (add ! to override)"
+                ));
                 return false;
             }
             self.dialog_changed(buf, false);
@@ -342,7 +416,10 @@ impl Editor {
             }
         }
         if newbuf.is_none() {
-            let at = ids.iter().position(|&i| i == cur).expect("the current buffer is listed");
+            let at = ids
+                .iter()
+                .position(|&i| i == cur)
+                .expect("the current buffer is listed");
             let mut forward = true;
             let mut b = ids.get(at + 1).copied();
             loop {
@@ -363,17 +440,28 @@ impl Editor {
                             bp = bp.or(Some(x));
                         }
                         let i = ids.iter().position(|&i| i == x).expect("in the list");
-                        b = if forward { ids.get(i + 1).copied() } else { i.checked_sub(1).map(|i| ids[i]) };
+                        b = if forward {
+                            ids.get(i + 1).copied()
+                        } else {
+                            i.checked_sub(1).map(|i| ids[i])
+                        };
                     }
                 }
             }
         }
         // No loaded buffer: an unloaded one, then any listed one, then a neighbour.
-        let newbuf = newbuf.or(bp).or_else(|| ids.iter().copied().find(|&i| i != cur && self.is_listed(i))).or_else(|| {
-            let at = ids.iter().position(|&i| i == cur)?;
-            ids.get(at + 1).copied().or_else(|| at.checked_sub(1).map(|i| ids[i]))
-        });
-        let Some(newbuf) = newbuf else { return self.empty_curbuf(false, forceit, action) };
+        let newbuf = newbuf
+            .or(bp)
+            .or_else(|| ids.iter().copied().find(|&i| i != cur && self.is_listed(i)))
+            .or_else(|| {
+                let at = ids.iter().position(|&i| i == cur)?;
+                ids.get(at + 1)
+                    .copied()
+                    .or_else(|| at.checked_sub(1).map(|i| ids[i]))
+            });
+        let Some(newbuf) = newbuf else {
+            return self.empty_curbuf(false, forceit, action);
+        };
         // `set_curbuf(buf, action, true)`: the other windows with the buffer close, the buffer goes after the switch.
         self.set_jump();
         self.close_windows(cur, false);
@@ -384,7 +472,15 @@ impl Editor {
     }
 
     /// `do_bufdel`: `:bdelete`, `:bwipeout` and `:bunload` with their range or list of numbers and names.
-    pub(super) fn do_bufdel(&mut self, action: BufAction, arg: &str, addr_count: u32, start: i64, end: i64, forceit: bool) -> Result<(), String> {
+    pub(super) fn do_bufdel(
+        &mut self,
+        action: BufAction,
+        arg: &str,
+        addr_count: u32,
+        start: i64,
+        end: i64,
+        forceit: bool,
+    ) -> Result<(), String> {
         if addr_count == 0 {
             self.do_buffer_del(action, BufStart::Current, 0, forceit);
             return Ok(());
@@ -420,7 +516,12 @@ impl Editor {
                 }
                 if !arg.as_bytes()[0].is_ascii_digit() {
                     let p = skiptowhite_esc(arg);
-                    bnr = self.buflist_findpat_shown(&arg[..p], arg, action == BufAction::Wipe, false);
+                    bnr = self.buflist_findpat_shown(
+                        &arg[..p],
+                        arg,
+                        action == BufAction::Wipe,
+                        false,
+                    );
                     if bnr < 0 {
                         break;
                     }

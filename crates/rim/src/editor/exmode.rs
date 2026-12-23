@@ -18,7 +18,9 @@ pub(super) const STC: &str = "%#NonText#%{v:lua.require(\"vim._core.exmode\")._s
 pub(super) const STC_ITEM: &str = "v:lua.require(\"vim._core.exmode\")._statuscolumn()";
 
 /// The commands that end Ex mode before they run, in the window it was entered from (`exit_cmds`).
-const EXIT_CMDS: &[&str] = &["cquit", "exit", "quit", "quitall", "restart", "view", "visual", "wq", "wqall", "xall", "xit"];
+const EXIT_CMDS: &[&str] = &[
+    "cquit", "exit", "quit", "quitall", "restart", "view", "visual", "wq", "wqall", "xall", "xit",
+];
 
 /// The state of `M.open` while Ex mode is on.
 #[derive(Clone, Default)]
@@ -36,7 +38,10 @@ pub(super) struct ExMode {
 /// `util.cmd_errmsg`: the message of an error of `nvim_exec2()` without the `Vim(cmd):` before it.
 fn cmd_errmsg(err: &str) -> String {
     let err = err.split('\n').next().unwrap_or(err);
-    let after_vim = |s: &str| s.trim_start_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']).to_string();
+    let after_vim = |s: &str| {
+        s.trim_start_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c'])
+            .to_string()
+    };
     // `Vim%b():%s*(.*)`: the first `Vim` followed by balanced parentheses and a colon.
     let mut from = 0;
     while let Some(i) = err[from..].find("Vim(") {
@@ -78,7 +83,9 @@ fn cmd_errmsg(err: &str) -> String {
 }
 
 fn strip_lua(s: &str) -> String {
-    s.strip_prefix("Lua:").map_or(s, |r| r.trim_start()).to_string()
+    s.strip_prefix("Lua:")
+        .map_or(s, |r| r.trim_start())
+        .to_string()
 }
 
 impl Editor {
@@ -114,8 +121,16 @@ impl Editor {
         self.buf.title = Some("[Ex mode]");
         self.buf_set_name("[Ex mode]");
         let block_start = self.line_count();
-        self.exmode = Some(ExMode { caller, buf: self.buf.id, block_start, cont_lines: HashSet::new() });
-        self.command(&format!("setlocal statuscolumn={}", STC.replace(' ', "\\ ").replace('"', "\\\"")));
+        self.exmode = Some(ExMode {
+            caller,
+            buf: self.buf.id,
+            block_start,
+            cont_lines: HashSet::new(),
+        });
+        self.command(&format!(
+            "setlocal statuscolumn={}",
+            STC.replace(' ', "\\ ").replace('"', "\\\"")
+        ));
         // `nvim_echo(.., true, {})`: kept in the history, `:filter` does not drop it.
         let filter = self.scripts.cmod_filter.take();
         self.info_whole("Entering Ex mode.  Type \"visual\" to go to Normal mode.".into());
@@ -123,9 +138,30 @@ impl Editor {
         // `vim.keymap.set({'n', 'i'}, {'<CR>', '<NL>'}, run, {buffer = buf})`: noremap, the callback is `K_LUA`; its `mods` say which
         // of the four Lua functions it stands for in a listing.
         let (sid, lnum) = (0, 0);
-        for (i, (mode, lhs)) in [(NORMAL, 13), (NORMAL, 10), (INSERT, 13), (INSERT, 10)].into_iter().enumerate() {
-            let rhs = vec![MKey { code: K_LUA, mods: i as u32 }];
-            let mp = MapBlock { lhs: vec![MKey::ch(char::from(lhs))], rhs, mode, noremap: Remap::None, nowait: false, expr: false, silent: false, orig_rhs: String::new(), alt: None, abbr: false, desc: None, simplified: false, sid, lnum };
+        for (i, (mode, lhs)) in [(NORMAL, 13), (NORMAL, 10), (INSERT, 13), (INSERT, 10)]
+            .into_iter()
+            .enumerate()
+        {
+            let rhs = vec![MKey {
+                code: K_LUA,
+                mods: i as u32,
+            }];
+            let mp = MapBlock {
+                lhs: vec![MKey::ch(char::from(lhs))],
+                rhs,
+                mode,
+                noremap: Remap::None,
+                nowait: false,
+                expr: false,
+                silent: false,
+                orig_rhs: String::new(),
+                alt: None,
+                abbr: false,
+                desc: None,
+                simplified: false,
+                sid,
+                lnum,
+            };
             let _ = self.buf.maps.define(mode, mp, false);
         }
         // `nvim_feedkeys('i', 'ni')`: before the keys already typed, so `1q:cmd<CR>` types `cmd` into the window.
@@ -157,7 +193,12 @@ impl Editor {
     /// The `<Lua N: ...>` a listing of the mappings shows for `K_LUA` (`mods`, as `exmode_open` gave them).
     // shortcut: the numbers are the ones `nvim --clean` 0.13 gives the Lua functions of the first Ex mode, when a listing needs them.
     pub(super) fn lua_ref_name(mods: u32) -> &'static str {
-        ["<Lua 71: vim/_core/exmode:120>", "<Lua 83: vim/_core/exmode:120>", "<Lua 82: vim/_core/exmode:120>", "<Lua 84: vim/_core/exmode:120>"][mods as usize % 4]
+        [
+            "<Lua 71: vim/_core/exmode:120>",
+            "<Lua 83: vim/_core/exmode:120>",
+            "<Lua 82: vim/_core/exmode:120>",
+            "<Lua 84: vim/_core/exmode:120>",
+        ][mods as usize % 4]
     }
 
     /// The window is closed or Ex mode ended: the state goes (`cont_lines` stays).
@@ -173,12 +214,22 @@ impl Editor {
             Some(Value::Int(n)) => *n as usize,
             _ => 0,
         };
-        if self.exmode.as_ref().is_some_and(|x| x.cont_lines.contains(&lnum)) { " ".into() } else { ":".into() }
+        if self
+            .exmode
+            .as_ref()
+            .is_some_and(|x| x.cont_lines.contains(&lnum))
+        {
+            " ".into()
+        } else {
+            ":".into()
+        }
     }
 
     /// `run`: Enter in the Ex mode window.
     fn exmode_run(&mut self) {
-        let Some(mut x) = self.exmode.clone() else { return };
+        let Some(mut x) = self.exmode.clone() else {
+            return;
+        };
         if self.window_by_id(x.caller).is_none() && self.win.id != x.caller {
             // The window commands run in is gone: Ex mode ends.
             self.cmdwin_cleanup(true);
@@ -187,12 +238,19 @@ impl Editor {
         let mut line = self.buf.doc.text().line(self.win.line).into_owned();
         let lnum = self.win.line + 1;
         if lnum >= x.block_start {
-            let block: Vec<String> = (x.block_start - 1..lnum).map(|l| self.buf.doc.text().line(l).into_owned()).collect();
+            let block: Vec<String> = (x.block_start - 1..lnum)
+                .map(|l| self.buf.doc.text().line(l).into_owned())
+                .collect();
             if !self.block_complete(&block) {
                 if let Some(s) = self.exmode.as_mut() {
                     s.cont_lines.insert(lnum + 1);
                 }
-                self.set_buffer_lines(self.buf.id, lnum as i64, true, &Value::list(vec![Value::Str("".into())]));
+                self.set_buffer_lines(
+                    self.buf.id,
+                    lnum as i64,
+                    true,
+                    &Value::list(vec![Value::Str("".into())]),
+                );
                 (self.win.line, self.win.col) = (lnum, 0);
                 self.win.want_set = true;
                 return;
@@ -220,7 +278,14 @@ impl Editor {
         }
         let mut out: Vec<String> = Vec::new();
         // `vim.split(text, '\n', {trimempty = true})`: empty items go at both ends only.
-        let put = |out: &mut Vec<String>, text: &str| out.extend(text.trim_matches('\n').split('\n').filter(|_| !text.trim_matches('\n').is_empty()).map(|l| format!("\" {l}")));
+        let put = |out: &mut Vec<String>, text: &str| {
+            out.extend(
+                text.trim_matches('\n')
+                    .split('\n')
+                    .filter(|_| !text.trim_matches('\n').is_empty())
+                    .map(|l| format!("\" {l}")),
+            )
+        };
         let (prev_lnum, prev_tick) = self.with_window(x.caller, |e| (e.win.line, e.tick()));
         if line.is_empty() {
             // An empty line goes one line down (POSIX ex `+`); it is printed below.
@@ -246,7 +311,10 @@ impl Editor {
         }
         if self.window_by_id(x.caller).is_none() && self.win.id != x.caller {
             // The command closed the window (`:close`): Ex mode goes on with another one, or the editor quits.
-            let all: Vec<usize> = (0..self.tabs.len()).flat_map(|t| self.tab_win_list(t)).chain(self.win_list()).collect();
+            let all: Vec<usize> = (0..self.tabs.len())
+                .flat_map(|t| self.tab_win_list(t))
+                .chain(self.win_list())
+                .collect();
             let mut wins: Vec<usize> = Vec::new();
             for w in all {
                 if !wins.contains(&w) && self.win_buf(w) != x.buf {
@@ -264,14 +332,32 @@ impl Editor {
             }
         }
         // The current line is printed after a cursor move or a change, unless the command printed something.
-        let typed_text = parsed.as_ref().is_some_and(|(c, _)| matches!(c.as_str(), "append" | "insert" | "change"));
-        let (cur, tick, text) = self.with_window(x.caller, |e| (e.win.line, e.tick(), e.buf.doc.text().line(e.win.line).into_owned()));
-        if out.is_empty() && !typed_text && (parsed.as_ref().is_some_and(|(c, _)| c.is_empty()) || cur != prev_lnum || tick != prev_tick) {
+        let typed_text = parsed
+            .as_ref()
+            .is_some_and(|(c, _)| matches!(c.as_str(), "append" | "insert" | "change"));
+        let (cur, tick, text) = self.with_window(x.caller, |e| {
+            (
+                e.win.line,
+                e.tick(),
+                e.buf.doc.text().line(e.win.line).into_owned(),
+            )
+        });
+        if out.is_empty()
+            && !typed_text
+            && (parsed.as_ref().is_some_and(|(c, _)| c.is_empty())
+                || cur != prev_lnum
+                || tick != prev_tick)
+        {
             put(&mut out, &text);
         }
         out.push(String::new());
         let last = self.line_count() as i64;
-        self.set_buffer_lines(self.buf.id, last, true, &Value::list(out.into_iter().map(|l| Value::Str(l.into())).collect()));
+        self.set_buffer_lines(
+            self.buf.id,
+            last,
+            true,
+            &Value::list(out.into_iter().map(|l| Value::Str(l.into())).collect()),
+        );
         let block_start = self.line_count();
         if let Some(s) = self.exmode.as_mut() {
             s.block_start = block_start;
@@ -289,7 +375,10 @@ impl Editor {
     /// `block_complete`: whether `lines` need no more lines (`:append` text up to `.`, a `:function` body, a here document, a block):
     /// they are run skipped (`if v:false`... `endif`) and the reader is asked for one more when the block is still open.
     fn block_complete(&mut self, lines: &[String]) -> bool {
-        if self.nvim_parse_cmd(&lines[0]).is_some_and(|(c, _)| matches!(c.as_str(), "append" | "insert" | "change")) {
+        if self
+            .nvim_parse_cmd(&lines[0])
+            .is_some_and(|(c, _)| matches!(c.as_str(), "append" | "insert" | "change"))
+        {
             return lines[1..].iter().any(|l| l == ".");
         }
         // A last item no line of a block is: when the reader gets to it the construct is still open.
@@ -308,7 +397,9 @@ impl Editor {
         let next = std::rc::Rc::new(std::cell::Cell::new(0));
         let ((), _) = self.try_wrap(|e| {
             e.scripts.list_cookies.push((l.clone(), next.clone()));
-            e.scripts.next_base = Some(super::script::docmd::ReaderBase::List(e.scripts.list_cookies.len() - 1));
+            e.scripts.next_base = Some(super::script::docmd::ReaderBase::List(
+                e.scripts.list_cookies.len() - 1,
+            ));
             e.do_cmdline(None, false, false, false);
             e.scripts.list_cookies.pop();
         });
@@ -329,7 +420,8 @@ impl Editor {
             let save_silent = e.scripts.msg_silent;
             let saved_cap = e.msgs.cap.replace(String::new());
             // `msg_col` before (as `execute()` keeps it): put back, since nothing should have been written.
-            let (save_col, save_silent_col) = (e.msgs.start_col.max(e.msgs.redir_col), e.msgs.silent_col);
+            let (save_col, save_silent_col) =
+                (e.msgs.start_col.max(e.msgs.redir_col), e.msgs.silent_col);
             e.scripts.msg_silent += 1;
             // Prevents leading spaces.
             (e.msgs.start_col, e.msgs.silent_col) = (0, 0);
@@ -349,7 +441,13 @@ impl Editor {
     /// exception nothing caught.
     fn try_wrap<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> (R, Option<String>) {
         let s = &mut self.scripts;
-        let saved = (s.current_exception.take(), s.msg_list.replace(Vec::new()), s.did_throw, s.need_rethrow, s.did_emsg);
+        let saved = (
+            s.current_exception.take(),
+            s.msg_list.replace(Vec::new()),
+            s.did_throw,
+            s.need_rethrow,
+            s.did_emsg,
+        );
         (s.did_throw, s.need_rethrow, s.did_emsg) = (false, false, false);
         s.trylevel += 1;
         let r = f(self);
@@ -359,7 +457,10 @@ impl Editor {
         s.force_abort = false;
         let mut err = None;
         if let Some(m) = s.msg_list.as_ref().and_then(|l| l.first()) {
-            err = Some(format!("Vim:{}", m.throw_msg.clone().unwrap_or_else(|| m.msg.clone())));
+            err = Some(format!(
+                "Vim:{}",
+                m.throw_msg.clone().unwrap_or_else(|| m.msg.clone())
+            ));
         } else if s.did_throw || s.need_rethrow {
             if let Some(ex) = s.current_exception.clone() {
                 let ex = ex.borrow();
@@ -372,7 +473,13 @@ impl Editor {
             self.discard_current_exception();
         }
         let s = &mut self.scripts;
-        (s.current_exception, s.msg_list, s.did_throw, s.need_rethrow, s.did_emsg) = saved;
+        (
+            s.current_exception,
+            s.msg_list,
+            s.did_throw,
+            s.need_rethrow,
+            s.did_emsg,
+        ) = saved;
         (r, err)
     }
 
@@ -391,9 +498,18 @@ impl Editor {
 mod tests {
     #[test]
     fn cmd_errmsg_strips_the_api_prefix() {
-        assert_eq!(super::cmd_errmsg("Vim(echo):E121: Undefined variable: x"), "E121: Undefined variable: x");
-        assert_eq!(super::cmd_errmsg("Vim:E492: Not an editor command: foo"), "E492: Not an editor command: foo");
-        assert_eq!(super::cmd_errmsg("nvim_exec2(), line 1: x"), "nvim_exec2(), line 1: x");
+        assert_eq!(
+            super::cmd_errmsg("Vim(echo):E121: Undefined variable: x"),
+            "E121: Undefined variable: x"
+        );
+        assert_eq!(
+            super::cmd_errmsg("Vim:E492: Not an editor command: foo"),
+            "E492: Not an editor command: foo"
+        );
+        assert_eq!(
+            super::cmd_errmsg("nvim_exec2(), line 1: x"),
+            "nvim_exec2(), line 1: x"
+        );
         assert_eq!(super::cmd_errmsg("file.lua:12: Lua: boom"), "boom");
     }
 }

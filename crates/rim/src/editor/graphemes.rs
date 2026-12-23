@@ -37,7 +37,11 @@ fn complex(c0: u8, c1: u8, c2: u8) -> bool {
         | (c1 == 0xB5) & (c2 == 0xBF)
         | (c1 == 0xB7) & (c2 >= 0xA0);
     let e3 = (c1 == 0x80) & r(c2, 0xAA, 0xAF) | (c1 == 0x82) & r(c2, 0x99, 0x9A);
-    let ef_simple = r(c1, 0xA4, 0xAB) | (c1 == 0xBC) & (c2 >= 0x81) | (c1 == 0xBD) | (c1 == 0xBE) & !r(c2, 0x9E, 0x9F) | (c1 == 0xBF) & (c2 <= 0xAF);
+    let ef_simple = r(c1, 0xA4, 0xAB)
+        | (c1 == 0xBC) & (c2 >= 0x81)
+        | (c1 == 0xBD)
+        | (c1 == 0xBE) & !r(c2, 0x9E, 0x9F)
+        | (c1 == 0xBF) & (c2 <= 0xAF);
     ((c0 < 0x20) & (c0 != b'\t'))
         | (c0 == 0x7f)
         | (c0 == 0xC2) & (c1 < 0xA0)
@@ -61,14 +65,22 @@ fn complex(c0: u8, c1: u8, c2: u8) -> bool {
 #[inline]
 fn simple(b: &[u8], i: usize) -> usize {
     let at = |k: usize| b.get(i + k).copied().unwrap_or(0);
-    if complex(b[i], at(1), at(2)) { 0 } else { char_len(b[i]) }
+    if complex(b[i], at(1), at(2)) {
+        0
+    } else {
+        char_len(b[i])
+    }
 }
 
 /// Tier 1 of `run_end`: the lead byte alone, a superset of `complex` (ASCII but `\r`, Latin, Greek,
 /// Cyrillic, ideographs and Hangul E4–E9, EB, EC never match).
 #[inline(always)]
 fn maybe_lead(c: u8) -> bool {
-    let never = (c.wrapping_sub(0xE4) <= 0x05) | (c == 0xEB) | (c == 0xEC) | (c.wrapping_sub(0xC3) <= 0x08) | (c.wrapping_sub(0xCE) <= 0x03);
+    let never = (c.wrapping_sub(0xE4) <= 0x05)
+        | (c == 0xEB)
+        | (c == 0xEC)
+        | (c.wrapping_sub(0xC3) <= 0x08)
+        | (c.wrapping_sub(0xCE) <= 0x03);
     ((c < 0x20) & (c != b'\t')) | (c == 0x7f) | (c >= 0xC0) & !never
 }
 
@@ -76,8 +88,16 @@ fn maybe_lead(c: u8) -> bool {
 /// bytes, other leads as `maybe_lead`.
 #[inline(always)]
 fn maybe_char(c: u8, c1: u8, c2: u8) -> bool {
-    let e3 = (c == 0xE3) & ((c1 == 0x80) & (c2.wrapping_sub(0xAA) <= 0x05) | (c1 == 0x82) & (c2.wrapping_sub(0x99) <= 0x01));
-    let e2 = (c == 0xE2) & ((c1 == 0x80) & (c2 >= 0x8B) | (c1 == 0x81) & (c2 >= 0xA0) | (c1 == 0x83) & (c2 >= 0x8C) | (c1 == 0xB3) & (c2 >= 0x8C) | (c1 == 0xB5) & (c2 >= 0x8C) | (c1 == 0xB7) & (c2 >= 0x8C));
+    let e3 = (c == 0xE3)
+        & ((c1 == 0x80) & (c2.wrapping_sub(0xAA) <= 0x05)
+            | (c1 == 0x82) & (c2.wrapping_sub(0x99) <= 0x01));
+    let e2 = (c == 0xE2)
+        & ((c1 == 0x80) & (c2 >= 0x8B)
+            | (c1 == 0x81) & (c2 >= 0xA0)
+            | (c1 == 0x83) & (c2 >= 0x8C)
+            | (c1 == 0xB3) & (c2 >= 0x8C)
+            | (c1 == 0xB5) & (c2 >= 0x8C)
+            | (c1 == 0xB7) & (c2 >= 0x8C));
     maybe_lead(c) & (c.wrapping_sub(0xE2) > 0x01) | e3 | e2
 }
 
@@ -159,24 +179,40 @@ impl Iterator for Spans<'_> {
 }
 
 fn spans(s: &str) -> Spans<'_> {
-    Spans { s, i: 0, limit: usize::MAX }
+    Spans {
+        s,
+        i: 0,
+        limit: usize::MAX,
+    }
 }
 
 /// Byte of the `k`-th char of a run `r` of `n` chars (ASCII when `n` is its length).
 fn run_byte(r: &str, n: usize, k: usize) -> usize {
-    if n == r.len() { k } else { str_indices::chars::to_byte_idx(r, k) }
+    if n == r.len() {
+        k
+    } else {
+        str_indices::chars::to_byte_idx(r, k)
+    }
 }
 
 /// Chars in run prefix `r` (ASCII when `ascii`).
 fn run_chars(r: &str, ascii: bool) -> usize {
-    if ascii { r.len() } else { str_indices::chars::count(r) }
+    if ascii {
+        r.len()
+    } else {
+        str_indices::chars::count(r)
+    }
 }
 
 /// Whether every byte of `b` is printable ASCII (a space to `~`): 32 bytes at a time with no early exit, which vectorizes, where a byte at
 /// a time cost each key typed at the end of a line of 3000 chars a scan of its start (`feel_check`).
 pub(super) fn printable_ascii(b: &[u8]) -> bool {
     let (chunks, rest) = b.as_chunks::<32>();
-    let bad = |c: &[u8]| c.iter().fold(0u8, |m, &x| m | u8::from(x.wrapping_sub(b' ') > b'~' - b' '));
+    let bad = |c: &[u8]| {
+        c.iter().fold(0u8, |m, &x| {
+            m | u8::from(x.wrapping_sub(b' ') > b'~' - b' ')
+        })
+    };
     chunks.iter().all(|c| bad(c) == 0) && bad(rest) == 0
 }
 
@@ -218,7 +254,11 @@ pub(super) fn col_of(s: &str, b: usize) -> usize {
 pub(super) fn locate(s: &str, b: usize) -> (usize, usize) {
     let bytes = s.as_bytes();
     if ascii_clusters(&bytes[..s.len().min(b.saturating_add(1))]) {
-        return if b < s.len() { (b, b) } else { (s.len(), s.len()) };
+        return if b < s.len() {
+            (b, b)
+        } else {
+            (s.len(), s.len())
+        };
     }
     let mut col = 0;
     for (start, end, n, run) in spans(s) {
@@ -255,12 +295,19 @@ pub(super) fn prev(s: &str, b: usize) -> usize {
     if simple(bytes, a) == c && (a == 0 || simple(bytes, s.floor_char_boundary(a - 1)) > 0) {
         return a;
     }
-    let p = GraphemeCursor::new(b, s.len(), true).prev_boundary(s, 0).ok().flatten().unwrap_or(0);
+    let p = GraphemeCursor::new(b, s.len(), true)
+        .prev_boundary(s, 0)
+        .ok()
+        .flatten()
+        .unwrap_or(0);
     // A cluster that starts with an alef after a lone lam is the lam's (`arabic_combine`).
     if ARSHAPE.get()
         && p > 0
         && s[p..].starts_with(is_alef)
-        && let Some(q) = GraphemeCursor::new(p, s.len(), true).prev_boundary(s, 0).ok().flatten()
+        && let Some(q) = GraphemeCursor::new(p, s.len(), true)
+            .prev_boundary(s, 0)
+            .ok()
+            .flatten()
         && &s[q..p] == "\u{644}"
     {
         return q;
@@ -292,7 +339,12 @@ fn arabic_extend(s: &str, start: usize, end: usize) -> usize {
 
 /// The clusters of `s` in order.
 pub(super) fn iter(s: &str) -> Clusters<'_> {
-    Clusters { s, a: 0, b: s.len(), run: 0 }
+    Clusters {
+        s,
+        a: 0,
+        b: s.len(),
+        run: 0,
+    }
 }
 
 /// Iterator over the clusters of a string, both ways (`iter`). Forward it keeps the end of the
@@ -322,7 +374,13 @@ impl<'a> Iterator for Clusters<'a> {
             return None;
         }
         if self.a >= self.run {
-            match (Spans { s: self.s, i: self.a, limit: self.b }).next() {
+            match (Spans {
+                s: self.s,
+                i: self.a,
+                limit: self.b,
+            })
+            .next()
+            {
                 Some((_, e, _, true)) => self.run = e,
                 Some((_, e, _, false)) => {
                     let g = &self.s[self.a..e.min(self.b)];
@@ -394,7 +452,13 @@ pub(super) fn width(g: &str, ts: usize) -> usize {
         // A char that is shown as `^A` or `<200b>` takes that many cells; what follows it adds none.
         (Some(c), Some(_)) if transchar(c).is_some() => cell_width(c, ts),
         // `utf_ptr2cells`: a cluster has the cells of its first char when the table of `setcellwidths()` names it.
-        (Some(c), Some(d)) => cell_override(c).unwrap_or_else(|| if c == '\u{644}' && is_alef(d) && ARSHAPE.get() { 1 } else { g.width().clamp(1, 2) }),
+        (Some(c), Some(d)) => cell_override(c).unwrap_or_else(|| {
+            if c == '\u{644}' && is_alef(d) && ARSHAPE.get() {
+                1
+            } else {
+                g.width().clamp(1, 2)
+            }
+        }),
     }
 }
 
@@ -429,13 +493,23 @@ impl Tabs<'_> {
         if self.inl.is_empty() {
             return (0, 0);
         }
-        self.inl.iter().filter(|i| i.byte == a).fold((0, 0), |(l, r), i| (l + i.left, r + i.right))
+        self.inl
+            .iter()
+            .filter(|i| i.byte == a)
+            .fold((0, 0), |(l, r), i| (l + i.left, r + i.right))
     }
 
     /// Stops every `ts` columns.
     #[cfg(test)]
     pub fn every(ts: usize) -> Tabs<'static> {
-        Tabs { ts, vts: &[], ctrl: false, eol: false, inl: &[], conc: &[] }
+        Tabs {
+            ts,
+            vts: &[],
+            ctrl: false,
+            eol: false,
+            inl: &[],
+            conc: &[],
+        }
     }
 
     /// `tabstop_padding`: the cells a Tab takes at virtual column `vcol`, up to the next stop.
@@ -466,7 +540,11 @@ impl Tabs<'_> {
         for (i, &stop) in self.vts.iter().enumerate() {
             tabcol += stop;
             if tabcol > col {
-                return if left && i == 0 { col } else { self.vts[i - usize::from(left)] };
+                return if left && i == 0 {
+                    col
+                } else {
+                    self.vts[i - usize::from(left)]
+                };
             }
         }
         self.vts[self.vts.len() - 1]
@@ -474,7 +552,9 @@ impl Tabs<'_> {
 
     /// `tabstop_start`: the column of the stop at or before `col`.
     pub fn start(&self, col: usize) -> usize {
-        let Some(&last) = self.vts.last() else { return col - col % self.ts.max(1) };
+        let Some(&last) = self.vts.last() else {
+            return col - col % self.ts.max(1);
+        };
         let mut tabcol = 0;
         for &stop in self.vts {
             tabcol += stop;
@@ -563,10 +643,22 @@ pub(super) struct Bri {
 
 impl Wrap {
     /// A window that does not wrap: a line is one row.
-    pub const NONE: Wrap = Wrap { first: usize::MAX, rest: usize::MAX, sbr: 0, lbr: 0, bri: None, bri_cells: 0, resolved: false };
+    pub const NONE: Wrap = Wrap {
+        first: usize::MAX,
+        rest: usize::MAX,
+        sbr: 0,
+        lbr: 0,
+        bri: None,
+        bri_cells: 0,
+        resolved: false,
+    };
 
     pub const fn new(first: usize, rest: usize) -> Wrap {
-        Wrap { first, rest, ..Wrap::NONE }
+        Wrap {
+            first,
+            rest,
+            ..Wrap::NONE
+        }
     }
 
     /// Without 'showbreak', 'linebreak' and 'breakindent' the cells of a line follow from its chars alone (the fast paths).
@@ -585,21 +677,36 @@ impl Wrap {
 
     /// `get_breakindent_win`: the cells 'breakindent' adds to the rows after the first of `line`, given to the layout (once).
     pub fn resolve(self, line: &str, tabs: Tabs) -> Wrap {
-        let Some(b) = self.bri.filter(|_| !self.resolved && !self.is_none()) else { return Wrap { resolved: true, ..self } };
+        let Some(b) = self.bri.filter(|_| !self.resolved && !self.is_none()) else {
+            return Wrap {
+                resolved: true,
+                ..self
+            };
+        };
         let off2 = (self.rest - self.first) as i64;
         let mut bri;
         let mut list_extra = 0;
         if b.column != 0 {
             bri = i64::from(b.column);
         } else {
-            let mut indent = if tabs.ctrl { indent_no_ts(line) } else { indent_ts(line, tabs) } as i64;
+            let mut indent = if tabs.ctrl {
+                indent_no_ts(line)
+            } else {
+                indent_ts(line, tabs)
+            } as i64;
             if b.list != 0
                 && let Some((start, end)) = super::flp::find(b.flp, line)
             {
                 if b.list > 0 {
                     list_extra = i64::from(b.list);
                 } else {
-                    indent = line[start..end].chars().fold(0, |x, c| x + if c == '\t' { tabs.pad(x as usize) as i64 } else { i64::from(cell_width(c, tabs.ts) as i32) });
+                    indent = line[start..end].chars().fold(0, |x, c| {
+                        x + if c == '\t' {
+                            tabs.pad(x as usize) as i64
+                        } else {
+                            i64::from(cell_width(c, tabs.ts) as i32)
+                        }
+                    });
                 }
             }
             bri = indent + i64::from(b.shift);
@@ -612,8 +719,18 @@ impl Wrap {
             bri -= self.sbr as i64;
         }
         let eff = self.rest as i64;
-        bri = if bri < 0 { 0 } else if bri > eff - i64::from(b.min) { (eff - i64::from(b.min)).max(0) } else { bri };
-        Wrap { bri_cells: bri as usize, resolved: true, ..self }
+        bri = if bri < 0 {
+            0
+        } else if bri > eff - i64::from(b.min) {
+            (eff - i64::from(b.min)).max(0)
+        } else {
+            bri
+        };
+        Wrap {
+            bri_cells: bri as usize,
+            resolved: true,
+            ..self
+        }
     }
 
     /// With the cells of 'showbreak' at the start of the rows after the first.
@@ -640,7 +757,11 @@ impl Wrap {
         // The place of the cluster in its row, and the width of the row.
         let (shift, wcol, width) = if vcol >= self.first {
             let wcol = (vcol - self.first) % self.rest;
-            if wcol < s { (s - wcol, s, self.rest) } else { (0, wcol, self.rest) }
+            if wcol < s {
+                (s - wcol, s, self.rest)
+            } else {
+                (0, wcol, self.rest)
+            }
         } else {
             (0, vcol, self.first)
         };
@@ -664,7 +785,11 @@ impl Wrap {
         let s = self.head();
         let (shift, wcol, width) = if vcol >= self.first {
             let wcol = (vcol - self.first) % self.rest;
-            if wcol < s { (s - wcol, s, self.rest) } else { (0, wcol, self.rest) }
+            if wcol < s {
+                (s - wcol, s, self.rest)
+            } else {
+                (0, wcol, self.rest)
+            }
         } else {
             (0, vcol, self.first)
         };
@@ -679,7 +804,11 @@ impl Wrap {
         }
         let room = self.rest.saturating_sub(s).max(1) as i64;
         let size = size as i64;
-        let n = if size > off { 1 + (off - prev_rem) / room } else { (off - prev_rem + room - 1) / room };
+        let n = if size > off {
+            1 + (off - prev_rem) / room
+        } else {
+            (off - prev_rem + room - 1) / room
+        };
         usize::try_from(n).unwrap_or(0) * s
     }
 
@@ -689,7 +818,11 @@ impl Wrap {
 
     /// Row of a line that virtual column `vcol` is in.
     pub fn row_of(self, vcol: usize) -> usize {
-        if vcol < self.first { 0 } else { 1 + (vcol - self.first) / self.rest }
+        if vcol < self.first {
+            0
+        } else {
+            1 + (vcol - self.first) / self.rest
+        }
     }
 
     /// Virtual column row `k` starts at (`usize::MAX` when there is no such row).
@@ -697,7 +830,10 @@ impl Wrap {
         if k == 0 {
             0
         } else {
-            (k - 1).checked_mul(self.rest).and_then(|n| n.checked_add(self.first)).unwrap_or(usize::MAX)
+            (k - 1)
+                .checked_mul(self.rest)
+                .and_then(|n| n.checked_add(self.first))
+                .unwrap_or(usize::MAX)
         }
     }
 
@@ -720,7 +856,11 @@ impl Wrap {
 
 impl From<usize> for Wrap {
     fn from(w: usize) -> Wrap {
-        Wrap { first: w, rest: w, ..Wrap::NONE }
+        Wrap {
+            first: w,
+            rest: w,
+            ..Wrap::NONE
+        }
     }
 }
 
@@ -729,7 +869,11 @@ impl From<usize> for Wrap {
 /// drawn on the next row (`charsize_fast_impl`, `in_win_border`).
 #[inline]
 pub(super) fn fit(cw: usize, vcol: usize, w: Wrap) -> (usize, usize) {
-    if cw == 2 && w.at_border(vcol) { (3, 1) } else { (cw, 0) }
+    if cw == 2 && w.at_border(vcol) {
+        (3, 1)
+    } else {
+        (cw, 0)
+    }
 }
 
 /// `(cells, head)` of cluster `g` at virtual column `vcol` (`charsize`): a Tab by its stop, the others by `fit`.
@@ -808,13 +952,40 @@ pub(super) struct Cells<'a> {
 /// The cells of `s` from byte `from` (a cluster boundary) at virtual column `vcol`; `w` is the wrap width
 /// (`usize::MAX` without `wrap`). Runs of simple chars are read up to byte `limit` only (a cluster may end past
 /// it), so a caller that stops early does not scan the rest of a long line.
-pub(super) fn cells<'a>(s: &'a str, from: usize, vcol: usize, tabs: Tabs<'a>, w: Wrap, limit: usize) -> Cells<'a> {
+pub(super) fn cells<'a>(
+    s: &'a str,
+    from: usize,
+    vcol: usize,
+    tabs: Tabs<'a>,
+    w: Wrap,
+    limit: usize,
+) -> Cells<'a> {
     let w = w.resolve(s, tabs);
-    Cells { s, spans: Spans { s, i: from, limit: s.ceil_char_boundary(limit.min(s.len())) }, run: 0..0, vcol, tabs, w, off: 0 }
+    Cells {
+        s,
+        spans: Spans {
+            s,
+            i: from,
+            limit: s.ceil_char_boundary(limit.min(s.len())),
+        },
+        run: 0..0,
+        vcol,
+        tabs,
+        w,
+        off: 0,
+    }
 }
 
 /// `cells` that goes on from a layout stopped at byte `from` with `off` cells hidden by extmark-conceal before it.
-pub(super) fn cells_off<'a>(s: &'a str, from: usize, vcol: usize, off: isize, tabs: Tabs<'a>, w: Wrap, limit: usize) -> Cells<'a> {
+pub(super) fn cells_off<'a>(
+    s: &'a str,
+    from: usize,
+    vcol: usize,
+    off: isize,
+    tabs: Tabs<'a>,
+    w: Wrap,
+    limit: usize,
+) -> Cells<'a> {
     let mut c = cells(s, from, vcol, tabs, w, limit);
     c.off = off;
     c
@@ -838,7 +1009,11 @@ impl Cells<'_> {
         let (vleft, vright) = self.tabs.virt_at(a);
         let virt = vleft + vright;
         // A wide char that comes after inline text is looked at where it is drawn: it may not fit the last cell of the row there.
-        let (cells, filler) = if virt > 0 && filler == 0 && cells == 2 && !self.s[a..e].is_ascii() { fit(cells, self.vcol + virt, self.w) } else { (cells, filler) };
+        let (cells, filler) = if virt > 0 && filler == 0 && cells == 2 && !self.s[a..e].is_ascii() {
+            fit(cells, self.vcol + virt, self.w)
+        } else {
+            (cells, filler)
+        };
         // (A Tab starts after the text inserted before it: `charsize_regular` takes its padding again from there.)
         let own = if virt > 0 && self.s.as_bytes().get(a) == Some(&b'\t') && !self.tabs.ctrl {
             // (The cells of 'showbreak' of the rows the inline text goes over are in the column the Tab starts at.)
@@ -848,32 +1023,88 @@ impl Cells<'_> {
             cells - filler
         };
         // The cells extmark-conceal hides of the char (`CharSize.hidden`), and the char 'linebreak' looks at: a replacement, not its source.
-        let (mut own, mut filler, mut lbr_char, mut hidden) = (own, filler, if e == a + 1 { u32::from(self.s.as_bytes()[a]) } else { 0 }, 0);
+        let (mut own, mut filler, mut lbr_char, mut hidden) = (
+            own,
+            filler,
+            if e == a + 1 {
+                u32::from(self.s.as_bytes()[a])
+            } else {
+                0
+            },
+            0,
+        );
         if !self.tabs.conc.is_empty() {
             let span = super::conceal::ext_span_at(self.tabs.conc, a);
             let tab = self.s.as_bytes()[a] == b'\t' && !self.tabs.ctrl;
-            hidden = super::conceal::ext_hidden(self.tabs.conc, a, own, tab, self.tabs.ts, &mut self.off);
+            hidden = super::conceal::ext_hidden(
+                self.tabs.conc,
+                a,
+                own,
+                tab,
+                self.tabs.ts,
+                &mut self.off,
+            );
             own = own.saturating_add_signed(-hidden);
             if let Some(sp) = span {
                 let repl = sp.repl.filter(|_| sp.start == a);
                 lbr_char = repl.map_or(0, u32::from);
-                filler = usize::from(repl.is_some_and(|c| cell_width(c, self.tabs.ts) == 2) && self.w.at_border(self.vcol + virt));
+                filler = usize::from(
+                    repl.is_some_and(|c| cell_width(c, self.tabs.ts) == 2)
+                        && self.w.at_border(self.vcol + virt),
+                );
             }
         }
         let cells = own + virt + filler;
         // When "size" is 0, no new screen line is started.
-        let (shift, mid) = if cells == 0 { (0, 0) } else { self.w.sbr_extra(self.vcol, cells) };
+        let (shift, mid) = if cells == 0 {
+            (0, 0)
+        } else {
+            self.w.sbr_extra(self.vcol, cells)
+        };
         let before_lbr = cells + shift + mid;
         let mut total = before_lbr;
         if self.w.lbr != 0 && lbr_char != 0 && lbr_char < 128 && self.w.is_break(lbr_char as u8) {
-            total = self.linebreak_from(a, e, self.vcol, total, hidden, own.saturating_add_signed(hidden) + virt).unwrap_or(total);
+            total = self
+                .linebreak_from(
+                    a,
+                    e,
+                    self.vcol,
+                    total,
+                    hidden,
+                    own.saturating_add_signed(hidden) + virt,
+                )
+                .unwrap_or(total);
         }
         // (A wide char with its `>` has the 'showbreak' of the rows it goes over in `head`; `getvcol` counts only the first one when the char
         // does not fit a row after 'showbreak' either, hence a difference that is negative.)
         // (`virt_text_cursor_off`: the cursor is after the inline text of the left gravity, and in Normal mode after the other too.)
-        let extra = |voff: usize| if filler > 0 { self.w.sbr_cursor_extra(self.vcol, cells, filler + voff) as isize - mid as isize } else { self.w.sbr_cursor_extra(self.vcol, cells, voff) as isize };
+        let extra = |voff: usize| {
+            if filler > 0 {
+                self.w.sbr_cursor_extra(self.vcol, cells, filler + voff) as isize - mid as isize
+            } else {
+                self.w.sbr_cursor_extra(self.vcol, cells, voff) as isize
+            }
+        };
         let (chead, chead_ins) = (extra(vleft + vright), extra(vleft));
-        let c = Cell { a, e, vcol: self.vcol, cells: total, head: if virt > 0 { shift } else { filler + shift + if filler > 0 { mid } else { 0 } }, filler, chead, chead_ins, vleft, vright, own, tail: total - before_lbr, hidden };
+        let c = Cell {
+            a,
+            e,
+            vcol: self.vcol,
+            cells: total,
+            head: if virt > 0 {
+                shift
+            } else {
+                filler + shift + if filler > 0 { mid } else { 0 }
+            },
+            filler,
+            chead,
+            chead_ins,
+            vleft,
+            vright,
+            own,
+            tail: total - before_lbr,
+            hidden,
+        };
         self.vcol += c.cells;
         c
     }
@@ -881,7 +1112,15 @@ impl Cells<'_> {
     /// The `need_lbr` part of `charsize_regular` for the char at bytes `a..e`, at displayed vcol `vcol0`, with `total` cells so far, `hidden` of
     /// them hidden by extmark-conceal and `body` its raw cells: a char of 'breakat' that is followed by one that is not (and is not in the
     /// blanks the line starts with) takes the cells up to the end of the row when the word after it does not fit in the rest of the row.
-    fn linebreak_from(&self, a: usize, e: usize, vcol0: usize, total: usize, hidden: isize, body: usize) -> Option<usize> {
+    fn linebreak_from(
+        &self,
+        a: usize,
+        e: usize,
+        vcol0: usize,
+        total: usize,
+        hidden: isize,
+        body: usize,
+    ) -> Option<usize> {
         let w = self.w;
         let (b, conc) = (self.s.as_bytes(), self.tabs.conc);
         if w.is_none() || w.first == 0 {
@@ -890,7 +1129,10 @@ impl Cells<'_> {
         // A byte hidden by extmark-conceal never reaches the screen, so the run of 'breakat' chars ends at the next displayed byte.
         let disp_byte = |p: usize| match super::conceal::ext_span_at(conc, p) {
             None => b[p],
-            Some(sp) => sp.repl.filter(|_| sp.start == p).map_or(0, |c| c.encode_utf8(&mut [0; 4]).as_bytes()[0]),
+            Some(sp) => sp
+                .repl
+                .filter(|_| sp.start == p)
+                .map_or(0, |c| c.encode_utf8(&mut [0; 4]).as_bytes()[0]),
         };
         let mut p = e;
         let next_c = loop {
@@ -926,7 +1168,13 @@ impl Cells<'_> {
         }
         // `win_chartabsize` of the char at `p`: the cells it has (a Tab its padding), nothing of 'showbreak' or 'linebreak'.
         let chartabsize = |ch: char, vcol: i64| -> i64 {
-            (if ch == '\t' && !self.tabs.ctrl { self.tabs.pad(vcol.max(0) as usize) } else if ch == '\t' { 2 } else { cell_width(ch, self.tabs.ts) }) as i64
+            (if ch == '\t' && !self.tabs.ctrl {
+                self.tabs.pad(vcol.max(0) as usize)
+            } else if ch == '\t' {
+                2
+            } else {
+                cell_width(ch, self.tabs.ts)
+            }) as i64
         };
         // Cells hidden since the previous Tab (see `CharSize.hidden`); measure from raw vcols once extmark-conceal separates them from displayed vcols.
         let mut lbr_off = self.off as i64;
@@ -943,8 +1191,18 @@ impl Cells<'_> {
             let virt = (vl + vr) as i64;
             let tab = ch == '\t' && !self.tabs.ctrl;
             // Size at the raw vcol (where Tabs get their tab stops), and the size this walk counts.
-            let raw_w = if conc.is_empty() { 0 } else if tab { self.tabs.pad((raw_vcol2 + virt) as usize) as i64 } else { chartabsize(ch, raw_vcol2) };
-            let mut wd = if use_raw { raw_w } else { chartabsize(ch, vcol2 + virt) };
+            let raw_w = if conc.is_empty() {
+                0
+            } else if tab {
+                self.tabs.pad((raw_vcol2 + virt) as usize) as i64
+            } else {
+                chartabsize(ch, raw_vcol2)
+            };
+            let mut wd = if use_raw {
+                raw_w
+            } else {
+                chartabsize(ch, vcol2 + virt)
+            };
             let span = super::conceal::ext_span_at(conc, pos);
             let mut lh = match span {
                 None => 0,
@@ -996,7 +1254,11 @@ impl Iterator for Cells<'_> {
         if self.run.start >= self.run.end {
             let (a, e, _, run) = self.spans.next()?;
             if !run {
-                let (cells, filler) = if self.off != 0 && self.s.as_bytes()[a] == b'\t' { (self.tabs.pad(self.raw_vcol()), 0) } else { size(&self.s[a..e], self.vcol, self.tabs, self.w) };
+                let (cells, filler) = if self.off != 0 && self.s.as_bytes()[a] == b'\t' {
+                    (self.tabs.pad(self.raw_vcol()), 0)
+                } else {
+                    size(&self.s[a..e], self.vcol, self.tabs, self.w)
+                };
                 return Some(self.place(a, e, cells, filler));
             }
             self.run = a..e;
@@ -1004,7 +1266,11 @@ impl Iterator for Cells<'_> {
         let a = self.run.start;
         let ch = self.s[a..].chars().next().expect("a char");
         let e = a + ch.len_utf8();
-        let (cells, filler) = if ch == '\t' { (self.tabs.pad(self.raw_vcol()), 0) } else { fit(cell_width(ch, self.tabs.ts).max(1), self.vcol, self.w) };
+        let (cells, filler) = if ch == '\t' {
+            (self.tabs.pad(self.raw_vcol()), 0)
+        } else {
+            fit(cell_width(ch, self.tabs.ts).max(1), self.vcol, self.w)
+        };
         self.run.start = e;
         Some(self.place(a, e, cells, filler))
     }
@@ -1012,12 +1278,17 @@ impl Iterator for Cells<'_> {
 
 /// `indent_size_ts`: the cells of the blanks a line starts with.
 fn indent_ts(line: &str, tabs: Tabs) -> usize {
-    line.bytes().take_while(|&b| b == b' ' || b == b'\t').fold(0, |x, b| x + if b == b'\t' { tabs.pad(x) } else { 1 })
+    line.bytes()
+        .take_while(|&b| b == b' ' || b == b'\t')
+        .fold(0, |x, b| x + if b == b'\t' { tabs.pad(x) } else { 1 })
 }
 
 /// `indent_size_no_ts`: the same where a Tab is the two cells of `^I`.
 fn indent_no_ts(line: &str) -> usize {
-    line.bytes().take_while(|&b| b == b' ' || b == b'\t').map(|b| if b == b'\t' { 2 } else { 1 }).sum()
+    line.bytes()
+        .take_while(|&b| b == b' ' || b == b'\t')
+        .map(|b| if b == b'\t' { 2 } else { 1 })
+        .sum()
 }
 
 /// `(start, end)` virtual columns of the cells of the first cluster after `col` clusters of `s`
@@ -1029,18 +1300,42 @@ pub(super) fn cell_range(s: &str, col: usize, tabs: Tabs, w: Wrap) -> (usize, us
 
 /// `cell_range` with the cells of inline virtual text at the cluster (left and right gravity) and whether the cluster is the end of the
 /// line (`getvcol`: `cur_text_width_left`, `cur_text_width_right`, `on_NUL`).
-pub(super) fn cell_range_inl(s: &str, col: usize, tabs: Tabs, w: Wrap, normal: bool) -> (usize, usize, usize, usize, bool) {
+pub(super) fn cell_range_inl(
+    s: &str,
+    col: usize,
+    tabs: Tabs,
+    w: Wrap,
+    normal: bool,
+) -> (usize, usize, usize, usize, bool) {
     // Printable ASCII up to the char after `col` (which a mark or a variation selector would join to it): a cell per byte, in one vectorized
     // pass where `spans` lays the run out and counts its chars (the cursor of each key typed at the end of a long line).
-    if tabs.inl.is_empty() && tabs.conc.is_empty() && w.plain() && printable_ascii(&s.as_bytes()[..s.len().min(col.saturating_add(2))]) {
-        return if col < s.len() { (col, col + 1, 0, 0, false) } else { (s.len(), s.len() + 1, 0, 0, true) };
+    if tabs.inl.is_empty()
+        && tabs.conc.is_empty()
+        && w.plain()
+        && printable_ascii(&s.as_bytes()[..s.len().min(col.saturating_add(2))])
+    {
+        return if col < s.len() {
+            (col, col + 1, 0, 0, false)
+        } else {
+            (s.len(), s.len() + 1, 0, 0, true)
+        };
     }
     let (mut vcol, mut left) = (0, col);
     // (Extmark-conceal carries the hidden cells from the start of the line: one pass.)
     if !tabs.conc.is_empty() {
         for c in cells(s, 0, 0, tabs, w, usize::MAX) {
             if left == 0 {
-                return (if normal { c.cursor_start() } else { c.cursor_start_ins() }, c.end(), c.vleft, c.vright, false);
+                return (
+                    if normal {
+                        c.cursor_start()
+                    } else {
+                        c.cursor_start_ins()
+                    },
+                    c.end(),
+                    c.vleft,
+                    c.vright,
+                    false,
+                );
             }
             (vcol, left) = (c.end(), left - 1);
         }
@@ -1050,7 +1345,12 @@ pub(super) fn cell_range_inl(s: &str, col: usize, tabs: Tabs, w: Wrap, normal: b
     for (a, e, n, run) in spans(s) {
         let r = &s[a..e];
         // ASCII without a Tab: a cell per char, nothing to look at.
-        if tabs.inl.is_empty() && run && w.plain() && n == r.len() && memchr::memchr(b'\t', r.as_bytes()).is_none() {
+        if tabs.inl.is_empty()
+            && run
+            && w.plain()
+            && n == r.len()
+            && memchr::memchr(b'\t', r.as_bytes()).is_none()
+        {
             if left < n {
                 return (vcol + left, vcol + left + 1, 0, 0, false);
             }
@@ -1063,7 +1363,17 @@ pub(super) fn cell_range_inl(s: &str, col: usize, tabs: Tabs, w: Wrap, normal: b
                 break;
             }
             if left == 0 {
-                return (if normal { c.cursor_start() } else { c.cursor_start_ins() }, c.end(), c.vleft, c.vright, false);
+                return (
+                    if normal {
+                        c.cursor_start()
+                    } else {
+                        c.cursor_start_ins()
+                    },
+                    c.end(),
+                    c.vleft,
+                    c.vright,
+                    false,
+                );
             }
             (vcol, left) = (c.end(), left - 1);
         }
@@ -1088,7 +1398,14 @@ pub(super) fn col_at_vcol(s: &str, vcol: usize, tabs: Tabs, w: Wrap, target: usi
 
 /// `col_at_vcol` for the clusters of `s` from byte `from` on (a row of a line), laid out from `vcol`: the line is all of `s` so that
 /// 'linebreak' and 'breakindent' see it.
-pub(super) fn col_at_vcol_from(s: &str, from: usize, vcol: usize, tabs: Tabs, w: Wrap, target: usize) -> usize {
+pub(super) fn col_at_vcol_from(
+    s: &str,
+    from: usize,
+    vcol: usize,
+    tabs: Tabs,
+    w: Wrap,
+    target: usize,
+) -> usize {
     let mut n = 0;
     for c in cells(s, from, vcol, tabs, w, usize::MAX) {
         if c.end() > target {
@@ -1134,7 +1451,14 @@ impl LineIndex {
     pub fn build(text: &Text, line: usize) -> Self {
         let start = text.line_to_offset(line);
         let s = text.line(line);
-        let mut ix = Self { text: text.clone(), line, start, len: s.len(), count: 0, marks: vec![(0, 0)] };
+        let mut ix = Self {
+            text: text.clone(),
+            line,
+            start,
+            len: s.len(),
+            count: 0,
+            marks: vec![(0, 0)],
+        };
         ix.count = ix.scan(&s, 0, 0, s.len());
         ix
     }
@@ -1221,7 +1545,9 @@ impl LineIndex {
     /// Follows the edits of one `Document` call (applied in order) to `new`. False when the index no
     /// longer describes a line of `new` the same way (the caller drops it).
     pub fn update(&mut self, edits: &[Edit], new: &Text) -> bool {
-        let Some((at, old, new_len)) = cover(edits) else { return true };
+        let Some((at, old, new_len)) = cover(edits) else {
+            return true;
+        };
         let (s, end) = (self.start, self.start + self.len);
         if at > end {
             // After the line end and its line break.
@@ -1249,7 +1575,12 @@ impl LineIndex {
     /// from the checkpoint before the change to the first later checkpoint found again as a boundary.
     fn rescan(&mut self, a: usize, old: usize, new_len: usize, new: &Text) {
         let keep = self.marks.partition_point(|m| m.0 < a).max(1);
-        let tail: Vec<(usize, usize)> = self.marks.iter().filter(|m| m.0 > a + old).map(|&(b, c)| (b + new_len - old, c)).collect();
+        let tail: Vec<(usize, usize)> = self
+            .marks
+            .iter()
+            .filter(|m| m.0 > a + old)
+            .map(|&(b, c)| (b + new_len - old, c))
+            .collect();
         let (old_count, len) = (self.count, self.len + new_len - old);
         self.marks.truncate(keep);
         (self.len, self.text) = (len, new.clone());
@@ -1259,7 +1590,8 @@ impl LineIndex {
         while p < len {
             // The window ends past the next checkpoint to find, or at the line end.
             let target = tail.get(ti).map_or(len, |t| t.0);
-            let we = new.floor_char_boundary(self.start + (target.max(p + size) + MARGIN).min(len)) - self.start;
+            let we = new.floor_char_boundary(self.start + (target.max(p + size) + MARGIN).min(len))
+                - self.start;
             let w = new.slice(self.start + p..self.start + we);
             let trusted = if we == len { len } else { we - MARGIN };
             let mut stop = None;
@@ -1286,7 +1618,12 @@ impl LineIndex {
                 {
                     let land = col + run_chars(&w[x - p..tb - p], ascii);
                     let base = self.marks.last().expect("the first mark").0;
-                    self.marks.extend(tail[ti..].iter().filter(|m| m.0 > base).map(|&(b, c)| (b, land + c - tc)));
+                    self.marks.extend(
+                        tail[ti..]
+                            .iter()
+                            .filter(|m| m.0 > base)
+                            .map(|&(b, c)| (b, land + c - tc)),
+                    );
                     self.count = land + old_count - tc;
                     return;
                 }
@@ -1329,7 +1666,15 @@ fn cover(edits: &[Edit]) -> Option<(usize, usize, usize)> {
 
 /// `mb_string2cells`: the cells the text takes, a Tab counted as one (the register width of a block).
 pub(super) fn count_cells(s: &str) -> usize {
-    iter(s).map(|g| if g.starts_with(|c: char| c.is_ascii()) { 1 } else { width(g, 1) }).sum()
+    iter(s)
+        .map(|g| {
+            if g.starts_with(|c: char| c.is_ascii()) {
+                1
+            } else {
+                width(g, 1)
+            }
+        })
+        .sum()
 }
 
 /// `utf_printable`: whether a char of U+0100 and above is shown as it is.
@@ -1405,20 +1750,45 @@ mod tests {
     /// Chars that exercise every rule: CR LF, combining marks, ZWJ emoji, regional indicators,
     /// Hangul jamo and syllables, a prepend mark, CJK, kana and its voiced mark, tabs.
     const ALPHABET: &[&str] = &[
-        "a", " ", "\t", "\r", "\n", "e", "\u{301}", "\u{200d}", "\u{1f468}", "\u{1f1ee}", "\u{1f1f9}", "\u{1100}", "\u{1161}",
-        "\u{11a8}", "\u{ac00}", "\u{0600}", "\u{65e5}", "\u{30c6}", "\u{3099}", "\u{fe0f}", "\u{0915}", "\u{094d}",
+        "a",
+        " ",
+        "\t",
+        "\r",
+        "\n",
+        "e",
+        "\u{301}",
+        "\u{200d}",
+        "\u{1f468}",
+        "\u{1f1ee}",
+        "\u{1f1f9}",
+        "\u{1100}",
+        "\u{1161}",
+        "\u{11a8}",
+        "\u{ac00}",
+        "\u{0600}",
+        "\u{65e5}",
+        "\u{30c6}",
+        "\u{3099}",
+        "\u{fe0f}",
+        "\u{0915}",
+        "\u{094d}",
     ];
 
     fn random(seed: &mut u64, len: usize) -> String {
         (0..len)
             .map(|_| {
-                *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                *seed = seed
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
                 ALPHABET[(*seed >> 33) as usize % ALPHABET.len()]
             })
             .collect()
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn spans_agree_with_unicode_segmentation() {
         let mut seed = 7;
@@ -1441,23 +1811,40 @@ mod tests {
             assert_eq!(col_of(&s, s.len()), starts.len());
             let want: Vec<&str> = s.graphemes(true).collect();
             assert_eq!(iter(&s).collect::<Vec<_>>(), want, "{s:?}");
-            assert_eq!(iter(&s).rev().collect::<Vec<_>>(), want.iter().rev().copied().collect::<Vec<_>>(), "{s:?}");
+            assert_eq!(
+                iter(&s).rev().collect::<Vec<_>>(),
+                want.iter().rev().copied().collect::<Vec<_>>(),
+                "{s:?}"
+            );
             // Alternating ends meet in the middle without skipping or repeating a cluster.
             let (mut it, mut front, mut back) = (iter(&s), Vec::new(), Vec::new());
             for k in 0.. {
-                let g = if k % 3 == 0 { it.next_back().inspect(|&g| back.push(g)) } else { it.next().inspect(|&g| front.push(g)) };
+                let g = if k % 3 == 0 {
+                    it.next_back().inspect(|&g| back.push(g))
+                } else {
+                    it.next().inspect(|&g| front.push(g))
+                };
                 if g.is_none() {
                     break;
                 }
             }
             front.extend(back.into_iter().rev());
             assert_eq!(front, want, "{s:?}");
-            let cells: usize = cells(&s, 0, 0, Tabs::every(4), Wrap::NONE, usize::MAX).map(|c| c.cells).sum();
-            assert_eq!(screen_col(&s, starts.len(), Tabs::every(4), Wrap::NONE), cells, "{s:?}");
+            let cells: usize = cells(&s, 0, 0, Tabs::every(4), Wrap::NONE, usize::MAX)
+                .map(|c| c.cells)
+                .sum();
+            assert_eq!(
+                screen_col(&s, starts.len(), Tabs::every(4), Wrap::NONE),
+                cells,
+                "{s:?}"
+            );
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn printable_ascii_is_a_space_to_a_tilde_in_every_place() {
         for len in [0, 1, 31, 32, 33, 64, 70] {
@@ -1480,15 +1867,22 @@ mod tests {
 
     /// Mostly ASCII, where `count`, `byte_of` and `locate` take each byte for a cluster up to what they look at: a CR, a CR LF, a
     /// control, a mark that joins the ASCII char before it, a wide char, at every place.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn ascii_text_is_cut_into_clusters_as_unicode_segmentation_cuts_it() {
         let mut seed = 5u64;
         let mut rnd = |n: usize| {
-            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             (seed >> 33) as usize % n
         };
-        let odd = ["\r", "\r\n", "\n", "\u{1}", "\u{7f}", "\u{301}", "\u{65e5}", "\t"];
+        let odd = [
+            "\r", "\r\n", "\n", "\u{1}", "\u{7f}", "\u{301}", "\u{65e5}", "\t",
+        ];
         for len in 0..60 {
             for _ in 0..12 {
                 let mut s: String = (0..len).map(|_| char::from(b'a' + rnd(26) as u8)).collect();
@@ -1517,14 +1911,27 @@ mod tests {
 
     /// The cells of the cursor in mostly ASCII text are those the layout of its clusters gives: a Tab, a control, a mark or a variation
     /// selector after an ASCII char, a wide char, at every place; with and without 'showbreak'.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn cursor_cells_of_ascii_text_are_those_of_its_clusters() {
         let slow = |s: &str, col: usize, tabs: Tabs, w: Wrap, normal: bool| {
             let (mut vcol, mut left) = (0, col);
             for c in cells(s, 0, 0, tabs, w, usize::MAX) {
                 if left == 0 {
-                    return (if normal { c.cursor_start() } else { c.cursor_start_ins() }, c.end(), c.vleft, c.vright, false);
+                    return (
+                        if normal {
+                            c.cursor_start()
+                        } else {
+                            c.cursor_start_ins()
+                        },
+                        c.end(),
+                        c.vleft,
+                        c.vright,
+                        false,
+                    );
                 }
                 (vcol, left) = (c.end(), left - 1);
             }
@@ -1532,21 +1939,30 @@ mod tests {
         };
         let mut seed = 9u64;
         let mut rnd = |n: usize| {
-            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             (seed >> 33) as usize % n
         };
-        let odd = ["\t", "\u{1}", "\u{7f}", "\u{301}", "\u{fe0f}", "\u{65e5}", "\r\n", "\u{200d}"];
+        let odd = [
+            "\t", "\u{1}", "\u{7f}", "\u{301}", "\u{fe0f}", "\u{65e5}", "\r\n", "\u{200d}",
+        ];
         for w in [Wrap::NONE, Wrap::new(7, 7), Wrap::new(7, 7).with_sbr(2)] {
             for len in 0..40 {
                 for _ in 0..8 {
-                    let mut s: String = (0..len).map(|_| char::from(b' ' + rnd(95) as u8)).collect();
+                    let mut s: String =
+                        (0..len).map(|_| char::from(b' ' + rnd(95) as u8)).collect();
                     if rnd(3) != 0 {
                         let at = rnd(len + 1);
                         s.insert_str(at, odd[rnd(odd.len())]);
                     }
                     for col in 0..=count(&s) + 1 {
                         for normal in [false, true] {
-                            assert_eq!(cell_range_inl(&s, col, Tabs::every(4), w, normal), slow(&s, col, Tabs::every(4), w, normal), "{s:?} {col} {normal}");
+                            assert_eq!(
+                                cell_range_inl(&s, col, Tabs::every(4), w, normal),
+                                slow(&s, col, Tabs::every(4), w, normal),
+                                "{s:?} {col} {normal}"
+                            );
                         }
                     }
                 }
@@ -1555,17 +1971,30 @@ mod tests {
     }
 
     /// Edits random lines of mixed text and checks the index kept across them against a fresh one.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn line_index_kept_across_edits_matches_a_fresh_one() {
         let mut seed = 11u64;
         let mut rnd = |n: usize| {
-            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             (seed >> 33) as usize % n
         };
         for round in 0..10 {
             // Long lines, so windows and checkpoints are exercised; mostly simple text with rare joiners.
-            let unit: String = (0..20 + rnd(40)).map(|_| if rnd(10) == 0 { ALPHABET[rnd(ALPHABET.len())] } else { ["a", "日", " ", "é"][rnd(4)] }).collect();
+            let unit: String = (0..20 + rnd(40))
+                .map(|_| {
+                    if rnd(10) == 0 {
+                        ALPHABET[rnd(ALPHABET.len())]
+                    } else {
+                        ["a", "日", " ", "é"][rnd(4)]
+                    }
+                })
+                .collect();
             // `Text` turns a lone `\r` into a line break.
             let unit = unit.replace(['\n', '\r'], "");
             let line = unit.repeat(12_000 / unit.len().max(1) + 1);
@@ -1576,7 +2005,10 @@ mod tests {
                 let (start, end) = (text.line_to_offset(1), text.line_end(1));
                 let at = text.floor_char_boundary(start + rnd(end - start + 1));
                 let del = text.floor_char_boundary((at + rnd(3) * rnd(200)).min(end)) - at;
-                let ins: String = (0..rnd(4)).map(|_| ALPHABET[rnd(ALPHABET.len())]).filter(|c| !matches!(*c, "\n" | "\r")).collect();
+                let ins: String = (0..rnd(4))
+                    .map(|_| ALPHABET[rnd(ALPHABET.len())])
+                    .filter(|c| !matches!(*c, "\n" | "\r"))
+                    .collect();
                 // Sometimes an edit elsewhere: before the line (it moves) or after it.
                 let (at, del) = match rnd(6) {
                     0 => (0, 0),
@@ -1586,21 +2018,47 @@ mod tests {
                 let mut new = text.clone();
                 new.delete(at..at + del);
                 new.insert(at, &ins);
-                let edits = [Edit { start: at, old_len: del, new_len: 0 }, Edit { start: at, old_len: 0, new_len: ins.len() }];
+                let edits = [
+                    Edit {
+                        start: at,
+                        old_len: del,
+                        new_len: 0,
+                    },
+                    Edit {
+                        start: at,
+                        old_len: 0,
+                        new_len: ins.len(),
+                    },
+                ];
                 assert!(ix.update(&edits, &new), "round {round}");
                 text = new;
                 let line_no = text.offset_to_line(ix.start);
                 let fresh = LineIndex::build(&text, line_no);
-                assert_eq!((ix.line, ix.start, ix.len, ix.count), (fresh.line, fresh.start, fresh.len, fresh.count), "round {round}");
+                assert_eq!(
+                    (ix.line, ix.start, ix.len, ix.count),
+                    (fresh.line, fresh.start, fresh.len, fresh.count),
+                    "round {round}"
+                );
                 let s = text.line(ix.line);
-                for col in [0, 1, rnd(ix.count + 1), ix.count / 2, ix.count.saturating_sub(1), ix.count] {
+                for col in [
+                    0,
+                    1,
+                    rnd(ix.count + 1),
+                    ix.count / 2,
+                    ix.count.saturating_sub(1),
+                    ix.count,
+                ] {
                     assert_eq!(ix.byte_of(col), byte_of(&s, col), "round {round} col {col}");
                 }
                 for b in [0, rnd(s.len() + 1), s.len()] {
                     let b = s.floor_char_boundary(b);
                     assert_eq!(ix.col_of(b), col_of(&s, b), "round {round} byte {b}");
                 }
-                assert!(ix.marks.windows(2).all(|m| m[0].0 < m[1].0 && m[0].1 < m[1].1));
+                assert!(
+                    ix.marks
+                        .windows(2)
+                        .all(|m| m[0].0 < m[1].0 && m[0].1 < m[1].1)
+                );
             }
         }
         // A line break in the change drops the index.
@@ -1609,12 +2067,22 @@ mod tests {
         let mut ix = LineIndex::build(&text, 0);
         let mut new = text.clone();
         new.insert(5, "\n");
-        assert!(!ix.update(&[Edit { start: 5, old_len: 0, new_len: 1 }], &new));
+        assert!(!ix.update(
+            &[Edit {
+                start: 5,
+                old_len: 0,
+                new_len: 1
+            }],
+            &new
+        ));
     }
 
     /// Every char `simple` accepts forms a boundary with any other accepted char on both sides, and
     /// with nothing it does not accept before it but what segmentation agrees with.
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn simple_chars_are_their_own_clusters() {
         let accepted: Vec<char> = (0..=0x10FFFFu32)
@@ -1626,18 +2094,32 @@ mod tests {
             })
             .collect();
         // A sample of neighbors from every accepted range, against each accepted char.
-        let probes: Vec<char> = accepted.iter().step_by(4999).copied().chain(['a', '\u{e9}', '\u{65e5}', '\u{2014}']).collect();
+        let probes: Vec<char> = accepted
+            .iter()
+            .step_by(4999)
+            .copied()
+            .chain(['a', '\u{e9}', '\u{65e5}', '\u{2014}'])
+            .collect();
         for &c in &accepted {
             for &p in &probes {
                 let s = format!("{p}{c}{p}");
-                assert_eq!(s.graphemes(true).count(), 3, "{:04x} next to {:04x}", c as u32, p as u32);
+                assert_eq!(
+                    s.graphemes(true).count(),
+                    3,
+                    "{:04x} next to {:04x}",
+                    c as u32,
+                    p as u32
+                );
             }
         }
     }
 
     /// The block tiers of `run_end` never miss what `complex` matches: every lead byte with every
     /// pair of continuation bytes (or nothing after it).
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn run_end_tiers_cover_complex() {
         let next = || [0u8].into_iter().chain(0x80..=0xBF);
@@ -1645,7 +2127,10 @@ mod tests {
             for c1 in next() {
                 for c2 in next() {
                     if complex(c, c1, c2) {
-                        assert!(maybe_char(c, c1, c2) && maybe_lead(c), "{c:02x} {c1:02x} {c2:02x}");
+                        assert!(
+                            maybe_char(c, c1, c2) && maybe_lead(c),
+                            "{c:02x} {c1:02x} {c2:02x}"
+                        );
                     }
                 }
             }
@@ -1654,40 +2139,90 @@ mod tests {
         let mut seed = 5u64;
         for _ in 0..200 {
             let mut rnd = |n: usize| {
-                seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                seed = seed
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
                 (seed >> 33) as usize % n
             };
             // Mostly simple text, so blocks are skipped, with one char of any kind somewhere.
-            let mut parts: Vec<&str> = (0..300).map(|_| ["a", "\u{65e5}", "\u{30c6}", "\u{3001}", "\u{2014}", "\u{e9}"][rnd(6)]).collect();
+            let mut parts: Vec<&str> = (0..300)
+                .map(|_| {
+                    [
+                        "a", "\u{65e5}", "\u{30c6}", "\u{3001}", "\u{2014}", "\u{e9}",
+                    ][rnd(6)]
+                })
+                .collect();
             let at = rnd(parts.len());
             parts[at] = ALPHABET[rnd(ALPHABET.len())];
             let s: String = parts.concat();
             let b = s.as_bytes();
             for from in [0, 1, 50, 200].map(|k| s.floor_char_boundary(k)) {
-                let want = (from..b.len()).find(|&j| s.is_char_boundary(j) && simple(b, j) == 0).unwrap_or(b.len());
+                let want = (from..b.len())
+                    .find(|&j| s.is_char_boundary(j) && simple(b, j) == 0)
+                    .unwrap_or(b.len());
                 assert_eq!(run_end(b, from, b.len()), want, "{s:?} {from}");
             }
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn tab_stops_of_a_list_and_every_ts() {
-        let t = Tabs { ts: 8, vts: &[4, 8], ctrl: false, eol: false, inl: &[], conc: &[] };
+        let t = Tabs {
+            ts: 8,
+            vts: &[4, 8],
+            ctrl: false,
+            eol: false,
+            inl: &[],
+            conc: &[],
+        };
         // `tabstop_padding`: the list, then its last value over and over.
-        let pads: Vec<usize> = [0, 3, 4, 11, 12, 13, 20].iter().map(|&c| t.pad(c)).collect();
+        let pads: Vec<usize> = [0, 3, 4, 11, 12, 13, 20]
+            .iter()
+            .map(|&c| t.pad(c))
+            .collect();
         assert_eq!(pads, [4, 1, 8, 1, 8, 7, 8]);
-        assert_eq!((Tabs::every(4).pad(0), Tabs::every(4).pad(3), Tabs::every(4).pad(4)), (4, 1, 4));
-        assert_eq!(Tabs { ts: 4, vts: &[3], ctrl: false, eol: false, inl: &[], conc: &[] }.pad(7), 2);
+        assert_eq!(
+            (
+                Tabs::every(4).pad(0),
+                Tabs::every(4).pad(3),
+                Tabs::every(4).pad(4)
+            ),
+            (4, 1, 4)
+        );
+        assert_eq!(
+            Tabs {
+                ts: 4,
+                vts: &[3],
+                ctrl: false,
+                eol: false,
+                inl: &[],
+                conc: &[]
+            }
+            .pad(7),
+            2
+        );
         // `tabstop_fromto` is the greedy fill with `pad`.
         let mut seed = 0x1234_5678_9abc_def0u64;
         let mut next = |n: u64| {
-            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             ((seed >> 33) % n) as usize
         };
         for _ in 0..3000 {
             let stops: Vec<usize> = (0..next(4)).map(|_| 1 + next(9)).collect();
-            let tabs = Tabs { ts: 1 + next(9), vts: &stops, ctrl: false, eol: false, inl: &[], conc: &[] };
+            let tabs = Tabs {
+                ts: 1 + next(9),
+                vts: &stops,
+                ctrl: false,
+                eol: false,
+                inl: &[],
+                conc: &[],
+            };
             let (start, end) = (next(40), 0);
             let end = start + next(60) + end;
             let (mut col, mut want) = (start, 0);
@@ -1695,11 +2230,18 @@ mod tests {
                 col += tabs.pad(col);
                 want += 1;
             }
-            assert_eq!(tabs.fromto(start, end), (want, end - col), "{start}..{end} {tabs:?}");
+            assert_eq!(
+                tabs.fromto(start, end),
+                (want, end - col),
+                "{start}..{end} {tabs:?}"
+            );
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn ascii_runs_and_cluster_widths() {
         let s = "abcdefghijklmnopqrstuvwxyz\te\u{301}x";

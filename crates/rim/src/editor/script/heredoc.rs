@@ -51,7 +51,9 @@ impl Editor {
         let mut evalstr = false;
         // The optional words before the marker.
         loop {
-            let word = |w: &str| cmd.starts_with(w) && cmd.as_bytes().get(w.len()).is_none_or(|&b| is_white(b));
+            let word = |w: &str| {
+                cmd.starts_with(w) && cmd.as_bytes().get(w.len()).is_none_or(|&b| is_white(b))
+            };
             if word("trim") {
                 cmd = cmd[4..].trim_start_matches([' ', '\t']);
                 // The indent of the `:let` line is taken off the lines that are compared with the marker.
@@ -81,13 +83,31 @@ impl Editor {
             self.error("E221: Marker cannot start with lower case letter");
             return None;
         }
-        Some(Heredoc { marker: marker.to_string(), marker_indent_len, text_indent_len, text_indent: String::new(), evalstr, eval_failed: false, cmdline: cmdline.to_string(), skip, lines: Vec::new() })
+        Some(Heredoc {
+            marker: marker.to_string(),
+            marker_indent_len,
+            text_indent_len,
+            text_indent: String::new(),
+            evalstr,
+            eval_failed: false,
+            cmdline: cmdline.to_string(),
+            skip,
+            lines: Vec::new(),
+        })
     }
 
     /// One line of the text: true when it is the marker, which ends the here document.
     fn heredoc_feed(&mut self, hd: &mut Heredoc, theline: &str) -> bool {
         // With `trim` the indent of the `:let` line is skipped to find the marker.
-        let mi = if hd.marker_indent_len > 0 && theline.as_bytes().starts_with(&hd.cmdline.as_bytes()[..hd.marker_indent_len]) { hd.marker_indent_len } else { 0 };
+        let mi = if hd.marker_indent_len > 0
+            && theline
+                .as_bytes()
+                .starts_with(&hd.cmdline.as_bytes()[..hd.marker_indent_len])
+        {
+            hd.marker_indent_len
+        } else {
+            0
+        };
         if hd.marker == theline.get(mi..).unwrap_or("") {
             return true;
         }
@@ -100,7 +120,15 @@ impl Editor {
             hd.text_indent = theline[..n].to_string();
             hd.text_indent_len = n as i64;
         }
-        let ti = if hd.text_indent_len >= 0 { hd.text_indent.bytes().zip(theline.bytes()).take_while(|(a, b)| a == b).count() } else { 0 };
+        let ti = if hd.text_indent_len >= 0 {
+            hd.text_indent
+                .bytes()
+                .zip(theline.bytes())
+                .take_while(|(a, b)| a == b)
+                .count()
+        } else {
+            0
+        };
         let text = &theline[ti..];
         if hd.evalstr && !hd.skip {
             match self.eval_all_expr_in_str(text) {
@@ -115,20 +143,37 @@ impl Editor {
 
     /// A typed command line whose here document has no lines in it: they are typed next.
     pub(super) fn heredoc_is_typed(&self, cmd: &str) -> bool {
-        self.scripts.typed && !cmd.contains('\n') && matches!(self.scripts.readers.last().map(|r| &r.base), None | Some(ReaderBase::None))
+        self.scripts.typed
+            && !cmd.contains('\n')
+            && matches!(
+                self.scripts.readers.last().map(|r| &r.base),
+                None | Some(ReaderBase::None)
+            )
     }
 
-    pub(super) fn heredoc_get(&mut self, cmdline: &str, cmd: &str, skip: bool) -> (Option<Vec<String>>, Option<String>) {
+    pub(super) fn heredoc_get(
+        &mut self,
+        cmdline: &str,
+        cmd: &str,
+        skip: bool,
+    ) -> (Option<Vec<String>>, Option<String>) {
         // A newline in the argument: the lines come from the argument.
         let (cmd, mut line_arg) = match cmd.find('\n') {
             Some(i) => (&cmd[..i], Some(&cmd[i + 1..])),
             None => (cmd, None),
         };
-        if line_arg.is_none() && matches!(self.scripts.readers.last().map(|r| &r.base), None | Some(ReaderBase::None)) {
+        if line_arg.is_none()
+            && matches!(
+                self.scripts.readers.last().map(|r| &r.base),
+                None | Some(ReaderBase::None)
+            )
+        {
             self.error("E991: Cannot use =<< here");
             return (None, None);
         }
-        let Some(mut hd) = self.heredoc_open(cmdline, cmd, skip) else { return (None, None) };
+        let Some(mut hd) = self.heredoc_open(cmdline, cmd, skip) else {
+            return (None, None);
+        };
         loop {
             let theline = match line_arg {
                 Some("") => None,
@@ -156,7 +201,13 @@ impl Editor {
     /// what to assign when they are all there, None when the command is only being skipped.
     // shortcut: the `:let` of a typed here document ends the typed line, so it is run when its last line comes; a
     // command typed before it on the same line has run already (Neovim does the same: nothing follows a here document)
-    pub(super) fn heredoc_pend(&mut self, cmdline: &str, cmd: &str, skip: bool, target: Option<HeredocTarget>) {
+    pub(super) fn heredoc_pend(
+        &mut self,
+        cmdline: &str,
+        cmd: &str,
+        skip: bool,
+        target: Option<HeredocTarget>,
+    ) {
         if let Some(hd) = self.heredoc_open(cmdline, cmd, skip) {
             self.scripts.pending_here = Some(PendingHeredoc { hd, target });
         }
@@ -165,7 +216,9 @@ impl Editor {
     /// A here document or a function body waits for typed lines.
     #[cfg(test)]
     pub(in crate::editor) fn typed_input_pending(&self) -> bool {
-        self.scripts.pending_here.is_some() || self.scripts.pending_func.is_some() || self.scripts.pending_append.is_some()
+        self.scripts.pending_here.is_some()
+            || self.scripts.pending_func.is_some()
+            || self.scripts.pending_append.is_some()
     }
 
     /// Esc or Ctrl-C at the lines typed for a here document or a function.
@@ -190,7 +243,9 @@ impl Editor {
     /// One line typed while a here document is pending; `abort` (Esc or Ctrl-C) ends it as a missing end marker, the
     /// lines so far being the result (`getexline` gives NULL).
     pub(in crate::editor) fn heredoc_typed_line(&mut self, line: &str, abort: bool) {
-        let Some(mut p) = self.scripts.pending_here.take() else { return };
+        let Some(mut p) = self.scripts.pending_here.take() else {
+            return;
+        };
         if abort {
             self.error(format!("E990: Missing end marker '{}'", p.hd.marker));
         } else if !self.heredoc_feed(&mut p.hd, line) {
@@ -198,8 +253,21 @@ impl Editor {
             return;
         }
         if let (false, Some(t)) = (p.hd.eval_failed, p.target) {
-            let rhs = Value::list(p.hd.lines.into_iter().map(|s| Value::Str(s.into())).collect());
-            self.ex_let_vars(&t.arg, 0, &rhs, t.semicolon, t.var_count, t.is_const, Some('='));
+            let rhs = Value::list(
+                p.hd.lines
+                    .into_iter()
+                    .map(|s| Value::Str(s.into()))
+                    .collect(),
+            );
+            self.ex_let_vars(
+                &t.arg,
+                0,
+                &rhs,
+                t.semicolon,
+                t.var_count,
+                t.is_const,
+                Some('='),
+            );
         }
     }
     /// `eval_all_expr_in_str`: `{expr}` in `s` is replaced by its value, `{{` and `}}` are a brace. None for an error.

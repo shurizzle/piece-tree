@@ -12,7 +12,8 @@ pub const IGNORE_WHITESPACE: u64 = 1 << 1;
 pub const IGNORE_WHITESPACE_CHANGE: u64 = 1 << 2;
 pub const IGNORE_WHITESPACE_AT_EOL: u64 = 1 << 3;
 pub const IGNORE_CR_AT_EOL: u64 = 1 << 4;
-const WHITESPACE_FLAGS: u64 = IGNORE_WHITESPACE | IGNORE_WHITESPACE_CHANGE | IGNORE_WHITESPACE_AT_EOL | IGNORE_CR_AT_EOL;
+const WHITESPACE_FLAGS: u64 =
+    IGNORE_WHITESPACE | IGNORE_WHITESPACE_CHANGE | IGNORE_WHITESPACE_AT_EOL | IGNORE_CR_AT_EOL;
 pub const IGNORE_BLANK_LINES: u64 = 1 << 7;
 pub const PATIENCE_DIFF: u64 = 1 << 14;
 pub const HISTOGRAM_DIFF: u64 = 1 << 15;
@@ -283,7 +284,12 @@ struct Classifier<'a> {
 impl<'a> Classifier<'a> {
     fn new(size: i64, flags: u64) -> Self {
         let hbits = hashbits(size as u32);
-        Classifier { hbits, rchash: vec![NONE; 1 << hbits], rcrecs: Vec::new(), flags }
+        Classifier {
+            hbits,
+            rchash: vec![NONE; 1 << hbits],
+            rcrecs: Vec::new(),
+            flags,
+        }
     }
 
     fn classify(&mut self, pass: u32, rec: &mut Rec, line: &'a [u8]) {
@@ -298,7 +304,13 @@ impl<'a> Classifier<'a> {
         }
         if c == NONE {
             c = self.rcrecs.len();
-            self.rcrecs.push(Class { next: self.rchash[hi], ha: rec.ha, line, len1: 0, len2: 0 });
+            self.rcrecs.push(Class {
+                next: self.rchash[hi],
+                ha: rec.ha,
+                line,
+                len1: 0,
+                len2: 0,
+            });
             self.rchash[hi] = c;
         }
         if pass == 1 {
@@ -310,29 +322,55 @@ impl<'a> Classifier<'a> {
     }
 }
 
-fn prepare_ctx<'a>(pass: u32, data: &'a [u8], narec: i64, flags: u64, mut cf: Option<&mut Classifier<'a>>) -> XdFile<'a> {
+fn prepare_ctx<'a>(
+    pass: u32,
+    data: &'a [u8],
+    narec: i64,
+    flags: u64,
+    mut cf: Option<&mut Classifier<'a>>,
+) -> XdFile<'a> {
     let mut recs = Vec::with_capacity(narec.max(0) as usize);
     let mut cur = 0;
     while cur < data.len() {
         let prev = cur;
         let ha = hash_record(data, &mut cur, flags);
-        let mut rec = Rec { ptr: prev, size: cur - prev, ha };
+        let mut rec = Rec {
+            ptr: prev,
+            size: cur - prev,
+            ha,
+        };
         if let Some(cf) = cf.as_deref_mut() {
             cf.classify(pass, &mut rec, &data[prev..cur]);
         }
         recs.push(rec);
     }
     let nrec = recs.len();
-    XdFile { data, recs, rchg: vec![0; nrec + 2], rindex: vec![0; nrec + 1], ha: vec![0; nrec + 1], nreff: 0, dstart: 0, dend: nrec as i64 - 1 }
+    XdFile {
+        data,
+        recs,
+        rchg: vec![0; nrec + 2],
+        rindex: vec![0; nrec + 1],
+        ha: vec![0; nrec + 1],
+        nreff: 0,
+        dstart: 0,
+        dend: nrec as i64 - 1,
+    }
 }
 
 /// `xdl_prepare_env`.
 fn prepare_env<'a>(a: &'a [u8], b: &'a [u8], flags: u64) -> (XdFile<'a>, XdFile<'a>) {
-    let sample = if alg(flags) == HISTOGRAM_DIFF { 20 } else { 256 };
+    let sample = if alg(flags) == HISTOGRAM_DIFF {
+        20
+    } else {
+        256
+    };
     let enl1 = guess_lines(a, sample) + 1;
     let enl2 = guess_lines(b, sample) + 1;
     if alg(flags) == HISTOGRAM_DIFF {
-        return (prepare_ctx(1, a, enl1, flags, None), prepare_ctx(2, b, enl2, flags, None));
+        return (
+            prepare_ctx(1, a, enl1, flags, None),
+            prepare_ctx(2, b, enl2, flags, None),
+        );
     }
     let mut cf = Classifier::new(enl1 + enl2 + 1, flags);
     let mut x1 = prepare_ctx(1, a, enl1, flags, Some(&mut cf));
@@ -396,7 +434,13 @@ fn cleanup_records(cf: &Classifier, x1: &mut XdFile, x2: &mut XdFile) {
         for i in x.dstart..=x.dend {
             let c = &cf.rcrecs[x.recs[i as usize].ha as usize];
             let nm = if first { c.len2 } else { c.len1 };
-            dis[i as usize] = if nm == 0 { 0 } else if nm >= mlim { 2 } else { 1 };
+            dis[i as usize] = if nm == 0 {
+                0
+            } else if nm >= mlim {
+                2
+            } else {
+                1
+            };
         }
         dis
     }
@@ -474,7 +518,18 @@ struct Split {
 /// `xdl_split`: the middle snake of Myers' "An O(ND) Difference Algorithm and its Variations",
 /// cut short by heuristics on expensive boxes unless `need_min`.
 #[allow(clippy::too_many_arguments)]
-fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, kvdf: &mut Kv, kvdb: &mut Kv, need_min: bool, mxcost: i64) -> Split {
+fn split(
+    ha1: &[u64],
+    off1: i64,
+    lim1: i64,
+    ha2: &[u64],
+    off2: i64,
+    lim2: i64,
+    kvdf: &mut Kv,
+    kvdb: &mut Kv,
+    need_min: bool,
+    mxcost: i64,
+) -> Split {
     let (dmin, dmax) = (off1 - lim2, lim1 - off2);
     let (fmid, bmid) = (off1 - off2, lim1 - lim2);
     let odd = (fmid - bmid) & 1 != 0;
@@ -500,7 +555,11 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
         }
         let mut d = fmax;
         while d >= fmin {
-            let mut i1 = if kvdf[d - 1] >= kvdf[d + 1] { kvdf[d - 1] + 1 } else { kvdf[d + 1] };
+            let mut i1 = if kvdf[d - 1] >= kvdf[d + 1] {
+                kvdf[d - 1] + 1
+            } else {
+                kvdf[d + 1]
+            };
             let prev1 = i1;
             let mut i2 = i1 - d;
             while i1 < lim1 && i2 < lim2 && h1(i1) == h2(i2) {
@@ -512,7 +571,12 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
             }
             kvdf[d] = i1;
             if odd && bmin <= d && d <= bmax && kvdb[d] <= i1 {
-                return Split { i1, i2, min_lo: true, min_hi: true };
+                return Split {
+                    i1,
+                    i2,
+                    min_lo: true,
+                    min_hi: true,
+                };
             }
             d -= 2;
         }
@@ -531,7 +595,11 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
         }
         d = bmax;
         while d >= bmin {
-            let mut i1 = if kvdb[d - 1] < kvdb[d + 1] { kvdb[d - 1] } else { kvdb[d + 1] - 1 };
+            let mut i1 = if kvdb[d - 1] < kvdb[d + 1] {
+                kvdb[d - 1]
+            } else {
+                kvdb[d + 1] - 1
+            };
             let prev1 = i1;
             let mut i2 = i1 - d;
             while i1 > off1 && i2 > off2 && h1(i1 - 1) == h2(i2 - 1) {
@@ -543,7 +611,12 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
             }
             kvdb[d] = i1;
             if !odd && fmin <= d && d <= fmax && i1 <= kvdf[d] {
-                return Split { i1, i2, min_lo: true, min_hi: true };
+                return Split {
+                    i1,
+                    i2,
+                    min_lo: true,
+                    min_hi: true,
+                };
             }
             d -= 2;
         }
@@ -556,14 +629,25 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
         // A good snake past the trigger cost: take a diagonal that went far enough.
         if got_snake && ec > HEUR_MIN_COST {
             let mut best = 0;
-            let mut spl = Split { i1: 0, i2: 0, min_lo: true, min_hi: false };
+            let mut spl = Split {
+                i1: 0,
+                i2: 0,
+                min_lo: true,
+                min_hi: false,
+            };
             d = fmax;
             while d >= fmin {
                 let dd = if d > fmid { d - fmid } else { fmid - d };
                 let i1 = kvdf[d];
                 let i2 = i1 - d;
                 let v = (i1 - off1) + (i2 - off2) - dd;
-                if v > K_HEUR * ec && v > best && off1 + SNAKE_CNT <= i1 && i1 < lim1 && off2 + SNAKE_CNT <= i2 && i2 < lim2 {
+                if v > K_HEUR * ec
+                    && v > best
+                    && off1 + SNAKE_CNT <= i1
+                    && i1 < lim1
+                    && off2 + SNAKE_CNT <= i2
+                    && i2 < lim2
+                {
                     let mut k = 1;
                     while h1(i1 - k) == h2(i2 - k) {
                         if k == SNAKE_CNT {
@@ -580,14 +664,25 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
             if best > 0 {
                 return spl;
             }
-            spl = Split { i1: 0, i2: 0, min_lo: false, min_hi: true };
+            spl = Split {
+                i1: 0,
+                i2: 0,
+                min_lo: false,
+                min_hi: true,
+            };
             d = bmax;
             while d >= bmin {
                 let dd = if d > bmid { d - bmid } else { bmid - d };
                 let i1 = kvdb[d];
                 let i2 = i1 - d;
                 let v = (lim1 - i1) + (lim2 - i2) - dd;
-                if v > K_HEUR * ec && v > best && off1 < i1 && i1 <= lim1 - SNAKE_CNT && off2 < i2 && i2 <= lim2 - SNAKE_CNT {
+                if v > K_HEUR * ec
+                    && v > best
+                    && off1 < i1
+                    && i1 <= lim1 - SNAKE_CNT
+                    && off2 < i2
+                    && i2 <= lim2 - SNAKE_CNT
+                {
                     let mut k = 0;
                     while h1(i1 + k) == h2(i2 + k) {
                         if k == SNAKE_CNT - 1 {
@@ -639,9 +734,19 @@ fn split(ha1: &[u64], off1: i64, lim1: i64, ha2: &[u64], off2: i64, lim2: i64, k
                 d -= 2;
             }
             return if (lim1 + lim2) - bbest < fbest - (off1 + off2) {
-                Split { i1: fbest1, i2: fbest - fbest1, min_lo: true, min_hi: false }
+                Split {
+                    i1: fbest1,
+                    i2: fbest - fbest1,
+                    min_lo: true,
+                    min_hi: false,
+                }
             } else {
-                Split { i1: bbest1, i2: bbest - bbest1, min_lo: false, min_hi: true }
+                Split {
+                    i1: bbest1,
+                    i2: bbest - bbest1,
+                    min_lo: false,
+                    min_hi: true,
+                }
             };
         }
         ec += 1;
@@ -657,7 +762,18 @@ struct Dd<'x> {
 
 /// `xdl_recs_cmp`: divide and conquer over the box.
 #[allow(clippy::too_many_arguments)]
-fn recs_cmp(dd1: &mut Dd, mut off1: i64, mut lim1: i64, dd2: &mut Dd, mut off2: i64, mut lim2: i64, kvdf: &mut Kv, kvdb: &mut Kv, need_min: bool, mxcost: i64) {
+fn recs_cmp(
+    dd1: &mut Dd,
+    mut off1: i64,
+    mut lim1: i64,
+    dd2: &mut Dd,
+    mut off2: i64,
+    mut lim2: i64,
+    kvdf: &mut Kv,
+    kvdb: &mut Kv,
+    need_min: bool,
+    mxcost: i64,
+) {
     let (ha1, ha2) = (dd1.ha, dd2.ha);
     while off1 < lim1 && off2 < lim2 && ha1[off1 as usize] == ha2[off2 as usize] {
         off1 += 1;
@@ -676,17 +792,27 @@ fn recs_cmp(dd1: &mut Dd, mut off1: i64, mut lim1: i64, dd2: &mut Dd, mut off2: 
             dd1.rchg[(dd1.rindex[i as usize] + 1) as usize] = 1;
         }
     } else {
-        let spl = split(ha1, off1, lim1, ha2, off2, lim2, kvdf, kvdb, need_min, mxcost);
+        let spl = split(
+            ha1, off1, lim1, ha2, off2, lim2, kvdf, kvdb, need_min, mxcost,
+        );
         // Deep boxes recurse deeply.
         stacker::maybe_grow(64 * 1024, 1024 * 1024, || {
-            recs_cmp(dd1, off1, spl.i1, dd2, off2, spl.i2, kvdf, kvdb, spl.min_lo, mxcost);
-            recs_cmp(dd1, spl.i1, lim1, dd2, spl.i2, lim2, kvdf, kvdb, spl.min_hi, mxcost);
+            recs_cmp(
+                dd1, off1, spl.i1, dd2, off2, spl.i2, kvdf, kvdb, spl.min_lo, mxcost,
+            );
+            recs_cmp(
+                dd1, spl.i1, lim1, dd2, spl.i2, lim2, kvdf, kvdb, spl.min_hi, mxcost,
+            );
         });
     }
 }
 
 /// `xdl_do_diff`: marks the changed lines of both files.
-fn do_diff<'a>(a: &'a [u8], b: &'a [u8], flags: u64) -> Result<(XdFile<'a>, XdFile<'a>), DiffError> {
+fn do_diff<'a>(
+    a: &'a [u8],
+    b: &'a [u8],
+    flags: u64,
+) -> Result<(XdFile<'a>, XdFile<'a>), DiffError> {
     if alg(flags) == PATIENCE_DIFF {
         let (mut x1, mut x2) = prepare_env(a, b, flags);
         let (n1, n2) = (x1.nrec(), x2.nrec());
@@ -703,30 +829,68 @@ fn do_diff<'a>(a: &'a [u8], b: &'a [u8], flags: u64) -> Result<(XdFile<'a>, XdFi
     let (mut x1, mut x2) = prepare_env(a, b, flags);
     let ndiags = x1.nreff + x2.nreff + 3;
     let o = x2.nreff + 1;
-    let mut kvdf = Kv { v: vec![0; ndiags as usize], o };
-    let mut kvdb = Kv { v: vec![0; ndiags as usize], o };
+    let mut kvdf = Kv {
+        v: vec![0; ndiags as usize],
+        o,
+    };
+    let mut kvdb = Kv {
+        v: vec![0; ndiags as usize],
+        o,
+    };
     let mxcost = bogosqrt(ndiags).max(MAX_COST_MIN);
     let (n1, n2) = (x1.nreff, x2.nreff);
-    let mut dd1 = Dd { ha: &x1.ha, rindex: &x1.rindex, rchg: &mut x1.rchg };
-    let mut dd2 = Dd { ha: &x2.ha, rindex: &x2.rindex, rchg: &mut x2.rchg };
-    recs_cmp(&mut dd1, 0, n1, &mut dd2, 0, n2, &mut kvdf, &mut kvdb, flags & NEED_MINIMAL != 0, mxcost);
+    let mut dd1 = Dd {
+        ha: &x1.ha,
+        rindex: &x1.rindex,
+        rchg: &mut x1.rchg,
+    };
+    let mut dd2 = Dd {
+        ha: &x2.ha,
+        rindex: &x2.rindex,
+        rchg: &mut x2.rchg,
+    };
+    recs_cmp(
+        &mut dd1,
+        0,
+        n1,
+        &mut dd2,
+        0,
+        n2,
+        &mut kvdf,
+        &mut kvdb,
+        flags & NEED_MINIMAL != 0,
+        mxcost,
+    );
     Ok((x1, x2))
 }
 
 /// `xdl_fall_back_diff`: Myers over the lines `line1..line1 + count1` and `line2..line2 + count2`
 /// (1-based), diffed as files of their own.
-fn fall_back_diff(x1: &mut XdFile, x2: &mut XdFile, flags: u64, line1: i64, count1: i64, line2: i64, count2: i64) -> Result<(), DiffError> {
+fn fall_back_diff(
+    x1: &mut XdFile,
+    x2: &mut XdFile,
+    flags: u64,
+    line1: i64,
+    count1: i64,
+    line2: i64,
+    count2: i64,
+) -> Result<(), DiffError> {
     let flags = flags & !ALGORITHM_MASK;
     let sub = |x: &XdFile<'_>, line: i64, count: i64| {
-        let (s, e) = (x.recs[(line - 1) as usize], x.recs[(line + count - 2) as usize]);
+        let (s, e) = (
+            x.recs[(line - 1) as usize],
+            x.recs[(line + count - 2) as usize],
+        );
         (s.ptr, e.ptr + e.size)
     };
     let (s1, e1) = sub(x1, line1, count1);
     let (s2, e2) = sub(x2, line2, count2);
     let (d1, d2) = (x1.data, x2.data);
     let (y1, y2) = do_diff(&d1[s1..e1], &d2[s2..e2], flags)?;
-    x1.rchg[line1 as usize..(line1 + count1) as usize].copy_from_slice(&y1.rchg[1..=count1 as usize]);
-    x2.rchg[line2 as usize..(line2 + count2) as usize].copy_from_slice(&y2.rchg[1..=count2 as usize]);
+    x1.rchg[line1 as usize..(line1 + count1) as usize]
+        .copy_from_slice(&y1.rchg[1..=count1 as usize]);
+    x2.rchg[line2 as usize..(line2 + count2) as usize]
+        .copy_from_slice(&y2.rchg[1..=count2 as usize]);
     Ok(())
 }
 
@@ -775,7 +939,11 @@ impl HashMap {
                 self.has_matches = true;
             }
             let e = &mut self.entries[index];
-            e.line2 = if pass == 1 || e.line2 != 0 { NON_UNIQUE } else { line as u64 };
+            e.line2 = if pass == 1 || e.line2 != 0 {
+                NON_UNIQUE
+            } else {
+                line as u64
+            };
             return;
         }
         if pass == 2 {
@@ -812,7 +980,11 @@ impl HashMap {
                         left = middle;
                     }
                 }
-                self.entries[e].previous = if left < 0 { None } else { Some(sequence[left as usize]) };
+                self.entries[e].previous = if left < 0 {
+                    None
+                } else {
+                    Some(sequence[left as usize])
+                };
                 let i = (left + 1) as usize;
                 sequence[i] = e;
                 if i == longest {
@@ -835,9 +1007,21 @@ impl HashMap {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn walk_common_sequence(map: &HashMap, x1: &mut XdFile, x2: &mut XdFile, flags: u64, mut first: Option<usize>, mut line1: i64, count1: i64, mut line2: i64, count2: i64) -> Result<(), DiffError> {
+fn walk_common_sequence(
+    map: &HashMap,
+    x1: &mut XdFile,
+    x2: &mut XdFile,
+    flags: u64,
+    mut first: Option<usize>,
+    mut line1: i64,
+    count1: i64,
+    mut line2: i64,
+    count2: i64,
+) -> Result<(), DiffError> {
     let (end1, end2) = (line1 + count1, line2 + count2);
-    let matches = |x1: &XdFile, x2: &XdFile, l1: i64, l2: i64| x1.recs[(l1 - 1) as usize].ha == x2.recs[(l2 - 1) as usize].ha;
+    let matches = |x1: &XdFile, x2: &XdFile, l1: i64, l2: i64| {
+        x1.recs[(l1 - 1) as usize].ha == x2.recs[(l2 - 1) as usize].ha
+    };
     loop {
         // Grow the ranges of common lines.
         let (mut next1, mut next2);
@@ -874,7 +1058,15 @@ fn walk_common_sequence(map: &HashMap, x1: &mut XdFile, x2: &mut XdFile, flags: 
 }
 
 /// `patience_diff`: the unique common lines first, Myers where there are none.
-fn patience_diff(x1: &mut XdFile, x2: &mut XdFile, flags: u64, line1: i64, count1: i64, line2: i64, count2: i64) -> Result<(), DiffError> {
+fn patience_diff(
+    x1: &mut XdFile,
+    x2: &mut XdFile,
+    flags: u64,
+    line1: i64,
+    count1: i64,
+    line2: i64,
+    count2: i64,
+) -> Result<(), DiffError> {
     if count1 == 0 {
         mark(x2, line2, count2);
         return Ok(());
@@ -883,7 +1075,13 @@ fn patience_diff(x1: &mut XdFile, x2: &mut XdFile, flags: u64, line1: i64, count
         mark(x1, line1, count1);
         return Ok(());
     }
-    let mut map = HashMap { entries: vec![Entry::default(); (count1 * 2) as usize], first: None, last: None, nr: 0, has_matches: false };
+    let mut map = HashMap {
+        entries: vec![Entry::default(); (count1 * 2) as usize],
+        first: None,
+        last: None,
+        nr: 0,
+        has_matches: false,
+    };
     for l in line1..line1 + count1 {
         map.insert(x1, l, 1);
     }
@@ -896,7 +1094,19 @@ fn patience_diff(x1: &mut XdFile, x2: &mut XdFile, flags: u64, line1: i64, count
         return Ok(());
     }
     match map.longest_common_sequence() {
-        Some(first) => stacker::maybe_grow(64 * 1024, 1024 * 1024, || walk_common_sequence(&map, x1, x2, flags, Some(first), line1, count1, line2, count2)),
+        Some(first) => stacker::maybe_grow(64 * 1024, 1024 * 1024, || {
+            walk_common_sequence(
+                &map,
+                x1,
+                x2,
+                flags,
+                Some(first),
+                line1,
+                count1,
+                line2,
+                count2,
+            )
+        }),
         None => fall_back_diff(x1, x2, flags, line1, count1, line2, count2),
     }
 }
@@ -949,7 +1159,13 @@ impl HistIndex {
     }
 
     /// `scanA`: indexes the lines of the first file, last to first.
-    fn scan_a(&mut self, x1: &XdFile, flags: u64, line1: i64, count1: i64) -> Result<(), DiffError> {
+    fn scan_a(
+        &mut self,
+        x1: &XdFile,
+        flags: u64,
+        line1: i64,
+        count1: i64,
+    ) -> Result<(), DiffError> {
         let mut ptr = (line1 + count1 - 1) as u32;
         while line1 <= ptr as i64 {
             let tbl_idx = self.table_hash(x1, ptr);
@@ -974,7 +1190,11 @@ impl HistIndex {
                     return Err(DiffError);
                 }
                 let r = self.pool.len();
-                self.pool.push(HRec { ptr, cnt: 1, next: self.records[tbl_idx] });
+                self.pool.push(HRec {
+                    ptr,
+                    cnt: 1,
+                    next: self.records[tbl_idx],
+                });
                 self.records[tbl_idx] = r;
                 self.line_map[(ptr - self.ptr_shift) as usize] = r;
             }
@@ -984,7 +1204,18 @@ impl HistIndex {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn try_lcs(&mut self, x1: &XdFile, x2: &XdFile, flags: u64, lcs: &mut Region, b_ptr: u32, line1: i64, count1: i64, line2: i64, count2: i64) -> u32 {
+    fn try_lcs(
+        &mut self,
+        x1: &XdFile,
+        x2: &XdFile,
+        flags: u64,
+        lcs: &mut Region,
+        b_ptr: u32,
+        line1: i64,
+        count1: i64,
+        line2: i64,
+        count2: i64,
+    ) -> u32 {
         let mut b_next = b_ptr + 1;
         let end1 = line1 + count1 - 1;
         let end2 = line2 + count2 - 1;
@@ -1010,14 +1241,20 @@ impl HistIndex {
                 let mut ae = as_;
                 let mut be = bs;
                 let mut rc = rcnt;
-                while line1 < as_ as i64 && line2 < bs as i64 && cmp_recs(x1, as_ - 1, x2, bs - 1, flags) {
+                while line1 < as_ as i64
+                    && line2 < bs as i64
+                    && cmp_recs(x1, as_ - 1, x2, bs - 1, flags)
+                {
                     as_ -= 1;
                     bs -= 1;
                     if 1 < rc {
                         rc = rc.min(self.cnt_of(as_));
                     }
                 }
-                while (ae as i64) < end1 && (be as i64) < end2 && cmp_recs(x1, ae + 1, x2, be + 1, flags) {
+                while (ae as i64) < end1
+                    && (be as i64) < end2
+                    && cmp_recs(x1, ae + 1, x2, be + 1, flags)
+                {
                     ae += 1;
                     be += 1;
                     if 1 < rc {
@@ -1028,7 +1265,12 @@ impl HistIndex {
                     b_next = be + 1;
                 }
                 if lcs.end1 - lcs.begin1 < ae - as_ || rc < self.cnt {
-                    *lcs = Region { begin1: as_, end1: ae, begin2: bs, end2: be };
+                    *lcs = Region {
+                        begin1: as_,
+                        end1: ae,
+                        begin2: bs,
+                        end2: be,
+                    };
                     self.cnt = rc;
                 }
                 if np == 0 {
@@ -1053,7 +1295,16 @@ impl HistIndex {
 
 /// `find_lcs`: `Ok(true)` asks for the fall back to Myers.
 #[allow(clippy::too_many_arguments)]
-fn find_lcs(x1: &XdFile, x2: &XdFile, flags: u64, lcs: &mut Region, line1: i64, count1: i64, line2: i64, count2: i64) -> Result<bool, DiffError> {
+fn find_lcs(
+    x1: &XdFile,
+    x2: &XdFile,
+    flags: u64,
+    lcs: &mut Region,
+    line1: i64,
+    count1: i64,
+    line2: i64,
+    count2: i64,
+) -> Result<bool, DiffError> {
     let table_bits = hashbits(count1 as u32);
     let mut index = HistIndex {
         records: vec![NONE; 1 << table_bits],
@@ -1074,7 +1325,15 @@ fn find_lcs(x1: &XdFile, x2: &XdFile, flags: u64, lcs: &mut Region, line1: i64, 
     Ok(index.has_common && MAX_CHAIN_LENGTH < index.cnt)
 }
 
-fn histogram_diff(x1: &mut XdFile, x2: &mut XdFile, flags: u64, mut line1: i64, mut count1: i64, mut line2: i64, mut count2: i64) -> Result<(), DiffError> {
+fn histogram_diff(
+    x1: &mut XdFile,
+    x2: &mut XdFile,
+    flags: u64,
+    mut line1: i64,
+    mut count1: i64,
+    mut line2: i64,
+    mut count2: i64,
+) -> Result<(), DiffError> {
     loop {
         if count1 <= 0 && count2 <= 0 {
             return Ok(());
@@ -1096,7 +1355,17 @@ fn histogram_diff(x1: &mut XdFile, x2: &mut XdFile, flags: u64, mut line1: i64, 
             mark(x2, line2, count2);
             return Ok(());
         }
-        stacker::maybe_grow(64 * 1024, 1024 * 1024, || histogram_diff(x1, x2, flags, line1, lcs.begin1 as i64 - line1, line2, lcs.begin2 as i64 - line2))?;
+        stacker::maybe_grow(64 * 1024, 1024 * 1024, || {
+            histogram_diff(
+                x1,
+                x2,
+                flags,
+                line1,
+                lcs.begin1 as i64 - line1,
+                line2,
+                lcs.begin2 as i64 - line2,
+            )
+        })?;
         count1 = line1 + count1 - 1 - lcs.end1 as i64;
         line1 = lcs.end1 as i64 + 1;
         count2 = line2 + count2 - 1 - lcs.end2 as i64;
@@ -1140,8 +1409,19 @@ struct Measure {
 }
 
 fn measure_split(x: &XdFile, split: i64) -> Measure {
-    let (end_of_file, indent) = if split >= x.nrec() { (true, -1) } else { (false, get_indent(x.line(split))) };
-    let mut m = Measure { end_of_file, indent, pre_blank: 0, pre_indent: -1, post_blank: 0, post_indent: -1 };
+    let (end_of_file, indent) = if split >= x.nrec() {
+        (true, -1)
+    } else {
+        (false, get_indent(x.line(split)))
+    };
+    let mut m = Measure {
+        end_of_file,
+        indent,
+        pre_blank: 0,
+        pre_indent: -1,
+        post_blank: 0,
+        post_indent: -1,
+    };
     let mut i = split - 1;
     while i >= 0 {
         m.pre_indent = get_indent(x.line(i));
@@ -1202,23 +1482,40 @@ fn score_add_split(m: &Measure, s: &mut Score) {
     let total_blank = m.pre_blank + post_blank;
     s.penalty += TOTAL_BLANK_WEIGHT * total_blank;
     s.penalty += POST_BLANK_WEIGHT * post_blank;
-    let indent = if m.indent != -1 { m.indent } else { m.post_indent };
+    let indent = if m.indent != -1 {
+        m.indent
+    } else {
+        m.post_indent
+    };
     let any_blanks = total_blank != 0;
     s.effective_indent += indent;
     if indent == -1 || m.pre_indent == -1 || indent == m.pre_indent {
     } else if indent > m.pre_indent {
-        s.penalty += if any_blanks { RELATIVE_INDENT_WITH_BLANK_PENALTY } else { RELATIVE_INDENT_PENALTY };
+        s.penalty += if any_blanks {
+            RELATIVE_INDENT_WITH_BLANK_PENALTY
+        } else {
+            RELATIVE_INDENT_PENALTY
+        };
     } else if m.post_indent != -1 && m.post_indent > indent {
         // Likely the start of a block.
-        s.penalty += if any_blanks { RELATIVE_OUTDENT_WITH_BLANK_PENALTY } else { RELATIVE_OUTDENT_PENALTY };
+        s.penalty += if any_blanks {
+            RELATIVE_OUTDENT_WITH_BLANK_PENALTY
+        } else {
+            RELATIVE_OUTDENT_PENALTY
+        };
     } else {
         // Likely the end of a block.
-        s.penalty += if any_blanks { RELATIVE_DEDENT_WITH_BLANK_PENALTY } else { RELATIVE_DEDENT_PENALTY };
+        s.penalty += if any_blanks {
+            RELATIVE_DEDENT_WITH_BLANK_PENALTY
+        } else {
+            RELATIVE_DEDENT_PENALTY
+        };
     }
 }
 
 fn score_cmp(s1: &Score, s2: &Score) -> i32 {
-    let cmp_indents = (s1.effective_indent > s2.effective_indent) as i32 - ((s1.effective_indent < s2.effective_indent) as i32);
+    let cmp_indents = (s1.effective_indent > s2.effective_indent) as i32
+        - ((s1.effective_indent < s2.effective_indent) as i32);
     INDENT_WEIGHT * cmp_indents + (s1.penalty - s2.penalty)
 }
 
@@ -1325,10 +1622,15 @@ fn change_compact(x: &mut XdFile, xo: &XdFile, flags: u64) {
             } else if end_matching_other != -1 {
                 while go.end == go.start {
                     assert!(group_slide_up(x, &mut g, flags), "match disappeared");
-                    assert!(group_previous(xo, &mut go), "group sync broken sliding to match");
+                    assert!(
+                        group_previous(xo, &mut go),
+                        "group sync broken sliding to match"
+                    );
                 }
             } else if flags & INDENT_HEURISTIC != 0 {
-                let mut shift = earliest_end.max(g.end - groupsize - 1).max(g.end - INDENT_HEURISTIC_MAX_SLIDING);
+                let mut shift = earliest_end
+                    .max(g.end - groupsize - 1)
+                    .max(g.end - INDENT_HEURISTIC_MAX_SLIDING);
                 let mut best_shift = -1;
                 let mut best_score = Score::default();
                 while shift <= g.end {
@@ -1343,14 +1645,20 @@ fn change_compact(x: &mut XdFile, xo: &XdFile, flags: u64) {
                 }
                 while g.end > best_shift {
                     assert!(group_slide_up(x, &mut g, flags), "best shift unreached");
-                    assert!(group_previous(xo, &mut go), "group sync broken sliding to blank line");
+                    assert!(
+                        group_previous(xo, &mut go),
+                        "group sync broken sliding to blank line"
+                    );
                 }
             }
         }
         if !group_next(x, &mut g) {
             break;
         }
-        assert!(group_next(xo, &mut go), "group sync broken moving to next group");
+        assert!(
+            group_next(xo, &mut go),
+            "group sync broken moving to next group"
+        );
     }
     assert!(!group_next(xo, &mut go), "group sync broken at end of file");
 }
@@ -1375,9 +1683,16 @@ pub fn diff(a: &[u8], b: &[u8], flags: u64) -> Result<Vec<Hunk>, DiffError> {
             while x2.chg(i2) {
                 i2 += 1;
             }
-            let ignore = flags & IGNORE_BLANK_LINES != 0 && (s1..i1).all(|i| blankline(x1.line(i), flags)) && (s2..i2).all(|i| blankline(x2.line(i), flags));
+            let ignore = flags & IGNORE_BLANK_LINES != 0
+                && (s1..i1).all(|i| blankline(x1.line(i), flags))
+                && (s2..i2).all(|i| blankline(x2.line(i), flags));
             if !ignore {
-                hunks.push(Hunk { start_a: s1 as usize, count_a: (i1 - s1) as usize, start_b: s2 as usize, count_b: (i2 - s2) as usize });
+                hunks.push(Hunk {
+                    start_a: s1 as usize,
+                    count_a: (i1 - s1) as usize,
+                    start_b: s2 as usize,
+                    count_b: (i2 - s2) as usize,
+                });
             }
         } else {
             i1 += 1;

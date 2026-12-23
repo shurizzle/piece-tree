@@ -10,20 +10,21 @@ use super::{
 use crate::editor::Editor;
 
 /// The window-local options of Neovim and the value a new window has (`tools/probe_winopts.vim`).
-static WINOPTS: std::sync::LazyLock<Vec<(&'static str, Result<i64, String>)>> = std::sync::LazyLock::new(|| {
-    include_str!("winopts.table")
-        .lines()
-        .filter(|l| !l.starts_with('"'))
-        .filter_map(|l| {
-            let (k, v) = l.split_once('=')?;
-            let v = match v.strip_prefix('\'') {
-                Some(s) => Err(s.strip_suffix('\'')?.replace("''", "'")),
-                None => Ok(v.parse().ok()?),
-            };
-            Some((k, v))
-        })
-        .collect()
-});
+static WINOPTS: std::sync::LazyLock<Vec<(&'static str, Result<i64, String>)>> =
+    std::sync::LazyLock::new(|| {
+        include_str!("winopts.table")
+            .lines()
+            .filter(|l| !l.starts_with('"'))
+            .filter_map(|l| {
+                let (k, v) = l.split_once('=')?;
+                let v = match v.strip_prefix('\'') {
+                    Some(s) => Err(s.strip_suffix('\'')?.replace("''", "'")),
+                    None => Ok(v.parse().ok()?),
+                };
+                Some((k, v))
+            })
+            .collect()
+    });
 
 impl Editor {
     /// `get_winbuf_options(false)`: a Dictionary of every window-local option of the current window. rim has a part of them: those
@@ -43,7 +44,14 @@ impl Editor {
 
     /// `get_var_from` for `w:` and `t:`: window `win` of tab page `tp` (none when not found) made current while the variable or
     /// option is read; the default (or an empty String) when there is none.
-    fn get_var_from(&mut self, varname: Option<String>, def: Option<&Value>, tab: bool, tp: Option<usize>, win: Option<usize>) -> Value {
+    fn get_var_from(
+        &mut self,
+        varname: Option<String>,
+        def: Option<&Value>,
+        tab: bool,
+        tp: Option<usize>,
+        win: Option<usize>,
+    ) -> Value {
         let found = match (varname, tp, win) {
             (Some(name), Some(tp), Some(id)) => self.with_tab_window(tp, id, |e| {
                 if !tab && let Some(opt) = name.strip_prefix('&') {
@@ -53,7 +61,11 @@ impl Editor {
                     e.opts_in();
                     return e.buf.opts.lookup(opt);
                 }
-                let vars = if tab { e.tab_vars.clone() } else { e.win.vars.clone() };
+                let vars = if tab {
+                    e.tab_vars.clone()
+                } else {
+                    e.win.vars.clone()
+                };
                 if name.is_empty() {
                     return Some(Value::Dict(vars));
                 }
@@ -95,7 +107,9 @@ impl Editor {
         let win = find_win_by_nr_tp(self, &a[off], tp);
         let varname = self.str_chk(&a[off + 1]);
         let value = a[off + 2].clone();
-        let (Some(id), Some(name)) = (win, varname) else { return };
+        let (Some(id), Some(name)) = (win, varname) else {
+            return;
+        };
         let tp = self.tab_of_win(id).unwrap_or(tp);
         self.with_tab_window(tp, id, |e| {
             if let Some(opt) = name.strip_prefix('&') {
@@ -148,7 +162,9 @@ pub(super) fn f_settabvar(e: &mut Editor, a: &[Value]) -> Value {
     let n = e.nr_chk(&a[0]).map_or(-1, |n| i64::from(n as i32));
     let tp = e.find_tabpage(n);
     let varname = e.str_chk(&a[1]);
-    let (Some(name), Some(tp)) = (varname, tp) else { return int(0) };
+    let (Some(name), Some(tp)) = (varname, tp) else {
+        return int(0);
+    };
     let (save, save_lu) = (e.tabs[e.cur_tab].handle, e.lastused_tab);
     e.goto_tabpage_tp(tp, false, false);
     if let Err(m) = e.set_var(&format!("t:{name}"), a[2].clone()) {
@@ -166,11 +182,18 @@ pub(super) fn f_settabvar(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `tabpagenr([{arg}])`: `$` is the last tab page, `#` the one used before (0 for none).
 pub(super) fn f_tabpagenr(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(v) = a.first() else { return int(e.cur_tabnr() as i64) };
-    let Some(arg) = e.str_chk(v) else { return int(0) };
+    let Some(v) = a.first() else {
+        return int(e.cur_tabnr() as i64);
+    };
+    let Some(arg) = e.str_chk(v) else {
+        return int(0);
+    };
     match arg.as_str() {
         "$" => int(e.tab_count() as i64),
-        "#" => int(e.lastused_tab.and_then(|h| e.tab_by_handle(h)).map_or(0, |i| i as i64 + 1)),
+        "#" => int(e
+            .lastused_tab
+            .and_then(|h| e.tab_by_handle(h))
+            .map_or(0, |i| i as i64 + 1)),
         _ => {
             e.error(format!("E15: Invalid expression: \"{arg}\""));
             int(0)
@@ -181,7 +204,9 @@ pub(super) fn f_tabpagenr(e: &mut Editor, a: &[Value]) -> Value {
 /// `tabpagewinnr({tabnr} [, {arg}])`: `winnr()` in the tab page (`get_winnr(tp, arg)`).
 pub(super) fn f_tabpagewinnr(e: &mut Editor, a: &[Value]) -> Value {
     let n = i64::from(e.nr(&a[0]) as i32);
-    let Some(tp) = e.find_tabpage(n) else { return int(0) };
+    let Some(tp) = e.find_tabpage(n) else {
+        return int(0);
+    };
     let cur = e.tab_curwin(tp);
     e.with_tab_window(tp, cur, |e| f_winnr(e, &a[1..]))
 }
@@ -198,7 +223,12 @@ pub(super) fn f_tabpagebuflist(e: &mut Editor, a: &[Value]) -> Value {
         }
         None => e.cur_tab,
     };
-    Value::list(e.tab_win_list(tp).into_iter().map(|w| int(e.win_buf(w) as i64)).collect())
+    Value::list(
+        e.tab_win_list(tp)
+            .into_iter()
+            .map(|w| int(e.win_buf(w) as i64))
+            .collect(),
+    )
 }
 
 /// `gettabinfo([{tabnr}])`.
@@ -220,7 +250,15 @@ pub(super) fn f_gettabinfo(e: &mut Editor, a: &[Value]) -> Value {
         }
         let mut d = DictMap::new();
         d.insert("tabnr".into(), int(i as i64 + 1));
-        d.insert("windows".into(), Value::list(e.tab_win_list(i).into_iter().map(|w| int(w as i64)).collect()));
+        d.insert(
+            "windows".into(),
+            Value::list(
+                e.tab_win_list(i)
+                    .into_iter()
+                    .map(|w| int(w as i64))
+                    .collect(),
+            ),
+        );
         d.insert("variables".into(), Value::Dict(e.tab_vars_of(i)));
         out.push(Value::dict(d));
     }
@@ -230,7 +268,11 @@ pub(super) fn f_gettabinfo(e: &mut Editor, a: &[Value]) -> Value {
 /// `win_id2win({winid})`: its number in the current tab page, 0 for none.
 pub(super) fn f_win_id2win(e: &mut Editor, a: &[Value]) -> Value {
     let id = i64::from(e.nr(&a[0]) as i32);
-    int(e.winnr_list().iter().position(|&w| w as i64 == id).map_or(0, |i| i as i64 + 1))
+    int(e
+        .winnr_list()
+        .iter()
+        .position(|&w| w as i64 == id)
+        .map_or(0, |i| i as i64 + 1))
 }
 
 /// `win_id2tabwin({winid})`: `[tabnr, winnr]`, `[0, 0]` for none.
@@ -243,7 +285,11 @@ pub(super) fn f_win_id2tabwin(e: &mut Editor, a: &[Value]) -> Value {
             let has = e.win_has_winnr_tp(w, i);
             nr += i64::from(has);
             if w as i64 == id {
-                return Value::list(if has { vec![int(i as i64 + 1), int(nr)] } else { vec![int(0), int(0)] });
+                return Value::list(if has {
+                    vec![int(i as i64 + 1), int(nr)]
+                } else {
+                    vec![int(0), int(0)]
+                });
             }
         }
     }
@@ -254,16 +300,31 @@ pub(super) fn f_win_id2tabwin(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_win_findbuf(e: &mut Editor, a: &[Value]) -> Value {
     let nr = i64::from(e.nr(&a[0]) as i32);
     let ids: Vec<usize> = (0..e.tab_count()).flat_map(|i| e.tab_win_list(i)).collect();
-    Value::list(ids.into_iter().filter(|&w| e.win_buf(w) as i64 == nr).map(|w| int(w as i64)).collect())
+    Value::list(
+        ids.into_iter()
+            .filter(|&w| e.win_buf(w) as i64 == nr)
+            .map(|w| int(w as i64))
+            .collect(),
+    )
 }
 
 /// `win_execute({id}, {command} [, {silent}])`: `execute()` with the window current; an empty String for no such window.
 pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     let id = i64::from(e.nr(&a[0]) as i32);
-    let Some(id) = win_id(e, id) else { return Value::Str("".into()) };
+    let Some(id) = win_id(e, id) else {
+        return Value::Str("".into());
+    };
     // `win_execute_before`: the directory is saved when a local one is involved (the command may `:lcd`), and put back after.
-    let local = |e: &Editor, w: usize| if w == e.win.id { e.win.localdir.is_some() } else { e.windows.iter().any(|x| x.id == w && x.localdir.is_some()) };
-    let cwd = (id != e.win.id && (local(e, e.win.id) || local(e, id))).then(crate::editor::buffers::cwd).flatten();
+    let local = |e: &Editor, w: usize| {
+        if w == e.win.id {
+            e.win.localdir.is_some()
+        } else {
+            e.windows.iter().any(|x| x.id == w && x.localdir.is_some())
+        }
+    };
+    let cwd = (id != e.win.id && (local(e, e.win.id) || local(e, id)))
+        .then(crate::editor::buffers::cwd)
+        .flatten();
     // `kCtxKeepCwd`: a `:lcd` of the command is undone for the current window (`ctx_localdirs_restore`).
     let entry_cwd = (id != e.win.id).then(crate::editor::buffers::cwd).flatten();
     let tp = e.tab_of_win(id).unwrap_or(e.cur_tab);
@@ -289,14 +350,18 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `win_screenpos({nr})`: the screen row and column of the window, `[0, 0]` for none.
 pub(super) fn f_win_screenpos(e: &mut Editor, a: &[Value]) -> Value {
-    let pos = find_win_by_nr_or_id(e, &a[0]).and_then(|id| e.win_box(id)).map_or((0, 0), |r| (r.0 + 1, r.1 + 1));
+    let pos = find_win_by_nr_or_id(e, &a[0])
+        .and_then(|id| e.win_box(id))
+        .map_or((0, 0), |r| (r.0 + 1, r.1 + 1));
     Value::list(vec![int(pos.0), int(pos.1)])
 }
 
 /// `win_move_separator({nr}, {offset})` (`vsep`) and `win_move_statusline({nr}, {offset})`: the separator or the status row of the
 /// window moves as a drag of the mouse moves it; 0 for no window.
 fn win_move(e: &mut Editor, a: &[Value], vsep: bool) -> Value {
-    let Some(id) = find_win_by_nr_or_id(e, &a[0]).filter(|&id| e.aucmd_win != Some(id)) else { return int(0) };
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]).filter(|&id| e.aucmd_win != Some(id)) else {
+        return int(0);
+    };
     let offset = e.nr_chk(&a[1]).unwrap_or(0) as i32;
     e.win_drag(id, vsep, offset as isize);
     int(1)
@@ -334,11 +399,19 @@ pub(super) fn f_win_splitmove(e: &mut Editor, a: &[Value]) -> Value {
         };
         let (v, rb, sz) = {
             let d = d.borrow();
-            (d.get("vertical").cloned(), d.get("rightbelow").cloned(), d.get("size").cloned())
+            (
+                d.get("vertical").cloned(),
+                d.get("rightbelow").cloned(),
+                d.get("size").cloned(),
+            )
         };
         vertical = v.is_some_and(|v| e.nr_chk(&v).unwrap_or(0) != 0);
         if let Some(rb) = rb {
-            flags = if e.nr_chk(&rb).unwrap_or(0) != 0 { WSP_BELOW } else { WSP_ABOVE };
+            flags = if e.nr_chk(&rb).unwrap_or(0) != 0 {
+                WSP_BELOW
+            } else {
+                WSP_ABOVE
+            };
         }
         size = sz.map_or(0, |v| e.nr_chk(&v).unwrap_or(0) as i32).max(0) as usize;
     }
@@ -354,7 +427,11 @@ pub(super) fn f_win_splitmove(e: &mut Editor, a: &[Value]) -> Value {
     }
     // Autocommands may have gone elsewhere or closed the window.
     let r = if e.win.id == target && e.win_list().contains(&wp) {
-        if e.win_splitmove(wp, size, flags, vertical) { 0 } else { -1 }
+        if e.win_splitmove(wp, size, flags, vertical) {
+            0
+        } else {
+            -1
+        }
     } else {
         e.error("E855: Autocommands caused command to abort");
         -1
@@ -374,7 +451,10 @@ pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
             // `w_height` (the window bar is in it, the status row is not) and `w_width`.
             let (h, w) = match e.window_by_id(id).and_then(|x| x.float) {
                 Some(g) => (g.height, g.width),
-                None => rects.iter().find(|(w, _)| *w == id).map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w)),
+                None => rects
+                    .iter()
+                    .find(|(w, _)| *w == id)
+                    .map_or((0, 0), |(_, r)| (r.h.saturating_sub(1), r.w)),
             };
             out.push_str(&format!(":{}resize {h}|vert :{}resize {w}|", i + 1, i + 1));
         }
@@ -384,25 +464,38 @@ pub(super) fn f_winrestcmd(e: &mut Editor, _: &[Value]) -> Value {
 
 /// `getmousepos()`.
 pub(super) fn f_getmousepos(e: &mut Editor, _: &[Value]) -> Value {
-    Value::dict(e.getmousepos().into_iter().map(|(k, v)| (k.into(), int(v))).collect())
+    Value::dict(
+        e.getmousepos()
+            .into_iter()
+            .map(|(k, v)| (k.into(), int(v)))
+            .collect(),
+    )
 }
 
 /// `screenrow()` and `screencol()`: `ui_current_row()`/`ui_current_col()` of the cursor's grid, from 1: for a float the
 /// cell in its own grid (`grid_adjust`: the border and the window bar are added, the row and column of the float are not).
 pub(super) fn f_screenrow(e: &mut Editor, _: &[Value]) -> Value {
-    let top = e.window_by_id(e.win.id).and_then(|w| w.float).map_or(0, |g| g.row.max(0) as usize);
+    let top = e
+        .window_by_id(e.win.id)
+        .and_then(|w| w.float)
+        .map_or(0, |g| g.row.max(0) as usize);
     int(e.cursor_cell.1.saturating_sub(top) as i64 + 1)
 }
 
 pub(super) fn f_screencol(e: &mut Editor, _: &[Value]) -> Value {
-    let left = e.window_by_id(e.win.id).and_then(|w| w.float).map_or(0, |g| g.col.max(0) as usize);
+    let left = e
+        .window_by_id(e.win.id)
+        .and_then(|w| w.float)
+        .map_or(0, |g| g.col.max(0) as usize);
     int(e.cursor_cell.0.saturating_sub(left) as i64 + 1)
 }
 
 /// `screenpos({winid}, {lnum}, {col})`: where the char is on the screen (`textpos2screenpos`); `E966` past the last line.
 pub(super) fn f_screenpos(e: &mut Editor, a: &[Value]) -> Value {
     let mut d = DictMap::new();
-    let Some(id) = find_win_by_nr_or_id(e, &a[0]) else { return Value::dict(d) };
+    let Some(id) = find_win_by_nr_or_id(e, &a[0]) else {
+        return Value::dict(d);
+    };
     let lnum = i64::from(e.nr(&a[1]) as i32);
     let col = (i64::from(e.nr(&a[2]) as i32) - 1).max(0) as usize;
     let count = e.with_window(id, |e| e.line_count()) as i64;
@@ -411,7 +504,12 @@ pub(super) fn f_screenpos(e: &mut Editor, a: &[Value]) -> Value {
         return Value::dict(d);
     }
     let (row, scol, ccol, ecol) = e.textpos2screenpos(id, lnum, col);
-    for (k, v) in [("row", row), ("col", scol), ("curscol", ccol), ("endcol", ecol)] {
+    for (k, v) in [
+        ("row", row),
+        ("col", scol),
+        ("curscol", ccol),
+        ("endcol", ecol),
+    ] {
         d.insert(k.into(), int(v));
     }
     Value::dict(d)

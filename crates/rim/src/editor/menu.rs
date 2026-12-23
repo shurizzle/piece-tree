@@ -96,10 +96,22 @@ pub(super) fn cmd_modes(cmd: &str, bang: bool) -> (u32, Remap, bool) {
         Some('n') if !rest.starts_with('o') => NORMAL,
         _ => {
             rest = cmd;
-            if bang { INSERT | CMDLINE } else { NORMAL | VISUAL | SELECT | OP_PENDING }
+            if bang {
+                INSERT | CMDLINE
+            } else {
+                NORMAL | VISUAL | SELECT | OP_PENDING
+            }
         }
     };
-    (modes, if rest.starts_with('n') { Remap::None } else { Remap::Yes }, rest.starts_with('u'))
+    (
+        modes,
+        if rest.starts_with('n') {
+            Remap::None
+        } else {
+            Remap::Yes
+        },
+        rest.starts_with('u'),
+    )
 }
 
 /// `get_menu_mode_str`: what `menu_info()` calls the modes.
@@ -117,7 +129,16 @@ pub(super) fn mode_str(modes: u32) -> &'static str {
     if modes & (VISUAL | SELECT) == VISUAL | SELECT {
         return "v";
     }
-    for (bit, s) in [(VISUAL, "x"), (SELECT, "s"), (OP_PENDING, "o"), (INSERT, "i"), (TERMINAL, "tl"), (CMDLINE, "c"), (NORMAL, "n"), (TIP, "t")] {
+    for (bit, s) in [
+        (VISUAL, "x"),
+        (SELECT, "s"),
+        (OP_PENDING, "o"),
+        (INSERT, "i"),
+        (TERMINAL, "tl"),
+        (CMDLINE, "c"),
+        (NORMAL, "n"),
+        (TIP, "t"),
+    ] {
         if modes & bit != 0 {
             return s;
         }
@@ -186,7 +207,10 @@ fn is_popup(name: &str) -> bool {
 
 /// `menu_is_menubar`: a name that can be in the menu bar.
 fn is_menubar(name: &str) -> bool {
-    !is_popup(name) && !name.starts_with("ToolBar") && !name.starts_with("WinBar") && !name.starts_with(']')
+    !is_popup(name)
+        && !name.starts_with("ToolBar")
+        && !name.starts_with("WinBar")
+        && !name.starts_with(']')
 }
 
 /// `menu_is_separator`: a name that starts and ends with `-`.
@@ -219,7 +243,10 @@ fn translate_tab(arg: &str) -> (String, &str) {
             let n = arg[i..].chars().next().unwrap_or(' ');
             path.push(n);
             i += n.len_utf8();
-        } else if arg.get(i..i + 5).is_some_and(|t| t.eq_ignore_ascii_case("<TAB>")) {
+        } else if arg
+            .get(i..i + 5)
+            .is_some_and(|t| t.eq_ignore_ascii_case("<TAB>"))
+        {
             path.push('\t');
             i += 5;
         } else {
@@ -250,11 +277,17 @@ fn find_in<'a>(root: &'a [Menu], path: &[usize]) -> Option<&'a Menu> {
 
 /// `menutrans_lookup`: the translation of the name, as it is or without its `&`.
 fn trans_lookup(trans: &[(String, String, String)], name: &str) -> Option<String> {
-    if let Some((_, _, to)) = trans.iter().find(|(from, _, _)| from.eq_ignore_ascii_case(name)) {
+    if let Some((_, _, to)) = trans
+        .iter()
+        .find(|(from, _, _)| from.eq_ignore_ascii_case(name))
+    {
         return Some(to.clone());
     }
     let dname = menu_text(name).0;
-    trans.iter().find(|(_, noamp, _)| noamp.eq_ignore_ascii_case(&dname)).map(|(_, _, to)| to.clone())
+    trans
+        .iter()
+        .find(|(_, noamp, _)| noamp.eq_ignore_ascii_case(&dname))
+        .map(|(_, _, to)| to.clone())
 }
 
 const E_NOT_SUBMENU: &str = "E327: Part of menu-item path is not sub-menu";
@@ -271,7 +304,9 @@ impl Menus {
         let (mut name, mut path) = (path_name.to_string(), Vec::new());
         while !name.is_empty() {
             let (part, rest) = name_skip(&name);
-            let Some(i) = list.iter().position(|m| name_equal(&part, m)) else { return Err(e_no_menu(&part)) };
+            let Some(i) = list.iter().position(|m| name_equal(&part, m)) else {
+                return Err(e_no_menu(&part));
+            };
             let m = &list[i];
             if !rest.is_empty() && m.children.is_empty() {
                 return Err(E_NOT_SUBMENU.into());
@@ -317,9 +352,16 @@ impl Menus {
         let mut name = path_name.to_string();
         while !name.is_empty() {
             let (part, rest) = name_skip(&name);
-            let Some(m) = list.iter().find(|m| name_equal(&part, m)) else { break };
+            let Some(m) = list.iter().find(|m| name_equal(&part, m)) else {
+                break;
+            };
             if m.children.is_empty() {
-                return Err(if rest.is_empty() { "E336: Menu path must lead to a sub-menu" } else { E_NOT_SUBMENU }.into());
+                return Err(if rest.is_empty() {
+                    "E336: Menu path must lead to a sub-menu"
+                } else {
+                    E_NOT_SUBMENU
+                }
+                .into());
             }
             if rest.is_empty() {
                 return Ok(m);
@@ -335,12 +377,17 @@ impl Menus {
         let mut name = path_name.to_string();
         // No name at all is the first menu.
         if name.is_empty() {
-            return self.root.first().ok_or_else(|| vec![format!("E334: Menu not found: {path_name}")]);
+            return self
+                .root
+                .first()
+                .ok_or_else(|| vec![format!("E334: Menu not found: {path_name}")]);
         }
         loop {
             let (part, rest) = name_skip(&name);
             let not_found = format!("E334: Menu not found: {path_name}");
-            let Some(m) = list.iter().find(|m| name_equal(&part, m)) else { return Err(vec![not_found]) };
+            let Some(m) = list.iter().find(|m| name_equal(&part, m)) else {
+                return Err(vec![not_found]);
+            };
             if rest.is_empty() && !m.children.is_empty() {
                 return Err(vec!["E333: Menu path must lead to a menu item".into()]);
             }
@@ -355,13 +402,24 @@ impl Menus {
     }
 
     /// `add_menu_path`: adds the item for the modes, or changes it; the `PopUp` ones are done by the caller.
-    fn add(&mut self, menu_path: &str, modes: u32, noremap: Remap, silent: bool, pri: &[i64; MENUDEPTH + 1], call: &Keys) -> Res<()> {
+    fn add(
+        &mut self,
+        menu_path: &str,
+        modes: u32,
+        noremap: Remap,
+        silent: bool,
+        pri: &[i64; MENUDEPTH + 1],
+        call: &Keys,
+    ) -> Res<()> {
         let mut path: Vec<usize> = Vec::new();
         let result = self.add_in(menu_path, modes, noremap, silent, pri, call, &mut path);
         if result.is_err() {
             // An empty sub-menu that was made before the error goes away, and the ones above it that are empty then.
             while let Some(&i) = path.last() {
-                if !list_at(&mut self.root, &path[..path.len() - 1])[i].children.is_empty() {
+                if !list_at(&mut self.root, &path[..path.len() - 1])[i]
+                    .children
+                    .is_empty()
+                {
                     break;
                 }
                 path.pop();
@@ -372,7 +430,16 @@ impl Menus {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn add_in(&mut self, menu_path: &str, modes: u32, noremap: Remap, silent: bool, pri: &[i64; MENUDEPTH + 1], call: &Keys, path: &mut Vec<usize>) -> Res<()> {
+    fn add_in(
+        &mut self,
+        menu_path: &str,
+        modes: u32,
+        noremap: Remap,
+        silent: bool,
+        pri: &[i64; MENUDEPTH + 1],
+        call: &Keys,
+        path: &mut Vec<usize>,
+    ) -> Res<()> {
         let amenu = modes & (NORMAL | INSERT) == NORMAL | INSERT;
         let mut rest = menu_path.to_string();
         let mut pri_idx = 0;
@@ -447,7 +514,9 @@ impl Menus {
                 pri_idx += 1;
             }
         }
-        let Some(&last) = path.last() else { return Ok(()) };
+        let Some(&last) = path.last() else {
+            return Ok(());
+        };
         let menu = &mut list_at(&mut self.root, &path[..path.len() - 1])[last];
         for i in 0..MODES {
             if modes & (1 << i) == 0 {
@@ -455,7 +524,9 @@ impl Menus {
             }
             // `:amenu` makes the item work from every mode: the commands that cannot are left first.
             let (c, d) = match 1 << i {
-                VISUAL | SELECT | OP_PENDING | CMDLINE if amenu && !call.is_empty() => (Some(CTRL_C), None),
+                VISUAL | SELECT | OP_PENDING | CMDLINE if amenu && !call.is_empty() => {
+                    (Some(CTRL_C), None)
+                }
                 INSERT if amenu && !call.is_empty() => (Some(CTRL_BSL), Some(CTRL_O)),
                 _ => (None, None),
             };
@@ -547,7 +618,9 @@ impl Menus {
             }
         }
         if !part.is_empty() {
-            let Some(i) = found else { return fail(e_no_menu(&part)) };
+            let Some(i) = found else {
+                return fail(e_no_menu(&part));
+            };
             // The modes of the item are what its children have left.
             let m = &mut list[i];
             m.modes &= !modes;
@@ -564,7 +637,13 @@ impl Menus {
     }
 
     /// `show_menus_recursive`: the lines that list `menu`, or all the menus when there is none.
-    fn show_rec(menu: Option<&Menu>, children: &[Menu], modes: u32, depth: usize, out: &mut Vec<String>) {
+    fn show_rec(
+        menu: Option<&Menu>,
+        children: &[Menu],
+        modes: u32,
+        depth: usize,
+        out: &mut Vec<String>,
+    ) {
         if let Some(m) = menu {
             if m.modes & modes == 0 {
                 return;
@@ -588,7 +667,11 @@ impl Menus {
                         Remap::Yes => ' ',
                     });
                     row.push(if m.silent[bit] { 's' } else { ' ' });
-                    row.push(if m.modes & m.enabled & (1 << bit) == 0 { '-' } else { ' ' });
+                    row.push(if m.modes & m.enabled & (1 << bit) == 0 {
+                        '-'
+                    } else {
+                        ' '
+                    });
                     row.push(' ');
                     match m.strings[bit].as_deref() {
                         Some(keys) if !keys.is_empty() => row.push_str(&display_keys(keys, false)),
@@ -620,7 +703,14 @@ impl Editor {
     }
 
     /// `:menu` and the commands like it (`ex_menu`). `cmd` is the name of the command, `line2` its range (the priority).
-    pub(super) fn ex_menu(&mut self, cmd: &str, bang: bool, addr_count: u32, line2: i64, arg: &str) -> Res<()> {
+    pub(super) fn ex_menu(
+        &mut self,
+        cmd: &str,
+        bang: bool,
+        addr_count: u32,
+        line2: i64,
+        arg: &str,
+    ) -> Res<()> {
         let (modes, mut noremap, unmenu) = cmd_modes(cmd, bang);
         let mut arg = arg;
         let mut silent = false;
@@ -658,7 +748,10 @@ impl Editor {
         // Priorities: digits and dots before a blank.
         let mut pri = [500i64; MENUDEPTH + 1];
         pri[MENUDEPTH] = -1;
-        let numeric = arg.chars().take_while(|c| c.is_ascii_digit() || *c == '.').count();
+        let numeric = arg
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .count();
         if arg[numeric..].starts_with([' ', '\t']) {
             let mut r = arg;
             let mut i = 0;
@@ -698,7 +791,16 @@ impl Editor {
         if !map_to.is_empty() && (unmenu || enable.is_some()) {
             return Err(format!("E488: Trailing characters: {map_to}"));
         }
-        let popup = |path: &str| if is_popup(path) { (0..TIP_INDEX).filter(|i| modes & (1 << i) != 0).map(|i| popup_mode_name(path, i)).collect() } else { Vec::new() };
+        let popup = |path: &str| {
+            if is_popup(path) {
+                (0..TIP_INDEX)
+                    .filter(|i| modes & (1 << i) != 0)
+                    .map(|i| popup_mode_name(path, i))
+                    .collect()
+            } else {
+                Vec::new()
+            }
+        };
         if let Some(on) = enable {
             let path = if menu_path == "*" { "" } else { &menu_path };
             // Each copy gives its own error.
@@ -720,9 +822,19 @@ impl Editor {
         } else if modes & TIP != 0 {
             map_to.chars().map(MKey::ch).collect()
         } else {
-            self.replace_termcodes(map_to, Repl { do_lt: true, from_part: false, special: false, no_simplify: false })?.0
+            self.replace_termcodes(
+                map_to,
+                Repl {
+                    do_lt: true,
+                    from_part: false,
+                    special: false,
+                    no_simplify: false,
+                },
+            )?
+            .0
         };
-        self.menus.add(&menu_path, modes, noremap, silent, &pri, &call)?;
+        self.menus
+            .add(&menu_path, modes, noremap, silent, &pri, &call)?;
         // Each mode has a copy in its own `PopUp` menu (`PopUpn`, `PopUpv`...).
         for p in popup(&menu_path) {
             self.menus.add(&p, modes, noremap, silent, &pri, &call)?;
@@ -746,7 +858,8 @@ impl Editor {
     /// `:menutranslate` (`ex_menutranslate`).
     pub(super) fn ex_menutranslate(&mut self, arg: &str) -> Res<()> {
         if let Some(r) = arg.strip_prefix("clear")
-            && (r.trim_start_matches([' ', '\t']).is_empty() || r.trim_start_matches([' ', '\t']).starts_with(['|', '"']))
+            && (r.trim_start_matches([' ', '\t']).is_empty()
+                || r.trim_start_matches([' ', '\t']).starts_with(['|', '"']))
         {
             self.menus.trans.clear();
             return Ok(());
@@ -784,7 +897,10 @@ impl Editor {
             out
         };
         let from_noamp = menu_text(from).0;
-        let (from, to) = (unescape(&translate_tab(from).0), unescape(&translate_tab(&rest[..to_end]).0));
+        let (from, to) = (
+            unescape(&translate_tab(from).0),
+            unescape(&translate_tab(&rest[..to_end]).0),
+        );
         self.menus.trans.push((from, from_noamp, to));
         Ok(())
     }
@@ -833,10 +949,19 @@ impl Editor {
     }
 
     /// `execute_menu`: runs what the item does in the mode (`from_ex`: for `:emenu`, which may have a range that makes a Visual area).
-    pub(super) fn execute_menu(&mut self, menu: &Menu, mode_idx: Option<usize>, from_ex: bool, range: Option<(i64, i64)>) -> Res<()> {
+    pub(super) fn execute_menu(
+        &mut self,
+        menu: &Menu,
+        mode_idx: Option<usize>,
+        from_ex: bool,
+        range: Option<(i64, i64)>,
+    ) -> Res<()> {
         let mut idx = mode_idx;
         if idx.is_none() {
-            if matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
+            if matches!(
+                self.mode,
+                Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
+            ) {
                 idx = Some(5);
             } else if matches!(self.mode, Mode::Visual(_)) {
                 idx = Some(1);
@@ -848,7 +973,10 @@ impl Editor {
             }
         }
         let idx = idx.unwrap_or(0);
-        match menu.strings[idx].as_ref().filter(|_| menu.modes & (1 << idx) != 0) {
+        match menu.strings[idx]
+            .as_ref()
+            .filter(|_| menu.modes & (1 << idx) != 0)
+        {
             Some(keys) => {
                 // A script runs the keys now; typed, they wait in the typeahead for the commands that follow.
                 if self.current_sctx().0 != 0 || !from_ex {
@@ -859,7 +987,18 @@ impl Editor {
                 Ok(())
             }
             None if from_ex => {
-                let mode = ["Normal", "Visual", "Select", "Op-pending", "Insert", "Cmdline", "Terminal"].get(idx).copied().unwrap_or("Normal");
+                let mode = [
+                    "Normal",
+                    "Visual",
+                    "Select",
+                    "Op-pending",
+                    "Insert",
+                    "Cmdline",
+                    "Terminal",
+                ]
+                .get(idx)
+                .copied()
+                .unwrap_or("Normal");
                 Err(format!("E335: Menu not defined for {mode} mode"))
             }
             None => Ok(()),
@@ -869,7 +1008,10 @@ impl Editor {
     /// The Visual area `:{range}emenu` makes: the one `gv` gives when it has the lines of the range, else the lines.
     fn visual_for_range(&mut self, l1: i64, l2: i64) {
         let last = self.buf.last_visual.map(|(_, a, b)| (a.line, b.line));
-        let (a, b) = (l1.max(1) as usize - 1, (l2.max(1) as usize - 1).min(self.line_count() - 1));
+        let (a, b) = (
+            l1.max(1) as usize - 1,
+            (l2.max(1) as usize - 1).min(self.line_count() - 1),
+        );
         if last.is_some_and(|(x, y)| (x.min(y), x.max(y)) == (a, b)) {
             self.run_keys_untyped(&crate::editor::parse::text_keys("gv"));
             return;
@@ -879,18 +1021,40 @@ impl Editor {
         self.mode = Mode::Visual(super::VKind::Line);
         // The column is `MAXCOL`, which `check_cursor` leaves past the end where Visual mode may be there.
         let len = self.line_chars(b);
-        (self.win.line, self.win.col) = (b, if self.visual_past() { len } else { len.saturating_sub(1) });
+        (self.win.line, self.win.col) = (
+            b,
+            if self.visual_past() {
+                len
+            } else {
+                len.saturating_sub(1)
+            },
+        );
     }
 }
 
 /// The menus Neovim defines for the right button (`_defaults.lua`, "Default menus").
 const DEFAULT_MENUS: &[(&str, &str)] = &[
     ("amenu", "PopUp.Open\\ in\\ web\\ browser  gx"),
-    ("anoremenu", "PopUp.Inspect                 <Cmd>Inspect<CR>"),
-    ("anoremenu", "PopUp.Go\\ to\\ definition      <Cmd>lua vim.lsp.buf.definition()<CR>"),
-    ("anoremenu", "PopUp.Show\\ Diagnostics       <Cmd>lua vim.diagnostic.open_float()<CR>"),
-    ("anoremenu", "PopUp.Show\\ All\\ Diagnostics  <Cmd>lua vim.diagnostic.setqflist()<CR>"),
-    ("anoremenu", "PopUp.Configure\\ Diagnostics  <Cmd>help vim.diagnostic.config()<CR>"),
+    (
+        "anoremenu",
+        "PopUp.Inspect                 <Cmd>Inspect<CR>",
+    ),
+    (
+        "anoremenu",
+        "PopUp.Go\\ to\\ definition      <Cmd>lua vim.lsp.buf.definition()<CR>",
+    ),
+    (
+        "anoremenu",
+        "PopUp.Show\\ Diagnostics       <Cmd>lua vim.diagnostic.open_float()<CR>",
+    ),
+    (
+        "anoremenu",
+        "PopUp.Show\\ All\\ Diagnostics  <Cmd>lua vim.diagnostic.setqflist()<CR>",
+    ),
+    (
+        "anoremenu",
+        "PopUp.Configure\\ Diagnostics  <Cmd>help vim.diagnostic.config()<CR>",
+    ),
     ("anoremenu", "PopUp.-1-                     <Nop>"),
     ("vnoremenu", "PopUp.Cut                     \"+x"),
     ("vnoremenu", "PopUp.Copy                    \"+y"),
@@ -899,13 +1063,25 @@ const DEFAULT_MENUS: &[(&str, &str)] = &[
     ("vnoremenu", "PopUp.Delete                  \"_x"),
     ("nnoremenu", "PopUp.Select\\ All             ggVG"),
     ("vnoremenu", "PopUp.Select\\ All             gg0oG$"),
-    ("inoremenu", "PopUp.Select\\ All             <C-Home><C-O>VG"),
+    (
+        "inoremenu",
+        "PopUp.Select\\ All             <C-Home><C-O>VG",
+    ),
     ("anoremenu", "PopUp.-2-                     <Nop>"),
-    ("anoremenu", "PopUp.How-to\\ disable\\ mouse  <Cmd>help disable-mouse<CR>"),
+    (
+        "anoremenu",
+        "PopUp.How-to\\ disable\\ mouse  <Cmd>help disable-mouse<CR>",
+    ),
 ];
 
 /// What the `MenuPopup` autocommand of `_defaults.lua` does when no language server, diagnostic or URL is there: it disables the items for them.
-const POPUP_DISABLED: &[&str] = &["PopUp.Go\\ to\\ definition", "PopUp.Open\\ in\\ web\\ browser", "PopUp.Show\\ Diagnostics", "PopUp.Show\\ All\\ Diagnostics", "PopUp.Configure\\ Diagnostics"];
+const POPUP_DISABLED: &[&str] = &[
+    "PopUp.Go\\ to\\ definition",
+    "PopUp.Open\\ in\\ web\\ browser",
+    "PopUp.Show\\ Diagnostics",
+    "PopUp.Show\\ All\\ Diagnostics",
+    "PopUp.Configure\\ Diagnostics",
+];
 
 impl Editor {
     /// Defines the menus Neovim starts with.
@@ -926,13 +1102,29 @@ impl Editor {
 impl Editor {
     /// The names `:menu`, `:emenu` and `:popup` complete (`set_context_in_menu_cmd`, `get_menu_name`, `get_menu_names`): the start of the
     /// word in `arg` and the names that follow the menu path before it. None when nothing can be completed there.
-    pub(super) fn menu_complete(&self, cmd: &str, bang: bool, arg: &str, fuzzy: bool, ic: bool) -> Option<(usize, Vec<String>)> {
+    pub(super) fn menu_complete(
+        &self,
+        cmd: &str,
+        bang: bool,
+        arg: &str,
+        fuzzy: bool,
+        ic: bool,
+    ) -> Option<(usize, Vec<String>)> {
         let white = |c: char| c == ' ' || c == '\t';
         // Priorities, `enable` and `disable`.
-        let numeric = arg.chars().take_while(|c| c.is_ascii_digit() || *c == '.').count();
+        let numeric = arg
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .count();
         let mut p = numeric;
         if !arg[p..].starts_with(white) {
-            p = ["enable", "disable"].iter().find(|w| arg.strip_prefix(**w).is_some_and(|r| r.is_empty() || r.starts_with(white))).map_or(0, |w| w.len());
+            p = ["enable", "disable"]
+                .iter()
+                .find(|w| {
+                    arg.strip_prefix(**w)
+                        .is_some_and(|r| r.is_empty() || r.starts_with(white))
+                })
+                .map_or(0, |w| w.len());
         }
         p += arg[p..].len() - arg[p..].trim_start_matches(white).len();
         let (start, mut after_dot) = (p, p);
@@ -976,11 +1168,23 @@ impl Editor {
             name = rest.to_string();
         }
         let emenu = cmd.starts_with('e');
-        let escape = |s: &str| s.chars().flat_map(|c| if matches!(c, ' ' | '\t' | '\\' | '.') { vec!['\\', c] } else { vec![c] }).collect::<String>();
+        let escape = |s: &str| {
+            s.chars()
+                .flat_map(|c| {
+                    if matches!(c, ' ' | '\t' | '\\' | '.') {
+                        vec!['\\', c]
+                    } else {
+                        vec![c]
+                    }
+                })
+                .collect::<String>()
+        };
         let mut items = Vec::new();
         for m in list {
             let both = [Some(&m.dname), m.en_dname.as_ref()];
-            if is_hidden(&m.dname) || (menus_only && (is_separator(&m.dname) || m.children.is_empty())) {
+            if is_hidden(&m.dname)
+                || (menus_only && (is_separator(&m.dname) || m.children.is_empty()))
+            {
                 continue;
             }
             if !menus_only && ((emenu && is_separator(&m.dname)) || m.dname.ends_with('.')) {
@@ -992,7 +1196,11 @@ impl Editor {
             for d in both.into_iter().flatten() {
                 if !d.is_empty() {
                     // A name with items is followed by the dot of the path.
-                    let tail = if !menus_only && !m.children.is_empty() { "." } else { "" };
+                    let tail = if !menus_only && !m.children.is_empty() {
+                        "."
+                    } else {
+                        ""
+                    };
                     items.push((d.clone(), format!("{}{tail}", escape(d))));
                 }
             }
@@ -1000,9 +1208,17 @@ impl Editor {
         let token: String = arg[after_dot..].chars().filter(|&c| c != '\\').collect();
         let low = |s: &str| if ic { s.to_lowercase() } else { s.to_string() };
         let items = if fuzzy && !token.is_empty() {
-            items.into_iter().filter(|(d, _)| low(d).contains(&low(&token))).map(|(_, s)| s).collect()
+            items
+                .into_iter()
+                .filter(|(d, _)| low(d).contains(&low(&token)))
+                .map(|(_, s)| s)
+                .collect()
         } else {
-            items.into_iter().filter(|(d, _)| low(d).starts_with(&low(&token))).map(|(_, s)| s).collect()
+            items
+                .into_iter()
+                .filter(|(d, _)| low(d).starts_with(&low(&token)))
+                .map(|(_, s)| s)
+                .collect()
         };
         Some((after_dot, items))
     }

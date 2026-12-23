@@ -4,10 +4,10 @@
 
 use super::{
     Editor,
-    highlight::Style,
-    script::{List, Value},
     fold::{DONE_ACTION, DONE_FOLD, DONE_NOTHING, FoldEnv, FoldInfo, MAXLNUM, fold_find},
+    highlight::Style,
     layout::Rows,
+    script::{List, Value},
 };
 
 /// What `get_foldtext` gives: the text, or (a 'foldtext' that returned a List) the chunks `(text, style)`
@@ -20,13 +20,19 @@ pub(super) struct FoldText {
 impl FoldText {
     /// The text of the fold as `foldtextresult()` returns it: the chunks are joined.
     pub fn joined(&self) -> String {
-        self.chunks.iter().fold(self.text.clone(), |t, (c, _)| t + c)
+        self.chunks
+            .iter()
+            .fold(self.text.clone(), |t, (c, _)| t + c)
     }
 }
 
 /// One character of `transstr()`: a NL is a NUL in Vimscript strings (`^@`), the rest is `transchar`.
 fn transstr_char(c: char) -> String {
-    if c == '\n' { "^@".into() } else { super::graphemes::transchar(c).unwrap_or_else(|| c.to_string()) }
+    if c == '\n' {
+        "^@".into()
+    } else {
+        super::graphemes::transchar(c).unwrap_or_else(|| c.to_string())
+    }
 }
 
 /// `e_nofold`.
@@ -39,7 +45,9 @@ impl Editor {
         let now = self.lead_cols();
         if now != self.win.fdc_seen {
             if self.screen_drawn && self.win.text_w != usize::MAX {
-                self.win.text_w = (self.win.text_w + self.win.fdc_seen).saturating_sub(now).max(1);
+                self.win.text_w = (self.win.text_w + self.win.fdc_seen)
+                    .saturating_sub(now)
+                    .max(1);
             }
             self.win.fdc_seen = now;
             self.changed_window_setting();
@@ -64,7 +72,8 @@ impl Editor {
         let flag = match key {
             // `n != cap->count1`: the cursor moved at least once.
             'h' | 'l' | ' ' | '\x08' if now != from => "hor",
-            '$' | 'f' | 'F' | 't' | 'T' | ';' | ',' | '0' | '^' | 'w' | 'W' | 'e' | 'E' | 'b' | 'B' => "hor",
+            '$' | 'f' | 'F' | 't' | 'T' | ';' | ',' | '0' | '^' | 'w' | 'W' | 'e' | 'E' | 'b'
+            | 'B' => "hor",
             '(' | ')' | '{' | '}' => "block",
             '%' if now.0 != from.0 => "percent",
             'n' | 'N' | '*' | '#' => "search",
@@ -85,10 +94,19 @@ impl Editor {
     pub(super) fn foldtext_cleanup(&self, text: &str) -> String {
         let white = |c: char| c == ' ' || c == '\t';
         // Ignore leading and trailing white space in 'commentstring'.
-        let cms = self.buf.opts.commentstring.trim_start_matches(white).trim_end_matches(white).to_string();
+        let cms = self
+            .buf
+            .opts
+            .commentstring
+            .trim_start_matches(white)
+            .trim_end_matches(white)
+            .to_string();
         // Locate "%s" in 'commentstring': use the part before and after it.
         let (cms_start, cms_end) = match cms.find("%s") {
-            Some(i) => (cms[..i].trim_end_matches(white).to_string(), Some(cms[i + 2..].trim_start_matches(white).to_string())),
+            Some(i) => (
+                cms[..i].trim_end_matches(white).to_string(),
+                Some(cms[i + 2..].trim_start_matches(white).to_string()),
+            ),
             None => (cms.clone(), None),
         };
         let marker = &self.win.opts.fold.marker;
@@ -138,7 +156,11 @@ impl Editor {
         let mut chunks = Vec::new();
         let fdt = self.win.opts.fold.text.clone();
         if !fdt.is_empty() {
-            if self.fdt_last != Some((self.win.id, lnum)) && (self.fdt_last.is_none_or(|(w, l)| w != self.win.id || l > lnum)) {
+            if self.fdt_last != Some((self.win.id, lnum))
+                && (self
+                    .fdt_last
+                    .is_none_or(|(w, l)| w != self.win.id || l > lnum))
+            {
                 // Window changed (or the lines went back up): evaluate 'foldtext' once again.
                 self.fdt_error = false;
             }
@@ -147,7 +169,10 @@ impl Editor {
                 let mut v = self.vim_vars.borrow_mut();
                 v.insert("foldstart".into(), Value::Int(lnum));
                 v.insert("foldend".into(), Value::Int(lnume));
-                v.insert("folddashes".into(), Value::Str("-".repeat(level as usize).into()));
+                v.insert(
+                    "folddashes".into(),
+                    Value::Str("-".repeat(level as usize).into()),
+                );
                 v.insert("foldlevel".into(), Value::Int(level));
             }
             if !self.fdt_error {
@@ -169,13 +194,29 @@ impl Editor {
                 }
             }
             self.fdt_last = Some((self.win.id, lnum));
-            self.vim_vars.borrow_mut().insert("folddashes".into(), Value::Str("".into()));
+            self.vim_vars
+                .borrow_mut()
+                .insert("folddashes".into(), Value::Str("".into()));
             // Replace unprintable characters, a TAB with a space.
-            text = text.map(|t| t.chars().map(|c| if c == '\t' { " ".to_string() } else { transstr_char(c) }).collect());
+            text = text.map(|t| {
+                t.chars()
+                    .map(|c| {
+                        if c == '\t' {
+                            " ".to_string()
+                        } else {
+                            transstr_char(c)
+                        }
+                    })
+                    .collect()
+            });
         }
         let text = text.unwrap_or_else(|| {
             let count = lnume - lnum + 1;
-            if count == 1 { format!("+--{count:>3} line folded") } else { format!("+--{count:>3} lines folded ") }
+            if count == 1 {
+                format!("+--{count:>3} line folded")
+            } else {
+                format!("+--{count:>3} lines folded ")
+            }
         });
         FoldText { text, chunks }
     }
@@ -200,9 +241,16 @@ impl Editor {
         };
         let mut out = Vec::new();
         for item in list.borrow().items.iter() {
-            let Value::List(c) = &item.tv else { return None };
+            let Value::List(c) = &item.tv else {
+                return None;
+            };
             let c = c.borrow();
-            let (Some(Value::Str(t)), true) = (c.items.first().map(|i| &i.tv), (1..=2).contains(&c.items.len())) else { return None };
+            let (Some(Value::Str(t)), true) = (
+                c.items.first().map(|i| &i.tv),
+                (1..=2).contains(&c.items.len()),
+            ) else {
+                return None;
+            };
             let mut style = Style::default();
             match c.items.get(1).map(|i| &i.tv) {
                 Some(Value::List(g)) => {
@@ -236,7 +284,12 @@ impl Editor {
     fn fold_env<R>(&self, f: impl FnOnce(&FoldEnv) -> R) -> R {
         let plines = |l: i64| self.plines_nofold(l);
         let o = &self.win.opts.fold;
-        f(&FoldEnv { fdl: o.level, fml: o.minlines, nlines: self.line_count() as i64, plines: &plines })
+        f(&FoldEnv {
+            fdl: o.level,
+            fml: o.minlines,
+            nlines: self.line_count() as i64,
+            plines: &plines,
+        })
     }
 
     /// `hasAnyFolding`: there may be folded lines in the window.
@@ -286,7 +339,11 @@ impl Editor {
                 return -1;
             }
         }
-        if !self.has_any_folding() { 0 } else { f.level_at(lnum) }
+        if !self.has_any_folding() {
+            0
+        } else {
+            f.level_at(lnum)
+        }
     }
 
     /// `lineFolded`.
@@ -299,12 +356,19 @@ impl Editor {
     pub(super) fn plines_full(&self, lnum: i64, limit: bool) -> (i64, i64, bool) {
         match self.has_folding(lnum) {
             // (A concealed line takes no rows, a fold neither when its first line is concealed.)
-            Some((first, last)) => (i64::from(!self.decor_conceal_line(first as usize - 1, false)), last, true),
+            Some((first, last)) => (
+                i64::from(!self.decor_conceal_line(first as usize - 1, false)),
+                last,
+                true,
+            ),
             None => {
                 let n = if self.decor_conceal_line(lnum as usize - 1, false) {
                     0
                 } else if self.win.opts.wrap {
-                    self.height_to(lnum as usize - 1, if limit { self.win.rows } else { usize::MAX }) as i64
+                    self.height_to(
+                        lnum as usize - 1,
+                        if limit { self.win.rows } else { usize::MAX },
+                    ) as i64
                 } else {
                     1
                 } + self.fill_rows(lnum as isize) as i64;
@@ -319,17 +383,31 @@ impl Editor {
         if o.is_manual() || o.is_marker() {
             return true;
         }
-        self.error(if create { "E350: Cannot create fold with current 'foldmethod'" } else { "E351: Cannot delete fold with current 'foldmethod'" });
+        self.error(if create {
+            "E350: Cannot create fold with current 'foldmethod'"
+        } else {
+            "E351: Cannot delete fold with current 'foldmethod'"
+        });
         false
     }
 
     /// `setManualFold(pos, opening, recurse, donep)`: the fold at `lnum` of the current window, and in diff mode the one at the
     /// matching line of each other 'scrollbind' diff window; the line of the next fold that could be closed.
-    pub(super) fn set_manual_fold(&mut self, lnum: i64, opening: bool, recurse: bool, donep: Option<&mut u8>) -> i64 {
+    pub(super) fn set_manual_fold(
+        &mut self,
+        lnum: i64,
+        opening: bool,
+        recurse: bool,
+        donep: Option<&mut u8>,
+    ) -> i64 {
         if self.win.opts.fold.is_diff() && self.win.opts.scrollbind {
             let cur = self.win.id;
             for w in self.win_list() {
-                if w == cur || !self.window_by_id(w).is_some_and(|x| x.opts.fold.is_diff() && x.opts.scrollbind) {
+                if w == cur
+                    || !self
+                        .window_by_id(w)
+                        .is_some_and(|x| x.opts.fold.is_diff() && x.opts.scrollbind)
+                {
                     continue;
                 }
                 // `diff_lnum_win` brings the diffs up to date after a change that made them invalid (`ex_diffupdate`).
@@ -338,14 +416,23 @@ impl Editor {
                     // `setManualFoldWin(wp, dlnum, opening, recurse, NULL)`: no `E490` for another window.
                     self.with_window(w, |e| {
                         e.fold_checkupdate();
-                        if e.win.fold.set_manual_fold(e.win.opts.fold.level, dlnum, opening, recurse).done & DONE_ACTION != 0 {
+                        if e.win
+                            .fold
+                            .set_manual_fold(e.win.opts.fold.level, dlnum, opening, recurse)
+                            .done
+                            & DONE_ACTION
+                            != 0
+                        {
                             e.changed_window_setting();
                         }
                     });
                 }
             }
         }
-        let r = self.win.fold.set_manual_fold(self.win.opts.fold.level, lnum, opening, recurse);
+        let r = self
+            .win
+            .fold
+            .set_manual_fold(self.win.opts.fold.level, lnum, opening, recurse);
         if !r.found_fold && donep.is_none() {
             self.error(E_NOFOLD);
         }
@@ -401,12 +488,18 @@ impl Editor {
         while lnum <= last {
             let mut next = lnum;
             // Opening one level only: the next fold to open is after the one going to be opened.
-            if opening && !recurse && let Some((_, l)) = self.has_folding(lnum) {
+            if opening
+                && !recurse
+                && let Some((_, l)) = self.has_folding(lnum)
+            {
                 next = l;
             }
             self.set_manual_fold(lnum, opening, recurse, Some(&mut done));
             // Closing one level only: the next line to close a fold is after the fold just closed.
-            if !opening && !recurse && let Some((_, l)) = self.has_folding(lnum) {
+            if !opening
+                && !recurse
+                && let Some((_, l)) = self.has_folding(lnum)
+            {
                 next = l;
             }
             lnum = next + 1;
@@ -479,13 +572,28 @@ impl Editor {
             let mut lnum_off = 0i64;
             let mut use_level = false;
             loop {
-                let gap: &[Fold] = if path.is_empty() { &self.win.fold.folds } else { &node(&self.win.fold.folds, &path).nested };
-                let Ok(i) = fold_find(gap, lnum - lnum_off) else { break };
+                let gap: &[Fold] = if path.is_empty() {
+                    &self.win.fold.folds
+                } else {
+                    &node(&self.win.fold.folds, &path).nested
+                };
+                let Ok(i) = fold_find(gap, lnum - lnum_off) else {
+                    break;
+                };
                 // `lnum` is inside this fold, remember the info.
                 path.push(i);
                 found = Some((path.clone(), lnum_off));
                 // If `lnum` is folded, don't check nesting.
-                if self.fold_env(|env| check_closed(env, &gap[i], &mut use_level, level, &mut maybe_small, lnum_off)) {
+                if self.fold_env(|env| {
+                    check_closed(
+                        env,
+                        &gap[i],
+                        &mut use_level,
+                        level,
+                        &mut maybe_small,
+                        lnum_off,
+                    )
+                }) {
                     break;
                 }
                 lnum_off += gap[i].top;
@@ -552,7 +660,9 @@ impl Editor {
         }
         let cms = self.buf.opts.commentstring.clone();
         // A line that ends in a comment that is not closed takes the marker as it is (`skip_comment`).
-        let line_is_comment = self.skip_comment(&self.buf.doc.text().line(l), false, false, false).1;
+        let line_is_comment = self
+            .skip_comment(&self.buf.doc.text().line(l), false, false, false)
+            .1;
         let add = match cms.find("%s") {
             Some(p) if !line_is_comment => format!("{}{marker}{}", &cms[..p], &cms[p + 2..]),
             _ => marker.to_string(),
@@ -584,7 +694,9 @@ impl Editor {
         let l = lnum as usize - 1;
         let line = self.buf.doc.text().line(l).to_string();
         let cms = self.buf.opts.commentstring.clone();
-        let Some(mut p) = line.find(marker) else { return };
+        let Some(mut p) = line.find(marker) else {
+            return;
+        };
         let mut len = marker.len();
         // Include a digit if it is there.
         if line.as_bytes().get(p + len).is_some_and(u8::is_ascii_digit) {
@@ -595,7 +707,10 @@ impl Editor {
         {
             // Also delete 'commentstring' if it matches.
             let (before, after) = (&cms[..c2], &cms[c2 + 2..]);
-            if p >= before.len() && line[..p].ends_with(before) && line[p + len..].starts_with(after) {
+            if p >= before.len()
+                && line[..p].ends_with(before)
+                && line[p + len..].starts_with(after)
+            {
                 p -= before.len();
                 len += cms.len() - 2;
             }
@@ -650,7 +765,12 @@ impl Editor {
     }
 
     /// `foldUpdate` of a window: the folds from `top` to `bot` may be small now.
-    pub(super) fn fold_update_win(win: &mut super::windows::Window, top: i64, bot: i64, insert: bool) {
+    pub(super) fn fold_update_win(
+        win: &mut super::windows::Window,
+        top: i64,
+        bot: i64,
+        insert: bool,
+    ) {
         if insert && !win.opts.fold.is_indent() {
             return;
         }
@@ -674,7 +794,9 @@ impl Editor {
             .windows
             .iter()
             .chain([&self.win])
-            .filter(|w| w.buf == id && !w.opts.fold.is_manual() && (!insert || w.opts.fold.is_indent()))
+            .filter(|w| {
+                w.buf == id && !w.opts.fold.is_manual() && (!insert || w.opts.fold.is_indent())
+            })
             .map(|w| w.id)
             .collect();
         for wid in ids {
@@ -710,7 +832,13 @@ impl Editor {
 
     /// `foldMarkAdjust` for the windows that show the buffer, from `mark_adjust`: `line1`..`line2` (from 1) move `amount` lines (`None`:
     /// are deleted), the lines below them `amount_after`.
-    pub(super) fn fold_mark_adjust(&mut self, line1: i64, line2: i64, amount: Option<i64>, amount_after: i64) {
+    pub(super) fn fold_mark_adjust(
+        &mut self,
+        line1: i64,
+        line2: i64,
+        amount: Option<i64>,
+        amount_after: i64,
+    ) {
         if let Some(v) = &mut self.fold_adjust_defer {
             v.push((line1, line2, amount, amount_after));
             return;
@@ -718,9 +846,15 @@ impl Editor {
         let id = self.buf.id;
         let insert = matches!(self.mode, super::Mode::Insert);
         let amount = amount.unwrap_or(MAXLNUM);
-        for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id) {
+        for w in self
+            .windows
+            .iter_mut()
+            .chain([&mut self.win])
+            .filter(|w| w.buf == id)
+        {
             if w.opts.fold.enable || !w.fold.folds.is_empty() {
-                w.fold.mark_adjust(line1, line2, amount, amount_after, insert);
+                w.fold
+                    .mark_adjust(line1, line2, amount, amount_after, insert);
                 // The lines changed are what `changed_lines` tells `foldUpdate`, which Neovim calls after `mark_adjust`: here the
                 // edit came first, so the folds it changed are marked now. Lines that come (`appended_lines_mark`) are no such
                 // change: `foldUpdate` gets the new lines only, and the folds below keep their `fd_small`.
@@ -855,7 +989,8 @@ impl Editor {
         let mut global = self.global_opts.clone();
         self.win.all_opts.store(&mut global, &self.global_opts);
         let olds = self.options_before(name, &global, Scope::Local);
-        let r = self.with_local_scope(|e| e.let_option(name, '=', &super::script::Value::Int(value)));
+        let r =
+            self.with_local_scope(|e| e.let_option(name, '=', &super::script::Value::Int(value)));
         match r {
             Ok(None) => self.options_after(olds, &[name], Scope::Local, false),
             Ok(Some(m)) | Err(m) if !m.is_empty() => self.error(m),
@@ -884,7 +1019,11 @@ impl Editor {
             }
             f.invalid.set(false);
         } else {
-            debug_assert!(false, "folds of window {} read before `fold_checkupdate` worked them out", self.win.id);
+            debug_assert!(
+                false,
+                "folds of window {} read before `fold_checkupdate` worked them out",
+                self.win.id
+            );
         }
     }
 
@@ -909,17 +1048,29 @@ impl Editor {
     }
 
     /// `ex_foldopen`: `:foldopen` and `:foldclose`; `!` is recursive.
-    pub(super) fn foldopen_cmd(&mut self, r: Option<&super::ex::LineRange>, bang: bool, open: bool) -> Result<(), String> {
+    pub(super) fn foldopen_cmd(
+        &mut self,
+        r: Option<&super::ex::LineRange>,
+        bang: bool,
+        open: bool,
+    ) -> Result<(), String> {
         let (a, b) = self.range0(r, false)?;
         self.op_fold_range(a as i64 + 1, b as i64 + 1, open, bang);
         Ok(())
     }
 
     /// `ex_folddo`: `:folddoopen` and `:folddoclosed` run a command on the lines that are open or closed.
-    pub(super) fn folddo_cmd(&mut self, r: Option<&super::ex::LineRange>, cmd: &str, closed: bool) -> Result<(), String> {
+    pub(super) fn folddo_cmd(
+        &mut self,
+        r: Option<&super::ex::LineRange>,
+        cmd: &str,
+        closed: bool,
+    ) -> Result<(), String> {
         let (a, b) = self.range0(r, true)?;
         // First mark all lines that are closed or open.
-        let marked: Vec<usize> = (a..=b).filter(|&l| self.has_folding(l as i64 + 1).is_some() == closed).collect();
+        let marked: Vec<usize> = (a..=b)
+            .filter(|&l| self.has_folding(l as i64 + 1).is_some() == closed)
+            .collect();
         self.global_exe(marked.into_iter(), cmd);
         Ok(())
     }
@@ -963,7 +1114,9 @@ impl Editor {
             // Count each sequence of folded lines as one logical line.
             while n > 0 {
                 n -= 1;
-                lnum = self.has_folding(lnum).map_or(lnum + 1, |(_, last)| last + 1);
+                lnum = self
+                    .has_folding(lnum)
+                    .map_or(lnum + 1, |(_, last)| last + 1);
                 if lnum >= count {
                     break;
                 }
@@ -991,13 +1144,21 @@ impl Editor {
 impl Editor {
     /// `do_pending_operator`: the folded lines at the ends of the operated text are included completely (not in Visual mode).
     /// `from` is where the cursor was, `to` where the motion ended.
-    pub(super) fn include_folds(&self, from: (usize, usize), to: (usize, usize), kind: super::Kind) -> ((usize, usize), (usize, usize)) {
+    pub(super) fn include_folds(
+        &self,
+        from: (usize, usize),
+        to: (usize, usize),
+        kind: super::Kind,
+    ) -> ((usize, usize), (usize, usize)) {
         if !self.has_any_folding() {
             return (from, to);
         }
         let (mut start, mut cursor) = (from, to);
         let linewise = kind == super::Kind::Linewise;
-        let fold = |l: usize| self.has_folding(l as i64 + 1).map(|(a, b)| (a as usize - 1, b as usize - 1));
+        let fold = |l: usize| {
+            self.has_folding(l as i64 + 1)
+                .map(|(a, b)| (a as usize - 1, b as usize - 1))
+        };
         if start < cursor {
             if let Some((first, _)) = fold(start.0) {
                 start = (first, 0);
@@ -1032,14 +1193,28 @@ impl Editor {
         let pending = self.diff_redraw_pending();
         if !pending {
             let insert = matches!(self.mode, super::Mode::Insert);
-            for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id) {
+            for w in self
+                .windows
+                .iter_mut()
+                .chain([&mut self.win])
+                .filter(|w| w.buf == id)
+            {
                 Self::fold_update_win(w, lnum, last, insert);
             }
             self.fold_update_iems_all(lnum, last, insert);
             self.flush_fold_errors();
         }
         // Take care of the side effects of setting the top line when folds have changed (`set_topline`).
-        let ids: Vec<usize> = self.windows.iter().filter(|w| w.buf == id && w.opts.fold.enable && (!w.opts.fold.is_manual() || !w.fold.folds.is_empty())).map(|w| w.id).collect();
+        let ids: Vec<usize> = self
+            .windows
+            .iter()
+            .filter(|w| {
+                w.buf == id
+                    && w.opts.fold.enable
+                    && (!w.opts.fold.is_manual() || !w.fold.folds.is_empty())
+            })
+            .map(|w| w.id)
+            .collect();
         // The `checkupdate` of the `hasFolding` of `set_topline`: with `need_diff_redraw` it drops the request.
         let check = |e: &mut Self| {
             if pending {
@@ -1063,11 +1238,19 @@ impl Editor {
     /// `op_delete` of text over lines, as Neovim changes it: `truncate_line` of the first line, `del_lines` of the ones between, `del_bytes` of
     /// the last one, then `do_join` (the joined line, then `del_lines`); `foldUpdate` runs after each, on the text of that moment.
     /// `deferred` holds the `foldMarkAdjust` calls the edit made (the ones of the lines between, then of the join).
-    pub(super) fn fold_charwise_delete(&mut self, before: &piece_tree::Text, range: std::ops::Range<usize>, deferred: Vec<super::FoldAdjust>) {
+    pub(super) fn fold_charwise_delete(
+        &mut self,
+        before: &piece_tree::Text,
+        range: std::ops::Range<usize>,
+        deferred: Vec<super::FoldAdjust>,
+    ) {
         let all = before.slice(0..before.len()).into_owned();
         // The lines the range touches: an end at the start of a line (a selection that took the line break) is that line, nothing of it
         // deleted.
-        let (a, b) = (before.offset_to_line(range.start), before.offset_to_line(range.end));
+        let (a, b) = (
+            before.offset_to_line(range.start),
+            before.offset_to_line(range.end),
+        );
         let (fs, ls) = (before.line_to_offset(a), before.line_to_offset(b));
         let (first_end, last_end) = (fs + before.line(a).len(), ls + before.line(b).len());
         let (pre, head, tail) = (&all[..fs], &all[fs..range.start], &all[range.end..last_end]);
@@ -1103,7 +1286,10 @@ impl Editor {
     /// Some window of the buffer has folds of the method indent, expr, marker, syntax or diff.
     pub(super) fn fold_iems_any(&self) -> bool {
         let id = self.buf.id;
-        self.windows.iter().chain([&self.win]).any(|w| w.buf == id && !w.opts.fold.is_manual())
+        self.windows
+            .iter()
+            .chain([&self.win])
+            .any(|w| w.buf == id && !w.opts.fold.is_manual())
     }
 
     /// `fold_changed` while the buffer holds `text`: the state `changed_lines` sees in the middle of a command (`do_join`).
@@ -1117,7 +1303,9 @@ impl Editor {
     /// `set_topline(curwin, curwin->w_topline)`: the top line is the first of a closed fold, `w_botline` follows approximately.
     pub(super) fn set_topline_cur(&mut self) {
         let top = self.win.top as isize + 1;
-        let lnum = self.has_folding(top as i64).map_or(top, |(first, _)| first as isize);
+        let lnum = self
+            .has_folding(top as i64)
+            .map_or(top, |(first, _)| first as isize);
         let nl = self.line_count() as isize;
         let v = &mut self.win.view;
         v.botline = (v.botline + lnum - top).min(nl + 1);
@@ -1125,7 +1313,10 @@ impl Editor {
             self.win.topfill = 0;
         }
         self.win.top = lnum as usize - 1;
-        self.win.view.valid &= !(super::topline::VALID_WROW | super::topline::VALID_CROW | super::topline::VALID_BOTLINE | super::topline::VALID_TOPLINE);
+        self.win.view.valid &= !(super::topline::VALID_WROW
+            | super::topline::VALID_CROW
+            | super::topline::VALID_BOTLINE
+            | super::topline::VALID_TOPLINE);
     }
 }
 
@@ -1142,7 +1333,11 @@ impl Editor {
             self.win.col = self.col_wanted(self.win.line);
         }
         let cur = (self.win.line, self.win.col);
-        let (a, b) = if self.anchor <= cur { (self.anchor, cur) } else { (cur, self.anchor) };
+        let (a, b) = if self.anchor <= cur {
+            (self.anchor, cur)
+        } else {
+            (cur, self.anchor)
+        };
         let va = self.virtual_active();
         let (from, _, _) = self.visual_range(kind, a, b, va, false);
         match c {
@@ -1180,14 +1375,25 @@ impl Editor {
         }
         let cursor = (self.win.line, self.win.col);
         let cursor_first = cursor < self.anchor;
-        let (mut start, mut end) = if cursor_first { (cursor, self.anchor) } else { (self.anchor, cursor) };
+        let (mut start, mut end) = if cursor_first {
+            (cursor, self.anchor)
+        } else {
+            (self.anchor, cursor)
+        };
         if let Some((first, _)) = self.has_folding(start.0 as i64 + 1) {
             start = (first as usize - 1, 0);
         }
         if let Some((_, last)) = self.has_folding(end.0 as i64 + 1) {
             let l = last as usize - 1;
             // `foldAdjustVisual`: with 'selection' old the end is on the last char, not past it.
-            end = (l, if self.buf.opts.selection == super::options::Selection::Old { self.line_chars(l).saturating_sub(1) } else { self.line_chars(l) });
+            end = (
+                l,
+                if self.buf.opts.selection == super::options::Selection::Old {
+                    self.line_chars(l).saturating_sub(1)
+                } else {
+                    self.line_chars(l)
+                },
+            );
         }
         if cursor_first {
             (self.win.line, self.win.col) = start;
@@ -1203,7 +1409,12 @@ impl Editor {
     /// `foldMoveRange` for the windows that show the buffer (`do_move`).
     pub(super) fn fold_move_range(&mut self, line1: i64, line2: i64, dest: i64) {
         let id = self.buf.id;
-        for w in self.windows.iter_mut().chain([&mut self.win]).filter(|w| w.buf == id) {
+        for w in self
+            .windows
+            .iter_mut()
+            .chain([&mut self.win])
+            .filter(|w| w.buf == id)
+        {
             super::fold::fold_move_range(&mut w.fold.folds, line1, line2, dest);
         }
     }

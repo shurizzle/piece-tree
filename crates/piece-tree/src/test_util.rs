@@ -8,7 +8,10 @@ pub(crate) struct Rng(pub(crate) u64);
 
 impl Rng {
     pub(crate) fn below(&mut self, n: usize) -> usize {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         ((self.0 >> 33) % n as u64) as usize
     }
 
@@ -29,7 +32,9 @@ impl Rng {
 
     /// Random text of 1..=`max_atoms` atoms.
     pub(crate) fn text(&mut self, max_atoms: usize) -> String {
-        (0..1 + self.below(max_atoms)).map(|_| ATOMS[self.below(ATOMS.len())]).collect()
+        (0..1 + self.below(max_atoms))
+            .map(|_| ATOMS[self.below(ATOMS.len())])
+            .collect()
     }
 }
 

@@ -10,7 +10,9 @@ use super::{Editor, keymaps};
 fn bundled_dir() -> Option<std::path::PathBuf> {
     static DIR: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
-        let dir = std::path::PathBuf::from(super::script::sysfuncs::vim_gettempdir()?).join("runtime").join("keymap");
+        let dir = std::path::PathBuf::from(super::script::sysfuncs::vim_gettempdir()?)
+            .join("runtime")
+            .join("keymap");
         std::fs::create_dir_all(&dir).ok()?;
         for (n, t) in keymaps::KEYMAPS {
             std::fs::write(dir.join(format!("{n}.vim")), t).ok()?;
@@ -66,7 +68,12 @@ impl Editor {
         }
         let cpo = std::mem::replace(&mut self.buf.opts.cpoptions, "C".to_string());
         for (from, to) in &pairs {
-            self.do_map(MapKind::Map, &format!("<buffer> {from} {to}"), LANGMAP, false);
+            self.do_map(
+                MapKind::Map,
+                &format!("<buffer> {from} {to}"),
+                LANGMAP,
+                false,
+            );
         }
         self.buf.opts.cpoptions = cpo;
         self.buf.kmap_from = pairs.into_iter().map(|(f, _)| f).collect();
@@ -95,7 +102,14 @@ impl Editor {
     /// The text of `keymap/{stem}.vim` of the first directory of 'runtimepath' (then the directory of the configuration) that has it, else
     /// the one rim carries; a file that only sources another one of the directory is followed.
     fn find_keymap(&self, stem: &str) -> Option<(String, String)> {
-        let dirs = self.buf.opts.runtimepath.split(',').filter(|d| !d.is_empty()).map(std::path::PathBuf::from).chain(self.runtime.clone());
+        let dirs = self
+            .buf
+            .opts
+            .runtimepath
+            .split(',')
+            .filter(|d| !d.is_empty())
+            .map(std::path::PathBuf::from)
+            .chain(self.runtime.clone());
         for d in dirs {
             let path = d.join("keymap").join(format!("{stem}.vim"));
             if let Ok(text) = std::fs::read_to_string(&path) {
@@ -105,7 +119,10 @@ impl Editor {
         // The ones rim carries are files in a directory of its own: they `source <sfile>:p:h/other.vim` one another.
         keymaps::KEYMAPS.iter().find(|(n, _)| *n == stem)?;
         let path = bundled_dir()?.join(format!("{stem}.vim"));
-        Some((path.display().to_string(), std::fs::read_to_string(&path).ok()?))
+        Some((
+            path.display().to_string(),
+            std::fs::read_to_string(&path).ok()?,
+        ))
     }
 
     /// `did_set_keymap`: the keymap is loaded, and `'iminsert'` and `'imsearch'` follow it. An error leaves the old value.
@@ -115,12 +132,24 @@ impl Editor {
             return;
         }
         let (old, new) = (self.buf.kmap_name.clone(), self.buf.opts.keymap.clone());
-        let valid = new.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'));
-        let res = if valid { self.keymap_init() } else { Err("E474: Invalid argument") };
+        let valid = new
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'));
+        let res = if valid {
+            self.keymap_init()
+        } else {
+            Err("E474: Invalid argument")
+        };
         if let Err(e) = res {
             self.buf.opts.keymap = old;
             // The message ends with the argument that failed (`do_set`).
-            let word = self.set_arg.split_whitespace().rev().find(|w| w.starts_with("kmp=") || w.starts_with("keymap=")).map(|w| format!(": {w}")).unwrap_or_default();
+            let word = self
+                .set_arg
+                .split_whitespace()
+                .rev()
+                .find(|w| w.starts_with("kmp=") || w.starts_with("keymap="))
+                .map(|w| format!(": {w}"))
+                .unwrap_or_default();
             return self.error(format!("{e}{word}"));
         }
         self.buf.kmap_name = new.clone();
@@ -189,7 +218,11 @@ impl Editor {
             return None;
         }
         // The last char of the cluster, when it is not the first.
-        let last = line[a..e].char_indices().last().map(|(i, _)| a + i).filter(|&i| i > a)?;
+        let last = line[a..e]
+            .char_indices()
+            .last()
+            .map(|(i, _)| a + i)
+            .filter(|&i| i > a)?;
         Some(lo + last..lo + e)
     }
 
@@ -199,7 +232,25 @@ impl Editor {
         if self.buf.opts.iminsert != 1 {
             return None;
         }
-        let named = self.buf.vars.borrow().get("keymap_name").and_then(|v| if let Value::Str(s) = v { Some(s.to_string()) } else { None }).filter(|s| !s.is_empty());
-        Some(named.unwrap_or_else(|| if self.buf.kmap_loaded { self.buf.opts.keymap.clone() } else { "lang".to_string() }))
+        let named = self
+            .buf
+            .vars
+            .borrow()
+            .get("keymap_name")
+            .and_then(|v| {
+                if let Value::Str(s) = v {
+                    Some(s.to_string())
+                } else {
+                    None
+                }
+            })
+            .filter(|s| !s.is_empty());
+        Some(named.unwrap_or_else(|| {
+            if self.buf.kmap_loaded {
+                self.buf.opts.keymap.clone()
+            } else {
+                "lang".to_string()
+            }
+        }))
     }
 }

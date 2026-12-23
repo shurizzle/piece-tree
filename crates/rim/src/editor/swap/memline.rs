@@ -203,7 +203,13 @@ impl Memline {
             b
         };
         let id = self.blocks.len();
-        self.blocks.push(Some(Block { bnum, data: vec![0u8; self.page * page_count as usize], pages: page_count, dirty: true, locked: true }));
+        self.blocks.push(Some(Block {
+            bnum,
+            data: vec![0u8; self.page * page_count as usize],
+            pages: page_count,
+            dirty: true,
+            locked: true,
+        }));
         self.dirty = true;
         self.keys.push(bnum);
         self.ids.insert(bnum, id);
@@ -266,7 +272,9 @@ impl Memline {
     }
 
     fn mf_free(&mut self, id: usize) {
-        let Some(b) = self.blocks[id].take() else { return };
+        let Some(b) = self.blocks[id].take() else {
+            return;
+        };
         self.ids.remove(&b.bnum);
         if let Some(pos) = self.keys.iter().position(|&k| k == b.bnum) {
             self.keys.swap_remove(pos);
@@ -371,14 +379,21 @@ impl Memline {
     }
 
     fn ml_add_stack(&mut self) -> usize {
-        self.stack.push(InfoPtr { bnum: 0, low: 0, high: 0, index: -1 });
+        self.stack.push(InfoPtr {
+            bnum: 0,
+            low: 0,
+            high: 0,
+            index: -1,
+        });
         self.stack.len() - 1
     }
 
     fn ml_lineadd(&mut self, count: i32) {
         for si in (0..self.stack.len()).rev() {
             let ip = self.stack[si];
-            let Some(hp) = self.mf_get(ip.bnum, 1) else { break };
+            let Some(hp) = self.mf_get(ip.bnum, 1) else {
+                break;
+            };
             let good = id_of(&self.blocks[hp].as_ref().unwrap().data) == PTR_ID;
             if !good {
                 self.mf_put(hp, false, false);
@@ -473,7 +488,12 @@ impl Memline {
                 return self.find_error(action);
             }
             let top = self.ml_add_stack();
-            self.stack[top] = InfoPtr { bnum, low, high, index: -1 };
+            self.stack[top] = InfoPtr {
+                bnum,
+                low,
+                high,
+                index: -1,
+            };
             let count = pb_count(&self.blocks[hp].as_ref().unwrap().data);
             let mut dirty = false;
             let mut found = false;
@@ -512,7 +532,11 @@ impl Memline {
                 };
                 let mut e2 = e;
                 e2.1 += if action == DELETE { -1 } else { 1 };
-                pe_set(&mut self.blocks[hp].as_mut().unwrap().data, self.stack[top].index as usize, e2);
+                pe_set(
+                    &mut self.blocks[hp].as_mut().unwrap().data,
+                    self.stack[top].index as usize,
+                    e2,
+                );
                 dirty = true;
             }
             self.mf_put(hp, dirty, false);
@@ -568,9 +592,17 @@ impl Memline {
                 self.locked_dirty = true;
                 self.locked_pos = true;
             } else {
-                let mark = u32_at(&self.blocks[hp].as_ref().unwrap().data, HEADER + idx * INDEX) & 0x8000_0000 != 0;
+                let mark = u32_at(
+                    &self.blocks[hp].as_ref().unwrap().data,
+                    HEADER + idx * INDEX,
+                ) & 0x8000_0000
+                    != 0;
                 // `new_line` ends with its NUL, which `ml_append_int` adds again.
-                self.ml_append_int(lnum, &new_line[..new_len - 1], if mark { ML_APPEND_MARK } else { 0 });
+                self.ml_append_int(
+                    lnum,
+                    &new_line[..new_len - 1],
+                    if mark { ML_APPEND_MARK } else { 0 },
+                );
                 self.ml_delete_int(lnum, 0);
             }
         }
@@ -598,14 +630,25 @@ impl Memline {
         let page_size = self.page as i64;
         let len = (line.len() + 1) as i64;
         let mut space_needed = len + INDEX as i64;
-        let Some(mut hp) = self.ml_find_line(if lnum == 0 { 1 } else { lnum }, INSERT) else { return };
+        let Some(mut hp) = self.ml_find_line(if lnum == 0 { 1 } else { lnum }, INSERT) else {
+            return;
+        };
         self.ml_flags &= !ML_EMPTY;
-        let mut db_idx: i32 = if lnum == 0 { -1 } else { lnum - self.locked_low };
+        let mut db_idx: i32 = if lnum == 0 {
+            -1
+        } else {
+            lnum - self.locked_low
+        };
         let mut line_count = self.locked_high - self.locked_low;
-        if (self.db_free(hp) as i64) < space_needed && db_idx == line_count - 1 && lnum < self.line_count {
+        if (self.db_free(hp) as i64) < space_needed
+            && db_idx == line_count - 1
+            && lnum < self.line_count
+        {
             self.locked_lineadd -= 1;
             self.locked_high -= 1;
-            let Some(h2) = self.ml_find_line(lnum + 1, INSERT) else { return };
+            let Some(h2) = self.ml_find_line(lnum + 1, INSERT) else {
+                return;
+            };
             hp = h2;
             db_idx = -1;
             line_count = self.locked_high - self.locked_low;
@@ -622,16 +665,28 @@ impl Memline {
             set_i64(&mut b.data, 16, lc0 + 1);
             let ts2u = ts2 as usize;
             if line_count > db_idx + 1 {
-                let offset = if db_idx < 0 { u32_at(&b.data, 12) as usize } else { (u32_at(&b.data, HEADER + db_idx as usize * INDEX) & 0x7fff_ffff) as usize };
+                let offset = if db_idx < 0 {
+                    u32_at(&b.data, 12) as usize
+                } else {
+                    (u32_at(&b.data, HEADER + db_idx as usize * INDEX) & 0x7fff_ffff) as usize
+                };
                 let move_len = offset - (ts2u + len as usize);
                 if move_len > 0 {
                     b.data.copy_within(ts2u + len as usize..offset, ts2u);
                 }
                 for i in (((db_idx + 1) as usize)..line_count as usize).rev() {
                     let v = u32_at(&b.data, HEADER + i * INDEX);
-                    set_u32(&mut b.data, HEADER + (i + 1) * INDEX, (v as i64 - len) as u32);
+                    set_u32(
+                        &mut b.data,
+                        HEADER + (i + 1) * INDEX,
+                        (v as i64 - len) as u32,
+                    );
                 }
-                set_u32(&mut b.data, HEADER + ((db_idx + 1) as usize) * INDEX, (offset as i64 - len) as u32);
+                set_u32(
+                    &mut b.data,
+                    HEADER + ((db_idx + 1) as usize) * INDEX,
+                    (offset as i64 - len) as u32,
+                );
             } else {
                 set_u32(&mut b.data, HEADER + ((db_idx + 1) as usize) * INDEX, ts2);
             }
@@ -640,7 +695,8 @@ impl Memline {
                 let v = u32_at(&b.data, at);
                 set_u32(&mut b.data, at, v | 0x8000_0000);
             }
-            let dst = (u32_at(&b.data, HEADER + ((db_idx + 1) as usize) * INDEX) & 0x7fff_ffff) as usize;
+            let dst =
+                (u32_at(&b.data, HEADER + ((db_idx + 1) as usize) * INDEX) & 0x7fff_ffff) as usize;
             b.data[dst..dst + line.len()].copy_from_slice(line);
             b.data[dst + line.len()] = 0;
             self.locked_dirty = true;
@@ -659,7 +715,8 @@ impl Memline {
             } else {
                 let b = self.blocks[hp].as_ref().unwrap();
                 let ts = u32_at(&b.data, 8) as i64;
-                let idxprev = (u32_at(&b.data, HEADER + db_idx as usize * INDEX) & 0x7fff_ffff) as i64;
+                let idxprev =
+                    (u32_at(&b.data, HEADER + db_idx as usize * INDEX) & 0x7fff_ffff) as i64;
                 let dm = idxprev - ts;
                 let tm = dm + lm as i64 * INDEX as i64;
                 let free = u32_at(&b.data, 4) as i64;
@@ -703,13 +760,18 @@ impl Memline {
             let ts_left = u32_at(&self.blocks[hp_left].as_ref().unwrap().data, 8) as usize;
             let ts_right = u32_at(&self.blocks[hp_right].as_ref().unwrap().data, 8) as usize;
             let r_ts = ts_right - data_moved as usize;
-            let moved_text = self.blocks[hp_left].as_ref().unwrap().data[ts_left..ts_left + data_moved as usize].to_vec();
+            let moved_text = self.blocks[hp_left].as_ref().unwrap().data
+                [ts_left..ts_left + data_moved as usize]
+                .to_vec();
             let lf = u32_at(&self.blocks[hp_left].as_ref().unwrap().data, 4) as i64;
             let rf = u32_at(&self.blocks[hp_right].as_ref().unwrap().data, 4) as i64;
             let offset = r_ts as i64 - ts_left as i64;
             let mut npairs = Vec::new();
             for from in db_idx as usize + 1..lc_left as usize {
-                let v = u32_at(&self.blocks[hp_left].as_ref().unwrap().data, HEADER + from * INDEX);
+                let v = u32_at(
+                    &self.blocks[hp_left].as_ref().unwrap().data,
+                    HEADER + from * INDEX,
+                );
                 npairs.push((from, v));
             }
             {
@@ -752,8 +814,16 @@ impl Memline {
         } else {
             (0, if in_left { lnum + 2 } else { lnum + 1 })
         };
-        set_i64(&mut self.blocks[hp_left].as_mut().unwrap().data, 16, lc_left as i64);
-        set_i64(&mut self.blocks[hp_right].as_mut().unwrap().data, 16, lc_right as i64);
+        set_i64(
+            &mut self.blocks[hp_left].as_mut().unwrap().data,
+            16,
+            lc_left as i64,
+        );
+        set_i64(
+            &mut self.blocks[hp_right].as_mut().unwrap().data,
+            16,
+            lc_right as i64,
+        );
         if lines_moved > 0 || in_left {
             self.locked_dirty = true;
         }
@@ -768,7 +838,9 @@ impl Memline {
         while stack_idx >= 0 {
             let ip = self.stack[stack_idx as usize];
             let pb_idx = ip.index as usize;
-            let Some(mut hp_s) = self.mf_get(ip.bnum, 1) else { return };
+            let Some(mut hp_s) = self.mf_get(ip.bnum, 1) else {
+                return;
+            };
             let count = pb_count(&self.blocks[hp_s].as_ref().unwrap().data);
             if count < PB_MAX {
                 {
@@ -777,8 +849,22 @@ impl Memline {
                         pb_shift(&mut b.data, pb_idx + 1, pb_idx + 2, count - pb_idx - 1);
                     }
                     set_pb_count(&mut b.data, count + 1);
-                    pe_update(&mut b.data, pb_idx, bnum_left, lc_left, lnum_left, pc_left as i32);
-                    pe_update(&mut b.data, pb_idx + 1, bnum_right, lc_right, lnum_right, pc_right as i32);
+                    pe_update(
+                        &mut b.data,
+                        pb_idx,
+                        bnum_left,
+                        lc_left,
+                        lnum_left,
+                        pc_left as i32,
+                    );
+                    pe_update(
+                        &mut b.data,
+                        pb_idx + 1,
+                        bnum_right,
+                        lc_right,
+                        lnum_right,
+                        pc_right as i32,
+                    );
                 }
                 self.mf_put(hp_s, true, false);
                 self.stack.truncate(stack_idx as usize + 1);
@@ -795,7 +881,11 @@ impl Memline {
             let pp_new = if self.bnum(hp_s) == 1 {
                 let full = self.ml_new_ptr();
                 let old = self.blocks[hp_s].as_ref().unwrap().data.clone();
-                self.blocks[full].as_mut().unwrap().data.copy_from_slice(&old);
+                self.blocks[full]
+                    .as_mut()
+                    .unwrap()
+                    .data
+                    .copy_from_slice(&old);
                 let full_bnum = self.bnum(full);
                 let lc = self.line_count;
                 {
@@ -823,13 +913,34 @@ impl Memline {
                 }
                 let b = self.blocks[hp_s].as_mut().unwrap();
                 set_pb_count(&mut b.data, count - (moved - 1));
-                pe_update(&mut b.data, pb_idx + 1, bnum_right, lc_right, lnum_right, pc_right as i32);
+                pe_update(
+                    &mut b.data,
+                    pb_idx + 1,
+                    bnum_right,
+                    lc_right,
+                    lnum_right,
+                    pc_right as i32,
+                );
             } else {
                 let nb = self.blocks[pp_new].as_mut().unwrap();
                 set_pb_count(&mut nb.data, 1);
-                pe_update(&mut nb.data, 0, bnum_right, lc_right, lnum_right, pc_right as i32);
+                pe_update(
+                    &mut nb.data,
+                    0,
+                    bnum_right,
+                    lc_right,
+                    lnum_right,
+                    pc_right as i32,
+                );
             }
-            pe_update(&mut self.blocks[hp_s].as_mut().unwrap().data, pb_idx, bnum_left, lc_left, lnum_left, pc_left as i32);
+            pe_update(
+                &mut self.blocks[hp_s].as_mut().unwrap().data,
+                pb_idx,
+                bnum_left,
+                lc_left,
+                lnum_left,
+                pc_left as i32,
+            );
             let nc_left = pb_count(&self.blocks[hp_s].as_ref().unwrap().data);
             let nc_right = pb_count(&self.blocks[pp_new].as_ref().unwrap().data);
             let mut sl = 0i32;
@@ -860,7 +971,9 @@ impl Memline {
             self.ml_flags |= ML_EMPTY;
             return;
         }
-        let Some(hp) = self.ml_find_line(lnum, DELETE) else { return };
+        let Some(hp) = self.ml_find_line(lnum, DELETE) else {
+            return;
+        };
         let count = self.locked_high - self.locked_low + 2;
         let idx = (lnum - self.locked_low) as usize;
         self.line_count -= 1;
@@ -881,7 +994,9 @@ impl Memline {
             for stack_idx in (0..stack.len()).rev() {
                 self.stack.clear();
                 let ip = stack[stack_idx];
-                let Some(ph) = self.mf_get(ip.bnum, 1) else { return };
+                let Some(ph) = self.mf_get(ip.bnum, 1) else {
+                    return;
+                };
                 if id_of(&self.blocks[ph].as_ref().unwrap().data) != PTR_ID {
                     self.mf_put(ph, false, false);
                     return;
@@ -894,7 +1009,12 @@ impl Memline {
                     {
                         let b = self.blocks[ph].as_mut().unwrap();
                         if newc != ip.index as usize {
-                            pb_shift(&mut b.data, ip.index as usize + 1, ip.index as usize, newc - ip.index as usize);
+                            pb_shift(
+                                &mut b.data,
+                                ip.index as usize + 1,
+                                ip.index as usize,
+                                newc - ip.index as usize,
+                            );
                         }
                         set_pb_count(&mut b.data, newc);
                     }
@@ -920,7 +1040,11 @@ impl Memline {
         }
         for i in idx..count as usize - 1 {
             let v = u32_at(&b.data, HEADER + (i + 1) * INDEX);
-            set_u32(&mut b.data, HEADER + i * INDEX, (v as i64 + line_size as i64) as u32);
+            set_u32(
+                &mut b.data,
+                HEADER + i * INDEX,
+                (v as i64 + line_size as i64) as u32,
+            );
         }
         let new_free = u32_at(&b.data, 4) + line_size as u32 + INDEX as u32;
         let new_lc = i64_at(&b.data, 16) - 1;
@@ -1076,6 +1200,3 @@ impl Memline {
         out
     }
 }
-
-
-

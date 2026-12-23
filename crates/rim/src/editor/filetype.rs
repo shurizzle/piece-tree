@@ -4,8 +4,39 @@ use std::path::Path;
 
 /// The filetypes `detect` gives (for completion).
 pub(super) const ALL: &[&str] = &[
-    "rust", "c", "cpp", "python", "javascript", "javascriptreact", "typescript", "typescriptreact", "go", "java", "ruby", "php", "lua", "fennel", "vim", "sh", "zsh", "fish", "html", "css",
-    "scss", "json", "toml", "yaml", "xml", "markdown", "sql", "make", "dockerfile", "gitignore", "gitattributes", "gitconfig", "text",
+    "rust",
+    "c",
+    "cpp",
+    "python",
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "go",
+    "java",
+    "ruby",
+    "php",
+    "lua",
+    "fennel",
+    "vim",
+    "sh",
+    "zsh",
+    "fish",
+    "html",
+    "css",
+    "scss",
+    "json",
+    "toml",
+    "yaml",
+    "xml",
+    "markdown",
+    "sql",
+    "make",
+    "dockerfile",
+    "gitignore",
+    "gitattributes",
+    "gitconfig",
+    "text",
 ];
 
 /// Name of the tree-sitter grammar for filetype `ft` (empty: none); also the common names of fenced code blocks.
@@ -36,10 +67,21 @@ pub(super) fn detect(path: &Path) -> &'static str {
         ".gitattributes" => return "gitattributes",
         ".gitconfig" | ".gitmodules" | "gitconfig" => return "gitconfig",
         // `.git/config` and `~/.config/git/config`: the bare name is too common to match alone.
-        "config" if matches!(path.parent().and_then(Path::file_name).and_then(|n| n.to_str()), Some(".git" | "git")) => return "gitconfig",
+        "config"
+            if matches!(
+                path.parent()
+                    .and_then(Path::file_name)
+                    .and_then(|n| n.to_str()),
+                Some(".git" | "git")
+            ) =>
+        {
+            return "gitconfig";
+        }
         _ => {}
     }
-    let Some(ext) = path.extension().and_then(|e| e.to_str()) else { return "" };
+    let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
+        return "";
+    };
     match ext.to_ascii_lowercase().as_str() {
         "rs" => "rust",
         "c" | "h" => "c",
@@ -78,7 +120,9 @@ pub(super) fn detect(path: &Path) -> &'static str {
 pub(super) fn detect_text(path: &Path, text: &piece_tree::Text) -> &'static str {
     match detect(path) {
         // (The line is read whole only when it starts with `#!`: a first line of megabytes is not copied for nothing.)
-        "" if text.slice(0..text.floor_char_boundary(2.min(text.len()))) == "#!" => shebang(&text.line(0)),
+        "" if text.slice(0..text.floor_char_boundary(2.min(text.len()))) == "#!" => {
+            shebang(&text.line(0))
+        }
         "" => "",
         ft => ft,
     }
@@ -86,11 +130,15 @@ pub(super) fn detect_text(path: &Path, text: &piece_tree::Text) -> &'static str 
 
 /// Filetype of a `#!` line: the interpreter after `env` (its options and `NAME=value` skipped), without a version suffix (`python3.11`).
 fn shebang(line: &str) -> &'static str {
-    let Some(rest) = line.strip_prefix("#!") else { return "" };
+    let Some(rest) = line.strip_prefix("#!") else {
+        return "";
+    };
     let mut words = rest.split_whitespace();
     let mut prog = words.next().unwrap_or("").rsplit('/').next().unwrap_or("");
     if prog == "env" {
-        prog = words.find(|w| !w.starts_with('-') && !w.contains('=')).unwrap_or("");
+        prog = words
+            .find(|w| !w.starts_with('-') && !w.contains('='))
+            .unwrap_or("");
     }
     match prog.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.') {
         "sh" | "bash" | "dash" | "ash" | "ksh" => "sh",
@@ -110,7 +158,10 @@ fn shebang(line: &str) -> &'static str {
 mod tests {
     use super::*;
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn by_name_and_extension() {
         for (path, ft) in [
@@ -136,16 +187,20 @@ mod tests {
         }
         // Every extension arm resolves.
         for ext in [
-            "rs", "c", "h", "cc", "cpp", "cxx", "hpp", "hh", "hxx", "py", "pyi", "js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "go", "java",
-            "rb", "php", "lua", "fnl", "fnlm", "vim", "sh", "bash", "zsh", "fish", "html", "htm", "css", "scss", "json", "toml", "yaml", "yml", "xml", "md", "markdown",
-            "sql", "mk", "txt",
+            "rs", "c", "h", "cc", "cpp", "cxx", "hpp", "hh", "hxx", "py", "pyi", "js", "mjs",
+            "cjs", "jsx", "ts", "mts", "cts", "tsx", "go", "java", "rb", "php", "lua", "fnl",
+            "fnlm", "vim", "sh", "bash", "zsh", "fish", "html", "htm", "css", "scss", "json",
+            "toml", "yaml", "yml", "xml", "md", "markdown", "sql", "mk", "txt",
         ] {
             assert!(!detect(Path::new(&format!("f.{ext}"))).is_empty(), "{ext}");
         }
         assert_eq!(detect(Path::new("Dockerfile")), "dockerfile");
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn by_shebang() {
         // Recorded from `nvim --headless --clean` (`filetype detect`).
@@ -176,8 +231,14 @@ mod tests {
         let t = piece_tree::Text::from("#!/bin/bash\nx\n");
         assert_eq!(detect_text(Path::new("script"), &t), "sh");
         assert_eq!(detect_text(Path::new("a.py"), &t), "python");
-        assert_eq!(detect_text(Path::new("script"), &piece_tree::Text::from("")), "");
-        assert_eq!(detect_text(Path::new("script"), &piece_tree::Text::from("#")), "");
+        assert_eq!(
+            detect_text(Path::new("script"), &piece_tree::Text::from("")),
+            ""
+        );
+        assert_eq!(
+            detect_text(Path::new("script"), &piece_tree::Text::from("#")),
+            ""
+        );
         // A `#!` line over two pieces.
         let mut t = piece_tree::Text::from("#!/usr/bin/env pyt\nx\n");
         t.insert(18, "hon3");

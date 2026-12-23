@@ -18,7 +18,12 @@ impl Editor {
     pub(super) fn adjust_for_sel(&mut self, inclusive: bool) {
         let cur = (self.win.line, self.win.col);
         let lt = (self.anchor.0, self.anchor.1, self.anchor_add) < (cur.0, cur.1, self.win.coladd);
-        if matches!(self.mode, Mode::Visual(_)) && inclusive && self.sel_exclusive() && cur.1 < self.line_chars(cur.0) && lt {
+        if matches!(self.mode, Mode::Visual(_))
+            && inclusive
+            && self.sel_exclusive()
+            && cur.1 < self.line_chars(cur.0)
+            && lt
+        {
             self.win.col += 1;
             self.sel_adj = true;
         }
@@ -29,7 +34,9 @@ impl Editor {
     pub(super) fn unadjust_for_sel(&mut self) -> bool {
         let cur = (self.win.line, self.win.col);
         if self.sel_exclusive() && (self.anchor, self.anchor_add) != (cur, self.win.coladd) {
-            return if (self.anchor.0, self.anchor.1, self.anchor_add) < (cur.0, cur.1, self.win.coladd) {
+            return if (self.anchor.0, self.anchor.1, self.anchor_add)
+                < (cur.0, cur.1, self.win.coladd)
+            {
                 let (mut p, mut a) = (cur, self.win.coladd);
                 let r = self.unadjust_for_sel_inner(&mut p, &mut a);
                 (self.win.line, self.win.col, self.win.coladd) = (p.0, p.1, a);
@@ -75,7 +82,11 @@ impl Editor {
         };
         let ((from1, to1), (from2, to2)) = (cells(a), cells(b));
         let right = if to2 > to1 {
-            if self.sel_exclusive() && from2 > to1 { from2 - 1 } else { to2 }
+            if self.sel_exclusive() && from2 > to1 {
+                from2 - 1
+            } else {
+                to2
+            }
         } else {
             to1
         };
@@ -85,9 +96,15 @@ impl Editor {
     /// The size of the Visual area that 'showcmd' shows when no command is pending (`clear_showcmd`): `{lines}x{columns}` for a block, the
     /// lines for a linewise area or one over several lines, else the chars of the area (`chars-bytes` when they differ), at most 10 cells.
     pub(super) fn visual_size(&self) -> String {
-        let Mode::Visual(kind) = self.mode else { return String::new() };
+        let Mode::Visual(kind) = self.mode else {
+            return String::new();
+        };
         let cur = (self.win.line, self.win.col);
-        let (mut top, mut bot) = if self.anchor < cur { (self.anchor.0, cur.0) } else { (cur.0, self.anchor.0) };
+        let (mut top, mut bot) = if self.anchor < cur {
+            (self.anchor.0, cur.0)
+        } else {
+            (cur.0, self.anchor.0)
+        };
         // Closed folds are in the area as a whole.
         if let Some((first, _)) = self.has_folding(top as i64 + 1) {
             top = first as usize - 1;
@@ -98,13 +115,18 @@ impl Editor {
         let lines = bot - top + 1;
         let mut s = match kind {
             VKind::Block => {
-                let (left, right) = self.getvcols((cur, self.win.coladd), (self.anchor, self.anchor_add));
+                let (left, right) =
+                    self.getvcols((cur, self.win.coladd), (self.anchor, self.anchor_add));
                 format!("{lines}x{}", right - left + 1)
             }
             VKind::Line => lines.to_string(),
             VKind::Char if self.anchor.0 != cur.0 => lines.to_string(),
             VKind::Char => {
-                let (a, b) = if self.anchor < cur { (self.anchor, cur) } else { (cur, self.anchor) };
+                let (a, b) = if self.anchor < cur {
+                    (self.anchor, cur)
+                } else {
+                    (cur, self.anchor)
+                };
                 let (mut chars, mut bytes) = (0, 0);
                 let mut p = a;
                 while if self.sel_exclusive() { p < b } else { p <= b } {
@@ -117,7 +139,11 @@ impl Editor {
                     chars += 1;
                     p.1 += 1;
                 }
-                if bytes == chars { chars.to_string() } else { format!("{chars}-{bytes}") }
+                if bytes == chars {
+                    chars.to_string()
+                } else {
+                    format!("{chars}-{bytes}")
+                }
             }
         };
         s.truncate(10);

@@ -1,10 +1,16 @@
 //! `get_c_indent` and the helpers of `indent_c.c`.
-#![allow(clippy::collapsible_if, clippy::collapsible_match, clippy::if_same_then_else, clippy::no_effect, clippy::while_let_loop)]
+#![allow(
+    clippy::collapsible_if,
+    clippy::collapsible_match,
+    clippy::if_same_then_else,
+    clippy::no_effect,
+    clippy::while_let_loop
+)]
 
+use super::Editor;
 use super::findmatch::check_linecomment_str;
 use super::indent::CIndent;
 use super::script::keycodes;
-use super::Editor;
 
 /// A position of a line: a 0-based line number and a byte column.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -56,7 +62,15 @@ fn is_idc(b: u8) -> bool {
 
 fn utf_len(b: &[u8], i: usize) -> usize {
     let c = at(b, i);
-    let n = if c < 0x80 { 1 } else if c < 0xE0 { 2 } else if c < 0xF0 { 3 } else { 4 };
+    let n = if c < 0x80 {
+        1
+    } else if c < 0xE0 {
+        2
+    } else if c < 0xF0 {
+        3
+    } else {
+        4
+    };
     n.min(b.len().saturating_sub(i)).max(1)
 }
 
@@ -95,12 +109,18 @@ pub(super) fn skip_string(b: &[u8], mut i: usize) -> usize {
             }
         } else if at(b, i) == b'R' && at(b, i + 1) == b'"' {
             let delim_start = i + 2;
-            if let Some(rel) = b[delim_start.min(b.len())..].iter().position(|&c| c == b'(') {
+            if let Some(rel) = b[delim_start.min(b.len())..]
+                .iter()
+                .position(|&c| c == b'(')
+            {
                 let delim_len = rel;
                 let delim = &b[delim_start..delim_start + rel];
                 let mut j = delim_start + rel + 1;
                 while j < b.len() {
-                    if b[j] == b')' && b.get(j + 1..j + 1 + delim_len) == Some(delim) && b.get(j + delim_len + 1) == Some(&b'"') {
+                    if b[j] == b')'
+                        && b.get(j + 1..j + 1 + delim_len) == Some(delim)
+                        && b.get(j + delim_len + 1) == Some(&b'"')
+                    {
                         i = j + delim_len + 2;
                         break;
                     }
@@ -114,7 +134,11 @@ pub(super) fn skip_string(b: &[u8], mut i: usize) -> usize {
         }
         break;
     }
-    if i >= b.len() { b.len().saturating_sub(1) } else { i }
+    if i >= b.len() {
+        b.len().saturating_sub(1)
+    } else {
+        i
+    }
 }
 
 fn is_pos_in_string(line: &str, col: usize) -> bool {
@@ -176,7 +200,11 @@ fn islabel_skip(b: &[u8], mut i: usize, hash: i64) -> Option<usize> {
         i += utf_len(b, i);
     }
     i = skipcomment(b, i, hash);
-    if at(b, i) == b':' && at(b, i + 1) != b':' { Some(i + 1) } else { None }
+    if at(b, i) == b':' && at(b, i + 1) != b':' {
+        Some(i + 1)
+    } else {
+        None
+    }
 }
 
 fn isdefault_s(s: &str, hash: i64) -> bool {
@@ -213,7 +241,11 @@ fn isif_s(s: &str) -> bool {
 
 fn iselse_s(s: &str, hash: i64) -> bool {
     let b = s.as_bytes();
-    let i = if at(b, 0) == b'}' { skipcomment(b, 1, hash) } else { 0 };
+    let i = if at(b, 0) == b'}' {
+        skipcomment(b, 1, hash)
+    } else {
+        0
+    };
     b.get(i..).is_some_and(|r| r.starts_with(b"else")) && !is_idc(at(b, i + 4))
 }
 
@@ -267,7 +299,10 @@ fn is_compound_init(b: &[u8], mut i: usize, hash: i64) -> bool {
         if b[i] == b'=' {
             i = skipcomment(b, i + 1, hash);
             r = Some(i);
-        } else if b[i..].starts_with(b"return") && !is_idc(at(b, i + 6)) && (i == 0 || !is_idc(at(b, i - 1))) {
+        } else if b[i..].starts_with(b"return")
+            && !is_idc(at(b, i + 6))
+            && (i == 0 || !is_idc(at(b, i - 1)))
+        {
             i = skipcomment(b, i + 6, hash);
             r = Some(i);
         } else {
@@ -313,7 +348,9 @@ fn isinit_s(s: &str, hash: i64) -> bool {
     loop {
         let mut matched = false;
         for w in ["static", "public", "protected", "private"] {
-            if b.get(i..).is_some_and(|r| r.starts_with(w.as_bytes())) && !is_idc(at(b, i + w.len())) {
+            if b.get(i..).is_some_and(|r| r.starts_with(w.as_bytes()))
+                && !is_idc(at(b, i + w.len()))
+            {
                 i = skipcomment(b, i + w.len(), hash);
                 matched = true;
                 break;
@@ -461,14 +498,33 @@ impl Editor {
 
     /// `findmatchlimit(NULL, initc, flags, maxtravel)`; `skipcomm` is `FM_SKIPCOMM` (9.2.0447: cindent ignores comments).
     #[allow(clippy::too_many_arguments)]
-    fn mlim(&self, lnum: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool, skipcomm: bool) -> Option<CPos> {
+    fn mlim(
+        &self,
+        lnum: usize,
+        col: usize,
+        initc: char,
+        dir: i32,
+        maxtravel: i64,
+        blockstop: bool,
+        skipcomm: bool,
+    ) -> Option<CPos> {
         if lnum >= self.line_count() {
             return None;
         }
         let line = self.cline(lnum);
         let col = col.min(line.len());
         let cpo = &self.buf.opts.cpoptions;
-        let (l, c, _) = self.findmatchlimit_mt(lnum, col, initc, dir, maxtravel, blockstop, skipcomm, (cpo.contains('%'), cpo.contains('M')), &self.buf.opts.matchpairs)?;
+        let (l, c, _) = self.findmatchlimit_mt(
+            lnum,
+            col,
+            initc,
+            dir,
+            maxtravel,
+            blockstop,
+            skipcomm,
+            (cpo.contains('%'), cpo.contains('M')),
+            &self.buf.opts.matchpairs,
+        )?;
         Some(CPos { lnum: l, col: c })
     }
 
@@ -500,13 +556,19 @@ impl Editor {
         }
     }
 
-    fn ci_ind_find_start_cors(&self, pos: CPos, cino: &CIndent, raw_start: Option<&mut Option<usize>>) -> Option<CPos> {
+    fn ci_ind_find_start_cors(
+        &self,
+        pos: CPos,
+        cino: &CIndent,
+        raw_start: Option<&mut Option<usize>>,
+    ) -> Option<CPos> {
         let comment = self.ci_find_start_comment(pos, cino.maxcomment);
         let rs = self.ci_find_start_rawstring(pos, cino.maxcomment);
-        let raw_first = rs.is_some() && comment.as_ref().is_none_or(|c| {
-            let r = rs.expect("raw");
-            r.lnum < c.lnum || (r.lnum == c.lnum && r.col < c.col)
-        });
+        let raw_first = rs.is_some()
+            && comment.as_ref().is_none_or(|c| {
+                let r = rs.expect("raw");
+                r.lnum < c.lnum || (r.lnum == c.lnum && r.col < c.col)
+            });
         if comment.is_none() || raw_first {
             if let (Some(slot), Some(r)) = (raw_start, rs) {
                 *slot = Some(r.lnum);
@@ -535,7 +597,14 @@ impl Editor {
         p as i64
     }
 
-    fn ci_find_last_paren(&self, cur: &mut CPos, line: &str, start: u8, end: u8, hash: i64) -> bool {
+    fn ci_find_last_paren(
+        &self,
+        cur: &mut CPos,
+        line: &str,
+        start: u8,
+        end: u8,
+        hash: i64,
+    ) -> bool {
         let b = line.as_bytes();
         cur.col = 0;
         let mut retval = false;
@@ -559,12 +628,20 @@ impl Editor {
         retval
     }
 
-    fn ci_find_match_char(&self, cur: &mut CPos, c: u8, ind_maxparen: i64, cino: &CIndent) -> Option<CPos> {
+    fn ci_find_match_char(
+        &self,
+        cur: &mut CPos,
+        c: u8,
+        ind_maxparen: i64,
+        cino: &CIndent,
+    ) -> Option<CPos> {
         let save = *cur;
         let mut maxp = ind_maxparen;
         let mut result = None;
         loop {
-            let Some(trypos) = self.mlim(cur.lnum, cur.col, c as char, 0, maxp, false, true) else { break };
+            let Some(trypos) = self.mlim(cur.lnum, cur.col, c as char, 0, maxp, false, true) else {
+                break;
+            };
             if self.ci_skip2pos(trypos, cino.hash_comment) > trypos.col as i64 {
                 let wk = ind_maxparen - (save.lnum as i64 - trypos.lnum as i64);
                 if wk > 0 {
@@ -596,7 +673,12 @@ impl Editor {
         result
     }
 
-    fn ci_find_match_paren(&self, cur: &mut CPos, ind_maxparen: i64, cino: &CIndent) -> Option<CPos> {
+    fn ci_find_match_paren(
+        &self,
+        cur: &mut CPos,
+        ind_maxparen: i64,
+        cino: &CIndent,
+    ) -> Option<CPos> {
         self.ci_find_match_char(cur, b'(', ind_maxparen, cino)
     }
 
@@ -604,7 +686,9 @@ impl Editor {
         let save = *cur;
         let mut result = None;
         loop {
-            let Some(tp) = self.mlim(cur.lnum, cur.col, '{', 0, 0, true, true) else { break };
+            let Some(tp) = self.mlim(cur.lnum, cur.col, '{', 0, 0, true, true) else {
+                break;
+            };
             *cur = tp;
             if self.ci_skip2pos(tp, cino.hash_comment) == tp.col as i64 {
                 if let Some(pos) = self.ci_ind_find_start_cors(*cur, cino, None) {
@@ -619,10 +703,19 @@ impl Editor {
         result
     }
 
-    fn ci_find_match_paren_after_brace(&self, cur: &mut CPos, ind_maxparen: i64, cino: &CIndent) -> Option<CPos> {
+    fn ci_find_match_paren_after_brace(
+        &self,
+        cur: &mut CPos,
+        ind_maxparen: i64,
+        cino: &CIndent,
+    ) -> Option<CPos> {
         let trypos = self.ci_find_match_paren(cur, ind_maxparen, cino)?;
         if let Some(brace) = self.ci_find_start_brace(cur, cino) {
-            let closer = if trypos.lnum != brace.lnum { trypos.lnum < brace.lnum } else { trypos.col < brace.col };
+            let closer = if trypos.lnum != brace.lnum {
+                trypos.lnum < brace.lnum
+            } else {
+                trypos.col < brace.col
+            };
             if closer {
                 return None;
             }
@@ -632,7 +725,11 @@ impl Editor {
 
     fn ci_corr_ind_maxparen(&self, cur: CPos, startpos: CPos, maxparen: i64) -> i64 {
         let n = startpos.lnum as i64 - cur.lnum as i64;
-        if n > 0 && n < maxparen / 2 { maxparen - n } else { maxparen }
+        if n > 0 && n < maxparen / 2 {
+            maxparen - n
+        } else {
+            maxparen
+        }
     }
 
     fn ci_islabel(&self, cur: &mut CPos, cino: &CIndent) -> bool {
@@ -643,7 +740,9 @@ impl Editor {
     fn ci_islabel_s(&self, cur: &mut CPos, cino: &CIndent, line: &str) -> bool {
         let b = line.as_bytes();
         let s = skipcomment(b, 0, cino.hash_comment);
-        if isdefault_s(&line[s..], cino.hash_comment) || isscopedecl_s(&line[s..], &self.buf.opts.cinscopedecls, cino.hash_comment) {
+        if isdefault_s(&line[s..], cino.hash_comment)
+            || isscopedecl_s(&line[s..], &self.buf.opts.cinscopedecls, cino.hash_comment)
+        {
             return false;
         }
         if islabel_skip(b, s, cino.hash_comment).is_none() {
@@ -673,7 +772,8 @@ impl Editor {
             if is_terminated(ls, cino.hash_comment, true, false) != 0
                 || isscopedecl_s(ls, &self.buf.opts.cinscopedecls, cino.hash_comment)
                 || is_case_s(ls, true, cino.hash_comment)
-                || islabel_skip(lb, s, cino.hash_comment).is_some_and(|e| nocode(lb, e, cino.hash_comment))
+                || islabel_skip(lb, s, cino.hash_comment)
+                    .is_some_and(|e| nocode(lb, e, cino.hash_comment))
             {
                 return true;
             }
@@ -685,7 +785,9 @@ impl Editor {
 
     fn ci_get_indent_nolabel(&self, lnum: usize, cino: &CIndent) -> i64 {
         let line = self.cline(lnum);
-        let Some(p) = after_label(&line, cino.hash_comment) else { return 0 };
+        let Some(p) = after_label(&line, cino.hash_comment) else {
+            return 0;
+        };
         self.vcol_at(&line, p)
     }
 
@@ -731,9 +833,13 @@ impl Editor {
             p = skip_white(b, p + 6);
         } else if len == 4 && b.get(p..p + 4) == Some(b"enum") {
             p = skip_white(b, p + 4);
-        } else if (len == 8 && b.get(p..p + 8) == Some(b"unsigned")) || (len == 6 && b.get(p..p + 6) == Some(b"signed")) {
+        } else if (len == 8 && b.get(p..p + 8) == Some(b"unsigned"))
+            || (len == 6 && b.get(p..p + 6) == Some(b"signed"))
+        {
             let s = skip_white(b, p + len);
-            let is_w = |w: &[u8]| b.get(s..s + w.len()) == Some(w) && matches!(at(b, s + w.len()), b' ' | b'\t');
+            let is_w = |w: &[u8]| {
+                b.get(s..s + w.len()) == Some(w) && matches!(at(b, s + w.len()), b' ' | b'\t')
+            };
             if is_w(b"int") || is_w(b"long") || is_w(b"short") || is_w(b"char") {
                 p = s;
             }
@@ -784,7 +890,13 @@ impl Editor {
         at(b, skip_white(b, 0)) == b'#'
     }
 
-    fn ci_ispreproc_cont(&self, cur: &mut CPos, pp: &mut String, amount: &mut i64, _cino: &CIndent) -> bool {
+    fn ci_ispreproc_cont(
+        &self,
+        cur: &mut CPos,
+        pp: &mut String,
+        amount: &mut i64,
+        _cino: &CIndent,
+    ) -> bool {
         let mut lnum = cur.lnum;
         let mut line = pp.clone();
         let mut retval = false;
@@ -816,7 +928,14 @@ impl Editor {
         retval
     }
 
-    fn ci_isfuncdecl(&self, cur: &mut CPos, sp: Option<&str>, first_lnum: usize, min_lnum: usize, cino: &CIndent) -> bool {
+    fn ci_isfuncdecl(
+        &self,
+        cur: &mut CPos,
+        sp: Option<&str>,
+        first_lnum: usize,
+        min_lnum: usize,
+        cino: &CIndent,
+    ) -> bool {
         let mut lnum = first_lnum;
         let save_lnum = cur.lnum;
         let mut retval = false;
@@ -879,7 +998,10 @@ impl Editor {
                 }
                 _ => {}
             }
-            if (b[i] == b',' && nocode(b, i + 1, cino.hash_comment)) || at(b, i + 1) == 0 || nocode(b, i, cino.hash_comment) {
+            if (b[i] == b',' && nocode(b, i + 1, cino.hash_comment))
+                || at(b, i + 1) == 0
+                || nocode(b, i, cino.hash_comment)
+            {
                 let comma = b[i] == b',';
                 loop {
                     if lnum + 1 >= self.line_count() {
@@ -930,10 +1052,20 @@ impl Editor {
                 col += 1;
             }
             cur.col = col;
-            let retval = if let Some(tp) = self.findmatchlimit_mt(cur.lnum, cur.col, '\0', 0, cino.maxparen, false, true, {
-                let cpo = &self.buf.opts.cpoptions;
-                (cpo.contains('%'), cpo.contains('M'))
-            }, &self.buf.opts.matchpairs) {
+            let retval = if let Some(tp) = self.findmatchlimit_mt(
+                cur.lnum,
+                cur.col,
+                '\0',
+                0,
+                cino.maxparen,
+                false,
+                true,
+                {
+                    let cpo = &self.buf.opts.cpoptions;
+                    (cpo.contains('%'), cpo.contains('M'))
+                },
+                &self.buf.opts.matchpairs,
+            ) {
                 let l = self.cline(tp.0);
                 let lb = l.as_bytes();
                 at(lb, skipcomment(lb, tp.1 + 1, cino.hash_comment)) == b';'
@@ -958,15 +1090,21 @@ impl Editor {
         }
         offset -= 1;
         let mut found = false;
-        if b.get(offset as usize..).is_some_and(|r| r.starts_with(b"if")) {
+        if b.get(offset as usize..)
+            .is_some_and(|r| r.starts_with(b"if"))
+        {
             found = true;
         } else if offset >= 1 {
             offset -= 1;
-            if b.get(offset as usize..).is_some_and(|r| r.starts_with(b"for")) {
+            if b.get(offset as usize..)
+                .is_some_and(|r| r.starts_with(b"for"))
+            {
                 found = true;
             } else if offset >= 2 {
                 offset -= 2;
-                if b.get(offset as usize..).is_some_and(|r| r.starts_with(b"while")) {
+                if b.get(offset as usize..)
+                    .is_some_and(|r| r.starts_with(b"while"))
+                {
                     found = true;
                 }
             }
@@ -1028,7 +1166,8 @@ impl Editor {
         for w in self.buf.opts.cinwords.split(',').filter(|w| !w.is_empty()) {
             let wb = w.as_bytes();
             if b.get(si..).is_some_and(|r| r.starts_with(wb))
-                && (!self.ci_isword_byte(at(b, si + wb.len())) || !self.ci_isword_byte(at(b, si + wb.len() - 1)))
+                && (!self.ci_isword_byte(at(b, si + wb.len()))
+                    || !self.ci_isword_byte(at(b, si + wb.len() - 1)))
             {
                 return true;
             }
@@ -1043,7 +1182,9 @@ impl Editor {
     fn ci_is_cpp_extern_c(&self, s: &str, hash: i64) -> bool {
         let b = s.as_bytes();
         let i = skipcomment(b, 0, hash);
-        if b.get(i..).is_some_and(|r| r.starts_with(b"extern")) && (at(b, i + 6) == 0 || !self.ci_isword_byte(at(b, i + 6))) {
+        if b.get(i..).is_some_and(|r| r.starts_with(b"extern"))
+            && (at(b, i + 6) == 0 || !self.ci_isword_byte(at(b, i + 6)))
+        {
             let mut p = skipcomment(b, skip_white(b, i + 6), hash);
             let mut has_string_literal = false;
             while p < b.len() {
@@ -1075,12 +1216,15 @@ impl Editor {
     fn ci_is_cpp_namespace(&self, s: &str, hash: i64) -> bool {
         let b = s.as_bytes();
         let mut i = skipcomment(b, 0, hash);
-        while (b.get(i..).is_some_and(|r| r.starts_with(b"inline")) || b.get(i..).is_some_and(|r| r.starts_with(b"export")))
+        while (b.get(i..).is_some_and(|r| r.starts_with(b"inline"))
+            || b.get(i..).is_some_and(|r| r.starts_with(b"export")))
             && (at(b, i + 6) == 0 || !self.ci_isword_byte(at(b, i + 6)))
         {
             i = skipcomment(b, skip_white(b, i + 6), hash);
         }
-        if b.get(i..).is_some_and(|r| r.starts_with(b"namespace")) && (at(b, i + 9) == 0 || !self.ci_isword_byte(at(b, i + 9))) {
+        if b.get(i..).is_some_and(|r| r.starts_with(b"namespace"))
+            && (at(b, i + 9) == 0 || !self.ci_isword_byte(at(b, i + 9)))
+        {
             let mut p = skipcomment(b, skip_white(b, i + 9), hash);
             let mut has_name = false;
             let mut has_name_start = false;
@@ -1096,7 +1240,9 @@ impl Editor {
                         return false;
                     }
                     p += 1;
-                } else if b.get(p..p + 3).is_some_and(|r| r.starts_with(b"::")) && self.ci_isword_byte(at(b, p + 2)) {
+                } else if b.get(p..p + 3).is_some_and(|r| r.starts_with(b"::"))
+                    && self.ci_isword_byte(at(b, p + 2))
+                {
                     if !has_name_start || has_name {
                         return false;
                     }
@@ -1139,7 +1285,10 @@ impl Editor {
             }
             loop {
                 s = skipcomment(lb, s, cino.hash_comment);
-                if at(lb, s) == b'{' || at(lb, s) == b'}' || (at(lb, s) == b';' && nocode(lb, s + 1, cino.hash_comment)) {
+                if at(lb, s) == b'{'
+                    || at(lb, s) == b'}'
+                    || (at(lb, s) == b';' && nocode(lb, s + 1, cino.hash_comment))
+                {
                     break;
                 }
                 if s < lb.len() {
@@ -1190,8 +1339,10 @@ impl Editor {
                 } else {
                     s = skipcomment(b, s + 1, cino.hash_comment);
                 }
-            } else if (b.get(s..).is_some_and(|r| r.starts_with(b"class")) && !self.ci_isword_byte(at(b, s + 5)))
-                || (b.get(s..).is_some_and(|r| r.starts_with(b"struct")) && !self.ci_isword_byte(at(b, s + 6)))
+            } else if (b.get(s..).is_some_and(|r| r.starts_with(b"class"))
+                && !self.ci_isword_byte(at(b, s + 5)))
+                || (b.get(s..).is_some_and(|r| r.starts_with(b"struct"))
+                    && !self.ci_isword_byte(at(b, s + 6)))
             {
                 class_or_struct = true;
                 lookfor_ctor_init = false;
@@ -1298,14 +1449,24 @@ impl Editor {
 
     /// `in_cinkeys` of `indent_c.c`: whether `keytyped` is in `'cinkeys'` (`'indentkeys'` when `'indentexpr'` is set),
     /// for the condition `when` (`'*'`, `'!'` or `' '`).
-    pub(super) fn in_cinkeys(&self, keytyped: i32, when: u8, line_is_empty: bool, cino: &CIndent) -> bool {
+    pub(super) fn in_cinkeys(
+        &self,
+        keytyped: i32,
+        when: u8,
+        line_is_empty: bool,
+        cino: &CIndent,
+    ) -> bool {
         const KEY_OPEN_FORW: i32 = 0x101;
         const KEY_OPEN_BACK: i32 = 0x102;
         const KEY_COMPLETE: i32 = 0x103;
         if keytyped == 0 {
             return false;
         }
-        let look = if !self.buf.opts.indentexpr.is_empty() { self.buf.opts.indentkeys.clone() } else { self.buf.opts.cinkeys.clone() };
+        let look = if !self.buf.opts.indentexpr.is_empty() {
+            self.buf.opts.indentkeys.clone()
+        } else {
+            self.buf.opts.cinkeys.clone()
+        };
         let b = look.as_bytes();
         let mut i = 0usize;
         while i < b.len() {
@@ -1353,7 +1514,10 @@ impl Editor {
             } else if at(b, i) == b':' {
                 if try_match && keytyped == i32::from(b':') {
                     let line = self.cline(self.win.line);
-                    let mut cp = CPos { lnum: self.win.line, col: 0 };
+                    let mut cp = CPos {
+                        lnum: self.win.line,
+                        col: 0,
+                    };
                     if is_case_s(&line, false, cino.hash_comment)
                         || isscopedecl_s(&line, &self.buf.opts.cinscopedecls, cino.hash_comment)
                         || self.ci_islabel(&mut cp, cino)
@@ -1366,7 +1530,10 @@ impl Editor {
                         let mut modline = lb.to_vec();
                         modline[col - 1] = b' ';
                         let s2 = String::from_utf8_lossy(&modline).to_string();
-                        let mut cp = CPos { lnum: self.win.line, col: 0 };
+                        let mut cp = CPos {
+                            lnum: self.win.line,
+                            col: 0,
+                        };
                         if is_case_s(&s2, false, cino.hash_comment)
                             || isscopedecl_s(&s2, &self.buf.opts.cinscopedecls, cino.hash_comment)
                             || self.ci_islabel_s(&mut cp, cino, &s2)
@@ -1404,7 +1571,10 @@ impl Editor {
                     false
                 };
                 let word_start = i;
-                let end = b[word_start..].iter().position(|&c| c == b',').map_or(b.len(), |p| word_start + p);
+                let end = b[word_start..]
+                    .iter()
+                    .position(|&c| c == b',')
+                    .map_or(b.len(), |p| word_start + p);
                 let word = &b[word_start..end];
                 if (try_match || try_match_word) && col >= word.len() {
                     let mut matched = false;
@@ -1421,15 +1591,27 @@ impl Editor {
                         }
                         if s + word.len() <= col {
                             let seg = &lb[s..s + word.len()];
-                            matched = if icase { seg.eq_ignore_ascii_case(word) } else { seg == word };
+                            matched = if icase {
+                                seg.eq_ignore_ascii_case(word)
+                            } else {
+                                seg == word
+                            };
                         }
                     } else if keytyped == i32::from(at(b, end - 1))
-                        || (icase && (0..256).contains(&keytyped) && at(b, end - 1).eq_ignore_ascii_case(&(keytyped as u8)))
+                        || (icase
+                            && (0..256).contains(&keytyped)
+                            && at(b, end - 1).eq_ignore_ascii_case(&(keytyped as u8)))
                     {
                         if col >= word.len() {
-                            let before_ok = col == word.len() || !self.ci_iswordp(lb, col - word.len() - 1);
+                            let before_ok =
+                                col == word.len() || !self.ci_iswordp(lb, col - word.len() - 1);
                             let seg = &lb[col - word.len()..col];
-                            matched = before_ok && (if icase { seg.eq_ignore_ascii_case(word) } else { seg == word });
+                            matched = before_ok
+                                && (if icase {
+                                    seg.eq_ignore_ascii_case(word)
+                                } else {
+                                    seg == word
+                                });
                         }
                     }
                     if matched && try_match_word && !try_match {
@@ -1462,7 +1644,11 @@ impl Editor {
     }
 
     fn ci_find_match(&self, cur: &mut CPos, lookfor: i32, ourscope: usize, cino: &CIndent) -> bool {
-        let (mut elselevel, mut whilelevel) = if lookfor == LOOKFOR_IF { (1i64, 0i64) } else { (0i64, 1i64) };
+        let (mut elselevel, mut whilelevel) = if lookfor == LOOKFOR_IF {
+            (1i64, 0i64)
+        } else {
+            (0i64, 1i64)
+        };
         cur.col = 0;
         while cur.lnum > ourscope + 1 {
             cur.lnum -= 1;
@@ -1479,7 +1665,9 @@ impl Editor {
             {
                 continue;
             }
-            let Some(theirscope) = self.ci_find_start_brace(cur, cino) else { break };
+            let Some(theirscope) = self.ci_find_start_brace(cur, cino) else {
+                break;
+            };
             if theirscope.lnum < ourscope {
                 break;
             }
@@ -1531,8 +1719,17 @@ impl Editor {
         }
         let hash = cino.hash_comment;
         let mut ind_continuation = cino.continuation;
-        let mut cache = CppBaseCache { found: false, lpos: CPos { lnum: usize::MAX, col: 0 } };
-        let cur_curpos = CPos { lnum: target, col: 0 };
+        let mut cache = CppBaseCache {
+            found: false,
+            lpos: CPos {
+                lnum: usize::MAX,
+                col: 0,
+            },
+        };
+        let cur_curpos = CPos {
+            lnum: target,
+            col: 0,
+        };
         let mut linecopy = self.cline(target);
         if matches!(self.mode, super::Mode::Insert) {
             let col = self.line_byte(self.win.line, self.win.col);
@@ -1542,7 +1739,10 @@ impl Editor {
         }
         let theline = linecopy[skip_white(linecopy.as_bytes(), 0)..].to_string();
         let tb = theline.as_bytes();
-        let mut cur = CPos { lnum: target, col: 0 };
+        let mut cur = CPos {
+            lnum: target,
+            col: 0,
+        };
         let original_line_islabel = self.ci_islabel(&mut cur, cino);
         let comment_pos = self.ci_find_start_comment(cur_curpos, cino.maxcomment);
         let rs = self.ci_find_start_rawstring(cur_curpos, cino.maxcomment);
@@ -1551,7 +1751,10 @@ impl Editor {
                 return -1;
             }
         }
-        if at(tb, 0) == b'#' && (at(linecopy.as_bytes(), 0) == b'#' || self.in_cinkeys(i32::from(b'#'), b' ', true, cino)) {
+        if at(tb, 0) == b'#'
+            && (at(linecopy.as_bytes(), 0) == b'#'
+                || self.in_cinkeys(i32::from(b'#'), b' ', true, cino))
+        {
             let directive = &theline[1..];
             let di = skip_white(directive.as_bytes(), 0);
             if cino.pragma == 0 || !directive[di..].starts_with("pragma") {
@@ -1566,7 +1769,10 @@ impl Editor {
             if trypos.is_none() && target > 0 {
                 let c = check_linecomment_str(&self.cline(target - 1));
                 if c != usize::MAX {
-                    trypos = Some(CPos { lnum: target - 1, col: c });
+                    trypos = Some(CPos {
+                        lnum: target - 1,
+                        col: c,
+                    });
                 }
             }
             if let Some(tp) = trypos {
@@ -1632,7 +1838,9 @@ impl Editor {
                             lead_middle_len = lead_end_len;
                         }
                         b'e' => {
-                            if prefix_match(&theline, &lead_middle, lead_middle_len) && !prefix_match(&theline, &part, lead_end_len) {
+                            if prefix_match(&theline, &lead_middle, lead_middle_len)
+                                && !prefix_match(&theline, &part, lead_end_len)
+                            {
                                 done = true;
                                 if target > 0 {
                                     let prev = self.cline(target - 1);
@@ -1654,16 +1862,20 @@ impl Editor {
                                 if start_off != 0 {
                                     amount += start_off;
                                 } else if start_align == b'r' {
-                                    amount += str_size(self, &lead_start) - str_size(self, &lead_middle);
+                                    amount +=
+                                        str_size(self, &lead_start) - str_size(self, &lead_middle);
                                 }
                                 break;
                             }
-                            if !prefix_match(&theline, &lead_middle, lead_middle_len) && prefix_match(&theline, &part, lead_end_len) {
+                            if !prefix_match(&theline, &lead_middle, lead_middle_len)
+                                && prefix_match(&theline, &part, lead_end_len)
+                            {
                                 amount = self.indent_at(target.saturating_sub(1));
                                 if off != 0 {
                                     amount += off;
                                 } else if align == b'r' {
-                                    amount += str_size(self, &lead_start) - str_size(self, &lead_middle);
+                                    amount +=
+                                        str_size(self, &lead_start) - str_size(self, &lead_middle);
                                 }
                                 done = true;
                                 break;
@@ -1722,7 +1934,11 @@ impl Editor {
         };
         if inside {
             if let (Some(tp), Some(br)) = (trypos, trypos_brace) {
-                let closer = if tp.lnum != br.lnum { tp.lnum < br.lnum } else { tp.col < br.col };
+                let closer = if tp.lnum != br.lnum {
+                    tp.lnum < br.lnum
+                } else {
+                    tp.col < br.col
+                };
                 if closer {
                     trypos = None;
                 } else {
@@ -1801,7 +2017,8 @@ impl Editor {
                             is_if_for_while = 1;
                         }
                     }
-                    let (a, mut look_line, look_off0) = self.ci_skip_label(&mut cur, our_paren_pos.lnum, cino);
+                    let (a, mut look_line, look_off0) =
+                        self.ci_skip_label(&mut cur, our_paren_pos.lnum, cino);
                     amount = a;
                     let mut look_off = skip_white(look_line.as_bytes(), look_off0);
                     if at(look_line.as_bytes(), look_off) == b'(' {
@@ -1810,7 +2027,9 @@ impl Editor {
                         let look_col = look_off;
                         cur.lnum = our_paren_pos.lnum;
                         cur.col = look_col + 1;
-                        if let Some(tp2) = self.mlim(cur.lnum, cur.col, ')', 0, cino.maxparen, false, true) {
+                        if let Some(tp2) =
+                            self.mlim(cur.lnum, cur.col, ')', 0, cino.maxparen, false, true)
+                        {
                             if tp2.lnum == our_paren_pos.lnum && tp2.col < our_paren_pos.col {
                                 ignore_paren_col = tp2.col + 1;
                             }
@@ -1821,7 +2040,9 @@ impl Editor {
                     }
                     if at(tb, 0) == b')'
                         || (cino.unclosed == 0 && is_if_for_while == 0)
-                        || (cino.unclosed_noignore == 0 && at(look_line.as_bytes(), look_off) == b'(' && ignore_paren_col == 0)
+                        || (cino.unclosed_noignore == 0
+                            && at(look_line.as_bytes(), look_off) == b'('
+                            && ignore_paren_col == 0)
                     {
                         if at(tb, 0) != b')' {
                             cur_amount = MAXCOL;
@@ -1867,7 +2088,9 @@ impl Editor {
                     if at(tb, 0) == b')' && cino.matching_paren != 0 {
                         // line up with the matching paren line
                     } else if (cino.unclosed == 0 && is_if_for_while == 0)
-                        || (cino.unclosed_noignore == 0 && at(look_line.as_bytes(), look_off) == b'(' && ignore_paren_col == 0)
+                        || (cino.unclosed_noignore == 0
+                            && at(look_line.as_bytes(), look_off) == b'('
+                            && ignore_paren_col == 0)
                     {
                         if cur_amount != MAXCOL {
                             amount = cur_amount;
@@ -1895,7 +2118,10 @@ impl Editor {
                         } else {
                             cur.lnum = our_paren_pos.lnum;
                             cur.col = col_i as usize;
-                            if self.ci_find_match_paren_after_brace(&mut cur, cino.maxparen, cino).is_some() {
+                            if self
+                                .ci_find_match_paren_after_brace(&mut cur, cino.maxparen, cino)
+                                .is_some()
+                            {
                                 amount += cino.unclosed2;
                             } else if is_if_for_while != 0 {
                                 amount += cino.if_for_while;
@@ -1920,7 +2146,11 @@ impl Editor {
                 let start_brace;
                 if at(sb, look0) == b'{' {
                     amount = self.vcol_at(&start, brace_pos.col);
-                    start_brace = if sb.first() == Some(&b'{') { BRACE_IN_COL0 } else { BRACE_AT_START };
+                    start_brace = if sb.first() == Some(&b'{') {
+                        BRACE_IN_COL0
+                    } else {
+                        BRACE_AT_START
+                    };
                 } else {
                     cur.lnum = ourscope;
                     let mut lnum = ourscope;
@@ -1931,7 +2161,9 @@ impl Editor {
                         }
                     }
                     let curline = self.cline(cur.lnum);
-                    if (cino.js != 0 || cino.keep_case_label != 0) && is_case_s(&curline[skip_white(curline.as_bytes(), 0)..], false, hash) {
+                    if (cino.js != 0 || cino.keep_case_label != 0)
+                        && is_case_s(&curline[skip_white(curline.as_bytes(), 0)..], false, hash)
+                    {
                         amount = self.indent_at(cur.lnum);
                     } else if cino.js != 0 {
                         amount = self.indent_at(lnum);
@@ -1942,7 +2174,11 @@ impl Editor {
                     let _ = &mut sline;
                     start_brace = BRACE_AT_END;
                 }
-                let mut js_cur_has_key = if cino.js != 0 { self.ci_has_js_key(&theline, cino) } else { false };
+                let mut js_cur_has_key = if cino.js != 0 {
+                    self.ci_has_js_key(&theline, cino)
+                } else {
+                    false
+                };
                 if at(tb, 0) == b'}' {
                     amount += cino.close_extra;
                 } else {
@@ -2051,11 +2287,14 @@ impl Editor {
                                     let mut tp = None;
                                     let lcur = l.clone();
                                     if self.ci_find_last_paren(&mut cur, &lcur, b'(', b')', hash) {
-                                        tp = self.ci_find_match_paren(&mut cur, cino.maxparen, cino);
+                                        tp =
+                                            self.ci_find_match_paren(&mut cur, cino.maxparen, cino);
                                     }
                                     if tp.is_none() {
                                         let lcur2 = self.cline(cur.lnum);
-                                        if self.ci_find_last_paren(&mut cur, &lcur2, b'{', b'}', hash) {
+                                        if self
+                                            .ci_find_last_paren(&mut cur, &lcur2, b'{', b'}', hash)
+                                        {
                                             tp = self.ci_find_start_brace(&mut cur, cino);
                                         }
                                     }
@@ -2078,7 +2317,10 @@ impl Editor {
                                 }
                                 break 'outer;
                             } else {
-                                if lookfor != LOOKFOR_TERM && lookfor != LOOKFOR_CPP_BASECLASS && lookfor != LOOKFOR_COMMA {
+                                if lookfor != LOOKFOR_TERM
+                                    && lookfor != LOOKFOR_CPP_BASECLASS
+                                    && lookfor != LOOKFOR_COMMA
+                                {
                                     amount = scope_amount;
                                     if at(tb, 0) == b'{' {
                                         amount += cino.open_extra;
@@ -2122,7 +2364,8 @@ impl Editor {
                             break 'outer;
                         }
                         let mut raw_rs: Option<usize> = None;
-                        if let Some(tp) = self.ci_ind_find_start_cors(cur, cino, Some(&mut raw_rs)) {
+                        if let Some(tp) = self.ci_ind_find_start_cors(cur, cino, Some(&mut raw_rs))
+                        {
                             if raw_rs.is_some() {
                                 raw_string_start = raw_rs;
                             }
@@ -2184,8 +2427,16 @@ impl Editor {
                                 break 'outer;
                             }
                             scope_amount = self.indent_at(cur.lnum)
-                                + if iscase { cino.case_code } else { cino.scopedecl_code };
-                            lookfor = if cino.case_break != 0 { LOOKFOR_NOBREAK } else { LOOKFOR_ANY };
+                                + if iscase {
+                                    cino.case_code
+                                } else {
+                                    cino.scopedecl_code
+                                };
+                            lookfor = if cino.case_break != 0 {
+                                LOOKFOR_NOBREAK
+                            } else {
+                                LOOKFOR_ANY
+                            };
                             ln = cur.lnum as i64;
                             continue 'outer;
                         }
@@ -2216,7 +2467,9 @@ impl Editor {
                         }
                         l = self.cline(cur.lnum);
                         let mut amt = amount;
-                        if self.ci_ispreproc_cont(&mut cur, &mut l, &mut amt, cino) || nocode(l.as_bytes(), 0, hash) {
+                        if self.ci_ispreproc_cont(&mut cur, &mut l, &mut amt, cino)
+                            || nocode(l.as_bytes(), 0, hash)
+                        {
                             amount = amt;
                             ln = cur.lnum as i64;
                             continue 'outer;
@@ -2241,7 +2494,8 @@ impl Editor {
                                 ln = cur.lnum as i64;
                                 continue 'outer;
                             } else {
-                                amount = self.ci_get_baseclass_amount(&mut cur, cache.lpos.col, cino);
+                                amount =
+                                    self.ci_get_baseclass_amount(&mut cur, cache.lpos.col, cino);
                             }
                             break 'outer;
                         } else if lookfor == LOOKFOR_CPP_BASECLASS {
@@ -2276,7 +2530,9 @@ impl Editor {
                         }
                         if terminated == 0 || (lookfor != LOOKFOR_UNTERM && terminated == b',') {
                             let lb = l.as_bytes();
-                            if lookfor != LOOKFOR_ENUM_OR_INIT && (at(lb, skip_white(lb, 0)) == b'[' || lb.last() == Some(&b'[')) {
+                            if lookfor != LOOKFOR_ENUM_OR_INIT
+                                && (at(lb, skip_white(lb, 0)) == b'[' || lb.last() == Some(&b'['))
+                            {
                                 amount += ind_continuation;
                             }
                             let lcur = l.clone();
@@ -2284,7 +2540,9 @@ impl Editor {
                             let maxp = self.ci_corr_ind_maxparen(cur, cur_curpos, cino.maxparen);
                             let mut tp = self.ci_find_match_paren(&mut cur, maxp, cino);
                             if let Some(t) = tp {
-                                if t.lnum < brace_pos.lnum || (t.lnum == brace_pos.lnum && t.col < brace_pos.col) {
+                                if t.lnum < brace_pos.lnum
+                                    || (t.lnum == brace_pos.lnum && t.col < brace_pos.col)
+                                {
                                     tp = None;
                                 }
                             }
@@ -2299,7 +2557,9 @@ impl Editor {
                             if let Some(tp) = tp {
                                 cur = tp;
                                 l = self.cline(cur.lnum);
-                                if is_case_s(&l, false, hash) || isscopedecl_s(&l, &self.buf.opts.cinscopedecls, hash) {
+                                if is_case_s(&l, false, hash)
+                                    || isscopedecl_s(&l, &self.buf.opts.cinscopedecls, hash)
+                                {
                                     cur.lnum += 1;
                                     cur.col = 0;
                                     ln = cur.lnum as i64;
@@ -2371,7 +2631,9 @@ impl Editor {
                                         cur.col = lw_off + 1;
                                     }
                                     let tp = self.ci_find_start_brace(&mut cur, cino);
-                                    let ok = tp.is_some_and(|t| self.ci_find_match(&mut cur, LOOKFOR_IF, t.lnum, cino));
+                                    let ok = tp.is_some_and(|t| {
+                                        self.ci_find_match(&mut cur, LOOKFOR_IF, t.lnum, cino)
+                                    });
                                     if tp.is_none() || !ok {
                                         break 'outer;
                                     }
@@ -2404,7 +2666,8 @@ impl Editor {
                                     let llen = l.len();
                                     if cino.js != 0
                                         && terminated == b','
-                                        && (at(lb, skip_white(lb, 0)) == b']' || (llen >= 2 && lb[llen - 2] == b']'))
+                                        && (at(lb, skip_white(lb, 0)) == b']'
+                                            || (llen >= 2 && lb[llen - 2] == b']'))
                                     {
                                         break 'outer;
                                     }
@@ -2416,7 +2679,12 @@ impl Editor {
                                             }
                                             lookfor = LOOKFOR_COMMA;
                                             cur.col = 0;
-                                            let tp = self.ci_find_match_char(&mut cur, b'[', cino.maxparen, cino);
+                                            let tp = self.ci_find_match_char(
+                                                &mut cur,
+                                                b'[',
+                                                cino.maxparen,
+                                                cino,
+                                            );
                                             if let Some(tp) = tp {
                                                 if tp.lnum as i64 == cur.lnum as i64 - 1 {
                                                     break 'outer;
@@ -2428,7 +2696,10 @@ impl Editor {
                                             cont_amount = self.ci_first_id_amount(cur, cino);
                                         }
                                     } else {
-                                        if lookfor == LOOKFOR_INITIAL && !l.is_empty() && lb.last() == Some(&b'\\') {
+                                        if lookfor == LOOKFOR_INITIAL
+                                            && !l.is_empty()
+                                            && lb.last() == Some(&b'\\')
+                                        {
                                             cont_amount = self.ci_get_equal_amount(cur.lnum, cino);
                                         }
                                         if lookfor != LOOKFOR_TERM
@@ -2501,11 +2772,17 @@ impl Editor {
                                     let mut l = self.cline(cur.lnum);
                                     let lcur = l.clone();
                                     if self.ci_find_last_paren(&mut cur, &lcur, b'(', b')', hash) {
-                                        if let Some(tp) = self.ci_find_match_paren(&mut cur, cino.maxparen, cino) {
+                                        if let Some(tp) =
+                                            self.ci_find_match_paren(&mut cur, cino.maxparen, cino)
+                                        {
                                             cur = tp;
                                             l = self.cline(cur.lnum);
                                             if is_case_s(&l, false, hash)
-                                                || isscopedecl_s(&l, &self.buf.opts.cinscopedecls, hash)
+                                                || isscopedecl_s(
+                                                    &l,
+                                                    &self.buf.opts.cinscopedecls,
+                                                    hash,
+                                                )
                                             {
                                                 cur.lnum += 1;
                                                 cur.col = 0;
@@ -2514,7 +2791,8 @@ impl Editor {
                                             }
                                         }
                                     }
-                                    let iscase2 = cino.keep_case_label != 0 && is_case_s(&l, false, hash);
+                                    let iscase2 =
+                                        cino.keep_case_label != 0 && is_case_s(&l, false, hash);
                                     let cl = cur.lnum;
                                     let (a, full, off0) = self.ci_skip_label(&mut cur, cl, cino);
                                     amount = a;
@@ -2533,7 +2811,9 @@ impl Editor {
                                         && whilelevel == 0
                                     {
                                         let tp = self.ci_find_start_brace(&mut cur, cino);
-                                        let ok = tp.is_some_and(|t| self.ci_find_match(&mut cur, LOOKFOR_IF, t.lnum, cino));
+                                        let ok = tp.is_some_and(|t| {
+                                            self.ci_find_match(&mut cur, LOOKFOR_IF, t.lnum, cino)
+                                        });
                                         if tp.is_none() || !ok {
                                             break 'outer;
                                         }
@@ -2550,7 +2830,9 @@ impl Editor {
                                                 let b = l3.as_bytes();
                                                 &l3[skipcomment(b, 0, hash)..]
                                             };
-                                            if l3s.as_bytes().first() == Some(&b'}') || !iselse_s(l3s, hash) {
+                                            if l3s.as_bytes().first() == Some(&b'}')
+                                                || !iselse_s(l3s, hash)
+                                            {
                                                 continue 'term;
                                             }
                                             cur.lnum += 1;
@@ -2693,7 +2975,9 @@ impl Editor {
             if ends_in(&l, ";", hash) {
                 if cur.lnum > 0 {
                     let pl = self.cline(cur.lnum - 1);
-                    if ends_in(&pl, ",", hash) || (!pl.is_empty() && pl.as_bytes().last() == Some(&b'\\')) {
+                    if ends_in(&pl, ",", hash)
+                        || (!pl.is_empty() && pl.as_bytes().last() == Some(&b'\\'))
+                    {
                         break;
                     }
                 }
@@ -2804,10 +3088,16 @@ mod tests {
         assert!(is_pos_in_string("\"abc\"", 2));
         assert!(!is_pos_in_string("x \"abc\"", 0));
         let mut off = 7;
-        assert!(Editor::ci_is_if_for_while_before_offset("x = if (a)", &mut off));
+        assert!(Editor::ci_is_if_for_while_before_offset(
+            "x = if (a)",
+            &mut off
+        ));
         assert_eq!(off, 4);
         let mut off = 10;
-        assert!(Editor::ci_is_if_for_while_before_offset("x = while (a)", &mut off));
+        assert!(Editor::ci_is_if_for_while_before_offset(
+            "x = while (a)",
+            &mut off
+        ));
         assert_eq!(off, 4);
         let opt = b"s1:/*,mb:*,ex:*/";
         let mut i = 0;

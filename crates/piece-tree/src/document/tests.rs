@@ -5,7 +5,11 @@ use super::*;
 fn output(doc: &Document) -> Vec<u8> {
     let mut out = Vec::new();
     doc.write_to(&mut out).unwrap();
-    assert_eq!(doc.to_string().as_bytes(), out, "Display writes what write_to writes");
+    assert_eq!(
+        doc.to_string().as_bytes(),
+        out,
+        "Display writes what write_to writes"
+    );
     out
 }
 
@@ -77,7 +81,10 @@ fn load_detects_and_normalizes() {
 fn from_string_matches_new() {
     for s in ["a\r\nb\r\n", "x\ry", "", "plain\n"] {
         let (a, b) = (Document::new(s), Document::from_string(s.to_string()));
-        assert_eq!((a.eol(), a.text().to_string()), (b.eol(), b.text().to_string()));
+        assert_eq!(
+            (a.eol(), a.text().to_string()),
+            (b.eol(), b.text().to_string())
+        );
     }
 }
 
@@ -164,7 +171,10 @@ fn write_errors_propagate() {
 const UNDO_REDO_STEPS: usize = 2000;
 
 #[test]
-#[cfg_attr(miri, ignore = "history bookkeeping, no unsafe: the Text edits it makes are covered by the text and tree differentials")]
+#[cfg_attr(
+    miri,
+    ignore = "history bookkeeping, no unsafe: the Text edits it makes are covered by the text and tree differentials"
+)]
 fn undo_redo_differential() {
     let mut rng = crate::test_util::Rng(99);
     let mut doc = Document::new("");
@@ -172,11 +182,15 @@ fn undo_redo_differential() {
     for _ in 0..UNDO_REDO_STEPS {
         match rng.below(10) {
             0..=1 => {
-                let expected = undo.pop().map(|prev| redo.push(mem::replace(&mut cur, prev)));
+                let expected = undo
+                    .pop()
+                    .map(|prev| redo.push(mem::replace(&mut cur, prev)));
                 assert_eq!(doc.undo(), expected.is_some());
             }
             2 => {
-                let expected = redo.pop().map(|next| undo.push(mem::replace(&mut cur, next)));
+                let expected = redo
+                    .pop()
+                    .map(|next| undo.push(mem::replace(&mut cur, next)));
                 assert_eq!(doc.redo(), expected.is_some());
             }
             3..=5 if !cur.is_empty() => {
@@ -216,12 +230,22 @@ fn noop_edit_is_not_an_undo_step() {
 fn assert_edits(prev: &str, cur: &str, edits: &[Edit]) {
     let mut w: Vec<Option<u8>> = prev.bytes().map(Some).collect();
     for e in edits {
-        assert!(e.start + e.old_len <= w.len(), "edit {e:?} out of {} bytes", w.len());
-        w.splice(e.start..e.start + e.old_len, std::iter::repeat_n(None, e.new_len));
+        assert!(
+            e.start + e.old_len <= w.len(),
+            "edit {e:?} out of {} bytes",
+            w.len()
+        );
+        w.splice(
+            e.start..e.start + e.old_len,
+            std::iter::repeat_n(None, e.new_len),
+        );
     }
     assert_eq!(w.len(), cur.len(), "{prev:?} -> {cur:?} by {edits:?}");
     for (i, (b, c)) in w.iter().zip(cur.bytes()).enumerate() {
-        assert!(b.is_none_or(|b| b == c), "byte {i}: {prev:?} -> {cur:?} by {edits:?}");
+        assert!(
+            b.is_none_or(|b| b == c),
+            "byte {i}: {prev:?} -> {cur:?} by {edits:?}"
+        );
     }
 }
 
@@ -252,11 +276,17 @@ impl Model {
 const TREE_STEPS: usize = 600;
 
 #[test]
-#[cfg_attr(miri, ignore = "history bookkeeping, no unsafe: the Text edits it makes are covered by the text and tree differentials")]
+#[cfg_attr(
+    miri,
+    ignore = "history bookkeeping, no unsafe: the Text edits it makes are covered by the text and tree differentials"
+)]
 fn history_tree_differential() {
     let mut rng = crate::test_util::Rng(7);
     let mut doc = Document::new("ab\ncd");
-    let mut m = Model { states: vec![("ab\ncd".into(), 0, None)], cur: 0 };
+    let mut m = Model {
+        states: vec![("ab\ncd".into(), 0, None)],
+        cur: 0,
+    };
     // Model group: open depth, and the state it writes into.
     let (mut depth, mut target): (usize, Option<usize>) = (0, None);
     for step in 0..TREE_STEPS {
@@ -349,7 +379,11 @@ fn history_tree_differential() {
         let cur = &m.states[m.cur].0;
         assert_eq!(doc.text().to_string(), *cur, "step {step}");
         assert_edits(&prev, cur, doc.last_edits());
-        assert_eq!((doc.seq(), doc.history_len()), (m.cur, m.states.len()), "step {step}");
+        assert_eq!(
+            (doc.seq(), doc.history_len()),
+            (m.cur, m.states.len()),
+            "step {step}"
+        );
     }
 }
 
@@ -362,12 +396,31 @@ fn groups_make_one_step() {
         d.delete(0..1);
     });
     assert_eq!((doc.text().to_string().as_str(), doc.seq()), ("bc", 1));
-    assert!(doc.last_edits().is_empty(), "end_group itself changes nothing");
+    assert!(
+        doc.last_edits().is_empty(),
+        "end_group itself changes nothing"
+    );
     assert!(doc.undo());
     assert_eq!(doc.text().to_string(), "");
     assert_eq!(
         doc.last_edits(),
-        [Edit { start: 0, old_len: 0, new_len: 1 }, Edit { start: 2, old_len: 1, new_len: 0 }, Edit { start: 0, old_len: 2, new_len: 0 }]
+        [
+            Edit {
+                start: 0,
+                old_len: 0,
+                new_len: 1
+            },
+            Edit {
+                start: 2,
+                old_len: 1,
+                new_len: 0
+            },
+            Edit {
+                start: 0,
+                old_len: 2,
+                new_len: 0
+            }
+        ]
     );
     // An empty group makes nothing; an undo inside a group closes it.
     doc.begin_group();
@@ -389,18 +442,35 @@ fn typing_in_a_group_edits_in_place() {
     // The first key copies (the open version is shared with `before`), the rest are in place.
     for (i, c) in "xyz".chars().enumerate() {
         doc.insert(2 + i, &c.to_string());
-        assert_eq!(doc.last_edits(), [Edit { start: 2 + i, old_len: 0, new_len: 1 }]);
+        assert_eq!(
+            doc.last_edits(),
+            [Edit {
+                start: 2 + i,
+                old_len: 0,
+                new_len: 1
+            }]
+        );
     }
     doc.insert(5, "");
-    assert!(doc.last_edits().is_empty(), "nothing inserted, nothing logged");
+    assert!(
+        doc.last_edits().is_empty(),
+        "nothing inserted, nothing logged"
+    );
     let held = doc.text().clone();
     doc.insert(5, "!");
-    assert_eq!((doc.text().to_string().as_str(), held.to_string().as_str()), ("abxyz!", "abxyz"));
+    assert_eq!(
+        (doc.text().to_string().as_str(), held.to_string().as_str()),
+        ("abxyz!", "abxyz")
+    );
     assert!(doc.end_group());
     assert_eq!((doc.seq(), before.to_string().as_str()), (1, "ab"));
     assert!(doc.undo());
     assert_eq!(doc.text().to_string(), "ab");
-    assert_eq!(doc.last_edits().len(), 4, "the group's four edits, undone together");
+    assert_eq!(
+        doc.last_edits().len(),
+        4,
+        "the group's four edits, undone together"
+    );
     assert!(doc.redo());
     assert_eq!(doc.text().to_string(), "abxyz!");
 }
@@ -411,19 +481,39 @@ fn deleting_and_replacing_in_a_group_edit_in_place() {
     let before = doc.text().clone();
     doc.begin_group();
     doc.delete(0..4);
-    assert_eq!(doc.last_edits(), [Edit { start: 0, old_len: 4, new_len: 0 }]);
+    assert_eq!(
+        doc.last_edits(),
+        [Edit {
+            start: 0,
+            old_len: 4,
+            new_len: 0
+        }]
+    );
     doc.delete(3..3);
     assert!(doc.last_edits().is_empty(), "an empty range is not an edit");
     let held = doc.text().clone();
     doc.splice(0..3, "2");
-    assert_eq!(doc.last_edits(), [Edit { start: 0, old_len: 3, new_len: 1 }]);
+    assert_eq!(
+        doc.last_edits(),
+        [Edit {
+            start: 0,
+            old_len: 3,
+            new_len: 1
+        }]
+    );
     doc.splice(0..1, "2");
     assert!(doc.last_edits().is_empty(), "same content: nothing to do");
     doc.insert(1, "!");
     doc.delete(doc.text().len() - 4..doc.text().len());
-    assert_eq!((doc.text().to_string().as_str(), held.to_string().as_str()), ("2! three ", "two three four"));
+    assert_eq!(
+        (doc.text().to_string().as_str(), held.to_string().as_str()),
+        ("2! three ", "two three four")
+    );
     assert!(doc.end_group());
-    assert_eq!((doc.seq(), before.to_string().as_str()), (1, "one two three four"));
+    assert_eq!(
+        (doc.seq(), before.to_string().as_str()),
+        (1, "one two three four")
+    );
     assert!(doc.undo());
     assert_eq!(doc.text().to_string(), "one two three four");
     assert!(doc.redo());
@@ -441,9 +531,27 @@ fn branches_survive_and_redo_follows_the_last_visit() {
     assert_eq!(doc.text().to_string(), "b");
     assert!(doc.earlier(1));
     assert_eq!(doc.text().to_string(), "a");
-    assert_eq!(doc.last_edits(), [Edit { start: 0, old_len: 1, new_len: 0 }, Edit { start: 0, old_len: 0, new_len: 1 }]);
+    assert_eq!(
+        doc.last_edits(),
+        [
+            Edit {
+                start: 0,
+                old_len: 1,
+                new_len: 0
+            },
+            Edit {
+                start: 0,
+                old_len: 0,
+                new_len: 1
+            }
+        ]
+    );
     assert!(doc.undo() && doc.redo());
-    assert_eq!(doc.text().to_string(), "a", "redo goes back where undo came from");
+    assert_eq!(
+        doc.text().to_string(),
+        "a",
+        "redo goes back where undo came from"
+    );
     assert!(doc.later(5) && !doc.later(1));
     assert_eq!(doc.seq(), 2);
     assert!(!doc.goto(9) && doc.goto(0) && !doc.earlier(3));
@@ -476,12 +584,33 @@ fn splice_and_edit_mapping() {
     let mut doc = Document::new("hello world");
     doc.splice(0..5, "bye");
     assert_eq!(doc.text().to_string(), "bye world");
-    assert_eq!(doc.last_edits(), [Edit { start: 0, old_len: 5, new_len: 3 }]);
+    assert_eq!(
+        doc.last_edits(),
+        [Edit {
+            start: 0,
+            old_len: 5,
+            new_len: 3
+        }]
+    );
     doc.splice(0..3, "bye");
-    assert!(doc.last_edits().is_empty() && doc.seq() == 1, "same content is not a change");
-    let e = Edit { start: 4, old_len: 2, new_len: 5 };
-    assert_eq!((e.map(3), e.map(4), e.map(5), e.map(6), e.map(9)), (3, 4, 4, 9, 12));
-    let ins = Edit { start: 2, old_len: 0, new_len: 3 };
+    assert!(
+        doc.last_edits().is_empty() && doc.seq() == 1,
+        "same content is not a change"
+    );
+    let e = Edit {
+        start: 4,
+        old_len: 2,
+        new_len: 5,
+    };
+    assert_eq!(
+        (e.map(3), e.map(4), e.map(5), e.map(6), e.map(9)),
+        (3, 4, 4, 9, 12)
+    );
+    let ins = Edit {
+        start: 2,
+        old_len: 0,
+        new_len: 3,
+    };
     assert_eq!((ins.map(1), ins.map(2)), (1, 5));
     assert_eq!(map_offset(&[e, ins], 9), 15);
     assert_eq!(e.inverse().inverse(), e);
@@ -495,7 +624,21 @@ fn replace_matching_logs_one_edit_per_match() {
     let re = Regex::new(r"\d+").unwrap();
     assert_eq!(doc.replace_matching(&re, "<$0>", |m| m.start != 4), 2);
     assert_eq!(doc.text().to_string(), "a<1> b22 c<333>");
-    assert_eq!(doc.last_edits(), [Edit { start: 1, old_len: 1, new_len: 3 }, Edit { start: 10, old_len: 3, new_len: 5 }]);
+    assert_eq!(
+        doc.last_edits(),
+        [
+            Edit {
+                start: 1,
+                old_len: 1,
+                new_len: 3
+            },
+            Edit {
+                start: 10,
+                old_len: 3,
+                new_len: 5
+            }
+        ]
+    );
     assert_edits(&prev, "a<1> b22 c<333>", doc.last_edits());
     assert_eq!(doc.replace_all(&Regex::new("z").unwrap(), "y"), 0);
     assert!(doc.last_edits().is_empty());
@@ -507,7 +650,14 @@ fn apply_edits_is_one_version_with_one_edit_per_change() {
     let prev = doc.text().to_string();
     let versions = doc.history_len();
     // Replace, delete, insert (twice at one offset) and a no-op in one batch, given in original offsets.
-    let edits = [(0..3, "1"), (4..8, ""), (8..8, "<"), (8..8, ">"), (14..14, ""), (19..23, "4\r\n")];
+    let edits = [
+        (0..3, "1"),
+        (4..8, ""),
+        (8..8, "<"),
+        (8..8, ">"),
+        (14..14, ""),
+        (19..23, "4\r\n"),
+    ];
     doc.apply_edits(&edits);
     let cur = "1 <>three four 4\n six";
     assert_eq!(doc.text().to_string(), cur);
@@ -516,11 +666,31 @@ fn apply_edits_is_one_version_with_one_edit_per_change() {
     assert_eq!(
         doc.last_edits(),
         [
-            Edit { start: 0, old_len: 3, new_len: 1 },
-            Edit { start: 2, old_len: 4, new_len: 0 },
-            Edit { start: 2, old_len: 0, new_len: 1 },
-            Edit { start: 3, old_len: 0, new_len: 1 },
-            Edit { start: 15, old_len: 4, new_len: 2 },
+            Edit {
+                start: 0,
+                old_len: 3,
+                new_len: 1
+            },
+            Edit {
+                start: 2,
+                old_len: 4,
+                new_len: 0
+            },
+            Edit {
+                start: 2,
+                old_len: 0,
+                new_len: 1
+            },
+            Edit {
+                start: 3,
+                old_len: 0,
+                new_len: 1
+            },
+            Edit {
+                start: 15,
+                old_len: 4,
+                new_len: 2
+            },
         ]
     );
     assert_edits(&prev, cur, doc.last_edits());
@@ -540,7 +710,10 @@ fn apply_edits_without_effect_makes_no_version() {
     assert!(doc.last_edits().is_empty());
     doc.apply_edits(&[(1..1, ""), (2..2, "")]);
     assert!(doc.last_edits().is_empty());
-    assert_eq!((doc.history_len(), doc.text().to_string()), (versions, "abcd".to_string()));
+    assert_eq!(
+        (doc.history_len(), doc.text().to_string()),
+        (versions, "abcd".to_string())
+    );
 }
 
 #[test]
@@ -563,8 +736,19 @@ fn versions_describe_the_tree() {
     doc.insert(1, "b"); // 2
     doc.undo();
     doc.splice(0..1, "xy"); // 3, sibling of 2
-    let v: Vec<_> = doc.versions().map(|v| (v.seq, v.parent, v.edits, v.leaf)).collect();
-    assert_eq!(v, [(0, 0, 0, false), (1, 0, 1, false), (2, 1, 1, true), (3, 1, 1, true)]);
+    let v: Vec<_> = doc
+        .versions()
+        .map(|v| (v.seq, v.parent, v.edits, v.leaf))
+        .collect();
+    assert_eq!(
+        v,
+        [
+            (0, 0, 0, false),
+            (1, 0, 1, false),
+            (2, 1, 1, true),
+            (3, 1, 1, true)
+        ]
+    );
     assert!(doc.versions().all(|v| v.time >= doc.states[0].time));
 }
 
@@ -580,11 +764,22 @@ fn compact_keeps_text_and_history() {
     doc.undo();
     doc.compact(1 << 20);
     assert!(doc.last_edits().is_empty());
-    assert_eq!((doc.text().to_string(), doc.text().piece_count()), (before.clone(), 1));
+    assert_eq!(
+        (doc.text().to_string(), doc.text().piece_count()),
+        (before.clone(), 1)
+    );
     assert!(pieces > 1);
     crate::tree::check(doc.text().root());
     assert!(doc.undo());
-    assert_edits(&doc.text().to_string(), &before, &doc.last_edits().iter().rev().map(|e| e.inverse()).collect::<Vec<_>>());
+    assert_edits(
+        &doc.text().to_string(),
+        &before,
+        &doc.last_edits()
+            .iter()
+            .rev()
+            .map(|e| e.inverse())
+            .collect::<Vec<_>>(),
+    );
     assert!(doc.redo() && doc.redo());
     assert_eq!(doc.text().to_string(), format!("z{before}"));
 }
@@ -610,8 +805,18 @@ fn drop_history_keeps_the_subtree() {
     assert!(doc.drop_history_before(3));
     assert!(doc.last_edits().is_empty());
     // Kept: 3 (now 0) and 4 (now 1).
-    assert_eq!((doc.history_len(), doc.seq(), doc.text().to_string().as_str()), (2, 1, "racd"));
-    let v: Vec<_> = doc.versions().map(|v| (v.seq, v.parent, v.edits, v.leaf)).collect();
+    assert_eq!(
+        (
+            doc.history_len(),
+            doc.seq(),
+            doc.text().to_string().as_str()
+        ),
+        (2, 1, "racd")
+    );
+    let v: Vec<_> = doc
+        .versions()
+        .map(|v| (v.seq, v.parent, v.edits, v.leaf))
+        .collect();
     assert_eq!(v, [(0, 0, 0, false), (1, 0, 1, true)]);
     assert!(doc.undo());
     assert_eq!(doc.text().to_string(), "rac");
@@ -624,7 +829,14 @@ fn drop_history_keeps_the_subtree() {
     assert_eq!(doc.history_len(), 3);
     // Dropping before the current version leaves only it.
     assert!(doc.drop_history_before(doc.seq()));
-    assert_eq!((doc.history_len(), doc.seq(), doc.text().to_string().as_str()), (1, 0, "xracd"));
+    assert_eq!(
+        (
+            doc.history_len(),
+            doc.seq(),
+            doc.text().to_string().as_str()
+        ),
+        (1, 0, "xracd")
+    );
     assert!(!doc.undo());
 }
 
@@ -633,7 +845,14 @@ fn new_version_is_a_step_without_edits() {
     let mut doc = Document::new("ab");
     // Outside a group: a version of its own.
     doc.new_version();
-    assert_eq!((doc.seq(), doc.history_len(), doc.text().to_string().as_str()), (1, 2, "ab"));
+    assert_eq!(
+        (
+            doc.seq(),
+            doc.history_len(),
+            doc.text().to_string().as_str()
+        ),
+        (1, 2, "ab")
+    );
     assert!(doc.last_edits().is_empty());
     // Inside a group: the group's edits go into it, and an empty group still has its number.
     doc.begin_group();
@@ -660,11 +879,21 @@ fn a_planned_replacement_is_the_same_as_replacing() {
     let plan = planned.plan_replace(&re, "xy", 0, |m| m.start != 3);
     assert_eq!(plan.edits().len(), 4);
     assert_eq!(plan.text().to_string(), "bxynanxy\nxynd xy");
-    assert_eq!(planned.text().to_string(), "banana\nand a", "planning changes nothing");
-    assert_eq!(planned.apply_replacement(plan), direct.replace_matching(&re, "xy", |m| m.start != 3));
+    assert_eq!(
+        planned.text().to_string(),
+        "banana\nand a",
+        "planning changes nothing"
+    );
+    assert_eq!(
+        planned.apply_replacement(plan),
+        direct.replace_matching(&re, "xy", |m| m.start != 3)
+    );
     assert_eq!(planned.text().to_string(), direct.text().to_string());
     assert_eq!(planned.last_edits(), direct.last_edits());
-    assert_eq!((planned.seq(), planned.history_len()), (direct.seq(), direct.history_len()));
+    assert_eq!(
+        (planned.seq(), planned.history_len()),
+        (direct.seq(), direct.history_len())
+    );
 }
 
 #[test]
@@ -674,7 +903,21 @@ fn a_replacement_can_take_the_line_break_after_the_last_line() {
     let mut doc = Document::new("a\nb");
     let plan = doc.plan_replace_eol(&nl, "-", 0, |_| true);
     assert_eq!(plan.text().to_string(), "a-b-");
-    assert_eq!(plan.edits(), [Edit { start: 1, old_len: 1, new_len: 1 }, Edit { start: 3, old_len: 0, new_len: 1 }]);
+    assert_eq!(
+        plan.edits(),
+        [
+            Edit {
+                start: 1,
+                old_len: 1,
+                new_len: 1
+            },
+            Edit {
+                start: 3,
+                old_len: 0,
+                new_len: 1
+            }
+        ]
+    );
     assert_eq!(doc.apply_replacement(plan), 2);
     assert_eq!(doc.text().to_string(), "a-b-");
     // Emptied by the replacement: the text ends where the match began.
@@ -682,14 +925,20 @@ fn a_replacement_can_take_the_line_break_after_the_last_line() {
     let plan = doc.plan_replace_eol(&nl, "", 0, |_| true);
     assert_eq!(plan.text().to_string(), "ab");
     doc.apply_replacement(plan);
-    assert_eq!((doc.text().to_string(), doc.last_edits().len()), ("ab".to_string(), 2));
+    assert_eq!(
+        (doc.text().to_string(), doc.last_edits().len()),
+        ("ab".to_string(), 2)
+    );
     // A match that does not reach the end leaves the text without the extra line break.
     let doc = Document::new("a\nb");
     let plan = doc.plan_replace_eol(&nl, "-", 0, |m| m.start == 1);
     assert_eq!(plan.text().to_string(), "a-b");
     // Nothing matches: no edits, the text as it was.
     let plan = doc.plan_replace_eol(&Regex::new("z").unwrap(), "-", 0, |_| true);
-    assert_eq!((plan.text().to_string(), plan.edits().len()), ("a\nb".to_string(), 0));
+    assert_eq!(
+        (plan.text().to_string(), plan.edits().len()),
+        ("a\nb".to_string(), 0)
+    );
     // An empty match after the last line break is not a match of the line break.
     let plan = doc.plan_replace_eol(&Regex::new("(?m)$").unwrap(), "!", 0, |_| true);
     assert_eq!(plan.text().to_string(), "a!\nb!");
@@ -701,25 +950,76 @@ fn replacements_made_from_the_groups_of_each_match() {
     let doc = Document::new("ab\r\nca");
     // Each replacement is the text the function makes, taken as it is (no `$`), its line endings normalized.
     let mut seen = Vec::new();
-    let plan = doc.plan_replace_by(&re, |g| {
-        seen.push(g.clone());
-        if g[1].is_some() { "$1\r\n".into() } else { String::new() }
-    }, 0, |m| m.start != 4);
-    assert_eq!(seen, [vec![Some(0..1), Some(0..1), None], vec![Some(1..2), None, Some(1..2)]]);
+    let plan = doc.plan_replace_by(
+        &re,
+        |g| {
+            seen.push(g.clone());
+            if g[1].is_some() {
+                "$1\r\n".into()
+            } else {
+                String::new()
+            }
+        },
+        0,
+        |m| m.start != 4,
+    );
+    assert_eq!(
+        seen,
+        [
+            vec![Some(0..1), Some(0..1), None],
+            vec![Some(1..2), None, Some(1..2)]
+        ]
+    );
     assert_eq!(plan.text().to_string(), "$1\n\nca");
-    assert_eq!(plan.edits(), [Edit { start: 0, old_len: 1, new_len: 3 }, Edit { start: 3, old_len: 1, new_len: 0 }]);
+    assert_eq!(
+        plan.edits(),
+        [
+            Edit {
+                start: 0,
+                old_len: 1,
+                new_len: 3
+            },
+            Edit {
+                start: 3,
+                old_len: 1,
+                new_len: 0
+            }
+        ]
+    );
     // With the line break after the last line: the groups are in that longer text.
     let nl = Regex::new("(.)\n").unwrap();
     let doc = Document::new("a\nb");
-    let plan = doc.plan_replace_eol_by(&nl, |g| format!("<{}>", g[1].clone().unwrap().start), 0, |_| true);
+    let plan = doc.plan_replace_eol_by(
+        &nl,
+        |g| format!("<{}>", g[1].clone().unwrap().start),
+        0,
+        |_| true,
+    );
     assert_eq!(plan.text().to_string(), "<0><2>");
-    assert_eq!(plan.edits(), [Edit { start: 0, old_len: 2, new_len: 3 }, Edit { start: 3, old_len: 1, new_len: 3 }]);
+    assert_eq!(
+        plan.edits(),
+        [
+            Edit {
+                start: 0,
+                old_len: 2,
+                new_len: 3
+            },
+            Edit {
+                start: 3,
+                old_len: 1,
+                new_len: 3
+            }
+        ]
+    );
     // Nothing kept: the text as it was, no edit, and the function is not called.
     // An empty match after the line break is past the end: not one of the text.
     let plan = doc.plan_replace_eol_by(&Regex::new("(?m)$").unwrap(), |_| "!".into(), 0, |_| true);
     assert_eq!(plan.text().to_string(), "a!\nb!");
     let plan = doc.plan_replace_by(&nl, |_| unreachable!("no match is kept"), 0, |_| false);
-    assert_eq!((plan.text().to_string(), plan.edits().len()), ("a\nb".to_string(), 0));
+    assert_eq!(
+        (plan.text().to_string(), plan.edits().len()),
+        ("a\nb".to_string(), 0)
+    );
 }
 
 #[test]
@@ -727,14 +1027,38 @@ fn a_replacement_searched_from_an_offset() {
     // From 0 the match of the first line takes the `b` the second one starts with; from the second line it is the second's.
     let re = Regex::new("b\nb").unwrap();
     let doc = Document::new("ab\nb\nb");
-    assert_eq!(doc.plan_replace(&re, "X", 0, |_| true).text().to_string(), "aX\nb");
-    assert_eq!(doc.plan_replace(&re, "X", 3, |_| true).text().to_string(), "ab\nX");
-    assert_eq!(doc.plan_replace(&re, "$0", 3, |_| true).text().to_string(), "ab\nb\nb");
-    assert_eq!(doc.plan_replace_by(&re, |_| "X".into(), 3, |_| true).text().to_string(), "ab\nX");
+    assert_eq!(
+        doc.plan_replace(&re, "X", 0, |_| true).text().to_string(),
+        "aX\nb"
+    );
+    assert_eq!(
+        doc.plan_replace(&re, "X", 3, |_| true).text().to_string(),
+        "ab\nX"
+    );
+    assert_eq!(
+        doc.plan_replace(&re, "$0", 3, |_| true).text().to_string(),
+        "ab\nb\nb"
+    );
+    assert_eq!(
+        doc.plan_replace_by(&re, |_| "X".into(), 3, |_| true)
+            .text()
+            .to_string(),
+        "ab\nX"
+    );
     // The text before the offset is seen by `^` and `\b`; with the line break after the last line too.
     let nl = Regex::new("(?m)^b\n").unwrap();
-    assert_eq!(doc.plan_replace_eol(&nl, "-", 4, |_| true).text().to_string(), "ab\nb\n-");
-    assert_eq!(doc.plan_replace_eol_by(&nl, |_| "-".into(), 4, |_| true).text().to_string(), "ab\nb\n-");
+    assert_eq!(
+        doc.plan_replace_eol(&nl, "-", 4, |_| true)
+            .text()
+            .to_string(),
+        "ab\nb\n-"
+    );
+    assert_eq!(
+        doc.plan_replace_eol_by(&nl, |_| "-".into(), 4, |_| true)
+            .text()
+            .to_string(),
+        "ab\nb\n-"
+    );
 }
 
 #[test]
@@ -743,7 +1067,10 @@ fn a_template_expanded_over_the_groups_of_a_match() {
     let re = Regex::new("(?<l>[a-z])(\\d)?(x)?").unwrap();
     let g = t.captures_from(&re, 4).next().unwrap();
     // `$2` took part in no match, `$9` does not exist, `${l}` is by name, `$$` a dollar; line breaks are the text's.
-    assert_eq!(t.expand_groups(&re, &g, "<$1|$2|$9|${l}|$$>\r\n"), "<b|||b|$>\n");
+    assert_eq!(
+        t.expand_groups(&re, &g, "<$1|$2|$9|${l}|$$>\r\n"),
+        "<b|||b|$>\n"
+    );
     let g = t.captures_from(&re, 0).next().unwrap();
     assert_eq!(t.expand_groups(&re, &g, "$1$2${nope}"), "x");
 }
@@ -753,7 +1080,10 @@ fn the_groups_of_the_matches_from_an_offset() {
     let t = Text::from("xa1 b2");
     let re = Regex::new("\\b([a-z])(\\d)?").unwrap();
     // The text before the offset is seen by `\b`: no match starts inside the word.
-    assert_eq!(t.captures_from(&re, 2).collect::<Vec<_>>(), [vec![Some(4..6), Some(4..5), Some(5..6)]]);
+    assert_eq!(
+        t.captures_from(&re, 2).collect::<Vec<_>>(),
+        [vec![Some(4..6), Some(4..5), Some(5..6)]]
+    );
     assert_eq!(t.captures_from(&re, 0).count(), 2);
     assert_eq!(t.captures_from(&re, 6).count(), 0);
 }
@@ -761,7 +1091,9 @@ fn the_groups_of_the_matches_from_an_offset() {
 #[test]
 #[should_panic(expected = "out of bounds")]
 fn the_groups_from_past_the_end_are_refused() {
-    let _ = Text::from("a").captures_from(&Regex::new("a").unwrap(), 2).count();
+    let _ = Text::from("a")
+        .captures_from(&Regex::new("a").unwrap(), 2)
+        .count();
 }
 
 #[test]
@@ -783,7 +1115,10 @@ fn a_reopened_group_takes_the_next_edits() {
     assert_eq!(doc.history_len(), 3);
     assert!(doc.reopen_group());
     doc.insert(4, "e");
-    assert_eq!((doc.history_len(), doc.text().to_string().as_str()), (3, "abcde"));
+    assert_eq!(
+        (doc.history_len(), doc.text().to_string().as_str()),
+        (3, "abcde")
+    );
     assert!(doc.end_group());
     assert!(doc.undo());
     assert_eq!(doc.text().to_string(), "abc");

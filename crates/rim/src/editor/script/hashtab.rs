@@ -23,7 +23,9 @@ enum Slot {
 
 /// `hash_hash` of `hashtab.c`: the bytes of the key, wrapping as a `hash_T` (`size_t`).
 pub(in crate::editor) fn hash_hash(key: &[u8]) -> usize {
-    let Some((&first, rest)) = key.split_first() else { return 0 };
+    let Some((&first, rest)) = key.split_first() else {
+        return 0;
+    };
     let mut h = usize::from(first);
     if h == 0 {
         return 0;
@@ -45,7 +47,11 @@ pub(in crate::editor) struct HashTab {
 
 impl Default for HashTab {
     fn default() -> Self {
-        HashTab { slots: (0..HT_INIT_SIZE).map(|_| Slot::Empty).collect(), used: 0, filled: 0 }
+        HashTab {
+            slots: (0..HT_INIT_SIZE).map(|_| Slot::Empty).collect(),
+            used: 0,
+            filled: 0,
+        }
     }
 }
 
@@ -88,7 +94,11 @@ impl HashTab {
         if self.filled * 3 < oldsize * 2 && self.used > oldsize / 5 {
             return;
         }
-        let minsize = if self.used > 1000 { self.used * 2 } else { self.used * 4 };
+        let minsize = if self.used > 1000 {
+            self.used * 2
+        } else {
+            self.used * 4
+        };
         let mut newsize = HT_INIT_SIZE;
         while newsize < minsize {
             newsize <<= 1;
@@ -123,7 +133,9 @@ impl HashTab {
     /// `hash_add`.
     pub(in crate::editor) fn add(&mut self, key: RcStr) {
         let hash = hash_hash(key.as_bytes());
-        let Err(i) = self.lookup(key.as_bytes(), hash) else { return };
+        let Err(i) = self.lookup(key.as_bytes(), hash) else {
+            return;
+        };
         if matches!(self.slots[i], Slot::Empty) {
             self.filled += 1;
         }
@@ -144,10 +156,12 @@ impl HashTab {
 
     /// The keys in the order of the slots (`list_functions` scans `ht_array`).
     pub(in crate::editor) fn in_order(&self) -> Vec<RcStr> {
-        self.slots.iter().filter_map(|s| match s {
-            Slot::Key(k) => Some(k.clone()),
-            _ => None,
-        }).collect()
+        self.slots
+            .iter()
+            .filter_map(|s| match s {
+                Slot::Key(k) => Some(k.clone()),
+                _ => None,
+            })
+            .collect()
     }
 }
-

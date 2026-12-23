@@ -10,9 +10,9 @@ use std::{
 use arrayvec::ArrayVec;
 use triomphe::Arc;
 
+use crate::LineEnding;
 use crate::chunk::{Chunk, MAX_ADD_BYTES, count_lf};
 use crate::document::Edit;
-use crate::LineEnding;
 use crate::eol::{normalize, normalize_owned, push_normalized};
 use crate::tree::{self, Node, Piece, Tree};
 
@@ -101,7 +101,11 @@ impl Text {
     /// Approximate heap bytes this version keeps alive: its chunks (at capacity) and tree nodes.
     /// Other versions share both, so the sum over versions overcounts. O(pieces).
     pub fn memory_bytes(&self) -> usize {
-        let chunks: usize = self.chunks_used().values().map(|c| size_of::<Chunk>() + c.heap_bytes()).sum();
+        let chunks: usize = self
+            .chunks_used()
+            .values()
+            .map(|c| size_of::<Chunk>() + c.heap_bytes())
+            .sum();
         chunks + self.piece_count() * size_of::<Node>()
     }
 
@@ -116,7 +120,11 @@ impl Text {
     }
 
     fn chunks_used(&self) -> HashMap<*const Chunk, &Chunk> {
-        self.nodes().map(|n| n.piece.chunk()).chain(self.add.as_ref()).map(|c| (Arc::as_ptr(c), &**c)).collect()
+        self.nodes()
+            .map(|n| n.piece.chunk())
+            .chain(self.add.as_ref())
+            .map(|c| (Arc::as_ptr(c), &**c))
+            .collect()
     }
 
     /// The same text with runs of consecutive pieces copied into new chunks of at most `max`
@@ -151,7 +159,10 @@ impl Text {
         if out.len() == count {
             return self.clone();
         }
-        Text { root: tree::from_pieces(out), add: self.add.clone() }
+        Text {
+            root: tree::from_pieces(out),
+            add: self.add.clone(),
+        }
     }
 
     /// True if both values are the same version (not just equal content).
@@ -204,7 +215,11 @@ impl Text {
     /// or equals a whole piece is split out of the subtree that holds it and the sides are joined.
     pub fn delete(&mut self, range: Range<usize>) {
         assert!(range.start <= range.end, "invalid range {range:?}");
-        assert!(range.end <= self.len(), "offset {} out of bounds", range.end);
+        assert!(
+            range.end <= self.len(),
+            "offset {} out of bounds",
+            range.end
+        );
         if range.is_empty() {
             return;
         }
@@ -411,7 +426,8 @@ impl Text {
 
     /// Byte offset where char `ch` starts (`len()` for `ch == char_count()`). O(offset).
     pub fn char_to_offset(&self, ch: usize) -> usize {
-        self.char_start_in(0..self.len(), ch).unwrap_or_else(|| panic!("char {ch} out of bounds"))
+        self.char_start_in(0..self.len(), ch)
+            .unwrap_or_else(|| panic!("char {ch} out of bounds"))
     }
 
     /// Byte offset where char `n` of `range` starts, `range.end` when `n` is its char count, `None`
@@ -518,7 +534,8 @@ impl Text {
     /// O(line length), no copy.
     pub fn line_col_to_offset(&self, line: usize, col: usize) -> usize {
         let start = self.line_to_offset(line);
-        self.char_start_in(start..self.line_end(line), col).unwrap_or_else(|| panic!("column {col} out of bounds"))
+        self.char_start_in(start..self.line_end(line), col)
+            .unwrap_or_else(|| panic!("column {col} out of bounds"))
     }
 
     /// 0-based line and char column of byte `off` (a char boundary). O(line length), no copy.
@@ -644,7 +661,11 @@ impl Text {
         collect(&self.root, range.start, range.end, &mut |part| {
             let (head, tail) = rest.split_at(part.len());
             rest = tail;
-            if head == part.as_bytes() { ControlFlow::Continue(()) } else { ControlFlow::Break(()) }
+            if head == part.as_bytes() {
+                ControlFlow::Continue(())
+            } else {
+                ControlFlow::Break(())
+            }
         })
         .is_continue()
     }
@@ -652,7 +673,9 @@ impl Text {
     pub fn chunks(&self) -> Chunks<'_> {
         // shortcut: the stack is a `Vec` allocated per call, `ChunksIn` keeps it inline; convert when a benchmark of short `chunks()` walks shows it.
         // The stack never holds more than one node per level.
-        let mut c = Chunks { stack: Vec::with_capacity(tree::height(&self.root).into()) };
+        let mut c = Chunks {
+            stack: Vec::with_capacity(tree::height(&self.root).into()),
+        };
         c.push_left(&self.root);
         c
     }
@@ -661,7 +684,12 @@ impl Text {
     /// but starting with one O(height) descent and cut at both ends of `range`.
     pub fn chunks_in(&self, range: Range<usize>) -> ChunksIn<'_> {
         self.check_range(&range);
-        let mut c = ChunksIn { stack: ArrayVec::new(), pos: range.start, skip: 0, end: range.end };
+        let mut c = ChunksIn {
+            stack: ArrayVec::new(),
+            pos: range.start,
+            skip: 0,
+            end: range.end,
+        };
         if range.is_empty() {
             return c;
         }
@@ -692,12 +720,20 @@ impl Text {
     pub fn lines_in(&self, range: Range<usize>) -> LinesIn<'_> {
         let mut chunks = self.chunks_in(range);
         let rest = chunks.next().unwrap_or("");
-        LinesIn { chunks, rest, carry: String::new(), done: false }
+        LinesIn {
+            chunks,
+            rest,
+            carry: String::new(),
+            done: false,
+        }
     }
 
     /// Panics unless `range` lies inside the text, on char boundaries.
     fn check_range(&self, range: &Range<usize>) {
-        assert!(range.start <= range.end && range.end <= self.len(), "invalid range {range:?}");
+        assert!(
+            range.start <= range.end && range.end <= self.len(),
+            "invalid range {range:?}"
+        );
         assert!(
             self.is_char_boundary(range.start) && self.is_char_boundary(range.end),
             "range {range:?} is not on a char boundary"
@@ -712,7 +748,11 @@ impl Text {
 
     /// Calls `f` on the text in order, in parts, with every `\n` given as `eol`; stops at the first
     /// error. Walks the pieces in place, no heap stack.
-    pub(crate) fn try_for_each_eol<E>(&self, eol: LineEnding, mut f: impl FnMut(&str) -> Result<(), E>) -> Result<(), E> {
+    pub(crate) fn try_for_each_eol<E>(
+        &self,
+        eol: LineEnding,
+        mut f: impl FnMut(&str) -> Result<(), E>,
+    ) -> Result<(), E> {
         let sep = eol.as_str();
         let flow = collect(&self.root, 0, self.len(), &mut |chunk| {
             let done = if eol == LineEnding::Lf {
@@ -742,7 +782,9 @@ impl Text {
 /// `Text::insert` that typing on an unshared text never takes.
 #[inline(never)]
 fn extend_shared(root: &mut Tree, off: usize, add: &Arc<Chunk>, s: &str, lf: usize) -> bool {
-    let Some(next) = tree::extend_at(root, off, |p| p.try_extend(add, s, lf)) else { return false };
+    let Some(next) = tree::extend_at(root, off, |p| p.try_extend(add, s, lf)) else {
+        return false;
+    };
     *root = next;
     true
 }
@@ -858,7 +900,10 @@ impl<'a> Iterator for ChunksIn<'a> {
         if self.pos >= self.end {
             return None;
         }
-        let n = self.stack.pop().expect("a range inside the text has a piece left");
+        let n = self
+            .stack
+            .pop()
+            .expect("a range inside the text has a piece left");
         let text = n.piece.text();
         let take = (text.len() - self.skip).min(self.end - self.pos);
         let part = &text[self.skip..self.skip + take];

@@ -23,7 +23,13 @@ impl Editor {
 
     /// `tv_check_for_opt_bool_arg`: a Bool, or the Number 0 or 1, when it is there.
     pub(in crate::editor) fn check_opt_bool_arg(&mut self, a: &[Value], idx: usize) -> bool {
-        a.get(idx).is_none_or(|v| self.check_arg(matches!(v, Value::Bool(_) | Value::Int(0 | 1)), "E1212: Bool", idx))
+        a.get(idx).is_none_or(|v| {
+            self.check_arg(
+                matches!(v, Value::Bool(_) | Value::Int(0 | 1)),
+                "E1212: Bool",
+                idx,
+            )
+        })
     }
 
     /// `tv_get_bool`: `tv_get_number_chk(tv, NULL)`, so -1 (true) after an error.
@@ -45,7 +51,11 @@ impl Editor {
 
 /// `utf_ptr2len` (`cc`: count composing chars apart) or `utfc_ptr2len` (the whole cluster) at byte `p` of `s`.
 fn ptr2len(s: &str, p: usize, cc: bool) -> usize {
-    if cc { s[p..].chars().next().map_or(1, char::len_utf8) } else { graphemes::next(s, p) - p }
+    if cc {
+        s[p..].chars().next().map_or(1, char::len_utf8)
+    } else {
+        graphemes::next(s, p) - p
+    }
 }
 
 fn char_at(s: &str, p: usize) -> u32 {
@@ -58,7 +68,9 @@ fn char_at(s: &str, p: usize) -> u32 {
 pub(super) fn byteidx_common(e: &mut Editor, a: &[Value], comp: bool) -> Value {
     let s = e.str_chk(&a[0]);
     let idx = e.nr_chk(&a[1]).unwrap_or(-1);
-    let Some(s) = s.filter(|_| idx >= 0) else { return int(-1) };
+    let Some(s) = s.filter(|_| idx >= 0) else {
+        return int(-1);
+    };
     let mut utf16 = false;
     if let Some(b) = a.get(2) {
         let Some(v) = e.bool01(b) else { return int(-1) };
@@ -89,7 +101,11 @@ pub(super) fn byteidx_common(e: &mut Editor, a: &[Value], comp: bool) -> Value {
 /// string, the index and the two flags.
 fn idx_args(e: &mut Editor, a: &[Value]) -> Option<(String, i64, bool, bool)> {
     let num_ok = matches!(a[1], Value::Int(_));
-    if !e.check_string_arg(a, 0) || !e.check_arg(num_ok, "E1210: Number", 1) || !e.check_opt_bool_arg(a, 2) || (a.len() > 2 && !e.check_opt_bool_arg(a, 3)) {
+    if !e.check_string_arg(a, 0)
+        || !e.check_arg(num_ok, "E1210: Number", 1)
+        || !e.check_opt_bool_arg(a, 2)
+        || (a.len() > 2 && !e.check_opt_bool_arg(a, 3))
+    {
         return None;
     }
     let s = e.str_chk(&a[0])?;
@@ -104,12 +120,18 @@ fn idx_args(e: &mut Editor, a: &[Value]) -> Option<(String, i64, bool, bool)> {
 
 /// `charidx({string}, {idx} [, {countcc} [, {utf16}]])`.
 pub(super) fn f_charidx(e: &mut Editor, a: &[Value]) -> Value {
-    let Some((s, mut idx, countcc, utf16)) = idx_args(e, a) else { return int(-1) };
+    let Some((s, mut idx, countcc, utf16)) = idx_args(e, a) else {
+        return int(-1);
+    };
     let (mut p, mut len) = (0usize, 0i64);
     while if utf16 { idx >= 0 } else { p as i64 <= idx } {
         if p >= s.len() {
             // An index of exactly the length of the string gives its length in characters.
-            return int(if (utf16 && idx == 0) || (!utf16 && p as i64 == idx) { len } else { -1 });
+            return int(if (utf16 && idx == 0) || (!utf16 && p as i64 == idx) {
+                len
+            } else {
+                -1
+            });
         }
         if utf16 {
             idx -= 1;
@@ -125,12 +147,18 @@ pub(super) fn f_charidx(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `utf16idx({string}, {idx} [, {countcc} [, {charidx}]])`.
 pub(super) fn f_utf16idx(e: &mut Editor, a: &[Value]) -> Value {
-    let Some((s, mut idx, countcc, charidx)) = idx_args(e, a) else { return int(-1) };
+    let Some((s, mut idx, countcc, charidx)) = idx_args(e, a) else {
+        return int(-1);
+    };
     let (mut p, mut len, mut utf16idx) = (0usize, 0i64, 0i64);
     while if charidx { idx >= 0 } else { p as i64 <= idx } {
         if p >= s.len() {
             // An index of exactly the length of the string gives its length in UTF-16 code units.
-            return int(if (charidx && idx == 0) || (!charidx && p as i64 == idx) { len } else { -1 });
+            return int(if (charidx && idx == 0) || (!charidx && p as i64 == idx) {
+                len
+            } else {
+                -1
+            });
         }
         utf16idx = len;
         if char_at(&s, p) > 0xFFFF {
@@ -173,7 +201,9 @@ pub(super) fn f_strcharpart(e: &mut Editor, a: &[Value]) -> Value {
     if let Some(nchar) = e.nr_chk(&a[1]) {
         if a.len() > 3 {
             // The result stays the Number it started as.
-            let Some(v) = e.bool01(&a[3]) else { return int(0) };
+            let Some(v) = e.bool01(&a[3]) else {
+                return int(0);
+            };
             skipcc = v;
         }
         if nchar > 0 {
@@ -192,7 +222,11 @@ pub(super) fn f_strcharpart(e: &mut Editor, a: &[Value]) -> Value {
         let mut charlen = i64::from(e.nr(l) as i32);
         while charlen > 0 && nbyte + len < slen {
             let off = nbyte + len;
-            len += if off < 0 { 1 } else { ptr2len(&p, off as usize, !skipcc) as i64 };
+            len += if off < 0 {
+                1
+            } else {
+                ptr2len(&p, off as usize, !skipcc) as i64
+            };
             charlen -= 1;
         }
     } else {
@@ -211,14 +245,23 @@ pub(super) fn f_strcharpart(e: &mut Editor, a: &[Value]) -> Value {
         len = slen - nbyte;
     }
     // `(int)nchar` of a negative start can land inside a char: the bytes are taken as they are.
-    string(RcStr::from_utf8_lossy(&p.as_bytes()[nbyte as usize..(nbyte + len) as usize]))
+    string(RcStr::from_utf8_lossy(
+        &p.as_bytes()[nbyte as usize..(nbyte + len) as usize],
+    ))
 }
 
 /// `strgetchar({str}, {index})`: the char at char index `index`, composing chars counted apart.
 pub(super) fn f_strgetchar(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(s) = e.str_chk(&a[0]) else { return int(-1) };
-    let Some(idx) = e.nr_chk(&a[1]) else { return int(-1) };
-    usize::try_from(idx).ok().and_then(|i| s.chars().nth(i)).map_or(int(-1), |c| int(i64::from(u32::from(c))))
+    let Some(s) = e.str_chk(&a[0]) else {
+        return int(-1);
+    };
+    let Some(idx) = e.nr_chk(&a[1]) else {
+        return int(-1);
+    };
+    usize::try_from(idx)
+        .ok()
+        .and_then(|i| s.chars().nth(i))
+        .map_or(int(-1), |c| int(i64::from(u32::from(c))))
 }
 
 // ---- text ----------------------------------------------------------------------------------------
@@ -282,7 +325,8 @@ pub(super) fn f_keytrans(e: &mut Editor, a: &[Value]) -> Value {
     let mut out = String::new();
     for c in s.chars() {
         // A key is a private-use char in rim's strings (`mkey_char`).
-        if let Some(k) = crate::editor::getchar::char_mkey(c).filter(|k| k.code < 0 || k.mods != 0) {
+        if let Some(k) = crate::editor::getchar::char_mkey(c).filter(|k| k.code < 0 || k.mods != 0)
+        {
             out.push_str(&super::keycodes::special_key_name_mods(k.code, k.mods));
         } else if (c as u32) < 0x20 || c == ' ' || c == '<' {
             out.push_str(&super::keycodes::special_key_name_mods(c as i32, 0));
@@ -322,7 +366,9 @@ pub(super) fn f_pathshorten(e: &mut Editor, a: &[Value]) -> Value {
     if let Some(l) = a.get(1) {
         trim_len = (e.nr(l) as i32).max(1);
     }
-    let Some(s) = e.str_chk(&a[0]) else { return string("") };
+    let Some(s) = e.str_chk(&a[0]) else {
+        return string("");
+    };
     string(shorten_dir_len(&s, trim_len))
 }
 
@@ -413,7 +459,10 @@ pub(in crate::editor) fn simplify_filename(f: &mut Vec<u8>) {
                 }
                 f.drain(p..tail);
             }
-        } else if at(f, p) == b'.' && at(f, p + 1) == b'.' && (is_sep(at(f, p + 2)) || at(f, p + 2) == 0) {
+        } else if at(f, p) == b'.'
+            && at(f, p + 1) == b'.'
+            && (is_sep(at(f, p + 2)) || at(f, p + 2) == 0)
+        {
             let mut tail = p + 2;
             while is_sep(at(f, tail)) {
                 tail += 1;
@@ -434,7 +483,11 @@ pub(in crate::editor) fn simplify_filename(f: &mut Vec<u8>) {
                         // the directory the stripped name is (not so through a link).
                         match std::fs::metadata(os_path(&f[..tail])) {
                             Ok(info) => {
-                                let new = if p == start && relative { std::fs::metadata(".") } else { std::fs::metadata(os_path(&f[..p])) };
+                                let new = if p == start && relative {
+                                    std::fs::metadata(".")
+                                } else {
+                                    std::fs::metadata(os_path(&f[..p]))
+                                };
                                 do_strip = same_file(&info, new.as_ref().ok());
                             }
                             Err(_) => stripping_disabled = true,
@@ -494,7 +547,9 @@ pub(super) fn f_simplify(e: &mut Editor, a: &[Value]) -> Value {
 
 /// `glob2regpat({string})`.
 pub(super) fn f_glob2regpat(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(pat) = e.str_chk(&a[0]) else { return string("") };
+    let Some(pat) = e.str_chk(&a[0]) else {
+        return string("");
+    };
     match crate::editor::bufarg::file_pat_to_reg_pat(&pat) {
         Ok(r) => string(r),
         Err(m) => {
@@ -511,7 +566,9 @@ fn indexof_eval_expr(e: &mut Editor, expr: &Value, key: i64, val: &Value) -> boo
     let new = if matches!(expr, Value::Str(_)) {
         super::funcs::eval_expr_typval(e, expr)
     } else {
-        e.call_value(expr, vec![int(key), val.clone()], None).map_err(|m| e.error(m)).ok()
+        e.call_value(expr, vec![int(key), val.clone()], None)
+            .map_err(|m| e.error(m))
+            .ok()
     };
     new.and_then(|v| e.nr_chk(&v)).is_some_and(|n| n != 0)
 }
@@ -519,9 +576,14 @@ fn indexof_eval_expr(e: &mut Editor, expr: &Value, key: i64, val: &Value) -> boo
 /// `indexof({object}, {expr} [, {opts}])`.
 pub(super) fn f_indexof(e: &mut Editor, a: &[Value]) -> Value {
     let fn_ok = matches!(a[1], Value::Str(_) | Value::Func(_) | Value::Partial(_));
-    if !e.check_arg(matches!(a[0], Value::List(_) | Value::Blob(_)), "E1226: List or Blob", 0)
-        || !e.check_arg(fn_ok, "E1256: String or function", 1)
-        || !a.get(2).is_none_or(|o| e.check_arg(matches!(o, Value::Dict(_)), "E1206: Dictionary", 2))
+    if !e.check_arg(
+        matches!(a[0], Value::List(_) | Value::Blob(_)),
+        "E1226: List or Blob",
+        0,
+    ) || !e.check_arg(fn_ok, "E1256: String or function", 1)
+        || !a
+            .get(2)
+            .is_none_or(|o| e.check_arg(matches!(o, Value::Dict(_)), "E1206: Dictionary", 2))
     {
         return int(-1);
     }
@@ -545,7 +607,11 @@ pub(super) fn f_indexof(e: &mut Editor, a: &[Value]) -> Value {
         Value::Blob(b) => {
             let len = b.borrow().bytes.len() as i64;
             // A negative index counts from the end.
-            let mut idx = if startidx < 0 { (len + startidx).max(0) } else { startidx };
+            let mut idx = if startidx < 0 {
+                (len + startidx).max(0)
+            } else {
+                startidx
+            };
             while idx < b.borrow().bytes.len() as i64 {
                 let val = int(i64::from(b.borrow().bytes[idx as usize]));
                 e.vim_vars.borrow_mut().insert("key".into(), int(idx));
@@ -565,8 +631,16 @@ pub(super) fn f_indexof(e: &mut Editor, a: &[Value]) -> Value {
             let prev_lock = std::mem::replace(&mut l.borrow_mut().lock, super::value::Lock::Fixed);
             let len = l.borrow().len();
             // `tv_list_uidx`: a negative index counts from the end; out of range finds nothing.
-            let first = if startidx < 0 { startidx + len as i64 } else { startidx };
-            let mut idx = if (0..len as i64).contains(&first) { first } else { len as i64 };
+            let first = if startidx < 0 {
+                startidx + len as i64
+            } else {
+                startidx
+            };
+            let mut idx = if (0..len as i64).contains(&first) {
+                first
+            } else {
+                len as i64
+            };
             while idx < l.borrow().len() as i64 {
                 let val = l.borrow()[idx as usize].clone();
                 e.vim_vars.borrow_mut().insert("key".into(), int(idx));
@@ -621,7 +695,9 @@ fn xoshiro128starstar(s: &mut [u32; 4]) -> u32 {
 
 /// `init_srand`: a seed from the system, here the clock and the process ID (Neovim's fallback).
 fn init_srand() -> u32 {
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
     (nanos as u32) ^ std::process::id()
 }
 
@@ -636,13 +712,20 @@ pub(super) fn f_rand(e: &mut Editor, a: &[Value]) -> Value {
         None => {
             let mut s = SEED.get().unwrap_or_else(|| {
                 let mut x = init_srand();
-                [splitmix32(&mut x), splitmix32(&mut x), splitmix32(&mut x), splitmix32(&mut x)]
+                [
+                    splitmix32(&mut x),
+                    splitmix32(&mut x),
+                    splitmix32(&mut x),
+                    splitmix32(&mut x),
+                ]
             });
             let r = xoshiro128starstar(&mut s);
             SEED.set(Some(s));
             return int(i64::from(r));
         }
-        Some(Value::List(l)) if l.borrow().len() == 4 && l.borrow().iter().all(|v| matches!(v, Value::Int(_))) => {
+        Some(Value::List(l))
+            if l.borrow().len() == 4 && l.borrow().iter().all(|v| matches!(v, Value::Int(_))) =>
+        {
             let mut s = [0u32; 4];
             for (i, v) in l.borrow().iter().enumerate() {
                 s[i] = match v {
@@ -706,7 +789,9 @@ fn localtime(t: i64) -> Option<libc::tm> {
 }
 
 fn now() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64)
 }
 
 /// `localtime()`.
@@ -721,7 +806,9 @@ pub(super) fn f_strftime(e: &mut Editor, a: &[Value]) -> Value {
         Some(v) => e.nr(v),
         None => now(),
     };
-    let Some(tm) = localtime(t) else { return string("(Invalid)") };
+    let Some(tm) = localtime(t) else {
+        return string("(Invalid)");
+    };
     // A NUL ends the format, as in C.
     let fmt = CString::new(fmt.split('\0').next().unwrap_or_default()).unwrap_or_default();
     let mut buf = [0u8; 256];
@@ -734,7 +821,9 @@ pub(super) fn f_strftime(e: &mut Editor, a: &[Value]) -> Value {
 pub(super) fn f_strptime(e: &mut Editor, a: &[Value]) -> Value {
     let fmt = e.tv_str(&a[0]);
     let s = e.tv_str(&a[1]);
-    let (Ok(fmt), Ok(s)) = (CString::new(fmt), CString::new(s)) else { return int(0) };
+    let (Ok(fmt), Ok(s)) = (CString::new(fmt), CString::new(s)) else {
+        return int(0);
+    };
     // Keep the time zone current, as `strftime()` does.
     let _ = localtime(0);
     // SAFETY: `strptime` reads the two NUL-terminated strings and writes the fields of `tm`, which `mktime` then reads
@@ -775,7 +864,11 @@ fn list2proftime(e: &mut Editor, v: &Value) -> Option<u64> {
 
 /// `profile_signed`: past `i64::MAX` the difference after the unsigned wraparound, negative.
 fn profile_signed(tm: u64) -> i64 {
-    if tm <= i64::MAX as u64 { tm as i64 } else { -((u64::MAX - tm) as i64) }
+    if tm <= i64::MAX as u64 {
+        tm as i64
+    } else {
+        -((u64::MAX - tm) as i64)
+    }
 }
 
 /// `reltime([{start} [, {end}]])`.
@@ -783,26 +876,39 @@ pub(super) fn f_reltime(e: &mut Editor, a: &[Value]) -> Value {
     let res = match a {
         [] => hrtime(),
         [start] => {
-            let Some(t) = list2proftime(e, start) else { return int(0) };
+            let Some(t) = list2proftime(e, start) else {
+                return int(0);
+            };
             hrtime().wrapping_sub(t)
         }
         [start, end, ..] => {
-            let Some(s) = list2proftime(e, start) else { return int(0) };
-            let Some(t) = list2proftime(e, end) else { return int(0) };
+            let Some(s) = list2proftime(e, start) else {
+                return int(0);
+            };
+            let Some(t) = list2proftime(e, end) else {
+                return int(0);
+            };
             t.wrapping_sub(s)
         }
     };
-    Value::list(vec![int(i64::from((res >> 32) as u32 as i32)), int(i64::from(res as u32 as i32))])
+    Value::list(vec![
+        int(i64::from((res >> 32) as u32 as i32)),
+        int(i64::from(res as u32 as i32)),
+    ])
 }
 
 /// `reltimefloat({time})`.
 pub(super) fn f_reltimefloat(e: &mut Editor, a: &[Value]) -> Value {
-    Value::Float(list2proftime(e, &a[0]).map_or(0.0, |t| profile_signed(t) as f64 / 1_000_000_000.0))
+    Value::Float(
+        list2proftime(e, &a[0]).map_or(0.0, |t| profile_signed(t) as f64 / 1_000_000_000.0),
+    )
 }
 
 /// `reltimestr({time})`: `profile_msg`, `%10.6lf` seconds.
 pub(super) fn f_reltimestr(e: &mut Editor, a: &[Value]) -> Value {
-    string(list2proftime(e, &a[0]).map_or(String::new(), |t| format!("{:10.6}", profile_signed(t) as f64 / 1_000_000_000.0)))
+    string(list2proftime(e, &a[0]).map_or(String::new(), |t| {
+        format!("{:10.6}", profile_signed(t) as f64 / 1_000_000_000.0)
+    }))
 }
 
 #[cfg(test)]
@@ -811,7 +917,10 @@ mod tests {
 
     /// The libc time functions behind `strftime()` and `strptime()` agree with each other in UTC, and a change of `$TZ`
     /// reaches them.
-    #[cfg_attr(miri, ignore = "calls foreign C code: tzset, localtime_r, strftime, strptime and mktime of libc")]
+    #[cfg_attr(
+        miri,
+        ignore = "calls foreign C code: tzset, localtime_r, strftime, strptime and mktime of libc"
+    )]
     #[test]
     fn clock_round_trips_through_libc() {
         let mut e = crate::editor::tests::ed("");
@@ -822,7 +931,10 @@ mod tests {
         assert_eq!(s.text(), "2001-09-09 01:46:40");
         let t = f_strptime(&mut e, &[string("%Y-%m-%d %H:%M:%S"), s]);
         assert!(matches!(t, Value::Int(1_000_000_000)), "{t:?}");
-        assert!(matches!(f_strptime(&mut e, &[string("%Y"), string("x")]), Value::Int(0)));
+        assert!(matches!(
+            f_strptime(&mut e, &[string("%Y"), string("x")]),
+            Value::Int(0)
+        ));
         // SAFETY: see above.
         unsafe {
             match old {
@@ -832,10 +944,21 @@ mod tests {
         }
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+    )]
     #[test]
     fn simplify_follows_neovim_without_a_file_system() {
-        for (from, to) in [("./a//b/./c", "./a/b/c"), ("///x/y", "/x/y"), ("//x", "//x"), ("/..", "/"), ("a/./", "a/"), (".", "."), ("./../x", "../x")] {
+        for (from, to) in [
+            ("./a//b/./c", "./a/b/c"),
+            ("///x/y", "/x/y"),
+            ("//x", "//x"),
+            ("/..", "/"),
+            ("a/./", "a/"),
+            (".", "."),
+            ("./../x", "../x"),
+        ] {
             let mut f = from.as_bytes().to_vec();
             simplify_filename(&mut f);
             assert_eq!(String::from_utf8(f).unwrap(), to, "{from}");

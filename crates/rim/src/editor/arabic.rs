@@ -76,7 +76,10 @@ const ACHARS: &[(u32, u32, u32, u32, u32)] = &[
 ];
 
 fn find_achar(c: u32) -> Option<&'static (u32, u32, u32, u32, u32)> {
-    ACHARS.binary_search_by_key(&c, |a| a.0).ok().map(|i| &ACHARS[i])
+    ACHARS
+        .binary_search_by_key(&c, |a| a.0)
+        .ok()
+        .map(|i| &ACHARS[i])
 }
 
 /// `chg_c_laa2i`: the isolated ligature of a lam and the alef `hid_c`.
@@ -108,7 +111,11 @@ fn can_join(c1: u32, c2: u32) -> bool {
 
 /// `arabic_combine` (shaping on): a lam and an alef.
 fn combine(one: u32, two: u32) -> bool {
-    one == A_LAM && matches!(two, A_ALEF_MADDA | A_ALEF_HAMZA_ABOVE | A_ALEF_HAMZA_BELOW | A_ALEF)
+    one == A_LAM
+        && matches!(
+            two,
+            A_ALEF_MADDA | A_ALEF_HAMZA_ABOVE | A_ALEF_HAMZA_BELOW | A_ALEF
+        )
 }
 
 fn is_ok(c: u32) -> bool {
@@ -130,7 +137,11 @@ pub fn shape(c: u32, c1: &mut u32, prev_c: u32, prev_c1: u32, next_c: u32) -> u3
     let prev_laa = combine(prev_c, prev_c1);
     let mut curr_c;
     if curr_laa {
-        curr_c = if is_valid(prev_c) && can_join(prev_c, A_LAM) && !prev_laa { laa2f(*c1) } else { laa2i(*c1) };
+        curr_c = if is_valid(prev_c) && can_join(prev_c, A_LAM) && !prev_laa {
+            laa2f(*c1)
+        } else {
+            laa2i(*c1)
+        };
         // Remove the composing character.
         *c1 = 0;
     } else {

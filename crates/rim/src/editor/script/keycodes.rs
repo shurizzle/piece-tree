@@ -39,7 +39,10 @@ pub(in crate::editor) fn get_special_key_code(name: &str) -> Option<i32> {
     }
     let len = b.iter().take_while(|&&c| ascii_isident(c)).count();
     let name = &name[..len];
-    KEY_NAMES.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|&(_, k, _)| k)
+    KEY_NAMES
+        .iter()
+        .find(|(n, _, _)| n.eq_ignore_ascii_case(name))
+        .map(|&(_, k, _)| k)
 }
 
 fn ascii_isident(c: u8) -> bool {
@@ -70,16 +73,34 @@ fn extract_modifiers(mut key: char, mods: &mut u32, simplify: bool) -> Option<ch
 /// `find_special_key` with `FSK_KEYCODE | FSK_IN_STRING`: `src` starts at the `<` and ends before the closing
 /// quote. Returns the key and the length of the name, `Ok(None)` when it is not one; `Err` is the error
 /// `emsg()` gives (the caller goes on with the `<` as it is).
-pub(super) fn find_special_key(src: &str, simplify: bool) -> Result<Option<(Key, usize)>, &'static str> {
+pub(super) fn find_special_key(
+    src: &str,
+    simplify: bool,
+) -> Result<Option<(Key, usize)>, &'static str> {
     Ok(parse_key_name(src, simplify)?.map(|(code, mods, len)| {
-        let plain = u32::try_from(code).ok().and_then(char::from_u32).filter(|&c| c != '\0');
-        (if mods == 0 && let Some(c) = plain { Key::Char(c) } else { Key::Special }, len)
+        let plain = u32::try_from(code)
+            .ok()
+            .and_then(char::from_u32)
+            .filter(|&c| c != '\0');
+        (
+            if mods == 0
+                && let Some(c) = plain
+            {
+                Key::Char(c)
+            } else {
+                Key::Special
+            },
+            len,
+        )
     }))
 }
 
 /// `find_special_key` itself: the key of the name at the start of `src` as Neovim numbers it (a char, or the negative code of a key of
 /// its own, `<S-F1>` simplified to `K_S_F1`), the modifiers left (`<M-a>`) and the length of the name.
-pub(in crate::editor) fn parse_key_name(src: &str, simplify: bool) -> Result<Option<(i32, u32, usize)>, &'static str> {
+pub(in crate::editor) fn parse_key_name(
+    src: &str,
+    simplify: bool,
+) -> Result<Option<(i32, u32, usize)>, &'static str> {
     const E_INVARG: &str = "E474: Invalid argument";
     let b = src.as_bytes();
     let g = |i: usize| b.get(i).copied().unwrap_or(0);
@@ -100,14 +121,22 @@ pub(in crate::editor) fn parse_key_name(src: &str, simplify: bool) -> Result<Opt
                 // `<C-">` is not special in a string, `<M-\">` is.
                 if end - bp > l && g(bp + 1) != b'"' && g(bp + l + 1) == b'>' {
                     bp += l;
-                } else if end - bp > 2 && g(bp + 1) == b'\\' && g(bp + 2) == b'"' && g(bp + 3) == b'>' {
+                } else if end - bp > 2
+                    && g(bp + 1) == b'\\'
+                    && g(bp + 2) == b'"'
+                    && g(bp + 3) == b'>'
+                {
                     bp += 2;
                 }
             }
         }
         if end - bp > 3 && g(bp) == b't' && g(bp + 1) == b'_' {
             bp += 3;
-        } else if end - bp > 4 && src[bp..].len() >= 5 && src.is_char_boundary(bp + 5) && src[bp..bp + 5].eq_ignore_ascii_case("char-") {
+        } else if end - bp > 4
+            && src[bp..].len() >= 5
+            && src.is_char_boundary(bp + 5)
+            && src[bp..bp + 5].eq_ignore_ascii_case("char-")
+        {
             let (_, l) = vim_str2nr(&src[bp + 5..], true);
             if l == 0 {
                 return Err(E_INVARG);
@@ -151,7 +180,11 @@ pub(in crate::editor) fn parse_key_name(src: &str, simplify: bool) -> Result<Opt
         // A number that is no character is a key code of Neovim, bytes in a string.
         Some(i32::try_from(n).unwrap_or(0))
     } else {
-        let (off, l) = if g(last_dash + 1) == b'\\' && g(last_dash + 2) == b'"' { (2, 2) } else { (1, char_len(last_dash + 1)) };
+        let (off, l) = if g(last_dash + 1) == b'\\' && g(last_dash + 2) == b'"' {
+            (2, 2)
+        } else {
+            (1, char_len(last_dash + 1))
+        };
         if mods != 0 && g(last_dash + l + 1) == b'>' {
             src[last_dash + off..].chars().next().map(|c| c as i32)
         } else {
@@ -169,7 +202,9 @@ pub(in crate::editor) fn parse_key_name(src: &str, simplify: bool) -> Result<Opt
         }
         return Ok(Some((key, mods, end_of_name)));
     }
-    let Some(c) = char::from_u32(key as u32).and_then(|c| extract_modifiers(c, &mut mods, simplify)) else {
+    let Some(c) =
+        char::from_u32(key as u32).and_then(|c| extract_modifiers(c, &mut mods, simplify))
+    else {
         return Ok(Some((K_ZERO, mods, end_of_name)));
     };
     // A modifier that is left (`<M-a>`, `<C-Space>`) is written as bytes before the key.
@@ -182,7 +217,17 @@ pub(in crate::editor) const K_ZERO: i32 = -22783;
 
 /// The codes of the keys that have one of their own (`K_UP`...), sorted: the position of a key in them is its place in a string.
 pub(in crate::editor) fn special_codes() -> Vec<i32> {
-    let mut v: Vec<i32> = KEY_NAMES.iter().map(|&(_, k, _)| k).chain(MODIFIER_KEYS.iter().flat_map(|&(_, with, without)| [with, without])).chain([K_S_TAB]).filter(|&k| k < 0).collect();
+    let mut v: Vec<i32> = KEY_NAMES
+        .iter()
+        .map(|&(_, k, _)| k)
+        .chain(
+            MODIFIER_KEYS
+                .iter()
+                .flat_map(|&(_, with, without)| [with, without]),
+        )
+        .chain([K_S_TAB])
+        .filter(|&k| k < 0)
+        .collect();
     v.sort_unstable();
     v.dedup();
     v
@@ -190,12 +235,18 @@ pub(in crate::editor) fn special_codes() -> Vec<i32> {
 
 /// The number of the key the table gives `name` (any case), for the keys a terminal sends.
 pub(in crate::editor) fn key_number(name: &str) -> Option<i32> {
-    KEY_NAMES.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|&(_, k, _)| k)
+    KEY_NAMES
+        .iter()
+        .find(|(n, _, _)| n.eq_ignore_ascii_case(name))
+        .map(|&(_, k, _)| k)
 }
 
 /// `find_special_key_in_table`: the name `get_special_key_name` gives to key `c` (an alternative name is never used).
 pub(in crate::editor) fn table_name(c: i32) -> Option<&'static str> {
-    KEY_NAMES.iter().find(|&&(_, k, alt)| k == c && !alt).map(|&(n, _, _)| n)
+    KEY_NAMES
+        .iter()
+        .find(|&&(_, k, alt)| k == c && !alt)
+        .map(|&(n, _, _)| n)
 }
 
 /// `simplify_key`: a key with a modifier that has a code of its own (`<S-F1>`, `<C-Left>`) loses the modifier.
@@ -251,7 +302,10 @@ pub(in crate::editor) fn option_key(arg: &str) -> Option<(i64, usize)> {
     }
     let number = match get_special_key_code(std::str::from_utf8(&inner[i..]).ok()?)? {
         n if n >= 0 => n,
-        _ => KEY_NAMES.iter().find(|(n, _, _)| n.as_bytes().eq_ignore_ascii_case(&inner[i..])).map(|&(_, k, _)| k)?,
+        _ => KEY_NAMES
+            .iter()
+            .find(|(n, _, _)| n.as_bytes().eq_ignore_ascii_case(&inner[i..]))
+            .map(|&(_, k, _)| k)?,
     };
     let number = simplify_key(number, &mut mods);
     (mods == 0).then_some((i64::from(number), len))
@@ -289,7 +343,11 @@ pub(in crate::editor) fn special_key_name_mods(c: i32, mut mods: u32) -> String 
         }
     }
     // The clicks of a mouse key (`<2-LeftMouse>`), then the Command key.
-    if let Some(n) = [(0x60, '4'), (0x40, '3'), (0x20, '2')].into_iter().find(|&(m, _)| mods & 0x60 == m).map(|(_, n)| n) {
+    if let Some(n) = [(0x60, '4'), (0x40, '3'), (0x20, '2')]
+        .into_iter()
+        .find(|&(m, _)| mods & 0x60 == m)
+        .map(|(_, n)| n)
+    {
         out.push(n);
         out.push('-');
     }
@@ -300,7 +358,10 @@ pub(in crate::editor) fn special_key_name_mods(c: i32, mut mods: u32) -> String 
         Some(name) => out.push_str(name),
         None if c < 0 => {
             // `<t_xx>` with the two bytes of the code: the string ends at a NUL one.
-            let bytes = [u8::try_from(-c & 0xff).unwrap_or(0), u8::try_from((-c >> 8) & 0xff).unwrap_or(0)];
+            let bytes = [
+                u8::try_from(-c & 0xff).unwrap_or(0),
+                u8::try_from((-c >> 8) & 0xff).unwrap_or(0),
+            ];
             out.push_str("t_");
             // The bytes are text when they are UTF-8 and `<xx>` (what `transchar_byte` writes) when they are not.
             let mut rest: &[u8] = &bytes[..bytes.iter().take_while(|&&b| b != 0).count()];
@@ -311,7 +372,9 @@ pub(in crate::editor) fn special_key_name_mods(c: i32, mut mods: u32) -> String 
                         break;
                     }
                     Err(e) => {
-                        out.push_str(std::str::from_utf8(&rest[..e.valid_up_to()]).unwrap_or_default());
+                        out.push_str(
+                            std::str::from_utf8(&rest[..e.valid_up_to()]).unwrap_or_default(),
+                        );
                         let bad = e.error_len().unwrap_or(rest.len() - e.valid_up_to());
                         for b in &rest[e.valid_up_to()..e.valid_up_to() + bad] {
                             out.push_str(&format!("<{b:02x}>"));
@@ -322,8 +385,15 @@ pub(in crate::editor) fn special_key_name_mods(c: i32, mut mods: u32) -> String 
             }
         }
         None => {
-            let ch = u32::try_from(c).ok().and_then(char::from_u32).unwrap_or('\0');
-            out.push_str(&if (' '..='~').contains(&ch) || u32::from(ch) > 0x7f { ch.to_string() } else { format!("^{}", char::from((ch as u8) ^ 0x40)) });
+            let ch = u32::try_from(c)
+                .ok()
+                .and_then(char::from_u32)
+                .unwrap_or('\0');
+            out.push_str(&if (' '..='~').contains(&ch) || u32::from(ch) > 0x7f {
+                ch.to_string()
+            } else {
+                format!("^{}", char::from((ch as u8) ^ 0x40))
+            });
         }
     }
     // The `>` goes after the NUL of an unknown key, so it is not part of the string then.
@@ -334,7 +404,9 @@ pub(in crate::editor) fn special_key_name_mods(c: i32, mut mods: u32) -> String 
 }
 
 /// The key a number of 'wildchar' is, as the terminal reports it: the code and the modifiers (`None` for a key rim never gets).
-pub(in crate::editor) fn key_event(n: i64) -> Option<(crate::keys::KeyCode, crate::keys::KeyModifiers)> {
+pub(in crate::editor) fn key_event(
+    n: i64,
+) -> Option<(crate::keys::KeyCode, crate::keys::KeyModifiers)> {
     use crate::keys::{KeyCode, KeyModifiers};
     let mut mods = 0;
     let base = unsimplify_key(i32::try_from(n).ok()?, &mut mods);
@@ -353,9 +425,17 @@ pub(in crate::editor) fn key_event(n: i64) -> Option<(crate::keys::KeyCode, crat
         "bs" => KeyCode::Backspace,
         "tab" => KeyCode::Tab,
         "kenter" => KeyCode::Enter,
-        f => KeyCode::Function(f.strip_prefix('f').or_else(|| f.strip_prefix("xf"))?.parse().ok()?),
+        f => KeyCode::Function(
+            f.strip_prefix('f')
+                .or_else(|| f.strip_prefix("xf"))?
+                .parse()
+                .ok()?,
+        ),
     };
-    let modifiers = [(SHIFT, KeyModifiers::SHIFT), (CTRL, KeyModifiers::CONTROL)].iter().filter(|(m, _)| mods & m != 0).fold(KeyModifiers::NONE, |a, (_, k)| a | *k);
+    let modifiers = [(SHIFT, KeyModifiers::SHIFT), (CTRL, KeyModifiers::CONTROL)]
+        .iter()
+        .filter(|(m, _)| mods & m != 0)
+        .fold(KeyModifiers::NONE, |a, (_, k)| a | *k);
     Some((code, modifiers))
 }
 
@@ -367,7 +447,10 @@ mod tests {
         find_special_key(s, true).unwrap()
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn names_and_modifiers() {
         assert_eq!(key("<CR>"), Some((Key::Char('\r'), 4)));
@@ -384,7 +467,13 @@ mod tests {
         assert_eq!(key("<BS>"), Some((Key::Special, 4)));
         assert_eq!(key("<Foo>"), None);
         assert_eq!(key("<C-"), None);
-        assert_eq!(find_special_key("<C-S-a>", false).unwrap(), Some((Key::Special, 7)));
-        assert_eq!(find_special_key("<Char-x>", true), Err("E474: Invalid argument"));
+        assert_eq!(
+            find_special_key("<C-S-a>", false).unwrap(),
+            Some((Key::Special, 7))
+        );
+        assert_eq!(
+            find_special_key("<Char-x>", true),
+            Err("E474: Invalid argument")
+        );
     }
 }

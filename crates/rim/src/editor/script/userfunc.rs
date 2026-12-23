@@ -114,7 +114,14 @@ pub(super) struct FuncBody {
 
 impl FuncBody {
     fn new() -> Self {
-        Self { nesting: 0, skip_until: None, heredoc_trimmed: None, is_heredoc: false, do_concat: true, lines: Vec::new() }
+        Self {
+            nesting: 0,
+            skip_until: None,
+            heredoc_trimmed: None,
+            is_heredoc: false,
+            do_concat: true,
+            lines: Vec::new(),
+        }
     }
 }
 
@@ -141,7 +148,10 @@ fn checkforcmd(s: &str, p: &mut usize, cmd: &str, len: usize) -> bool {
 /// `eval_fname_script`: 5 for `<SID>` and `<SNR>`, 2 for `s:`, else 0.
 pub(super) fn eval_fname_script(s: &str) -> usize {
     let b = s.as_bytes();
-    if b.first() == Some(&b'<') && s.len() >= 5 && (s[1..5].eq_ignore_ascii_case("SID>") || s[1..5].eq_ignore_ascii_case("SNR>")) {
+    if b.first() == Some(&b'<')
+        && s.len() >= 5
+        && (s[1..5].eq_ignore_ascii_case("SID>") || s[1..5].eq_ignore_ascii_case("SNR>"))
+    {
         5
     } else if b.starts_with(b"s:") {
         2
@@ -179,13 +189,28 @@ impl Editor {
 
     /// `trans_function_name`: the name of the function at `s[*p..]`, the script ones translated (`s:F` is
     /// `<SNR>1_F`); `*p` moves behind it. None for an error (given unless `skip`).
-    pub(in crate::editor) fn trans_function_name(&mut self, s: &str, p: &mut usize, skip: bool, flags: u32) -> Option<RcStr> {
+    pub(in crate::editor) fn trans_function_name(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        skip: bool,
+        flags: u32,
+    ) -> Option<RcStr> {
         let mut start = *p;
         let lead = eval_fname_script(&s[start..]);
         if lead > 2 {
             start += lead;
         }
-        let (end, lv) = self.get_lval(s, start, None, false, skip, flags & TFN_QUIET != 0, if lead > 2 { 0 } else { FNE_CHECK_START }, true);
+        let (end, lv) = self.get_lval(
+            s,
+            start,
+            None,
+            false,
+            skip,
+            flags & TFN_QUIET != 0,
+            if lead > 2 { 0 } else { FNE_CHECK_START },
+            true,
+        );
         if end == Some(start) {
             if !skip {
                 self.error("E129: Function name required");
@@ -208,13 +233,21 @@ impl Editor {
             let (item, has_dict, is_new) = match &lv.place {
                 Place::Key { dict, key } => {
                     if flags & TFN_DICT != 0 {
-                        self.scripts.fudi = FuncDict { dict: Some(dict.clone()), newkey: None, key: Some(key.clone().into()) };
+                        self.scripts.fudi = FuncDict {
+                            dict: Some(dict.clone()),
+                            newkey: None,
+                            key: Some(key.clone().into()),
+                        };
                     }
                     (dict.borrow().get(key).cloned(), true, false)
                 }
                 Place::NewKey { dict, key } => {
                     if flags & TFN_DICT != 0 {
-                        self.scripts.fudi = FuncDict { dict: Some(dict.clone()), newkey: Some(key.clone().into()), key: None };
+                        self.scripts.fudi = FuncDict {
+                            dict: Some(dict.clone()),
+                            newkey: Some(key.clone().into()),
+                            key: None,
+                        };
                     }
                     (None, true, true)
                 }
@@ -271,7 +304,15 @@ impl Editor {
         } else if lead > 0 {
             // "s:" and "<SID>" mean this script, "<SNR>123_" is the name as it is.
             // `eval_fname_sid`
-            let sid_form = if exp { name.starts_with('s') || name.as_bytes().get(2).is_some_and(|c| c.eq_ignore_ascii_case(&b'I')) } else { at(s, *p) == b's' || at(s, *p + 2).eq_ignore_ascii_case(&b'I') };
+            let sid_form = if exp {
+                name.starts_with('s')
+                    || name
+                        .as_bytes()
+                        .get(2)
+                        .is_some_and(|c| c.eq_ignore_ascii_case(&b'I'))
+            } else {
+                at(s, *p) == b's' || at(s, *p + 2).eq_ignore_ascii_case(&b'I')
+            };
             if sid_form {
                 if self.scripts.cur == 0 {
                     self.error("E81: Using <SID> not in a script context");
@@ -281,9 +322,18 @@ impl Editor {
             } else {
                 prefix = "<SNR>".to_string();
             }
-        } else if flags & TFN_INT == 0 && name_part.as_bytes().first().is_some_and(u8::is_ascii_lowercase) && name_part.as_bytes().get(1) != Some(&b':') && !name_part.contains('#') {
+        } else if flags & TFN_INT == 0
+            && name_part
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_lowercase)
+            && name_part.as_bytes().get(1) != Some(&b':')
+            && !name_part.contains('#')
+        {
             let t = s[start..].to_string();
-            self.error(format!("E128: Function name must start with a capital or \"s:\": {t}"));
+            self.error(format!(
+                "E128: Function name must start with a capital or \"s:\": {t}"
+            ));
             return None;
         }
         if !skip && flags & TFN_QUIET == 0 && flags & TFN_NO_DEREF == 0 && name_part.contains(':') {
@@ -296,7 +346,13 @@ impl Editor {
     }
 
     /// `save_function_name`: `trans_function_name`, except that a lambda is returned as it is.
-    pub(in crate::editor) fn save_function_name(&mut self, s: &str, p: &mut usize, skip: bool, flags: u32) -> Option<RcStr> {
+    pub(in crate::editor) fn save_function_name(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        skip: bool,
+        flags: u32,
+    ) -> Option<RcStr> {
         if s[*p..].starts_with("<lambda>") {
             let mut q = *p + 8;
             while at(s, q).is_ascii_digit() {
@@ -310,12 +366,22 @@ impl Editor {
     }
 
     /// `one_function_arg`: the end of one argument name at `s[arg..]`, or `arg` when something is wrong.
-    fn one_function_arg(&mut self, s: &str, arg: usize, newargs: Option<&mut Vec<RcStr>>, skip: bool) -> usize {
+    fn one_function_arg(
+        &mut self,
+        s: &str,
+        arg: usize,
+        newargs: Option<&mut Vec<RcStr>>,
+        skip: bool,
+    ) -> usize {
         let mut p = arg;
         while at(s, p).is_ascii_alphanumeric() || at(s, p) == b'_' {
             p += 1;
         }
-        if arg == p || at(s, arg).is_ascii_digit() || (p - arg == 9 && &s[arg..p] == "firstline") || (p - arg == 8 && &s[arg..p] == "lastline") {
+        if arg == p
+            || at(s, arg).is_ascii_digit()
+            || (p - arg == 9 && &s[arg..p] == "firstline")
+            || (p - arg == 8 && &s[arg..p] == "lastline")
+        {
             if !skip {
                 let t = s[arg..].to_string();
                 self.error(format!("E125: Illegal argument: {t}"));
@@ -335,12 +401,23 @@ impl Editor {
 
     /// `get_function_args`: the arguments up to `endchar` (not for a lambda: `-`). None for an error; `*argp` is after
     /// `endchar` then.
-    fn get_function_args(&mut self, s: &str, argp: &mut usize, endchar: u8, collect: bool, skip: bool) -> Option<FuncArgs> {
+    fn get_function_args(
+        &mut self,
+        s: &str,
+        argp: &mut usize,
+        endchar: u8,
+        collect: bool,
+        skip: bool,
+    ) -> Option<FuncArgs> {
         let mut mustend = false;
         let mut p = *argp;
         // A lambda (`endchar` is `-`) has no default values.
         let with_defaults = endchar == b')';
-        let mut out = FuncArgs { args: Vec::new(), def_args: Vec::new(), varargs: false };
+        let mut out = FuncArgs {
+            args: Vec::new(),
+            def_args: Vec::new(),
+            varargs: false,
+        };
         let mut any_default = false;
         while at(s, p) != endchar {
             if at(s, p) == b'.' && at(s, p + 1) == b'.' && at(s, p + 2) == b'.' {
@@ -460,8 +537,17 @@ impl Editor {
                 && fudi.key.is_none()
             {
                 // The name must be made of name characters.
-                let base = n.split_once('_').filter(|_| n.starts_with("<SNR>")).map_or(&**n, |(_, r)| r);
-                let ok = base.bytes().enumerate().all(|(i, b)| if i == 0 { b.is_ascii_alphabetic() || b == b'_' } else { b.is_ascii_alphanumeric() || b == b'_' || b == b'#' });
+                let base = n
+                    .split_once('_')
+                    .filter(|_| n.starts_with("<SNR>"))
+                    .map_or(&**n, |(_, r)| r);
+                let ok = base.bytes().enumerate().all(|(i, b)| {
+                    if i == 0 {
+                        b.is_ascii_alphabetic() || b == b'_'
+                    } else {
+                        b.is_ascii_alphanumeric() || b == b'_' || b == b'#'
+                    }
+                });
                 if !ok {
                     self.emsg_funcname("E475: Invalid argument: %s", n);
                     self.scripts.did_emsg |= saved_did_emsg;
@@ -469,13 +555,22 @@ impl Editor {
                 }
             }
             // Not the dictionary of the global variables.
-            if fudi.dict.as_ref().is_some_and(|d| super::value::Gc::ptr_eq(d, &self.vars)) {
+            if fudi
+                .dict
+                .as_ref()
+                .is_some_and(|d| super::value::Gc::ptr_eq(d, &self.vars))
+            {
                 self.error("E862: Cannot use g: here");
                 self.scripts.did_emsg |= saved_did_emsg;
                 return;
             }
         }
-        let Some(FuncArgs { args: newargs, def_args: default_args, varargs }) = self.get_function_args(s, &mut p, b')', true, skip) else {
+        let Some(FuncArgs {
+            args: newargs,
+            def_args: default_args,
+            varargs,
+        }) = self.get_function_args(s, &mut p, b')', true, skip)
+        else {
             self.scripts.did_emsg |= saved_did_emsg;
             return;
         };
@@ -497,7 +592,10 @@ impl Editor {
                 p += 7;
                 // No function is running at the top level to take variables from.
                 if self.scripts.calls.is_empty() {
-                    self.emsg_funcname("E932: Closure function should not be at top level: %s", name.as_deref().unwrap_or(""));
+                    self.emsg_funcname(
+                        "E932: Closure function should not be at top level: %s",
+                        name.as_deref().unwrap_or(""),
+                    );
                     self.scripts.did_emsg |= saved_did_emsg;
                     return;
                 }
@@ -530,7 +628,19 @@ impl Editor {
             // `msg_putchar('\n')`: the lines of the body do not overwrite the name.
             self.capture_msg("\n", true);
         }
-        let def = FuncDef { arg: arg.to_string(), name, args: newargs, def_args: default_args, varargs, flags, skip, forceit, saved_did_emsg, fudi, lnum: self.scripts.stack.last().map_or(0, |f| f.lnum) };
+        let def = FuncDef {
+            arg: arg.to_string(),
+            name,
+            args: newargs,
+            def_args: default_args,
+            varargs,
+            flags,
+            skip,
+            forceit,
+            saved_did_emsg,
+            fudi,
+            lnum: self.scripts.stack.last().map_or(0, |f| f.lnum),
+        };
         let cmdline = self.scripts.cmdlinep.clone();
         // The lines of the body.
         let mut body = FuncBody::new();
@@ -548,7 +658,12 @@ impl Editor {
                     }
                 },
                 None => {
-                    if self.scripts.typed && matches!(self.scripts.readers.last().map(|r| &r.base), None | Some(ReaderBase::None)) {
+                    if self.scripts.typed
+                        && matches!(
+                            self.scripts.readers.last().map(|r| &r.base),
+                            None | Some(ReaderBase::None)
+                        )
+                    {
                         // Typed at the prompt: the next lines typed are the body.
                         self.scripts.pending_func = Some(PendingFunc { def, body, cmdline });
                         return;
@@ -582,7 +697,9 @@ impl Editor {
 
     /// How many lines more than one the last line read took (`sourcing_lnum_off`).
     fn sourced_lines_extra(&self) -> usize {
-        let Some(f) = self.scripts.stack.last() else { return 0 };
+        let Some(f) = self.scripts.stack.last() else {
+            return 0;
+        };
         if !self.scripts.sourcing {
             return 0;
         }
@@ -590,11 +707,19 @@ impl Editor {
     }
 
     /// One line of the body (`get_function_body`): the line is kept, and `:endfunction` of the function ends it.
-    fn body_line(&mut self, bd: &mut FuncBody, theline: &str, off: usize, line_arg: Option<&str>) -> Step {
+    fn body_line(
+        &mut self,
+        bd: &mut FuncBody,
+        theline: &str,
+        off: usize,
+        line_arg: Option<&str>,
+    ) -> Step {
         if let Some(until) = bd.skip_until.clone() {
             let trimmed_ok = match &bd.heredoc_trimmed {
                 None => true,
-                Some(t) => (bd.is_heredoc && skipwhite(theline, 0) == 0) || theline.starts_with(t.as_str()),
+                Some(t) => {
+                    (bd.is_heredoc && skipwhite(theline, 0) == 0) || theline.starts_with(t.as_str())
+                }
             };
             if trimmed_ok {
                 let p = match &bd.heredoc_trimmed {
@@ -632,7 +757,9 @@ impl Editor {
                     let mut next = None;
                     if at(s, p) == b'|' {
                         next = Some(s[p + 1..].to_string());
-                    } else if line_arg.is_some_and(|l| !l.trim_start_matches([' ', '\t']).is_empty()) {
+                    } else if line_arg
+                        .is_some_and(|l| !l.trim_start_matches([' ', '\t']).is_empty())
+                    {
                         next = line_arg.map(str::to_string);
                     }
                     return Step::End(next);
@@ -659,7 +786,11 @@ impl Editor {
             p = tp;
             let mut q = p;
             let white_nl_nul = |c: u8| c == 0 || is_white(c) || c == b'\n';
-            if (checkforcmd(s, &mut q, "append", 1) || checkforcmd(s, &mut q, "change", 1) || checkforcmd(s, &mut q, "insert", 1)) && (matches!(at(s, q), b'!' | b'|') || white_nl_nul(at(s, q))) {
+            if (checkforcmd(s, &mut q, "append", 1)
+                || checkforcmd(s, &mut q, "change", 1)
+                || checkforcmd(s, &mut q, "insert", 1))
+                && (matches!(at(s, q), b'!' | b'|') || white_nl_nul(at(s, q)))
+            {
                 // `:append` text runs up to a line with only a dot.
                 bd.skip_until = Some(".".to_string());
                 p = q;
@@ -670,11 +801,18 @@ impl Editor {
             let arg = skipwhite(s, skiptowhite(s, p));
             let pb = &s.as_bytes()[p.min(s.len())..];
             let c = |i: usize| pb.get(i).copied().unwrap_or(0);
-            let lang = (c(0) == b'p' && c(1) == b'y' && (!c(2).is_ascii_alphanumeric() || c(2) == b't' || ((c(2) == b'3' || c(2) == b'x') && !c(3).is_ascii_alphabetic())))
+            let lang = (c(0) == b'p'
+                && c(1) == b'y'
+                && (!c(2).is_ascii_alphanumeric()
+                    || c(2) == b't'
+                    || ((c(2) == b'3' || c(2) == b'x') && !c(3).is_ascii_alphabetic())))
                 || (c(0) == b'p' && c(1) == b'e' && (!c(2).is_ascii_alphabetic() || c(2) == b'r'))
                 || (c(0) == b't' && c(1) == b'c' && (!c(2).is_ascii_alphabetic() || c(2) == b'l'))
                 || (c(0) == b'l' && c(1) == b'u' && c(2) == b'a' && !c(3).is_ascii_alphabetic())
-                || (c(0) == b'r' && c(1) == b'u' && c(2) == b'b' && (!c(3).is_ascii_alphabetic() || c(3) == b'y'))
+                || (c(0) == b'r'
+                    && c(1) == b'u'
+                    && c(2) == b'b'
+                    && (!c(3).is_ascii_alphabetic() || c(3) == b'y'))
                 || (c(0) == b'm' && c(1) == b'z' && (!c(2).is_ascii_alphabetic() || c(2) == b's'));
             if at(s, arg) == b'<' && at(s, arg + 1) == b'<' && lang {
                 // Continues until a dot, like `:append`.
@@ -702,12 +840,16 @@ impl Editor {
                     let mut q = skipwhite(s, skipwhite(s, a + n) + 3);
                     let mut has_trim = false;
                     loop {
-                        if s[q..].starts_with("trim") && (at(s, q + 4) == 0 || is_white(at(s, q + 4))) {
+                        if s[q..].starts_with("trim")
+                            && (at(s, q + 4) == 0 || is_white(at(s, q + 4)))
+                        {
                             q = skipwhite(s, q + 4);
                             has_trim = true;
                             continue;
                         }
-                        if s[q..].starts_with("eval") && (at(s, q + 4) == 0 || is_white(at(s, q + 4))) {
+                        if s[q..].starts_with("eval")
+                            && (at(s, q + 4) == 0 || is_white(at(s, q + 4)))
+                        {
                             q = skipwhite(s, q + 4);
                             continue;
                         }
@@ -730,9 +872,27 @@ impl Editor {
     }
 
     /// The end of `ex_function` once the body has been read: define the function, or give up (`erret`).
-    fn func_finish(&mut self, def: FuncDef, lines: Vec<Option<String>>, got_body: bool, next: Option<String>) {
+    fn func_finish(
+        &mut self,
+        def: FuncDef,
+        lines: Vec<Option<String>>,
+        got_body: bool,
+        next: Option<String>,
+    ) {
         self.scripts.nextcmd = next;
-        let FuncDef { arg, name, args, def_args, varargs, mut flags, skip, forceit, saved_did_emsg, fudi, lnum: sc_lnum } = def;
+        let FuncDef {
+            arg,
+            name,
+            args,
+            def_args,
+            varargs,
+            mut flags,
+            skip,
+            forceit,
+            saved_did_emsg,
+            fudi,
+            lnum: sc_lnum,
+        } = def;
         let ok = got_body && !self.scripts.did_emsg && !skip;
         if self.scripts.sandbox > 0 {
             flags |= FC_SANDBOX;
@@ -740,7 +900,11 @@ impl Editor {
         if ok && (name.is_some() || fudi.dict.is_some()) {
             let (sid, seq) = (self.scripts.cur, self.scripts.cur_seq);
             // A closure keeps the variables of the call it was defined in (`register_closure`).
-            let scoped = if flags & FC_CLOSURE != 0 { self.current_scope() } else { None };
+            let scoped = if flags & FC_CLOSURE != 0 {
+                self.current_scope()
+            } else {
+                None
+            };
             let name = if let Some(dict) = &fudi.dict {
                 // `function d.f()`: the function has a number for a name, the Dictionary item holds it.
                 if fudi.newkey.is_none() && !forceit {
@@ -751,7 +915,11 @@ impl Editor {
                 // A function cannot be added to a locked Dictionary, nor change a locked item.
                 let lock = match &fudi.key {
                     None => dict.borrow().lock,
-                    Some(k) => dict.borrow().map.get(&**k).map_or(Lock::Unlocked, |i| i.lock),
+                    Some(k) => dict
+                        .borrow()
+                        .map
+                        .get(&**k)
+                        .map_or(Lock::Unlocked, |i| i.lock),
                 };
                 if let Some(m) = super::value::value_check_lock(lock, Some(&arg)) {
                     self.error(m);
@@ -767,25 +935,39 @@ impl Editor {
             } else {
                 let name = name.expect("a name");
                 // A variable that holds a Funcref of that name is in the way.
-                if self.lookup_var(&name).is_some_and(|v| matches!(v, Value::Func(_) | Value::Partial(_))) {
+                if self
+                    .lookup_var(&name)
+                    .is_some_and(|v| matches!(v, Value::Func(_) | Value::Partial(_)))
+                {
                     self.emsg_funcname("E707: Function name conflicts with variable: %s", &name);
                     self.scripts.did_emsg |= saved_did_emsg;
                     return;
                 }
                 if let Some(old) = self.find_func(&name) {
                     if !forceit && (old.sid != sid || old.seq == seq) {
-                        self.emsg_funcname("E122: Function %s already exists, add ! to replace it", &name);
+                        self.emsg_funcname(
+                            "E122: Function %s already exists, add ! to replace it",
+                            &name,
+                        );
                         self.scripts.did_emsg |= saved_did_emsg;
                         return;
                     }
                     if old.calls.get() > 0 {
-                        self.emsg_funcname("E127: Cannot redefine function %s: It is in use", &name);
+                        self.emsg_funcname(
+                            "E127: Cannot redefine function %s: It is in use",
+                            &name,
+                        );
                         self.scripts.did_emsg |= saved_did_emsg;
                         return;
                     }
                 }
-                if !self.scripts.funcs.contains_key(&name) && name.contains('#') && !self.autoload_name_matches(&name) {
-                    self.error(format!("E746: Function name does not match script file name: {name}"));
+                if !self.scripts.funcs.contains_key(&name)
+                    && name.contains('#')
+                    && !self.autoload_name_matches(&name)
+                {
+                    self.error(format!(
+                        "E746: Function name does not match script file name: {name}"
+                    ));
                     self.scripts.did_emsg |= saved_did_emsg;
                     return;
                 }
@@ -794,7 +976,21 @@ impl Editor {
             self.scripts.last_func_id += 1;
             let id = self.scripts.last_func_id;
             // shortcut: every function ever defined stays in `func_ids` so that a `funcref()` keeps its body; they are not freed
-            let f = Rc::new(UFunc { name: name.clone(), args, def_args, varargs, flags, lines, sid, seq, calls: std::cell::Cell::new(0), id, deleted: std::cell::Cell::new(false), scoped, sc_lnum });
+            let f = Rc::new(UFunc {
+                name: name.clone(),
+                args,
+                def_args,
+                varargs,
+                flags,
+                lines,
+                sid,
+                seq,
+                calls: std::cell::Cell::new(0),
+                id,
+                deleted: std::cell::Cell::new(false),
+                scoped,
+                sc_lnum,
+            });
             self.scripts.func_ids.insert(id, f.clone());
             self.scripts.funcs.insert(name, f);
         }
@@ -803,7 +999,9 @@ impl Editor {
 
     /// An autoload function `a#b#c` belongs in the script `autoload/a/b.vim`: the file being sourced must end so.
     fn autoload_name_matches(&self, name: &str) -> bool {
-        let Some(top) = self.scripts.stack.last() else { return false };
+        let Some(top) = self.scripts.stack.last() else {
+            return false;
+        };
         let mut path = String::with_capacity(name.len() + 5);
         for part in name.split('#') {
             path.push('/');
@@ -816,7 +1014,9 @@ impl Editor {
 
     /// A line typed while the body of a function waits for its lines. `abort` is Esc or Ctrl-C: the end is missing.
     pub(in crate::editor) fn func_typed_line(&mut self, line: &str, abort: bool) {
-        let Some(mut p) = self.scripts.pending_func.take() else { return };
+        let Some(mut p) = self.scripts.pending_func.take() else {
+            return;
+        };
         if abort {
             let msg = match &p.body.skip_until {
                 Some(m) => format!("E1145: Missing heredoc end marker: {m}"),
@@ -873,7 +1073,12 @@ impl Editor {
             s.push_str("...");
         }
         s.push(')');
-        for (flag, word) in [(FC_ABORT, " abort"), (FC_RANGE, " range"), (FC_DICT, " dict"), (FC_CLOSURE, " closure")] {
+        for (flag, word) in [
+            (FC_ABORT, " abort"),
+            (FC_RANGE, " range"),
+            (FC_DICT, " dict"),
+            (FC_CLOSURE, " closure"),
+        ] {
             if f.flags & flag != 0 {
                 s.push_str(word);
             }
@@ -886,7 +1091,10 @@ impl Editor {
             return String::new();
         }
         let names = self.script_names();
-        let file = names.get(&f.sid).cloned().unwrap_or_else(|| format!("anonymous :source (script id {})", f.sid));
+        let file = names
+            .get(&f.sid)
+            .cloned()
+            .unwrap_or_else(|| format!("anonymous :source (script id {})", f.sid));
         let mut s = format!("\n\tLast set from {file}");
         if f.sc_lnum > 0 {
             s.push_str(&format!(" line {}", f.sc_lnum));
@@ -929,7 +1137,14 @@ impl Editor {
     }
 
     /// `list_one_function`: `:function Name` shows the definition, with line numbers unless `!`.
-    fn list_one_function(&mut self, skip: bool, forceit: bool, name: Option<&str>, s: &str, p: usize) {
+    fn list_one_function(
+        &mut self,
+        skip: bool,
+        forceit: bool,
+        name: Option<&str>,
+        s: &str,
+        p: usize,
+    ) {
         if !ends_excmd(at(s, skipwhite(s, p))) {
             let t = s[p..].to_string();
             self.error(format!("E488: Trailing characters: {t}"));
@@ -955,10 +1170,26 @@ impl Editor {
                 out.push_str(&line);
             } else {
                 use std::fmt::Write as _;
-                let _ = write!(&mut out, "{}{}{}", j + 1, if j < 9 { "  " } else if j < 99 { " " } else { "" }, line);
+                let _ = write!(
+                    &mut out,
+                    "{}{}{}",
+                    j + 1,
+                    if j < 9 {
+                        "  "
+                    } else if j < 99 {
+                        " "
+                    } else {
+                        ""
+                    },
+                    line
+                );
             }
         }
-        out.push_str(if forceit { "\nendfunction" } else { "\n   endfunction" });
+        out.push_str(if forceit {
+            "\nendfunction"
+        } else {
+            "\n   endfunction"
+        });
         self.info(out);
     }
 
@@ -1109,7 +1340,9 @@ pub(in crate::editor) struct FuncCall {
 
 /// `builtin_function`: a name that starts with a lower case letter and has no `#` is not a user function.
 fn builtin_function(name: &str) -> bool {
-    name.as_bytes().first().is_some_and(u8::is_ascii_lowercase) && name.as_bytes().get(1) != Some(&b':') && !name.contains('#')
+    name.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
+        && name.as_bytes().get(1) != Some(&b':')
+        && !name.contains('#')
 }
 
 impl Editor {
@@ -1140,23 +1373,41 @@ impl Editor {
                 Value::Partial(p) => p.name.clone(),
                 _ => RcStr::from(""),
             };
-            return Some(if builtin_function(&name) { super::funcs::known(&name) } else { self.find_func(&name).is_some() });
+            return Some(if builtin_function(&name) {
+                super::funcs::known(&name)
+            } else {
+                self.find_func(&name).is_some()
+            });
         }
         let mut p = 0;
-        let name = self.trans_function_name(spec, &mut p, false, TFN_INT | TFN_QUIET | TFN_NO_AUTOLOAD)?;
+        let name =
+            self.trans_function_name(spec, &mut p, false, TFN_INT | TFN_QUIET | TFN_NO_AUTOLOAD)?;
         let p = skipwhite(spec, p);
         if p < spec.len() && at(spec, p) != b'(' {
             return Some(false);
         }
-        Some(if builtin_function(&name) { super::funcs::known(&name) } else { self.find_func(&name).is_some() })
+        Some(if builtin_function(&name) {
+            super::funcs::known(&name)
+        } else {
+            self.find_func(&name).is_some()
+        })
     }
 
     /// Calls the user function `name`, if it is one: None for a builtin. `Err` is the message of an error that the caller
     /// gives (a wrong number of arguments).
-    pub(in crate::editor) fn call_user(&mut self, name: &str, args: Vec<Value>, selfdict: Option<super::value::Dict>) -> Option<Result<Value, String>> {
+    pub(in crate::editor) fn call_user(
+        &mut self,
+        name: &str,
+        args: Vec<Value>,
+        selfdict: Option<super::value::Dict>,
+    ) -> Option<Result<Value, String>> {
         let fname = match self.fname_trans_sid(name) {
             Ok(f) => f,
-            Err(()) => return Some(Err(format!("E120: Using <SID> not in a script context: {name}"))),
+            Err(()) => {
+                return Some(Err(format!(
+                    "E120: Using <SID> not in a script context: {name}"
+                )));
+            }
         };
         let rfname = fname.strip_prefix("g:").unwrap_or(&fname).to_string();
         if builtin_function(&rfname) {
@@ -1164,7 +1415,15 @@ impl Editor {
         }
         // `FuncUndefined` autocommands may define the function: it is looked for again.
         let found = self.find_func(&rfname).or_else(|| {
-            (self.apply_autocmds(super::auevents::EVENT_FUNCUNDEFINED, Some(&rfname), Some(&rfname), true, None) && !self.aborting()).then(|| self.find_func(&rfname)).flatten()
+            (self.apply_autocmds(
+                super::auevents::EVENT_FUNCUNDEFINED,
+                Some(&rfname),
+                Some(&rfname),
+                true,
+                None,
+            ) && !self.aborting())
+            .then(|| self.find_func(&rfname))
+            .flatten()
         });
         let Some(fp) = found else {
             return Some(Err(format!("E117: Unknown function: {name}")));
@@ -1172,24 +1431,41 @@ impl Editor {
         // `check_user_func_argcount`
         let regular = fp.args.len();
         if args.len() < regular - fp.def_args.len() {
-            return Some(Err(format!("E119: Not enough arguments for function: {name}")));
+            return Some(Err(format!(
+                "E119: Not enough arguments for function: {name}"
+            )));
         }
         if !fp.varargs && args.len() > regular {
-            return Some(Err(format!("E118: Too many arguments for function: {name}")));
+            return Some(Err(format!(
+                "E118: Too many arguments for function: {name}"
+            )));
         }
         if fp.flags & FC_DICT != 0 && selfdict.is_none() {
-            return Some(Err(format!("E725: Calling dict function without Dictionary: {name}")));
+            return Some(Err(format!(
+                "E725: Calling dict function without Dictionary: {name}"
+            )));
         }
         let (first, last) = self.scripts.call_range;
         if fp.flags & FC_RANGE != 0 {
             self.scripts.does_range = true;
         }
-        let selfdict = if fp.flags & FC_DICT != 0 { selfdict } else { None };
+        let selfdict = if fp.flags & FC_DICT != 0 {
+            selfdict
+        } else {
+            None
+        };
         Some(Ok(self.call_user_func(fp, args, first, last, selfdict)))
     }
 
     /// `call_user_func`.
-    pub(in crate::editor) fn call_user_func(&mut self, fp: Rc<UFunc>, args: Vec<Value>, firstline: usize, lastline: usize, selfdict: Option<super::value::Dict>) -> Value {
+    pub(in crate::editor) fn call_user_func(
+        &mut self,
+        fp: Rc<UFunc>,
+        args: Vec<Value>,
+        firstline: usize,
+        lastline: usize,
+        selfdict: Option<super::value::Dict>,
+    ) -> Value {
         // `s:` and `<SID>` in the body are those of the script the function was defined in (`current_sctx` of `call_user_func`), also when
         // it is called after that script ended.
         let saved = std::mem::replace(&mut self.scripts.cur, fp.sid);
@@ -1201,7 +1477,14 @@ impl Editor {
         r
     }
 
-    fn call_user_func_in(&mut self, fp: Rc<UFunc>, args: Vec<Value>, firstline: usize, lastline: usize, selfdict: Option<super::value::Dict>) -> Value {
+    fn call_user_func_in(
+        &mut self,
+        fp: Rc<UFunc>,
+        args: Vec<Value>,
+        firstline: usize,
+        lastline: usize,
+        selfdict: Option<super::value::Dict>,
+    ) -> Value {
         if self.scripts.calls.len() >= self.scripts.maxfuncdepth {
             self.error("E132: Function call depth is higher than 'maxfuncdepth'");
             return Value::Int(-1);
@@ -1210,7 +1493,9 @@ impl Editor {
         let (l_vars, a_vars) = (super::new_vars(), super::new_vars());
         if let Some(d) = selfdict {
             // `l:self`
-            l_vars.borrow_mut().insert_fixed("self".into(), Value::Dict(d), Lock::Unlocked);
+            l_vars
+                .borrow_mut()
+                .insert_fixed("self".into(), Value::Dict(d), Lock::Unlocked);
         }
         a_vars.borrow_mut().lock = Lock::Fixed;
         let islambda = fp.name.starts_with("<lambda>");
@@ -1219,7 +1504,11 @@ impl Editor {
         let named = fp.args.len();
         if !noargs {
             let mut a = a_vars.borrow_mut();
-            a.insert_fixed("0".into(), Value::Int(args.len().saturating_sub(named) as i64), Lock::Fixed);
+            a.insert_fixed(
+                "0".into(),
+                Value::Int(args.len().saturating_sub(named) as i64),
+                Lock::Fixed,
+            );
             let extra = Value::list(args.iter().skip(named).cloned().collect());
             if let Value::List(l) = &extra {
                 let mut l = l.borrow_mut();
@@ -1227,7 +1516,11 @@ impl Editor {
                 l.items.iter_mut().for_each(|i| i.lock = Lock::Fixed);
             }
             a.insert_fixed("000".into(), extra, Lock::Fixed);
-            a.insert_fixed("firstline".into(), Value::Int(firstline as i64), Lock::Fixed);
+            a.insert_fixed(
+                "firstline".into(),
+                Value::Int(firstline as i64),
+                Lock::Fixed,
+            );
             a.insert_fixed("lastline".into(), Value::Int(lastline as i64), Lock::Fixed);
         }
         let mut default_arg_err = false;
@@ -1239,7 +1532,15 @@ impl Editor {
                     // A default value is evaluated when it is needed.
                     let expr_text = fp.def_args[i + fp.def_args.len() - named].clone();
                     // The earlier arguments are visible to it.
-                    self.scripts.calls.push(FuncCall { func: fp.clone(), linenr: 0, returned: false, rettv: Value::Int(0), l_vars: l_vars.clone(), a_vars: a_vars.clone(), defers: Vec::new() });
+                    self.scripts.calls.push(FuncCall {
+                        func: fp.clone(),
+                        linenr: 0,
+                        returned: false,
+                        rettv: Value::Int(0),
+                        l_vars: l_vars.clone(),
+                        a_vars: a_vars.clone(),
+                        defers: Vec::new(),
+                    });
                     let r = self.eval(&expr_text);
                     self.scripts.calls.pop();
                     match r {
@@ -1252,17 +1553,33 @@ impl Editor {
                     }
                 };
                 // The named arguments of a lambda are local variables.
-                if islambda { &l_vars } else { &a_vars }.borrow_mut().insert_fixed(fp.args[i].clone(), value, Lock::Fixed);
+                if islambda { &l_vars } else { &a_vars }
+                    .borrow_mut()
+                    .insert_fixed(fp.args[i].clone(), value, Lock::Fixed);
             } else {
                 if noargs {
                     break;
                 }
-                a_vars.borrow_mut().insert_fixed(crate::rc::format(format_args!("{}", i - named + 1)), args[i].clone(), Lock::Fixed);
+                a_vars.borrow_mut().insert_fixed(
+                    crate::rc::format(format_args!("{}", i - named + 1)),
+                    args[i].clone(),
+                    Lock::Fixed,
+                );
             }
         }
         let idx = self.scripts.calls.len();
-        self.scripts.calls.push(FuncCall { func: fp.clone(), linenr: 0, returned: false, rettv: Value::Int(0), l_vars, a_vars, defers: Vec::new() });
-        self.scripts.stack.push(super::docmd::Frame::function(fp.name.clone()));
+        self.scripts.calls.push(FuncCall {
+            func: fp.clone(),
+            linenr: 0,
+            returned: false,
+            rettv: Value::Int(0),
+            l_vars,
+            a_vars,
+            defers: Vec::new(),
+        });
+        self.scripts
+            .stack
+            .push(super::docmd::Frame::function(fp.name.clone()));
         // `p_verbose >= 12`: the call, with the arguments from 14.
         if self.buf.opts.verbose >= 12 {
             let mut msg = format!("calling {}", fp.name);
@@ -1322,7 +1639,11 @@ impl Editor {
             } else if let Value::Int(n) = &call.rettv {
                 format!("{} returning #{n}\n", fp.name)
             } else {
-                format!("{} returning {}\n", fp.name, Editor::verbose_trunc(call.rettv.literal()))
+                format!(
+                    "{} returning {}\n",
+                    fp.name,
+                    Editor::verbose_trunc(call.rettv.literal())
+                )
             };
             self.verbose_msg(msg);
         }
@@ -1341,8 +1662,11 @@ impl Editor {
     /// `get_func_line`: the next line of the body of call `c`, none after a `:return` or an error of an `abort` function.
     pub(in crate::editor) fn get_func_line(&mut self, c: usize) -> Option<String> {
         let call = &self.scripts.calls[c];
-        if // The `abort` flag is ignored after an error inside a try conditional (`aborted_in_try()` is `force_abort`).
-        (call.func.flags & FC_ABORT != 0 && self.scripts.did_emsg && !self.scripts.force_abort) || call.returned {
+        if
+        // The `abort` flag is ignored after an error inside a try conditional (`aborted_in_try()` is `force_abort`).
+        (call.func.flags & FC_ABORT != 0 && self.scripts.did_emsg && !self.scripts.force_abort)
+            || call.returned
+        {
             return None;
         }
         let func = call.func.clone();
@@ -1370,7 +1694,12 @@ impl Editor {
     }
 
     /// `ex_return`: `:return [expr]`.
-    pub(in crate::editor) fn ex_return(&mut self, cs: &mut super::cstack::Cstack, skip: bool, arg: &str) {
+    pub(in crate::editor) fn ex_return(
+        &mut self,
+        cs: &mut super::cstack::Cstack,
+        skip: bool,
+        arg: &str,
+    ) {
         if self.scripts.calls.is_empty() {
             self.error("E133: :return not inside a function");
             return;
@@ -1411,7 +1740,13 @@ impl Editor {
 
     /// `do_return`: the function returns, or the `:return` becomes pending for the `:endtry` of a try that is not in its
     /// finally clause. True when it is carried out.
-    pub(in crate::editor) fn do_return(&mut self, cs: &mut super::cstack::Cstack, reanimate: bool, is_cmd: bool, value: Option<Value>) -> bool {
+    pub(in crate::editor) fn do_return(
+        &mut self,
+        cs: &mut super::cstack::Cstack,
+        reanimate: bool,
+        is_cmd: bool,
+        value: Option<Value>,
+    ) -> bool {
         let c = self.scripts.calls.len() - 1;
         if reanimate {
             // The return is undone.
@@ -1424,7 +1759,10 @@ impl Editor {
             cs.pending[i] = super::cstack::CSTP_RETURN;
             cs.rettv[i] = if reanimate {
                 // The value that was stored is the pending one; the function gets the default again.
-                Some(std::mem::replace(&mut self.scripts.calls[c].rettv, Value::Int(0)))
+                Some(std::mem::replace(
+                    &mut self.scripts.calls[c].rettv,
+                    Value::Int(0),
+                ))
             } else {
                 value
             };
@@ -1450,11 +1788,17 @@ impl super::docmd::Frame {
 impl Editor {
     /// The Funcref or partial that the variable `name` holds, for a call of `name(...)` (`deref_func_name`).
     pub(in crate::editor) fn deref_func_var(&self, name: &str) -> Option<Value> {
-        self.lookup_var(name).filter(|v| matches!(v, Value::Func(_) | Value::Partial(_)))
+        self.lookup_var(name)
+            .filter(|v| matches!(v, Value::Func(_) | Value::Partial(_)))
     }
 
     /// Calls `f`: a Funcref, a partial (its arguments first, its Dictionary as `self`) or the name of a function.
-    pub(in crate::editor) fn call_value(&mut self, f: &Value, args: Vec<Value>, selfdict: Option<super::value::Dict>) -> Result<Value, String> {
+    pub(in crate::editor) fn call_value(
+        &mut self,
+        f: &Value,
+        args: Vec<Value>,
+        selfdict: Option<super::value::Dict>,
+    ) -> Result<Value, String> {
         match f {
             Value::Partial(p) => {
                 let mut all = p.args.clone();
@@ -1464,7 +1808,10 @@ impl Editor {
                     Some(d) if selfdict.is_none() || !p.auto => Some(d.clone()),
                     _ => selfdict,
                 };
-                if let Some(fp) = p.func_id.and_then(|id| self.scripts.func_ids.get(&id).cloned()) {
+                if let Some(fp) = p
+                    .func_id
+                    .and_then(|id| self.scripts.func_ids.get(&id).cloned())
+                {
                     return self.call_ufunc(fp, &p.name, all, selfd);
                 }
                 self.call_named(&p.name, all, selfd)
@@ -1478,7 +1825,13 @@ impl Editor {
     }
 
     /// A call of the function `fp` that `name` stands for: the arguments are counted first.
-    fn call_ufunc(&mut self, fp: Rc<UFunc>, name: &str, args: Vec<Value>, selfdict: Option<super::value::Dict>) -> Result<Value, String> {
+    fn call_ufunc(
+        &mut self,
+        fp: Rc<UFunc>,
+        name: &str,
+        args: Vec<Value>,
+        selfdict: Option<super::value::Dict>,
+    ) -> Result<Value, String> {
         if fp.deleted.get() {
             return Err(format!("E933: Function was deleted: {name}"));
         }
@@ -1490,20 +1843,30 @@ impl Editor {
             return Err(format!("E118: Too many arguments for function: {name}"));
         }
         if fp.flags & FC_DICT != 0 && selfdict.is_none() {
-            return Err(format!("E725: Calling dict function without Dictionary: {name}"));
+            return Err(format!(
+                "E725: Calling dict function without Dictionary: {name}"
+            ));
         }
         let (first, last) = self.scripts.call_range;
         if fp.flags & FC_RANGE != 0 {
             self.scripts.does_range = true;
         }
-        let selfdict = if fp.flags & FC_DICT != 0 { selfdict } else { None };
+        let selfdict = if fp.flags & FC_DICT != 0 {
+            selfdict
+        } else {
+            None
+        };
         Ok(self.call_user_func(fp, args, first, last, selfdict))
     }
 
     /// `function()` and `funcref()` (`common_function`).
     pub(in crate::editor) fn common_function(&mut self, a: &[Value], is_funcref: bool) -> Value {
         let fail = Value::Int(0);
-        let (mut s, use_string, arg_pt): (Option<RcStr>, bool, Option<super::value::Gc<super::value::Partial>>) = match &a[0] {
+        let (mut s, use_string, arg_pt): (
+            Option<RcStr>,
+            bool,
+            Option<super::value::Gc<super::value::Partial>>,
+        ) = match &a[0] {
             Value::Func(n) => (Some(n.clone()), false, None),
             Value::Partial(p) => (Some(p.name.clone()), false, Some(p.clone())),
             v => (Some(self.tv_str(v).into()), true, None),
@@ -1512,23 +1875,42 @@ impl Editor {
         if (use_string && !s.as_deref().unwrap_or("").contains('#')) || is_funcref {
             let text = s.clone().unwrap_or_default();
             let mut p = 0;
-            trans_name = self.save_function_name(&text, &mut p, false, TFN_INT | TFN_QUIET | TFN_NO_AUTOLOAD | TFN_NO_DEREF);
+            trans_name = self.save_function_name(
+                &text,
+                &mut p,
+                false,
+                TFN_INT | TFN_QUIET | TFN_NO_AUTOLOAD | TFN_NO_DEREF,
+            );
             if p < text.len() {
                 s = None;
             }
         }
         let bad = match &s {
             None => true,
-            Some(t) => t.is_empty() || (use_string && t.as_bytes()[0].is_ascii_digit()) || (is_funcref && trans_name.is_none()),
+            Some(t) => {
+                t.is_empty()
+                    || (use_string && t.as_bytes()[0].is_ascii_digit())
+                    || (is_funcref && trans_name.is_none())
+            }
         };
         if bad {
-            let t = if use_string { self.tv_str(&a[0]) } else { s.as_deref().unwrap_or_default().to_string() };
+            let t = if use_string {
+                self.tv_str(&a[0])
+            } else {
+                s.as_deref().unwrap_or_default().to_string()
+            };
             self.error(format!("E475: Invalid argument: {t}"));
             return fail;
         }
         let s = s.expect("a name");
         if let Some(tn) = &trans_name {
-            let exists = if is_funcref { self.find_func(tn).is_some() } else if builtin_function(tn) { super::funcs::known(tn) } else { self.find_func(tn).is_some() };
+            let exists = if is_funcref {
+                self.find_func(tn).is_some()
+            } else if builtin_function(tn) {
+                super::funcs::known(tn)
+            } else {
+                self.find_func(tn).is_some()
+            };
             if !exists {
                 self.error(format!("E700: Unknown function: {s}"));
                 return fail;
@@ -1540,7 +1922,11 @@ impl Editor {
                 self.error("E81: Using <SID> not in a script context");
                 return fail;
             }
-            crate::rc::format(format_args!("<SNR>{}_{}", self.scripts.cur, &s[if s.starts_with('s') { 2 } else { 5 }..]))
+            crate::rc::format(format_args!(
+                "<SNR>{}_{}",
+                self.scripts.cur,
+                &s[if s.starts_with('s') { 2 } else { 5 }..]
+            ))
         } else {
             s.clone()
         };
@@ -1586,15 +1972,24 @@ impl Editor {
                 (None, Some(p)) => (p.dict.clone(), p.auto),
                 _ => (None, false),
             };
-            let (pname, func_id) = if let Some(p) = arg_pt.as_ref().filter(|p| p.func_id.is_some()) {
+            let (pname, func_id) = if let Some(p) = arg_pt.as_ref().filter(|p| p.func_id.is_some())
+            {
                 (p.name.clone(), p.func_id)
             } else if is_funcref {
-                let fp = self.find_func(trans_name.as_deref().unwrap_or("")).expect("checked");
+                let fp = self
+                    .find_func(trans_name.as_deref().unwrap_or(""))
+                    .expect("checked");
                 (fp.name.clone(), Some(fp.id))
             } else {
                 (name, None)
             };
-            Value::Partial(super::value::Gc::new(super::value::Partial { name: pname, func_id, args, dict, auto }))
+            Value::Partial(super::value::Gc::new(super::value::Partial {
+                name: pname,
+                func_id,
+                args,
+                dict,
+                auto,
+            }))
         } else {
             Value::Func(name)
         }
@@ -1620,7 +2015,9 @@ impl Editor {
             Value::Func(n) => n.is_empty(),
             Value::Partial(p) => p.name.is_empty(),
             v => {
-                let Some(n) = self.str_chk(v) else { return Value::Int(0) };
+                let Some(n) = self.str_chk(v) else {
+                    return Value::Int(0);
+                };
                 n.is_empty()
             }
         };
@@ -1644,9 +2041,17 @@ impl Editor {
             };
             selfdict = Some(dd.clone());
         }
-        let Value::List(l) = &a[1] else { return Value::Int(0) };
+        let Value::List(l) = &a[1] else {
+            return Value::Int(0);
+        };
         let args = l.borrow().to_vec();
-        if args.len() > MAX_FUNC_ARGS - match &a[0] { Value::Partial(p) => p.args.len(), _ => 0 } {
+        if args.len()
+            > MAX_FUNC_ARGS
+                - match &a[0] {
+                    Value::Partial(p) => p.args.len(),
+                    _ => 0,
+                }
+        {
             self.error("E699: Too many arguments");
             return Value::Int(0);
         }
@@ -1674,7 +2079,11 @@ impl Editor {
     /// The scope of the running call, for a closure to keep.
     pub(in crate::editor) fn current_scope(&self) -> Option<Rc<Scoped>> {
         let c = self.scripts.calls.last()?;
-        Some(Rc::new(Scoped { l_vars: c.l_vars.clone(), a_vars: c.a_vars.clone(), parent: c.func.scoped.clone() }))
+        Some(Rc::new(Scoped {
+            l_vars: c.l_vars.clone(),
+            a_vars: c.a_vars.clone(),
+            parent: c.func.scoped.clone(),
+        }))
     }
 
     /// `check_vars`: a name that is a local variable or an argument of the running function makes the lambda being
@@ -1684,13 +2093,21 @@ impl Editor {
             return;
         }
         let (scope, n) = self.scope_of(name);
-        if matches!(scope, super::Scope::Func | super::Scope::Args) && self.lookup_var(name).is_some() && !n.is_empty() {
+        if matches!(scope, super::Scope::Func | super::Scope::Args)
+            && self.lookup_var(name).is_some()
+            && !n.is_empty()
+        {
             self.scripts.lavars = Some(true);
         }
     }
 
     /// `get_lambda_tv`: `{args -> expr}` at `s[*p..]` (the `{`). None when it is not a lambda (`NOTDONE`: a Dictionary).
-    pub(super) fn get_lambda_tv(&mut self, s: &str, p: &mut usize, ev: bool) -> Result<Option<Value>, expr::Fail> {
+    pub(super) fn get_lambda_tv(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        ev: bool,
+    ) -> Result<Option<Value>, expr::Fail> {
         // First check that this is a lambda: "->" must exist.
         let mut sp = skipwhite(s, *p + 1);
         let probe = self.get_function_args(s, &mut sp, b'-', false, true);
@@ -1699,7 +2116,9 @@ impl Editor {
         }
         // Parse the arguments again.
         *p = skipwhite(s, *p + 1);
-        let Some(fa) = self.get_function_args(s, p, b'-', ev, false) else { return Err(expr::Fail::Silent) };
+        let Some(fa) = self.get_function_args(s, p, b'-', ev, false) else {
+            return Err(expr::Fail::Silent);
+        };
         if at(s, *p) != b'>' {
             return Err(expr::Fail::Silent);
         }
@@ -1765,7 +2184,15 @@ impl Editor {
         });
         self.scripts.func_ids.insert(id, f.clone());
         self.scripts.funcs.insert(name.clone(), f);
-        Ok(Some(Value::Partial(super::value::Gc::new(super::value::Partial { name, func_id: Some(id), args: Vec::new(), dict: None, auto: false }))))
+        Ok(Some(Value::Partial(super::value::Gc::new(
+            super::value::Partial {
+                name,
+                func_id: Some(id),
+                args: Vec::new(),
+                dict: None,
+                auto: false,
+            },
+        ))))
     }
 }
 
@@ -1788,7 +2215,13 @@ impl Editor {
     }
 
     /// `ex_defer_inner`, after the name is known: `arg[*p..]` is at the `(`. The call is checked and kept. True for a failure.
-    pub(in crate::editor) fn defer_inner(&mut self, arg: &str, p: &mut usize, name: &str, partial: Option<(Vec<Value>, bool)>) -> bool {
+    pub(in crate::editor) fn defer_inner(
+        &mut self,
+        arg: &str,
+        p: &mut usize,
+        name: &str,
+        partial: Option<(Vec<Value>, bool)>,
+    ) -> bool {
         if self.scripts.calls.is_empty() {
             self.error("E193: defer not inside a function");
             return true;
@@ -1831,7 +2264,12 @@ impl Editor {
             self.error(m);
             return true;
         }
-        self.scripts.calls.last_mut().expect("a call").defers.push((name.to_string(), args));
+        self.scripts
+            .calls
+            .last_mut()
+            .expect("a call")
+            .defers
+            .push((name.to_string(), args));
         false
     }
 }

@@ -15,7 +15,10 @@ use super::{
     highlight::{self as hl},
     registers::osc52,
     render::{Frame, Style, Top, Under},
-    tui::{HlAttrs, Tui, caps::{Caps, Env}},
+    tui::{
+        HlAttrs, Tui,
+        caps::{Caps, Env},
+    },
 };
 
 #[cfg(test)]
@@ -64,8 +67,14 @@ struct Cell {
 }
 
 /// The terminal shows something that is not known (scrolled in).
-const UNKNOWN_CELL: Cell = Cell { data: u32::MAX, attr: u32::MAX };
-const BLANK: Cell = Cell { data: ' ' as u32, attr: 0 };
+const UNKNOWN_CELL: Cell = Cell {
+    data: u32::MAX,
+    attr: u32::MAX,
+};
+const BLANK: Cell = Cell {
+    data: ' ' as u32,
+    attr: 0,
+};
 
 #[derive(Default)]
 struct Grid {
@@ -106,7 +115,10 @@ pub struct Shown {
 impl Default for Shown {
     /// A terminal like xterm, until `Editor::set_terminal` tells which one it is.
     fn default() -> Shown {
-        Shown::new(Caps::builtin_for(&Env { term: "xterm-256color".into(), ..Env::default() }))
+        Shown::new(Caps::builtin_for(&Env {
+            term: "xterm-256color".into(),
+            ..Env::default()
+        }))
     }
 }
 
@@ -118,7 +130,17 @@ impl Shown {
     }
 
     pub fn new(caps: Caps) -> Shown {
-        Shown { size: (0, 0), shown: Grid::default(), next: Grid::default(), tui: Tui::new(caps), ui: None, drawn_seq: u64::MAX, no_skip: false, chunk: Vec::new(), attrs: Vec::new() }
+        Shown {
+            size: (0, 0),
+            shown: Grid::default(),
+            next: Grid::default(),
+            tui: Tui::new(caps),
+            ui: None,
+            drawn_seq: u64::MAX,
+            no_skip: false,
+            chunk: Vec::new(),
+            attrs: Vec::new(),
+        }
     }
 
     /// Nothing of the screen is known (a resize, `:redraw`): it is cleared and drawn again.
@@ -176,17 +198,37 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
         Style::Substitute => ui.substitute,
         Style::CurSearch => ui.cur_search,
         Style::Syntax(st) => st,
-        Style::Code(shown, other) => if hidden { other } else { shown },
-        Style::Dual(shown, other) | Style::Virt(shown, other) | Style::Tag(shown, other, _) => if hidden { other } else { shown },
-        Style::VisualOver(shown, other) => (if hidden { other } else { shown }).combine_gui(ui.visual),
+        Style::Code(shown, other) => {
+            if hidden {
+                other
+            } else {
+                shown
+            }
+        }
+        Style::Dual(shown, other) | Style::Virt(shown, other) | Style::Tag(shown, other, _) => {
+            if hidden {
+                other
+            } else {
+                shown
+            }
+        }
+        Style::VisualOver(shown, other) => {
+            (if hidden { other } else { shown }).combine_gui(ui.visual)
+        }
         // The group of a mark under a search match (and the Visual area): `hl_combine_attr(decor_attr, search_attr)`, the area on top.
-        Style::DecorUnder(shown, other, u) => (if hidden { other } else { shown }).combine_gui(plane(under_style(u), ui, hidden)),
-        Style::DecorVisual(shown, other, u) => (if hidden { other } else { shown }).combine_gui(plane(under_style(u), ui, hidden)).combine_gui(ui.visual),
-        Style::DecorOver(shown, other, top) => (if hidden { other } else { shown }).combine(match top {
-            Top::SpecialKey => ui.special_key,
-            Top::NonText => ui.non_text,
-            Top::Whitespace => ui.whitespace,
-        }),
+        Style::DecorUnder(shown, other, u) => {
+            (if hidden { other } else { shown }).combine_gui(plane(under_style(u), ui, hidden))
+        }
+        Style::DecorVisual(shown, other, u) => (if hidden { other } else { shown })
+            .combine_gui(plane(under_style(u), ui, hidden))
+            .combine_gui(ui.visual),
+        Style::DecorOver(shown, other, top) => {
+            (if hidden { other } else { shown }).combine(match top {
+                Top::SpecialKey => ui.special_key,
+                Top::NonText => ui.non_text,
+                Top::Whitespace => ui.whitespace,
+            })
+        }
         Style::Status => ui.status,
         Style::Split => ui.split,
         Style::ErrorMsg => ui.error_msg,
@@ -259,25 +301,59 @@ fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
     // A span's own background (matches) wins over the cursor line's, unless it is the default one in the plane drawn: then the cursor
     // line's wins in both planes (`win_line`: `hl_combine_attr(char_attr, line_attr_lowprio)`).
     let over = line_bg && st.bg.is_none();
-    let other_bg = if over { alt.cursor_line.bg.or(other.bg) } else { other.bg.or(if line_bg { alt.cursor_line.bg } else { None }) };
-    HlAttrs { fg: st.fg, bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }), attrs: st.attrs, hidden: (other.fg, other_bg, other.attrs), blend: st.blend.max(0).into(), tag: match style {
+    let other_bg = if over {
+        alt.cursor_line.bg.or(other.bg)
+    } else {
+        other.bg.or(if line_bg { alt.cursor_line.bg } else { None })
+    };
+    HlAttrs {
+        fg: st.fg,
+        bg: st.bg.or(if line_bg { ui.cursor_line.bg } else { None }),
+        attrs: st.attrs,
+        hidden: (other.fg, other_bg, other.attrs),
+        blend: st.blend.max(0).into(),
+        tag: match style {
             // (An empty attribute of its own only differs from none while it has nothing in it.)
-            Style::Tag(_, _, t) if t & EXPLICIT != 0 && (st != hl::Style::default() || other != hl::Style::default() || line_bg) => t & !EXPLICIT,
+            Style::Tag(_, _, t)
+                if t & EXPLICIT != 0
+                    && (st != hl::Style::default() || other != hl::Style::default() || line_bg) =>
+            {
+                t & !EXPLICIT
+            }
             Style::Tag(_, _, t) => t,
             _ => 0,
-        } }
+        },
+    }
 }
 
 /// The cells of `f`, rows shorter than the screen ending in blanks.
-fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<SkipRun>], ok: &[bool], shown: &Grid) {
+fn fill(
+    next: &mut Grid,
+    f: &Frame,
+    ui: &hl::Ui,
+    tui: &mut Tui,
+    runs: &[Vec<SkipRun>],
+    ok: &[bool],
+    shown: &Grid,
+) {
     let (w, h) = (next.w, next.h);
     for y in 0..h {
         let row = &mut next.cells[y * w..(y + 1) * w];
         let mut x = 0;
         // The spans whose cells the terminal has are copied from there (after the scrolls), and not made again.
-        let skips: &[SkipRun] = if ok.get(y).copied().unwrap_or(false) { runs.get(y).map_or(&[], Vec::as_slice) } else { &[] };
+        let skips: &[SkipRun] = if ok.get(y).copied().unwrap_or(false) {
+            runs.get(y).map_or(&[], Vec::as_slice)
+        } else {
+            &[]
+        };
         let mut at = skips.iter().peekable();
-        for (idx, s) in f.rows.get(y).map_or(&[][..], Vec::as_slice).iter().enumerate() {
+        for (idx, s) in f
+            .rows
+            .get(y)
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .enumerate()
+        {
             if let Some(run) = at.peek().copied() {
                 if idx == run.spans.start {
                     #[cfg(test)]
@@ -294,13 +370,34 @@ fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<Skip
                     continue;
                 }
             }
-            let line_bg = f.cursor_line.as_ref().is_some_and(|r| r.contains(&y) && if y == r.start { f.cursor_cols.contains(&x) } else { f.cursor_cols_rest.contains(&x) })
-                || f.other_lines.iter().any(|(row, cols)| *row == y && cols.contains(&x));
-            let line_bg = line_bg && !f.no_line.iter().any(|(row, cols)| *row == y && cols.contains(&x));
-            let attr = tui.attr_id(resolve(s.style, line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)), ui, &f.ui_alt));
+            let line_bg = f.cursor_line.as_ref().is_some_and(|r| {
+                r.contains(&y)
+                    && if y == r.start {
+                        f.cursor_cols.contains(&x)
+                    } else {
+                        f.cursor_cols_rest.contains(&x)
+                    }
+            }) || f
+                .other_lines
+                .iter()
+                .any(|(row, cols)| *row == y && cols.contains(&x));
+            let line_bg = line_bg
+                && !f
+                    .no_line
+                    .iter()
+                    .any(|(row, cols)| *row == y && cols.contains(&x));
+            let attr = tui.attr_id(resolve(
+                s.style,
+                line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)),
+                ui,
+                &f.ui_alt,
+            ));
             if s.text.bytes().all(|b| (0x20..0x7f).contains(&b)) {
                 for b in s.text.bytes().take(w - x) {
-                    row[x] = Cell { data: u32::from(b), attr };
+                    row[x] = Cell {
+                        data: u32::from(b),
+                        attr,
+                    };
                     x += 1;
                 }
                 continue;
@@ -311,7 +408,10 @@ fn fill(next: &mut Grid, f: &Frame, ui: &hl::Ui, tui: &mut Tui, runs: &[Vec<Skip
                     x = w;
                     break;
                 }
-                row[x] = Cell { data: tui.schar(g), attr };
+                row[x] = Cell {
+                    data: tui.schar(g),
+                    attr,
+                };
                 row[x + 1..x + cw].fill(Cell { data: 0, attr });
                 x += cw;
             }
@@ -327,9 +427,15 @@ pub fn parse_mode_reply(reply: &[u8]) -> Option<(bool, bool)> {
     let (mut modes, mut at) = ((false, false), 0);
     while let Some(p) = reply[at..].windows(2).position(|w| w == b"\x1b[") {
         let start = at + p + 2;
-        let len = reply[start..].iter().position(|b| (0x40..=0x7e).contains(b))?;
+        let len = reply[start..]
+            .iter()
+            .position(|b| (0x40..=0x7e).contains(b))?;
         let (params, fin) = (&reply[start..start + len], reply[start + len]);
-        let yes = |prefix: &[u8]| params.starts_with(prefix) && params.ends_with(b"$") && matches!(params[prefix.len()..params.len() - 1], [b'1' | b'2' | b'3']);
+        let yes = |prefix: &[u8]| {
+            params.starts_with(prefix)
+                && params.ends_with(b"$")
+                && matches!(params[prefix.len()..params.len() - 1], [b'1' | b'2' | b'3'])
+        };
         match fin {
             b'y' if params.starts_with(b"?69;") => modes.0 = yes(b"?69;"),
             b'y' if params.starts_with(b"?2026;") => modes.1 = yes(b"?2026;"),
@@ -345,7 +451,12 @@ pub fn parse_mode_reply(reply: &[u8]) -> Option<(bool, bool)> {
 /// The runs of cells of `n` that differ from `s`, in order: each is `(start, end)`, equal cells between two changed ones that are less than
 /// `GAP` apart are in the run, and a wide char is whole. `f` returns whether to stop (the rest of the row is blank and cleared).
 /// The columns of `skip` (in order) are not compared: `fill` copied those cells from `s`, so they are the same.
-fn runs<E>(n: &[Cell], s: &[Cell], skip: &[SkipRun], mut f: impl FnMut(usize, usize) -> Result<bool, E>) -> Result<(), E> {
+fn runs<E>(
+    n: &[Cell],
+    s: &[Cell],
+    skip: &[SkipRun],
+    mut f: impl FnMut(usize, usize) -> Result<bool, E>,
+) -> Result<(), E> {
     let w = n.len();
     let (mut x, mut k) = (0, 0);
     while x < w {
@@ -395,14 +506,16 @@ fn rotate(grid: &mut Grid, cols: Range<usize>, top: usize, bottom: usize, n: usi
     let (w, Range { start: a, end: b }) = (grid.w, cols);
     if up {
         for y in top..=bottom - n {
-            grid.cells.copy_within((y + n) * w + a..(y + n) * w + b, y * w + a);
+            grid.cells
+                .copy_within((y + n) * w + a..(y + n) * w + b, y * w + a);
         }
         for y in bottom + 1 - n..=bottom {
             grid.cells[y * w + a..y * w + b].fill(UNKNOWN_CELL);
         }
     } else {
         for y in (top + n..=bottom).rev() {
-            grid.cells.copy_within((y - n) * w + a..(y - n) * w + b, y * w + a);
+            grid.cells
+                .copy_within((y - n) * w + a..(y - n) * w + b, y * w + a);
         }
         for y in top..top + n {
             grid.cells[y * w + a..y * w + b].fill(UNKNOWN_CELL);
@@ -415,16 +528,35 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
     let (w, h) = (f.width, f.rows.len());
     let ui = f.ui;
     // What the frame says of its rows holds only when the screen is what the frame before it left.
-    let known = !shown.no_skip && f.same.len() == h && f.base_seq == shown.drawn_seq && shown.shown.w == w && shown.shown.h == h && shown.ui == Some(ui);
+    let known = !shown.no_skip
+        && f.same.len() == h
+        && f.base_seq == shown.drawn_seq
+        && shown.shown.w == w
+        && shown.shown.h == h
+        && shown.ui == Some(ui);
     if shown.shown.w != w || shown.shown.h != h {
         // `tui_grid_resize` and `tui_grid_clear`: what was on the screen is gone.
         shown.tui.grid_resize(w as i32, h as i32);
         shown.ui = None;
-        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default(), blend: 0, tag: 0 });
+        shown.tui.default_colors_set(HlAttrs {
+            fg: ui.normal.fg,
+            bg: ui.normal.bg,
+            attrs: ui.normal.attrs,
+            hidden: Default::default(),
+            blend: 0,
+            tag: 0,
+        });
         shown.tui.grid_clear();
         shown.shown.resize(w, h, BLANK);
     } else if shown.ui != Some(ui) {
-        shown.tui.default_colors_set(HlAttrs { fg: ui.normal.fg, bg: ui.normal.bg, attrs: ui.normal.attrs, hidden: Default::default(), blend: 0, tag: 0 });
+        shown.tui.default_colors_set(HlAttrs {
+            fg: ui.normal.fg,
+            bg: ui.normal.bg,
+            attrs: ui.normal.attrs,
+            hidden: Default::default(),
+            blend: 0,
+            tag: 0,
+        });
     }
     shown.ui = Some(ui);
     // The table of clusters starts again when it is large: with the screen cleared nothing refers to it.
@@ -436,10 +568,23 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         shown.tui.raw(osc52(text).as_bytes());
     }
     // What scrolled, as the windows say: the terminal moves it instead of the rows being written again (`tui_grid_scroll`).
-    let (mut ok, mut full) = (vec![known; h], if known { f.same.clone() } else { vec![false; h] });
+    let (mut ok, mut full) = (
+        vec![known; h],
+        if known {
+            f.same.clone()
+        } else {
+            vec![false; h]
+        },
+    );
     for p in &f.panes {
-        let Some((top, bottom, n, up)) = p.scroll else { continue };
-        let (top, bottom, cols) = (p.y + top, (p.y + bottom).min(h - 1), p.x..(p.x + p.w).min(w));
+        let Some((top, bottom, n, up)) = p.scroll else {
+            continue;
+        };
+        let (top, bottom, cols) = (
+            p.y + top,
+            (p.y + bottom).min(h - 1),
+            p.x..(p.x + p.w).min(w),
+        );
         if bottom < top + n || bottom != p.y + p.scroll.map_or(0, |s| s.1) {
             // Not done as the window worked its rows out: none of them is known.
             // A pane past the screen is a layout bug that must not take the editor down: nothing of it is known.
@@ -449,7 +594,13 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
                 continue;
             }
         }
-        shown.tui.grid_scroll(top as i32, bottom as i32 + 1, cols.start as i32, cols.end as i32, if up { n as i32 } else { -(n as i32) });
+        shown.tui.grid_scroll(
+            top as i32,
+            bottom as i32 + 1,
+            cols.start as i32,
+            cols.end as i32,
+            if up { n as i32 } else { -(n as i32) },
+        );
         rotate(&mut shown.shown, cols, top, bottom, n, up);
     }
     // The gutter columns of a window that moved with the cursor (relative numbers), alone: the rows the frame calls the same hold the
@@ -457,7 +608,12 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
     for p in f.panes.iter().filter(|p| p.gutter_shift != 0) {
         let rows = p.y.min(h)..(p.y + p.h).min(h);
         let n = p.gutter_shift.unsigned_abs();
-        if !known || !shown.tui.scrolls_columns() || p.gutter == 0 || p.x + p.gutter > w || rows.len() <= n {
+        if !known
+            || !shown.tui.scrolls_columns()
+            || p.gutter == 0
+            || p.x + p.gutter > w
+            || rows.len() <= n
+        {
             ok[rows.clone()].fill(false);
             full[rows].fill(false);
             continue;
@@ -465,12 +621,26 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         let (top, bottom, up) = (rows.start, rows.end - 1, p.gutter_shift < 0);
         #[cfg(test)]
         GUTTERS.with(|c| c.set(c.get() + 1));
-        shown.tui.grid_scroll(top as i32, bottom as i32 + 1, p.x as i32, (p.x + p.gutter) as i32, if up { n as i32 } else { -(n as i32) });
+        shown.tui.grid_scroll(
+            top as i32,
+            bottom as i32 + 1,
+            p.x as i32,
+            (p.x + p.gutter) as i32,
+            if up { n as i32 } else { -(n as i32) },
+        );
         rotate(&mut shown.shown, p.x..p.x + p.gutter, top, bottom, n, up);
     }
     let mut next = mem::take(&mut shown.next);
     next.resize(w, h, BLANK);
-    fill(&mut next, f, &ui, &mut shown.tui, &f.skips, &ok, &shown.shown);
+    fill(
+        &mut next,
+        f,
+        &ui,
+        &mut shown.tui,
+        &f.skips,
+        &ok,
+        &shown.shown,
+    );
     let (mut chunk, mut attrs) = (mem::take(&mut shown.chunk), mem::take(&mut shown.attrs));
     for (y, &whole) in full.iter().enumerate() {
         if whole {
@@ -485,14 +655,28 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
         // Cells after the last one that is not blank are cleared, not printed.
         let tail = tail_of(n, BLANK);
         // The same spans `fill` copied (`ok`), whose columns are the terminal's own.
-        let copied: &[SkipRun] = if ok[y] { f.skips.get(y).map_or(&[], Vec::as_slice) } else { &[] };
+        let copied: &[SkipRun] = if ok[y] {
+            f.skips.get(y).map_or(&[], Vec::as_slice)
+        } else {
+            &[]
+        };
         runs(n, s, copied, |start, end| {
-            let (e, clear) = if start >= tail { (start, w) } else { (end.min(tail), if end > tail { w } else { end.min(tail) }) };
+            let (e, clear) = if start >= tail {
+                (start, w)
+            } else {
+                (end.min(tail), if end > tail { w } else { end.min(tail) })
+            };
             chunk.clear();
             attrs.clear();
             chunk.extend(n[start..e].iter().map(|c| c.data));
             attrs.extend(n[start..e].iter().map(|c| c.attr));
-            shown.tui.raw_line(y as i32, start as i32..e as i32, (clear as i32, 0), &chunk, &attrs);
+            shown.tui.raw_line(
+                y as i32,
+                start as i32..e as i32,
+                (clear as i32, 0),
+                &chunk,
+                &attrs,
+            );
             Ok::<_, io::Error>(start >= tail || end > tail)
         })?;
     }
@@ -515,7 +699,12 @@ mod tests {
     use super::*;
 
     fn cells(s: &str) -> Vec<Cell> {
-        s.chars().map(|c| Cell { data: c as u32, attr: 0 }).collect()
+        s.chars()
+            .map(|c| Cell {
+                data: c as u32,
+                attr: 0,
+            })
+            .collect()
     }
 
     fn found(n: &str, s: &str, skip: &[SkipRun]) -> Vec<(usize, usize)> {
@@ -528,20 +717,50 @@ mod tests {
         got
     }
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn runs_do_not_compare_the_columns_that_were_copied_but_the_ones_next_to_them() {
-        let copied = [SkipRun { spans: 1..2, cols: 4..12 }];
+        let copied = [SkipRun {
+            spans: 1..2,
+            cols: 4..12,
+        }];
         // The cells next to the copied columns are compared, the ones inside are not (they are equal by construction).
-        assert_eq!(found("abcdXXXXXXXXefgh", "abcdXXXXXXXXefgh", &copied), vec![]);
-        assert_eq!(found("abcZXXXXXXXXefgh", "abcdXXXXXXXXefgh", &copied), vec![(3, 4)]);
-        assert_eq!(found("abcdXXXXXXXXZfgh", "abcdXXXXXXXXefgh", &copied), vec![(12, 13)]);
+        assert_eq!(
+            found("abcdXXXXXXXXefgh", "abcdXXXXXXXXefgh", &copied),
+            vec![]
+        );
+        assert_eq!(
+            found("abcZXXXXXXXXefgh", "abcdXXXXXXXXefgh", &copied),
+            vec![(3, 4)]
+        );
+        assert_eq!(
+            found("abcdXXXXXXXXZfgh", "abcdXXXXXXXXefgh", &copied),
+            vec![(12, 13)]
+        );
         assert_eq!(found("abcdXXXXXXXXefgh", "abcdXXXXXXXXefgh", &[]), vec![]);
         // Without the copied range a difference inside it is found; with it, it is not looked for.
-        assert_eq!(found("abcdXXXZXXXXefgh", "abcdXXXXXXXXefgh", &[]), vec![(7, 8)]);
-        assert_eq!(found("abcdXXXZXXXXefgh", "abcdXXXXXXXXefgh", &copied), vec![]);
+        assert_eq!(
+            found("abcdXXXZXXXXefgh", "abcdXXXXXXXXefgh", &[]),
+            vec![(7, 8)]
+        );
+        assert_eq!(
+            found("abcdXXXZXXXXefgh", "abcdXXXXXXXXefgh", &copied),
+            vec![]
+        );
         // Several runs, and the end of the row.
-        let two = [SkipRun { spans: 0..1, cols: 0..3 }, SkipRun { spans: 1..2, cols: 5..8 }];
+        let two = [
+            SkipRun {
+                spans: 0..1,
+                cols: 0..3,
+            },
+            SkipRun {
+                spans: 1..2,
+                cols: 5..8,
+            },
+        ];
         assert_eq!(found("XXXdYXXX", "XXXdZXXX", &two), vec![(4, 5)]);
         assert_eq!(found("XXXdeXXX", "XXXdeXXX", &two), vec![]);
     }
@@ -551,9 +770,20 @@ mod tests {
     fn the_group_of_a_mark_under_a_search_match_and_the_selection_combines_in_order() {
         // `hl_combine_attr(decor_attr, search_attr)`, then the Visual area on top.
         let ui = hl::Ui::new(&hl::Highlights::default(), hl::Env::DARK);
-        let decor = hl::Style { fg: Some(hl::Color::Rgb(1, 2, 3)), bg: None, attrs: hl::Attrs::default(), blend: -1 };
+        let decor = hl::Style {
+            fg: Some(hl::Color::Rgb(1, 2, 3)),
+            bg: None,
+            attrs: hl::Attrs::default(),
+            blend: -1,
+        };
         let search = plane(Style::Match, &ui, false);
-        assert_eq!(plane(Style::DecorUnder(decor, decor, Under::Match), &ui, false), decor.combine_gui(search));
-        assert_eq!(plane(Style::DecorVisual(decor, decor, Under::Match), &ui, false), decor.combine_gui(search).combine_gui(ui.visual));
+        assert_eq!(
+            plane(Style::DecorUnder(decor, decor, Under::Match), &ui, false),
+            decor.combine_gui(search)
+        );
+        assert_eq!(
+            plane(Style::DecorVisual(decor, decor, Under::Match), &ui, false),
+            decor.combine_gui(search).combine_gui(ui.visual)
+        );
     }
 }

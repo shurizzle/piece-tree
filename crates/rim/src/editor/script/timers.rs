@@ -42,13 +42,19 @@ pub(in crate::editor) struct Timers {
 impl Default for Timers {
     fn default() -> Self {
         // `last_timer_id` starts at 1.
-        Self { list: Vec::new(), next_id: 1, shift: Duration::ZERO }
+        Self {
+            list: Vec::new(),
+            next_id: 1,
+            shift: Duration::ZERO,
+        }
     }
 }
 
 impl Timers {
     fn now(&self) -> Instant {
-        Instant::now().checked_add(self.shift).unwrap_or_else(Instant::now)
+        Instant::now()
+            .checked_add(self.shift)
+            .unwrap_or_else(Instant::now)
     }
 
     /// Time left before the next timer of a pending timer, none when none will fire.
@@ -116,7 +122,9 @@ impl Editor {
 
     /// One `timer_due_cb` of the timer `id`; false when it was stopped or paused before its event ran.
     fn fire_timer(&mut self, id: i64) -> bool {
-        let Some(t) = self.timers.find_mut(id) else { return false };
+        let Some(t) = self.timers.find_mut(id) else {
+            return false;
+        };
         if t.stopped || t.paused {
             return false;
         }
@@ -153,7 +161,9 @@ impl Editor {
         }
         // `called_emsg > called_emsg_before && did_emsg`: the error of a `:try` that threw is given to the throw point too, so
         // count the `emsg_count` of that path.
-        if self.scripts.did_emsg && (self.scripts.called_emsg > called_before || self.scripts.emsg_count > emsg_before) {
+        if self.scripts.did_emsg
+            && (self.scripts.called_emsg > called_before || self.scripts.emsg_count > emsg_before)
+        {
             if let Some(t) = self.timers.find_mut(id) {
                 t.emsg_count += 1;
             }
@@ -196,7 +206,9 @@ impl Editor {
                 .filter(|t| !t.stopped && !t.paused)
                 .filter_map(|t| t.due)
                 .min();
-            let Some(due) = next.filter(|&d| d <= target) else { break };
+            let Some(due) = next.filter(|&d| d <= target) else {
+                break;
+            };
             let now = self.timers.now();
             if due > now {
                 self.timers.shift += due - now;
@@ -280,7 +292,9 @@ pub(super) fn f_timer_start(e: &mut Editor, a: &[Value]) -> Value {
             }
         }
     }
-    let Some(callback) = callback_from_typval(e, &a[1]) else { return Value::Int(-1) };
+    let Some(callback) = callback_from_typval(e, &a[1]) else {
+        return Value::Int(-1);
+    };
     // `tv_get_number` of the timeout: after its message, a value that is not a number counts as 0.
     let timeout = e.nr(&a[0]);
     let now = e.timers.now();
@@ -301,7 +315,9 @@ pub(super) fn f_timer_start(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 pub(super) fn f_timer_stop(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(id) = expect_number(e, &a[0]) else { return Value::Int(0) };
+    let Some(id) = expect_number(e, &a[0]) else {
+        return Value::Int(0);
+    };
     e.timers.stop(id);
     Value::Int(0)
 }
@@ -356,7 +372,14 @@ pub(super) fn f_timer_info(e: &mut Editor, a: &[Value]) -> Value {
         d.insert("id".into(), Value::Int(t.id));
         d.insert("time".into(), Value::Int(t.timeout));
         d.insert("paused".into(), Value::Int(i64::from(t.paused)));
-        d.insert("repeat".into(), Value::Int(if t.repeat_count < 0 { -1 } else { t.repeat_count }));
+        d.insert(
+            "repeat".into(),
+            Value::Int(if t.repeat_count < 0 {
+                -1
+            } else {
+                t.repeat_count
+            }),
+        );
         d.insert("callback".into(), t.callback.clone().unwrap_or(Value::None));
         out.push(Value::dict(d));
     }
@@ -386,12 +409,18 @@ mod tests {
         e.command("let g:id = timer_start(0, {id -> add(g:seen, id)})");
         // The main loop (`run_scheduled`) runs a timer that is due, and draws again.
         assert!(e.run_scheduled());
-        assert_eq!(script(&mut e, &["echo string(g:seen) string(timer_info())"]), "[1] []");
+        assert_eq!(
+            script(&mut e, &["echo string(g:seen) string(timer_info())"]),
+            "[1] []"
+        );
         assert!(!e.run_scheduled());
         // The poll waits no longer than the next deadline; none stopped, none to wait for.
         e.command("let g:id = timer_start(5000, {-> 0})");
         let wait = e.timer_wait().expect("a waiting timer");
-        assert!(wait <= Duration::from_millis(5000) && wait > Duration::from_millis(4000), "{wait:?}");
+        assert!(
+            wait <= Duration::from_millis(5000) && wait > Duration::from_millis(4000),
+            "{wait:?}"
+        );
         assert!(e.poll_timeout(None).is_some_and(|p| p <= wait));
         e.command("call timer_stopall()");
         assert_eq!(e.timer_wait(), None);
@@ -419,13 +448,20 @@ mod tests {
         assert!(callback_from_typval(&mut e, &Value::Func("".into())).is_some_and(|c| c.is_none()));
         assert!(callback_from_typval(&mut e, &Value::None).is_some_and(|c| c.is_none()));
         assert!(callback_from_typval(&mut e, &Value::Int(0)).is_some_and(|c| c.is_none()));
-        for v in [Value::Int(1), Value::Bool(true), Value::Float(1.0), Value::list(vec![])] {
+        for v in [
+            Value::Int(1),
+            Value::Bool(true),
+            Value::Float(1.0),
+            Value::list(vec![]),
+        ] {
             assert!(callback_from_typval(&mut e, &v).is_none(), "{v:?}");
             assert_eq!(e.msg(), "E921: Invalid callback argument");
         }
         // `s:F` outside a script: E81, and the name as written.
         e.scripts.cur = 0;
-        assert!(matches!(callback_from_typval(&mut e, &Value::Str("s:F".into())), Some(Some(Value::Func(n))) if &*n == "s:F"));
+        assert!(
+            matches!(callback_from_typval(&mut e, &Value::Str("s:F".into())), Some(Some(Value::Func(n))) if &*n == "s:F")
+        );
         assert_eq!(e.msg(), "E81: Using <SID> not in a script context");
     }
 

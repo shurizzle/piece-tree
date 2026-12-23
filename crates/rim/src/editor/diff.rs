@@ -9,15 +9,16 @@
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 
-use super::{graphemes, xdiff, Editor};
+use super::{Editor, graphemes, xdiff};
 
 mod linematch;
-mod update;
 #[cfg(test)]
 mod tests;
+mod update;
 
 /// The default of 'diffopt'.
-pub(super) const DEFAULT_DIFFOPT: &str = "internal,filler,closeoff,indent-heuristic,inline:char,linematch:40";
+pub(super) const DEFAULT_DIFFOPT: &str =
+    "internal,filler,closeoff,indent-heuristic,inline:char,linematch:40";
 
 /// `DB_COUNT`: the buffers a tab page can diff.
 pub(super) const DB_COUNT: usize = 8;
@@ -74,14 +75,20 @@ pub(super) fn check_diffanchors(dia: &str, cur: (i64, i64)) -> Result<(), Option
         i += 1;
     }
     if i == MAX_DIFF_ANCHORS && p < b.len() {
-        return Err(Some(format!("E1549: Cannot have more than {MAX_DIFF_ANCHORS} diff anchors")));
+        return Err(Some(format!(
+            "E1549: Cannot have more than {MAX_DIFF_ANCHORS} diff anchors"
+        )));
     }
     Ok(())
 }
 
 /// `get_address(.., ADDR_LINES, skip = true, ..)` from byte `p` of `s`: where the address ends. `(cursor, last)`: the lines of `.` and
 /// `$`.
-fn skip_address(s: &str, mut p: usize, (cursor, last): (i64, i64)) -> Result<usize, Option<String>> {
+fn skip_address(
+    s: &str,
+    mut p: usize,
+    (cursor, last): (i64, i64),
+) -> Result<usize, Option<String>> {
     let b = s.as_bytes();
     let white = |p: &mut usize| {
         while matches!(b.get(*p), Some(b' ' | b'\t')) {
@@ -110,7 +117,9 @@ fn skip_address(s: &str, mut p: usize, (cursor, last): (i64, i64)) -> Result<usi
             }
             Some(b'\'') => {
                 p += 1;
-                let Some(c) = s[p..].chars().next() else { return Err(None) };
+                let Some(c) = s[p..].chars().next() else {
+                    return Err(None);
+                };
                 p += c.len_utf8();
             }
             Some(&d @ (b'/' | b'?')) => {
@@ -211,7 +220,10 @@ pub(super) fn parse_diffopt(v: &str) -> Option<DiffOpts> {
         ("followwrap", DIFF_FOLLOWWRAP),
         ("internal", DIFF_INTERNAL),
     ];
-    let mut flags = named.iter().filter(|(k, _)| has(k)).fold(0, |f, (_, b)| f | b);
+    let mut flags = named
+        .iter()
+        .filter(|(k, _)| has(k))
+        .fold(0, |f, (_, b)| f | b);
     if has("linematch") {
         // linematch needs filler
         flags |= DIFF_LINEMATCH | DIFF_FILLER;
@@ -225,7 +237,11 @@ pub(super) fn parse_diffopt(v: &str) -> Option<DiffOpts> {
                 _ => DIFF_INLINE_NONE,
             };
     }
-    let mut algorithm = if has("indent-heuristic") { xdiff::INDENT_HEURISTIC } else { 0 };
+    let mut algorithm = if has("indent-heuristic") {
+        xdiff::INDENT_HEURISTIC
+    } else {
+        0
+    };
     algorithm |= match opt_key(v, "algorithm").flatten() {
         Some("minimal") => xdiff::NEED_MINIMAL,
         Some("patience") => xdiff::PATIENCE_DIFF,
@@ -237,7 +253,13 @@ pub(super) fn parse_diffopt(v: &str) -> Option<DiffOpts> {
         return None;
     }
     let context = opt_key_num(v, "context").unwrap_or(6);
-    Some(DiffOpts { flags, algorithm, context: if context == 0 { 1 } else { context }, foldcolumn: opt_key_num(v, "foldcolumn").unwrap_or(2), linematch_lines: opt_key_num(v, "linematch").unwrap_or(0) })
+    Some(DiffOpts {
+        flags,
+        algorithm,
+        context: if context == 0 { 1 } else { context },
+        foldcolumn: opt_key_num(v, "foldcolumn").unwrap_or(2),
+        linematch_lines: opt_key_num(v, "linematch").unwrap_or(0),
+    })
 }
 
 /// `diffline_change_T`: a change of an inline diff, for each buffer the byte range and the line of the block it starts and ends in.
@@ -270,7 +292,15 @@ impl Default for Block {
         FINGER.set(None);
         let id = NEXT_ID.get();
         NEXT_ID.set(id + 1);
-        Self { id, lnum: [0; DB_COUNT], count: [0; DB_COUNT], linematched: false, tag: false, has_changes: false, changes: Vec::new() }
+        Self {
+            id,
+            lnum: [0; DB_COUNT],
+            count: [0; DB_COUNT],
+            linematched: false,
+            tag: false,
+            has_changes: false,
+            changes: Vec::new(),
+        }
     }
 }
 
@@ -293,15 +323,24 @@ thread_local! {
 /// and `lnum` did not move backwards, else the first block.
 fn diff_scan_start(d: &DiffTab, idx: usize, lnum: i64) -> usize {
     match FINGER.get() {
-        Some(f) if f.tab == d.id && f.idx == idx && lnum >= f.lnum => d.blocks.iter().position(|b| b.id == f.block).unwrap_or(0),
+        Some(f) if f.tab == d.id && f.idx == idx && lnum >= f.lnum => {
+            d.blocks.iter().position(|b| b.id == f.block).unwrap_or(0)
+        }
         _ => 0,
     }
 }
 
 /// `diff_scan_remember`: `le` (the last block the scan saw with `lnum[idx] <= lnum`), else the first block, is the next finger.
 fn diff_scan_remember(d: &DiffTab, idx: usize, lnum: i64, le: Option<usize>) {
-    let block = le.or((!d.blocks.is_empty()).then_some(0)).map(|i| d.blocks[i].id);
-    FINGER.set(block.map(|block| Finger { tab: d.id, idx, lnum, block }));
+    let block = le
+        .or((!d.blocks.is_empty()).then_some(0))
+        .map(|i| d.blocks[i].id);
+    FINGER.set(block.map(|block| Finger {
+        tab: d.id,
+        idx,
+        lnum,
+        block,
+    }));
 }
 
 /// What a tab page knows of its diffs (`tp_diffbuf`, `tp_first_diff`, `tp_diff_invalid`, `tp_diff_update`).
@@ -317,7 +356,10 @@ pub(super) struct DiffTab {
 impl DiffTab {
     /// What stands in for the diffs of a tab page while they are worked on (no diffs, nothing to update).
     fn placeholder() -> Self {
-        Self { invalid: false, ..Self::default() }
+        Self {
+            invalid: false,
+            ..Self::default()
+        }
     }
 }
 
@@ -326,14 +368,23 @@ impl Default for DiffTab {
     fn default() -> Self {
         let id = NEXT_ID.get();
         NEXT_ID.set(id + 1);
-        Self { id, bufs: [None; DB_COUNT], blocks: Vec::new(), invalid: true, update: false }
+        Self {
+            id,
+            bufs: [None; DB_COUNT],
+            blocks: Vec::new(),
+            invalid: true,
+            update: false,
+        }
     }
 }
 
 impl DiffTab {
     /// `diff_buf_idx`.
     fn idx(&self, buf: usize) -> usize {
-        self.bufs.iter().position(|&b| b == Some(buf)).unwrap_or(DB_COUNT)
+        self.bufs
+            .iter()
+            .position(|&b| b == Some(buf))
+            .unwrap_or(DB_COUNT)
     }
 }
 
@@ -401,12 +452,20 @@ pub(super) fn utf_fold(c: char) -> char {
 
 /// `utfc_ptr2len` at byte `i` of `s`: the bytes of the char and its composing chars, 0 at the end.
 fn utfc_len(s: &str, i: usize) -> usize {
-    if i >= s.len() { 0 } else { graphemes::next(s, i) - i }
+    if i >= s.len() {
+        0
+    } else {
+        graphemes::next(s, i) - i
+    }
 }
 
 /// `utf_head_off`: how far byte `i` is past the start of its char (with the composing chars before it).
 fn head_off(s: &str, i: usize) -> usize {
-    if i >= s.len() { 0 } else { i - graphemes::locate(s, i).1 }
+    if i >= s.len() {
+        0
+    } else {
+        i - graphemes::locate(s, i).1
+    }
 }
 
 /// The char at byte `i` (`utf_ptr2char`).
@@ -422,12 +481,17 @@ fn diff_equal_char(flags: u32, s1: &str, i1: usize, s2: &str, i2: usize) -> Opti
     }
     let (b1, b2) = (s1.as_bytes(), s2.as_bytes());
     if l > 1 {
-        if b1[i1..i1 + l] != b2[i2..i2 + l] && (flags & DIFF_ICASE == 0 || utf_fold(char_at(s1, i1)) != utf_fold(char_at(s2, i2))) {
+        if b1[i1..i1 + l] != b2[i2..i2 + l]
+            && (flags & DIFF_ICASE == 0 || utf_fold(char_at(s1, i1)) != utf_fold(char_at(s2, i2)))
+        {
             return None;
         }
         Some(l)
     } else {
-        let (c1, c2) = (b1.get(i1).copied().unwrap_or(0), b2.get(i2).copied().unwrap_or(0));
+        let (c1, c2) = (
+            b1.get(i1).copied().unwrap_or(0),
+            b2.get(i2).copied().unwrap_or(0),
+        );
         if c1 != c2 && (flags & DIFF_ICASE == 0 || !c1.eq_ignore_ascii_case(&c2)) {
             return None;
         }
@@ -450,11 +514,15 @@ fn diff_cmp(flags: u32, s1: &str, s2: &str) -> bool {
     let (mut p1, mut p2) = (0, 0);
     // Ignore white space changes and possibly ignore case.
     while p1 < b1.len() && p2 < b2.len() {
-        if (flags & DIFF_IWHITE != 0 && iswhite(b1[p1]) && iswhite(b2[p2])) || (flags & DIFF_IWHITEALL != 0 && (iswhite(b1[p1]) || iswhite(b2[p2]))) {
+        if (flags & DIFF_IWHITE != 0 && iswhite(b1[p1]) && iswhite(b2[p2]))
+            || (flags & DIFF_IWHITEALL != 0 && (iswhite(b1[p1]) || iswhite(b2[p2])))
+        {
             p1 = skipwhite(b1, p1);
             p2 = skipwhite(b2, p2);
         } else {
-            let Some(l) = diff_equal_char(flags, s1, p1, s2, p2) else { break };
+            let Some(l) = diff_equal_char(flags, s1, p1, s2, p2) else {
+                break;
+            };
             p1 += l;
             p2 += l;
         }
@@ -496,7 +564,12 @@ fn write_lines<'a>(flags: u32, lines: impl Iterator<Item = Cow<'a, str>>) -> Vec
 /// `xdl_diff` with the flags of 'diffopt' (`diff_file_internal`): the hunks with lines from 1 (`xdiff_out`).
 fn diff_file_internal(opts: &DiffOpts, a: &[u8], b: &[u8]) -> Result<Vec<xdiff::Hunk>, ()> {
     let mut flags = opts.algorithm;
-    for (f, x) in [(DIFF_IWHITE, xdiff::IGNORE_WHITESPACE_CHANGE), (DIFF_IWHITEALL, xdiff::IGNORE_WHITESPACE), (DIFF_IWHITEEOL, xdiff::IGNORE_WHITESPACE_AT_EOL), (DIFF_IBLANK, xdiff::IGNORE_BLANK_LINES)] {
+    for (f, x) in [
+        (DIFF_IWHITE, xdiff::IGNORE_WHITESPACE_CHANGE),
+        (DIFF_IWHITEALL, xdiff::IGNORE_WHITESPACE),
+        (DIFF_IWHITEEOL, xdiff::IGNORE_WHITESPACE_AT_EOL),
+        (DIFF_IBLANK, xdiff::IGNORE_BLANK_LINES),
+    ] {
         if opts.flags & f != 0 {
             flags |= x;
         }
@@ -513,8 +586,17 @@ fn diff_file_internal(opts: &DiffOpts, a: &[u8], b: &[u8]) -> Result<Vec<xdiff::
 }
 
 /// `diff_copy_entry`.
-fn diff_copy_entry(blocks: &mut [Block], dprev: Option<usize>, dp: usize, idx_orig: usize, idx_new: usize) {
-    let off = dprev.map_or(0, |p| (blocks[p].lnum[idx_orig] + blocks[p].count[idx_orig]) - (blocks[p].lnum[idx_new] + blocks[p].count[idx_new]));
+fn diff_copy_entry(
+    blocks: &mut [Block],
+    dprev: Option<usize>,
+    dp: usize,
+    idx_orig: usize,
+    idx_new: usize,
+) {
+    let off = dprev.map_or(0, |p| {
+        (blocks[p].lnum[idx_orig] + blocks[p].count[idx_orig])
+            - (blocks[p].lnum[idx_new] + blocks[p].count[idx_new])
+    });
     blocks[dp].lnum[idx_new] = blocks[dp].lnum[idx_orig] - off;
     blocks[dp].count[idx_new] = blocks[dp].count[idx_orig];
 }
@@ -529,10 +611,25 @@ fn diff_free(blocks: &mut Vec<Block>, dprev: Option<usize>, dp: usize) -> usize 
 
 /// `process_hunk`.
 #[allow(clippy::too_many_arguments)]
-fn process_hunk(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], dp: &mut usize, dprev: &mut Option<usize>, idx_orig: usize, idx_new: usize, h: &xdiff::Hunk, notset: &mut bool) {
-    let (lnum_orig, count_orig, lnum_new, count_new) = (h.start_a as i64, h.count_a as i64, h.start_b as i64, h.count_b as i64);
+fn process_hunk(
+    blocks: &mut Vec<Block>,
+    bufs: &[Option<usize>; DB_COUNT],
+    dp: &mut usize,
+    dprev: &mut Option<usize>,
+    idx_orig: usize,
+    idx_new: usize,
+    h: &xdiff::Hunk,
+    notset: &mut bool,
+) {
+    let (lnum_orig, count_orig, lnum_new, count_new) = (
+        h.start_a as i64,
+        h.count_a as i64,
+        h.start_b as i64,
+        h.count_b as i64,
+    );
     // Go over blocks before the change, for which orig and new are equal. Copy blocks from orig to new.
-    while *dp < blocks.len() && lnum_orig > blocks[*dp].lnum[idx_orig] + blocks[*dp].count[idx_orig] {
+    while *dp < blocks.len() && lnum_orig > blocks[*dp].lnum[idx_orig] + blocks[*dp].count[idx_orig]
+    {
         if *notset {
             diff_copy_entry(blocks, *dprev, *dp, idx_orig, idx_new);
         }
@@ -541,7 +638,10 @@ fn process_hunk(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], dp: &
         *notset = true;
     }
     let d = *dp;
-    if d < blocks.len() && lnum_orig <= blocks[d].lnum[idx_orig] + blocks[d].count[idx_orig] && lnum_orig + count_orig >= blocks[d].lnum[idx_orig] {
+    if d < blocks.len()
+        && lnum_orig <= blocks[d].lnum[idx_orig] + blocks[d].count[idx_orig]
+        && lnum_orig + count_orig >= blocks[d].lnum[idx_orig]
+    {
         // New block overlaps with existing block(s). First find last block that overlaps.
         let mut dpl = d;
         while dpl + 1 < blocks.len() {
@@ -567,7 +667,8 @@ fn process_hunk(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], dp: &
             blocks[d].count[idx_new] = count_new - off;
         } else {
             // second overlap of new block with existing block
-            let orig_size_in_dp = count_orig.min(blocks[d].lnum[idx_orig] + blocks[d].count[idx_orig] - lnum_orig);
+            let orig_size_in_dp =
+                count_orig.min(blocks[d].lnum[idx_orig] + blocks[d].count[idx_orig] - lnum_orig);
             let size_diff = count_new - orig_size_in_dp;
             blocks[d].count[idx_new] += size_diff;
             // grow existing block to include the overlap completely
@@ -587,7 +688,8 @@ fn process_hunk(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], dp: &
         }
         for i in idx_orig..idx_new {
             if bufs[i].is_some() {
-                blocks[d].count[i] = blocks[dpl].lnum[i] + blocks[dpl].count[i] - blocks[d].lnum[i] + off;
+                blocks[d].count[i] =
+                    blocks[dpl].lnum[i] + blocks[dpl].count[i] - blocks[d].lnum[i] + off;
             }
         }
         // Delete the diff blocks that have been merged into one.
@@ -596,9 +698,20 @@ fn process_hunk(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], dp: &
         // Allocate a new diffblock.
         blocks.insert(d, Block::default());
         let b = &mut blocks[d];
-        (b.lnum[idx_orig], b.count[idx_orig], b.lnum[idx_new], b.count[idx_new]) = (lnum_orig, count_orig, lnum_new, count_new);
+        (
+            b.lnum[idx_orig],
+            b.count[idx_orig],
+            b.lnum[idx_new],
+            b.count[idx_new],
+        ) = (lnum_orig, count_orig, lnum_new, count_new);
         // Set values for other buffers, these must be equal to the original buffer, otherwise there would have been a change already.
-        for (i, _) in bufs.iter().enumerate().take(idx_new).skip(idx_orig + 1).filter(|(_, b)| b.is_some()) {
+        for (i, _) in bufs
+            .iter()
+            .enumerate()
+            .take(idx_new)
+            .skip(idx_orig + 1)
+            .filter(|(_, b)| b.is_some())
+        {
             diff_copy_entry(blocks, *dprev, d, idx_orig, i);
         }
     }
@@ -606,10 +719,25 @@ fn process_hunk(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], dp: &
 }
 
 /// `diff_read` of the hunks of the internal diff.
-fn diff_read(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], idx_orig: usize, idx_new: usize, hunks: &[xdiff::Hunk]) {
+fn diff_read(
+    blocks: &mut Vec<Block>,
+    bufs: &[Option<usize>; DB_COUNT],
+    idx_orig: usize,
+    idx_new: usize,
+    hunks: &[xdiff::Hunk],
+) {
     let (mut dp, mut dprev, mut notset) = (0, None, true);
     for h in hunks {
-        process_hunk(blocks, bufs, &mut dp, &mut dprev, idx_orig, idx_new, h, &mut notset);
+        process_hunk(
+            blocks,
+            bufs,
+            &mut dp,
+            &mut dprev,
+            idx_orig,
+            idx_new,
+            h,
+            &mut notset,
+        );
     }
     // for remaining diff blocks orig and new are equal
     while dp < blocks.len() {
@@ -624,7 +752,10 @@ fn diff_read(blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], idx_orig
 
 /// `get_max_diff_length`.
 fn max_len(bufs: &[Option<usize>; DB_COUNT], b: &Block) -> i64 {
-    (0..DB_COUNT).filter(|&k| bufs[k].is_some()).map(|k| b.count[k]).fold(0, i64::max)
+    (0..DB_COUNT)
+        .filter(|&k| bufs[k].is_some())
+        .map(|k| b.count[k])
+        .fold(0, i64::max)
 }
 
 /// `linemap_entry_T`.
@@ -639,25 +770,37 @@ impl Editor {
     /// `ml_get_buf(buf, lnum)` ("" past the end).
     fn dline(&self, buf: Option<usize>, lnum: i64) -> Cow<'_, str> {
         match buf.and_then(|b| self.buffer(b)) {
-            Some(b) if lnum >= 1 && (lnum as usize) <= b.doc.text().line_count() => b.doc.text().line(lnum as usize - 1),
+            Some(b) if lnum >= 1 && (lnum as usize) <= b.doc.text().line_count() => {
+                b.doc.text().line(lnum as usize - 1)
+            }
             _ => Cow::Borrowed(""),
         }
     }
 
     /// `buf->b_ml.ml_line_count`.
     fn dcount(&self, buf: Option<usize>) -> i64 {
-        buf.and_then(|b| self.buffer(b)).map_or(0, |b| b.doc.text().line_count() as i64)
+        buf.and_then(|b| self.buffer(b))
+            .map_or(0, |b| b.doc.text().line_count() as i64)
     }
 
     /// `diff_write_buffer(buf, start, end)` (`end` -1: the last line).
     fn diff_write_buffer(&self, buf: usize, start: i64, end: i64) -> Vec<u8> {
-        let Some(b) = self.buffer(buf) else { return Vec::new() };
+        let Some(b) = self.buffer(buf) else {
+            return Vec::new();
+        };
         let text = b.doc.text();
-        let end = if end < 0 { text.line_count() as i64 } else { end };
+        let end = if end < 0 {
+            text.line_count() as i64
+        } else {
+            end
+        };
         if b.ml_empty() || end < start {
             return Vec::new();
         }
-        write_lines(self.diffg.opts.flags, (start..=end).map(|l| text.line(l as usize - 1)))
+        write_lines(
+            self.diffg.opts.flags,
+            (start..=end).map(|l| text.line(l as usize - 1)),
+        )
     }
 
     /// `diff_internal`: the internal diff is used.
@@ -667,7 +810,8 @@ impl Editor {
 
     /// `diff_check_sanity`: the block has no line past the end of its buffer.
     fn diff_check_sanity(&self, d: &DiffTab, b: &Block) -> bool {
-        (0..DB_COUNT).all(|i| d.bufs[i].is_none() || b.lnum[i] + b.count[i] - 1 <= self.dcount(d.bufs[i]))
+        (0..DB_COUNT)
+            .all(|i| d.bufs[i].is_none() || b.lnum[i] + b.count[i] - 1 <= self.dcount(d.bufs[i]))
     }
 
     /// `diff_equal_entry`.
@@ -676,13 +820,21 @@ impl Editor {
             return false;
         }
         let flags = self.diffg.opts.flags;
-        (0..b.count[idx1]).all(|i| !diff_cmp(flags, &self.dline(d.bufs[idx1], b.lnum[idx1] + i), &self.dline(d.bufs[idx2], b.lnum[idx2] + i)))
+        (0..b.count[idx1]).all(|i| {
+            !diff_cmp(
+                flags,
+                &self.dline(d.bufs[idx1], b.lnum[idx1] + i),
+                &self.dline(d.bufs[idx2], b.lnum[idx2] + i),
+            )
+        })
     }
 
     /// `diff_check_unchanged`: the lines at the start and the end of block `dp` that are equal leave it.
     fn diff_check_unchanged(&self, d: &mut DiffTab, dp: usize) {
         // Find the first buffers, use it as the original, compare the other buffer lines against this one.
-        let Some(i_org) = (0..DB_COUNT).find(|&i| d.bufs[i].is_some()) else { return };
+        let Some(i_org) = (0..DB_COUNT).find(|&i| d.bufs[i].is_some()) else {
+            return;
+        };
         if !self.diff_check_sanity(d, &d.blocks[dp]) {
             return;
         }
@@ -709,7 +861,11 @@ impl Editor {
                     if off_new < 0 || off_new >= b.count[i_new] {
                         break;
                     }
-                    if diff_cmp(flags, &line_org, &self.dline(d.bufs[i_new], b.lnum[i_new] + off_new)) {
+                    if diff_cmp(
+                        flags,
+                        &line_org,
+                        &self.dline(d.bufs[i_new], b.lnum[i_new] + off_new),
+                    ) {
                         break;
                     }
                     i_new += 1;
@@ -732,7 +888,15 @@ impl Editor {
     }
 
     /// `diff_mark_adjust_tp` for the diffs `d` in which the buffer is `idx`; `line2` is `MAXLNUM` for an insert.
-    fn diff_mark_adjust_tp(&self, d: &mut DiffTab, idx: usize, line1: i64, line2: i64, amount: i64, amount_after: i64) {
+    fn diff_mark_adjust_tp(
+        &self,
+        d: &mut DiffTab,
+        idx: usize,
+        line1: i64,
+        line2: i64,
+        amount: i64,
+        amount_after: i64,
+    ) {
         // May shift the lines of the blocks: the finger is invalidated.
         FINGER.set(None);
         let busy = self.diffg.busy.get();
@@ -758,7 +922,9 @@ impl Editor {
             // If the change is after the previous diff block and before the next diff block, thus not touching an existing change,
             // create a new diff block. Don't do this when ex_diffgetput() is busy.
             let end = dp >= d.blocks.len();
-            if (end || d.blocks[dp].lnum[idx] - 1 > line2 || (line2 == MAXLNUM && d.blocks[dp].lnum[idx] > line1))
+            if (end
+                || d.blocks[dp].lnum[idx] - 1 > line2
+                || (line2 == MAXLNUM && d.blocks[dp].lnum[idx] > line1))
                 && dprev.is_none_or(|p| d.blocks[p].lnum[idx] + d.blocks[p].count[idx] < line1)
                 && !busy
             {
@@ -770,7 +936,10 @@ impl Editor {
                     if d.bufs[i].is_some() && i != idx {
                         nb.lnum[i] = match dprev {
                             None => line1,
-                            Some(p) => line1 + (d.blocks[p].lnum[i] + d.blocks[p].count[i]) - (d.blocks[p].lnum[idx] + d.blocks[p].count[idx]),
+                            Some(p) => {
+                                line1 + (d.blocks[p].lnum[i] + d.blocks[p].count[i])
+                                    - (d.blocks[p].lnum[idx] + d.blocks[p].count[idx])
+                            }
                         };
                         nb.count[i] = deleted;
                     }
@@ -898,12 +1067,19 @@ impl Editor {
         }
         // All counts are zero, remove this entry.
         let bufs = d.bufs;
-        d.blocks.retain(|b| (0..DB_COUNT).any(|i| bufs[i].is_some() && b.count[i] != 0));
+        d.blocks
+            .retain(|b| (0..DB_COUNT).any(|i| bufs[i].is_some() && b.count[i] != 0));
     }
 
     /// `diff_mark_adjust(buf, line1, line2, amount, amount_after)` for the current buffer, from `mark_adjust` (`line2` `MAXLNUM`: an
     /// insert).
-    pub(super) fn diff_mark_adjust(&mut self, line1: i64, line2: i64, amount: i64, amount_after: i64) {
+    pub(super) fn diff_mark_adjust(
+        &mut self,
+        line1: i64,
+        line2: i64,
+        amount: i64,
+        amount_after: i64,
+    ) {
         let id = self.buf.id;
         let cur = self.diff.get_mut().idx(id);
         if cur != DB_COUNT {
@@ -933,7 +1109,10 @@ impl Editor {
     /// the inline changes of the block are worked out again (`diff_update_line`).
     pub(super) fn diff_changed(&mut self, lnum: i64) {
         let id = self.buf.id;
-        let shown = self.win_list().into_iter().any(|w| self.window_by_id(w).is_some_and(|x| x.buf == id && x.opts.diff));
+        let shown = self.win_list().into_iter().any(|w| {
+            self.window_by_id(w)
+                .is_some_and(|x| x.buf == id && x.opts.diff)
+        });
         if !shown || !self.diff_internal() {
             return;
         }
@@ -945,7 +1124,11 @@ impl Editor {
         if flags & ALL_INLINE_DIFF == 0 || idx == DB_COUNT {
             return;
         }
-        if let Some(b) = d.blocks.iter_mut().find(|b| lnum <= b.lnum[idx] + b.count[idx]) {
+        if let Some(b) = d
+            .blocks
+            .iter_mut()
+            .find(|b| lnum <= b.lnum[idx] + b.count[idx])
+        {
             b.has_changes = false;
             b.changes.clear();
         }
@@ -977,7 +1160,8 @@ impl Editor {
     /// `need_diff_redraw` as `foldUpdate` sees it after a change to the current buffer: `diff_mark_adjust` sets it for a diff buffer
     /// when the change adds or deletes lines (rim's folds follow the change before the marks do: `lines_follow`).
     pub(super) fn diff_redraw_pending(&self) -> bool {
-        self.diffg.need_redraw || (self.diffg.lines_follow && self.diff.borrow().idx(self.buf.id) != DB_COUNT)
+        self.diffg.need_redraw
+            || (self.diffg.lines_follow && self.diff.borrow().idx(self.buf.id) != DB_COUNT)
     }
 
     /// `if (curtab->tp_diff_invalid) ex_diffupdate(NULL)` where a command first asks for the diffs: they are made again with what that
@@ -997,7 +1181,13 @@ impl Editor {
         }
         if self.diffg.owed.take() {
             self.diff_redraw(true);
-            self.apply_autocmds(super::script::auevents::EVENT_DIFFUPDATED, None, None, false, Some(self.buf.id));
+            self.apply_autocmds(
+                super::script::auevents::EVENT_DIFFUPDATED,
+                None,
+                None,
+                false,
+                Some(self.buf.id),
+            );
         }
     }
 
@@ -1020,7 +1210,9 @@ impl Editor {
             d.bufs
         };
         // Use the first buffer as the original text.
-        let Some(idx_orig) = (0..DB_COUNT).find(|&i| bufs[i].is_some()) else { return Err(self.diffg.owed.get()) };
+        let Some(idx_orig) = (0..DB_COUNT).find(|&i| bufs[i].is_some()) else {
+            return Err(self.diffg.owed.get());
+        };
         // Only need to do something when there is another buffer.
         if !(idx_orig + 1..DB_COUNT).any(|i| bufs[i].is_some()) {
             return Err(self.diffg.owed.get());
@@ -1077,7 +1269,12 @@ impl Editor {
             self.diff_update_blocks()
         };
         // force updating cursor position on screen
-        self.clear_valid(super::topline::VALID_WROW | super::topline::VALID_WCOL | super::topline::VALID_VIRTCOL | super::topline::VALID_CROW);
+        self.clear_valid(
+            super::topline::VALID_WROW
+                | super::topline::VALID_WCOL
+                | super::topline::VALID_VIRTCOL
+                | super::topline::VALID_CROW,
+        );
         // A redraw is needed if there were diffs and they were cleared, or there are diffs now, which means they got updated.
         self.diffg.owed.set(redraw);
         self.diff_flush();
@@ -1089,10 +1286,13 @@ impl Editor {
         // (`diff_check_fill` of the windows below makes the diffs again when they are out of date.)
         self.diff_valid_mut();
         let cur = self.win.id;
-        let (mut wp_other, mut used_max_fill_other, mut used_max_fill_curwin) = (None, false, false);
+        let (mut wp_other, mut used_max_fill_other, mut used_max_fill_curwin) =
+            (None, false, false);
         for w in self.win_list() {
             // when closing windows or wiping buffers skip invalid window
-            let Some(win) = self.window_by_id(w) else { continue };
+            let Some(win) = self.window_by_id(w) else {
+                continue;
+            };
             if !win.opts.diff || self.buffer(win.buf).is_none() {
                 continue;
             }
@@ -1106,7 +1306,9 @@ impl Editor {
                 }
                 // `foldUpdateAll` leaves the folds to the next `hasFolding`: the `diff_check_fill` below asks for them (`checkupdate`)
                 // only when there are diffs for the buffer; in Insert mode `foldUpdate` does nothing and the request is dropped.
-                if e.diffg.opts.flags & DIFF_FILLER != 0 && e.diff_check_idx(e.win.top as i64 + 1).is_some() {
+                if e.diffg.opts.flags & DIFF_FILLER != 0
+                    && e.diff_check_idx(e.win.top as i64 + 1).is_some()
+                {
                     e.fold_checkupdate();
                 }
                 // A change may have made filler lines invalid, need to take care of that for other windows.
@@ -1174,14 +1376,19 @@ impl Editor {
 
     /// `diff_buf_adjust(win)`: the buffer of the window joins the diffs or, when no window shows it with 'diff' set, leaves them.
     pub(super) fn diff_buf_adjust(&mut self, win: usize) {
-        let Some(w) = self.window_by_id(win) else { return };
+        let Some(w) = self.window_by_id(win) else {
+            return;
+        };
         let (buf, diff) = (w.buf, w.opts.diff);
         if diff {
             self.diff_buf_add(buf);
             return;
         }
         // When there is no window showing a diff for this buffer, remove it from the diffs.
-        let found_win = self.win_list().into_iter().any(|w| self.window_by_id(w).is_some_and(|x| x.buf == buf && x.opts.diff));
+        let found_win = self.win_list().into_iter().any(|w| {
+            self.window_by_id(w)
+                .is_some_and(|x| x.buf == buf && x.opts.diff)
+        });
         if !found_win {
             let d = self.diff.get_mut();
             let i = d.idx(buf);
@@ -1228,7 +1435,12 @@ impl Editor {
 
     /// `diff_mode_buf`: the buffer is in diff mode in some tab page.
     pub(super) fn diff_mode_buf(&self, buf: usize) -> bool {
-        self.diff_idx(buf) != DB_COUNT || self.tabs.iter().enumerate().any(|(t, tab)| t != self.cur_tab && tab.diff.idx(buf) != DB_COUNT)
+        self.diff_idx(buf) != DB_COUNT
+            || self
+                .tabs
+                .iter()
+                .enumerate()
+                .any(|(t, tab)| t != self.cur_tab && tab.diff.idx(buf) != DB_COUNT)
     }
 
     /// `diff_clear(curtab)` when the tab page has no diff window left.
@@ -1260,7 +1472,9 @@ impl Editor {
     /// `diff_check_with_linestatus(curwin, lnum, &linestatus)`: the filler lines above line `lnum` of the current window and the status
     /// of the line: 0 nothing, -1 changed, -2 added or deleted.
     pub(super) fn diff_check_ls(&self, lnum: i64) -> (i64, i32) {
-        let Some(idx) = self.diff_check_idx(lnum) else { return (0, 0) };
+        let Some(idx) = self.diff_check_idx(lnum) else {
+            return (0, 0);
+        };
         // A closed fold never has filler lines.
         if self.has_folding(lnum).is_some() || self.decor_conceal_line(lnum as usize - 1, false) {
             return (0, 0);
@@ -1270,7 +1484,12 @@ impl Editor {
         let found = {
             let d = self.diff.borrow();
             let (mut le, mut found) = (None, None);
-            for (i, b) in d.blocks.iter().enumerate().skip(diff_scan_start(&d, idx, lnum)) {
+            for (i, b) in d
+                .blocks
+                .iter()
+                .enumerate()
+                .skip(diff_scan_start(&d, idx, lnum))
+            {
                 if b.lnum[idx] <= lnum {
                     le = Some(i);
                 }
@@ -1336,7 +1555,11 @@ impl Editor {
             if cmp {
                 // Compare all lines. If they are equal the lines were inserted in some buffers, deleted in others, but not changed.
                 for i in 0..DB_COUNT {
-                    if i != idx && d.bufs[i].is_some() && b.count[i] != 0 && !self.diff_equal_entry(&d, b, idx, i) {
+                    if i != idx
+                        && d.bufs[i].is_some()
+                        && b.count[i] != 0
+                        && !self.diff_equal_entry(&d, b, idx, i)
+                    {
                         return (num_fill, -1);
                     }
                 }
@@ -1419,7 +1642,11 @@ impl Editor {
         for i in 0..DB_COUNT {
             if let Some(buf) = d.bufs[i] {
                 let b = &d.blocks[dp];
-                texts.push(if b.count[i] > 0 { self.diff_write_buffer(buf, b.lnum[i], b.lnum[i] + b.count[i] - 1) } else { Vec::new() });
+                texts.push(if b.count[i] > 0 {
+                    self.diff_write_buffer(buf, b.lnum[i], b.lnum[i] + b.count[i] - 1)
+                } else {
+                    Vec::new()
+                });
                 lens.push(b.count[i] as usize);
             }
         }
@@ -1443,7 +1670,10 @@ impl Editor {
                 // create new sub diff blocks to segment the original diff block which we further divided by running the linematch
                 // algorithm
                 s += 1;
-                let mut nb = Block { linematched: true, ..Block::default() };
+                let mut nb = Block {
+                    linematched: true,
+                    ..Block::default()
+                };
                 for j in 0..DB_COUNT {
                     if d.bufs[j].is_some() {
                         nb.lnum[j] = line_numbers[j];
@@ -1462,7 +1692,11 @@ impl Editor {
     }
 
     /// `find_top_diff_block`: the first block of the chain of adjacent blocks that holds `topline`, and the block after the chain.
-    fn find_top_diff_block(d: &DiffTab, fromidx: usize, topline: i64) -> (Option<usize>, Option<usize>) {
+    fn find_top_diff_block(
+        d: &DiffTab,
+        fromidx: usize,
+        topline: i64,
+    ) -> (Option<usize>, Option<usize>) {
         let (mut thistop, mut next) = (None, None);
         let mut localtop: Option<usize> = None;
         let mut change = false;
@@ -1474,11 +1708,18 @@ impl Editor {
             }
             let b = &d.blocks[t];
             // check if the fromwin topline is matched by the current diff. if so, set it to the top of the diff block
-            if topline >= b.lnum[fromidx] && topline <= b.lnum[fromidx] + b.count[fromidx] && thistop.is_none() {
+            if topline >= b.lnum[fromidx]
+                && topline <= b.lnum[fromidx] + b.count[fromidx]
+                && thistop.is_none()
+            {
                 thistop = localtop;
             }
             // check if the next set of overlapping diff blocks is next
-            if !d.blocks.get(t + 1).is_some_and(|n| n.lnum[fromidx] == b.lnum[fromidx] + b.count[fromidx]) {
+            if !d
+                .blocks
+                .get(t + 1)
+                .is_some_and(|n| n.lnum[fromidx] == b.lnum[fromidx] + b.count[fromidx])
+            {
                 // mark that the next diff block is belongs to a different set of overlapping diff blocks
                 change = true;
                 // if we already have found that the line number is inside a diff block, set the marker of the next block and finish the
@@ -1494,14 +1735,25 @@ impl Editor {
 
     /// `calculate_topfill_and_topline`: the top line and filler lines of the window of `toidx` that fit the window of `fromidx`.
     #[allow(clippy::too_many_arguments)]
-    fn calculate_topfill_and_topline(&self, d: &DiffTab, fromidx: usize, toidx: usize, from_topline: i64, from_topfill: i64, topfill: &mut i64, topline: &mut i64) {
+    fn calculate_topfill_and_topline(
+        &self,
+        d: &DiffTab,
+        fromidx: usize,
+        toidx: usize,
+        from_topline: i64,
+        from_topfill: i64,
+        topfill: &mut i64,
+        topline: &mut i64,
+    ) {
         let (thistop, next) = Self::find_top_diff_block(d, fromidx, from_topline);
         let end = next.unwrap_or(d.blocks.len());
         // count the virtual lines (either filler or concrete line) that have been passed in the source buffer. There could be multiple
         // diff blocks if there are adjacent empty blocks (count == 0 at fromidx).
         let mut virtual_lines_passed = 0;
         let mut cur = thistop.unwrap_or(d.blocks.len());
-        while cur < d.blocks.len() && d.blocks[cur].lnum[fromidx] + d.blocks[cur].count[fromidx] <= from_topline {
+        while cur < d.blocks.len()
+            && d.blocks[cur].lnum[fromidx] + d.blocks[cur].count[fromidx] <= from_topline
+        {
             virtual_lines_passed += max_len(&d.bufs, &d.blocks[cur]);
             cur += 1;
         }
@@ -1542,7 +1794,9 @@ impl Editor {
 
     /// `diff_set_topline(fromwin, towin)`: window `to` shows the lines that window `from` shows.
     pub(super) fn diff_set_topline(&mut self, from: usize, to: usize) {
-        let (Some(fw), Some(tw)) = (self.window_by_id(from), self.window_by_id(to)) else { return };
+        let (Some(fw), Some(tw)) = (self.window_by_id(from), self.window_by_id(to)) else {
+            return;
+        };
         let (frombuf, tobuf, lnum, from_topfill) = (fw.buf, tw.buf, fw.top as i64 + 1, fw.topfill);
         let fromidx = self.diff_idx(frombuf);
         if fromidx == DB_COUNT {
@@ -1556,7 +1810,10 @@ impl Editor {
         let d = self.diff.replace(DiffTab::placeholder());
         let mut topfill = 0;
         // search for a change that includes "lnum" in the list of diffblocks.
-        let dp = d.blocks.iter().position(|b| lnum <= b.lnum[fromidx] + b.count[fromidx]);
+        let dp = d
+            .blocks
+            .iter()
+            .position(|b| lnum <= b.lnum[fromidx] + b.count[fromidx]);
         let topline = match dp {
             // After last change, compute topline relative to end of file; no filler lines.
             None => to_lines - (from_lines - lnum),
@@ -1568,7 +1825,15 @@ impl Editor {
                 }
                 let mut topline = lnum + (d.blocks[p].lnum[toidx] - d.blocks[p].lnum[fromidx]);
                 if lnum >= d.blocks[p].lnum[fromidx] {
-                    self.calculate_topfill_and_topline(&d, fromidx, toidx, lnum, from_topfill, &mut topfill, &mut topline);
+                    self.calculate_topfill_and_topline(
+                        &d,
+                        fromidx,
+                        toidx,
+                        lnum,
+                        from_topfill,
+                        &mut topfill,
+                        &mut topline,
+                    );
                 }
                 topline
             }
@@ -1587,7 +1852,14 @@ impl Editor {
             e.win.top = topline as usize - 1;
             e.win.topfill = topfill;
             // When w_topline changes need to recompute w_botline and cursor position
-            e.clear_valid(super::topline::VALID_BOTLINE | super::topline::VALID_BOTLINE_AP | super::topline::VALID_WROW | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT | super::topline::VALID_TOPLINE);
+            e.clear_valid(
+                super::topline::VALID_BOTLINE
+                    | super::topline::VALID_BOTLINE_AP
+                    | super::topline::VALID_WROW
+                    | super::topline::VALID_CROW
+                    | super::topline::VALID_CHEIGHT
+                    | super::topline::VALID_TOPLINE,
+            );
             e.check_topfill(false);
             // (`hasFolding` does `checkupdate`.)
             e.fold_checkupdate();
@@ -1622,7 +1894,12 @@ impl Editor {
         let ctx = self.diffg.opts.context;
         // Resume from the scan finger to avoid restarting at the first block.
         let (mut le, mut result) = (None, true);
-        for (i, b) in d.blocks.iter().enumerate().skip(diff_scan_start(&d, idx, lnum)) {
+        for (i, b) in d
+            .blocks
+            .iter()
+            .enumerate()
+            .skip(diff_scan_start(&d, idx, lnum))
+        {
             if b.lnum[idx] <= lnum {
                 le = Some(i);
             }
@@ -1662,7 +1939,9 @@ impl Editor {
                 break;
             }
             for (k, b) in d.blocks.iter().enumerate() {
-                if (forward && lnum < b.lnum[idx]) || (!forward && d.blocks.get(k + 1).is_none_or(|n| lnum <= n.lnum[idx])) {
+                if (forward && lnum < b.lnum[idx])
+                    || (!forward && d.blocks.get(k + 1).is_none_or(|n| lnum <= n.lnum[idx]))
+                {
                     lnum = b.lnum[idx];
                     break;
                 }
@@ -1709,7 +1988,11 @@ impl Editor {
                 baseline = (lnum1 - b.lnum[idx1]).min(b.count[idx2]);
                 return b.lnum[idx2] + baseline;
             }
-            if b.lnum[idx1] == lnum1 && b.count[idx1] == 0 && b.lnum[idx2] <= cursor && b.lnum[idx2] + b.count[idx2] > cursor {
+            if b.lnum[idx1] == lnum1
+                && b.count[idx1] == 0
+                && b.lnum[idx2] <= cursor
+                && b.lnum[idx2] + b.count[idx2] > cursor
+            {
                 // Special case: if the cursor is just after a zero-count block (i.e. all filler) and the target cursor is already inside
                 // the corresponding block, leave the target cursor unmoved. This makes repeated CTRL-W W operations work as expected.
                 return cursor;
@@ -1730,7 +2013,9 @@ impl Editor {
             // update after a big change
             self.ex_diffupdate(false);
         }
-        let Some(wbuf) = self.window_by_id(win).map(|w| w.buf) else { return 0 };
+        let Some(wbuf) = self.window_by_id(win).map(|w| w.buf) else {
+            return 0;
+        };
         let (wcount, ccount) = (self.dcount(Some(wbuf)), self.line_count() as i64);
         let d = self.diff.get_mut();
         // search for a change that includes "lnum" in the list of diffblocks.
@@ -1747,7 +2032,9 @@ impl Editor {
 
     /// `diffopt_changed` after 'diffopt' took a value: the flags change, the diffs are made again when they changed.
     pub(super) fn diffopt_changed(&mut self) {
-        let Some(new) = parse_diffopt(&self.buf.opts.diffopt) else { return };
+        let Some(new) = parse_diffopt(&self.buf.opts.diffopt) else {
+            return;
+        };
         let old = self.diffg.opts;
         // If flags were added or removed, or the algorithm was changed, need to update the diff.
         if old.flags != new.flags || old.algorithm != new.algorithm {
@@ -1783,7 +2070,10 @@ impl Editor {
     /// `set_diff_option(wp, value)`: 'diff' of window `win` is set as `:setlocal` does.
     fn set_diff_option(&mut self, win: usize, value: bool) {
         self.with_window(win, |e| {
-            let _ = e.set_cmd_in(if value { "diff" } else { "nodiff" }, super::options::Scope::Local);
+            let _ = e.set_cmd_in(
+                if value { "diff" } else { "nodiff" },
+                super::options::Scope::Local,
+            );
         });
     }
 
@@ -1814,7 +2104,8 @@ impl Editor {
             }
             o.fold.method = "diff".into();
             if !was {
-                (o.diff_save.fen, o.diff_save.fdl, o.diff_save.fdc) = (o.fold.enable, o.fold.level, o.fold.column.clone());
+                (o.diff_save.fen, o.diff_save.fdl, o.diff_save.fdc) =
+                    (o.fold.enable, o.fold.level, o.fold.column.clone());
             }
             o.fold.column = fdc.to_string();
             (o.fold.enable, o.fold.level) = (true, 0);
@@ -1849,7 +2140,9 @@ impl Editor {
         let cur = self.win.id;
         let flags = self.diffg.opts.flags;
         for w in self.win_list() {
-            let Some(win) = self.window_by_id(w) else { continue };
+            let Some(win) = self.window_by_id(w) else {
+                continue;
+            };
             if if forceit { win.opts.diff } else { w == cur } {
                 // Set 'diff' off. If option values were saved in diff_win_options(), restore the ones whose settings seem to have been
                 // left over from diff mode.
@@ -1868,14 +2161,26 @@ impl Editor {
                             e.win.left = 0;
                         }
                         let o = &mut e.win.opts;
-                        o.fold.method = if o.diff_save.fdm.is_empty() { "manual".into() } else { o.diff_save.fdm.clone() };
-                        o.fold.column = if o.diff_save.fdc.is_empty() { "0".into() } else { o.diff_save.fdc.clone() };
+                        o.fold.method = if o.diff_save.fdm.is_empty() {
+                            "manual".into()
+                        } else {
+                            o.diff_save.fdm.clone()
+                        };
+                        o.fold.column = if o.diff_save.fdc.is_empty() {
+                            "0".into()
+                        } else {
+                            o.diff_save.fdc.clone()
+                        };
                         if o.fold.level == 0 {
                             o.fold.level = o.diff_save.fdl;
                         }
                         // Only restore 'foldenable' when 'foldmethod' is not "manual", otherwise we continue to show the diff folds.
                         if o.fold.enable {
-                            o.fold.enable = if o.fold.is_manual() { false } else { o.diff_save.fen };
+                            o.fold.enable = if o.fold.is_manual() {
+                                false
+                            } else {
+                                o.diff_save.fen
+                            };
                         }
                         e.win.fdc_seen = e.lead_cols();
                         e.fold_update_all();
@@ -1922,7 +2227,11 @@ impl Editor {
         }
         // Pretend it was a ":split fname" command
         self.win.opts.diff = true;
-        let r = if arg.is_empty() { Ok(()) } else { self.edit_file(arg, bang, false) };
+        let r = if arg.is_empty() {
+            Ok(())
+        } else {
+            self.edit_file(arg, bang, false)
+        };
         if self.win.id == old_win {
             // split didn't work
             return r;
@@ -1955,7 +2264,14 @@ impl Editor {
     }
 
     /// `ex_diffgetput`: `:diffget` and `:diffput` (`put`) of lines `line1` to `line2`, `addr_count` addresses given.
-    pub(super) fn ex_diffgetput(&mut self, put: bool, arg: &str, addr_count: u32, mut line1: i64, mut line2: i64) {
+    pub(super) fn ex_diffgetput(
+        &mut self,
+        put: bool,
+        arg: &str,
+        addr_count: u32,
+        mut line1: i64,
+        mut line2: i64,
+    ) {
         // Find the current buffer in the list of diff buffers.
         let idx_cur = self.diff_idx(self.buf.id);
         if idx_cur == DB_COUNT {
@@ -1979,12 +2295,18 @@ impl Editor {
                 i += 1;
             }
             if i == DB_COUNT {
-                self.error(if found_not_ma { "E793: No other buffer in diff mode is modifiable" } else { "E100: No other buffer in diff mode" });
+                self.error(if found_not_ma {
+                    "E793: No other buffer in diff mode is modifiable"
+                } else {
+                    "E100: No other buffer in diff mode"
+                });
                 return;
             }
             idx_other = i;
             // Check that there isn't a third buffer in the list
-            if (idx_other + 1..DB_COUNT).any(|i| bufs[i].is_some_and(|b| b != self.buf.id && (!put || modifiable(self, b)))) {
+            if (idx_other + 1..DB_COUNT)
+                .any(|i| bufs[i].is_some_and(|b| b != self.buf.id && (!put || modifiable(self, b))))
+            {
                 self.error("E101: More than two buffers in diff mode, don't know which one to use");
                 return;
             }
@@ -2022,13 +2344,23 @@ impl Editor {
             // Make it possible that ":diffget" on the last line gets line below the cursor line when there is no difference above the
             // cursor.
             let last = self.line_count() as i64;
-            if line1 == last && self.diff_check_ls(line1) == (0, 0) && (line1 == 1 || { let (f, s) = self.diff_check_ls(line1 - 1); f >= 0 && s == 0 }) {
+            if line1 == last
+                && self.diff_check_ls(line1) == (0, 0)
+                && (line1 == 1 || {
+                    let (f, s) = self.diff_check_ls(line1 - 1);
+                    f >= 0 && s == 0
+                })
+            {
                 line2 += 1;
             } else if line1 > 0 {
                 line1 -= 1;
             }
         }
-        let (idx_from, idx_to) = if put { (idx_cur, idx_other) } else { (idx_other, idx_cur) };
+        let (idx_from, idx_to) = if put {
+            (idx_cur, idx_other)
+        } else {
+            (idx_other, idx_cur)
+        };
         let target = bufs[idx_to].expect("a diff buffer");
         let typed = self.key_typed;
         let run = |e: &mut Self| {
@@ -2054,11 +2386,18 @@ impl Editor {
         // Check that the cursor is on a valid character and update its position. When there were filler lines the topline has become
         // invalid.
         self.clamp();
-        self.clear_valid(super::topline::VALID_WROW | super::topline::VALID_CROW | super::topline::VALID_CHEIGHT | super::topline::VALID_TOPLINE);
+        self.clear_valid(
+            super::topline::VALID_WROW
+                | super::topline::VALID_CROW
+                | super::topline::VALID_CHEIGHT
+                | super::topline::VALID_TOPLINE,
+        );
         // If all diffs are gone, update folds in all diff windows.
         if self.diff.get_mut().blocks.is_empty() {
             for w in self.win_list() {
-                if self.window_by_id(w).is_some_and(|x| x.opts.diff && x.opts.fold.method.starts_with('d') && x.opts.fold.enable) {
+                if self.window_by_id(w).is_some_and(|x| {
+                    x.opts.diff && x.opts.fold.method.starts_with('d') && x.opts.fold.enable
+                }) {
                     // (Worked out when they are asked for: `need_diff_redraw` is still set, `foldUpdate` would do nothing now.)
                     self.with_window(w, Self::fold_update_all);
                 }
@@ -2069,12 +2408,26 @@ impl Editor {
         } else {
             // Also need to redraw the other buffers.
             self.diff_redraw(false);
-            self.apply_autocmds(super::script::auevents::EVENT_DIFFUPDATED, None, None, false, Some(self.buf.id));
+            self.apply_autocmds(
+                super::script::auevents::EVENT_DIFFUPDATED,
+                None,
+                None,
+                false,
+                Some(self.buf.id),
+            );
         }
     }
 
     /// `diffgetput`: the lines of the blocks in the range go from buffer `idx_from` to buffer `idx_to`, which is the current one.
-    fn diffgetput(&mut self, addr_count: u32, idx_cur: usize, idx_from: usize, idx_to: usize, line1: i64, line2: i64) {
+    fn diffgetput(
+        &mut self,
+        addr_count: u32,
+        idx_cur: usize,
+        idx_from: usize,
+        idx_to: usize,
+        line1: i64,
+        line2: i64,
+    ) {
         let mut off = 0;
         let mut dprev: Option<usize> = None;
         let mut dp = 0;
@@ -2099,7 +2452,9 @@ impl Editor {
             let blk = d.blocks[dp].clone();
             let mut lnum = blk.lnum[idx_to];
             let mut count = blk.count[idx_to];
-            if blk.lnum[idx_cur] + blk.count[idx_cur] > line1 + off && self.u_save((lnum - 1).max(0) as usize, (lnum + count) as usize) {
+            if blk.lnum[idx_cur] + blk.count[idx_cur] > line1 + off
+                && self.u_save((lnum - 1).max(0) as usize, (lnum + count) as usize)
+            {
                 // Inside the specified range and saving for undo worked.
                 let (mut start_skip, mut end_skip) = (0, 0);
                 if addr_count > 0 {
@@ -2148,7 +2503,12 @@ impl Editor {
                 if start_skip == 0 && end_skip == 0 {
                     // Check if there are any other buffers and if the diff is equal in them.
                     let d = self.diff.replace(DiffTab::placeholder());
-                    let equal = (0..DB_COUNT).all(|i| d.bufs[i].is_none() || i == idx_from || i == idx_to || self.diff_equal_entry(&d, &d.blocks[dp], idx_from, i));
+                    let equal = (0..DB_COUNT).all(|i| {
+                        d.bufs[i].is_none()
+                            || i == idx_from
+                            || i == idx_to
+                            || self.diff_equal_entry(&d, &d.blocks[dp], idx_from, i)
+                    });
                     *self.diff.get_mut() = d;
                     if equal {
                         // delete the diff entry, the buffers are now equal here
@@ -2170,7 +2530,8 @@ impl Editor {
                         // Adjust the cursor position if it's in/after the changed lines.
                         if cur >= lnum + count {
                             // When the buffer was previously empty, the cursor may now be beyond the last line, so clamp cursor lnum.
-                            self.win.line = ((cur + added).min(self.line_count() as i64) - 1) as usize;
+                            self.win.line =
+                                ((cur + added).min(self.line_count() as i64) - 1) as usize;
                         } else if added < 0 {
                             self.win.line = (lnum - 1) as usize;
                         }
@@ -2224,10 +2585,24 @@ impl Editor {
             let last = (lnum + count - 2) as usize;
             if last + 1 < text.line_count() {
                 let range = text.line_to_offset(first)..text.line_to_offset(last + 1);
-                self.edit_replace(range, &if lines.is_empty() { String::new() } else { format!("{joined}\n") });
+                self.edit_replace(
+                    range,
+                    &if lines.is_empty() {
+                        String::new()
+                    } else {
+                        format!("{joined}\n")
+                    },
+                );
             } else if first > 0 {
                 let range = text.line_end(first - 1)..text.len();
-                self.edit_replace(range, &if lines.is_empty() { String::new() } else { format!("\n{joined}") });
+                self.edit_replace(
+                    range,
+                    &if lines.is_empty() {
+                        String::new()
+                    } else {
+                        format!("\n{joined}")
+                    },
+                );
             } else {
                 self.edit_replace(0..text.len(), &joined);
             }
@@ -2241,7 +2616,10 @@ impl Editor {
                     self.edit_insert(text.len(), &format!("\n{}", lines[1..].join("\n")));
                 }
             } else if lnum - 1 < n {
-                self.edit_insert(text.line_to_offset((lnum - 1) as usize), &format!("{joined}\n"));
+                self.edit_insert(
+                    text.line_to_offset((lnum - 1) as usize),
+                    &format!("{joined}\n"),
+                );
             } else {
                 self.edit_insert(text.len(), &format!("\n{joined}"));
             }
@@ -2256,7 +2634,9 @@ impl Editor {
         self.win.line = self.win.line.min(self.line_count() - 1);
         let bufs = self.diff.get_mut().bufs;
         for w in self.win_list() {
-            let Some(wb) = self.window_by_id(w).map(|x| x.buf) else { continue };
+            let Some(wb) = self.window_by_id(w).map(|x| x.buf) else {
+                continue;
+            };
             for i in 0..DB_COUNT {
                 if bufs[i] == Some(wb) && i != skip_idx {
                     let (top, bot) = (b.lnum[i], b.lnum[i] + b.count[i]);
@@ -2267,10 +2647,22 @@ impl Editor {
     }
 
     /// `diff_find_change_simple`: the first and last byte of what differs in line `lnum` (`startp`, `endp`); whether it was added.
-    fn diff_find_change_simple(&self, d: &DiffTab, lnum: i64, b: &Block, idx: usize, startp: &mut i64, endp: &mut i64) -> bool {
+    fn diff_find_change_simple(
+        &self,
+        d: &DiffTab,
+        lnum: i64,
+        b: &Block,
+        idx: usize,
+        startp: &mut i64,
+        endp: &mut i64,
+    ) -> bool {
         let flags = self.diffg.opts.flags;
         // We only care about the return value, not the actual string comparisons.
-        let line_org = if flags & DIFF_INLINE_NONE != 0 { Cow::Borrowed("") } else { self.dline(Some(self.buf.id), lnum) };
+        let line_org = if flags & DIFF_INLINE_NONE != 0 {
+            Cow::Borrowed("")
+        } else {
+            self.dline(Some(self.buf.id), lnum)
+        };
         let lo = line_org.as_bytes();
         let mut added = true;
         let off = lnum - b.lnum[idx];
@@ -2288,17 +2680,29 @@ impl Editor {
             }
             let line_new = self.dline(d.bufs[i], b.lnum[i] + off);
             let ln = line_new.as_bytes();
-            let at = |s: &[u8], k: i64| if k >= 0 && (k as usize) < s.len() { s[k as usize] } else { 0 };
+            let at = |s: &[u8], k: i64| {
+                if k >= 0 && (k as usize) < s.len() {
+                    s[k as usize]
+                } else {
+                    0
+                }
+            };
             // Search for start of difference
             let (mut si_org, mut si_new) = (0usize, 0usize);
             while si_org < lo.len() {
-                if (flags & DIFF_IWHITE != 0 && iswhite(at(lo, si_org as i64)) && iswhite(at(ln, si_new as i64)))
-                    || (flags & DIFF_IWHITEALL != 0 && (iswhite(at(lo, si_org as i64)) || iswhite(at(ln, si_new as i64))))
+                if (flags & DIFF_IWHITE != 0
+                    && iswhite(at(lo, si_org as i64))
+                    && iswhite(at(ln, si_new as i64)))
+                    || (flags & DIFF_IWHITEALL != 0
+                        && (iswhite(at(lo, si_org as i64)) || iswhite(at(ln, si_new as i64))))
                 {
                     si_org = skipwhite(lo, si_org);
                     si_new = skipwhite(ln, si_new);
                 } else {
-                    let Some(l) = diff_equal_char(flags, &line_org, si_org, &line_new, si_new) else { break };
+                    let Some(l) = diff_equal_char(flags, &line_org, si_org, &line_new, si_new)
+                    else {
+                        break;
+                    };
                     si_org += l;
                     si_new += l;
                 }
@@ -2311,8 +2715,11 @@ impl Editor {
             if si_org < lo.len() || si_new < ln.len() {
                 let (mut ei_org, mut ei_new) = (lo.len() as i64, ln.len() as i64);
                 while ei_org >= *startp && ei_new >= si_new as i64 && ei_org >= 0 && ei_new >= 0 {
-                    if (flags & DIFF_IWHITE != 0 && iswhite(at(lo, ei_org)) && iswhite(at(ln, ei_new)))
-                        || (flags & DIFF_IWHITEALL != 0 && (iswhite(at(lo, ei_org)) || iswhite(at(ln, ei_new))))
+                    if (flags & DIFF_IWHITE != 0
+                        && iswhite(at(lo, ei_org))
+                        && iswhite(at(ln, ei_new)))
+                        || (flags & DIFF_IWHITEALL != 0
+                            && (iswhite(at(lo, ei_org)) || iswhite(at(ln, ei_new))))
                     {
                         while ei_org >= *startp && iswhite(at(lo, ei_org)) {
                             ei_org -= 1;
@@ -2323,7 +2730,9 @@ impl Editor {
                     } else {
                         let p1 = ei_org as usize - head_off(&line_org, ei_org as usize);
                         let p2 = ei_new as usize - head_off(&line_new, ei_new as usize);
-                        let Some(l) = diff_equal_char(flags, &line_org, p1, &line_new, p2) else { break };
+                        let Some(l) = diff_equal_char(flags, &line_org, p1, &line_new, p2) else {
+                            break;
+                        };
                         ei_org -= l as i64;
                         ei_new -= l as i64;
                     }
@@ -2364,7 +2773,10 @@ impl Editor {
                 continue;
             }
             let f1 = *file1_idx.get_or_insert(i);
-            let chartab = self.buffer(orig_bufs[f1].expect("first")).map(|b| b.opts.kw).unwrap_or_default();
+            let chartab = self
+                .buffer(orig_bufs[f1].expect("first"))
+                .map(|b| b.opts.kw)
+                .unwrap_or_default();
             let mut cur: Vec<u8> = Vec::new();
             let mut numlines = 0i64;
             // Split each line into chars/words and populate fake file buffer as newline-delimited tokens as that's what xdiff requires.
@@ -2374,7 +2786,11 @@ impl Editor {
                 let mut in_keyword = false;
                 // iwhiteeol support vars
                 let mut last_white = false;
-                let (mut eol_ga_len, mut eol_linemap_len, mut eol_numlines): (Option<usize>, usize, i64) = (None, 0, 0);
+                let (mut eol_ga_len, mut eol_linemap_len, mut eol_numlines): (
+                    Option<usize>,
+                    usize,
+                    i64,
+                ) = (None, 0, 0);
                 let mut p = 0;
                 while p < s.len() {
                     let mut new_in_keyword = false;
@@ -2382,7 +2798,8 @@ impl Editor {
                         // Always use the first buffer's 'iskeyword' to have a consistent diff. For multibyte chars, only treat
                         // alphanumeric chars (class 2) as "word", as other classes such as emojis and CJK ideographs do not usually
                         // benefit from word diff as Vim doesn't have a good way to segment them.
-                        new_in_keyword = super::wordclass::class(char_at(&curline, p), &chartab) == 2;
+                        new_in_keyword =
+                            super::wordclass::class(char_at(&curline, p), &chartab) == 2;
                     }
                     if in_keyword && !new_in_keyword {
                         cur.push(b'\n');
@@ -2394,7 +2811,8 @@ impl Editor {
                             p = skipwhite(s, p);
                             continue;
                         } else if flags & (DIFF_IWHITEEOL | DIFF_IWHITE) != 0 && !last_white {
-                            (eol_ga_len, eol_linemap_len, eol_numlines) = (Some(cur.len()), linemap[i].len(), numlines);
+                            (eol_ga_len, eol_linemap_len, eol_numlines) =
+                                (Some(cur.len()), linemap[i].len(), numlines);
                             last_white = true;
                         }
                     } else if flags & (DIFF_IWHITEEOL | DIFF_IWHITE) != 0 {
@@ -2426,7 +2844,11 @@ impl Editor {
                     }
                     if !new_in_keyword || !in_keyword {
                         // create a new mapping entry from the xdiff mmfile back to original line/col.
-                        linemap[i].push(LineMap { lineoff: off, byte_start: p as i64, num_bytes: char_len as i64 });
+                        linemap[i].push(LineMap {
+                            lineoff: off,
+                            byte_start: p as i64,
+                            num_bytes: char_len as i64,
+                        });
                     } else if let Some(last) = linemap[i].last_mut() {
                         // Still inside a keyword. Just increment byte count but don't make a new entry.
                         last.num_bytes += char_len as i64;
@@ -2452,7 +2874,11 @@ impl Editor {
                     cur.push(b'\n');
                     numlines += 1;
                     // (`sizeof(NL)`: the size of an int.)
-                    linemap[i].push(LineMap { lineoff: off, byte_start: s.len() as i64, num_bytes: 4 });
+                    linemap[i].push(LineMap {
+                        lineoff: off,
+                        byte_start: s.len() as i64,
+                        num_bytes: 4,
+                    });
                 }
             }
             let _ = numlines;
@@ -2493,7 +2919,8 @@ impl Editor {
                     if lnum0 >= lm.len() as i64 {
                         (c.start[i], c.start_off[i]) = (MAXCOL, INT_MAX);
                     } else {
-                        (c.start[i], c.start_off[i]) = (lm[lnum0 as usize].byte_start, lm[lnum0 as usize].lineoff);
+                        (c.start[i], c.start_off[i]) =
+                            (lm[lnum0 as usize].byte_start, lm[lnum0 as usize].lineoff);
                     }
                     if lnum0 == lnum_end {
                         (c.end[i], c.end_off[i]) = (c.start[i], c.start_off[i]);
@@ -2514,15 +2941,26 @@ impl Editor {
     }
 
     /// `diff_refine_inline_word_highlight`: blocks only apart by blanks or punctuation are merged.
-    fn refine_inline_word(&self, blocks: &mut Vec<Block>, bufs: &[Option<usize>; DB_COUNT], linemap: &[Vec<LineMap>; DB_COUNT], idx1: usize, start_lnum: i64) {
-        let chartab = self.buffer(bufs[idx1].expect("first buffer")).map(|b| b.opts.kw).unwrap_or_default();
+    fn refine_inline_word(
+        &self,
+        blocks: &mut Vec<Block>,
+        bufs: &[Option<usize>; DB_COUNT],
+        linemap: &[Vec<LineMap>; DB_COUNT],
+        idx1: usize,
+        start_lnum: i64,
+    ) {
+        let chartab = self
+            .buffer(bufs[idx1].expect("first buffer"))
+            .map(|b| b.opts.kw)
+            .unwrap_or_default();
         for _pass in 1..=4 {
             let mut dp = 0;
             while dp + 1 < blocks.len() {
                 let (a, n) = (&blocks[dp], &blocks[dp + 1]);
                 let lm = &linemap[idx1];
                 // Only merge blocks on the same line
-                if a.lnum[idx1] + a.count[idx1] > lm.len() as i64 || n.lnum[idx1] > lm.len() as i64 {
+                if a.lnum[idx1] + a.count[idx1] > lm.len() as i64 || n.lnum[idx1] > lm.len() as i64
+                {
                     dp += 1;
                     continue;
                 }
@@ -2602,7 +3040,11 @@ impl Editor {
         // search for a change that includes "lnum" in the list of diffblocks.
         let dp = {
             let d = self.diff.borrow();
-            match d.blocks.iter().position(|b| lnum < b.lnum[idx] + b.count[idx]) {
+            match d
+                .blocks
+                .iter()
+                .position(|b| lnum < b.lnum[idx] + b.count[idx])
+            {
                 Some(p) if self.diff_check_sanity(&d, &d.blocks[p]) => p,
                 _ => return false,
             }
@@ -2613,7 +3055,14 @@ impl Editor {
             // Use simple algorithm
             let (mut change_start, mut change_end) = (MAXCOL, -1);
             let d = self.diff.borrow();
-            let ret = self.diff_find_change_simple(&d, lnum, &d.blocks[dp], idx, &mut change_start, &mut change_end);
+            let ret = self.diff_find_change_simple(
+                &d,
+                lnum,
+                &d.blocks[dp],
+                idx,
+                &mut change_start,
+                &mut change_end,
+            );
             // convert from inclusive end to exclusive end per diffline's contract
             change_end += 1;
             let mut c = Change::default();
@@ -2621,7 +3070,12 @@ impl Editor {
             c.end[idx] = change_end;
             c.start_off[idx] = off;
             c.end_off[idx] = off;
-            *dl = DiffLine { changes: vec![c], simple: true, bufidx: idx, lineoff: off };
+            *dl = DiffLine {
+                changes: vec![c],
+                simple: true,
+                bufidx: idx,
+                lineoff: off,
+            };
             return ret;
         }
         // Use inline diff algorithm. The diff changes are usually cached so we check that first.
@@ -2646,17 +3100,26 @@ impl Editor {
             num += 1;
             change_idx += 1;
         }
-        *dl = DiffLine { changes: first.map_or(Vec::new(), |f| changes[f..f + num].to_vec()), simple: false, bufidx: idx, lineoff: off };
+        *dl = DiffLine {
+            changes: first.map_or(Vec::new(), |f| changes[f..f + num].to_vec()),
+            simple: false,
+            bufidx: idx,
+            lineoff: off,
+        };
         // Detect simple cases of added lines in the end within a diff block. This has to be the last change of this diff block, and all
         // other buffers are considering this to be an addition past their last line. Other scenarios will be considered a changed line
         // instead.
         if num == 1 && change_idx == changes.len() {
             let last = &changes[changes.len() - 1];
-            let added = (0..DB_COUNT).all(|i| i == idx || d.bufs[i].is_none() || last.start_off[i] == INT_MAX);
+            let added = (0..DB_COUNT)
+                .all(|i| i == idx || d.bufs[i].is_none() || last.start_off[i] == INT_MAX);
             // Text appended to a line is not an added line. Leading white space may not be a token when ignoring white space.
             let c = &dl.changes[0];
             let line = self.buf.doc.text().line(lnum as usize - 1);
-            let lead = line.bytes().take_while(|&b| b == b' ' || b == b'\t').count() as i64;
+            let lead = line
+                .bytes()
+                .take_while(|&b| b == b' ' || b == b'\t')
+                .count() as i64;
             return added && !(c.start_off[idx] == off && c.start[idx] > lead);
         }
         false
@@ -2665,8 +3128,16 @@ impl Editor {
     /// `diff_change_parse`: the byte range of `change` in the line; whether it was added (no other buffer has it).
     fn diff_change_parse(&self, dl: &DiffLine, c: &Change) -> (bool, i64, i64) {
         let b = dl.bufidx;
-        let start = if c.start_off[b] < dl.lineoff { 0 } else { c.start[b] };
-        let end = if c.end_off[b] > dl.lineoff { INT_MAX } else { c.end[b] };
+        let start = if c.start_off[b] < dl.lineoff {
+            0
+        } else {
+            c.start[b]
+        };
+        let end = if c.end_off[b] > dl.lineoff {
+            INT_MAX
+        } else {
+            c.end[b]
+        };
         if dl.simple {
             // This is what we returned from simple inline diff. We always consider the range to be changed, rather than added for now.
             return (false, start, end);
@@ -2674,7 +3145,8 @@ impl Editor {
         // Find out whether this is an addition.
         let bufs = self.diff.borrow().bufs;
         let _ = bufs;
-        let added = (0..DB_COUNT).all(|i| i == b || (c.start[i] == c.end[i] && c.end_off[i] == c.start_off[i]));
+        let added = (0..DB_COUNT)
+            .all(|i| i == b || (c.start[i] == c.end[i] && c.end_off[i] == c.start_off[i]));
         (added, start, end)
     }
 
@@ -2731,12 +3203,17 @@ impl Editor {
         let mut at = 0;
         loop {
             let p = at as i64;
-            if n > 0 && change_index >= 0 && change_index < n - 1 && p >= dl.changes[change_index as usize + 1].start[dl.bufidx] {
+            if n > 0
+                && change_index >= 0
+                && change_index < n - 1
+                && p >= dl.changes[change_index as usize + 1].start[dl.bufidx]
+            {
                 change_index += 1;
             }
             let mut added = false;
             if n > 0 && change_index >= 0 && change_index < n {
-                (added, change_start, change_end) = self.diff_change_parse(&dl, &dl.changes[change_index as usize]);
+                (added, change_start, change_end) =
+                    self.diff_change_parse(&dl, &dl.changes[change_index as usize]);
             }
             if hlf == HLF_CHD && p >= change_start {
                 hlf = if added { HLF_TXA } else { HLF_TXD };
@@ -2744,7 +3221,10 @@ impl Editor {
             if (hlf == HLF_TXD || hlf == HLF_TXA) && p >= change_end {
                 hlf = HLF_CHD;
             }
-            let len = line[at.min(line.len())..].chars().next().map_or(1, char::len_utf8);
+            let len = line[at.min(line.len())..]
+                .chars()
+                .next()
+                .map_or(1, char::len_utf8);
             let end = (at + len).min(out.len());
             out[at..end].fill(hlf as u8);
             at += len;
@@ -2765,8 +3245,14 @@ impl Editor {
         // internally the result is cached internally.
         let cache_results = flags & ALL_INLINE_DIFF == 0;
         let lnum = lnum.max(0); // ignore type error in {lnum} arg
-        let (prev_lnum, tick, fnum, prev_flags, mut change_start, mut change_end, mut hl) = self.diffg.hl_cache;
-        if !cache_results || lnum != prev_lnum || tick != self.buf.changedtick || fnum != self.buf.id || flags != prev_flags {
+        let (prev_lnum, tick, fnum, prev_flags, mut change_start, mut change_end, mut hl) =
+            self.diffg.hl_cache;
+        if !cache_results
+            || lnum != prev_lnum
+            || tick != self.buf.changedtick
+            || fnum != self.buf.id
+            || flags != prev_flags
+        {
             // New line, buffer, change: need to get the values.
             let (_, linestatus) = self.diff_check_ls(lnum);
             if linestatus < 0 {
@@ -2789,13 +3275,25 @@ impl Editor {
                 hl = 0;
             }
             if cache_results {
-                self.diffg.hl_cache = (lnum, self.buf.changedtick, self.buf.id, flags, change_start, change_end, hl);
+                self.diffg.hl_cache = (
+                    lnum,
+                    self.buf.changedtick,
+                    self.buf.id,
+                    flags,
+                    change_start,
+                    change_end,
+                    hl,
+                );
             }
         }
         if hl == HLF_CHD || hl == HLF_TXD {
             let col = col - 1;
             if cache_results {
-                hl = if col >= change_start && col < change_end { HLF_TXD } else { HLF_CHD };
+                hl = if col >= change_start && col < change_end {
+                    HLF_TXD
+                } else {
+                    HLF_CHD
+                };
             } else {
                 hl = HLF_CHD;
                 for c in &dl.changes {
@@ -2832,14 +3330,19 @@ fn refine_inline_char(blocks: &mut Vec<Block>, linemap: &[Vec<LineMap>; DB_COUNT
                 continue;
             }
             // If the gap occurs over different lines, don't consider it
-            let (e1, e2) = (lm[(a.lnum[idx1] + a.count[idx1] - 1) as usize], lm[(n.lnum[idx1] - 1) as usize]);
+            let (e1, e2) = (
+                lm[(a.lnum[idx1] + a.count[idx1] - 1) as usize],
+                lm[(n.lnum[idx1] - 1) as usize],
+            );
             if e1.lineoff != e2.lineoff {
                 dp += 1;
                 continue;
             }
             let gap = n.lnum[idx1] - (a.lnum[idx1] + a.count[idx1]);
             if gap <= 3 {
-                let max_df_count = (0..DB_COUNT).map(|i| a.count[i] + n.count[i]).fold(0, i64::max);
+                let max_df_count = (0..DB_COUNT)
+                    .map(|i| a.count[i] + n.count[i])
+                    .fold(0, i64::max);
                 if max_df_count >= gap * 4 {
                     // Merge current block with the next one. Don't advance the pointer so we try the same merged block against the next one.
                     let n = n.clone();

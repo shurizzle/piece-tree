@@ -58,7 +58,12 @@ pub(super) fn f_getreginfo(e: &mut Editor, a: &[Value]) -> Value {
             None => return int(0),
         },
         // `v:register`.
-        None => e.vim_vars.borrow().get("register").map(|v| v.echo()).unwrap_or_default(),
+        None => e
+            .vim_vars
+            .borrow()
+            .get("register")
+            .map(|v| v.echo())
+            .unwrap_or_default(),
     };
     let regname = match name.chars().next() {
         None | Some('@') => '"',
@@ -68,14 +73,23 @@ pub(super) fn f_getreginfo(e: &mut Editor, a: &[Value]) -> Value {
     // `get_reg_contents(regname, kGRegExprSrc | kGRegList)`: the expression register gives its expression, the black hole an
     // empty line, a register that is not one or holds nothing no List.
     let contents = match regname {
-        '=' => Some(Value::list(vec![string(e.regs.expr_line.clone().unwrap_or_default())])),
+        '=' => Some(Value::list(vec![string(
+            e.regs.expr_line.clone().unwrap_or_default(),
+        )])),
         '_' => Some(Value::list(vec![string("")])),
         c if !(c.is_ascii_alphanumeric() || "\"-.:%#/*+".contains(c)) => None,
-        c => e.reg(c).map(|_| f_getreg(e, &[string(c.to_string()), int(1), int(1)])),
+        c => e
+            .reg(c)
+            .map(|_| f_getreg(e, &[string(c.to_string()), int(1), int(1)])),
     };
-    let Some(contents) = contents else { return Value::dict(d) };
+    let Some(contents) = contents else {
+        return Value::dict(d);
+    };
     d.insert("regcontents".into(), contents);
-    d.insert("regtype".into(), f_getregtype(e, &[string(regname.to_string())]));
+    d.insert(
+        "regtype".into(),
+        f_getregtype(e, &[string(regname.to_string())]),
+    );
     // `get_register_name(get_unname_register())`: `"` when nothing was written yet.
     let unnamed = e.regs.previous().unwrap_or('"');
     if regname == '"' {
@@ -118,7 +132,9 @@ pub(super) fn f_expandcmd(e: &mut Editor, a: &[Value]) -> Value {
 /// `submatch({nr} [, {list}])` (`reg_submatch`, `reg_submatch_list`): group `nr` of the match a `\=` expression or a function given
 /// to `substitute()` is evaluated for; outside one, nothing (an empty String, an empty List).
 pub(super) fn f_submatch(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(no) = e.nr_chk(&a[0]) else { return int(0) };
+    let Some(no) = e.nr_chk(&a[0]) else {
+        return int(0);
+    };
     let no = no as i32;
     if !(0..10).contains(&no) {
         e.error(format!("E935: Invalid submatch number: {no}"));
@@ -129,7 +145,11 @@ pub(super) fn f_submatch(e: &mut Editor, a: &[Value]) -> Value {
         let Some(l) = e.nr_chk(v) else { return int(0) };
         list = l != 0;
     }
-    let group = e.scripts.submatch.last().map(|m| (m.groups.get(no as usize).cloned().flatten(), m.lines));
+    let group = e
+        .scripts
+        .submatch
+        .last()
+        .map(|m| (m.groups.get(no as usize).cloned().flatten(), m.lines));
     match (group, list) {
         (Some((Some(g), _)), false) => string(g),
         (_, false) => string(""),
@@ -158,14 +178,24 @@ impl Editor {
     /// `vim_regsub_both` of a `\=` expression or a function: the replacement of match `m`, with `submatch()` giving its groups (a
     /// user function that takes an argument gets the List of the ten groups), the text and the windows locked (`textlock`). A List
     /// is its items each on a line (`typval2string` with `join_list`); None after an error (given).
-    pub(in crate::editor) fn sub_expr(&mut self, expr: &SubExpr<'_>, m: SubMatch) -> Option<String> {
-        let groups: Vec<Value> = (0..10).map(|i| string(m.groups.get(i).cloned().flatten().unwrap_or_default())).collect();
+    pub(in crate::editor) fn sub_expr(
+        &mut self,
+        expr: &SubExpr<'_>,
+        m: SubMatch,
+    ) -> Option<String> {
+        let groups: Vec<Value> = (0..10)
+            .map(|i| string(m.groups.get(i).cloned().flatten().unwrap_or_default()))
+            .collect();
         self.scripts.submatch.push(m);
         self.scripts.textlock += 1;
         let v = match expr {
             SubExpr::Src(src) => super::funcs::eval_expr_typval(self, &string(src)),
             SubExpr::Func(f) => {
-                let args = if self.takes_submatch_list(f) { vec![Value::list(groups)] } else { Vec::new() };
+                let args = if self.takes_submatch_list(f) {
+                    vec![Value::list(groups)]
+                } else {
+                    Vec::new()
+                };
                 match self.call_value(f, args, None) {
                     Ok(v) => Some(v),
                     Err(msg) => {
@@ -190,7 +220,12 @@ impl Editor {
     /// `fill_submatch_list`: the function `f` stands for takes an argument past those of its partial (a builtin always does).
     fn takes_submatch_list(&self, f: &Value) -> bool {
         let (fp, skip) = match f {
-            Value::Partial(p) => (p.func_id.and_then(|id| self.scripts.func_ids.get(&id).cloned()).or_else(|| self.find_func(&p.name)), p.args.len()),
+            Value::Partial(p) => (
+                p.func_id
+                    .and_then(|id| self.scripts.func_ids.get(&id).cloned())
+                    .or_else(|| self.find_func(&p.name)),
+                p.args.len(),
+            ),
             Value::Func(name) => (self.find_func(name), 0),
             _ => (None, 0),
         };
@@ -200,7 +235,11 @@ impl Editor {
 
     /// `get_scriptname` without the home directory made `~`: the file of script `sid`.
     fn script_path(&self, sid: usize) -> Option<String> {
-        self.scripts.ids.iter().find(|(_, id)| **id == sid).map(|(p, _)| p.display().to_string())
+        self.scripts
+            .ids
+            .iter()
+            .find(|(_, id)| **id == sid)
+            .map(|(p, _)| p.display().to_string())
     }
 }
 
@@ -215,14 +254,28 @@ pub(super) fn f_getstacktrace(e: &mut Editor, _: &[Value]) -> Value {
                 let fp = e.find_func(&f.name);
                 let (sid, sc_lnum) = fp.as_ref().map_or((0, 0), |fp| (fp.sid, fp.sc_lnum));
                 d.insert("funcref".into(), Value::Func(f.name.clone()));
-                (f.lnum + sc_lnum, if sid > 0 { e.script_path(sid).unwrap_or_default() } else { String::new() })
+                (
+                    f.lnum + sc_lnum,
+                    if sid > 0 {
+                        e.script_path(sid).unwrap_or_default()
+                    } else {
+                        String::new()
+                    },
+                )
             }
             FrameKind::Aucmd => {
                 let (sid, sc_lnum) = e.aucmd_sctx(i).unwrap_or((0, 0));
                 if !f.name.is_empty() {
                     d.insert("event".into(), Value::Str(f.name.clone()));
                 }
-                (f.lnum + sc_lnum, if sid > 0 { e.script_path(sid).unwrap_or_default() } else { String::new() })
+                (
+                    f.lnum + sc_lnum,
+                    if sid > 0 {
+                        e.script_path(sid).unwrap_or_default()
+                    } else {
+                        String::new()
+                    },
+                )
             }
             FrameKind::Except | FrameKind::Modeline => continue,
         };
@@ -246,7 +299,9 @@ pub(super) fn f_getscriptinfo(e: &mut Editor, a: &[Value]) -> Value {
                 (d.get("sid").cloned(), d.get("name").cloned())
             };
             if let Some(v) = sid_v {
-                let Some(n) = e.nr_chk(&v) else { return Value::list(Vec::new()) };
+                let Some(n) = e.nr_chk(&v) else {
+                    return Value::list(Vec::new());
+                };
                 if n <= 0 {
                     let s = e.tv_str(&v);
                     e.error(format!("E475: Invalid value for argument sid: {s}"));
@@ -262,7 +317,12 @@ pub(super) fn f_getscriptinfo(e: &mut Editor, a: &[Value]) -> Value {
             return Value::list(Vec::new());
         }
     }
-    let mut scripts: Vec<(usize, String)> = e.scripts.ids.iter().map(|(p, &id)| (id, p.display().to_string())).collect();
+    let mut scripts: Vec<(usize, String)> = e
+        .scripts
+        .ids
+        .iter()
+        .map(|(p, &id)| (id, p.display().to_string()))
+        .collect();
     scripts.sort();
     let ic = e.buf.opts.ignorecase;
     let mut out = Vec::new();
@@ -284,7 +344,13 @@ pub(super) fn f_getscriptinfo(e: &mut Editor, a: &[Value]) -> Value {
         if sid > 0 {
             let vars = e.scripts.vars.get(id).cloned().unwrap_or_default();
             d.insert("variables".into(), f_deepcopy(e, &[Value::Dict(vars)]));
-            let funcs = e.scripts.funcs.values().filter(|f| f.sid == id).map(|f| Value::Str(f.name.clone())).collect();
+            let funcs = e
+                .scripts
+                .funcs
+                .values()
+                .filter(|f| f.sid == id)
+                .map(|f| Value::Str(f.name.clone()))
+                .collect();
             d.insert("functions".into(), Value::list(funcs));
         }
         out.push(Value::dict(d));

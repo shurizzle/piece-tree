@@ -24,7 +24,9 @@ impl Editor {
     /// `one_adjust_nodel` of the remembered place for lines `first..=last` (0-based) that go (`delta` is none: a deleted range, the
     /// place goes to the line before it) or for lines added before `first` (`delta` lines).
     fn adjust_remember(&mut self, first: usize, last: usize, delta: Option<isize>, after: isize) {
-        let Some(m) = self.buf.marks.get_mut(&REMEMBER) else { return };
+        let Some(m) = self.buf.marks.get_mut(&REMEMBER) else {
+            return;
+        };
         if m.line >= first && m.line <= last {
             m.line = match delta {
                 None => {
@@ -52,13 +54,33 @@ impl Editor {
     /// `change_other_buffer_prepare` / `_restore` around `f` (`aucmd_prepbuf` / `aucmd_restbuf`): the buffer is the current one
     /// while it runs, in a window that shows it, else in the autocommand window, so marks, the undo header and the cursor of that
     /// buffer follow the change.
-    pub(in crate::editor) fn with_buffer<R>(&mut self, id: usize, f: impl FnOnce(&mut Self) -> R) -> R {
+    pub(in crate::editor) fn with_buffer<R>(
+        &mut self,
+        id: usize,
+        f: impl FnOnce(&mut Self) -> R,
+    ) -> R {
         if id == self.buf.id {
             return f(self);
         }
         // A window of the current tab page that shows it (`FOR_ALL_WINDOWS_IN_TAB(wp, curtab)`).
+        // `ctx_switch`: `_ctx_did_chdir` starts again; `ctx_restore` adds the outer one back.
+        let outer_did_chdir = std::mem::take(&mut self.ctx_did_chdir);
         if let Some(w) = self.win_list().into_iter().find(|&w| self.win_buf(w) == id) {
-            return self.with_window(w, f);
+            let entered = self.bufcwd_enter(id);
+            let r = self.with_window(w, f);
+            // `ctx_dirs_restore` without a kept directory: the global directory comes back unless a directory was changed.
+            if !self.ctx_did_chdir
+                && let Some((_, saved, _)) = &entered
+            {
+                self.globaldir = saved.clone();
+            }
+            self.bufcwd_leave(&entered);
+            // `ctx_restore`: the restored context's own directory after an explicit change.
+            if self.ctx_did_chdir {
+                self.update_cwd(true);
+            }
+            self.ctx_did_chdir |= outer_did_chdir;
+            return r;
         }
         let aw = self.aucmd_win_get();
         // The window starts at the first line with the options of the current window (`aucmd_prepbuf`).
@@ -69,6 +91,7 @@ impl Editor {
         self.windows.push(w);
         // `aucmd_prepbuf`: no local directory of the tab page and no global one while it runs, so entering it changes nothing.
         let saved_dirs = (self.tp_localdir.take(), self.globaldir.take());
+        let entered = self.bufcwd_enter(id);
         let mut aw_localdir = false;
         let r = self.with_window(aw, |e| {
             // The place the buffer remembers for a window follows the edits as a mark does and is read back from it.
@@ -86,25 +109,77 @@ impl Editor {
             aw_localdir = e.win.localdir.is_some();
             let m = e.buf.marks.remove(&REMEMBER);
             if remembered && e.buf.id == id {
-                let line = m.map_or(e.line_count() - 1, |m| m.line).min(e.line_count() - 1);
+                let line = m
+                    .map_or(e.line_count() - 1, |m| m.line)
+                    .min(e.line_count() - 1);
                 // `check_cursor_col`: a column past the end of the line goes to its last char.
                 let col = m.map_or(0, |m| e.buf.doc.text().line(line).len().min(m.col));
-                let (col, n) = (e.pos_of(e.buf.doc.text().line_to_offset(line) + col).1, e.line_chars(line));
+                let (col, n) = (
+                    e.pos_of(e.buf.doc.text().line_to_offset(line) + col).1,
+                    e.line_chars(line),
+                );
                 e.buf.last = e.offset_of((line, col.min(n.saturating_sub(1))));
             }
             r
         });
         self.windows.retain(|w| w.id != aw);
-        // `aucmd_restbuf`: a `:lcd` in the autocommand window is undone before the directories are put back.
-        if aw_localdir {
-            self.win_fix_current_dir();
+        // `ctx_localdirs_restore` with `persist`: a tab page directory set while it ran stays; the directory entered is left, then
+        // the one of the context in effect is applied after a change or a `:lcd` of the autocommand window.
+        let did_chdir = self.ctx_did_chdir;
+        let (saved_tp, saved_global) = saved_dirs;
+        if self.tp_localdir.is_none() {
+            self.tp_localdir = saved_tp;
         }
-        (self.tp_localdir, self.globaldir) = saved_dirs;
+        self.bufcwd_leave(&entered);
+        if did_chdir || aw_localdir {
+            self.update_cwd(true);
+        }
+        // The global directory a change made while it ran (the directory before the switch, `post_chdir`) is kept.
+        if !(did_chdir && saved_global.is_none() && self.globaldir.is_some()) {
+            self.globaldir = saved_global;
+        }
+        self.ctx_did_chdir |= outer_did_chdir;
         r
     }
 
+    /// `ctx_bufcwd_enter`: the `:bcd` directory of buffer `id` is entered while it is the current one in a switched context, without
+    /// `DirChanged`. Gives what `bufcwd_leave` needs: the directory before, the global one and the one entered.
+    fn bufcwd_enter(&mut self, id: usize) -> Option<(String, Option<String>, String)> {
+        let dir = self.buffer(id)?.localdir.clone()?;
+        let cwd = crate::editor::buffers::cwd()?;
+        if cwd == dir {
+            return None;
+        }
+        let saved = self.globaldir.clone();
+        if self.globaldir.is_none() {
+            self.globaldir = Some(cwd.clone());
+        }
+        let _ = std::env::set_current_dir(&dir);
+        crate::editor::buffers::forget_cwd();
+        self.shorten_fnames();
+        Some((cwd, saved, dir))
+    }
+
+    /// The end of `ctx_bufcwd_enter` (`ctx_dirs_restore`, `ctx_localdirs_restore`): back to the directory before, unless a directory
+    /// was changed while switched (`_ctx_did_chdir`) and the process is not in the one entered.
+    fn bufcwd_leave(&mut self, entered: &Option<(String, Option<String>, String)>) {
+        let Some((cwd, _, dir)) = entered else { return };
+        if self.ctx_did_chdir && crate::editor::buffers::cwd().as_deref() != Some(dir.as_str()) {
+            return;
+        }
+        let _ = std::env::set_current_dir(cwd);
+        crate::editor::buffers::forget_cwd();
+        self.shorten_fnames();
+    }
+
     /// `set_buffer_lines`: sets (or appends after) line `lnum` of `buf` to `lines`; 0 is OK, 1 is FAIL.
-    pub(in crate::editor) fn set_buffer_lines(&mut self, buf: usize, lnum_arg: i64, append: bool, lines: &Value) -> i64 {
+    pub(in crate::editor) fn set_buffer_lines(
+        &mut self,
+        buf: usize,
+        lnum_arg: i64,
+        append: bool,
+        lines: &Value,
+    ) -> i64 {
         let lnum = lnum_arg + i64::from(append);
         let Some(b) = self.buffer(buf) else { return 1 };
         if (buf != self.buf.id && b.unloaded) || lnum < 1 {
@@ -133,7 +208,11 @@ impl Editor {
             .map(|s| s.replace('\n', "\0"))
             .collect();
         self.with_buffer(buf, |e| {
-            let append_lnum = if append { lnum as usize - 1 } else { e.line_count() };
+            let append_lnum = if append {
+                lnum as usize - 1
+            } else {
+                e.line_count()
+            };
             let (mut lnum, mut ret, mut added) = (lnum, 1, 0usize);
             let (tick0, mut replaced) = (e.buf.changedtick, 0u64);
             // The lines that go below the last one are put in together: `appended_lines_mark` is called once for all of them.
@@ -191,9 +270,17 @@ impl Editor {
             if added > 0 {
                 // `appended_lines_mark` moved the marks; a cursor below the new lines goes with the text.
                 let first = lnum_arg.max(0) as usize + usize::from(!append);
-                let at = if append { lnum_arg as usize } else { first.saturating_sub(1) };
+                let at = if append {
+                    lnum_arg as usize
+                } else {
+                    first.saturating_sub(1)
+                };
                 // `appended_lines_mark` -> `changed_lines(append_lnum + 1, 0, ..)`.
-                let off = e.buf.doc.text().line_to_offset(append_lnum.min(e.line_count() - 1));
+                let off = e
+                    .buf
+                    .doc
+                    .text()
+                    .line_to_offset(append_lnum.min(e.line_count() - 1));
                 e.set_dot(off);
                 if e.win.line >= at && append {
                     e.win.line += added;
@@ -210,8 +297,16 @@ impl Editor {
 
     /// `get_buffer_lines`: lines `start..=end` of `buf` as a List, or line `start` as a String.
     fn get_buffer_lines(&self, buf: Option<usize>, start: i64, end: i64, retlist: bool) -> Value {
-        let empty = || if retlist { Value::list(Vec::new()) } else { Value::Str(String::new().into()) };
-        let Some(b) = buf.and_then(|b| self.buffer(b)).filter(|b| !b.unloaded) else { return empty() };
+        let empty = || {
+            if retlist {
+                Value::list(Vec::new())
+            } else {
+                Value::Str(String::new().into())
+            }
+        };
+        let Some(b) = buf.and_then(|b| self.buffer(b)).filter(|b| !b.unloaded) else {
+            return empty();
+        };
         if start < 0 || end < start {
             return empty();
         }
@@ -223,7 +318,11 @@ impl Editor {
             let (s, en) = (start.max(1), end.min(count));
             return Value::list((s..=en).map(|n| Value::Str(line(n).into())).collect());
         }
-        if (1..=count).contains(&start) { Value::Str(line(start).into()) } else { empty() }
+        if (1..=count).contains(&start) {
+            Value::Str(line(start).into())
+        } else {
+            empty()
+        }
     }
 }
 
@@ -258,7 +357,9 @@ pub(super) fn f_append(e: &mut Editor, a: &[Value]) -> Value {
 /// `buf_set_append_line`.
 fn buf_set_append_line(e: &mut Editor, a: &[Value], append: bool) -> Value {
     let before = e.scripts.emsg_count;
-    let Some(buf) = e.tv_get_buf(&a[0]) else { return int(1) };
+    let Some(buf) = e.tv_get_buf(&a[0]) else {
+        return int(1);
+    };
     let lnum = tv_get_lnum_buf(e, &a[1], Some(buf));
     if e.scripts.emsg_count != before {
         return int(1);
@@ -311,7 +412,9 @@ pub(super) fn f_getbufoneline(e: &mut Editor, a: &[Value]) -> Value {
 /// `deletebufline(buf, first [, last])`: 0 when the lines are gone.
 pub(super) fn f_deletebufline(e: &mut Editor, a: &[Value]) -> Value {
     let before = e.scripts.emsg_count;
-    let Some(buf) = e.tv_get_buf(&a[0]) else { return int(1) };
+    let Some(buf) = e.tv_get_buf(&a[0]) else {
+        return int(1);
+    };
     let first = tv_get_lnum_buf(e, &a[1], Some(buf));
     if e.scripts.emsg_count != before {
         return int(1);
@@ -320,7 +423,9 @@ pub(super) fn f_deletebufline(e: &mut Editor, a: &[Value]) -> Value {
         None => first,
         Some(v) => tv_get_lnum_buf(e, v, Some(buf)),
     };
-    let Some(b) = e.buffer(buf) else { return int(1) };
+    let Some(b) = e.buffer(buf) else {
+        return int(1);
+    };
     let count = b.doc.text().line_count() as i64;
     if (buf != e.buf.id && b.unloaded) || first < 1 || first > count || last < first {
         return int(1);
@@ -340,7 +445,11 @@ pub(super) fn f_deletebufline(e: &mut Editor, a: &[Value]) -> Value {
             e.buf.doc.text().line_to_offset(l + 1)
         };
         // Deleting through the last line takes the line break before the first one with it.
-        let start = if all && f > 0 { e.buf.doc.text().line_end(f - 1) } else { start };
+        let start = if all && f > 0 {
+            e.buf.doc.text().line_end(f - 1)
+        } else {
+            start
+        };
         let emptied = start == end && all && f == 0;
         e.edit_delete(start..end);
         if emptied {

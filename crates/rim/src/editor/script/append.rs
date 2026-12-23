@@ -6,7 +6,14 @@ use crate::editor::Editor;
 
 impl Editor {
     /// `ex_change`: the lines of the range go, then `:insert` takes their place.
-    pub(super) fn ex_change(&mut self, line1: usize, line2: usize, forceit: bool, arg: &str, next: &mut Option<String>) {
+    pub(super) fn ex_change(
+        &mut self,
+        line1: usize,
+        line2: usize,
+        forceit: bool,
+        arg: &str,
+        next: &mut Option<String>,
+    ) {
         // (The cursor's column is read before the lines go.)
         self.update_curswant();
         // `append_indent` of the first line comes from the first line of the range, before it goes ('!' toggles 'autoindent').
@@ -14,7 +21,9 @@ impl Editor {
         if line2 >= line1 && line2 <= self.line_count() {
             self.u_save(line1 - 1, line2 + 1);
         }
-        let first_indent = ((self.buf.opts.autoindent != forceit) && line1 >= 1 && line1 <= self.line_count()).then(|| self.indent_cols(line1));
+        let first_indent =
+            ((self.buf.opts.autoindent != forceit) && line1 >= 1 && line1 <= self.line_count())
+                .then(|| self.indent_cols(line1));
         if !self.buf.ml_empty() {
             // `ml_delete` until the range is gone or the buffer is empty.
             let last = line2.min(self.line_count());
@@ -35,10 +44,22 @@ impl Editor {
     /// `ex_append`: `long` is `append` (after `line2`), `insert` or `change` (before it). A text after `|` is the first
     /// line. The next lines come from the file or function being read; without one (`execute()`, a command line that
     /// holds newlines) from what follows the command in `next`; typed at the prompt, they are typed next.
-    pub(super) fn ex_append(&mut self, long: &str, line2: usize, forceit: bool, arg: &str, next: &mut Option<String>, change_indent: Option<usize>) {
+    pub(super) fn ex_append(
+        &mut self,
+        long: &str,
+        line2: usize,
+        forceit: bool,
+        arg: &str,
+        next: &mut Option<String>,
+        change_indent: Option<usize>,
+    ) {
         let mut arg = arg;
         let mut st = self.append_begin(long, line2, forceit, change_indent);
-        let reading = self.scripts.readers.last().is_some_and(|r| !matches!(r.base, ReaderBase::None));
+        let reading = self
+            .scripts
+            .readers
+            .last()
+            .is_some_and(|r| !matches!(r.base, ReaderBase::None));
         let typed = self.scripts.typed && next.is_none() && !reading;
         loop {
             self.append_next_indent(&mut st);
@@ -78,7 +99,11 @@ impl Editor {
     /// for commands.
     pub(super) fn ex_append_skip(&mut self, arg: &str, next: &mut Option<String>) {
         let mut arg = arg;
-        let reading = self.scripts.readers.last().is_some_and(|r| !matches!(r.base, ReaderBase::None));
+        let reading = self
+            .scripts
+            .readers
+            .last()
+            .is_some_and(|r| !matches!(r.base, ReaderBase::None));
         loop {
             // `get_append_line`.
             let theline = if let Some(rest) = arg.strip_prefix('|') {
@@ -106,7 +131,13 @@ impl Editor {
         }
     }
 
-    fn append_begin(&mut self, long: &str, line2: usize, forceit: bool, change_indent: Option<usize>) -> AppendState {
+    fn append_begin(
+        &mut self,
+        long: &str,
+        line2: usize,
+        forceit: bool,
+        change_indent: Option<usize>,
+    ) -> AppendState {
         // The `!` flag toggles 'autoindent'.
         let ai = self.buf.opts.autoindent != forceit;
         // `beginline(BL_SOL)` at the end uses the column the cursor wanted when the command started (a Tab counts to its last cell).
@@ -121,7 +152,11 @@ impl Editor {
             lnum = 0;
         }
         // The first indent comes from the line the command starts on (for `:change`, from the first line that went).
-        let append_indent = if long == "change" { change_indent } else { (ai && line2 > 0).then(|| self.indent_cols(line2.min(self.line_count()))) };
+        let append_indent = if long == "change" {
+            change_indent
+        } else {
+            (ai && line2 > 0).then(|| self.indent_cols(line2.min(self.line_count())))
+        };
         AppendState {
             long: long.to_string(),
             line2,
@@ -167,7 +202,11 @@ impl Editor {
             return true;
         }
         // Don't use autoindent if nothing was typed after it.
-        let theline = if theline.chars().nth(skipped).is_none() { "" } else { theline };
+        let theline = if theline.chars().nth(skipped).is_none() {
+            ""
+        } else {
+            theline
+        };
         if !st.did_undo {
             self.u_save(st.lnum, st.lnum + 1 + usize::from(st.empty));
             st.did_undo = true;
@@ -224,7 +263,9 @@ impl Editor {
 
     /// One line typed for `:append`; `abort` (Esc, Ctrl-C) ends the text (`getexline` gives NULL).
     pub(in crate::editor) fn append_typed_line(&mut self, line: &str, abort: bool) {
-        let Some(mut st) = self.scripts.pending_append.take() else { return };
+        let Some(mut st) = self.scripts.pending_append.take() else {
+            return;
+        };
         if abort || self.append_feed(&mut st, line) {
             self.append_finish(&st);
             return;

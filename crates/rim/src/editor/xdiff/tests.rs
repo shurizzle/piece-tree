@@ -1,7 +1,10 @@
 use super::*;
 
 fn decode_hex(h: &str) -> Vec<u8> {
-    (0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16).unwrap()).collect()
+    (0..h.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&h[i..i + 2], 16).unwrap())
+        .collect()
 }
 
 fn text(alpha: &[Vec<u8>], idx: &str) -> Vec<u8> {
@@ -31,14 +34,28 @@ fn hunks_are_neovims() {
         let alpha: Vec<Vec<u8>> = f[1].split(',').map(decode_hex).collect();
         let (a, b) = (text(&alpha, f[2]), text(&alpha, f[3]));
         let got = match diff(&a, &b, flags) {
-            Ok(h) => h.iter().map(|h| format!("{},{},{},{}", h.start_a, h.count_a, h.start_b, h.count_b)).collect::<Vec<_>>().join(";"),
+            Ok(h) => h
+                .iter()
+                .map(|h| format!("{},{},{},{}", h.start_a, h.count_a, h.start_b, h.count_b))
+                .collect::<Vec<_>>()
+                .join(";"),
             Err(DiffError) => "ERR".to_string(),
         };
         if got != f[4] {
-            bad.push(format!("case {} (line {}): flags {flags} want {} got {got}", n, n + 1, f[4]));
+            bad.push(format!(
+                "case {} (line {}): flags {flags} want {} got {got}",
+                n,
+                n + 1,
+                f[4]
+            ));
         }
     }
-    assert!(bad.is_empty(), "{} of the cases differ:\n{}", bad.len(), bad[..bad.len().min(20)].join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} of the cases differ:\n{}",
+        bad.len(),
+        bad[..bad.len().min(20)].join("\n")
+    );
 }
 
 #[test]
@@ -46,7 +63,15 @@ fn hunks_are_neovims() {
 fn empty_and_equal_texts_have_no_hunks() {
     assert_eq!(diff(b"", b"", 0), Ok(vec![]));
     assert_eq!(diff(b"a\nb\n", b"a\nb\n", HISTOGRAM_DIFF), Ok(vec![]));
-    assert_eq!(diff(b"", b"x\n", PATIENCE_DIFF), Ok(vec![Hunk { start_a: 0, count_a: 0, start_b: 0, count_b: 1 }]));
+    assert_eq!(
+        diff(b"", b"x\n", PATIENCE_DIFF),
+        Ok(vec![Hunk {
+            start_a: 0,
+            count_a: 0,
+            start_b: 0,
+            count_b: 1
+        }])
+    );
 }
 
 // The hashes are compared first everywhere, so the lines `recmatch` refuses only come with a hash

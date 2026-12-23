@@ -15,16 +15,26 @@ use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::Editor;
 use super::Mode;
-use super::mapping::{MapTable, CMDLINE, INSERT, LANGMAP, K_COMMAND, K_IGNORE, K_PLUG, K_SNR, MKey, MapBlock, NORMAL, OP_PENDING, Remap, VISUAL};
+use super::mapping::{
+    CMDLINE, INSERT, K_COMMAND, K_IGNORE, K_PLUG, K_SNR, LANGMAP, MKey, MapBlock, MapTable, NORMAL,
+    OP_PENDING, Remap, VISUAL,
+};
 use super::parse;
+use super::script::{
+    ALT, CTRL, K_S_TAB, SHIFT, key_number, simplify_key, special_codes, table_name, unsimplify_key,
+};
 use super::script::{Value, value::Enc};
-use super::script::{ALT, CTRL, K_S_TAB, SHIFT, key_number, simplify_key, special_codes, table_name, unsimplify_key};
 
 /// `K_BS`.
 const K_BS: i32 = -25195;
 
 /// The keys that are no keys of the terminal travel as `F` keys of numbers no terminal has (the wheel ones are 240 and up).
-const PSEUDO_F: [(u8, i32); 4] = [(230, K_PLUG), (231, K_SNR), (232, K_IGNORE), (233, K_COMMAND)];
+const PSEUDO_F: [(u8, i32); 4] = [
+    (230, K_PLUG),
+    (231, K_SNR),
+    (232, K_IGNORE),
+    (233, K_COMMAND),
+];
 
 /// Whether a key is one of those.
 pub(super) fn is_pseudo(ev: KeyEvent) -> bool {
@@ -38,11 +48,18 @@ const MODCHAR_BASE: u32 = 0x10_0000;
 
 /// The modifiers of a key in four bits (Shift, Ctrl, Alt, Command), and back.
 fn mods4(mods: u32) -> u32 {
-    u32::from(mods & SHIFT != 0) | u32::from(mods & CTRL != 0) << 1 | u32::from(mods & ALT != 0) << 2 | u32::from(mods & 0x80 != 0) << 3
+    u32::from(mods & SHIFT != 0)
+        | u32::from(mods & CTRL != 0) << 1
+        | u32::from(mods & ALT != 0) << 2
+        | u32::from(mods & 0x80 != 0) << 3
 }
 
 fn unmods4(n: u32) -> u32 {
-    [SHIFT, CTRL, ALT, 0x80].iter().enumerate().filter(|(i, _)| n >> i & 1 != 0).fold(0, |a, (_, m)| a | m)
+    [SHIFT, CTRL, ALT, 0x80]
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| n >> i & 1 != 0)
+        .fold(0, |a, (_, m)| a | m)
 }
 
 static CODES: std::sync::LazyLock<Vec<i32>> = std::sync::LazyLock::new(special_codes);
@@ -50,13 +67,21 @@ static CODES: std::sync::LazyLock<Vec<i32>> = std::sync::LazyLock::new(special_c
 /// The char a key is in a string, when it is not a char with no modifier (`"\<F5>"`, `"\<M-a>"`).
 pub(super) fn mkey_char(k: MKey) -> Option<char> {
     // The cursor keys and the wheel have chars of their own, the ones of registers.
-    if let Some(c) = event_of(k).filter(|ev| ev.modifiers.is_empty()).and_then(parse::key_char).filter(|&c| is_old_key_char(c)) {
+    if let Some(c) = event_of(k)
+        .filter(|ev| ev.modifiers.is_empty())
+        .and_then(parse::key_char)
+        .filter(|&c| is_old_key_char(c))
+    {
         return Some(c);
     }
     if k.code >= 0 {
         let c = u32::try_from(k.code).ok().filter(|&c| c < 256)?;
         let m = mods4(k.mods);
-        return if m == 0 { char::from_u32(c) } else { char::from_u32(MODCHAR_BASE + m * 256 + c) };
+        return if m == 0 {
+            char::from_u32(c)
+        } else {
+            char::from_u32(MODCHAR_BASE + m * 256 + c)
+        };
     }
     let i = CODES.binary_search(&k.code).ok()?;
     char::from_u32(SPECIAL_BASE + u32::try_from(i).ok()? * 16 + mods4(k.mods))
@@ -71,15 +96,23 @@ fn is_old_key_char(c: char) -> bool {
 pub(super) fn char_mkey(c: char) -> Option<MKey> {
     let u = c as u32;
     if is_old_key_char(c) {
-        return parse::text_keys(&c.to_string()).first().map(|&ev| mkey_of(ev));
+        return parse::text_keys(&c.to_string())
+            .first()
+            .map(|&ev| mkey_of(ev));
     }
     if (MODCHAR_BASE..MODCHAR_BASE + 16 * 256).contains(&u) {
         let n = u - MODCHAR_BASE;
-        return Some(MKey { code: i32::try_from(n % 256).ok()?, mods: unmods4(n / 256) });
+        return Some(MKey {
+            code: i32::try_from(n % 256).ok()?,
+            mods: unmods4(n / 256),
+        });
     }
     if (SPECIAL_BASE..SPECIAL_BASE + 16 * CODES.len() as u32).contains(&u) {
         let n = u - SPECIAL_BASE;
-        return Some(MKey { code: *CODES.get(usize::try_from(n / 16).ok()?)?, mods: unmods4(n % 16) });
+        return Some(MKey {
+            code: *CODES.get(usize::try_from(n / 16).ok()?)?,
+            mods: unmods4(n % 16),
+        });
     }
     None
 }
@@ -88,13 +121,21 @@ pub(super) fn char_mkey(c: char) -> Option<MKey> {
 /// there are some.
 pub(super) fn key_bytes(k: MKey) -> Vec<u8> {
     let mut v = Vec::new();
-    let m = [(SHIFT, 0x02u8), (CTRL, 0x04), (ALT, 0x08), (0x80, 0x80)].iter().filter(|(b, _)| k.mods & b != 0).fold(0, |a, (_, x)| a | x);
+    let m = [(SHIFT, 0x02u8), (CTRL, 0x04), (ALT, 0x08), (0x80, 0x80)]
+        .iter()
+        .filter(|(b, _)| k.mods & b != 0)
+        .fold(0, |a, (_, x)| a | x);
     if m != 0 {
         v.extend([0x80, 0xfc, m]);
     }
     match k.code {
         c if c < 0 => v.extend([0x80, (-c & 0xff) as u8, ((-c >> 8) & 0xff) as u8]),
-        c => v.extend(char::from_u32(c as u32).map(|c| c.to_string()).unwrap_or_default().bytes()),
+        c => v.extend(
+            char::from_u32(c as u32)
+                .map(|c| c.to_string())
+                .unwrap_or_default()
+                .bytes(),
+        ),
     }
     v
 }
@@ -133,7 +174,11 @@ pub(super) struct TKey {
 /// The key a terminal gave, as a mapping sees it (`<C-A>` is the char 1, `<S-Left>` is `K_S_LEFT`).
 pub(super) fn mkey_of(ev: KeyEvent) -> MKey {
     let m = ev.modifiers;
-    let mut mods = if m.contains(KeyModifiers::ALT) { ALT } else { 0 };
+    let mut mods = if m.contains(KeyModifiers::ALT) {
+        ALT
+    } else {
+        0
+    };
     let plain = |code: i32, mods: u32| MKey { code, mods };
     let special = |name: &str, mut mods: u32| {
         if m.contains(KeyModifiers::SHIFT) {
@@ -173,13 +218,24 @@ pub(super) fn mkey_of(ev: KeyEvent) -> MKey {
         // The wheel keys of `parse.rs`: the direction, and no modifier, Shift or Ctrl.
         KeyCode::Function(n) if n >= parse::WHEEL_KEY => {
             let i = n - parse::WHEEL_KEY;
-            let name = ["ScrollWheelUp", "ScrollWheelDown", "ScrollWheelLeft", "ScrollWheelRight"][usize::from(i % 4)];
+            let name = [
+                "ScrollWheelUp",
+                "ScrollWheelDown",
+                "ScrollWheelLeft",
+                "ScrollWheelRight",
+            ][usize::from(i % 4)];
             let mut mods = mods;
             mods |= [0, SHIFT, CTRL][usize::from(i / 4).min(2)];
             let code = simplify_key(key_number(name).unwrap_or(0), &mut mods);
             plain(code, mods)
         }
-        KeyCode::Function(n) if PSEUDO_F.iter().any(|&(f, _)| f == n) => plain(PSEUDO_F.iter().find(|&&(f, _)| f == n).map_or(0, |&(_, c)| c), 0),
+        KeyCode::Function(n) if PSEUDO_F.iter().any(|&(f, _)| f == n) => plain(
+            PSEUDO_F
+                .iter()
+                .find(|&&(f, _)| f == n)
+                .map_or(0, |&(_, c)| c),
+            0,
+        ),
         KeyCode::Function(n) => special(&format!("F{n}"), mods),
         _ => plain(0, mods),
     }
@@ -187,7 +243,11 @@ pub(super) fn mkey_of(ev: KeyEvent) -> MKey {
 
 /// What a command gets for a key of a mapping; none for the keys that are not keys of the terminal.
 pub(super) fn event_of(k: MKey) -> Option<KeyEvent> {
-    let alt = if k.mods & ALT != 0 { KeyModifiers::ALT } else { KeyModifiers::NONE };
+    let alt = if k.mods & ALT != 0 {
+        KeyModifiers::ALT
+    } else {
+        KeyModifiers::NONE
+    };
     if k.code >= 0 {
         let c = char::from_u32(k.code as u32)?;
         let mut m = alt;
@@ -207,15 +267,25 @@ pub(super) fn event_of(k: MKey) -> Option<KeyEvent> {
     match k.code {
         K_BS => return Some(KeyEvent::new(KeyCode::Backspace, alt)),
         K_S_TAB => return Some(KeyEvent::new(KeyCode::BackTab, KeyModifiers::SHIFT | alt)),
-        K_SNR | K_PLUG | K_IGNORE | K_COMMAND => return PSEUDO_F.iter().find(|&&(_, c)| c == k.code).map(|&(f, _)| KeyEvent::new(KeyCode::Function(f), KeyModifiers::NONE)),
+        K_SNR | K_PLUG | K_IGNORE | K_COMMAND => {
+            return PSEUDO_F
+                .iter()
+                .find(|&&(_, c)| c == k.code)
+                .map(|&(f, _)| KeyEvent::new(KeyCode::Function(f), KeyModifiers::NONE));
+        }
         _ => {}
     }
     let mut mods = k.mods;
     let base = unsimplify_key(k.code, &mut mods);
     let name = table_name(base)?;
-    let shift_ctrl = [(SHIFT, KeyModifiers::SHIFT), (CTRL, KeyModifiers::CONTROL)].iter().filter(|(m, _)| mods & m != 0).fold(alt, |a, (_, m)| a | *m);
+    let shift_ctrl = [(SHIFT, KeyModifiers::SHIFT), (CTRL, KeyModifiers::CONTROL)]
+        .iter()
+        .filter(|(m, _)| mods & m != 0)
+        .fold(alt, |a, (_, m)| a | *m);
     if let Some(dir) = name.strip_prefix("ScrollWheel") {
-        let d = ["Up", "Down", "Left", "Right"].iter().position(|&x| x == dir)? as u8;
+        let d = ["Up", "Down", "Left", "Right"]
+            .iter()
+            .position(|&x| x == dir)? as u8;
         let m = if mods & SHIFT != 0 {
             1
         } else if mods & CTRL != 0 {
@@ -223,7 +293,10 @@ pub(super) fn event_of(k: MKey) -> Option<KeyEvent> {
         } else {
             0
         };
-        return Some(KeyEvent::new(KeyCode::Function(parse::WHEEL_KEY + 4 * m + d), alt));
+        return Some(KeyEvent::new(
+            KeyCode::Function(parse::WHEEL_KEY + 4 * m + d),
+            alt,
+        ));
     }
     let code = match name.to_ascii_lowercase().as_str() {
         "up" | "xup" | "kup" => KeyCode::Up,
@@ -239,19 +312,43 @@ pub(super) fn event_of(k: MKey) -> Option<KeyEvent> {
         "bs" => KeyCode::Backspace,
         "tab" => KeyCode::Tab,
         "kenter" => KeyCode::Enter,
-        f => KeyCode::Function(f.strip_prefix('f').or_else(|| f.strip_prefix("xf"))?.parse().ok()?),
+        f => KeyCode::Function(
+            f.strip_prefix('f')
+                .or_else(|| f.strip_prefix("xf"))?
+                .parse()
+                .ok()?,
+        ),
     };
     Some(KeyEvent::new(code, shift_ctrl))
 }
 
 /// The text of keys in an expression (`<expr>`): chars as they are, the others as `mkey_char` gives them.
 fn keys_text(keys: &[MKey]) -> String {
-    keys.iter().map(|&k| if k.code >= 0 && k.mods == 0 { char::from_u32(k.code as u32).unwrap_or('\u{fffd}') } else { mkey_char(k).unwrap_or('\u{fffd}') }).collect()
+    keys.iter()
+        .map(|&k| {
+            if k.code >= 0 && k.mods == 0 {
+                char::from_u32(k.code as u32).unwrap_or('\u{fffd}')
+            } else {
+                mkey_char(k).unwrap_or('\u{fffd}')
+            }
+        })
+        .collect()
 }
 
 /// The keys of a string: the ones `text_keys` knows, and the chars as they are.
 fn text_mkeys(s: &str) -> Vec<TKey> {
-    parse::text_keys(s).into_iter().map(|ev| TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: false, mapped: true, paste: false, silent: false }).collect()
+    parse::text_keys(s)
+        .into_iter()
+        .map(|ev| TKey {
+            ev: Some(ev),
+            key: mkey_of(ev),
+            remap: Remap::Yes,
+            typed: false,
+            mapped: true,
+            paste: false,
+            silent: false,
+        })
+        .collect()
 }
 
 /// A command in Normal or Visual mode that waits for one more char (`f`, `r`, `"`, `g`, `z`, `di`...): the char is not mapped
@@ -279,10 +376,21 @@ fn wants_char(pending: &str) -> bool {
     let motion = |m: &str| {
         let m = m.trim_start_matches(|c: char| c.is_ascii_digit());
         let mut it = m.chars();
-        matches!((it.next(), it.next()), (Some('f' | 'F' | 't' | 'T' | '\'' | '`' | 'g' | 'z' | '[' | ']' | 'i' | 'a' | '"'), None))
+        matches!(
+            (it.next(), it.next()),
+            (
+                Some('f' | 'F' | 't' | 'T' | '\'' | '`' | 'g' | 'z' | '[' | ']' | 'i' | 'a' | '"'),
+                None
+            )
+        )
     };
     match c {
-        'f' | 'F' | 't' | 'T' | 'r' | 'm' | '\'' | '`' | '@' | 'q' | '[' | ']' | 'Z' | 'g' | 'z' if rest.is_empty() => true,
+        'f' | 'F' | 't' | 'T' | 'r' | 'm' | '\'' | '`' | '@' | 'q' | '[' | ']' | 'Z' | 'g'
+        | 'z'
+            if rest.is_empty() =>
+        {
+            true
+        }
         'd' | 'c' | 'y' | '<' | '>' | '!' => motion(&rest),
         'g' if matches!(rest.chars().next(), Some('u' | 'U' | '~')) => motion(&rest[1..]),
         'z' if rest.starts_with('f') => motion(&rest[1..]),
@@ -301,9 +409,22 @@ impl Editor {
         if go && self.key_depth == 0 {
             self.tb_run_pushed();
         }
-        let go = if go && self.key_depth == 0 && !self.scripts.feedq.is_empty() && self.scripts.depth == 0 { self.run_feedq() } else { go };
+        let go = if go
+            && self.key_depth == 0
+            && !self.scripts.feedq.is_empty()
+            && self.scripts.depth == 0
+        {
+            self.run_feedq()
+        } else {
+            go
+        };
         // `open_cmdwin_event`: deferred until the typeahead is done.
-        if go && self.key_depth == 0 && self.cmdwin_pending.is_some() && self.tb.is_empty() && self.scripts.feedq.is_empty() {
+        if go
+            && self.key_depth == 0
+            && self.cmdwin_pending.is_some()
+            && self.tb.is_empty()
+            && self.scripts.feedq.is_empty()
+        {
             self.run_cmdwin_pending();
             if !self.scripts.feedq.is_empty() && self.scripts.depth == 0 {
                 return self.run_feedq();
@@ -322,9 +443,15 @@ impl Editor {
             while i < q.len() && go {
                 // The keys of a call go together, so a mapping sees them all.
                 let (noremap, typed) = (q[i].1, q[i].2);
-                let n = q[i..].iter().take_while(|k| (k.1, k.2) == (noremap, typed)).count();
+                let n = q[i..]
+                    .iter()
+                    .take_while(|k| (k.1, k.2) == (noremap, typed))
+                    .count();
                 let keys: Vec<KeyEvent> = q[i..i + n].iter().map(|k| k.0).collect();
-                let outer = mem::replace(&mut self.input_remap, if noremap { Remap::None } else { Remap::Yes });
+                let outer = mem::replace(
+                    &mut self.input_remap,
+                    if noremap { Remap::None } else { Remap::Yes },
+                );
                 go = self.feed_keys(&keys, typed, false);
                 self.input_remap = outer;
                 i += n;
@@ -334,11 +461,25 @@ impl Editor {
     }
 
     fn key_in(&mut self, key: KeyEvent) -> bool {
-        if self.tb.is_empty() && self.maps.is_empty() && self.buf.maps.is_empty() && self.abbrs.is_empty() && self.buf.abbrs.is_empty() && !is_pseudo(key) {
+        if self.tb.is_empty()
+            && self.maps.is_empty()
+            && self.buf.maps.is_empty()
+            && self.abbrs.is_empty()
+            && self.buf.abbrs.is_empty()
+            && !is_pseudo(key)
+        {
             return self.key_exec(key);
         }
         let typed = !self.replaying && self.macro_depth == 0 && !self.mapped_exec;
-        self.tb.push_back(TKey { ev: Some(key), key: mkey_of(key), remap: self.input_remap, typed, mapped: false, paste: false, silent: false });
+        self.tb.push_back(TKey {
+            ev: Some(key),
+            key: mkey_of(key),
+            remap: self.input_remap,
+            typed,
+            mapped: false,
+            paste: false,
+            silent: false,
+        });
         self.drain(false, false)
     }
 
@@ -348,7 +489,11 @@ impl Editor {
         // `:lmap` mappings are used while the input of the buffer says so (`Ctrl+^`).
         let o = &self.buf.opts;
         let lang_insert = o.iminsert == 1;
-        let lang_search = (if o.imsearch == -1 { o.iminsert } else { o.imsearch }) == 1;
+        let lang_search = (if o.imsearch == -1 {
+            o.iminsert
+        } else {
+            o.imsearch
+        }) == 1;
         if self.insert_pending.is_some() || self.line_pending.is_some() {
             return None;
         }
@@ -357,8 +502,14 @@ impl Editor {
             Mode::Normal if wants_char(&self.pending) => lang_insert.then_some(LANGMAP),
             Mode::Normal if parse::op_pending(&self.pending) => Some(OP_PENDING),
             Mode::Normal => Some(NORMAL),
-            Mode::Visual(_) if wants_char(&self.pending) || self.pending.ends_with(['i', 'a']) => lang_insert.then_some(LANGMAP),
-            Mode::Visual(_) => Some(if self.select { super::mapping::SELECT } else { VISUAL }),
+            Mode::Visual(_) if wants_char(&self.pending) || self.pending.ends_with(['i', 'a']) => {
+                lang_insert.then_some(LANGMAP)
+            }
+            Mode::Visual(_) => Some(if self.select {
+                super::mapping::SELECT
+            } else {
+                VISUAL
+            }),
             Mode::Insert => Some(INSERT | if lang_insert { LANGMAP } else { 0 }),
             Mode::Search(_) => Some(CMDLINE | if lang_search { LANGMAP } else { 0 }),
             Mode::Command(_) if self.input_line.as_ref().is_some_and(|i| i.no_mapping) => None,
@@ -371,19 +522,28 @@ impl Editor {
     /// `handle_mapping`: what the keys at the head of the typeahead are. `timed_out`: a mapping that is only started is not
     /// waited for.
     pub(super) fn match_front(&self, timed_out: bool) -> Front {
-        let Some(first) = self.tb.front().copied() else { return Front::Pass };
+        let Some(first) = self.tb.front().copied() else {
+            return Front::Pass;
+        };
         // A key that no mapping may take, except a `<Plug>` one: that is what `<Plug>` is for.
         if first.remap == Remap::None && first.key.code != K_PLUG {
             return Front::Pass;
         }
-        let Some(mode) = self.map_state() else { return Front::Pass };
+        let Some(mode) = self.map_state() else {
+            return Front::Pass;
+        };
         // `at_ins_compl_key`: a key of the mode of Ctrl+X is not mapped.
         if first.ev.is_some_and(|ev| self.at_ins_compl_key(ev)) {
             return Front::Pass;
         }
         // `no_zero_mapping`: a `0` that goes on a count is not a key to map.
         let no_zero = matches!(self.mode, Mode::Normal | Mode::Visual(_)) && {
-            let run: String = self.pending.chars().rev().take_while(char::is_ascii_digit).collect();
+            let run: String = self
+                .pending
+                .chars()
+                .rev()
+                .take_while(char::is_ascii_digit)
+                .collect();
             !run.is_empty() && !run.ends_with('0')
         };
         // Language mappings come first when they are in use; the others are looked at when none of them takes the keys.
@@ -404,7 +564,11 @@ impl Editor {
         for table in [&self.buf.maps, &self.maps] {
             for mp in table.bucket(mode, first.key) {
                 // `:lmap` mappings are for what is typed.
-                if mp.lhs[0] != first.key || mp.mode & mode == 0 || (no_zero && mp.lhs[0] == MKey::ch('0')) || (mp.mode & mode == LANGMAP && first.mapped) {
+                if mp.lhs[0] != first.key
+                    || mp.mode & mode == 0
+                    || (no_zero && mp.lhs[0] == MKey::ch('0'))
+                    || (mp.mode & mode == LANGMAP && first.mapped)
+                {
                     continue;
                 }
                 let keylen = mp.lhs.len();
@@ -416,7 +580,10 @@ impl Editor {
                     continue;
                 }
                 // A key that no mapping may take, or that only the mappings of a script may.
-                if self.tb.iter().take(mlen).any(|t| (t.remap == Remap::None && mp.lhs[0].code != K_PLUG) || (t.remap == Remap::Script && mp.lhs[0].code != K_SNR)) {
+                if self.tb.iter().take(mlen).any(|t| {
+                    (t.remap == Remap::None && mp.lhs[0].code != K_PLUG)
+                        || (t.remap == Remap::Script && mp.lhs[0].code != K_SNR)
+                }) {
                     continue;
                 }
                 if keylen > tb_len {
@@ -443,7 +610,10 @@ impl Editor {
         // The line of `input()` that has its answer leaves the keys after it to the command that called it.
         while !self.tb.is_empty() && !self.input_line.as_ref().is_some_and(|i| i.result.is_some()) {
             // `may_sync_undo`: a typed key syncs undo; in Insert mode only after a cursor key.
-            if self.tb.front().is_some_and(|t| t.typed) && self.mode == Mode::Insert && self.arrow_used {
+            if self.tb.front().is_some_and(|t| t.typed)
+                && self.mode == Mode::Insert
+                && self.arrow_used
+            {
                 self.u_sync(false);
             }
             let front = self.match_front(timed_out);
@@ -451,7 +621,9 @@ impl Editor {
             match front {
                 Front::Wait => {
                     let o = &self.buf.opts;
-                    self.map_deadline = o.timeout.then(|| Instant::now() + Duration::from_millis(o.timeoutlen.max(0) as u64));
+                    self.map_deadline = o.timeout.then(|| {
+                        Instant::now() + Duration::from_millis(o.timeoutlen.max(0) as u64)
+                    });
                     break;
                 }
                 Front::Expand(mp, len) => self.expand(&mp, len),
@@ -481,7 +653,8 @@ impl Editor {
             }
         }
         // `insert_check` before the first key of Insert mode: 'autocomplete' from the char before the cursor.
-        if self.tb.is_empty() && mem::take(&mut self.ins_just_started) && self.mode == Mode::Insert {
+        if self.tb.is_empty() && mem::take(&mut self.ins_just_started) && self.mode == Mode::Insert
+        {
             self.ins_compl_init_get_longest();
             self.may_trigger_autocomplete(None);
         }
@@ -495,9 +668,17 @@ impl Editor {
             return Abbr::No;
         }
         let Some(ev) = t.ev else { return Abbr::No };
-        let ctrl_rsb = (matches!(ev.code, KeyCode::Char(']' | '5')) && ev.modifiers.contains(KeyModifiers::CONTROL)) || ev.code == KeyCode::Char('\x1d');
+        let ctrl_rsb = (matches!(ev.code, KeyCode::Char(']' | '5'))
+            && ev.modifiers.contains(KeyModifiers::CONTROL))
+            || ev.code == KeyCode::Char('\x1d');
         // `Ctrl+]` after `Ctrl+X` is the completion of tags (`ins_compl_prep`, then `docomplete` of `insert_handle_key`).
-        if ctrl_rsb && self.mode == Mode::Insert && matches!(self.compl.mode, super::insexpand::Cx::NotDefinedYet | super::insexpand::Cx::Tags) {
+        if ctrl_rsb
+            && self.mode == Mode::Insert
+            && matches!(
+                self.compl.mode,
+                super::insexpand::Cx::NotDefinedYet | super::insexpand::Cx::Tags
+            )
+        {
             return Abbr::No;
         }
         let (state, before, mincol) = match &self.mode {
@@ -506,7 +687,11 @@ impl Editor {
                 let start = text.line_to_offset(self.win.line);
                 let before = text.slice(start..self.offset()).into_owned();
                 // The word has to be typed in this insert, on the line it began.
-                let min = self.abbr_min.or(self.ins_start).filter(|p| p.0 == self.win.line).map_or(0, |p| self.line_byte(p.0, p.1));
+                let min = self
+                    .abbr_min
+                    .or(self.ins_start)
+                    .filter(|p| p.0 == self.win.line)
+                    .map_or(0, |p| self.line_byte(p.0, p.1));
                 (INSERT, before, min)
             }
             Mode::Command(_) | Mode::Search(_) => {
@@ -515,7 +700,9 @@ impl Editor {
             }
             _ => return Abbr::No,
         };
-        let plain = !ev.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
+        let plain = !ev
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
         let kw = self.buf.opts.kw;
         let keyword = |c: char| super::wordclass::iswordc(c, &kw);
         // What ends a word: a char that is not a keyword one; in Insert mode also `<Esc>`, `<CR>`, `<Tab>` and `Ctrl+O`; `Ctrl+]` always.
@@ -524,14 +711,19 @@ impl Editor {
             _ => false,
         };
         let control = ctrl_rsb
-            || (state == INSERT && (matches!(ev.code, KeyCode::Escape | KeyCode::Tab) || (ev.code == KeyCode::Char('o') && ev.modifiers.contains(KeyModifiers::CONTROL))))
+            || (state == INSERT
+                && (matches!(ev.code, KeyCode::Escape | KeyCode::Tab)
+                    || (ev.code == KeyCode::Char('o')
+                        && ev.modifiers.contains(KeyModifiers::CONTROL))))
             || ev.code == KeyCode::Enter;
         if !printable && !control {
             return Abbr::No;
         }
         // The word before the cursor: with a keyword char last, the chars of its kind; with another one last, anything but a blank.
         let chars: Vec<(usize, char)> = before.char_indices().collect();
-        let Some(&(_, last)) = chars.last() else { return Abbr::No };
+        let Some(&(_, last)) = chars.last() else {
+            return Abbr::No;
+        };
         let non_id = !keyword(last);
         // An abbreviation that ends in a char that is no keyword one only waits for a key that is no char to type.
         if non_id && printable {
@@ -557,18 +749,46 @@ impl Editor {
         let found = [&self.buf.abbrs, &self.abbrs]
             .into_iter()
             .flat_map(MapTable::iter_all)
-            .find(|mp| mp.mode & state != 0 && mp.lhs.len() == word.len() && mp.lhs.iter().zip(&word).all(|(k, &c)| k.mods == 0 && k.code == c as i32))
+            .find(|mp| {
+                mp.mode & state != 0
+                    && mp.lhs.len() == word.len()
+                    && mp
+                        .lhs
+                        .iter()
+                        .zip(&word)
+                        .all(|(k, &c)| k.mods == 0 && k.code == c as i32)
+            })
             .cloned();
-        let Some(mp) = found else { return if ctrl_rsb { Abbr::Swallow } else { Abbr::No } };
+        let Some(mp) = found else {
+            return if ctrl_rsb { Abbr::Swallow } else { Abbr::No };
+        };
         let rhs: Vec<TKey> = if mp.expr {
-            self.vim_vars.borrow_mut().insert("char".into(), Value::Str(match ev.code { KeyCode::Char(c) => c.to_string(), _ => String::new() }.as_str().into()));
+            self.vim_vars.borrow_mut().insert(
+                "char".into(),
+                Value::Str(
+                    match ev.code {
+                        KeyCode::Char(c) => c.to_string(),
+                        _ => String::new(),
+                    }
+                    .as_str()
+                    .into(),
+                ),
+            );
             self.scripts.textlock += 1;
             self.scripts.expr_map_lock += 1;
-            let res = self.eval(&keys_text(&mp.rhs)).and_then(|v| self.str_chk(&v).ok_or_else(String::new));
+            let res = self
+                .eval(&keys_text(&mp.rhs))
+                .and_then(|v| self.str_chk(&v).ok_or_else(String::new));
             self.scripts.textlock -= 1;
             self.scripts.expr_map_lock -= 1;
             match res {
-                Ok(s) => text_mkeys(&s).into_iter().map(|t| TKey { silent: mp.silent, ..t }).collect(),
+                Ok(s) => text_mkeys(&s)
+                    .into_iter()
+                    .map(|t| TKey {
+                        silent: mp.silent,
+                        ..t
+                    })
+                    .collect(),
                 Err(e) => {
                     if !e.is_empty() {
                         self.error(e);
@@ -577,11 +797,40 @@ impl Editor {
                 }
             }
         } else {
-            mp.rhs.iter().map(|&k| TKey { ev: event_of(k), key: k, remap: mp.noremap, typed: false, mapped: true, paste: false, silent: mp.silent }).collect()
+            mp.rhs
+                .iter()
+                .map(|&k| TKey {
+                    ev: event_of(k),
+                    key: k,
+                    remap: mp.noremap,
+                    typed: false,
+                    mapped: true,
+                    paste: false,
+                    silent: mp.silent,
+                })
+                .collect()
         };
-        let bs = TKey { ev: Some(KeyCode::Backspace.into()), key: MKey { code: K_BS, mods: 0 }, remap: Remap::None, typed: false, mapped: true, paste: false, silent: false };
+        let bs = TKey {
+            ev: Some(KeyCode::Backspace.into()),
+            key: MKey {
+                code: K_BS,
+                mods: 0,
+            },
+            remap: Remap::None,
+            typed: false,
+            mapped: true,
+            paste: false,
+            silent: false,
+        };
         let mut put: Vec<TKey> = vec![bs; word.len()];
-        put.extend(rhs.into_iter().map(|k| TKey { remap: if mp.noremap == Remap::None { Remap::None } else { k.remap }, ..k }));
+        put.extend(rhs.into_iter().map(|k| TKey {
+            remap: if mp.noremap == Remap::None {
+                Remap::None
+            } else {
+                k.remap
+            },
+            ..k
+        }));
         let trigger_kept = !ctrl_rsb;
         if trigger_kept {
             put.push(*t);
@@ -626,7 +875,13 @@ impl Editor {
             self.scripts.textlock -= 1;
             self.scripts.expr_map_lock -= 1;
             match res {
-                Ok(s) => text_mkeys(&s).into_iter().map(|t| TKey { silent: mp.silent, ..t }).collect(),
+                Ok(s) => text_mkeys(&s)
+                    .into_iter()
+                    .map(|t| TKey {
+                        silent: mp.silent,
+                        ..t
+                    })
+                    .collect(),
                 Err(e) => {
                     if !e.is_empty() {
                         self.error(e);
@@ -635,31 +890,75 @@ impl Editor {
                 }
             }
         } else {
-            mp.rhs.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false, silent: mp.silent }).collect()
+            mp.rhs
+                .iter()
+                .map(|&k| TKey {
+                    ev: event_of(k),
+                    key: k,
+                    remap,
+                    typed: false,
+                    mapped: true,
+                    paste: false,
+                    silent: mp.silent,
+                })
+                .collect()
         };
         // A right side that starts with the left one (`:map a ax`) does not map that start again.
         let same = !mp.expr && mp.rhs.len() >= len && mp.rhs[..len] == mp.lhs[..];
         for (i, t) in keys.into_iter().enumerate() {
-            self.tb.insert(i, TKey { remap: if same && i < len { Remap::None } else { remap }, ..t });
+            self.tb.insert(
+                i,
+                TKey {
+                    remap: if same && i < len { Remap::None } else { remap },
+                    ..t
+                },
+            );
         }
     }
 
     /// `ins_char_typebuf`: a char goes in front of the typeahead, as typed when the key that made it was.
     pub(super) fn ins_char_typebuf(&mut self, ev: KeyEvent) {
-        self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::Yes, typed: self.key_typed, mapped: false, paste: false, silent: false });
+        self.tb.push_front(TKey {
+            ev: Some(ev),
+            key: mkey_of(ev),
+            remap: Remap::Yes,
+            typed: self.key_typed,
+            mapped: false,
+            paste: false,
+            silent: false,
+        });
     }
 
     /// `typeahead_noflush`: a key kept for the next command though the command was interrupted (`:` at `-- More --`): no mapping
     /// takes it, and it runs as soon as the command is done.
     pub(super) fn typeahead_noflush(&mut self, ev: KeyEvent) {
-        self.tb.push_front(TKey { ev: Some(ev), key: mkey_of(ev), remap: Remap::None, typed: true, mapped: false, paste: false, silent: false });
+        self.tb.push_front(TKey {
+            ev: Some(ev),
+            key: mkey_of(ev),
+            remap: Remap::None,
+            typed: true,
+            mapped: false,
+            paste: false,
+            silent: false,
+        });
         self.tb_pushed = true;
     }
 
     /// `ins_typebuf` with `nottyped`: keys a menu item gives go in front of the typeahead, run when the command that is running is done.
     pub(super) fn ins_typebuf(&mut self, keys: &[MKey], remap: Remap) {
         for (i, &k) in keys.iter().enumerate() {
-            self.tb.insert(i, TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false, silent: false });
+            self.tb.insert(
+                i,
+                TKey {
+                    ev: event_of(k),
+                    key: k,
+                    remap,
+                    typed: false,
+                    mapped: true,
+                    paste: false,
+                    silent: false,
+                },
+            );
         }
         self.tb_pushed = true;
     }
@@ -669,7 +968,15 @@ impl Editor {
     pub(super) fn typeahead_from_terminal(&mut self) {
         while let Some(Some(ev)) = self.poll_input(false) {
             self.poll_input(true);
-            self.tb.push_back(TKey { ev: Some(ev), key: mkey_of(ev), remap: self.input_remap, typed: true, mapped: false, paste: false, silent: false });
+            self.tb.push_back(TKey {
+                ev: Some(ev),
+                key: mkey_of(ev),
+                remap: self.input_remap,
+                typed: true,
+                mapped: false,
+                paste: false,
+                silent: false,
+            });
             self.tb_pushed = true;
         }
     }
@@ -702,12 +1009,27 @@ impl Editor {
             self.mode = Mode::Normal;
         }
         let saved = self.tb_save(remap);
-        self.tb.extend(keys.iter().map(|&k| TKey { ev: event_of(k), key: k, remap, typed: false, mapped: true, paste: false, silent: false }));
+        self.tb.extend(keys.iter().map(|&k| TKey {
+            ev: event_of(k),
+            key: k,
+            remap,
+            typed: false,
+            mapped: true,
+            paste: false,
+            silent: false,
+        }));
         self.drain(true, true);
         self.tb_flush();
         if self.mode != Mode::Normal && !matches!(self.mode, Mode::Visual(_)) {
-            let cmdline = matches!(self.mode, Mode::Command(_) | Mode::Search(_) | Mode::Expr(_));
-            self.key_exec(if cmdline { KeyEvent::new(KeyCode::Char('c'), crate::keys::KeyModifiers::CONTROL) } else { KeyCode::Escape.into() });
+            let cmdline = matches!(
+                self.mode,
+                Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
+            );
+            self.key_exec(if cmdline {
+                KeyEvent::new(KeyCode::Char('c'), crate::keys::KeyModifiers::CONTROL)
+            } else {
+                KeyCode::Escape.into()
+            });
         }
         self.tb_restore(saved, false);
         self.pending.clear();
@@ -729,7 +1051,8 @@ impl Editor {
 
     /// Gives a key to the editor.
     fn run_tkey(&mut self, t: TKey) -> bool {
-        let ev = t.ev.filter(|_| !matches!(t.key.code, K_PLUG | K_SNR | K_IGNORE | K_COMMAND));
+        let ev =
+            t.ev.filter(|_| !matches!(t.key.code, K_PLUG | K_SNR | K_IGNORE | K_COMMAND));
         let Some(ev) = ev else {
             // The callback of a mapping made by Lua, native in rim.
             if t.key.code == super::mapping::K_LUA {
@@ -769,10 +1092,25 @@ impl Editor {
             // mode: `insert_special`, `put_on_cmdline`; `:call <SID>F()<CR>` is how a mapping calls a function of its script), and an error key
             // (`nv_error`) in the other modes.
             if t.key.code == K_PLUG || t.key.code == K_SNR {
-                if matches!(self.mode, Mode::Insert | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)) {
-                    let name = if t.key.code == K_PLUG { "<Plug>" } else { "<SNR>" };
+                if matches!(
+                    self.mode,
+                    Mode::Insert | Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
+                ) {
+                    let name = if t.key.code == K_PLUG {
+                        "<Plug>"
+                    } else {
+                        "<SNR>"
+                    };
                     for c in name.chars() {
-                        let typed = TKey { ev: Some(KeyCode::Char(c).into()), key: MKey::ch(c), remap: Remap::None, typed: false, mapped: true, paste: false, silent: false };
+                        let typed = TKey {
+                            ev: Some(KeyCode::Char(c).into()),
+                            key: MKey::ch(c),
+                            remap: Remap::None,
+                            typed: false,
+                            mapped: true,
+                            paste: false,
+                            silent: false,
+                        };
                         if !self.run_tkey(typed) {
                             return false;
                         }
@@ -797,7 +1135,20 @@ impl Editor {
         let go = self.key_exec(ev);
         self.mapped_exec = outer;
         // A key that moves the cursor in Insert mode starts the text anew (`start_arrow`): an abbreviation cannot begin before it.
-        if self.mode == Mode::Insert && at != (self.win.line, self.win.col) && matches!(ev.code, KeyCode::Left | KeyCode::Right | KeyCode::Up | KeyCode::Down | KeyCode::Home | KeyCode::End | KeyCode::PageUp | KeyCode::PageDown) {
+        if self.mode == Mode::Insert
+            && at != (self.win.line, self.win.col)
+            && matches!(
+                ev.code,
+                KeyCode::Left
+                    | KeyCode::Right
+                    | KeyCode::Up
+                    | KeyCode::Down
+                    | KeyCode::Home
+                    | KeyCode::End
+                    | KeyCode::PageUp
+                    | KeyCode::PageDown
+            )
+        {
             self.abbr_min = Some((self.win.line, self.win.col));
         } else if self.mode != Mode::Insert {
             self.abbr_min = None;
@@ -814,7 +1165,11 @@ impl Editor {
 
     /// Puts the typeahead aside while keys of a macro, `:normal` or `.` run: they are the first ones, what waited comes after them.
     pub(super) fn tb_save(&mut self, remap: Remap) -> (VecDeque<TKey>, Remap, Option<Instant>) {
-        (mem::take(&mut self.tb), mem::replace(&mut self.input_remap, remap), self.map_deadline.take())
+        (
+            mem::take(&mut self.tb),
+            mem::replace(&mut self.input_remap, remap),
+            self.map_deadline.take(),
+        )
     }
 
     /// Keys of `:normal`, `feedkeys()` and a register, all at once: a mapping sees the keys after its first one as Neovim does,
@@ -827,14 +1182,25 @@ impl Editor {
             in_paste |= ev == KeyCode::Function(parse::PASTE_START_KEY).into();
             let paste = in_paste;
             in_paste &= ev != KeyCode::Function(parse::PASTE_END_KEY).into();
-            TKey { ev: Some(ev), key: mkey_of(ev), remap: if paste { Remap::None } else { remap }, typed, mapped: !typed, paste, silent: false }
+            TKey {
+                ev: Some(ev),
+                key: mkey_of(ev),
+                remap: if paste { Remap::None } else { remap },
+                typed,
+                mapped: !typed,
+                paste,
+                silent: false,
+            }
         }));
         self.drain(flush, flush)
     }
 
     /// Whether any mapping is defined: the keys of a command are fed to `key` one by one when none is.
     pub(super) fn has_maps(&self) -> bool {
-        !self.maps.is_empty() || !self.buf.maps.is_empty() || !self.abbrs.is_empty() || !self.buf.abbrs.is_empty()
+        !self.maps.is_empty()
+            || !self.buf.maps.is_empty()
+            || !self.abbrs.is_empty()
+            || !self.buf.abbrs.is_empty()
     }
 
     /// The keys given so far are all there is: a mapping that was only started is not waited for.
@@ -844,7 +1210,11 @@ impl Editor {
 
     /// The end of `tb_save`. `flush`: the keys that were given are all there will be (`:normal`): a mapping that was only started
     /// is not waited for. Else the start of a mapping stays in front of the typeahead that was put aside.
-    pub(super) fn tb_restore(&mut self, saved: (VecDeque<TKey>, Remap, Option<Instant>), flush: bool) {
+    pub(super) fn tb_restore(
+        &mut self,
+        saved: (VecDeque<TKey>, Remap, Option<Instant>),
+        flush: bool,
+    ) {
         if flush {
             self.drain(true, true);
         }
@@ -861,7 +1231,11 @@ impl Editor {
     /// What 'showcmd' shows: the keys of the command that waits, and the typed ones that wait for the rest of a mapping.
     pub(super) fn showcmd_text(&self) -> String {
         // Visual mode with nothing typed or waiting: the size of the area.
-        if matches!(self.mode, Mode::Visual(_)) && self.pending.is_empty() && self.tb.iter().all(|t| t.mapped) && self.rest.is_empty() {
+        if matches!(self.mode, Mode::Visual(_))
+            && self.pending.is_empty()
+            && self.tb.iter().all(|t| t.mapped)
+            && self.rest.is_empty()
+        {
             return self.visual_size();
         }
         let mut s = self.pending.clone();
@@ -927,7 +1301,12 @@ impl Editor {
         while use_tb && self.tb.front().is_some_and(|t| t.key.code == K_IGNORE) {
             self.tb.pop_front();
         }
-        while self.scripts.feedq.first().is_some_and(|&(ev, _, _)| mkey_of(ev).code == K_IGNORE) {
+        while self
+            .scripts
+            .feedq
+            .first()
+            .is_some_and(|&(ev, _, _)| mkey_of(ev).code == K_IGNORE)
+        {
             self.scripts.feedq.remove(0);
         }
         if let Some(t) = self.tb.front().copied().filter(|_| use_tb)
@@ -984,7 +1363,9 @@ impl Editor {
         if self.input_waiting {
             return true;
         }
-        let Some(mut w) = self.waiter.take() else { return false };
+        let Some(mut w) = self.waiter.take() else {
+            return false;
+        };
         let got = w(self, dur);
         self.waiter = Some(w);
         got
@@ -1005,7 +1386,11 @@ impl Editor {
     pub fn keycode_wait(&self) -> Option<Duration> {
         let o = &self.buf.opts;
         let ms = if o.ttimeout {
-            if o.ttimeoutlen >= 0 { o.ttimeoutlen } else { o.timeoutlen }
+            if o.ttimeoutlen >= 0 {
+                o.ttimeoutlen
+            } else {
+                o.timeoutlen
+            }
         } else if o.timeout {
             o.timeoutlen
         } else {
@@ -1016,7 +1401,8 @@ impl Editor {
 
     /// The time left before a mapping that is only started is given up.
     pub fn map_wait(&self) -> Option<Duration> {
-        self.map_deadline.map(|d| d.saturating_duration_since(Instant::now()))
+        self.map_deadline
+            .map(|d| d.saturating_duration_since(Instant::now()))
     }
 
     /// `'timeoutlen'` is over: the keys that were waiting for the rest of a mapping are run as they are. True when it was so.
@@ -1160,7 +1546,10 @@ mod tests {
         for c in "qaxq".chars() {
             key(&mut e, c);
         }
-        assert_eq!((text(&e), e.regs.get('a').map(|r| r.text.clone())), ("def\n".into(), Some("x".into())));
+        assert_eq!(
+            (text(&e), e.regs.get('a').map(|r| r.text.clone())),
+            ("def\n".into(), Some("x".into()))
+        );
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic")]
@@ -1249,9 +1638,18 @@ mod tests {
             assert_eq!(mkey_of(back), k, "{ev:?}");
         }
         // A key that is no key of a terminal travels as an `F` key of a number no terminal has.
-        assert!(event_of(MKey { code: K_PLUG, mods: 0 }).is_some_and(is_pseudo));
+        assert!(
+            event_of(MKey {
+                code: K_PLUG,
+                mods: 0
+            })
+            .is_some_and(is_pseudo)
+        );
         assert!(wants_char("g"));
-        assert_eq!([wants_char("d"), wants_char("df"), wants_char("3\"")], [false, true, true]);
+        assert_eq!(
+            [wants_char("d"), wants_char("df"), wants_char("3\"")],
+            [false, true, true]
+        );
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic")]
@@ -1275,15 +1673,52 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe editor logic")]
     #[test]
     fn a_key_that_is_no_char_is_a_char_of_a_string_and_back() {
-        for k in [MKey { code: -12651, mods: 0 }, MKey { code: 'a' as i32, mods: ALT }, MKey { code: K_S_TAB, mods: 0 }, MKey { code: 'é' as i32, mods: 0 }, MKey { code: -27755, mods: CTRL | SHIFT }, MKey { code: 'x' as i32, mods: CTRL | ALT }] {
+        for k in [
+            MKey {
+                code: -12651,
+                mods: 0,
+            },
+            MKey {
+                code: 'a' as i32,
+                mods: ALT,
+            },
+            MKey {
+                code: K_S_TAB,
+                mods: 0,
+            },
+            MKey {
+                code: 'é' as i32,
+                mods: 0,
+            },
+            MKey {
+                code: -27755,
+                mods: CTRL | SHIFT,
+            },
+            MKey {
+                code: 'x' as i32,
+                mods: CTRL | ALT,
+            },
+        ] {
             let c = mkey_char(k).unwrap_or_else(|| panic!("{k:?}"));
             if k.code < 0 || k.mods != 0 {
                 assert_eq!(char_mkey(c), Some(k), "{k:?}");
             }
         }
         // The bytes Neovim has for `<M-a>` and `<F5>`.
-        assert_eq!(key_bytes(MKey { code: 'a' as i32, mods: ALT }), [0x80, 0xfc, 0x08, b'a']);
-        assert_eq!(key_bytes(MKey { code: -(i32::from(b'k') + (i32::from(b'5') << 8)), mods: 0 }), [0x80, b'k', b'5']);
+        assert_eq!(
+            key_bytes(MKey {
+                code: 'a' as i32,
+                mods: ALT
+            }),
+            [0x80, 0xfc, 0x08, b'a']
+        );
+        assert_eq!(
+            key_bytes(MKey {
+                code: -(i32::from(b'k') + (i32::from(b'5') << 8)),
+                mods: 0
+            }),
+            [0x80, b'k', b'5']
+        );
     }
 
     #[cfg_attr(miri, ignore = "safe editor logic")]
@@ -1404,7 +1839,17 @@ mod tests {
         let mut e = ed("abc\n");
         // Made at the start, with no message of their own.
         assert_eq!(e.msgs.list().0, "");
-        for (lhs, mode, rhs) in [("Y", "n", "y$"), ("&", "n", ":&&<CR>"), ("<C-W>", "i", "<C-G>u<C-W>"), ("<C-U>", "i", "<C-G>u<C-U>"), ("@", "x", "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'")] {
+        for (lhs, mode, rhs) in [
+            ("Y", "n", "y$"),
+            ("&", "n", ":&&<CR>"),
+            ("<C-W>", "i", "<C-G>u<C-W>"),
+            ("<C-U>", "i", "<C-G>u<C-U>"),
+            (
+                "@",
+                "x",
+                "mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'",
+            ),
+        ] {
             e.command(&format!("let g:r = maparg('{lhs}', '{mode}')"));
             e.command("echo g:r");
             assert_eq!(e.msg(), rhs, "{lhs}");

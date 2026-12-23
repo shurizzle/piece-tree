@@ -14,9 +14,15 @@ enum Op {
     /// `%i`: the first two parameters grow by one.
     Inc,
     /// `%d` and its widths: print the number; `zero` pads with zeros, `width` the least digits.
-    Print { width: usize, zero: bool },
+    Print {
+        width: usize,
+        zero: bool,
+    },
     Char,
-    Hex { upper: bool, width: usize },
+    Hex {
+        upper: bool,
+        width: usize,
+    },
     Octal,
     Bin(Bin),
     Not,
@@ -112,7 +118,8 @@ impl Program {
                     ops.push(Op::Const(i32::from(ch)));
                     i += 2;
                 }
-                b'+' | b'-' | b'*' | b'/' | b'm' | b'&' | b'|' | b'^' | b'=' | b'>' | b'<' | b'A' | b'O' => {
+                b'+' | b'-' | b'*' | b'/' | b'm' | b'&' | b'|' | b'^' | b'=' | b'>' | b'<'
+                | b'A' | b'O' => {
                     flush!();
                     ops.push(Op::Bin(match c {
                         b'+' => Bin::Add,
@@ -140,7 +147,10 @@ impl Program {
                 }
                 b'?' => {
                     flush!();
-                    conds.push(Cond { ends: Vec::new(), next: None });
+                    conds.push(Cond {
+                        ends: Vec::new(),
+                        next: None,
+                    });
                 }
                 b't' => {
                     flush!();
@@ -191,7 +201,10 @@ impl Program {
                     }
                     ops.push(match ch {
                         b'd' => Op::Print { width, zero },
-                        b'x' => Op::Hex { upper: false, width },
+                        b'x' => Op::Hex {
+                            upper: false,
+                            width,
+                        },
                         b'X' => Op::Hex { upper: true, width },
                         b'o' => Op::Octal,
                         _ => return None,
@@ -252,7 +265,11 @@ impl Program {
                 Op::Char => out.push(pop!() as u8),
                 Op::Hex { upper, width } => {
                     let v = pop!();
-                    let _ = if *upper { write!(out, "{v:0width$X}") } else { write!(out, "{v:0width$x}") };
+                    let _ = if *upper {
+                        write!(out, "{v:0width$X}")
+                    } else {
+                        write!(out, "{v:0width$x}")
+                    };
                 }
                 Op::Octal => {
                     let v = pop!();
@@ -316,7 +333,8 @@ mod tests {
     fn by_crate(s: &[u8], params: &[i32]) -> Vec<u8> {
         let params: Vec<Parameter> = params.iter().map(|&n| Parameter::Number(n)).collect();
         let mut out = Vec::new();
-        s.expand(&mut out, &params, &mut Context::default()).expect("the crate expands it");
+        s.expand(&mut out, &params, &mut Context::default())
+            .expect("the crate expands it");
         out
     }
 
@@ -355,7 +373,11 @@ mod tests {
             for a in [0, 1, 2, 7, 8, 15, 16, 17, 100, 255, 256, 1000] {
                 for b in [0, 3, 49, 99, 255] {
                     let params = [a, b, a ^ b, 1, 0, a & 1, 0, b & 1, a & 3];
-                    assert_eq!(by_program(s.as_bytes(), &params), by_crate(s.as_bytes(), &params), "{s:?} {params:?}");
+                    assert_eq!(
+                        by_program(s.as_bytes(), &params),
+                        by_crate(s.as_bytes(), &params),
+                        "{s:?} {params:?}"
+                    );
                     seen += 1;
                 }
             }
@@ -367,20 +389,45 @@ mod tests {
     #[test]
     fn what_a_machine_has_is_the_same_either_way() {
         // The strings of the entries of the machine's terminfo database, where there is one: each that compiles gives what the crate does.
-        let names = ["xterm-256color", "xterm", "tmux-256color", "screen-256color", "linux", "xterm-kitty", "alacritty", "wezterm", "vt100", "rxvt"];
+        let names = [
+            "xterm-256color",
+            "xterm",
+            "tmux-256color",
+            "screen-256color",
+            "linux",
+            "xterm-kitty",
+            "alacritty",
+            "wezterm",
+            "vt100",
+            "rxvt",
+        ];
         let mut compared = 0;
         for name in names {
-            let Ok(db) = terminfo::Database::from_name(name) else { continue };
-            for cap in ["cup", "csr", "sgr", "setaf", "setab", "smglr", "il", "dl", "ech", "cuf", "cub", "cud", "cuu", "hpa", "vpa", "Smulx", "Ss", "setrgbf", "setrgbb"] {
-                let Some(terminfo::Value::String(s)) = db.raw(cap) else { continue };
-                let Some(prog) = Program::compile(s) else { continue };
+            let Ok(db) = terminfo::Database::from_name(name) else {
+                continue;
+            };
+            for cap in [
+                "cup", "csr", "sgr", "setaf", "setab", "smglr", "il", "dl", "ech", "cuf", "cub",
+                "cud", "cuu", "hpa", "vpa", "Smulx", "Ss", "setrgbf", "setrgbb",
+            ] {
+                let Some(terminfo::Value::String(s)) = db.raw(cap) else {
+                    continue;
+                };
+                let Some(prog) = Program::compile(s) else {
+                    continue;
+                };
                 for a in [0, 1, 9, 17, 200] {
                     let params = [a, a + 2, 4, 0, 1, 0, 1, 0, a & 1];
                     let mut out = Vec::new();
                     prog.run(&params, &mut out);
                     // A string with padding (`$<5>`) is the crate's own.
                     if !s.windows(2).any(|w| w == b"$<") {
-                        assert_eq!(out, by_crate(s, &params), "{name} {cap} {:?}", String::from_utf8_lossy(s));
+                        assert_eq!(
+                            out,
+                            by_crate(s, &params),
+                            "{name} {cap} {:?}",
+                            String::from_utf8_lossy(s)
+                        );
                         compared += 1;
                     }
                 }
@@ -393,7 +440,17 @@ mod tests {
     #[cfg_attr(miri, ignore = "safe logic of terminfo strings; no unsafe of rim")]
     #[test]
     fn what_is_not_done_is_left_to_the_crate() {
-        for s in ["\x1b]12;%p1%s\x07", "%Pa%ga%d", "%p1%l%d", "%?%p1%tx", "%p1%t", "%e", "%;", "%p0%d", "%{12"] {
+        for s in [
+            "\x1b]12;%p1%s\x07",
+            "%Pa%ga%d",
+            "%p1%l%d",
+            "%?%p1%tx",
+            "%p1%t",
+            "%e",
+            "%;",
+            "%p0%d",
+            "%{12",
+        ] {
             assert!(Program::compile(s.as_bytes()).is_none(), "{s:?}");
         }
         assert!(Program::compile(b"plain\x1b[m").is_some());

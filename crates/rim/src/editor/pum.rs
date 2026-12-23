@@ -5,8 +5,7 @@
 //! `'completeopt'` `popup` and a menu of an external UI, when someone needs them: `docs/reference/limitations.md`
 
 use super::{
-    Editor, Mode, graphemes,
-    highlight as hl,
+    Editor, Mode, graphemes, highlight as hl,
     render::{Span, Style, str_width},
     screen::plane,
     script::Value,
@@ -58,7 +57,16 @@ const PUM_DEF_HEIGHT: i32 = 10;
 
 /// `vim_strsize`: a control char, a Tab too, is two cells (`^I`).
 fn cells(s: &str) -> i32 {
-    let w: usize = s.chars().map(|c| if c == '\t' { 2 } else { graphemes::transchar(c).map_or_else(|| char_cells(c), |t| t.len()) }).sum();
+    let w: usize = s
+        .chars()
+        .map(|c| {
+            if c == '\t' {
+                2
+            } else {
+                graphemes::transchar(c).map_or_else(|| char_cells(c), |t| t.len())
+            }
+        })
+        .sum();
     i32::try_from(w).unwrap_or(i32::MAX)
 }
 
@@ -104,7 +112,14 @@ impl Editor {
     }
 
     /// `pum_compute_vertical_placement` for a window: `pum_row` and `pum_height`.
-    fn pum_compute_vertical_placement(&mut self, size: i32, pum_win_row: i32, above_row: i32, below_row: i32, border: i32) {
+    fn pum_compute_vertical_placement(
+        &mut self,
+        size: i32,
+        pum_win_row: i32,
+        above_row: i32,
+        below_row: i32,
+        border: i32,
+    ) {
         let p_ph = i32::try_from(self.buf.opts.pumheight).unwrap_or(0);
         let cmdline_row = self.screen.h as i32;
         // Figure out the size and position of the pum.
@@ -114,7 +129,9 @@ impl Editor {
         }
         let row;
         // Put the pum below "pum_win_row" if possible. If there are few lines decide on where there is more room.
-        if pum_win_row + 2 + border >= below_row - height && pum_win_row - above_row > (below_row - above_row) / 2 {
+        if pum_win_row + 2 + border >= below_row - height
+            && pum_win_row - above_row > (below_row - above_row) / 2
+        {
             // pum above "pum_win_row"
             self.pum.above = true;
             // Leave two lines of context if possible.
@@ -144,7 +161,8 @@ impl Editor {
             self.pum.above = false;
             // Leave three lines of context if possible.
             self.validate_cheight();
-            let cline_visible_offset = (self.win.view.cline_row + self.win.view.cline_height - self.win.wrow) as i32;
+            let cline_visible_offset =
+                (self.win.view.cline_row + self.win.view.cline_height - self.win.wrow) as i32;
             let context_lines = 3.min(cline_visible_offset);
             row = pum_win_row + context_lines;
             height = (below_row - row).min(size);
@@ -183,7 +201,11 @@ impl Editor {
         let max_col = (self.screen.w as i32).max(0);
         let desired = self.pum.base_width + self.pum.kind_width + self.pum.extra_width;
         let rl = self.pum.rl;
-        let mut available = if rl { cursor_col - self.pum.scrollbar + 1 - border } else { max_col - cursor_col - self.pum.scrollbar - border };
+        let mut available = if rl {
+            cursor_col - self.pum.scrollbar + 1 - border
+        } else {
+            max_col - cursor_col - self.pum.scrollbar - border
+        };
         // Align pum with "cursor_col".
         self.pum.col = cursor_col;
         if self.set_pum_width_aligned_with_cursor(desired, available) {
@@ -203,7 +225,11 @@ impl Editor {
         if available > p_pw {
             // Truncate beyond 'pum_width'.
             self.pum.width = p_pw + 1;
-            self.pum.col = if rl { self.pum.width + self.pum.scrollbar + border } else { max_col - self.pum.width - self.pum.scrollbar - border };
+            self.pum.col = if rl {
+                self.pum.width + self.pum.scrollbar + border
+            } else {
+                max_col - self.pum.width - self.pum.scrollbar - border
+            };
             return;
         }
         // Not enough room anywhere, use what we have.
@@ -230,7 +256,12 @@ impl Editor {
         // Close the floating preview window if 'selected' is -1, indicating a return to the original state. It is also closed when the
         // selected item has no corresponding info item.
         if self.cot() & super::insexpand::COT_POPUP != 0
-            && (n < 0 || self.pum.items.get(n as usize).is_none_or(|i| i.info.is_none()))
+            && (n < 0
+                || self
+                    .pum
+                    .items
+                    .get(n as usize)
+                    .is_none_or(|i| i.info.is_none()))
             && let Some(wp) = self.win_float_find_preview()
             && let Some(mut c) = self.window_by_id(wp).map(|w| w.config.clone())
         {
@@ -300,7 +331,8 @@ impl Editor {
         let use_float = self.cot() & super::insexpand::COT_POPUP != 0;
         // `block_autocmds()` for the float.
         let saved = use_float.then(|| self.au_event_disable_all());
-        let resized = self.pum_preview_in(info, n, prev_selected, repeat, save, pvh, height, use_float);
+        let resized =
+            self.pum_preview_in(info, n, prev_selected, repeat, save, pvh, height, use_float);
         if let Some(old) = saved {
             self.au_event_restore(old);
         }
@@ -308,7 +340,17 @@ impl Editor {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn pum_preview_in(&mut self, info: &str, n: i32, prev_selected: i32, repeat: i32, save: usize, pvh: i64, height: i64, use_float: bool) -> bool {
+    fn pum_preview_in(
+        &mut self,
+        info: &str,
+        n: i32,
+        prev_selected: i32,
+        repeat: i32,
+        save: usize,
+        pvh: i64,
+        height: i64,
+        use_float: bool,
+    ) -> bool {
         let mut resized = false;
         if !use_float {
             resized = self.prepare_tagpreview(height);
@@ -321,7 +363,12 @@ impl Editor {
             return resized;
         }
         let o = &self.buf.opts;
-        let ok = if !resized && self.buf_nwindows() == 1 && self.buf.path.is_none() && o.buftype == "nofile" && o.bufhidden.starts_with('w') {
+        let ok = if !resized
+            && self.buf_nwindows() == 1
+            && self.buf.path.is_none()
+            && o.buftype == "nofile"
+            && o.bufhidden.starts_with('w')
+        {
             // Already a "wipeout" buffer, make it empty.
             true
         } else if self.enew(false, false, false).is_ok() {
@@ -351,7 +398,10 @@ impl Editor {
             }
             (self.win.line, self.win.col) = (0, 0);
             // adjust floating window by actually height and max info text width
-            if use_float && !self.pum_adjust_info_position(max_info_width) && self.win_list().contains(&save) {
+            if use_float
+                && !self.pum_adjust_info_position(max_info_width)
+                && self.win_list().contains(&save)
+            {
                 self.win_enter(save);
             }
             if self.win.id != save && self.win_list().contains(&save) {
@@ -401,7 +451,9 @@ impl Editor {
         let right_extra = self.cols as i32 - col;
         let left_extra = self.pum.col - 2;
         let max_extra = right_extra.max(left_extra);
-        let Some(mut c) = self.window_by_id(wp).map(|w| w.config.clone()) else { return false };
+        let Some(mut c) = self.window_by_id(wp).map(|w| w.config.clone()) else {
+            return false;
+        };
         // Close info window if there's insufficient space
         if max_extra < 10 {
             if let Some(w) = self.window_mut_any(wp) {
@@ -417,7 +469,11 @@ impl Editor {
         } else {
             // either width is enough just use the biggest one.
             c.width = i64::from(max_extra);
-            c.col = f64::from(if right_extra > left_extra { col - 1 } else { self.pum.col - max_extra - 1 });
+            c.col = f64::from(if right_extra > left_extra {
+                col - 1
+            } else {
+                self.pum.col - max_extra - 1
+            });
         }
         c.anchor = 0;
         // `plines_m_win` at the new width.
@@ -455,7 +511,14 @@ impl Editor {
             self.edit_replace(0..len, &lines.join("\n"));
         }
         self.buf.opts.modifiable = false;
-        (lines.len(), lines.iter().map(|l| self.str_cells(l, 0)).max().unwrap_or(0))
+        (
+            lines.len(),
+            lines
+                .iter()
+                .map(|l| self.str_cells(l, 0))
+                .max()
+                .unwrap_or(0),
+        )
     }
 
     /// `pum_display` for Insert mode: the menu with `items`, `selected` is the one that is selected (-1: none), under the start
@@ -468,7 +531,10 @@ impl Editor {
         self.validate_cursor();
         // The cell of the start of the completed text (the cursor goes there while the menu is placed).
         let keep = self.win.col;
-        let line_col = self.line_col(self.win.line, col.min(self.buf.doc.text().line(self.win.line).len()));
+        let line_col = self.line_col(
+            self.win.line,
+            col.min(self.buf.doc.text().line(self.win.line).len()),
+        );
         self.set_col(line_col);
         self.validate_cursor();
         let n_items = items.len();
@@ -484,17 +550,26 @@ impl Editor {
             // Mark the pum as visible already here.
             self.pum.visible = true;
             // `pum_rl`: with 'rightleft' the menu is anchored to the cell the word starts in, counted from the right edge of the window.
-            let view_width = self.win_box(self.win.id).map_or(self.screen.w as i32, |b| b.2 as i32);
+            let view_width = self
+                .win_box(self.win.id)
+                .map_or(self.screen.w as i32, |b| b.2 as i32);
             self.pum.rl = self.win.opts.rightleft;
             self.pum.win_end = wx + view_width;
-            let cursor_col = if self.pum.rl { wx + view_width - wcol - 1 } else { wcol + wx };
+            let cursor_col = if self.pum.rl {
+                wx + view_width - wcol - 1
+            } else {
+                wcol + wx
+            };
             let pum_win_row = wrow + wy;
             let (mut above_row, mut below_row) = (0, (self.screen.h as i32).max(wy + view_height));
             // The menu does not go over the preview window.
             if let Some(pv) = self.preview_win()
                 && let Some((_, r)) = self.win_rects().into_iter().find(|(id, _)| *id == pv)
             {
-                let (row, rows) = (r.y as i32, self.window_by_id(pv).map_or(0, |w| w.rows as i32));
+                let (row, rows) = (
+                    r.y as i32,
+                    self.window_by_id(pv).map_or(0, |w| w.rows as i32),
+                );
                 if row < wy {
                     above_row = row + rows;
                 } else if row > wy + view_height {
@@ -578,51 +653,102 @@ impl Editor {
         let o = &self.buf.opts;
         let border = super::options::parse_border(&o.pumborder).flatten();
         let shadow = border.as_ref().is_some_and(|b| b.shadow);
-        let (width, height, size) = (p.width.max(0) as usize, p.height.max(0) as usize, p.size.max(1) as usize);
+        let (width, height, size) = (
+            p.width.max(0) as usize,
+            p.height.max(0) as usize,
+            p.size.max(1) as usize,
+        );
         // The column left of the menu is a blank when there is room; a border is one more column on each side (none on the left of a
         // shadow), the scroll bar is one more on the right (the right border's, with a border).
-        let extra_space = if p.rl { p.col < p.win_end - 1 } else { p.col > 0 };
+        let extra_space = if p.rl {
+            p.col < p.win_end - 1
+        } else {
+            p.col > 0
+        };
         let mut col_off = usize::from(extra_space);
         // With 'rightleft' the grid is the row mirrored: the menu ends at the cell of the word (and one more for the blank), the scroll bar
         // is on its left.
-        let left = if p.rl { (p.col - (width as i32 - 1) - p.scrollbar).max(0) as usize } else { (p.col.max(0) as usize).saturating_sub(col_off) };
+        let left = if p.rl {
+            (p.col - (width as i32 - 1) - p.scrollbar).max(0) as usize
+        } else {
+            (p.col.max(0) as usize).saturating_sub(col_off)
+        };
         let drawn_border = border.is_some() && !shadow;
         if drawn_border {
             col_off += 1;
         }
-        let chars: Vec<String> = border.as_ref().map(|b| b.chars().to_vec()).unwrap_or_default();
+        let chars: Vec<String> = border
+            .as_ref()
+            .map(|b| b.chars().to_vec())
+            .unwrap_or_default();
         let scroll_range = (size - height.min(size)) as i64;
         let first = i64::from(p.first).min(scroll_range).max(0);
         let (thumb_pos, thumb_height) = if p.scrollbar != 0 && scroll_range > 0 {
             let th = (height * height / size).max(1) as i64;
-            ((first * (height as i64 - th) + scroll_range / 2) / scroll_range, th)
+            (
+                (first * (height as i64 - th) + scroll_range / 2) / scroll_range,
+                th,
+            )
         } else {
             (0, 1)
         };
         // `pum_compute_text_attrs`: the leader inside the word, unless the match groups look like the plain ones.
         let env = o.env();
         let ui = hl::Ui::new(&self.hl_groups, env);
-        let env_alt = hl::Env { gui: !env.gui, ..env };
+        let env_alt = hl::Env {
+            gui: !env.gui,
+            ..env
+        };
         let ui_alt = hl::Ui::new(&self.hl_groups, env_alt);
         let leader = self.compl.leader_or_orig();
         let plain = |g: &str| self.hl_groups.style(g, env);
-        let matching = !leader.is_empty() && (plain("PmenuMatch") != plain("Pmenu") || plain("PmenuMatchSel") != plain("PmenuSel"));
+        let matching = !leader.is_empty()
+            && (plain("PmenuMatch") != plain("Pmenu")
+                || plain("PmenuMatchSel") != plain("PmenuSel"));
         // An item's own group (`abbr_hlgroup`, `kind_hlgroup`), in both color planes; a group that is not there or sets nothing is none.
         let user = |name: &Option<String>| {
             let n = name.as_deref()?;
-            let (a, b) = (plain(n)?, self.hl_groups.style(n, env_alt).unwrap_or_default());
+            let (a, b) = (
+                plain(n)?,
+                self.hl_groups.style(n, env_alt).unwrap_or_default(),
+            );
             (a != hl::Style::default() || b != hl::Style::default()).then_some((a, b))
         };
-        let over = |s: Style, u: (hl::Style, hl::Style)| Style::Dual(Self::pum_base_style(&ui, s).combine(u.0), Self::pum_base_style(&ui_alt, s).combine(u.1));
+        let over = |s: Style, u: (hl::Style, hl::Style)| {
+            Style::Dual(
+                Self::pum_base_style(&ui, s).combine(u.0),
+                Self::pum_base_style(&ui_alt, s).combine(u.1),
+            )
+        };
         // `pum_align_order`: the order of the parts (`'completeitemalign'`).
-        let order: [usize; 3] = if o.cia_flags == 0 { [0, 1, 2] } else { [(o.cia_flags / 100) as usize, (o.cia_flags / 10 % 10) as usize, (o.cia_flags % 10) as usize] };
-        let widths = [p.base_width.max(0) as usize, p.kind_width.max(0) as usize, p.extra_width.max(0) as usize];
+        let order: [usize; 3] = if o.cia_flags == 0 {
+            [0, 1, 2]
+        } else {
+            [
+                (o.cia_flags / 100) as usize,
+                (o.cia_flags / 10 % 10) as usize,
+                (o.cia_flags % 10) as usize,
+            ]
+        };
+        let widths = [
+            p.base_width.max(0) as usize,
+            p.kind_width.max(0) as usize,
+            p.extra_width.max(0) as usize,
+        ];
         let basic_width = widths[order[0]];
         let last_isabbr = order[2] == 0;
         let (top, border_attr_row) = (usize::from(drawn_border), Style::PmenuBorder);
         let mut out = Vec::new();
         let y0 = p.row.max(0) as usize;
-        let total = width + usize::from(extra_space) + if drawn_border { 2 } else if p.scrollbar != 0 { 1 } else { 0 };
+        let total = width
+            + usize::from(extra_space)
+            + if drawn_border {
+                2
+            } else if p.scrollbar != 0 {
+                1
+            } else {
+                0
+            };
         let put = |row: &mut Cells, c: &str, st: Style| {
             if !c.is_empty() {
                 row.put(c, st);
@@ -645,7 +771,11 @@ impl Editor {
             let Some(item) = p.items.get(idx) else { break };
             let mut abbr_cells: Vec<usize> = Vec::new();
             let sel = i64::from(p.selected) == idx as i64;
-            let (word, kind, extra) = if sel { (Style::PmenuSel, Style::PmenuKindSel, Style::PmenuExtraSel) } else { (Style::Pmenu, Style::PmenuKind, Style::PmenuExtra) };
+            let (word, kind, extra) = if sel {
+                (Style::PmenuSel, Style::PmenuKindSel, Style::PmenuExtraSel)
+            } else {
+                (Style::Pmenu, Style::PmenuKind, Style::PmenuExtra)
+            };
             let styles = [word, kind, extra];
             let mut row = Cells::default();
             if drawn_border {
@@ -654,7 +784,11 @@ impl Editor {
             if extra_space {
                 row.put(" ", word);
             }
-            let parts = [Some(item.text.as_str()), item.kind.as_deref(), item.extra.as_deref()];
+            let parts = [
+                Some(item.text.as_str()),
+                item.kind.as_deref(),
+                item.extra.as_deref(),
+            ];
             let (mut totwidth, mut need_trunc, mut orig) = (0usize, false, word);
             for j in 0..3 {
                 let t = order[j];
@@ -662,7 +796,13 @@ impl Editor {
                 orig = style;
                 let next_isempty = j + 1 >= 3 || parts[order[j + 1]].is_none();
                 // `pum_user_attr_combine`: the item's own group over the part (the word and the kind).
-                let user_style = if t == 0 { user(&item.abbr_hl) } else if t == 1 { user(&item.kind_hl) } else { None };
+                let user_style = if t == 0 {
+                    user(&item.abbr_hl)
+                } else if t == 1 {
+                    user(&item.kind_hl)
+                } else {
+                    None
+                };
                 let own = user_style.map(|u| over(style, u));
                 if let Some(text) = text {
                     let mut segs = text.split('\t').peekable();
@@ -677,15 +817,26 @@ impl Editor {
                             }
                             take.push(c);
                         }
-                        let st: String = take.chars().map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string())).collect();
+                        let st: String = take
+                            .chars()
+                            .map(|c| graphemes::transchar(c).unwrap_or_else(|| c.to_string()))
+                            .collect();
                         let cells = str_width(&st);
                         let pad = if next_isempty { 0 } else { 2 };
                         if (width as i64 - totwidth as i64) < (cells + pad) as i64 {
                             need_trunc = true;
                         }
                         // The leader is looked for in the whole text; what is cut off the end is not drawn.
-                        let marks = if t == 0 && matching { Some(match_styles(&st, sel, leader)) } else { None };
-                        let avail = if need_trunc { width.saturating_sub(totwidth) } else { usize::MAX };
+                        let marks = if t == 0 && matching {
+                            Some(match_styles(&st, sel, leader))
+                        } else {
+                            None
+                        };
+                        let avail = if need_trunc {
+                            width.saturating_sub(totwidth)
+                        } else {
+                            usize::MAX
+                        };
                         let mut shown = 0;
                         for (n, c) in st.chars().enumerate() {
                             let gw = char_cells(c);
@@ -700,7 +851,14 @@ impl Editor {
                             if marks.is_some() {
                                 abbr_cells.push(row.0.len());
                             }
-                            row.put(&c.to_string(), if marks.is_none() { own.unwrap_or(style) } else { s });
+                            row.put(
+                                &c.to_string(),
+                                if marks.is_none() {
+                                    own.unwrap_or(style)
+                                } else {
+                                    s
+                                },
+                            );
                         }
                         if cut || segs.peek().is_none() {
                             break;
@@ -710,8 +868,15 @@ impl Editor {
                         totwidth += 2;
                     }
                 }
-                let n = if j > 0 { widths[order[1]] + usize::from(!last_isabbr) } else { usize::from(order[j] == 0) };
-                if j == 2 || (next_isempty && (j == 1 || (j == 0 && parts[order[j + 2]].is_none()))) || basic_width + n >= width {
+                let n = if j > 0 {
+                    widths[order[1]] + usize::from(!last_isabbr)
+                } else {
+                    usize::from(order[j] == 0)
+                };
+                if j == 2
+                    || (next_isempty && (j == 1 || (j == 0 && parts[order[j + 2]].is_none())))
+                    || basic_width + n >= width
+                {
                     break;
                 }
                 row.fill_to(col_off + basic_width + n, style);
@@ -720,7 +885,14 @@ impl Editor {
             row.fill_to(col_off + width, orig);
             row.clip(col_off + width);
             if need_trunc {
-                row.truncate_mark(if sel { Style::PmenuSelRaw } else { Style::PmenuRaw }, if p.rl { '<' } else { '>' });
+                row.truncate_mark(
+                    if sel {
+                        Style::PmenuSelRaw
+                    } else {
+                        Style::PmenuRaw
+                    },
+                    if p.rl { '<' } else { '>' },
+                );
             }
             if p.scrollbar != 0 {
                 let thumb = (i as i64) >= thumb_pos && (i as i64) < thumb_pos + thumb_height;
@@ -736,7 +908,14 @@ impl Editor {
             }
             if shadow {
                 // The shadow is blended with what is under it: the first row's cell lets it through.
-                row.put(" ", if i == 0 { Style::PmenuShadowThrough } else { Style::PmenuShadow });
+                row.put(
+                    " ",
+                    if i == 0 {
+                        Style::PmenuShadowThrough
+                    } else {
+                        Style::PmenuShadow
+                    },
+                );
             }
             if p.rl {
                 row.0.reverse();
@@ -751,12 +930,26 @@ impl Editor {
                 if extra_space || drawn_border {
                     for (k, &e) in abbr_cells.iter().rev().enumerate() {
                         let r = n - 1 - e;
-                        if k >= 1 && r > 0 && stale_zero.get(cols[r]) == Some(&true) && str_width(&row.0[r - 1].0) == 1 {
+                        if k >= 1
+                            && r > 0
+                            && stale_zero.get(cols[r]) == Some(&true)
+                            && str_width(&row.0[r - 1].0) == 1
+                        {
                             row.0[r - 1].0 = ">".into();
                         }
                     }
                 }
-                stale_zero = row.0.iter().flat_map(|(s, _)| if str_width(s) == 2 { vec![false, true] } else { vec![false] }).collect();
+                stale_zero = row
+                    .0
+                    .iter()
+                    .flat_map(|(s, _)| {
+                        if str_width(s) == 2 {
+                            vec![false, true]
+                        } else {
+                            vec![false]
+                        }
+                    })
+                    .collect();
             }
             out.push((y0 + top + i, left, row.spans()));
         }
@@ -790,13 +983,23 @@ fn char_cells(c: char) -> usize {
 /// `pum_compute_text_attrs`: the style of each char of `text`, the first case-insensitive occurrence of `leader` over `PmenuMatch`.
 /// `matched_len` counts down per char from the length of the leader in bytes, as in Neovim.
 fn match_styles(text: &str, sel: bool, leader: &str) -> Vec<Style> {
-    let (plain, hit) = if sel { (Style::PmenuSel, Style::PmenuMatchSel) } else { (Style::Pmenu, Style::PmenuMatch) };
+    let (plain, hit) = if sel {
+        (Style::PmenuSel, Style::PmenuMatchSel)
+    } else {
+        (Style::Pmenu, Style::PmenuMatch)
+    };
     let chars: Vec<char> = text.chars().collect();
     let lead: Vec<char> = leader.chars().collect();
     let mut matched: i64 = -1;
     let mut out = Vec::with_capacity(chars.len());
     for i in 0..chars.len() {
-        if matched < 0 && chars.len() - i >= lead.len() && lead.iter().zip(&chars[i..]).all(|(a, b)| a.to_lowercase().eq(b.to_lowercase())) {
+        if matched < 0
+            && chars.len() - i >= lead.len()
+            && lead
+                .iter()
+                .zip(&chars[i..])
+                .all(|(a, b)| a.to_lowercase().eq(b.to_lowercase()))
+        {
             matched = leader.len() as i64;
         }
         out.push(if matched > 0 {
@@ -878,8 +1081,22 @@ impl Cells {
 /// An xterm color as `hl_cterm2rgb_color` gives it (`nr` is the number as Neovim stores it: one more than the index).
 fn cterm2rgb(nr: usize) -> i32 {
     const ANSI: [(i32, i32, i32); 16] = [
-        (0, 0, 0), (224, 0, 0), (0, 224, 0), (224, 224, 0), (0, 0, 224), (224, 0, 224), (0, 224, 224), (224, 224, 224),
-        (128, 128, 128), (255, 64, 64), (64, 255, 64), (255, 255, 64), (64, 64, 255), (255, 64, 255), (64, 255, 255), (255, 255, 255),
+        (0, 0, 0),
+        (224, 0, 0),
+        (0, 224, 0),
+        (224, 224, 0),
+        (0, 0, 224),
+        (224, 0, 224),
+        (0, 224, 224),
+        (224, 224, 224),
+        (128, 128, 128),
+        (255, 64, 64),
+        (64, 255, 64),
+        (255, 255, 64),
+        (64, 64, 255),
+        (255, 64, 255),
+        (64, 255, 255),
+        (255, 255, 255),
     ];
     const CUBE: [i32; 6] = [0x00, 0x5F, 0x87, 0xAF, 0xD7, 0xFF];
     let (r, g, b) = if nr < 16 {
@@ -904,7 +1121,8 @@ fn rgb2cterm(rgb: i32) -> i32 {
 
 /// `rgb_blend`: `ratio` percent of `a`, the rest of `b`.
 fn rgb_blend(ratio: i32, a: i32, b: i32) -> i32 {
-    let mix = |sh: u32| ((ratio * ((a >> sh) & 0xff) + (100 - ratio) * ((b >> sh) & 0xff)) / 100) << sh;
+    let mix =
+        |sh: u32| ((ratio * ((a >> sh) & 0xff) + (100 - ratio) * ((b >> sh) & 0xff)) / 100) << sh;
     mix(16) + mix(8) + mix(0)
 }
 
@@ -924,26 +1142,60 @@ fn rgb_color(v: i32) -> hl::Color {
 fn forced(s: hl::Style, normal: hl::Style) -> (i32, i32, hl::Attrs) {
     let fg = s.fg.or(normal.fg).map_or(0xffffff, color_rgb);
     let bg = s.bg.or(normal.bg).map_or(0, color_rgb);
-    if s.attrs.has(hl::Attrs::REVERSE) { (bg, fg, s.attrs.without(hl::Attrs::REVERSE)) } else { (fg, bg, s.attrs) }
+    if s.attrs.has(hl::Attrs::REVERSE) {
+        (bg, fg, s.attrs.without(hl::Attrs::REVERSE))
+    } else {
+        (fg, bg, s.attrs)
+    }
 }
 
 /// `hl_blend_attrs` for one color plane: `rgb` is the plane of RGB colors, else the `cterm` one.
-pub(super) fn blend_plane(ratio: i32, back: hl::Style, front: hl::Style, through: bool, rgb: bool, normal: hl::Style) -> hl::Style {
+pub(super) fn blend_plane(
+    ratio: i32,
+    back: hl::Style,
+    front: hl::Style,
+    through: bool,
+    rgb: bool,
+    normal: hl::Style,
+) -> hl::Style {
     if rgb {
         let (bfg, bbg, battrs) = forced(back, normal);
         let (ffg, fbg, fattrs) = forced(front, normal);
-        let (fg, attrs) = if through { (rgb_blend(ratio, bfg, fbg), battrs) } else { (rgb_blend(ratio / 2, bfg, ffg), fattrs) };
+        let (fg, attrs) = if through {
+            (rgb_blend(ratio, bfg, fbg), battrs)
+        } else {
+            (rgb_blend(ratio / 2, bfg, ffg), fattrs)
+        };
         // Both unset, or all of the layer under it, keeps the background unset.
-        let bg = if (ratio == 100 && back.bg.is_none()) || (back.bg.is_none() && front.bg.is_none()) { None } else { Some(rgb_color(rgb_blend(ratio, bbg, fbg))) };
-        hl::Style { fg: Some(rgb_color(fg)), bg, attrs, blend: -1 }
+        let bg = if (ratio == 100 && back.bg.is_none()) || (back.bg.is_none() && front.bg.is_none())
+        {
+            None
+        } else {
+            Some(rgb_color(rgb_blend(ratio, bbg, fbg)))
+        };
+        hl::Style {
+            fg: Some(rgb_color(fg)),
+            bg,
+            attrs,
+            blend: -1,
+        }
     } else if through {
         // `cterm_blend` takes the number Neovim stores (the index plus one, none is 0).
         let stored = |c: Option<hl::Color>| match c {
             Some(hl::Color::Ansi(n)) => usize::from(n) + 1,
             _ => 0,
         };
-        let v = rgb2cterm(rgb_blend(ratio, cterm2rgb(stored(back.fg)), cterm2rgb(stored(front.bg))));
-        hl::Style { fg: (v > 0).then(|| hl::Color::Ansi((v - 1) as u8)), bg: front.bg, attrs: back.attrs, blend: -1 }
+        let v = rgb2cterm(rgb_blend(
+            ratio,
+            cterm2rgb(stored(back.fg)),
+            cterm2rgb(stored(front.bg)),
+        ));
+        hl::Style {
+            fg: (v > 0).then(|| hl::Color::Ansi((v - 1) as u8)),
+            bg: front.bg,
+            attrs: back.attrs,
+            blend: -1,
+        }
     } else {
         hl::Style { blend: -1, ..front }
     }
@@ -952,18 +1204,38 @@ pub(super) fn blend_plane(ratio: i32, back: hl::Style, front: hl::Style, through
 impl Editor {
     /// The menu rows over the screen rows `rows`, with the cells that have a `blend` taking what is under them: a blank one shows
     /// the text under it (`compose_line`).
-    pub(super) fn blend_pum(&self, rows: &[Vec<Span>], pum: Vec<(usize, usize, Vec<Span>)>, line: Option<(std::ops::Range<usize>, std::ops::Range<usize>, std::ops::Range<usize>)>) -> Vec<(usize, usize, Vec<Span>)> {
+    pub(super) fn blend_pum(
+        &self,
+        rows: &[Vec<Span>],
+        pum: Vec<(usize, usize, Vec<Span>)>,
+        line: Option<(
+            std::ops::Range<usize>,
+            std::ops::Range<usize>,
+            std::ops::Range<usize>,
+        )>,
+    ) -> Vec<(usize, usize, Vec<Span>)> {
         let o = &self.buf.opts;
         let border = super::options::parse_border(&o.pumborder).flatten();
         if o.pumblend <= 0 && !border.as_ref().is_some_and(|b| b.shadow) {
             return pum;
         }
         let env = o.env();
-        let env_alt = hl::Env { gui: !env.gui, ..env };
-        let (ui, ui_alt) = (hl::Ui::new(&self.hl_groups, env), hl::Ui::new(&self.hl_groups, env_alt));
+        let env_alt = hl::Env {
+            gui: !env.gui,
+            ..env
+        };
+        let (ui, ui_alt) = (
+            hl::Ui::new(&self.hl_groups, env),
+            hl::Ui::new(&self.hl_groups, env_alt),
+        );
         // 'pumblend' is the blend of the groups of the menu that say none.
         let pb = o.pumblend as i16;
-        let menu = |s: Style| !matches!(s, Style::PmenuBorder | Style::PmenuShadow | Style::PmenuShadowThrough | Style::Plain);
+        let menu = |s: Style| {
+            !matches!(
+                s,
+                Style::PmenuBorder | Style::PmenuShadow | Style::PmenuShadowThrough | Style::Plain
+            )
+        };
         let cells_of = |row: &[Span]| -> Vec<(String, Style)> {
             let mut v = Vec::new();
             for s in row {
@@ -977,14 +1249,28 @@ impl Editor {
             v
         };
         let mut out = Vec::new();
-        let status_rows: Vec<usize> = if self.buf.opts.laststatus == 2 || !self.windows.is_empty() { self.win_rects().iter().map(|(_, r)| r.y + r.h.saturating_sub(1)).collect() } else { Vec::new() };
+        let status_rows: Vec<usize> = if self.buf.opts.laststatus == 2 || !self.windows.is_empty() {
+            self.win_rects()
+                .iter()
+                .map(|(_, r)| r.y + r.h.saturating_sub(1))
+                .collect()
+        } else {
+            Vec::new()
+        };
         for (y, x, spans) in pum {
             // A menu over the status row of a window blends with the default cell there, not with the colors of the status line.
-        let back: Vec<(String, Style)> = rows.get(y).map(|r| cells_of(r)).unwrap_or_default();
-        let back = if status_rows.contains(&y) {
+            let back: Vec<(String, Style)> = rows.get(y).map(|r| cells_of(r)).unwrap_or_default();
+            let back = if status_rows.contains(&y) {
                 // (The colors of the row above, as far as the text goes: the status line is not what the menu blends with.)
-                let above = y.checked_sub(1).and_then(|r| rows.get(r)).map(|r| cells_of(r)).unwrap_or_default();
-                back.into_iter().enumerate().map(|(i, (t, _))| (t, above.get(i).map_or(Style::EndOfBuffer, |c| c.1))).collect()
+                let above = y
+                    .checked_sub(1)
+                    .and_then(|r| rows.get(r))
+                    .map(|r| cells_of(r))
+                    .unwrap_or_default();
+                back.into_iter()
+                    .enumerate()
+                    .map(|(i, (t, _))| (t, above.get(i).map_or(Style::EndOfBuffer, |c| c.1)))
+                    .collect()
             } else {
                 back
             };
@@ -994,7 +1280,11 @@ impl Editor {
             for sp in &spans {
                 for g in graphemes::iter(&sp.text) {
                     // (The marker of the cell the menu leaves empty is a control char, which would take two cells.)
-                    let w = if g == "\u{1}" { 1 } else { graphemes::width(g, 1).max(1) };
+                    let w = if g == "\u{1}" {
+                        1
+                    } else {
+                        graphemes::width(g, 1).max(1)
+                    };
                     front.push((at, g.to_string(), sp.style, w));
                     at += w;
                 }
@@ -1024,7 +1314,14 @@ impl Editor {
                     cells.push((" ".to_string(), *bstyle));
                     continue;
                 }
-                let line_bg = line.as_ref().is_some_and(|(r, c, rest)| r.contains(&y) && if y == r.start { c.contains(&col) } else { rest.contains(&col) });
+                let line_bg = line.as_ref().is_some_and(|(r, c, rest)| {
+                    r.contains(&y)
+                        && if y == r.start {
+                            c.contains(&col)
+                        } else {
+                            rest.contains(&col)
+                        }
+                });
                 let under = |st: Style, ui: &hl::Ui, alt: bool| {
                     let mut b = plane(st, ui, alt);
                     if line_bg && b.bg.is_none() {
@@ -1039,10 +1336,14 @@ impl Editor {
                 let mut pair = false;
                 // (Neovim lets a blank cell through only where the menu draws a shadow: probed with `pumblend` over text, the blank cells of the
                 // menu itself stay blank.)
-                let mut through = is_blank(g) && !btext.is_empty() && matches!(style, Style::PmenuShadow | Style::PmenuShadowThrough);
+                let mut through = is_blank(g)
+                    && !btext.is_empty()
+                    && matches!(style, Style::PmenuShadow | Style::PmenuShadowThrough);
                 if through && back.get(col + 1).is_some_and(|b| b.0.is_empty()) {
                     pair = true;
-                    through = front.get(k).is_some_and(|n| n.0 == col + 1 && is_blank(&n.1));
+                    through = front
+                        .get(k)
+                        .is_some_and(|n| n.0 == col + 1 && is_blank(&n.1));
                 }
                 if through && ratio >= 100 {
                     cells.push((btext.clone(), *bstyle));
@@ -1055,7 +1356,14 @@ impl Editor {
                 let (shown_rgb, hidden_rgb) = (env.gui, !env.gui);
                 let shown = blend_plane(ratio, bs, fs, through, shown_rgb, ui.normal);
                 let hidden = blend_plane(ratio, bh, fh, through, hidden_rgb, ui_alt.normal);
-                cells.push((if through { btext.clone() } else { g.to_string() }, Style::Dual(shown, hidden)));
+                cells.push((
+                    if through {
+                        btext.clone()
+                    } else {
+                        g.to_string()
+                    },
+                    Style::Dual(shown, hidden),
+                ));
                 if w == 2 {
                     cells.push((String::new(), Style::Dual(shown, hidden)));
                 }

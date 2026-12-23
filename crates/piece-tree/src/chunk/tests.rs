@@ -14,7 +14,10 @@ fn exact_publishes_text_and_newlines() {
     assert_eq!(c.fill(), Fill { len: 6, nl: 3 });
     assert_eq!((c.cap, c.nl_cap), (6, 3));
     assert_eq!(read(&c, Fill { len: 0, nl: 0 }, 6, 3), (s, &[1, 3, 4][..]));
-    assert!(c.try_append("x", 0, None).is_none(), "exact chunks are sealed");
+    assert!(
+        c.try_append("x", 0, None).is_none(),
+        "exact chunks are sealed"
+    );
 }
 
 #[test]
@@ -45,13 +48,19 @@ fn fits_u32_rejects_larger() {
 
 #[test]
 fn count_lf_counts_newlines() {
-    assert_eq!((count_lf(""), count_lf("a"), count_lf("\n\né\n")), (0, 0, 3));
+    assert_eq!(
+        (count_lf(""), count_lf("a"), count_lf("\n\né\n")),
+        (0, 0, 3)
+    );
 }
 
 #[test]
 fn add_chunks_grow_geometrically() {
     let first = Chunk::for_add(None, 1, 0);
-    assert_eq!((first.cap as usize, first.nl_cap as usize), (MIN_ADD_BYTES, MIN_ADD_BYTES / 4));
+    assert_eq!(
+        (first.cap as usize, first.nl_cap as usize),
+        (MIN_ADD_BYTES, MIN_ADD_BYTES / 4)
+    );
     let second = Chunk::for_add(Some(&first), 1, 0);
     assert_eq!(second.cap as usize, 2 * MIN_ADD_BYTES);
 
@@ -85,12 +94,17 @@ fn appends_are_contiguous_and_published() {
 fn appends_index_newlines_across_blocks() {
     // Block boundaries (64 bytes) and a partial last block, at a nonzero base offset.
     for len in [1, 63, 64, 65, 255, 256] {
-        let s: String = (0..len).map(|i| if i % 7 == 6 { '\n' } else { 'x' }).collect();
+        let s: String = (0..len)
+            .map(|i| if i % 7 == 6 { '\n' } else { 'x' })
+            .collect();
         let lf = s.matches('\n').count();
         let c = Chunk::for_add(None, len + 3, lf + 1);
         c.try_append("ab\n", 1, None).unwrap();
         let at = c.try_append(&s, lf, None).unwrap();
-        let want: Vec<u32> = (0..len as u32).filter(|i| i % 7 == 6).map(|i| 3 + i).collect();
+        let want: Vec<u32> = (0..len as u32)
+            .filter(|i| i % 7 == 6)
+            .map(|i| 3 + i)
+            .collect();
         assert_eq!(read(&c, at, len, lf), (s.as_str(), &want[..]));
     }
 }
@@ -130,7 +144,10 @@ fn append_respects_byte_capacity() {
     let full = "x".repeat(MIN_ADD_BYTES - 1);
     c.try_append(&full, 0, None).unwrap();
     assert!(c.try_append("yz", 0, None).is_none());
-    assert!(c.try_append("y", 0, None).is_some(), "exactly fills the chunk");
+    assert!(
+        c.try_append("y", 0, None).is_some(),
+        "exactly fills the chunk"
+    );
     assert_eq!(c.fill().len as usize, MIN_ADD_BYTES);
 }
 
@@ -141,9 +158,15 @@ fn append_respects_newline_capacity() {
     let lines = "\n".repeat(slots);
     c.try_append(&lines, slots, None).unwrap();
     let before = c.fill();
-    assert!(c.try_append("\n", 1, None).is_none(), "bytes fit, newline slots do not");
+    assert!(
+        c.try_append("\n", 1, None).is_none(),
+        "bytes fit, newline slots do not"
+    );
     assert_eq!(c.fill(), before, "a refused append publishes nothing");
-    assert!(c.try_append("ok", 0, None).is_some(), "text without newlines still fits");
+    assert!(
+        c.try_append("ok", 0, None).is_some(),
+        "text without newlines still fits"
+    );
 }
 
 #[test]
@@ -162,14 +185,23 @@ fn concurrent_appends_get_disjoint_spans() {
             })
         })
         .collect();
-    let spans: Vec<(Fill, String)> = workers.into_iter().flat_map(|w| w.join().unwrap()).collect();
+    let spans: Vec<(Fill, String)> = workers
+        .into_iter()
+        .flat_map(|w| w.join().unwrap())
+        .collect();
     for (at, s) in &spans {
         let (text, nl) = read(&c, *at, s.len(), 1);
         assert_eq!(text, s);
         assert_eq!(nl, &[at.len + s.len() as u32 - 1]);
     }
     let total: usize = spans.iter().map(|(_, s)| s.len()).sum();
-    assert_eq!(c.fill(), Fill { len: total as u32, nl: spans.len() as u32 });
+    assert_eq!(
+        c.fill(),
+        Fill {
+            len: total as u32,
+            nl: spans.len() as u32
+        }
+    );
 }
 
 #[test]
@@ -186,8 +218,14 @@ fn from_string_takes_over_the_buffer() {
     let c = Chunk::from_string(s);
     assert_eq!(c.bytes_ptr().cast_const(), ptr, "no copy");
     assert_eq!(c.fill(), Fill { len: 8, nl: 3 });
-    assert_eq!(read(&c, Fill { len: 0, nl: 0 }, 8, 3), ("ab\n\ncé\n", &[2, 3, 7][..]));
-    assert!(c.try_append("x", 0, None).is_none(), "owned chunks are sealed");
+    assert_eq!(
+        read(&c, Fill { len: 0, nl: 0 }, 8, 3),
+        ("ab\n\ncé\n", &[2, 3, 7][..])
+    );
+    assert!(
+        c.try_append("x", 0, None).is_none(),
+        "owned chunks are sealed"
+    );
 }
 
 #[test]

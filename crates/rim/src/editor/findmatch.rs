@@ -10,12 +10,22 @@ use super::{Editor, Pos};
 fn mps_values(mps: &str, c: char, switchit: bool) -> Option<(char, char, bool)> {
     for pair in mps.split(',') {
         let mut it = pair.chars();
-        let (Some(open), Some(_), Some(close)) = (it.next(), it.next(), it.next()) else { continue };
+        let (Some(open), Some(_), Some(close)) = (it.next(), it.next(), it.next()) else {
+            continue;
+        };
         if open == c {
-            return Some(if switchit { (close, c, true) } else { (c, close, false) });
+            return Some(if switchit {
+                (close, c, true)
+            } else {
+                (c, close, false)
+            });
         }
         if close == c {
-            return Some(if switchit { (open, c, false) } else { (c, open, true) });
+            return Some(if switchit {
+                (open, c, false)
+            } else {
+                (c, open, true)
+            });
         }
     }
     None
@@ -43,7 +53,9 @@ fn prev_is(s: &[u8], col: &mut usize, ch: u8) -> bool {
 }
 
 /// `check_linecomment`: the column of a `//` comment in the line, else `MAXCOL`.
-pub(super) fn check_linecomment_str(line: &str) -> usize { linecomment(line.as_bytes()) }
+pub(super) fn check_linecomment_str(line: &str) -> usize {
+    linecomment(line.as_bytes())
+}
 
 fn linecomment(line: &[u8]) -> usize {
     // One scan that skips strings, char constants and raw strings (9.2.0689).
@@ -54,7 +66,10 @@ fn linecomment(line: &[u8]) -> usize {
             break;
         }
         // A double `/`, unless `*//*`: the end and the start of a C comment.
-        if line[p] == b'/' && line.get(p + 1) == Some(&b'/') && (p == 0 || line[p - 1] != b'*' || line.get(p + 2) != Some(&b'*')) {
+        if line[p] == b'/'
+            && line.get(p + 1) == Some(&b'/')
+            && (p == 0 || line[p - 1] != b'*' || line.get(p + 2) != Some(&b'*'))
+        {
             return p;
         }
         p += 1;
@@ -62,9 +77,18 @@ fn linecomment(line: &[u8]) -> usize {
     usize::MAX
 }
 
-fn find_rawstring_end_b(start_line: &str, get_line: &dyn Fn(usize) -> String, start_lnum: usize, start_col: usize, end_lnum: usize, end_col: usize) -> bool {
+fn find_rawstring_end_b(
+    start_line: &str,
+    get_line: &dyn Fn(usize) -> String,
+    start_lnum: usize,
+    start_col: usize,
+    end_lnum: usize,
+    end_col: usize,
+) -> bool {
     let b = start_line.as_bytes();
-    let Some(rel) = b[start_col + 1..].iter().position(|&c| c == b'(') else { return false };
+    let Some(rel) = b[start_col + 1..].iter().position(|&c| c == b'(') else {
+        return false;
+    };
     let delim = &b[start_col + 1..start_col + 1 + rel];
     let mut lnum = start_lnum;
     while lnum <= end_lnum {
@@ -76,7 +100,10 @@ fn find_rawstring_end_b(start_line: &str, get_line: &dyn Fn(usize) -> String, st
             if lnum == end_lnum && p >= end_col {
                 break;
             }
-            if lb[p] == b')' && lb.get(p + 1..p + 1 + delim.len()) == Some(delim) && lb.get(p + delim.len() + 1) == Some(&b'"') {
+            if lb[p] == b')'
+                && lb.get(p + 1..p + 1 + delim.len()) == Some(delim)
+                && lb.get(p + delim.len() + 1) == Some(&b'"')
+            {
                 return true;
             }
             p += 1;
@@ -98,21 +125,48 @@ impl Editor {
     }
 
     /// `findmatchlimit(oap, NUL, flags, 0)`; `skipcomm` is `FM_SKIPCOMM`.
-    fn findmatch_flags(&self, line: usize, col: usize, skipcomm: bool) -> Option<(usize, usize, bool)> {
+    fn findmatch_flags(
+        &self,
+        line: usize,
+        col: usize,
+        skipcomm: bool,
+    ) -> Option<(usize, usize, bool)> {
         let cpo = &self.buf.opts.cpoptions;
-        self.findmatchlimit_mt(line, col, '\0', 0, 0, false, skipcomm, (cpo.contains('%'), cpo.contains('M')), &self.buf.opts.matchpairs)
+        self.findmatchlimit_mt(
+            line,
+            col,
+            '\0',
+            0,
+            0,
+            false,
+            skipcomm,
+            (cpo.contains('%'), cpo.contains('M')),
+            &self.buf.opts.matchpairs,
+        )
     }
 
     /// `buf_has_cstyle_comments`: 'comments' has a `//` or `/*` leader.
     fn buf_has_cstyle_comments(&self) -> bool {
         super::comments::option_parts(&self.buf.opts.comments)
             .iter()
-            .any(|(_, part)| super::comments::split_part(part).1.is_some_and(|l| l.starts_with(b"//") || l.starts_with(b"/*")))
+            .any(|(_, part)| {
+                super::comments::split_part(part)
+                    .1
+                    .is_some_and(|l| l.starts_with(b"//") || l.starts_with(b"/*"))
+            })
     }
 
     /// `findmatchlimit(NULL, initc, flags, 0)`: `dir` is 1 for `FM_FORWARD`, -1 for `FM_BACKWARD`, 0 for neither; `cpo` is whether
     /// `'cpoptions'` has `%` and `M`; `mps` is the 'matchpairs' to use.
-    pub(super) fn findmatchlimit(&self, line: usize, col: usize, initc: char, dir: i32, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
+    pub(super) fn findmatchlimit(
+        &self,
+        line: usize,
+        col: usize,
+        initc: char,
+        dir: i32,
+        cpo: (bool, bool),
+        mps: &str,
+    ) -> Option<(usize, usize, bool)> {
         self.findmatchlimit_mt(line, col, initc, dir, 0, false, false, cpo, mps)
     }
 
@@ -120,7 +174,18 @@ impl Editor {
     /// `FM_BLOCKSTOP` (stop at a `{` or `}` in column 0), `skipcomm` is `FM_SKIPCOMM` (skip over comments; the cursor must start
     /// outside a block comment).
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn findmatchlimit_mt(&self, line: usize, col: usize, initc: char, dir: i32, maxtravel: i64, blockstop: bool, skipcomm: bool, cpo: (bool, bool), mps: &str) -> Option<(usize, usize, bool)> {
+    pub(super) fn findmatchlimit_mt(
+        &self,
+        line: usize,
+        col: usize,
+        initc: char,
+        dir: i32,
+        maxtravel: i64,
+        blockstop: bool,
+        skipcomm: bool,
+        cpo: (bool, bool),
+        mps: &str,
+    ) -> Option<(usize, usize, bool)> {
         let (cpo_match, cpo_bsl) = cpo;
         let (mut lnum, mut col) = (line, col);
         let mut linep = self.text_line_s(lnum);
@@ -147,129 +212,139 @@ impl Editor {
                 backwards = dir != 1;
             }
         } else {
-        if initc == '#' {
-            hash_dir = dir;
-        }
-        if initc == '\0' {
-        {
-            let b = linep.as_bytes();
-            if !cpo_match {
-                // Are we before or at #if, #else etc.?
-                let w = skipwhite(b, 0);
-                if b.get(w) == Some(&b'#') && col <= w {
-                    let p = skipwhite(b, w + 1);
-                    if b[p..].starts_with(b"if") || b[p..].starts_with(b"endif") || b[p..].starts_with(b"el") {
-                        hash_dir = 1;
-                    }
-                } else if b.get(col) == Some(&b'/') {
-                    if b.get(col + 1) == Some(&b'*') {
-                        (comment_dir, backwards) = (1, false);
-                        col += 1;
-                    } else if col > 0 && b[col - 1] == b'*' {
-                        (comment_dir, backwards) = (-1, true);
-                        col -= 1;
-                    }
-                } else if b.get(col) == Some(&b'*') {
-                    if b.get(col + 1) == Some(&b'/') {
-                        (comment_dir, backwards) = (-1, true);
-                    } else if col > 0 && b[col - 1] == b'/' {
-                        (comment_dir, backwards) = (1, false);
-                    }
-                }
+            if initc == '#' {
+                hash_dir = dir;
             }
-        }
-        if hash_dir == 0 && comment_dir == 0 {
-            // The brace under or after the cursor; beyond the end of the line the last char of it.
-            if col >= linep.len() && col > 0 {
-                col = linep[..col].char_indices().next_back().map_or(0, |(i, _)| i);
-            }
-            while col < linep.len() {
-                initc = ch_at(&linep, col);
-                if let Some((_, f, back)) = mps_values(mps, initc, false) {
-                    (findc, backwards) = (f, back);
-                    break;
-                }
-                col += initc.len_utf8();
-            }
-            if findc == '\0' {
-                initc = '\0';
-                // No brace in the line, maybe use "  #if" then.
-                if !cpo_match && linep.as_bytes().get(skipwhite(linep.as_bytes(), 0)) == Some(&b'#') {
-                    hash_dir = 1;
-                } else {
-                    return None;
-                }
-            } else if !cpo_bsl {
-                // An odd number of backslashes before it: an escaped brace matches an escaped one.
-                let (mut bslcnt, mut c) = (0, col);
-                while prev_is(linep.as_bytes(), &mut c, b'\\') {
-                    bslcnt += 1;
-                }
-                match_escaped = bslcnt & 1 == 1;
-            }
-        }
-        }
-        if hash_dir != 0 {
-            // Look for the matching #if, #else, #elif or #endif.
-            if initc != '#' {
-                let b = linep.as_bytes();
-                let p = skipwhite(b, skipwhite(b, 0) + 1);
-                if b[p.min(b.len())..].starts_with(b"if") || b[p.min(b.len())..].starts_with(b"el") {
-                    hash_dir = 1;
-                } else if b[p.min(b.len())..].starts_with(b"endif") {
-                    hash_dir = -1;
-                } else {
-                    return None;
-                }
-            }
-            let mut count = 0;
-            loop {
-                if hash_dir > 0 {
-                    if lnum + 1 == self.line_count() {
-                        break;
-                    }
-                    lnum += 1;
-                } else if lnum == 0 {
-                    break;
-                } else {
-                    lnum -= 1;
-                }
-                linep = self.text_line_s(lnum);
-                let b = linep.as_bytes();
-                let w = skipwhite(b, 0);
-                if b.get(w) != Some(&b'#') {
-                    continue;
-                }
-                let p = skipwhite(b, w + 1);
-                let rest = &b[p.min(b.len())..];
-                if hash_dir > 0 {
-                    if rest.starts_with(b"if") {
-                        count += 1;
-                    } else if rest.starts_with(b"el") {
-                        if count == 0 {
-                            return Some((lnum, w, true));
+            if initc == '\0' {
+                {
+                    let b = linep.as_bytes();
+                    if !cpo_match {
+                        // Are we before or at #if, #else etc.?
+                        let w = skipwhite(b, 0);
+                        if b.get(w) == Some(&b'#') && col <= w {
+                            let p = skipwhite(b, w + 1);
+                            if b[p..].starts_with(b"if")
+                                || b[p..].starts_with(b"endif")
+                                || b[p..].starts_with(b"el")
+                            {
+                                hash_dir = 1;
+                            }
+                        } else if b.get(col) == Some(&b'/') {
+                            if b.get(col + 1) == Some(&b'*') {
+                                (comment_dir, backwards) = (1, false);
+                                col += 1;
+                            } else if col > 0 && b[col - 1] == b'*' {
+                                (comment_dir, backwards) = (-1, true);
+                                col -= 1;
+                            }
+                        } else if b.get(col) == Some(&b'*') {
+                            if b.get(col + 1) == Some(&b'/') {
+                                (comment_dir, backwards) = (-1, true);
+                            } else if col > 0 && b[col - 1] == b'/' {
+                                (comment_dir, backwards) = (1, false);
+                            }
                         }
-                    } else if rest.starts_with(b"endif") {
+                    }
+                }
+                if hash_dir == 0 && comment_dir == 0 {
+                    // The brace under or after the cursor; beyond the end of the line the last char of it.
+                    if col >= linep.len() && col > 0 {
+                        col = linep[..col]
+                            .char_indices()
+                            .next_back()
+                            .map_or(0, |(i, _)| i);
+                    }
+                    while col < linep.len() {
+                        initc = ch_at(&linep, col);
+                        if let Some((_, f, back)) = mps_values(mps, initc, false) {
+                            (findc, backwards) = (f, back);
+                            break;
+                        }
+                        col += initc.len_utf8();
+                    }
+                    if findc == '\0' {
+                        initc = '\0';
+                        // No brace in the line, maybe use "  #if" then.
+                        if !cpo_match
+                            && linep.as_bytes().get(skipwhite(linep.as_bytes(), 0)) == Some(&b'#')
+                        {
+                            hash_dir = 1;
+                        } else {
+                            return None;
+                        }
+                    } else if !cpo_bsl {
+                        // An odd number of backslashes before it: an escaped brace matches an escaped one.
+                        let (mut bslcnt, mut c) = (0, col);
+                        while prev_is(linep.as_bytes(), &mut c, b'\\') {
+                            bslcnt += 1;
+                        }
+                        match_escaped = bslcnt & 1 == 1;
+                    }
+                }
+            }
+            if hash_dir != 0 {
+                // Look for the matching #if, #else, #elif or #endif.
+                if initc != '#' {
+                    let b = linep.as_bytes();
+                    let p = skipwhite(b, skipwhite(b, 0) + 1);
+                    if b[p.min(b.len())..].starts_with(b"if")
+                        || b[p.min(b.len())..].starts_with(b"el")
+                    {
+                        hash_dir = 1;
+                    } else if b[p.min(b.len())..].starts_with(b"endif") {
+                        hash_dir = -1;
+                    } else {
+                        return None;
+                    }
+                }
+                let mut count = 0;
+                loop {
+                    if hash_dir > 0 {
+                        if lnum + 1 == self.line_count() {
+                            break;
+                        }
+                        lnum += 1;
+                    } else if lnum == 0 {
+                        break;
+                    } else {
+                        lnum -= 1;
+                    }
+                    linep = self.text_line_s(lnum);
+                    let b = linep.as_bytes();
+                    let w = skipwhite(b, 0);
+                    if b.get(w) != Some(&b'#') {
+                        continue;
+                    }
+                    let p = skipwhite(b, w + 1);
+                    let rest = &b[p.min(b.len())..];
+                    if hash_dir > 0 {
+                        if rest.starts_with(b"if") {
+                            count += 1;
+                        } else if rest.starts_with(b"el") {
+                            if count == 0 {
+                                return Some((lnum, w, true));
+                            }
+                        } else if rest.starts_with(b"endif") {
+                            if count == 0 {
+                                return Some((lnum, w, true));
+                            }
+                            count -= 1;
+                        }
+                    } else if rest.starts_with(b"if") {
                         if count == 0 {
                             return Some((lnum, w, true));
                         }
                         count -= 1;
+                    } else if initc == '#' && rest.starts_with(b"el") {
+                        if count == 0 {
+                            return Some((lnum, w, true));
+                        }
+                    } else if rest.starts_with(b"endif") {
+                        count += 1;
                     }
-                } else if rest.starts_with(b"if") {
-                    if count == 0 {
-                        return Some((lnum, w, true));
-                    }
-                    count -= 1;
-                } else if initc == '#' && rest.starts_with(b"el") {
-                    if count == 0 {
-                        return Some((lnum, w, true));
-                    }
-                } else if rest.starts_with(b"endif") {
-                    count += 1;
                 }
+                return None;
             }
-            return None;
-        }
         }
 
         // This is just guessing: with 'rightleft' the match is looked for in the other direction.
@@ -287,7 +362,12 @@ impl Editor {
             comment_col = linecomment(linep.as_bytes());
         }
         // The `//` comment part at the start position is skipped.
-        if skipcomm && !in_block_comment && comment_col != usize::MAX && backwards && col > comment_col {
+        if skipcomm
+            && !in_block_comment
+            && comment_col != usize::MAX
+            && backwards
+            && col > comment_col
+        {
             col = comment_col;
         }
         loop {
@@ -310,11 +390,18 @@ impl Editor {
                     if comment_dir != 0 || skipcomm {
                         comment_col = linecomment(linep.as_bytes());
                     }
-                    if skipcomm && !in_block_comment && comment_col != usize::MAX && col > comment_col {
+                    if skipcomm
+                        && !in_block_comment
+                        && comment_col != usize::MAX
+                        && col > comment_col
+                    {
                         col = comment_col;
                     }
                 } else {
-                    col = linep[..col].char_indices().next_back().map_or(0, |(i, _)| i);
+                    col = linep[..col]
+                        .char_indices()
+                        .next_back()
+                        .map_or(0, |(i, _)| i);
                 }
             } else if col >= linep.len() {
                 if lnum + 1 == self.line_count() {
@@ -345,9 +432,15 @@ impl Editor {
             if skipcomm && comment_dir == 0 && !inquote {
                 let before_lc = comment_col == usize::MAX || col < comment_col;
                 if backwards {
-                    if !in_block_comment && col > 0 && at(col - 1) == b'*' && at(col) == b'/' && before_lc {
+                    if !in_block_comment
+                        && col > 0
+                        && at(col - 1) == b'*'
+                        && at(col) == b'/'
+                        && before_lc
+                    {
                         in_block_comment = true;
-                    } else if in_block_comment && col > 0 && at(col - 1) == b'/' && at(col) == b'*' {
+                    } else if in_block_comment && col > 0 && at(col - 1) == b'/' && at(col) == b'*'
+                    {
                         in_block_comment = false;
                     }
                 } else if !in_block_comment && at(col) == b'/' && at(col + 1) == b'*' && before_lc {
@@ -372,13 +465,28 @@ impl Editor {
                     continue;
                 } else if raw_string {
                     if at(col - 1) == b'R' && at(col) == b'"' && b[col + 1..].contains(&b'(') {
-                        let endpos = if count > 0 { match_pos.unwrap_or((orig_lnum, orig_col)) } else { (orig_lnum, orig_col) };
-                        if !find_rawstring_end_b(&linep, &|l| self.text_line_s(l), lnum, col, endpos.0, endpos.1) {
+                        let endpos = if count > 0 {
+                            match_pos.unwrap_or((orig_lnum, orig_col))
+                        } else {
+                            (orig_lnum, orig_col)
+                        };
+                        if !find_rawstring_end_b(
+                            &linep,
+                            &|l| self.text_line_s(l),
+                            lnum,
+                            col,
+                            endpos.0,
+                            endpos.1,
+                        ) {
                             count += 1;
                             match_pos = Some((lnum, col - 1));
                         }
                     }
-                } else if at(col - 1) == b'/' && at(col) == b'*' && (col == 1 || at(col - 2) != b'*') && col < comment_col {
+                } else if at(col - 1) == b'/'
+                    && at(col) == b'*'
+                    && (col == 1 || at(col - 2) != b'*')
+                    && col < comment_col
+                {
                     count += 1;
                     match_pos = Some((lnum, col - 1));
                 } else if at(col - 1) == b'*' && at(col) == b'/' {
@@ -493,9 +601,13 @@ impl Editor {
                         }
                     }
                     // Matches inside comments are skipped with `FM_SKIPCOMM`.
-                    let in_comment = skipcomm && (in_block_comment || (comment_col != usize::MAX && col >= comment_col));
+                    let in_comment = skipcomm
+                        && (in_block_comment || (comment_col != usize::MAX && col >= comment_col));
                     // A match outside of quotes, and inside of quotes when the start is also inside of quotes.
-                    if !in_comment && (!inquote || start_in_quotes == Some(true)) && (c == initc || c == findc) {
+                    if !in_comment
+                        && (!inquote || start_in_quotes == Some(true))
+                        && (c == initc || c == findc)
+                    {
                         let mut bslcnt = 0;
                         if !cpo_bsl {
                             let mut cc = col;
@@ -534,8 +646,16 @@ impl Editor {
     pub(super) fn findmatch_percent(&self) -> Option<(Pos, bool)> {
         let mut skipcomm = false;
         if !self.buf.opts.cpoptions.contains('%') && self.buf_has_cstyle_comments() {
-            let comment_col = linecomment(self.buf.doc.text().line(self.win.line).to_string().as_bytes());
-            skipcomm = comment_col == usize::MAX || self.line_byte(self.win.line, self.win.col) < comment_col;
+            let comment_col = linecomment(
+                self.buf
+                    .doc
+                    .text()
+                    .line(self.win.line)
+                    .to_string()
+                    .as_bytes(),
+            );
+            skipcomm = comment_col == usize::MAX
+                || self.line_byte(self.win.line, self.win.col) < comment_col;
         }
         self.findmatch_cursor_flags(skipcomm)
     }
@@ -555,12 +675,28 @@ impl Editor {
         let flags = (cpo.contains('%'), cpo.contains('M'));
         let dir = if back { -1 } else { 1 };
         let find = |p: Pos, c: char| {
-            let (l, col, _) = self.findmatchlimit(p.0, self.line_byte(p.0, p.1), c, dir, flags, &self.buf.opts.matchpairs)?;
+            let (l, col, _) = self.findmatchlimit(
+                p.0,
+                self.line_byte(p.0, p.1),
+                c,
+                dir,
+                flags,
+                &self.buf.opts.matchpairs,
+            )?;
             Some((l, self.line_col(l, col)))
         };
         let old = (self.win.line, self.win.col);
-        let (findc, mut n) = if method { (if back { '{' } else { '}' }, 9999) } else { (nchar, count) };
-        let (mut cursor, mut pos, mut new_pos, mut prev_pos): (Pos, Option<Pos>, Option<Pos>, Option<Pos>) = (old, None, None, None);
+        let (findc, mut n) = if method {
+            (if back { '{' } else { '}' }, 9999)
+        } else {
+            (nchar, count)
+        };
+        let (mut cursor, mut pos, mut new_pos, mut prev_pos): (
+            Pos,
+            Option<Pos>,
+            Option<Pos>,
+            Option<Pos>,
+        ) = (old, None, None, None);
         while n > 0 {
             n -= 1;
             match find(cursor, findc) {
@@ -601,7 +737,11 @@ impl Editor {
             let mut failed = false;
             while n > 0 {
                 loop {
-                    let r = if findc == '{' { self.dec_cur(&mut cursor) } else { self.inc_cur(&mut cursor) };
+                    let r = if findc == '{' {
+                        self.dec_cur(&mut cursor)
+                    } else {
+                        self.inc_cur(&mut cursor)
+                    };
                     if r < 0 {
                         // If nothing was found, that is an error.
                         if pos.is_none() {
@@ -610,7 +750,11 @@ impl Editor {
                         n = 0;
                         break;
                     }
-                    let c = if cursor.1 < self.line_chars(cursor.0) { self.char_at(cursor) } else { '\0' };
+                    let c = if cursor.1 < self.line_chars(cursor.0) {
+                        self.char_at(cursor)
+                    } else {
+                        '\0'
+                    };
                     if c == '{' || c == '}' {
                         if (c == findc && norm) || (n == 1 && !norm) {
                             // The end or the start of the class: use it, or the place to be at.
@@ -641,4 +785,3 @@ impl Editor {
         pos
     }
 }
-

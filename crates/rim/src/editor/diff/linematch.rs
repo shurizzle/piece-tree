@@ -25,14 +25,24 @@ fn line(m: &[u8]) -> &[u8] {
 /// `matching_chars`: the chars two lines have in common in the same order.
 fn matching_chars(m1: &[u8], m2: &[u8]) -> i32 {
     let (s1, s2) = (line(m1), line(m2));
-    let (s1, s2) = (&s1[..s1.len().min(MATCH_CHAR_MAX_LEN - 1)], &s2[..s2.len().min(MATCH_CHAR_MAX_LEN - 1)]);
-    let mut matrix = [vec![0i32; MATCH_CHAR_MAX_LEN], vec![0i32; MATCH_CHAR_MAX_LEN]];
+    let (s1, s2) = (
+        &s1[..s1.len().min(MATCH_CHAR_MAX_LEN - 1)],
+        &s2[..s2.len().min(MATCH_CHAR_MAX_LEN - 1)],
+    );
+    let mut matrix = [
+        vec![0i32; MATCH_CHAR_MAX_LEN],
+        vec![0i32; MATCH_CHAR_MAX_LEN],
+    ];
     // save space by storing only two rows for i axis
     let mut icur = true;
     for &c1 in s1 {
         icur = !icur;
         let (a, b) = matrix.split_at_mut(1);
-        let (e1, e2) = if icur { (&mut b[0], &a[0]) } else { (&mut a[0], &b[0]) };
+        let (e1, e2) = if icur {
+            (&mut b[0], &a[0])
+        } else {
+            (&mut a[0], &b[0])
+        };
         for (j, &c2) in s2.iter().enumerate() {
             // skip char in s1
             if e2[j + 1] > e1[j + 1] {
@@ -56,7 +66,11 @@ fn matching_chars_iwhite(s1: &[u8], s2: &[u8]) -> i32 {
     let strip = |s: &[u8]| -> Vec<u8> {
         let slen = (MATCH_CHAR_MAX_LEN - 1).min(line(s).len());
         // (The byte after the line is its line break, which ends the copy as it ends a line.)
-        s[..=slen.min(s.len().saturating_sub(1))].iter().copied().filter(|&e| e != b' ' && e != b'\t').collect()
+        s[..=slen.min(s.len().saturating_sub(1))]
+            .iter()
+            .copied()
+            .filter(|&e| e != b' ' && e != b'\t')
+            .collect()
     };
     matching_chars(&strip(s1), &strip(s2))
 }
@@ -68,7 +82,11 @@ fn count_n_matched_chars(sp: &[Option<&[u8]>], iwhite: bool) -> i32 {
         for j in i + 1..sp.len() {
             if let (Some(a), Some(b)) = (sp[i], sp[j]) {
                 matched += 1;
-                matched_chars += if iwhite { matching_chars_iwhite(a, b) } else { matching_chars(a, b) };
+                matched_chars += if iwhite {
+                    matching_chars_iwhite(a, b)
+                } else {
+                    matching_chars(a, b)
+                };
             }
         }
     }
@@ -111,7 +129,13 @@ struct Tensor<'a> {
 
 impl Tensor<'_> {
     /// `try_possible_paths`: every set of the buffers in `paths` that move to reach the cell `iters`.
-    fn try_possible_paths(&mut self, iters: &[i64], paths: &[usize], path_idx: usize, choice: &mut i32) {
+    fn try_possible_paths(
+        &mut self,
+        iters: &[i64],
+        paths: &[usize],
+        path_idx: usize,
+        choice: &mut i32,
+    ) {
         if path_idx == paths.len() {
             if *choice > 0 {
                 let n = iters.len();
@@ -124,7 +148,10 @@ impl Tensor<'_> {
                         lines[k] = Some(fastforward(&self.blk[k], iters[k]));
                     }
                 }
-                let (ifrom, ito) = (unwrap_indexes(&from, self.diff_len), unwrap_indexes(iters, self.diff_len));
+                let (ifrom, ito) = (
+                    unwrap_indexes(&from, self.diff_len),
+                    unwrap_indexes(iters, self.diff_len),
+                );
                 let matched_chars = count_n_matched_chars(&lines, self.iwhite);
                 let score = self.paths[ifrom].lev_score + matched_chars;
                 let to = &mut self.paths[ito];
@@ -175,7 +202,9 @@ impl Tensor<'_> {
                 for i in 0..self.paths[node].decision.len() {
                     let (from, choice) = self.paths[node].decision[i];
                     // recurse
-                    let t = self.test_charmatch_paths(from, choice).saturating_add(i32::from(lastdecision != choice));
+                    let t = self
+                        .test_charmatch_paths(from, choice)
+                        .saturating_add(i32::from(lastdecision != choice));
                     if t < minimum_turns {
                         self.paths[node].optimal_choice = i;
                         minimum_turns = t;
@@ -193,11 +222,22 @@ impl Tensor<'_> {
 pub(super) fn linematch_nbuffers(blk: &[Vec<u8>], diff_len: &[usize], iwhite: bool) -> Vec<i32> {
     let n = diff_len.len();
     let memsize: usize = diff_len.iter().map(|l| l + 1).product();
-    let path = Path { choice_mem: vec![-1; 1 << n], ..Path::default() };
-    let mut t = Tensor { paths: vec![path; memsize], diff_len, blk, iwhite };
+    let path = Path {
+        choice_mem: vec![-1; 1 << n],
+        ..Path::default()
+    };
+    let mut t = Tensor {
+        paths: vec![path; memsize],
+        diff_len,
+        blk,
+        iwhite,
+    };
     let mut iters = vec![0i64; n];
     t.populate(&mut iters, 0);
-    let mut node = unwrap_indexes(&diff_len.iter().map(|&l| l as i64).collect::<Vec<_>>(), diff_len);
+    let mut node = unwrap_indexes(
+        &diff_len.iter().map(|&l| l as i64).collect::<Vec<_>>(),
+        diff_len,
+    );
     t.test_charmatch_paths(node, 0);
     let mut decisions = Vec::new();
     while !t.paths[node].decision.is_empty() {

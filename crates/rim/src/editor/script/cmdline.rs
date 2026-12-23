@@ -56,25 +56,244 @@ pub(super) const KEEPSCRIPT: u32 = 1 << 19;
 /// The commands of Neovim's `ex_cmds.lua` without `EX_BUFLOCK_OK` (once `EX_CMDWIN`; the command modifiers left out), sorted: they may edit another buffer
 /// or window, so `curbuf_locked` refuses them.
 pub(super) const NO_CMDWIN: &[&str] = &[
-    "Next", "all", "argadd", "argdedupe", "argdelete", "argdo", "argedit", "argglobal", "arglocal", "args", "argument", "bNext", "ball",
-    "bdelete", "bfirst", "blast", "bmodified", "bnext", "bprevious", "brewind", "bufdo", "buffer", "bunload", "bwipeout", "cNext", "cNfile",
-    "cabove", "caddbuffer", "caddexpr", "caddfile", "cafter", "cbefore", "cbelow", "cbottom", "cbuffer", "cc", "cclose", "cdo", "cexpr",
-    "cfdo", "cfile", "cfirst", "cgetbuffer", "cgetexpr", "cgetfile", "checkhealth", "checktime", "chistory", "clast", "cnewer", "cnext",
-    "cnfile", "colder", "connect", "copen", "cpfile", "cprevious", "cquit", "crewind", "cwindow", "detach", "diffget", "diffoff",
-    "diffpatch", "diffput", "diffsplit", "diffthis", "diffupdate", "djump", "drop", "dsplit", "edit", "enew", "ex", "exmode", "exusage", "fclose",
-    "file", "find", "first", "folddoclosed", "folddoopen", "grep", "grepadd", "help", "helpclose", "helpgrep", "hide", "ijump", "isplit",
-    "lNext", "lNfile", "labove", "laddbuffer", "laddexpr", "laddfile", "lafter", "last", "lbefore", "lbelow", "lbottom", "lbuffer",
-    "lclose", "ldo", "lexpr", "lfdo", "lfile", "lfirst", "lgetbuffer", "lgetexpr", "lgetfile", "lgrep", "lgrepadd", "lhelpgrep", "lhistory",
-    "ll", "llast", "lmake", "lnewer", "lnext", "lnfile", "loadview", "log", "lolder", "lopen", "lpfile", "lprevious", "lrewind", "lsp", "ltag",
-    "lvimgrep", "lvimgrepadd", "lwindow", "make", "mksession", "mkspell", "mkview", "new", "next", "only", "options", "packdel", "packupdate", "pbuffer", "pclose",
-    "pedit", "pop", "ppop", "preserve", "previous", "psearch", "ptNext", "ptag", "ptfirst", "ptjump", "ptlast", "ptnext", "ptprevious",
-    "ptrewind", "ptselect", "quitall", "recover", "restart", "rewind", "rundo", "sNext", "sall", "sargument", "sbNext", "sball", "sbfirst",
-    "sblast", "sbmodified", "sbnext", "sbprevious", "sbrewind", "sbuffer", "sfind", "sfirst", "slast", "snext", "sort", "spelldump",
-    "spellgood", "spellinfo", "spellrare", "spellrepall", "spellundo", "spellwrong", "split", "sprevious", "srewind", "stag", "stjump",
-    "stselect", "sunhide", "sview", "syncbind", "tNext", "tabNext", "tabdo", "tabedit", "tabfind", "tabfirst", "tablast", "tabmove",
-    "tabnew", "tabnext", "tabprevious", "tabrewind", "tag", "tfirst", "tjump", "tlast", "tnext", "tprevious", "trewind", "trust", "tselect",
-    "unhide", "uniq", "update", "view", "vimgrep", "vimgrepadd", "visual", "viusage", "vnew", "vsplit", "wNext", "windo", "winsize",
-    "wnext", "wprevious", "wq", "wqall", "wundo", "xall",
+    "Next",
+    "all",
+    "argadd",
+    "argdedupe",
+    "argdelete",
+    "argdo",
+    "argedit",
+    "argglobal",
+    "arglocal",
+    "args",
+    "argument",
+    "bNext",
+    "ball",
+    "bdelete",
+    "bfirst",
+    "blast",
+    "bmodified",
+    "bnext",
+    "bprevious",
+    "brewind",
+    "bufdo",
+    "buffer",
+    "bunload",
+    "bwipeout",
+    "cNext",
+    "cNfile",
+    "cabove",
+    "caddbuffer",
+    "caddexpr",
+    "caddfile",
+    "cafter",
+    "cbefore",
+    "cbelow",
+    "cbottom",
+    "cbuffer",
+    "cc",
+    "cclose",
+    "cdo",
+    "cexpr",
+    "cfdo",
+    "cfile",
+    "cfirst",
+    "cgetbuffer",
+    "cgetexpr",
+    "cgetfile",
+    "checkhealth",
+    "checktime",
+    "chistory",
+    "clast",
+    "cnewer",
+    "cnext",
+    "cnfile",
+    "colder",
+    "connect",
+    "copen",
+    "cpfile",
+    "cprevious",
+    "cquit",
+    "crewind",
+    "cwindow",
+    "detach",
+    "diffget",
+    "diffoff",
+    "diffpatch",
+    "diffput",
+    "diffsplit",
+    "diffthis",
+    "diffupdate",
+    "djump",
+    "drop",
+    "dsplit",
+    "edit",
+    "enew",
+    "ex",
+    "exmode",
+    "exusage",
+    "fclose",
+    "file",
+    "find",
+    "first",
+    "folddoclosed",
+    "folddoopen",
+    "grep",
+    "grepadd",
+    "help",
+    "helpclose",
+    "helpgrep",
+    "hide",
+    "ijump",
+    "isplit",
+    "lNext",
+    "lNfile",
+    "labove",
+    "laddbuffer",
+    "laddexpr",
+    "laddfile",
+    "lafter",
+    "last",
+    "lbefore",
+    "lbelow",
+    "lbottom",
+    "lbuffer",
+    "lclose",
+    "ldo",
+    "lexpr",
+    "lfdo",
+    "lfile",
+    "lfirst",
+    "lgetbuffer",
+    "lgetexpr",
+    "lgetfile",
+    "lgrep",
+    "lgrepadd",
+    "lhelpgrep",
+    "lhistory",
+    "ll",
+    "llast",
+    "lmake",
+    "lnewer",
+    "lnext",
+    "lnfile",
+    "loadview",
+    "log",
+    "lolder",
+    "lopen",
+    "lpfile",
+    "lprevious",
+    "lrewind",
+    "lsp",
+    "ltag",
+    "lvimgrep",
+    "lvimgrepadd",
+    "lwindow",
+    "make",
+    "mksession",
+    "mkspell",
+    "mkview",
+    "new",
+    "next",
+    "only",
+    "options",
+    "packdel",
+    "packupdate",
+    "pbuffer",
+    "pclose",
+    "pedit",
+    "pop",
+    "ppop",
+    "preserve",
+    "previous",
+    "psearch",
+    "ptNext",
+    "ptag",
+    "ptfirst",
+    "ptjump",
+    "ptlast",
+    "ptnext",
+    "ptprevious",
+    "ptrewind",
+    "ptselect",
+    "quitall",
+    "recover",
+    "restart",
+    "rewind",
+    "rundo",
+    "sNext",
+    "sall",
+    "sargument",
+    "sbNext",
+    "sball",
+    "sbfirst",
+    "sblast",
+    "sbmodified",
+    "sbnext",
+    "sbprevious",
+    "sbrewind",
+    "sbuffer",
+    "sfind",
+    "sfirst",
+    "slast",
+    "snext",
+    "sort",
+    "spelldump",
+    "spellgood",
+    "spellinfo",
+    "spellrare",
+    "spellrepall",
+    "spellundo",
+    "spellwrong",
+    "split",
+    "sprevious",
+    "srewind",
+    "stag",
+    "stjump",
+    "stselect",
+    "sunhide",
+    "sview",
+    "syncbind",
+    "tNext",
+    "tabNext",
+    "tabdo",
+    "tabedit",
+    "tabfind",
+    "tabfirst",
+    "tablast",
+    "tabmove",
+    "tabnew",
+    "tabnext",
+    "tabprevious",
+    "tabrewind",
+    "tag",
+    "tfirst",
+    "tjump",
+    "tlast",
+    "tnext",
+    "tprevious",
+    "trewind",
+    "trust",
+    "tselect",
+    "unhide",
+    "uniq",
+    "update",
+    "view",
+    "vimgrep",
+    "vimgrepadd",
+    "visual",
+    "viusage",
+    "vnew",
+    "vsplit",
+    "wNext",
+    "windo",
+    "winsize",
+    "wnext",
+    "wprevious",
+    "wq",
+    "wqall",
+    "wundo",
+    "xall",
 ];
 
 /// A command of rim: its shortest abbreviation, its name, and its flags.
@@ -90,186 +309,295 @@ const fn c(_short: &'static str, long: &'static str, argt: u32) -> CmdDef {
 
 /// Flags as in `ex_cmds.lua` (v0.12.6); `stats` and `compact` are rim's own, taken as `:nohlsearch`.
 pub(super) const CMDS: &[CmdDef] = &[
-    c("w", "write", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
-    c("up", "update", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
-    c("wq", "wq", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
-    c("x", "xit", RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
+    c(
+        "w",
+        "write",
+        RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD,
+    ),
+    c(
+        "up",
+        "update",
+        RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD,
+    ),
+    c(
+        "wq",
+        "wq",
+        RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD,
+    ),
+    c(
+        "x",
+        "xit",
+        RANGE | BANG | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD,
+    ),
     c("wqa", "wqall", BANG | XFILE | NOSPC | TRLBAR),
     c("wa", "wall", BANG | TRLBAR),
-    c("wn", "wnext", RANGE | BANG | XFILE | EXTRA | NOSPC | ARGOPT | TRLBAR),
-    c("wN", "wNext", RANGE | WHOLEFOLD | BANG | XFILE | EXTRA | NOSPC | ARGOPT | TRLBAR),
-    c("wp", "wprevious", RANGE | BANG | XFILE | EXTRA | NOSPC | ARGOPT | TRLBAR),
-    c("dr", "drop", BANG | XFILE | EXTRA | CMDARG | NEEDARG | ARGOPT | TRLBAR),
+    c(
+        "wn",
+        "wnext",
+        RANGE | BANG | XFILE | EXTRA | NOSPC | ARGOPT | TRLBAR,
+    ),
+    c(
+        "wN",
+        "wNext",
+        RANGE | WHOLEFOLD | BANG | XFILE | EXTRA | NOSPC | ARGOPT | TRLBAR,
+    ),
+    c(
+        "wp",
+        "wprevious",
+        RANGE | BANG | XFILE | EXTRA | NOSPC | ARGOPT | TRLBAR,
+    ),
+    c(
+        "dr",
+        "drop",
+        BANG | XFILE | EXTRA | CMDARG | NEEDARG | ARGOPT | TRLBAR,
+    ),
     c("cq", "cquit", RANGE | COUNT | ZEROR | BANG | TRLBAR),
-
     c("xa", "xall", BANG | TRLBAR),
-
     c("q", "quit", BANG | RANGE | COUNT | TRLBAR),
-
     c("qa", "qall", BANG | TRLBAR),
-
     c("quita", "quitall", BANG | TRLBAR),
-
     c("clo", "close", BANG | RANGE | COUNT | TRLBAR),
     c("cle", "clearjumps", TRLBAR),
-
     c("hid", "hide", BANG | RANGE | COUNT | EXTRA | TRLBAR),
-
     c("cd", "cd", BANG | XFILE | NOSPC | TRLBAR),
-
     c("chd", "chdir", BANG | XFILE | NOSPC | TRLBAR),
-
     c("changes", "changes", TRLBAR),
-
     c("lc", "lcd", BANG | XFILE | NOSPC | TRLBAR),
-
     c("lch", "lchdir", BANG | XFILE | NOSPC | TRLBAR),
-
     c("tcd", "tcd", BANG | XFILE | NOSPC | TRLBAR),
-
     c("tch", "tchdir", BANG | XFILE | NOSPC | TRLBAR),
-
+    c("bc", "bcd", BANG | XFILE | NOSPC | TRLBAR),
+    c("bch", "bchdir", BANG | XFILE | NOSPC | TRLBAR),
     c("pw", "pwd", TRLBAR),
-
-    c("ar", "args", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
-
-    c("argl", "arglocal", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
-    c("argg", "argglobal", BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
-    c("arga", "argadd", BANG | RANGE | ZEROR | XFILE | EXTRA | TRLBAR),
-
+    c(
+        "ar",
+        "args",
+        BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "argl",
+        "arglocal",
+        BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "argg",
+        "argglobal",
+        BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "arga",
+        "argadd",
+        BANG | RANGE | ZEROR | XFILE | EXTRA | TRLBAR,
+    ),
     c("argd", "argdelete", BANG | RANGE | XFILE | EXTRA | TRLBAR),
-
-    c("arge", "argedit", BANG | NEEDARG | RANGE | ZEROR | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
-
-    c("argu", "argument", BANG | RANGE | COUNT | EXTRA | CMDARG | ARGOPT | TRLBAR),
-
-    c("n", "next", RANGE | BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
-
-    c("prev", "previous", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
-
-    c("N", "Next", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
-
+    c(
+        "arge",
+        "argedit",
+        BANG | NEEDARG | RANGE | ZEROR | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "argu",
+        "argument",
+        BANG | RANGE | COUNT | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "n",
+        "next",
+        RANGE | BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "prev",
+        "previous",
+        EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "N",
+        "Next",
+        EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR,
+    ),
     c("fir", "first", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-
     c("la", "last", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-
     c("rew", "rewind", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-
-    c("sa", "sargument", BANG | RANGE | COUNT | EXTRA | CMDARG | ARGOPT | TRLBAR),
-
-    c("sn", "snext", RANGE | BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR),
-
-    c("sN", "sNext", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
-
-    c("sp", "sprevious", EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR),
-
+    c(
+        "sa",
+        "sargument",
+        BANG | RANGE | COUNT | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "sn",
+        "snext",
+        RANGE | BANG | XFILE | EXTRA | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "sN",
+        "sNext",
+        EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "sp",
+        "sprevious",
+        EXTRA | RANGE | COUNT | BANG | CMDARG | ARGOPT | TRLBAR,
+    ),
     c("sre", "srewind", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-
     c("sfir", "sfirst", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-
     c("sl", "slast", EXTRA | BANG | CMDARG | ARGOPT | TRLBAR),
-
     c("argded", "argdedupe", TRLBAR),
-
     c("al", "all", BANG | RANGE | COUNT | TRLBAR),
-
     c("bal", "ball", RANGE | COUNT | TRLBAR),
-
     c("sal", "sall", BANG | RANGE | COUNT | TRLBAR),
-
     c("sbal", "sball", RANGE | COUNT | CMDARG | TRLBAR),
-
-    c("argdo", "argdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
-
-    c("bufdo", "bufdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
-
-    c("windo", "windo", NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
-
-    c("tabdo", "tabdo", NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
-    c("tabc", "tabclose", BANG | RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
-    c("tabe", "tabedit", BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | TRLBAR),
-    c("tabf", "tabfind", BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | NEEDARG | TRLBAR),
+    c(
+        "argdo",
+        "argdo",
+        BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
+    c(
+        "bufdo",
+        "bufdo",
+        BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
+    c(
+        "windo",
+        "windo",
+        NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
+    c(
+        "tabdo",
+        "tabdo",
+        NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
+    c(
+        "tabc",
+        "tabclose",
+        BANG | RANGE | ZEROR | EXTRA | NOSPC | TRLBAR,
+    ),
+    c(
+        "tabe",
+        "tabedit",
+        BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "tabf",
+        "tabfind",
+        BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | NEEDARG | TRLBAR,
+    ),
     c("tabfir", "tabfirst", TRLBAR),
     c("tabm", "tabmove", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
     c("tabl", "tablast", TRLBAR),
     c("tabn", "tabnext", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
-    c("tabnew", "tabnew", BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | TRLBAR),
-    c("tabo", "tabonly", BANG | RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
-    c("tabp", "tabprevious", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
+    c(
+        "tabnew",
+        "tabnew",
+        BANG | XFILE | NOSPC | RANGE | ZEROR | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "tabo",
+        "tabonly",
+        BANG | RANGE | ZEROR | EXTRA | NOSPC | TRLBAR,
+    ),
+    c(
+        "tabp",
+        "tabprevious",
+        RANGE | ZEROR | EXTRA | NOSPC | TRLBAR,
+    ),
     c("tabN", "tabNext", RANGE | ZEROR | EXTRA | NOSPC | TRLBAR),
     c("tabr", "tabrewind", TRLBAR),
     c("tabs", "tabs", TRLBAR),
-
     c("winc", "wincmd", NEEDARG | EXTRA | NOSPC | RANGE | COUNT),
-
     c("on", "only", BANG | RANGE | COUNT | TRLBAR),
-
     c("dig", "digraphs", BANG | EXTRA | TRLBAR),
-
     c("res", "resize", RANGE | EXTRA | TRLBAR),
-
     c("ve", "version", EXTRA | TRLBAR),
-
     c("vert", "vertical", NEEDARG | EXTRA | NOTRLCOM),
-
     c("ene", "enew", BANG | TRLBAR),
-
-    c("new", "new", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
-
-    c("vne", "vnew", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
-
-    c("sp", "split", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
-
-    c("vs", "vsplit", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
-
+    c(
+        "new",
+        "new",
+        BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "vne",
+        "vnew",
+        BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "sp",
+        "split",
+        BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "vs",
+        "vsplit",
+        BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR,
+    ),
     c("e", "edit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
-    c("vie", "view", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
+    c(
+        "vie",
+        "view",
+        BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR,
+    ),
     // `ex_edit` too: no `CMD_visual` case anywhere.
-    c("vi", "visual", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
-    c("sv", "sview", BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR),
-
-    c("fin", "find", RANGE | BANG | XFILE | EXTRA | NOSPC | CMDARG | ARGOPT | TRLBAR | NEEDARG),
-
-    c("sf", "sfind", BANG | XFILE | EXTRA | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR | NEEDARG),
-
+    c(
+        "vi",
+        "visual",
+        BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "sv",
+        "sview",
+        BANG | XFILE | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR,
+    ),
+    c(
+        "fin",
+        "find",
+        RANGE | BANG | XFILE | EXTRA | NOSPC | CMDARG | ARGOPT | TRLBAR | NEEDARG,
+    ),
+    c(
+        "sf",
+        "sfind",
+        BANG | XFILE | EXTRA | NOSPC | RANGE | CMDARG | ARGOPT | TRLBAR | NEEDARG,
+    ),
     c("int", "intro", TRLBAR),
     c("upt", "uptime", 0),
+    // Only the `:bcd` line of a session runs (`ex_lua_session`); no `TRLBAR`: a `|` is Lua's.
+    c("lua", "lua", RANGE | EXTRA),
     c("exm", "exmode", TRLBAR),
     c("stopi", "stopinsert", BANG | TRLBAR),
     c("log", "log", EXTRA | TRLBAR),
-
     c("redr", "redraw", BANG | TRLBAR),
     c("redraws", "redrawstatus", BANG | TRLBAR),
-
     c("sl", "sleep", BANG | RANGE | COUNT | EXTRA | TRLBAR),
-
     c("f", "file", RANGE | ZEROR | BANG | XFILE | NOSPC | TRLBAR),
-
     c("bad", "badd", NEEDARG | XFILE | NOSPC | TRLBAR),
-
     c("balt", "balt", NEEDARG | XFILE | NOSPC | TRLBAR),
-
     c("bn", "bnext", BANG | RANGE | COUNT | CMDARG | TRLBAR),
-
     c("bp", "bprevious", BANG | RANGE | COUNT | CMDARG | TRLBAR),
-
     c("bN", "bNext", BANG | RANGE | COUNT | CMDARG | TRLBAR),
-
     c("br", "brewind", BANG | RANGE | CMDARG | TRLBAR),
-
     c("bf", "bfirst", BANG | RANGE | CMDARG | TRLBAR),
-
     c("bl", "blast", BANG | RANGE | CMDARG | TRLBAR),
-
     c("bm", "bmodified", BANG | RANGE | COUNT | CMDARG | TRLBAR),
-
-    c("b", "buffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
-
-    c("sb", "sbuffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
-    c("pb", "pbuffer", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR),
+    c(
+        "b",
+        "buffer",
+        BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR,
+    ),
+    c(
+        "sb",
+        "sbuffer",
+        BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR,
+    ),
+    c(
+        "pb",
+        "pbuffer",
+        BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | CMDARG | TRLBAR,
+    ),
     c("pc", "pclose", BANG | TRLBAR),
-    c("ped", "pedit", BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR),
-
+    c(
+        "ped",
+        "pedit",
+        BANG | XFILE | NOSPC | CMDARG | ARGOPT | TRLBAR,
+    ),
     c("ta", "tag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
     c("tags", "tags", TRLBAR),
     c("po", "pop", RANGE | BANG | COUNT | TRLBAR | ZEROR),
@@ -301,9 +629,17 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("cbuffer", "cbuffer", BANG | RANGE | EXTRA | NOSPC | TRLBAR),
     c("cc", "cc", RANGE | COUNT | TRLBAR | BANG),
     c("cclose", "cclose", TRLBAR),
-    c("cdo", "cdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c(
+        "cdo",
+        "cdo",
+        BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
     c("cexpr", "cexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM | BANG),
-    c("cfdo", "cfdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c(
+        "cfdo",
+        "cfdo",
+        BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
     c("cfile", "cfile", TRLBAR | XFILE | EXTRA | NOSPC | BANG),
     c("cfirst", "cfirst", RANGE | COUNT | TRLBAR | BANG),
     c("cgetbuffer", "cgetbuffer", RANGE | EXTRA | NOSPC | TRLBAR),
@@ -321,8 +657,16 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("cprevious", "cprevious", RANGE | COUNT | TRLBAR | BANG),
     c("crewind", "crewind", RANGE | COUNT | TRLBAR | BANG),
     c("cwindow", "cwindow", RANGE | COUNT | TRLBAR),
-    c("grep", "grep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
-    c("grepadd", "grepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c(
+        "grep",
+        "grep",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
+    c(
+        "grepadd",
+        "grepadd",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
     c("lNext", "lNext", RANGE | COUNT | TRLBAR | BANG),
     c("lNfile", "lNfile", RANGE | COUNT | TRLBAR | BANG),
     c("labove", "labove", RANGE | COUNT | TRLBAR),
@@ -335,16 +679,32 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("lbottom", "lbottom", TRLBAR),
     c("lbuffer", "lbuffer", BANG | RANGE | EXTRA | NOSPC | TRLBAR),
     c("lclose", "lclose", RANGE | COUNT | TRLBAR),
-    c("ldo", "ldo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c(
+        "ldo",
+        "ldo",
+        BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
     c("lexpr", "lexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM | BANG),
-    c("lfdo", "lfdo", BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL),
+    c(
+        "lfdo",
+        "lfdo",
+        BANG | NEEDARG | EXTRA | NOTRLCOM | RANGE | DFLALL,
+    ),
     c("lfile", "lfile", TRLBAR | XFILE | EXTRA | NOSPC | BANG),
     c("lfirst", "lfirst", RANGE | COUNT | TRLBAR | BANG),
     c("lgetbuffer", "lgetbuffer", RANGE | EXTRA | NOSPC | TRLBAR),
     c("lgetexpr", "lgetexpr", NEEDARG | EXTRA | NOSPC | NOTRLCOM),
     c("lgetfile", "lgetfile", TRLBAR | XFILE | EXTRA | NOSPC),
-    c("lgrep", "lgrep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
-    c("lgrepadd", "lgrepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c(
+        "lgrep",
+        "lgrep",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
+    c(
+        "lgrepadd",
+        "lgrepadd",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
     c("lhistory", "lhistory", RANGE | COUNT | TRLBAR),
     c("ll", "ll", RANGE | COUNT | TRLBAR | BANG),
     c("llast", "llast", RANGE | COUNT | TRLBAR | BANG),
@@ -358,12 +718,28 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("lpfile", "lpfile", RANGE | COUNT | TRLBAR | BANG),
     c("lprevious", "lprevious", RANGE | COUNT | TRLBAR | BANG),
     c("lrewind", "lrewind", RANGE | COUNT | TRLBAR | BANG),
-    c("lvimgrep", "lvimgrep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
-    c("lvimgrepadd", "lvimgrepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c(
+        "lvimgrep",
+        "lvimgrep",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
+    c(
+        "lvimgrepadd",
+        "lvimgrepadd",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
     c("lwindow", "lwindow", RANGE | COUNT | TRLBAR),
     c("make", "make", BANG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
-    c("vimgrep", "vimgrep", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
-    c("vimgrepadd", "vimgrepadd", RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE),
+    c(
+        "vimgrep",
+        "vimgrep",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
+    c(
+        "vimgrepadd",
+        "vimgrepadd",
+        RANGE | BANG | NEEDARG | EXTRA | NOTRLCOM | TRLBAR | XFILE,
+    ),
     c("sta", "stag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
     c("pt", "ptag", RANGE | BANG | EXTRA | NOSPC | TRLBAR | ZEROR),
     c("ptn", "ptnext", RANGE | BANG | TRLBAR | ZEROR),
@@ -372,40 +748,39 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("ptr", "ptrewind", RANGE | BANG | TRLBAR | ZEROR),
     c("ptf", "ptfirst", RANGE | BANG | TRLBAR | ZEROR),
     c("ptl", "ptlast", BANG | TRLBAR),
-
     c("sbn", "sbnext", RANGE | COUNT | CMDARG | TRLBAR),
-
     c("sbp", "sbprevious", RANGE | COUNT | CMDARG | TRLBAR),
-
     c("sbN", "sbNext", RANGE | COUNT | CMDARG | TRLBAR),
-
     c("sbr", "sbrewind", CMDARG | TRLBAR),
-
     c("sbf", "sbfirst", CMDARG | TRLBAR),
-
     c("sbl", "sblast", CMDARG | TRLBAR),
-
     c("sbm", "sbmodified", RANGE | COUNT | CMDARG | TRLBAR),
-
     c("ls", "ls", BANG | EXTRA | TRLBAR),
-
     c("buffers", "buffers", BANG | EXTRA | TRLBAR),
-
     c("files", "files", BANG | EXTRA | TRLBAR),
-
-    c("bd", "bdelete", BANG | RANGE | BUFNAME | COUNT | EXTRA | TRLBAR),
-    c("checkt", "checktime", RANGE | BUFNAME | COUNT | EXTRA | TRLBAR),
-
-    c("bw", "bwipeout", BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | TRLBAR),
-
-    c("bun", "bunload", BANG | RANGE | BUFNAME | COUNT | EXTRA | TRLBAR),
-
+    c(
+        "bd",
+        "bdelete",
+        BANG | RANGE | BUFNAME | COUNT | EXTRA | TRLBAR,
+    ),
+    c(
+        "checkt",
+        "checktime",
+        RANGE | BUFNAME | COUNT | EXTRA | TRLBAR,
+    ),
+    c(
+        "bw",
+        "bwipeout",
+        BANG | RANGE | BUFNAME | BUFUNL | COUNT | EXTRA | TRLBAR,
+    ),
+    c(
+        "bun",
+        "bunload",
+        BANG | RANGE | BUFNAME | COUNT | EXTRA | TRLBAR,
+    ),
     c("syn", "syntax", EXTRA | NOTRLCOM),
-
     c("hi", "highlight", BANG | EXTRA | TRLBAR),
-
     c("colo", "colorscheme", EXTRA | TRLBAR),
-
     c("noh", "nohlsearch", TRLBAR),
     c("sync", "syncbind", TRLBAR),
     c("pres", "preserve", TRLBAR),
@@ -430,35 +805,21 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("aug", "augroup", BANG | EXTRA | NOSPC | TRLBAR),
     c("do", "doautocmd", EXTRA | TRLBAR),
     c("doautoa", "doautoall", EXTRA | TRLBAR),
-
     c("hist", "history", EXTRA | TRLBAR),
-
     c("mes", "messages", EXTRA | TRLBAR | RANGE),
-
     c("undol", "undolist", TRLBAR),
-
     c("di", "display", EXTRA | NOTRLCOM | TRLBAR),
     c("reg", "registers", EXTRA | NOTRLCOM | TRLBAR),
-
     c("undoj", "undojoin", TRLBAR),
-
     c("go", "goto", RANGE | COUNT | TRLBAR),
-
     c("ea", "earlier", TRLBAR | EXTRA),
-
     c("lat", "later", TRLBAR | EXTRA),
-
     c("u", "undo", BANG | RANGE | COUNT | ZEROR | TRLBAR),
-
     c("red", "redo", TRLBAR),
-
     c("se", "set", BANG | TRLBAR | EXTRA),
-
     c("setl", "setlocal", BANG | TRLBAR | EXTRA),
     c("setf", "setfiletype", TRLBAR | EXTRA | NEEDARG),
-
     c("setg", "setglobal", BANG | TRLBAR | EXTRA),
-
     c("d", "delete", RANGE | REGSTR | COUNT | TRLBAR | WHOLEFOLD),
     c("delm", "delmarks", BANG | EXTRA | TRLBAR),
     c("marks", "marks", EXTRA | TRLBAR),
@@ -468,7 +829,11 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("co", "copy", RANGE | EXTRA | TRLBAR | WHOLEFOLD),
     c(">", ">", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("<", "<", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
-    c("j", "join", BANG | RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
+    c(
+        "j",
+        "join",
+        BANG | RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD,
+    ),
     c("ju", "jumps", TRLBAR),
     c("oldf", "oldfiles", BANG | TRLBAR),
     c("rshad", "rshada", BANG | XFILE | NOSPC | TRLBAR),
@@ -478,25 +843,32 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("fo", "fold", RANGE | WHOLEFOLD | TRLBAR),
     c("foldc", "foldclose", RANGE | BANG | WHOLEFOLD | TRLBAR),
     c("foldd", "folddoopen", RANGE | NEEDARG | EXTRA | NOTRLCOM),
-    c("folddoc", "folddoclosed", RANGE | NEEDARG | EXTRA | NOTRLCOM),
+    c(
+        "folddoc",
+        "folddoclosed",
+        RANGE | NEEDARG | EXTRA | NOTRLCOM,
+    ),
     c("foldo", "foldopen", RANGE | BANG | WHOLEFOLD | TRLBAR),
     c("a", "append", BANG | RANGE | ZEROR | TRLBAR),
-
     c("i", "insert", BANG | RANGE | TRLBAR),
-
     c("c", "change", BANG | RANGE | COUNT | TRLBAR | WHOLEFOLD),
     c("p", "print", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
-    c("pu", "put", BANG | RANGE | REGSTR | ZEROR | TRLBAR | WHOLEFOLD),
+    c(
+        "pu",
+        "put",
+        BANG | RANGE | REGSTR | ZEROR | TRLBAR | WHOLEFOLD,
+    ),
     c("nu", "number", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("#", "#", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("l", "list", RANGE | COUNT | FLAGS | TRLBAR | WHOLEFOLD),
     c("k", "k", RANGE | EXTRA | TRLBAR),
-
     c("ma", "mark", RANGE | EXTRA | TRLBAR),
-
     c("=", "=", RANGE | EXTRA),
-
-    c("norm", "normal", RANGE | BANG | EXTRA | NEEDARG | NOTRLCOM | CTRLV),
+    c(
+        "norm",
+        "normal",
+        RANGE | BANG | EXTRA | NEEDARG | NOTRLCOM | CTRLV,
+    ),
     // The mapping commands (`mapping.rs`): `:map` takes `Ctrl-V` in its argument, `:mapclear` does not.
     c("", "map", BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "nmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
@@ -529,39 +901,127 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("", "lunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "tunmap", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("mat", "match", RANGE | EXTRA),
-    c("", "menu", RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "noremenu", RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "amenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "anoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "menu",
+        RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "noremenu",
+        RANGE | ZEROR | BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "amenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "anoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "aunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "nmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "nnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "nmenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "nnoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "nunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "vmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "vnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "vmenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "vnoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "vunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "xmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "xnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "xmenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "xnoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "xunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "smenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "snoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "smenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "snoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "sunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "omenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "onoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "omenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "onoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "ounmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "imenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "inoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "imenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "inoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "iunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "cmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "cnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "cmenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "cnoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "cunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "tlmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "tlnoremenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "tlmenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
+    c(
+        "",
+        "tlnoremenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "tlunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "tmenu", RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "tmenu",
+        RANGE | ZEROR | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "tunmenu", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "unmenu", BANG | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
-    c("", "emenu", NEEDARG | RANGE | EXTRA | TRLBAR | NOTRLCOM | CTRLV),
+    c(
+        "",
+        "emenu",
+        NEEDARG | RANGE | EXTRA | TRLBAR | NOTRLCOM | CTRLV,
+    ),
     c("", "menutranslate", EXTRA | TRLBAR | NOTRLCOM | CTRLV),
     c("", "popup", NEEDARG | EXTRA | BANG | TRLBAR | NOTRLCOM),
     c("", "mapclear", BANG | EXTRA | TRLBAR),
@@ -586,95 +1046,63 @@ pub(super) const CMDS: &[CmdDef] = &[
     c("", "abclear", EXTRA | TRLBAR),
     c("", "iabclear", EXTRA | TRLBAR),
     c("", "cabclear", EXTRA | TRLBAR),
-
-
     c("sor", "sort", RANGE | BANG | EXTRA | NOTRLCOM | WHOLEFOLD),
     c("~", "~", RANGE | EXTRA | WHOLEFOLD),
     c("g", "global", RANGE | BANG | EXTRA | WHOLEFOLD),
     c("v", "vglobal", RANGE | EXTRA | WHOLEFOLD),
-    c("r", "read", BANG | RANGE | ZEROR | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD),
+    c(
+        "r",
+        "read",
+        BANG | RANGE | ZEROR | XFILE | NOSPC | ARGOPT | TRLBAR | WHOLEFOLD,
+    ),
     c("sav", "saveas", BANG | XFILE | NOSPC | TRLBAR),
-
     c("ret", "retab", TRLBAR | RANGE | BANG | EXTRA | WHOLEFOLD),
     c("stats", "stats", TRLBAR),
-
     c("compact", "compact", TRLBAR),
     c("com", "command", EXTRA | BANG | NOTRLCOM | CTRLV),
     c("comc", "comclear", TRLBAR),
-    c("delc", "delcommand", BANG | NEEDARG | EXTRA | NOSPC | TRLBAR),
-
+    c(
+        "delc",
+        "delcommand",
+        BANG | NEEDARG | EXTRA | NOSPC | TRLBAR,
+    ),
     c("let", "let", EXTRA | NOTRLCOM),
-
     c("cons", "const", EXTRA | NOTRLCOM),
-
     c("fc", "fclose", BANG | RANGE | TRLBAR),
     c("fu", "function", BANG | EXTRA),
-
     c("retu", "return", EXTRA | NOTRLCOM),
-
     c("try", "try", TRLBAR),
-
     c("cat", "catch", EXTRA),
-
     c("fina", "finally", TRLBAR),
-
     c("endt", "endtry", TRLBAR),
-
     c("th", "throw", EXTRA | NEEDARG),
-
     c("endf", "endfunction", TRLBAR),
-
     c("delf", "delfunction", BANG | NEEDARG | EXTRA),
-
     c("unl", "unlet", BANG | EXTRA | NEEDARG),
-
     c("lockv", "lockvar", BANG | EXTRA | NEEDARG),
-
     c("unlo", "unlockvar", BANG | EXTRA | NEEDARG),
-
     c("ec", "echo", EXTRA | NOTRLCOM),
-
     c("redi", "redir", BANG | XFILE | NOSPC | EXTRA | TRLBAR),
-
     c("echon", "echon", EXTRA | NOTRLCOM),
-
     c("echom", "echomsg", EXTRA | NOTRLCOM),
-
     c("echoe", "echoerr", EXTRA | NOTRLCOM),
-
     c("echoh", "echohl", EXTRA | TRLBAR),
-
     c("exe", "execute", EXTRA | NOTRLCOM),
-
     c("cal", "call", RANGE | NEEDARG | EXTRA | NOTRLCOM),
-
     c("defe", "defer", NEEDARG | EXTRA | NOTRLCOM),
-
     c("so", "source", RANGE | BANG | XFILE | NOSPC | TRLBAR),
-
     c("if", "if", EXTRA | NOTRLCOM),
-
     c("elsei", "elseif", EXTRA | NOTRLCOM),
-
     c("el", "else", TRLBAR),
-
     c("en", "endif", TRLBAR),
-
     c("wh", "while", EXTRA | NOTRLCOM),
-
     c("endw", "endwhile", TRLBAR),
-
     c("for", "for", EXTRA | NOTRLCOM),
-
     c("endfo", "endfor", TRLBAR),
-
     c("brea", "break", TRLBAR),
-
     c("con", "continue", TRLBAR),
-
     c("fini", "finish", TRLBAR),
     c("filt", "filter", BANG | NEEDARG | EXTRA | NOTRLCOM),
-
     // `:s`, `:&`, `:&&`, `:~` have no flag of the kind that matters: `do_sub` finds its own end.
     c("s", "substitute", RANGE | EXTRA | WHOLEFOLD),
     c("&", "&", RANGE | EXTRA | WHOLEFOLD),
@@ -695,17 +1123,69 @@ pub(in crate::editor) fn find_command(name: &str) -> Option<&'static str> {
 
 /// Whether `name` is (an abbreviation of) a command modifier, which Neovim also has as a command.
 pub(super) fn is_modifier(name: &str) -> bool {
-    matches!(find_command(name), Some("aboveleft" | "belowright" | "botright" | "browse" | "confirm" | "filter" | "hide" | "horizontal" | "keepalt" | "keepjumps" | "keepmarks" | "keeppatterns" | "leftabove" | "lockmarks" | "noautocmd" | "noswapfile" | "rightbelow" | "sandbox" | "silent" | "tab" | "topleft" | "unsilent" | "verbose" | "vertical" | "vim9cmd" | "legacy"))
+    matches!(
+        find_command(name),
+        Some(
+            "aboveleft"
+                | "belowright"
+                | "botright"
+                | "browse"
+                | "confirm"
+                | "filter"
+                | "hide"
+                | "horizontal"
+                | "keepalt"
+                | "keepjumps"
+                | "keepmarks"
+                | "keeppatterns"
+                | "leftabove"
+                | "lockmarks"
+                | "noautocmd"
+                | "noswapfile"
+                | "rightbelow"
+                | "sandbox"
+                | "silent"
+                | "tab"
+                | "topleft"
+                | "unsilent"
+                | "verbose"
+                | "vertical"
+                | "vim9cmd"
+                | "legacy"
+        )
+    )
 }
 
 /// `cmd_exists`: 2 for a command (or modifier) written in full, 1 for an abbreviation, 0 when there is none.
 pub(super) fn cmd_exists(name: &str) -> i64 {
     // (name, shortest abbreviation) of `cmdmods`.
     const MODS: &[(&str, usize)] = &[
-        ("aboveleft", 3), ("belowright", 3), ("botright", 2), ("browse", 3), ("confirm", 4), ("filter", 4), ("hide", 3), ("horizontal", 3),
-        ("keepalt", 5), ("keepjumps", 5), ("keepmarks", 3), ("keeppatterns", 5), ("leftabove", 5), ("lockmarks", 3), ("noautocmd", 3),
-        ("noswapfile", 3), ("rightbelow", 6), ("sandbox", 3), ("silent", 3), ("tab", 3), ("topleft", 2), ("unsilent", 3), ("verbose", 4),
-        ("vertical", 4), ("vim9cmd", 4), ("legacy", 3),
+        ("aboveleft", 3),
+        ("belowright", 3),
+        ("botright", 2),
+        ("browse", 3),
+        ("confirm", 4),
+        ("filter", 4),
+        ("hide", 3),
+        ("horizontal", 3),
+        ("keepalt", 5),
+        ("keepjumps", 5),
+        ("keepmarks", 3),
+        ("keeppatterns", 5),
+        ("leftabove", 5),
+        ("lockmarks", 3),
+        ("noautocmd", 3),
+        ("noswapfile", 3),
+        ("rightbelow", 6),
+        ("sandbox", 3),
+        ("silent", 3),
+        ("tab", 3),
+        ("topleft", 2),
+        ("unsilent", 3),
+        ("verbose", 4),
+        ("vertical", 4),
+        ("vim9cmd", 4),
+        ("legacy", 3),
     ];
     for &(m, minlen) in MODS {
         if !name.is_empty() && m.starts_with(name) && name.len() >= minlen {
@@ -713,12 +1193,25 @@ pub(super) fn cmd_exists(name: &str) -> i64 {
         }
     }
     // ":2match" and ":3match": the number is skipped.
-    let cmd = if name.starts_with(['2', '3']) { &name[1..] } else { name };
-    let end = cmd.find(|c: char| !c.is_ascii_alphabetic()).unwrap_or(cmd.len());
+    let cmd = if name.starts_with(['2', '3']) {
+        &name[1..]
+    } else {
+        name
+    };
+    let end = cmd
+        .find(|c: char| !c.is_ascii_alphabetic())
+        .unwrap_or(cmd.len());
     // A command that is not a name: `!`, `&&`, `<`...
-    let end = if end == 0 && cmd.starts_with(['!', '#', '&', '*', '<', '=', '>', '@', '~']) { if cmd.starts_with("&&") { 2 } else { 1 } } else { end };
+    let end = if end == 0 && cmd.starts_with(['!', '#', '&', '*', '<', '=', '>', '@', '~']) {
+        if cmd.starts_with("&&") { 2 } else { 1 }
+    } else {
+        end
+    };
     let (word, rest) = cmd.split_at(end);
-    if name.starts_with(|c: char| c.is_ascii_digit()) && word != "match" && !"match".starts_with(word) {
+    if name.starts_with(|c: char| c.is_ascii_digit())
+        && word != "match"
+        && !"match".starts_with(word)
+    {
         return 0;
     }
     if !rest.trim_start_matches([' ', '\t']).is_empty() {
@@ -736,18 +1229,87 @@ pub(super) fn cmd_exists(name: &str) -> i64 {
 /// `EX_SBOXOK`: the command is allowed in the sandbox (the commands of `ex_cmds.lua` with the flag).
 pub(super) fn sboxok(long: &str) -> bool {
     const SBOXOK: &[&str] = &[
-        "ascii", "break", "call", "catch", "continue", "const", "debug", "defer", "display", "echo", "echoerr", "echohl", "echomsg", "echon", "else",
-        "elseif", "endif", "endfor", "endtry", "endwhile", "eval", "execute", "finally", "finish", "fold", "foldclose", "foldopen", "for", "function",
-        "global", "goto", "highlight", "if", "k", "let", "lockvar", "mark", "mzscheme", "nohlsearch", "normal", "oldfiles", "ownsyntax", "print",
-        "packadd", "packloadall", "perl", "registers", "return", "runtime", "set", "setglobal", "setlocal", "silent", "source", "throw", "try",
-        "unlet", "unlockvar", "unsilent", "verbose", "while",
+        "ascii",
+        "break",
+        "call",
+        "catch",
+        "continue",
+        "const",
+        "debug",
+        "defer",
+        "display",
+        "echo",
+        "echoerr",
+        "echohl",
+        "echomsg",
+        "echon",
+        "else",
+        "elseif",
+        "endif",
+        "endfor",
+        "endtry",
+        "endwhile",
+        "eval",
+        "execute",
+        "finally",
+        "finish",
+        "fold",
+        "foldclose",
+        "foldopen",
+        "for",
+        "function",
+        "global",
+        "goto",
+        "highlight",
+        "if",
+        "k",
+        "let",
+        "lockvar",
+        "mark",
+        "mzscheme",
+        "nohlsearch",
+        "normal",
+        "oldfiles",
+        "ownsyntax",
+        "print",
+        "packadd",
+        "packloadall",
+        "perl",
+        "registers",
+        "return",
+        "runtime",
+        "set",
+        "setglobal",
+        "setlocal",
+        "silent",
+        "source",
+        "throw",
+        "try",
+        "unlet",
+        "unlockvar",
+        "unsilent",
+        "verbose",
+        "while",
     ];
     SBOXOK.contains(&long)
 }
 
 /// `EX_DFLALL`: the default range is the whole file.
 pub(super) fn dflall(long: &str) -> bool {
-    matches!(long, "=" | "folddoclosed" | "folddoopen" | "global" | "retab" | "sort" | "source" | "update" | "vglobal" | "wq" | "write" | "xit")
+    matches!(
+        long,
+        "=" | "folddoclosed"
+            | "folddoopen"
+            | "global"
+            | "retab"
+            | "sort"
+            | "source"
+            | "update"
+            | "vglobal"
+            | "wq"
+            | "write"
+            | "xit"
+    )
 }
 
 /// What the numbers before the command count (`addr_type` of `ex_cmds.lua`).
@@ -758,21 +1320,46 @@ pub(super) fn addr_type(long: &str) -> super::range::AddrType {
         "argadd" | "argdelete" | "argedit" | "argument" | "sargument" | "argdo" => Arguments,
         "bufdo" => Buffers,
         "windo" => Windows,
-        "tabdo" | "tab" | "tabclose" | "tabedit" | "tabfind" | "tabmove" | "tabnext" | "tabnew" | "tabonly" => super::range::AddrType::Tabs,
+        "tabdo" | "tab" | "tabclose" | "tabedit" | "tabfind" | "tabmove" | "tabnext" | "tabnew"
+        | "tabonly" => super::range::AddrType::Tabs,
         "tabprevious" | "tabNext" => super::range::AddrType::TabsRelative,
         "checktime" | "fclose" => Other,
-        "all" | "sall" | "ball" | "sball" | "snext" | "sNext" | "sprevious" | "wnext" | "wNext" | "wprevious" => Other,
-        "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst" | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst" | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next" | "new" | "vnew" | "split" | "vsplit" | "sview" | "bnext" | "bprevious" | "bNext" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind" | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit" | "match" => Other,
+        "all" | "sall" | "ball" | "sball" | "snext" | "sNext" | "sprevious" | "wnext" | "wNext"
+        | "wprevious" => Other,
+        "tag" | "pop" | "ppop" | "tnext" | "tNext" | "tprevious" | "trewind" | "tfirst"
+        | "stag" | "ptag" | "ptnext" | "ptNext" | "ptprevious" | "ptrewind" | "ptfirst"
+        | "file" | "find" | "sfind" | "resize" | "wincmd" | "next" | "previous" | "Next"
+        | "new" | "vnew" | "split" | "vsplit" | "sview" | "bnext" | "bprevious" | "bNext"
+        | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbmodified" | "brewind"
+        | "bfirst" | "blast" | "messages" | "goto" | "undo" | "sign" | "sleep" | "cquit"
+        | "match" => Other,
         "buffer" | "sbuffer" | "pbuffer" | "bdelete" | "bwipeout" => Buffers,
         "bunload" => LoadedBuffers,
-        n if n.ends_with("menu") && !n.contains("unmenu") && n != "menutranslate" && n != "emenu" || n.ends_with("noremenu") => Other,
+        n if n.ends_with("menu")
+            && !n.contains("unmenu")
+            && n != "menutranslate"
+            && n != "emenu"
+            || n.ends_with("noremenu") =>
+        {
+            Other
+        }
         "emenu" => Other,
-        "cNext" | "cNfile" | "cabove" | "cafter" | "cbefore" | "cbelow" | "cfirst" | "chistory" | "clast" | "cnext" | "cnewer" | "cnfile" | "colder" | "cprevious" | "crewind" | "lNext" | "lNfile" | "labove" | "lafter" | "lbefore" | "lbelow" | "lfirst" | "lhistory" | "llast" | "lnewer" | "lnext" | "lnfile" | "lolder" | "lprevious" | "lrewind" => super::range::AddrType::Unsigned,
+        "cNext" | "cNfile" | "cabove" | "cafter" | "cbefore" | "cbelow" | "cfirst" | "chistory"
+        | "clast" | "cnext" | "cnewer" | "cnfile" | "colder" | "cprevious" | "crewind"
+        | "lNext" | "lNfile" | "labove" | "lafter" | "lbefore" | "lbelow" | "lfirst"
+        | "lhistory" | "llast" | "lnewer" | "lnext" | "lnfile" | "lolder" | "lprevious"
+        | "lrewind" => super::range::AddrType::Unsigned,
         "caddbuffer" | "cbuffer" | "cgetbuffer" | "laddbuffer" | "lbuffer" | "lgetbuffer" => Lines,
         "cc" | "ll" => super::range::AddrType::Quickfix,
         "cdo" | "cfdo" | "ldo" | "lfdo" => super::range::AddrType::QuickfixValid,
-        "copen" | "cpfile" | "cwindow" | "grep" | "grepadd" | "lclose" | "lgrep" | "lgrepadd" | "lopen" | "lpfile" | "lvimgrep" | "lvimgrepadd" | "lwindow" | "vimgrep" | "vimgrepadd" => Other,
-        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq" | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy" | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "=" | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source" | "substitute" | "&" | "&&" | "~" | "diffget" | "diffput" => Lines,
+        "copen" | "cpfile" | "cwindow" | "grep" | "grepadd" | "lclose" | "lgrep" | "lgrepadd"
+        | "lopen" | "lpfile" | "lvimgrep" | "lvimgrepadd" | "lwindow" | "vimgrep"
+        | "vimgrepadd" => Other,
+        "fold" | "foldopen" | "foldclose" | "folddoopen" | "folddoclosed" | "write" | "wq"
+        | "xit" | "append" | "insert" | "change" | "delete" | "yank" | "move" | "t" | "copy"
+        | ">" | "<" | "join" | "print" | "put" | "number" | "#" | "list" | "k" | "mark" | "="
+        | "normal" | "sort" | "global" | "vglobal" | "read" | "!" | "retab" | "call" | "source"
+        | "substitute" | "&" | "&&" | "~" | "diffget" | "diffput" => Lines,
         _ => None,
     }
 }
@@ -782,7 +1369,9 @@ pub(super) fn wincmd_addr_type(arg: &str) -> super::range::AddrType {
     use super::range::AddrType::{Buffers, None, Other, Windows};
     match arg.chars().next() {
         Some('\x1e' | '^') => Buffers,
-        Some('\x11' | 'q' | '\x03' | 'c' | '\x0f' | 'o' | '\x17' | 'w' | 'W' | 'x' | '\x18') => Windows,
+        Some('\x11' | 'q' | '\x03' | 'c' | '\x0f' | 'o' | '\x17' | 'w' | 'W' | 'x' | '\x18') => {
+            Windows
+        }
         Some('\x1a' | 'z' | 'P' | 't' | '\x14' | 'b' | '\x02' | 'p' | '\x10' | '=' | '\r') => None,
         _ => Other,
     }
@@ -791,7 +1380,9 @@ pub(super) fn wincmd_addr_type(arg: &str) -> super::range::AddrType {
 /// `getargcmd`: a `+cmd` at the start of `arg`, and what is left after it: the command (`$` for a bare `+`) with the
 /// backslashes before a blank or a backslash taken out.
 pub(in crate::editor) fn getargcmd(arg: &str) -> (Option<String>, &str) {
-    let Some(r) = arg.strip_prefix('+') else { return (None, arg) };
+    let Some(r) = arg.strip_prefix('+') else {
+        return (None, arg);
+    };
     if r.is_empty() || r.starts_with([' ', '\t']) {
         return (Some("$".into()), skipwhite(r));
     }
@@ -817,8 +1408,16 @@ pub(super) fn getargopt(arg: &str) -> Result<&str, Option<usize>> {
     if a.starts_with("bin") || a.starts_with("nobin") {
         let r = a.strip_prefix("no").unwrap_or(a);
         // `checkforcmd(&arg, "binary", 3)`.
-        let i = "binary".bytes().zip(r.bytes()).take_while(|(x, y)| x == y).count();
-        return if i >= 3 && !r.as_bytes().get(i).is_some_and(u8::is_ascii_alphabetic) { Ok(skipwhite(&r[i..])) } else { Err(None) };
+        let i = "binary"
+            .bytes()
+            .zip(r.bytes())
+            .take_while(|(x, y)| x == y)
+            .count();
+        return if i >= 3 && !r.as_bytes().get(i).is_some_and(u8::is_ascii_alphabetic) {
+            Ok(skipwhite(&r[i..]))
+        } else {
+            Err(None)
+        };
     }
     if a.starts_with("edit") && !alpha(&a[4..]) {
         return Ok(skipwhite(&a[4..]));
@@ -844,16 +1443,42 @@ pub(super) fn getargopt(arg: &str) -> Result<&str, Option<usize>> {
     let val = &v[..i];
     let ok = match kind {
         'f' => matches!(val, "unix" | "dos" | "mac"),
-        'b' => val.eq_ignore_ascii_case("keep") || val.eq_ignore_ascii_case("drop") || val.chars().count() == 1,
+        'b' => {
+            val.eq_ignore_ascii_case("keep")
+                || val.eq_ignore_ascii_case("drop")
+                || val.chars().count() == 1
+        }
         _ => true,
     };
     // The line is cut after the value for the message.
-    if ok { Ok(skipwhite(&v[i..])) } else { Err(Some(arg.len() - v.len() + i)) }
+    if ok {
+        Ok(skipwhite(&v[i..]))
+    } else {
+        Err(Some(arg.len() - v.len() + i))
+    }
 }
 
 /// The commands of the buffer list (`ex_buffer` and its relatives): their `+cmd` runs also when going to the buffer failed.
 pub(super) fn is_buffer_cmd(long: &str) -> bool {
-    matches!(long, "buffer" | "sbuffer" | "bnext" | "bprevious" | "bNext" | "brewind" | "bfirst" | "blast" | "bmodified" | "sbnext" | "sbprevious" | "sbNext" | "sbrewind" | "sbfirst" | "sblast" | "sbmodified")
+    matches!(
+        long,
+        "buffer"
+            | "sbuffer"
+            | "bnext"
+            | "bprevious"
+            | "bNext"
+            | "brewind"
+            | "bfirst"
+            | "blast"
+            | "bmodified"
+            | "sbnext"
+            | "sbprevious"
+            | "sbNext"
+            | "sbrewind"
+            | "sbfirst"
+            | "sblast"
+            | "sbmodified"
+    )
 }
 
 /// The command `name` stands for when rim has it.
@@ -861,7 +1486,9 @@ pub(super) fn lookup(name: &str) -> Option<&'static CmdDef> {
     match find_command(name) {
         Some(long) => CMDS.iter().find(|d| d.long == long),
         // The commands of rim that Neovim does not have (`:stats`, `:compact`).
-        None => CMDS.iter().find(|d| !name.is_empty() && !NVIM_COMMANDS.contains(&d.long) && d.long.starts_with(name)),
+        None => CMDS.iter().find(|d| {
+            !name.is_empty() && !NVIM_COMMANDS.contains(&d.long) && d.long.starts_with(name)
+        }),
     }
 }
 
@@ -925,8 +1552,13 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
     // `checkforcmd`: `cmd` at `at`, at least `len` chars of it, not followed by a letter.
     let check = |at: usize, cmd: &str, len: usize| -> Option<usize> {
         let s = &text[at..];
-        let i = cmd.bytes().zip(s.bytes()).take_while(|(a, b)| a == b).count();
-        (i >= len && !s.as_bytes().get(i).is_some_and(u8::is_ascii_alphabetic)).then(|| at + i + (s[i..].len() - skipwhite(&s[i..]).len()))
+        let i = cmd
+            .bytes()
+            .zip(s.bytes())
+            .take_while(|(a, b)| a == b)
+            .count();
+        (i >= len && !s.as_bytes().get(i).is_some_and(u8::is_ascii_alphabetic))
+            .then(|| at + i + (s[i..].len() - skipwhite(&s[i..]).len()))
     };
     loop {
         pos += text[pos..].len() - text[pos..].trim_start_matches([' ', '\t', ':']).len();
@@ -944,11 +1576,22 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
         let start = pos;
         // Where the text goes on after a modifier (none: the next word is not one).
         let next: Option<usize> = match text[p..].bytes().next() {
-            Some(b'a') => check(start, "aboveleft", 3).inspect(|_| { mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE; mods.split_all |= WSP_ABOVE; }),
+            Some(b'a') => check(start, "aboveleft", 3).inspect(|_| {
+                mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE;
+                mods.split_all |= WSP_ABOVE;
+            }),
             Some(b'b') => check(start, "belowright", 3)
-                .inspect(|_| { mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW; mods.split_all |= WSP_BELOW; })
+                .inspect(|_| {
+                    mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW;
+                    mods.split_all |= WSP_BELOW;
+                })
                 .or_else(|| check(start, "browse", 3).inspect(|_| mods.browse = true))
-                .or_else(|| check(start, "botright", 2).inspect(|_| { mods.split = (mods.split & !WSP_TOP) | WSP_BOT; mods.split_all |= WSP_BOT; })),
+                .or_else(|| {
+                    check(start, "botright", 2).inspect(|_| {
+                        mods.split = (mods.split & !WSP_TOP) | WSP_BOT;
+                        mods.split_all |= WSP_BOT;
+                    })
+                }),
             Some(b'c') => check(start, "confirm", 4).inspect(|_| mods.confirm = true),
             Some(b'k') => check(start, "keepmarks", 3)
                 .inspect(|_| mods.keepmarks = true)
@@ -973,39 +1616,74 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
                 },
                 None => None,
             },
-            Some(b'h') => check(start, "horizontal", 3).inspect(|_| mods.horizontal = true).or_else(|| {
-                if p == start {
-                    let n = check(p, "hide", 3).filter(|&n| !ends_excmd(text.as_bytes().get(n).copied()))?;
-                    mods.hide = true;
+            Some(b'h') => check(start, "horizontal", 3)
+                .inspect(|_| mods.horizontal = true)
+                .or_else(|| {
+                    if p == start {
+                        let n = check(p, "hide", 3)
+                            .filter(|&n| !ends_excmd(text.as_bytes().get(n).copied()))?;
+                        mods.hide = true;
+                        Some(n)
+                    } else {
+                        None
+                    }
+                }),
+            Some(b'l') => check(start, "lockmarks", 3)
+                .inspect(|_| mods.lockmarks = true)
+                .or_else(|| {
+                    check(start, "leftabove", 5).inspect(|_| {
+                        mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE;
+                        mods.split_all |= WSP_ABOVE;
+                    })
+                }),
+            Some(b'n') => check(start, "noautocmd", 3)
+                .inspect(|_| mods.noautocmd = true)
+                .or_else(|| check(start, "noswapfile", 3).inspect(|_| mods.noswapfile = true)),
+            Some(b'r') => check(start, "rightbelow", 6).inspect(|_| {
+                mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW;
+                mods.split_all |= WSP_BELOW;
+            }),
+            Some(b's') => check(start, "sandbox", 3)
+                .inspect(|_| mods.sandbox = true)
+                .or_else(|| {
+                    let n = check(start, "silent", 3)?;
+                    mods.silent = true;
+                    // `silent!`: the `!` follows the word without a blank.
+                    if text[n..].starts_with('!') && !text[..n].ends_with([' ', '\t']) {
+                        mods.errsilent = true;
+                        return Some(
+                            n + 1 + (text[n + 1..].len() - skipwhite(&text[n + 1..]).len()),
+                        );
+                    }
                     Some(n)
-                } else {
-                    None
-                }
-            }),
-            Some(b'l') => check(start, "lockmarks", 3).inspect(|_| mods.lockmarks = true).or_else(|| check(start, "leftabove", 5).inspect(|_| { mods.split = (mods.split & !WSP_BELOW) | WSP_ABOVE; mods.split_all |= WSP_ABOVE; })),
-            Some(b'n') => check(start, "noautocmd", 3).inspect(|_| mods.noautocmd = true).or_else(|| check(start, "noswapfile", 3).inspect(|_| mods.noswapfile = true)),
-            Some(b'r') => check(start, "rightbelow", 6).inspect(|_| { mods.split = (mods.split & !WSP_ABOVE) | WSP_BELOW; mods.split_all |= WSP_BELOW; }),
-            Some(b's') => check(start, "sandbox", 3).inspect(|_| mods.sandbox = true).or_else(|| {
-                let n = check(start, "silent", 3)?;
-                mods.silent = true;
-                // `silent!`: the `!` follows the word without a blank.
-                if text[n..].starts_with('!') && !text[..n].ends_with([' ', '\t']) {
-                    mods.errsilent = true;
-                    return Some(n + 1 + (text[n + 1..].len() - skipwhite(&text[n + 1..]).len()));
-                }
-                Some(n)
-            }),
+                }),
             // `:{count}tab`: the count is where the modifier starts, in front of the word (`tab2argument` is `:2argument` in a new tab page).
-            Some(b't') => check(p, "tab", 3).inspect(|_| mods.tab_at = Some((start, p))).or_else(|| check(start, "topleft", 2).inspect(|_| { mods.split = (mods.split & !WSP_BOT) | WSP_TOP; mods.split_all |= WSP_TOP; })),
+            Some(b't') => check(p, "tab", 3)
+                .inspect(|_| mods.tab_at = Some((start, p)))
+                .or_else(|| {
+                    check(start, "topleft", 2).inspect(|_| {
+                        mods.split = (mods.split & !WSP_BOT) | WSP_TOP;
+                        mods.split_all |= WSP_TOP;
+                    })
+                }),
             Some(b'u') => check(start, "unsilent", 3).inspect(|_| mods.unsilent = true),
             // The level of `:verbose` is `cmod_verbose`; rim has no 'verbose' messages.
-            Some(b'v') => check(start, "vertical", 4).inspect(|_| { mods.vertical = true; mods.split |= WSP_VERT; }).or_else(|| {
-                let n = check(p, "verbose", 4)?;
-                // `:{count}verbose`: the count is where the modifier starts, in front of the word.
-                let digits = text[start..].bytes().take_while(u8::is_ascii_digit).count();
-                mods.verbose = Some(if digits > 0 { text[start..start + digits].parse::<i64>().unwrap_or(0) + 1 } else { 2 });
-                Some(n)
-            }),
+            Some(b'v') => check(start, "vertical", 4)
+                .inspect(|_| {
+                    mods.vertical = true;
+                    mods.split |= WSP_VERT;
+                })
+                .or_else(|| {
+                    let n = check(p, "verbose", 4)?;
+                    // `:{count}verbose`: the count is where the modifier starts, in front of the word.
+                    let digits = text[start..].bytes().take_while(u8::is_ascii_digit).count();
+                    mods.verbose = Some(if digits > 0 {
+                        text[start..start + digits].parse::<i64>().unwrap_or(0) + 1
+                    } else {
+                        2
+                    });
+                    Some(n)
+                }),
             _ => None,
         };
         match next {
@@ -1041,7 +1719,12 @@ fn filter_pat(text: &str, n: usize) -> Result<(usize, String, bool, usize), Opti
         if b.get(e) != Some(&b[p]) {
             return Err(None);
         }
-        let q = e + 1 + text[e + 1..].bytes().take_while(|c| matches!(c, b'g' | b'j' | b'f')).count();
+        let q = e
+            + 1
+            + text[e + 1..]
+                .bytes()
+                .take_while(|c| matches!(c, b'g' | b'j' | b'f'))
+                .count();
         (&text[p + 1..e], e, q)
     };
     if q >= text.len() {
@@ -1119,7 +1802,11 @@ fn adv(s: &str, i: usize) -> usize {
 
 /// `del_trailing_spaces`: blanks at the end go, unless escaped; the first char stays.
 fn del_trailing_spaces(v: &mut Vec<u8>) {
-    while v.len() > 1 && is_white(v[v.len() - 1]) && v[v.len() - 2] != b'\\' && v[v.len() - 2] != 0x16 {
+    while v.len() > 1
+        && is_white(v[v.len() - 1])
+        && v[v.len() - 2] != b'\\'
+        && v[v.len() - 2] != 0x16
+    {
         v.pop();
     }
 }
@@ -1131,7 +1818,11 @@ pub(super) fn separate_nextcmd(arg: &str, argt: u32, long: &str) -> (String, Opt
     let mut v: Vec<u8> = arg.as_bytes().to_vec();
     let mut next = None;
     // `skip_grep_pat`: a `|` or `"` in the pattern of `:vimgrep` is part of it.
-    let mut p = if matches!(long, "vimgrep" | "vimgrepadd" | "lvimgrep" | "lvimgrepadd") { crate::editor::quickfix::skip_grep_pat(arg) } else { 0 };
+    let mut p = if matches!(long, "vimgrep" | "vimgrepadd" | "lvimgrep" | "lvimgrepadd") {
+        crate::editor::quickfix::skip_grep_pat(arg)
+    } else {
+        0
+    };
     while p < v.len() {
         let c = v[p];
         if c == 0x16 {
@@ -1143,7 +1834,13 @@ pub(super) fn separate_nextcmd(arg: &str, argt: u32, long: &str) -> (String, Opt
             if p >= v.len() {
                 break;
             }
-        } else if (c == b'"' && argt & NOTRLCOM == 0 && !(long == "@" && p == 0) && !(long == "redir" && p == 1 && v[0] == b'@')) || (c == b'|' && !matches!(long, "append" | "change" | "insert")) || c == b'\n' {
+        } else if (c == b'"'
+            && argt & NOTRLCOM == 0
+            && !(long == "@" && p == 0)
+            && !(long == "redir" && p == 1 && v[0] == b'@'))
+            || (c == b'|' && !matches!(long, "append" | "change" | "insert"))
+            || c == b'\n'
+        {
             // No `b` in 'cpoptions' (the default): a backslash in front takes the char literally.
             if p > 0 && v[p - 1] == b'\\' {
                 v.remove(p - 1);
@@ -1171,10 +1868,18 @@ pub(in crate::editor) fn one_letter_k(t: &str) -> bool {
 /// `find_ex_command`: `:dl`, `:dell`, `:delp`... are `:delete` with the `l` or `p` flag. The flag is the last letter of `name`.
 pub(in crate::editor) fn delete_flag(name: &str) -> Option<u8> {
     let (head, last) = name.split_at(name.len().checked_sub(1)?);
-    if head.is_empty() || !name.starts_with('d') || !"delete".starts_with(head) || !matches!(last, "l" | "p") {
+    if head.is_empty()
+        || !name.starts_with('d')
+        || !"delete".starts_with(head)
+        || !matches!(last, "l" | "p")
+    {
         return None;
     }
-    Some(if last == "l" { EXFLAG_LIST } else { EXFLAG_PRINT })
+    Some(if last == "l" {
+        EXFLAG_LIST
+    } else {
+        EXFLAG_PRINT
+    })
 }
 
 /// `one_letter_cmd` for `:s`: it can be followed directly by `c`, `g`, `i`, `I` or `r` (the flags), but `:sre[wind]`,
@@ -1183,7 +1888,11 @@ pub(in crate::editor) fn one_letter_s(t: &str) -> bool {
     let b = t.as_bytes();
     let g = |i: usize| b.get(i).copied().unwrap_or(0);
     g(0) == b's'
-        && ((g(1) == b'c' && (g(2) == 0 || (g(2) != b's' && g(2) != b'r' && (g(3) == 0 || (g(3) != b'i' && g(4) != b'p')))))
+        && ((g(1) == b'c'
+            && (g(2) == 0
+                || (g(2) != b's'
+                    && g(2) != b'r'
+                    && (g(3) == 0 || (g(3) != b'i' && g(4) != b'p')))))
             || g(1) == b'g'
             || (g(1) == b'i' && g(2) != b'm' && g(2) != b'l' && g(2) != b'g')
             || g(1) == b'I'
@@ -1208,11 +1917,18 @@ pub(in crate::editor) const EXFLAG_NR: u8 = 2;
 pub(in crate::editor) const EXFLAG_PRINT: u8 = 4;
 
 /// The register, the count and the `l`/`p`/`#` flags the command takes, and what is left of `arg`.
-pub(in crate::editor) fn parse_prefix(argt: u32, arg: &str, reading: bool) -> Result<(Prefix, &str), &'static str> {
+pub(in crate::editor) fn parse_prefix(
+    argt: u32,
+    arg: &str,
+    reading: bool,
+) -> Result<(Prefix, &str), &'static str> {
     let mut p = Prefix::default();
     let mut a = arg;
     let first = a.as_bytes().first().copied();
-    if argt & REGSTR != 0 && first.is_some() && !(argt & COUNT != 0 && first.is_some_and(|b| b.is_ascii_digit())) {
+    if argt & REGSTR != 0
+        && first.is_some()
+        && !(argt & COUNT != 0 && first.is_some_and(|b| b.is_ascii_digit()))
+    {
         // `valid_yank_reg(.., writing)`: the commands with a register write to it.
         let c = a.chars().next().unwrap_or('\0');
         // `:put` reads the register: `valid_yank_reg(.., false)` also takes `/`, `#`, `.`, `%`, `:` and `=` (`#` is read-only since 0.13).
@@ -1279,7 +1995,14 @@ pub(super) fn find_name_end(arg: &str, flags: u32) -> usize {
     }
     let (mut mb_nest, mut br_nest) = (0i32, 0i32);
     let mut p = 0;
-    while p < b.len() && (isnamec(b[p]) || b[p] == b'{' || (flags & FNE_INCL_BR != 0 && (b[p] == b'[' || (b[p] == b'.' && isdictc(b.get(p + 1).copied())))) || mb_nest != 0 || br_nest != 0) {
+    while p < b.len()
+        && (isnamec(b[p])
+            || b[p] == b'{'
+            || (flags & FNE_INCL_BR != 0
+                && (b[p] == b'[' || (b[p] == b'.' && isdictc(b.get(p + 1).copied()))))
+            || mb_nest != 0
+            || br_nest != 0)
+    {
         if b[p] == b'\'' {
             p += 1;
             while p < b.len() && b[p] != b'\'' {
@@ -1377,10 +2100,31 @@ pub(super) fn skip_var_list_n(arg: &str) -> Result<(usize, usize, bool), String>
 /// skipped whole.
 fn skip_class(s: &str, p: usize) -> usize {
     const NAMES: &[&str] = &[
-        "alnum", "alpha", "backspace", "blank", "cntrl", "digit", "escape", "fname", "graph", "ident", "keyword", "lower", "print", "punct", "return", "space", "tab", "upper", "xdigit",
+        "alnum",
+        "alpha",
+        "backspace",
+        "blank",
+        "cntrl",
+        "digit",
+        "escape",
+        "fname",
+        "graph",
+        "ident",
+        "keyword",
+        "lower",
+        "print",
+        "punct",
+        "return",
+        "space",
+        "tab",
+        "upper",
+        "xdigit",
     ];
     let b = s.as_bytes();
-    if b.get(p + 1) == Some(&b':') && b.get(p + 2..p + 5).is_some_and(|x| x.iter().all(u8::is_ascii_lowercase)) {
+    if b.get(p + 1) == Some(&b':')
+        && b.get(p + 2..p + 5)
+            .is_some_and(|x| x.iter().all(u8::is_ascii_lowercase))
+    {
         for n in NAMES {
             if s[p + 2..].starts_with(n) && s[p + 2 + n.len()..].starts_with(":]") {
                 return p + n.len() + 4;
@@ -1416,7 +2160,10 @@ fn skip_anyof(s: &str, mut p: usize) -> usize {
             if p < b.len() && b[p] != b']' {
                 p = adv(s, p);
             }
-        } else if b[p] == b'\\' && b.get(p + 1).is_some_and(|c| b"]^-n\\".contains(c) || b"nrtebdoxuU".contains(c)) {
+        } else if b[p] == b'\\'
+            && b.get(p + 1)
+                .is_some_and(|c| b"]^-n\\".contains(c) || b"nrtebdoxuU".contains(c))
+        {
             p += 2;
         } else if b[p] == b'[' {
             let q = skip_class(s, p);
@@ -1436,7 +2183,12 @@ pub(in crate::editor) fn skip_regexp(s: &str, start: usize, dirc: u8) -> usize {
 }
 
 /// `skip_regexp_ex` with the 'magic' the pattern starts with (tags files: without).
-pub(in crate::editor) fn skip_regexp_magic(s: &str, start: usize, dirc: u8, magic_on: bool) -> usize {
+pub(in crate::editor) fn skip_regexp_magic(
+    s: &str,
+    start: usize,
+    dirc: u8,
+    magic_on: bool,
+) -> usize {
     #[derive(PartialEq, PartialOrd)]
     enum Magic {
         None,
@@ -1451,7 +2203,9 @@ pub(in crate::editor) fn skip_regexp_magic(s: &str, start: usize, dirc: u8, magi
         if b[p] == dirc {
             break;
         }
-        if (b[p] == b'[' && magic >= Magic::On) || (b[p] == b'\\' && b.get(p + 1) == Some(&b'[') && magic <= Magic::Off) {
+        if (b[p] == b'[' && magic >= Magic::On)
+            || (b[p] == b'\\' && b.get(p + 1) == Some(&b'[') && magic <= Magic::Off)
+        {
             let q = p + if b[p] == b'[' { 1 } else { 2 };
             p = skip_anyof(s, q);
             if p >= b.len() {
@@ -1499,7 +2253,10 @@ fn whole(arg: &str) -> End {
 
 /// An argument cut at byte `end`, `next` being what check_nextcmd finds from `end`.
 fn cut(arg: &str, end: usize) -> End {
-    (arg[..end].to_string(), check_nextcmd(&arg[end..]).map(str::to_string))
+    (
+        arg[..end].to_string(),
+        check_nextcmd(&arg[end..]).map(str::to_string),
+    )
 }
 
 /// `eval0` as `ex_call`, `ex_if`, `ex_let`… use it: where the expression at the start of `s`
@@ -1509,7 +2266,9 @@ fn expr_end(e: &mut Editor, s: &str) -> Result<usize, Option<String>> {
     let (res, p) = e.eval0_ev(s, false);
     match res {
         Ok(_) => Ok(p),
-        Err(_) => Err(check_nextcmd(&s[p..]).filter(|n| !n.starts_with('|')).map(str::to_string)),
+        Err(_) => Err(check_nextcmd(&s[p..])
+            .filter(|n| !n.starts_with('|'))
+            .map(str::to_string)),
     }
 }
 
@@ -1521,11 +2280,16 @@ pub(super) fn heredoc_arg(arg: &str) -> Option<&str> {
 
 /// `ex_let`: a variable list and `=`, or the names to show.
 fn let_end(e: &mut Editor, arg: &str) -> End {
-    let Ok(argend) = skip_var_list(arg) else { return whole(arg) };
+    let Ok(argend) = skip_var_list(arg) else {
+        return whole(arg);
+    };
     let expr = skipwhite(&arg[argend..]);
     let off = arg.len() - expr.len();
     let concat = expr.starts_with("..=");
-    let has_assign = expr.starts_with('=') || (expr.len() > 1 && b"+-*/%.".contains(&expr.as_bytes()[0]) && expr.as_bytes()[1] == b'=');
+    let has_assign = expr.starts_with('=')
+        || (expr.len() > 1
+            && b"+-*/%.".contains(&expr.as_bytes()[0])
+            && expr.as_bytes()[1] == b'=');
     if !has_assign && !concat {
         if arg.starts_with('[') {
             return whole(arg);
@@ -1535,7 +2299,9 @@ fn let_end(e: &mut Editor, arg: &str) -> End {
         while !ends_excmd(arg.as_bytes().get(p).copied()) {
             let e = p + find_name_end(&arg[p..], FNE_INCL_BR | FNE_CHECK_START);
             let after = e + (arg[e..].len() - skipwhite(&arg[e..]).len());
-            if !arg.as_bytes().get(e).copied().is_some_and(is_white) && !ends_excmd(arg.as_bytes().get(e).copied()) {
+            if !arg.as_bytes().get(e).copied().is_some_and(is_white)
+                && !ends_excmd(arg.as_bytes().get(e).copied())
+            {
                 return whole(arg);
             }
             p = after;
@@ -1568,7 +2334,11 @@ fn unlet_end(arg: &str) -> End {
     loop {
         let b = arg.as_bytes();
         let name_end = if b.get(p) == Some(&b'$') {
-            let e = p + 1 + arg[p + 1..].find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(arg.len() - p - 1);
+            let e = p
+                + 1
+                + arg[p + 1..]
+                    .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                    .unwrap_or(arg.len() - p - 1);
             if e == p + 1 {
                 return whole(arg);
             }
@@ -1580,7 +2350,8 @@ fn unlet_end(arg: &str) -> End {
             }
             e
         };
-        if !b.get(name_end).copied().is_some_and(is_white) && !ends_excmd(b.get(name_end).copied()) {
+        if !b.get(name_end).copied().is_some_and(is_white) && !ends_excmd(b.get(name_end).copied())
+        {
             return whole(arg);
         }
         p = name_end + (arg[name_end..].len() - skipwhite(&arg[name_end..]).len());
@@ -1596,7 +2367,10 @@ fn echo_end(e: &mut Editor, arg: &str) -> End {
     let mut p = 0;
     while !matches!(arg.as_bytes().get(p), None | Some(b'|' | b'\n')) {
         if e.skip_expr(arg, &mut p).is_err() {
-            return (arg.to_string(), check_nextcmd(&arg[p..]).map(str::to_string));
+            return (
+                arg.to_string(),
+                check_nextcmd(&arg[p..]).map(str::to_string),
+            );
         }
         p = skipwhite_at(arg, p);
     }
@@ -1609,7 +2383,9 @@ fn skipwhite_at(s: &str, p: usize) -> usize {
 
 /// `ex_for`: `{var} in {expr}`.
 fn for_end(e: &mut Editor, arg: &str) -> End {
-    let Ok(varend) = skip_var_list(arg) else { return whole(arg) };
+    let Ok(varend) = skip_var_list(arg) else {
+        return whole(arg);
+    };
     let rest = skipwhite(&arg[varend..]);
     let b = rest.as_bytes();
     if b.first() != Some(&b'i') || b.get(1) != Some(&b'n') || !(b.len() == 2 || is_white(b[2])) {
@@ -1629,7 +2405,10 @@ fn sub_end(long: &str, arg: &str) -> End {
     let b = arg.as_bytes();
     let mut p = 0;
     // `:s` takes a pattern unless the arg starts with a flag, a digit, `|` or `"`.
-    let pattern = long == "substitute" && !b.is_empty() && !is_white(b[0]) && !b"0123456789cegriIp|\"".contains(&b[0]);
+    let pattern = long == "substitute"
+        && !b.is_empty()
+        && !is_white(b[0])
+        && !b"0123456789cegriIp|\"".contains(&b[0]);
     if pattern {
         let delim = b[0];
         if delim.is_ascii_alphanumeric() || delim == b'"' || delim == b'|' {
@@ -1714,7 +2493,8 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
         },
         "unlet" | "lockvar" | "unlockvar" => unlet_end(arg),
         "echo" | "echon" | "echomsg" | "echoerr" | "execute" => echo_end(e, arg),
-        "call" | "if" | "elseif" | "while" | "throw" | "cexpr" | "cgetexpr" | "caddexpr" | "lexpr" | "lgetexpr" | "laddexpr" => match expr_end(e, arg) {
+        "call" | "if" | "elseif" | "while" | "throw" | "cexpr" | "cgetexpr" | "caddexpr"
+        | "lexpr" | "lgetexpr" | "laddexpr" => match expr_end(e, arg) {
             Ok(end) => cut(arg, end),
             Err(next) => (arg.to_string(), next),
         },
@@ -1725,13 +2505,19 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
         "match" => {
             let end = super::hlfuncs::match_arg_end(arg);
             match find_nextcmd(&arg[end..]) {
-                Some(n) => (arg[..arg.len() - n.len() - 1].to_string(), Some(n.to_string())),
+                Some(n) => (
+                    arg[..arg.len() - n.len() - 1].to_string(),
+                    Some(n.to_string()),
+                ),
                 None => whole(arg),
             }
         }
         // `ex_syntax` hands its argument to a subcommand; the ones rim has end at a `|`.
         "syntax" => match find_nextcmd(arg) {
-            Some(n) => (arg[..arg.len() - n.len() - 1].to_string(), Some(n.to_string())),
+            Some(n) => (
+                arg[..arg.len() - n.len() - 1].to_string(),
+                Some(n.to_string()),
+            ),
             None => whole(arg),
         },
         "=" => match check_nextcmd(arg) {

@@ -29,10 +29,22 @@ pub(super) enum Place {
     /// A List item, by index.
     Item { list: List, idx: usize },
     /// A slice `l[a:b]`: first index, last index, and whether it was left out (`l[a:]`).
-    Range { list: List, first: usize, last: i64, empty2: bool },
+    Range {
+        list: List,
+        first: usize,
+        last: i64,
+        empty2: bool,
+    },
     /// A byte or a range of bytes of a Blob (`ll_blob`, with `ll_tv == NULL`): the first index, the last one, and whether it
     /// was left out. `upto` is the name as far as the subscripts (what C has once `*endp = NUL`).
-    Blob { blob: Blob, n1: i64, n2: i64, range: bool, empty2: bool, upto: String },
+    Blob {
+        blob: Blob,
+        n1: i64,
+        n2: i64,
+        range: bool,
+        empty2: bool,
+        upto: String,
+    },
     /// An item of a Dictionary that exists.
     Key { dict: Dict, key: String },
     /// A key to add (`ll_newkey`).
@@ -101,7 +113,9 @@ pub(super) fn brace_span(name: &str) -> Option<(usize, Option<usize>)> {
 
 /// `valid_varname` without the message.
 pub(super) fn valid_varname(name: &str) -> bool {
-    name.bytes().enumerate().all(|(i, c)| c.is_ascii_alphabetic() || c == b'_' || (i > 0 && c.is_ascii_digit()) || c == b'#')
+    name.bytes().enumerate().all(|(i, c)| {
+        c.is_ascii_alphabetic() || c == b'_' || (i > 0 && c.is_ascii_digit()) || c == b'#'
+    })
 }
 
 /// `tv_list_find_index`: the item of `*n` (a negative one counts from the end); one out of range on the negative
@@ -151,7 +165,18 @@ impl Editor {
 
     /// The scope a Dictionary is the variables of, if it is one (`dv_scope`).
     fn dict_scope(&self, d: &Dict) -> Option<Scope> {
-        [Scope::Global, Scope::Buffer, Scope::Window, Scope::Tab, Scope::Func, Scope::Args, Scope::Script, Scope::Vim].into_iter().find(|&sc| Gc::ptr_eq(self.vars(sc), d))
+        [
+            Scope::Global,
+            Scope::Buffer,
+            Scope::Window,
+            Scope::Tab,
+            Scope::Func,
+            Scope::Args,
+            Scope::Script,
+            Scope::Vim,
+        ]
+        .into_iter()
+        .find(|&sc| Gc::ptr_eq(self.vars(sc), d))
     }
 
     /// `eval1` as `get_lval` calls it: always evaluating, the message given here.
@@ -180,7 +205,13 @@ impl Editor {
 
     /// `make_expanded_name`: the name with the `{expr}` in it replaced by the value of the expression, again while
     /// the result has braces. The error is the message of the expression, if it gave one.
-    fn make_expanded_name(&mut self, text: &str, start: usize, end: Option<usize>, in_end: usize) -> Result<String, Option<String>> {
+    fn make_expanded_name(
+        &mut self,
+        text: &str,
+        start: usize,
+        end: Option<usize>,
+        in_end: usize,
+    ) -> Result<String, Option<String>> {
         let end = end.ok_or(None)?;
         // C ends the expression with a NUL at the `}`: what follows on the command line is not part of a message.
         let rest = std::mem::take(&mut self.scripts.arg_rest);
@@ -191,7 +222,9 @@ impl Editor {
         let val = if matches!(value, Value::List(_) | Value::Dict(_)) {
             let (s, recursed) = value.encode(super::value::Enc::String);
             if recursed {
-                self.error("E724: unable to correctly dump variable with self-referencing container");
+                self.error(
+                    "E724: unable to correctly dump variable with self-referencing container",
+                );
             }
             s
         } else {
@@ -207,19 +240,42 @@ impl Editor {
 
     /// `get_name_len`: the name of a variable or function at `s[*p..]`, with `{expr}` in it expanded when `evaluate`.
     /// `*p` goes to after it.
-    pub(super) fn get_name_len(&mut self, s: &str, p: &mut usize, evaluate: bool, verbose: bool) -> NameLen {
+    pub(super) fn get_name_len(
+        &mut self,
+        s: &str,
+        p: &mut usize,
+        evaluate: bool,
+        verbose: bool,
+    ) -> NameLen {
         let from = *p;
         // A literal `<SID>` or `<SNR>` is part of the name (`s:` is found by `find_name_end` itself).
-        let lead = if super::userfunc::eval_fname_script(&s[from..]) > 2 { 5 } else { 0 };
+        let lead = if super::userfunc::eval_fname_script(&s[from..]) > 2 {
+            5
+        } else {
+            0
+        };
         let nfrom = from + lead;
         // Find the end of the name; check for {} construction.
-        let end = nfrom + cmdline::find_name_end(&s[nfrom..], if lead > 0 { 0 } else { cmdline::FNE_CHECK_START });
+        let end = nfrom
+            + cmdline::find_name_end(
+                &s[nfrom..],
+                if lead > 0 {
+                    0
+                } else {
+                    cmdline::FNE_CHECK_START
+                },
+            );
         if let Some((bs, be)) = brace_span(&s[nfrom..end]) {
             if !evaluate {
                 *p = skipwhite(s, end);
                 return NameLen::Found(end - from, None);
             }
-            return match self.make_expanded_name(&s[from..end], bs + lead, be.map(|b| b + lead), end - from) {
+            return match self.make_expanded_name(
+                &s[from..end],
+                bs + lead,
+                be.map(|b| b + lead),
+                end - from,
+            ) {
                 Err(m) => NameLen::Bad(m),
                 Ok(name) => {
                     *p = skipwhite(s, end);
@@ -230,7 +286,10 @@ impl Editor {
         let len = lead + super::expr::id_len(s, nfrom);
         if len == 0 {
             // Only an error when there is something, otherwise it is reported at a higher level.
-            return NameLen::None((verbose && at(s, from) != 0).then(|| format!("E15: Invalid expression: \"{}\"", self.tail(s, from))));
+            return NameLen::None(
+                (verbose && at(s, from) != 0)
+                    .then(|| format!("E15: Invalid expression: \"{}\"", self.tail(s, from))),
+            );
         }
         *p = from + len;
         NameLen::Found(len, None)
@@ -240,13 +299,31 @@ impl Editor {
     /// position is none for an error; `Lval::name` is none when the name could not be made. `rettv` is the value to
     /// assign (none for `:unlet`), `fne` the flags of `find_name_end`.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn get_lval(&mut self, s: &str, start: usize, rettv: Option<&Value>, unlet: bool, skip: bool, quiet: bool, fne: u32, read_only: bool) -> (Option<usize>, Lval) {
-        let mut lv = Lval { name: None, place: Place::Var, tv_lock: Lock::Unlocked, rest: String::new() };
+    pub(super) fn get_lval(
+        &mut self,
+        s: &str,
+        start: usize,
+        rettv: Option<&Value>,
+        unlet: bool,
+        skip: bool,
+        quiet: bool,
+        fne: u32,
+        read_only: bool,
+    ) -> (Option<usize>, Lval) {
+        let mut lv = Lval {
+            name: None,
+            place: Place::Var,
+            tv_lock: Lock::Unlocked,
+            rest: String::new(),
+        };
         let rest = &s[start..];
         if skip {
             // When skipping just find the end of the name.
             lv.name = Some(rest.into());
-            return (Some(start + cmdline::find_name_end(rest, cmdline::FNE_INCL_BR | fne)), lv);
+            return (
+                Some(start + cmdline::find_name_end(rest, cmdline::FNE_INCL_BR | fne)),
+                lv,
+            );
         }
         let mut p = start + cmdline::find_name_end(rest, fne);
         if let Some((bs, be)) = brace_span(&s[start..p]) {
@@ -276,7 +353,9 @@ impl Editor {
             lv.name = Some(s[start..p].into());
         }
         // Without [idx] or .key we are done.
-        let Some(name) = lv.name.clone() else { return (Some(p), lv) };
+        let Some(name) = lv.name.clone() else {
+            return (Some(p), lv);
+        };
         if at(s, p) != b'[' && at(s, p) != b'.' {
             return (Some(p), lv);
         }
@@ -288,10 +367,13 @@ impl Editor {
         };
         lv.place = Place::VarTv;
         lv.rest = self.tail(s, start);
-        lv.tv_lock = self.find_item(&name).map_or(Lock::Unlocked, |(d, k)| d.borrow().map.get(&*k).map_or(Lock::Unlocked, |i| i.lock));
+        lv.tv_lock = self.find_item(&name).map_or(Lock::Unlocked, |(d, k)| {
+            d.borrow().map.get(&*k).map_or(Lock::Unlocked, |i| i.lock)
+        });
         let mut range = false;
         // Loop until no more [idx] or .key is following.
-        while at(s, p) == b'[' || (at(s, p) == b'.' && at(s, p + 1) != b'=' && at(s, p + 1) != b'.') {
+        while at(s, p) == b'[' || (at(s, p) == b'.' && at(s, p + 1) != b'=' && at(s, p + 1) != b'.')
+        {
             if at(s, p) == b'.' && !matches!(cur, Value::Dict(_)) {
                 if !quiet {
                     let t = self.tail(s, start);
@@ -319,7 +401,8 @@ impl Editor {
                 }
                 return (None, lv);
             }
-            let (mut key, mut var1, mut var2) = (None::<std::ops::Range<usize>>, None::<Value>, None::<Value>);
+            let (mut key, mut var1, mut var2) =
+                (None::<std::ops::Range<usize>>, None::<Value>, None::<Value>);
             let (mut empty1, mut empty2) = (false, false);
             if at(s, p) == b'.' {
                 let from = p + 1;
@@ -341,7 +424,9 @@ impl Editor {
                 if at(s, p) == b':' {
                     empty1 = true;
                 } else {
-                    let Some(v) = self.lval_eval(s, &mut p) else { return (None, lv) };
+                    let Some(v) = self.lval_eval(s, &mut p) else {
+                        return (None, lv);
+                    };
                     if !self.lval_check_str(&v) {
                         return (None, lv);
                     }
@@ -356,7 +441,10 @@ impl Editor {
                         }
                         return (None, lv);
                     }
-                    if rettv.is_some_and(|r| !matches!(r, Value::List(_)) && !matches!(r, Value::Blob(b) if !b.borrow().null)) {
+                    if rettv.is_some_and(|r| {
+                        !matches!(r, Value::List(_))
+                            && !matches!(r, Value::Blob(b) if !b.borrow().null)
+                    }) {
                         if !quiet {
                             self.error("E709: [:] requires a List or Blob value");
                         }
@@ -366,7 +454,9 @@ impl Editor {
                     if at(s, p) == b']' {
                         empty2 = true;
                     } else {
-                        let Some(v) = self.lval_eval(s, &mut p) else { return (None, lv) };
+                        let Some(v) = self.lval_eval(s, &mut p) else {
+                            return (None, lv);
+                        };
                         if !self.lval_check_str(&v) {
                             return (None, lv);
                         }
@@ -388,7 +478,11 @@ impl Editor {
                 Value::Blob(b) => {
                     // `get_lval_blob`
                     let len = b.borrow().bytes.len() as i64;
-                    let n1 = if empty1 { 0 } else { self.lval_number(var1.as_ref()) };
+                    let n1 = if empty1 {
+                        0
+                    } else {
+                        self.lval_number(var1.as_ref())
+                    };
                     if n1 < 0 || n1 > len {
                         if !quiet {
                             self.error(format!("E979: Blob index out of range: {n1}"));
@@ -405,7 +499,14 @@ impl Editor {
                             return (None, lv);
                         }
                     }
-                    lv.place = Place::Blob { blob: b, n1, n2, range, empty2, upto: s[start..p].to_string() };
+                    lv.place = Place::Blob {
+                        blob: b,
+                        n1,
+                        n2,
+                        range,
+                        empty2,
+                        upto: s[start..p].to_string(),
+                    };
                     return (Some(p), lv);
                 }
                 Value::Dict(d) => {
@@ -436,7 +537,9 @@ impl Editor {
                                         Some(r) => self.tail(s, r.start),
                                         None => k,
                                     };
-                                    self.error(format!("E716: Key not present in Dictionary: \"{shown}\""));
+                                    self.error(format!(
+                                        "E716: Key not present in Dictionary: \"{shown}\""
+                                    ));
                                 }
                                 return (None, lv);
                             }
@@ -447,7 +550,10 @@ impl Editor {
                             // An existing variable, check that it can be changed.
                             if !read_only {
                                 let shown = &s[start..p];
-                                if let Some(m) = var_check_ro(item.flags, shown, self.scripts.sandbox > 0).or_else(|| var_check_lock(item.flags, shown)) {
+                                if let Some(m) =
+                                    var_check_ro(item.flags, shown, self.scripts.sandbox > 0)
+                                        .or_else(|| var_check_lock(item.flags, shown))
+                                {
                                     self.error(m);
                                     return (None, lv);
                                 }
@@ -460,7 +566,11 @@ impl Editor {
                 }
                 Value::List(l) => {
                     // `get_lval_list`
-                    let mut n1 = if empty1 { 0 } else { self.lval_number(var1.as_ref()) };
+                    let mut n1 = if empty1 {
+                        0
+                    } else {
+                        self.lval_number(var1.as_ref())
+                    };
                     let len = l.borrow().len();
                     let Some(first) = find_index(len, &mut n1) else {
                         if !quiet {
@@ -491,7 +601,19 @@ impl Editor {
                     }
                     cur = l.borrow()[first].clone();
                     lv.tv_lock = l.borrow().items[first].lock;
-                    lv.place = if range { Place::Range { list: l, first, last, empty2 } } else { Place::Item { list: l, idx: first } };
+                    lv.place = if range {
+                        Place::Range {
+                            list: l,
+                            first,
+                            last,
+                            empty2,
+                        }
+                    } else {
+                        Place::Item {
+                            list: l,
+                            idx: first,
+                        }
+                    };
                 }
                 _ => unreachable!("checked to be a List or a Dictionary"),
             }
@@ -532,11 +654,15 @@ impl Editor {
             None
         };
         // Can't do anything with a Dict on the right. v:true and friends only work with "..=".
-        if matches!(tv2, Value::Dict(_)) || (matches!(tv2, Value::Bool(_) | Value::None) && op == '.') {
+        if matches!(tv2, Value::Dict(_))
+            || (matches!(tv2, Value::Bool(_) | Value::None) && op == '.')
+        {
             return wrong(self);
         }
         let out = match tv1 {
-            Value::Dict(_) | Value::Bool(_) | Value::None | Value::Func(_) | Value::Partial(_) => None,
+            Value::Dict(_) | Value::Bool(_) | Value::None | Value::Func(_) | Value::Partial(_) => {
+                None
+            }
             Value::Blob(x) => match tv2 {
                 // `tv_op_blob`: Blob += Blob appends in place.
                 // A NULL Blob on the left takes the one on the right, and nothing is added to a NULL one on the right.
@@ -591,10 +717,17 @@ impl Editor {
                 }
             }
             Value::Float(f) => {
-                if op == '%' || op == '.' || !matches!(tv2, Value::Float(_) | Value::Int(_) | Value::Str(_)) {
+                if op == '%'
+                    || op == '.'
+                    || !matches!(tv2, Value::Float(_) | Value::Int(_) | Value::Str(_))
+                {
                     None
                 } else {
-                    let g = if let Value::Float(g) = tv2 { *g } else { self.nr(tv2) as f64 };
+                    let g = if let Value::Float(g) = tv2 {
+                        *g
+                    } else {
+                        self.nr(tv2) as f64
+                    };
                     Some(Value::Float(match op {
                         '+' => f + g,
                         '-' => f - g,
@@ -646,7 +779,13 @@ impl Editor {
                         };
                         let m = var_check_ro(it.flags, name, self.scripts.sandbox > 0)
                             .or_else(|| value_check_lock(it.lock, Some(name)))
-                            .or_else(|| if container == Lock::Unlocked { None } else { value_check_lock(container, Some(name)) });
+                            .or_else(|| {
+                                if container == Lock::Unlocked {
+                                    None
+                                } else {
+                                    value_check_lock(container, Some(name))
+                                }
+                            });
                         if let Some(m) = m {
                             drop(d);
                             return self.error(m);
@@ -677,7 +816,14 @@ impl Editor {
                     self.error(e);
                 }
             }
-            Place::Blob { blob, n1, n2, range, empty2, upto } => {
+            Place::Blob {
+                blob,
+                n1,
+                n2,
+                range,
+                empty2,
+                upto,
+            } => {
                 if op != '=' {
                     return self.error(format!("E734: Wrong variable type for {op}="));
                 }
@@ -686,9 +832,14 @@ impl Editor {
                 }
                 if *range && let Value::Blob(src) = rettv {
                     let src = src.borrow().bytes.clone();
-                    let n2 = if *empty2 { blob.borrow().bytes.len() as i64 - 1 } else { *n2 };
+                    let n2 = if *empty2 {
+                        blob.borrow().bytes.len() as i64 - 1
+                    } else {
+                        *n2
+                    };
                     if n2 - n1 + 1 != src.len() as i64 {
-                        return self.error("E972: Blob value does not have the right number of bytes");
+                        return self
+                            .error("E972: Blob value does not have the right number of bytes");
                     }
                     blob.borrow_mut().bytes[*n1 as usize..=n2 as usize].copy_from_slice(&src);
                 } else if let Some(val) = self.nr_chk(rettv) {
@@ -710,20 +861,29 @@ impl Editor {
                 let new = if op == '=' {
                     Some(rettv.clone())
                 } else {
-                    let Some(cur) = self.vars(scope).borrow().get(n).cloned() else { return };
+                    let Some(cur) = self.vars(scope).borrow().get(n).cloned() else {
+                        return;
+                    };
                     self.mod_op(&cur, rettv, op)
                 };
                 if let Some(v) = new {
                     self.vars(scope).borrow_mut().insert(n.into(), v);
                 }
             }
-            Place::Range { list, first, last, empty2 } => {
+            Place::Range {
+                list,
+                first,
+                last,
+                empty2,
+            } => {
                 let Value::List(src) = rettv else { return };
                 let src = src.borrow().to_vec();
                 // Any locked item stops it before a change is made.
                 let (mut idx, mut at) = (*first as i64, *first);
                 for _ in 0..src.len() {
-                    let Some(lock) = list.borrow().items.get(at).map(|i| i.lock) else { break };
+                    let Some(lock) = list.borrow().items.get(at).map(|i| i.lock) else {
+                        break;
+                    };
                     if let Some(m) = value_check_lock(lock, Some(&lv.rest)) {
                         return self.error(m);
                     }
@@ -742,15 +902,27 @@ impl Editor {
                 dict.borrow_mut().insert(key.clone().into(), rettv.clone());
             }
             Place::Item { list, idx } => {
-                let Some(cur) = list.borrow().get(*idx).cloned() else { return };
-                let new = if op == '=' { Some(rettv.clone()) } else { self.mod_op(&cur, rettv, op) };
+                let Some(cur) = list.borrow().get(*idx).cloned() else {
+                    return;
+                };
+                let new = if op == '=' {
+                    Some(rettv.clone())
+                } else {
+                    self.mod_op(&cur, rettv, op)
+                };
                 if let (Some(v), Some(slot)) = (new, list.borrow_mut().get_mut(*idx)) {
                     *slot = v;
                 }
             }
             Place::Key { dict, key } => {
-                let Some(cur) = dict.borrow().get(key).cloned() else { return };
-                let new = if op == '=' { Some(rettv.clone()) } else { self.mod_op(&cur, rettv, op) };
+                let Some(cur) = dict.borrow().get(key).cloned() else {
+                    return;
+                };
+                let new = if op == '=' {
+                    Some(rettv.clone())
+                } else {
+                    self.mod_op(&cur, rettv, op)
+                };
                 if let Some(v) = new {
                     dict.borrow_mut().insert(key.clone().into(), v);
                 }
@@ -760,12 +932,24 @@ impl Editor {
 
     /// `tv_list_assign_range`: the items of `src` go one by one into `dest` from `first`, so what was assigned stays
     /// when the lengths differ. `last` is the index of the last item to replace, unless `empty2`.
-    fn assign_range(&mut self, dest: &List, src: &[Value], first: usize, last: i64, empty2: bool, op: char) -> bool {
+    fn assign_range(
+        &mut self,
+        dest: &List,
+        src: &[Value],
+        first: usize,
+        last: i64,
+        empty2: bool,
+        op: char,
+    ) -> bool {
         let (mut idx, mut at) = (first as i64, first);
         let mut taken = 0;
         while taken < src.len() {
             let cur = dest.borrow().get(at).cloned().unwrap_or(Value::Int(0));
-            let new = if op == '=' { Some(src[taken].clone()) } else { self.mod_op(&cur, &src[taken], op) };
+            let new = if op == '=' {
+                Some(src[taken].clone())
+            } else {
+                self.mod_op(&cur, &src[taken], op)
+            };
             if let (Some(v), Some(slot)) = (new, dest.borrow_mut().get_mut(at)) {
                 *slot = v;
             }
@@ -784,7 +968,11 @@ impl Editor {
             self.error("E710: List value has more items than target");
             return false;
         }
-        if if empty2 { at + 1 < dest.borrow().len() } else { idx != last } {
+        if if empty2 {
+            at + 1 < dest.borrow().len()
+        } else {
+            idx != last
+        } {
             self.error("E711: List value has not enough items");
             return false;
         }
@@ -794,12 +982,23 @@ impl Editor {
     /// `ex_let_vars`: assigns `tv` to the variable, or the `[a, b; c]` variables, at `s[start..]`. `op` is `=` or the
     /// operator of `+=` and the like; none for `:for`.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn ex_let_vars(&mut self, s: &str, start: usize, tv: &Value, semicolon: bool, var_count: usize, is_const: bool, op: Option<char>) -> bool {
+    pub(super) fn ex_let_vars(
+        &mut self,
+        s: &str,
+        start: usize,
+        tv: &Value,
+        semicolon: bool,
+        var_count: usize,
+        is_const: bool,
+        op: Option<char>,
+    ) -> bool {
         let mut p = start;
         if at(s, p) != b'[' {
             // ":let var = expr" or ":for var in list": what follows the name is the operator (`ex_let_one(.., op, op)`).
             let ends = op.map(String::from);
-            return self.ex_let_one(s, p, tv, is_const, ends.as_deref(), op).is_some();
+            return self
+                .ex_let_one(s, p, tv, is_const, ends.as_deref(), op)
+                .is_some();
         }
         // ":let [v1, v2] = list" or ":for [v1, v2] in listlist"
         let Value::List(l) = tv else {
@@ -819,13 +1018,17 @@ impl Editor {
         let mut item = 0;
         while at(s, p) != b']' {
             p = skipwhite(s, p + 1);
-            let Some(e) = self.ex_let_one(s, p, &items[item], is_const, Some(",;]"), op) else { return false };
+            let Some(e) = self.ex_let_one(s, p, &items[item], is_const, Some(",;]"), op) else {
+                return false;
+            };
             item += 1;
             p = skipwhite(s, e);
             if at(s, p) == b';' {
                 // Put the rest of the list (may be empty) in the var after ';'.
                 let rest = Value::list(items.iter().skip(item).cloned().collect());
-                return self.ex_let_one(s, skipwhite(s, p + 1), &rest, is_const, Some("]"), op).is_some();
+                return self
+                    .ex_let_one(s, skipwhite(s, p + 1), &rest, is_const, Some("]"), op)
+                    .is_some();
             } else if at(s, p) != b',' && at(s, p) != b']' {
                 self.error("E685: Internal error: ex_let_vars()");
                 return false;
@@ -836,7 +1039,15 @@ impl Editor {
 
     /// `ex_let_one`: assigns one item of `:let var = expr` or `:let [v1, v2] = list`. `endchars` are the characters
     /// that may follow the name. The position after the name, or none for an error.
-    pub(super) fn ex_let_one(&mut self, s: &str, p: usize, tv: &Value, is_const: bool, endchars: Option<&str>, op: Option<char>) -> Option<usize> {
+    pub(super) fn ex_let_one(
+        &mut self,
+        s: &str,
+        p: usize,
+        tv: &Value,
+        is_const: bool,
+        endchars: Option<&str>,
+        op: Option<char>,
+    ) -> Option<usize> {
         let opc = op.unwrap_or('=');
         let unexpected = |e: &mut Editor, at_end: usize| {
             let c = at(s, skipwhite(s, at_end));
@@ -959,7 +1170,16 @@ impl Editor {
             }
             c if c.is_ascii_alphabetic() || c == b'_' || c == b'{' => {
                 // ":let var = expr": Set internal variable.
-                let (end, lv) = self.get_lval(s, p, Some(tv), false, false, false, cmdline::FNE_CHECK_START, false);
+                let (end, lv) = self.get_lval(
+                    s,
+                    p,
+                    Some(tv),
+                    false,
+                    false,
+                    false,
+                    cmdline::FNE_CHECK_START,
+                    false,
+                );
                 let mut out = None;
                 if let (Some(e), Some(_)) = (end, &lv.name)
                     && !unexpected(self, e)
@@ -995,11 +1215,22 @@ impl Editor {
             return;
         }
         if !(reg.is_ascii_alphanumeric() || matches!(reg, '#' | '"' | '-' | '*' | '+' | '=')) {
-            return self.error(format!("E354: Invalid register name: '{}'", crate::editor::messages::trans(&reg.to_string(), false)));
+            return self.error(format!(
+                "E354: Invalid register name: '{}'",
+                crate::editor::messages::trans(&reg.to_string(), false)
+            ));
         }
         // A linewise register holds its lines with a newline after each: "l\r" is the line `l\r`.
-        let kind = if text.ends_with(['\n', '\r']) { RegKind::Line } else { RegKind::Char };
-        let text = if text.ends_with('\r') { text + "\n" } else { text };
+        let kind = if text.ends_with(['\n', '\r']) {
+            RegKind::Line
+        } else {
+            RegKind::Char
+        };
+        let text = if text.ends_with('\r') {
+            text + "\n"
+        } else {
+            text
+        };
         self.regs.write(reg, Reg { text, kind });
     }
 }

@@ -33,7 +33,15 @@ impl Editor {
         } else {
             self.change_indent(if dec { Indent::Dec } else { Indent::Inc }, true);
         }
-        if self.auto_indent.is_some() && !self.buf.doc.text().line(self.win.line).trim_start_matches([' ', '\t']).is_empty() {
+        if self.auto_indent.is_some()
+            && !self
+                .buf
+                .doc
+                .text()
+                .line(self.win.line)
+                .trim_start_matches([' ', '\t'])
+                .is_empty()
+        {
             self.auto_indent = None;
         }
         self.can_cindent = false;
@@ -60,7 +68,11 @@ impl Editor {
         self.edit_replace(start..start + old.len(), &new);
         self.adjust_saved_cursor_indent(l, old.len(), new.len());
         let line = self.buf.doc.text().line(l).into_owned();
-        let cur = if cur >= old.len() { cur - old.len() + new.len() } else { cur.min(new.len()) };
+        let cur = if cur >= old.len() {
+            cur - old.len() + new.len()
+        } else {
+            cur.min(new.len())
+        };
         self.win.col = graphemes::col_of(&line, cur);
     }
 
@@ -155,7 +167,11 @@ impl Editor {
             && ic != 0
         {
             let ib = graphemes::byte_of(&orig_line, ic) as isize;
-            let nb = if ib <= insstart_less { 0 } else { (ib - insstart_less) as usize };
+            let nb = if ib <= insstart_less {
+                0
+            } else {
+                (ib - insstart_less) as usize
+            };
             self.set_ins_start(Some((il, graphemes::col_of(&line, nb))));
         }
         // For MODE_REPLACE state, may have to fix the replace stack, if it's possible.

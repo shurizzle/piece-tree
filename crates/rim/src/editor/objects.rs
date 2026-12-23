@@ -77,19 +77,29 @@ impl Editor {
         let (open, close) = match obj {
             'w' | 'W' => {
                 let cur = (self.win.line, self.win.col);
-                let (start, end, inclusive) = match self.current_word(cur, None, n, around, obj == 'W') {
-                    Ok(r) => r,
-                    Err((_, p)) => {
-                        self.obj_fail.set(Some(p));
-                        return None;
-                    }
-                };
+                let (start, end, inclusive) =
+                    match self.current_word(cur, None, n, around, obj == 'W') {
+                        Ok(r) => r,
+                        Err((_, p)) => {
+                            self.obj_fail.set(Some(p));
+                            return None;
+                        }
+                    };
                 // The area runs from the smaller position to the larger; an inclusive end on the NUL takes nothing (`op_yank`'s
                 // `is_oneChar`, `del_bytes` stops at the end of the line).
-                let (start, end) = if end < start { (end, start) } else { (start, end) };
-                let to = if inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+                let (start, end) = if end < start {
+                    (end, start)
+                } else {
+                    (start, end)
+                };
+                let to = if inclusive && end.1 < self.line_chars(end.0) {
+                    self.offset_of(end) + self.cluster_len(end)
+                } else {
+                    self.offset_of(end)
+                };
                 self.obj_inclusive.set(Some(inclusive));
-                self.obj_end_nul.set((inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+                self.obj_end_nul
+                    .set((inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
                 return Some(Obj::Chars(self.offset_of(start)..to));
             }
             'p' => {
@@ -102,12 +112,22 @@ impl Editor {
                 };
             }
             's' => {
-                let (start, end, inclusive) = self.current_sent(self.sent_p(self.win.line, self.win.col), None, n, around);
+                let (start, end, inclusive) =
+                    self.current_sent(self.sent_p(self.win.line, self.win.col), None, n, around);
                 let (start, end) = (self.sent_pos(start), self.sent_pos(end));
-                let (start, end) = if end < start { (end, start) } else { (start, end) };
-                let to = if inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+                let (start, end) = if end < start {
+                    (end, start)
+                } else {
+                    (start, end)
+                };
+                let to = if inclusive && end.1 < self.line_chars(end.0) {
+                    self.offset_of(end) + self.cluster_len(end)
+                } else {
+                    self.offset_of(end)
+                };
                 self.obj_inclusive.set(Some(inclusive));
-                self.obj_end_nul.set((inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+                self.obj_end_nul
+                    .set((inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
                 return Some(Obj::Chars(self.offset_of(start)..to));
             }
             't' => return self.tag_object(around, n),
@@ -124,7 +144,11 @@ impl Editor {
             Ok(r) => r,
             Err(()) => return None,
         };
-        let to = if inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+        let to = if inclusive && end.1 < self.line_chars(end.0) {
+            self.offset_of(end) + self.cluster_len(end)
+        } else {
+            self.offset_of(end)
+        };
         self.obj_inclusive.set(Some(inclusive));
         self.obj_end_nul.set(None);
         Some(Obj::Chars(self.offset_of(start)..to))
@@ -163,7 +187,14 @@ impl Editor {
 
     /// `current_word` (`iw`, `aw`, `iW`, `aW`): from the cursor `cur`, with the Visual anchor `vis` when Visual mode is active. Returns
     /// the new anchor (the start of the area for an operator), the cursor, and whether the end is inclusive; `None` when it fails.
-    pub(super) fn current_word(&self, cur: Pos, vis: Option<Pos>, mut count: usize, include: bool, big: bool) -> Result<(Pos, Pos, bool), (Pos, Pos)> {
+    pub(super) fn current_word(
+        &self,
+        cur: Pos,
+        vis: Option<Pos>,
+        mut count: usize,
+        include: bool,
+        big: bool,
+    ) -> Result<(Pos, Pos, bool), (Pos, Pos)> {
         let (mut cursor, mut anchor) = (cur, vis);
         let (mut start_pos, mut inclusive, mut include_white) = (cur, true, false);
         let mut op_start = cur;
@@ -267,7 +298,11 @@ impl Editor {
                 }
             }
         }
-        let start = if vis.is_some() { anchor.unwrap_or(op_start) } else { op_start };
+        let start = if vis.is_some() {
+            anchor.unwrap_or(op_start)
+        } else {
+            op_start
+        };
         if vis.is_some() && self.sel_exclusive() && inclusive && start <= cursor {
             self.inc_cur(&mut cursor);
         }
@@ -275,7 +310,13 @@ impl Editor {
     }
 
     /// `current_quote` (`i"`, `a"`, `i'`, ...): `vis` is the Visual anchor when Visual mode is active. Columns are bytes, as in C.
-    fn current_quote(&self, vis: Option<Pos>, count: usize, include: bool, q: u8) -> Result<Quote, ()> {
+    fn current_quote(
+        &self,
+        vis: Option<Pos>,
+        count: usize,
+        include: bool,
+        q: u8,
+    ) -> Result<Quote, ()> {
         let line = self.buf.doc.text().line(self.win.line);
         let line: &str = &line;
         let at = |i: usize| line.as_bytes().get(i).copied().unwrap_or(0);
@@ -283,7 +324,8 @@ impl Editor {
         let cur = self.line_byte(self.win.line, self.win.col);
         let mut col_start = cur;
         let mut col_end;
-        let (mut vis_empty, mut vis_bef_curs, mut inside_quotes, mut selected_quote) = (true, false, false, false);
+        let (mut vis_empty, mut vis_bef_curs, mut inside_quotes, mut selected_quote) =
+            (true, false, false, false);
         let vcol = match vis {
             Some(v) => {
                 // This only works within one line.
@@ -350,7 +392,11 @@ impl Editor {
         } else if at(col_start) == q || !vis_empty {
             let mut first_col = col_start;
             if !vis_empty {
-                first_col = if vis_bef_curs { find_next_quote(line, col_start, q, None).unwrap_or(usize::MAX) } else { find_prev_quote(line, col_start, q, None) };
+                first_col = if vis_bef_curs {
+                    find_next_quote(line, col_start, q, None).unwrap_or(usize::MAX)
+                } else {
+                    find_prev_quote(line, col_start, q, None)
+                };
             }
             // The cursor is on a quote, we don't know if it's the opening or closing quote: search from the start of the line.
             col_start = 0;
@@ -392,11 +438,20 @@ impl Editor {
         if !include && count < 2 && (vis_empty || !inside_quotes) {
             col_start += 1;
         }
-        let mut out = Quote { start: col_start, cursor: col_start, vis: None, inclusive: false };
+        let mut out = Quote {
+            start: col_start,
+            cursor: col_start,
+            vis: None,
+            inclusive: false,
+        };
         if vis.is_some() {
             // Set the start of the Visual area when it was empty, we were just inside quotes or it did not start at a quote and
             // did not include a quote.
-            if vis_empty || (vis_bef_curs && !selected_quote && (inside_quotes || (at(vcol) != q && (vcol == 0 || at(vcol - 1) != q)))) {
+            if vis_empty
+                || (vis_bef_curs
+                    && !selected_quote
+                    && (inside_quotes || (at(vcol) != q && (vcol == 0 || at(vcol - 1) != q))))
+            {
                 out.vis = Some(col_start);
             }
         }
@@ -416,7 +471,9 @@ impl Editor {
                 }
             } else {
                 // The cursor is at the start of the Visual area: set its end when it was just inside quotes or did not end at a quote.
-                if inside_quotes || (!selected_quote && at(vcol) != q && (at(vcol) == 0 || at(next(vcol)) != q)) {
+                if inside_quotes
+                    || (!selected_quote && at(vcol) != q && (at(vcol) == 0 || at(next(vcol)) != q))
+                {
                     out.vis = Some(dec(out.cursor));
                 }
                 out.cursor = col_start;
@@ -431,7 +488,8 @@ impl Editor {
         let off = self.buf.doc.text().line_to_offset(self.win.line);
         let end = self.pos_of(off + r.cursor);
         self.obj_inclusive.set(Some(r.inclusive));
-        self.obj_end_nul.set((r.inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+        self.obj_end_nul
+            .set((r.inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
         Some(Obj::Chars(off + r.start..off + r.cursor))
     }
 
@@ -440,24 +498,52 @@ impl Editor {
     fn find_unmatched(&self, p: Pos, c: char, backwards: bool, no_quotes: bool) -> Option<Pos> {
         let cpo = &self.buf.opts.cpoptions;
         let flags = (no_quotes || cpo.contains('%'), cpo.contains('M'));
-        let (l, col, _) = self.findmatchlimit(p.0, self.line_byte(p.0, p.1), c, if backwards { -1 } else { 1 }, flags, OBJECT_MPS)?;
+        let (l, col, _) = self.findmatchlimit(
+            p.0,
+            self.line_byte(p.0, p.1),
+            c,
+            if backwards { -1 } else { 1 },
+            flags,
+            OBJECT_MPS,
+        )?;
         Some((l, self.line_col(l, col)))
     }
 
     /// `inindent(extra)` at `p`: the char is in the indent of its line.
     pub(super) fn in_indent_at(&self, p: Pos, extra: usize) -> bool {
-        let indent = self.buf.doc.text().line(p.0).chars().take_while(|c| matches!(c, ' ' | '\t')).count();
+        let indent = self
+            .buf
+            .doc
+            .text()
+            .line(p.0)
+            .chars()
+            .take_while(|c| matches!(c, ' ' | '\t'))
+            .count();
         indent >= p.1 + extra
     }
 
     /// `current_block` (`ib`, `ab`, `i{`, `a{`, `i[`, `a<`...): from `cur`, with the Visual anchor `vis` when Visual mode is active.
     /// Returns the start of the area, the cursor (the end), and whether the end is exclusive-after-the-line-break (`sol`, only
     /// for an operator: the end is the last char and the caller takes the break) and inclusive; `Err` when there is no block.
-    pub(super) fn current_block(&self, cur: Pos, vis: Option<Pos>, mut count: usize, include: bool, what: char, other: char) -> Result<(Pos, Pos, bool), ()> {
+    pub(super) fn current_block(
+        &self,
+        cur: Pos,
+        vis: Option<Pos>,
+        mut count: usize,
+        include: bool,
+        what: char,
+        other: char,
+    ) -> Result<(Pos, Pos, bool), ()> {
         let mut cursor = cur;
         let mut old_end = cur;
         let mut old_start = old_end;
-        let gchar = |e: &Self, p: Pos| if p.1 < e.line_chars(p.0) { Some(e.char_at(p)) } else { None };
+        let gchar = |e: &Self, p: Pos| {
+            if p.1 < e.line_chars(p.0) {
+                Some(e.char_at(p))
+            } else {
+                None
+            }
+        };
         // If we start on '(', '{', ')', '}', etc., use the whole block inclusive.
         if vis.is_none_or(|v| v == cursor) {
             if what == '{' {
@@ -507,7 +593,9 @@ impl Editor {
         }
         // Search for the matching ')', '}', etc.
         let Some(_) = found else { return Err(()) };
-        let Some(mut end_pos) = self.find_unmatched(cursor, other, false, false) else { return Err(()) };
+        let Some(mut end_pos) = self.find_unmatched(cursor, other, false, false) else {
+            return Err(());
+        };
         cursor = end_pos;
         // Try to exclude the '(', '{', ')', '}', etc. when "include" is false. If the ending '}', ')' or ']' is only preceded by indent,
         // skip that indent. But only if the resulting area is not smaller than what we started with.
@@ -534,10 +622,14 @@ impl Editor {
             if start_pos >= old_start && cursor <= old_end && start_pos != cursor && vis.is_some() {
                 cursor = old_start;
                 self.decl(&mut cursor);
-                let Some(p) = self.find_unmatched(cursor, what, true, false) else { return Err(()) };
+                let Some(p) = self.find_unmatched(cursor, what, true, false) else {
+                    return Err(());
+                };
                 start_pos = p;
                 cursor = p;
-                let Some(e) = self.find_unmatched(cursor, other, false, false) else { return Err(()) };
+                let Some(e) = self.find_unmatched(cursor, other, false, false) else {
+                    return Err(());
+                };
                 end_pos = e;
                 cursor = e;
             } else {
@@ -571,7 +663,10 @@ impl Editor {
 
     /// A position of the sentence code: line and byte column.
     fn sent_p(&self, l: usize, c: usize) -> super::sentence::P {
-        super::sentence::P { l, c: self.offset_of((l, c)) - self.buf.doc.text().line_to_offset(l) }
+        super::sentence::P {
+            l,
+            c: self.offset_of((l, c)) - self.buf.doc.text().line_to_offset(l),
+        }
     }
 
     fn sent_pos(&self, p: super::sentence::P) -> Pos {
@@ -580,13 +675,24 @@ impl Editor {
 
     /// `linewhite`: the line holds only blanks.
     pub(super) fn linewhite(&self, l: i64) -> bool {
-        self.buf.doc.text().line(l as usize).bytes().all(|c| c == b' ' || c == b'\t')
+        self.buf
+            .doc
+            .text()
+            .line(l as usize)
+            .bytes()
+            .all(|c| c == b' ' || c == b'\t')
     }
 
     /// `current_par` (`ip`, `ap`) with 0-based lines. `vis` is the Visual anchor line and whether the mode is linewise. Returns the
     /// first and last line of the area; `ext` is set when a multi-line Visual area is extended (the first line is then the new
     /// cursor line and the anchor stays). `Err` is the cursor line a failed extension left.
-    pub(super) fn current_par(&self, cur: usize, vis: Option<(usize, bool)>, count: usize, include: bool) -> Result<(i64, i64, bool), Option<i64>> {
+    pub(super) fn current_par(
+        &self,
+        cur: usize,
+        vis: Option<(usize, bool)>,
+        count: usize,
+        include: bool,
+    ) -> Result<(i64, i64, bool), Option<i64>> {
         let last = self.buf.doc.text().line_count() as i64 - 1;
         let mut start = cur as i64;
         let extend = |mut start: i64, v: i64| -> Result<i64, Option<i64>> {
@@ -604,7 +710,11 @@ impl Editor {
                         start -= dir;
                         break;
                     }
-                    while start != edge && white == self.linewhite(start + dir) && (white || !self.start_ps((start + i64::from(dir > 0)) as usize, 0, false)) {
+                    while start != edge
+                        && white == self.linewhite(start + dir)
+                        && (white
+                            || !self.start_ps((start + i64::from(dir > 0)) as usize, 0, false))
+                    {
                         start += dir;
                     }
                     if !include || start == edge {
@@ -650,7 +760,10 @@ impl Editor {
             let do_white = !include && self.linewhite(end + 1);
             if include || !do_white {
                 end += 1;
-                while end < last && !self.linewhite(end + 1) && !self.start_ps((end + 1) as usize, 0, false) {
+                while end < last
+                    && !self.linewhite(end + 1)
+                    && !self.start_ps((end + 1) as usize, 0, false)
+                {
                     end += 1;
                 }
             }
@@ -683,10 +796,19 @@ impl Editor {
         let cur = (self.win.line, self.win.col);
         self.obj_no_adj.set(true);
         let t = self.current_tagblock(cur, None, n, around).ok()?;
-        let (start, end) = if t.end < t.start { (t.end, t.start) } else { (t.start, t.end) };
-        let to = if t.inclusive && end.1 < self.line_chars(end.0) { self.offset_of(end) + self.cluster_len(end) } else { self.offset_of(end) };
+        let (start, end) = if t.end < t.start {
+            (t.end, t.start)
+        } else {
+            (t.start, t.end)
+        };
+        let to = if t.inclusive && end.1 < self.line_chars(end.0) {
+            self.offset_of(end) + self.cluster_len(end)
+        } else {
+            self.offset_of(end)
+        };
         self.obj_inclusive.set(Some(t.inclusive));
-        self.obj_end_nul.set((t.inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
+        self.obj_end_nul
+            .set((t.inclusive && end.1 >= self.line_chars(end.0)).then_some(end));
         Some(Obj::Chars(self.offset_of(start)..to))
     }
 
@@ -714,7 +836,8 @@ impl Editor {
     pub(super) fn visual_object(&mut self, around: bool, obj: char, n: usize) {
         self.visual_object_inner(around, obj, n);
         // `nv_object` ends with `adjust_cursor_col` (not on the NUL, but in Visual mode with 'selection' other than "old") and `w_set_curswant`.
-        if self.win.col > 0 && !self.visual_past() && self.win.col >= self.line_chars(self.win.line) {
+        if self.win.col > 0 && !self.visual_past() && self.win.col >= self.line_chars(self.win.line)
+        {
             self.win.col -= 1;
         }
         self.win.want_set = true;
@@ -795,7 +918,12 @@ impl Editor {
             return;
         }
         if obj == 's' {
-            let (a, c, fresh) = self.current_sent(self.sent_p(self.win.line, self.win.col), Some(self.sent_p(self.anchor.0, self.anchor.1)), n, around);
+            let (a, c, fresh) = self.current_sent(
+                self.sent_p(self.win.line, self.win.col),
+                Some(self.sent_p(self.anchor.0, self.anchor.1)),
+                n,
+                around,
+            );
             self.set_anchor(self.sent_pos(a));
             (self.win.line, self.win.col) = self.sent_pos(c);
             self.win.want_set = true;
@@ -806,7 +934,10 @@ impl Editor {
             return;
         }
         if obj == 'p' {
-            let vis = (self.anchor.0, matches!(self.mode, super::Mode::Visual(super::VKind::Line)));
+            let vis = (
+                self.anchor.0,
+                matches!(self.mode, super::Mode::Visual(super::VKind::Line)),
+            );
             let ext = |this: &mut Self, l: i64| {
                 this.win.line = l as usize;
                 this.win.col = 0;
@@ -831,7 +962,8 @@ impl Editor {
             return;
         }
         if obj == 't' {
-            match self.current_tagblock((self.win.line, self.win.col), Some(self.anchor), n, around) {
+            match self.current_tagblock((self.win.line, self.win.col), Some(self.anchor), n, around)
+            {
                 Ok(t) => {
                     self.set_anchor(t.start);
                     (self.win.line, self.win.col) = t.end;
@@ -844,16 +976,17 @@ impl Editor {
         }
         if matches!(obj, 'w' | 'W') {
             let cur = (self.win.line, self.win.col);
-            let (anchor, cursor) = match self.current_word(cur, Some(self.anchor), n, around, obj == 'W') {
-                Ok((a, c, _)) => (a, c),
-                Err((a, p)) => {
-                    // The area stays where the failed object left it.
-                    self.set_anchor(a);
-                    (self.win.line, self.win.col) = p;
-                    self.win.want_set = true;
-                    return self.beep_flush();
-                }
-            };
+            let (anchor, cursor) =
+                match self.current_word(cur, Some(self.anchor), n, around, obj == 'W') {
+                    Ok((a, c, _)) => (a, c),
+                    Err((a, p)) => {
+                        // The area stays where the failed object left it.
+                        self.set_anchor(a);
+                        (self.win.line, self.win.col) = p;
+                        self.win.want_set = true;
+                        return self.beep_flush();
+                    }
+                };
             self.set_anchor(anchor);
             (self.win.line, self.win.col) = cursor;
             self.win.want_set = true;
@@ -910,7 +1043,10 @@ impl Editor {
 mod tests {
     use super::*;
 
-    #[cfg_attr(miri, ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs")]
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
     #[test]
     fn finds_quotes_as_neovim() {
         let l = r#"a "b\"c" d"#;

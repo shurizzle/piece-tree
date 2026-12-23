@@ -27,13 +27,23 @@ impl Piece {
     pub(crate) fn whole(chunk: Arc<Chunk>) -> Self {
         let fill = chunk.fill();
         debug_assert!(fill.len > 0);
-        Self { chunk, start: 0, len: fill.len, lf: fill.nl, nl_first: 0 }
+        Self {
+            chunk,
+            start: 0,
+            len: fill.len,
+            lf: fill.nl,
+            nl_first: 0,
+        }
     }
 
     /// Stores non-empty `s` (at most `MAX_ADD_BYTES`, with `lf` newlines, no `\r`)
     /// in the add chunk and returns its piece, plus the new add chunk when `add` was full or
     /// missing (`None`: keep `add`, so the common case does not touch its reference count).
-    pub(crate) fn store(add: Option<&Arc<Chunk>>, s: &str, lf: usize) -> (Piece, Option<Arc<Chunk>>) {
+    pub(crate) fn store(
+        add: Option<&Arc<Chunk>>,
+        s: &str,
+        lf: usize,
+    ) -> (Piece, Option<Arc<Chunk>>) {
         debug_assert!(s.len() <= MAX_ADD_BYTES);
         if let Some(add) = add
             && let Some(at) = add.try_append(s, lf, None)
@@ -46,14 +56,24 @@ impl Piece {
     }
 
     fn at(chunk: Arc<Chunk>, at: Fill, len: usize, lf: usize) -> Self {
-        Self { chunk, start: at.len, len: len as u32, lf: lf as u32, nl_first: at.nl }
+        Self {
+            chunk,
+            start: at.len,
+            len: len as u32,
+            lf: lf as u32,
+            nl_first: at.nl,
+        }
     }
 
     /// This piece extended by `s` when it ends exactly at the published end of
     /// `add`: typing then grows one piece instead of creating one per keystroke.
     pub(crate) fn try_extend(&self, add: &Arc<Chunk>, s: &str, lf: usize) -> Option<Piece> {
         self.append(add, s, lf)?;
-        Some(Piece { len: self.len + s.len() as u32, lf: self.lf + lf as u32, ..self.clone() })
+        Some(Piece {
+            len: self.len + s.len() as u32,
+            lf: self.lf + lf as u32,
+            ..self.clone()
+        })
     }
 
     /// [`Piece::try_extend`] on a piece nobody else holds: grows it in place (no `Arc` traffic).
@@ -133,8 +153,14 @@ impl Piece {
     pub(crate) fn trim(&mut self, from: usize, to: usize) {
         let text = self.text();
         // A real assert: the result feeds `from_utf8_unchecked`.
-        assert!(from < to && to <= self.len(), "invalid sub-piece {from}..{to}");
-        assert!(text.is_char_boundary(from) && text.is_char_boundary(to), "offset not on a char boundary");
+        assert!(
+            from < to && to <= self.len(),
+            "invalid sub-piece {from}..{to}"
+        );
+        assert!(
+            text.is_char_boundary(from) && text.is_char_boundary(to),
+            "offset not on a char boundary"
+        );
         let (lf_from, lf_to) = (self.lf_before(from) as u32, self.lf_before(to) as u32);
         self.start += from as u32;
         self.len = (to - from) as u32;
@@ -153,7 +179,10 @@ impl Piece {
     pub(crate) fn split_off(&mut self, at: usize) -> Piece {
         // A real assert: the halves feed `from_utf8_unchecked`.
         assert!(at > 0 && at < self.len(), "invalid piece split at {at}");
-        assert!(self.text().is_char_boundary(at), "offset not on a char boundary");
+        assert!(
+            self.text().is_char_boundary(at),
+            "offset not on a char boundary"
+        );
         let lf = self.lf_before(at) as u32;
         let right = Piece {
             chunk: self.chunk.clone(),
@@ -357,7 +386,14 @@ pub(crate) fn has_at_most_in(t: &Tree, s: usize, e: usize, limit: usize) -> bool
                 return false;
             }
         }
-        e <= ll + pl || walk(&node.right, s.saturating_sub(ll + pl), e - ll - pl, n, limit)
+        e <= ll + pl
+            || walk(
+                &node.right,
+                s.saturating_sub(ll + pl),
+                e - ll - pl,
+                n,
+                limit,
+            )
     }
     walk(t, s, e, &mut 0, limit)
 }
@@ -374,7 +410,11 @@ pub(crate) fn pieces_in(t: &Tree, s: usize, e: usize, out: &mut Vec<Piece>) {
     }
     let (ps, pe) = (s.max(ll), e.min(ll + pl));
     if ps < pe {
-        out.push(if (ps, pe) == (ll, ll + pl) { n.piece.clone() } else { n.piece.sub(ps - ll, pe - ll) });
+        out.push(if (ps, pe) == (ll, ll + pl) {
+            n.piece.clone()
+        } else {
+            n.piece.sub(ps - ll, pe - ll)
+        });
     }
     if e > ll + pl {
         pieces_in(&n.right, s.saturating_sub(ll + pl), e - ll - pl, out);
@@ -398,7 +438,11 @@ pub(crate) fn from_pieces(pieces: Vec<Piece>) -> Tree {
 /// Replaces the piece ending exactly at `off` with `f(piece)`, copying only
 /// the path: the shape is unchanged, so no rebalancing. `None` when no piece
 /// ends at `off` or `f` declines; `f` runs at most once.
-pub(crate) fn extend_at(t: &Tree, off: usize, f: impl FnOnce(&Piece) -> Option<Piece>) -> Option<Tree> {
+pub(crate) fn extend_at(
+    t: &Tree,
+    off: usize,
+    f: impl FnOnce(&Piece) -> Option<Piece>,
+) -> Option<Tree> {
     let n = t.as_ref()?;
     let (ll, pl) = (len(&n.left), n.piece.len());
     if off <= ll {
@@ -430,16 +474,30 @@ pub(crate) enum InPlace {
 /// fixes the totals on the way back. Persistence holds because a node with another owner is never
 /// touched (`Arc::get_mut` refuses it): the caller then takes the copying path. Nothing is appended
 /// to the chunk before the whole path is known to be unique.
-pub(crate) fn extend_in_place(t: &mut Tree, off: usize, add: &Arc<Chunk>, s: &str, lf: usize) -> InPlace {
-    let Some(arc) = t.as_mut() else { return InPlace::Declined };
-    let Some(n) = Arc::get_mut(arc) else { return InPlace::Shared };
+pub(crate) fn extend_in_place(
+    t: &mut Tree,
+    off: usize,
+    add: &Arc<Chunk>,
+    s: &str,
+    lf: usize,
+) -> InPlace {
+    let Some(arc) = t.as_mut() else {
+        return InPlace::Declined;
+    };
+    let Some(n) = Arc::get_mut(arc) else {
+        return InPlace::Shared;
+    };
     let (ll, pl) = (len(&n.left), n.piece.len());
     let done = if off <= ll {
         extend_in_place(&mut n.left, off, add, s, lf)
     } else if off < ll + pl {
         InPlace::Declined
     } else if off == ll + pl {
-        if n.piece.extend_in_place(add, s, lf) { InPlace::Done } else { InPlace::Declined }
+        if n.piece.extend_in_place(add, s, lf) {
+            InPlace::Done
+        } else {
+            InPlace::Declined
+        }
     } else {
         extend_in_place(&mut n.right, off - ll - pl, add, s, lf)
     };
@@ -474,7 +532,10 @@ fn rotate_right_mut(t: &mut Tree) {
 fn rotate_left_mut(t: &mut Tree) {
     let mut x = t.take().expect("rotate_left_mut on empty tree");
     let xn = Arc::make_mut(&mut x);
-    let mut y = xn.right.take().expect("rotate_left_mut without right child");
+    let mut y = xn
+        .right
+        .take()
+        .expect("rotate_left_mut without right child");
     let yn = Arc::make_mut(&mut y);
     xn.right = yn.left.take();
     update(xn);
@@ -551,7 +612,9 @@ fn fix_mut(t: &mut Tree) {
 /// cut in the piece; one that spans pieces, or is a whole piece, is split out of the subtree that
 /// holds it and the two sides are joined (`split` + `join2`, which reuse the nodes with one owner).
 pub(crate) fn delete_mut(t: &mut Tree, a: usize, b: usize) {
-    let arc = t.as_mut().expect("a non-empty range lies in a non-empty subtree");
+    let arc = t
+        .as_mut()
+        .expect("a non-empty range lies in a non-empty subtree");
     let (ll, pl) = (len(&arc.left), arc.piece.len());
     if b <= ll || a >= ll + pl {
         let n = Arc::make_mut(arc);
@@ -590,12 +653,18 @@ pub(crate) fn delete_mut(t: &mut Tree, a: usize, b: usize) {
 /// Persistent AVL insert of `p` at byte `off`, splitting the piece there if
 /// needed. Copies one path; `join` rebalances on the way up.
 pub(crate) fn insert_at(t: &Tree, off: usize, p: Piece) -> Tree {
-    let Some(n) = t else { return node(None, p, None) };
+    let Some(n) = t else {
+        return node(None, p, None);
+    };
     let (ll, pl) = (len(&n.left), n.piece.len());
     if off <= ll {
         join(insert_at(&n.left, off, p), n.piece.clone(), n.right.clone())
     } else if off >= ll + pl {
-        join(n.left.clone(), n.piece.clone(), insert_at(&n.right, off - ll - pl, p))
+        join(
+            n.left.clone(),
+            n.piece.clone(),
+            insert_at(&n.right, off - ll - pl, p),
+        )
     } else {
         let (p1, p2) = n.piece.split(off - ll);
         let right = insert_at(&insert_at(&n.right, 0, p2), 0, p);
@@ -606,12 +675,22 @@ pub(crate) fn insert_at(t: &Tree, off: usize, p: Piece) -> Tree {
 /// Deletes `[a, b)` (non-empty) when it lies inside one piece, copying one
 /// path. `None` when the range spans pieces.
 pub(crate) fn delete_in(t: &Tree, a: usize, b: usize) -> Option<Tree> {
-    let n = t.as_ref().expect("a non-empty range lies in a non-empty subtree");
+    let n = t
+        .as_ref()
+        .expect("a non-empty range lies in a non-empty subtree");
     let (ll, pl) = (len(&n.left), n.piece.len());
     if b <= ll {
-        Some(join(delete_in(&n.left, a, b)?, n.piece.clone(), n.right.clone()))
+        Some(join(
+            delete_in(&n.left, a, b)?,
+            n.piece.clone(),
+            n.right.clone(),
+        ))
     } else if a >= ll + pl {
-        Some(join(n.left.clone(), n.piece.clone(), delete_in(&n.right, a - ll - pl, b - ll - pl)?))
+        Some(join(
+            n.left.clone(),
+            n.piece.clone(),
+            delete_in(&n.right, a - ll - pl, b - ll - pl)?,
+        ))
     } else if a < ll || b > ll + pl {
         None
     } else {
@@ -653,7 +732,11 @@ pub(crate) fn check(t: &Tree) -> (u8, usize, usize) {
     assert!(hl.abs_diff(hr) <= 1, "unbalanced: {hl} vs {hr}");
     assert!(n.piece.len() > 0, "empty piece");
     assert_eq!(n.piece.lf(), n.piece.text().matches('\n').count());
-    let (h, l, f) = (1 + hl.max(hr), ll + n.piece.len() + lr, fl + n.piece.lf() + fr);
+    let (h, l, f) = (
+        1 + hl.max(hr),
+        ll + n.piece.len() + lr,
+        fl + n.piece.lf() + fr,
+    );
     assert_eq!((n.height, n.len, n.lf), (h, l, f));
     (h, l, f)
 }

@@ -8,7 +8,10 @@ use super::{
     Editor, Mode, class, cmdhist, digraphs, graphemes, literal,
     script::{
         Value,
-        auevents::{EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVE, EVENT_CMDLINELEAVEPRE, EVENT_CURSORMOVEDC},
+        auevents::{
+            EVENT_CMDLINECHANGED, EVENT_CMDLINEENTER, EVENT_CMDLINELEAVE, EVENT_CMDLINELEAVEPRE,
+            EVENT_CURSORMOVEDC,
+        },
     },
     search,
 };
@@ -133,7 +136,10 @@ fn empty_pattern(p: &str) -> bool {
             i += 1;
         }
     }
-    len == 0 || (len > 1 && ((b[len - 2] == b'\\' && b[len - 1] == b'|' && !very) || (b[len - 2] != b'\\' && b[len - 1] == b'|' && very)))
+    len == 0
+        || (len > 1
+            && ((b[len - 2] == b'\\' && b[len - 1] == b'|' && !very)
+                || (b[len - 2] != b'\\' && b[len - 1] == b'|' && very)))
 }
 
 impl Editor {
@@ -143,7 +149,17 @@ impl Editor {
         self.cmdline_left = None;
         // `init_incsearch_state`.
         let cur = (self.win.line, self.win.col);
-        self.inc_is = IncState { save_cursor: cur, search_start: cur, match_start: cur, match_end: None, did: false, first: 0, last: usize::MAX, count: 1, cur: None };
+        self.inc_is = IncState {
+            save_cursor: cur,
+            search_start: cur,
+            match_start: cur,
+            match_end: None,
+            did: false,
+            first: 0,
+            last: usize::MAX,
+            count: 1,
+            cur: None,
+        };
         self.resume_line(mode);
         // `getcmdline`: `init_history` at the start of each command line.
         self.history.init(self.buf.opts.history);
@@ -192,7 +208,11 @@ impl Editor {
     pub(super) fn cmdline_type(&self) -> Option<char> {
         match &self.mode {
             Mode::Command(_) if self.input_line.is_some() => Some('@'),
-            Mode::Command(_) if self.scripts.pending_here.is_some() || self.scripts.pending_append.is_some() => Some('-'),
+            Mode::Command(_)
+                if self.scripts.pending_here.is_some() || self.scripts.pending_append.is_some() =>
+            {
+                Some('-')
+            }
             Mode::Command(_) => Some(':'),
             Mode::Search(_) => Some(if self.search_back { '?' } else { '/' }),
             Mode::Expr(_) => Some('='),
@@ -202,13 +222,18 @@ impl Editor {
 
     /// `ccline.level`: the `=` line of `Ctrl+R` on a command line is nested in the one that is still open.
     fn cmdline_level(&self) -> i64 {
-        1 + i64::from(matches!(self.mode, Mode::Expr(_)) && matches!(self.expr_from, Some(ExprFrom::Line { .. })))
+        1 + i64::from(
+            matches!(self.mode, Mode::Expr(_))
+                && matches!(self.expr_from, Some(ExprFrom::Line { .. })),
+        )
     }
 
     /// `trigger_cmd_autocmd`: `event` with the type of the line as pattern, and with `with_event` the `v:event` of
     /// `CmdlineEnter` and `CmdlineChanged` (`cmdtype`, `cmdlevel`).
     fn cmdline_au(&mut self, event: usize, with_event: bool) {
-        let Some(t) = self.cmdline_type().filter(|_| self.au.has_event(event)) else { return };
+        let Some(t) = self.cmdline_type().filter(|_| self.au.has_event(event)) else {
+            return;
+        };
         let t = t.to_string();
         let run = |e: &mut Self| {
             let id = e.buf.id;
@@ -216,7 +241,10 @@ impl Editor {
         };
         // The line of `input()` has no `v:event`.
         if with_event && self.input_line.is_none() {
-            let items = vec![("cmdlevel", Value::Int(self.cmdline_level())), ("cmdtype", Value::Str(t.as_str().into()))];
+            let items = vec![
+                ("cmdlevel", Value::Int(self.cmdline_level())),
+                ("cmdtype", Value::Str(t.as_str().into())),
+            ];
             self.with_v_event(items, run);
         } else {
             run(self);
@@ -226,24 +254,45 @@ impl Editor {
     /// The end of `getcmdline`: `CmdlineLeavePre`, then `CmdlineLeave` with `v:event.abort` (`abort`: Esc, `Ctrl+C`), which an
     /// autocommand may set; `v:char` is the key `c` that ended the line. True when the line is not run.
     fn cmdline_leave_au(&mut self, c: &str, abort: bool) -> bool {
-        if self.cmdline_type().is_none() || !(self.au.has_event(EVENT_CMDLINELEAVEPRE) || self.au.has_event(EVENT_CMDLINELEAVE)) {
+        if self.cmdline_type().is_none()
+            || !(self.au.has_event(EVENT_CMDLINELEAVEPRE) || self.au.has_event(EVENT_CMDLINELEAVE))
+        {
             return abort;
         }
-        self.vim_vars.borrow_mut().insert("char".into(), Value::Str(c.into()));
+        self.vim_vars
+            .borrow_mut()
+            .insert("char".into(), Value::Str(c.into()));
         self.cmdline_au(EVENT_CMDLINELEAVEPRE, false);
-        let Some(t) = self.cmdline_type().filter(|_| self.au.has_event(EVENT_CMDLINELEAVE)) else { return abort };
+        let Some(t) = self
+            .cmdline_type()
+            .filter(|_| self.au.has_event(EVENT_CMDLINELEAVE))
+        else {
+            return abort;
+        };
         let t = t.to_string();
         if self.input_line.is_some() {
             let id = self.buf.id;
             self.apply_autocmds(EVENT_CMDLINELEAVE, Some(&t), Some(&t), false, Some(id));
             return abort;
         }
-        let items = vec![("cmdlevel", Value::Int(self.cmdline_level())), ("cmdtype", Value::Str(t.as_str().into()))];
+        let items = vec![
+            ("cmdlevel", Value::Int(self.cmdline_level())),
+            ("cmdtype", Value::Str(t.as_str().into())),
+        ];
         self.with_v_event(items, |e| {
             use super::script::value::{DictItem, Lock};
-            let Some(Value::Dict(d)) = e.vim_vars.borrow().get("event").cloned() else { return abort };
+            let Some(Value::Dict(d)) = e.vim_vars.borrow().get("event").cloned() else {
+                return abort;
+            };
             // Not read-only: the autocommand may set it.
-            d.borrow_mut().map.insert("abort".into(), DictItem { tv: Value::Bool(abort), lock: Lock::Unlocked, flags: 0 });
+            d.borrow_mut().map.insert(
+                "abort".into(),
+                DictItem {
+                    tv: Value::Bool(abort),
+                    lock: Lock::Unlocked,
+                    flags: 0,
+                },
+            );
             let id = e.buf.id;
             e.apply_autocmds(EVENT_CMDLINELEAVE, Some(&t), Some(&t), false, Some(id));
             let v = d.borrow().map.get("abort").map(|i| i.tv.clone());
@@ -273,7 +322,12 @@ impl Editor {
     pub(super) fn line_leave(&mut self, c: &str, abort: bool) {
         self.cmdline_leave_au(c, abort);
         // A line that is given up goes into its history all the same (`getcmdline_int` puts it there before it looks at `gotesc`).
-        if abort && self.input_line.is_none() && self.scripts.pending_here.is_none() && self.scripts.pending_append.is_none() && self.scripts.pending_func.is_none() {
+        if abort
+            && self.input_line.is_none()
+            && self.scripts.pending_here.is_none()
+            && self.scripts.pending_append.is_none()
+            && self.scripts.pending_func.is_none()
+        {
             let kept = match &self.mode {
                 Mode::Command(t) => Some((cmdhist::HIST_CMD, t.clone())),
                 Mode::Search(t) => Some((cmdhist::HIST_SEARCH, t.clone())),
@@ -289,7 +343,11 @@ impl Editor {
 
     fn line_leave_now(&mut self) {
         // Esc or `Ctrl+C` on the line of `input()`: nothing is typed.
-        if let Some(i) = self.input_line.as_mut().filter(|_| matches!(self.mode, Mode::Command(_))) {
+        if let Some(i) = self
+            .input_line
+            .as_mut()
+            .filter(|_| matches!(self.mode, Mode::Command(_)))
+        {
             i.result = Some(None);
             self.mode = Mode::Normal;
             return;
@@ -333,9 +391,15 @@ impl Editor {
         self.expr_from = Some(match from {
             ExprFrom::Line { .. } => {
                 let pos = self.line_pos;
-                ExprFrom::Line { mode: mem::replace(&mut self.mode, Mode::Normal), pos }
+                ExprFrom::Line {
+                    mode: mem::replace(&mut self.mode, Mode::Normal),
+                    pos,
+                }
             }
-            ExprFrom::Insert { .. } => ExprFrom::Insert { keys: self.insert_keys.len().saturating_sub(2), rec: (!self.replaying).then(|| self.rec.len().saturating_sub(2)) },
+            ExprFrom::Insert { .. } => ExprFrom::Insert {
+                keys: self.insert_keys.len().saturating_sub(2),
+                rec: (!self.replaying).then(|| self.rec.len().saturating_sub(2)),
+            },
             ExprFrom::Normal => ExprFrom::Normal,
         });
         self.enter_line(Mode::Expr(String::new()));
@@ -367,13 +431,25 @@ impl Editor {
                 if let Some(at) = rec {
                     self.rec.truncate(at);
                     if let Some(t) = &result {
-                        self.rec.extend(t.chars().map(|c| if c == '\n' { KeyCode::Enter.into() } else { KeyEvent::from(KeyCode::Char(c)) }));
+                        self.rec.extend(t.chars().map(|c| {
+                            if c == '\n' {
+                                KeyCode::Enter.into()
+                            } else {
+                                KeyEvent::from(KeyCode::Char(c))
+                            }
+                        }));
                     }
                 }
                 if let Some(t) = result {
                     // A repeated insert (`3i`) types the value, not the expression.
                     self.insert_keys.truncate(keys);
-                    self.insert_keys.extend(t.chars().map(|c| if c == '\n' { KeyCode::Enter.into() } else { KeyEvent::from(KeyCode::Char(c)) }));
+                    self.insert_keys.extend(t.chars().map(|c| {
+                        if c == '\n' {
+                            KeyCode::Enter.into()
+                        } else {
+                            KeyEvent::from(KeyCode::Char(c))
+                        }
+                    }));
                     self.insert(&t);
                 }
             }
@@ -419,7 +495,10 @@ impl Editor {
         let value = self.eval_text(src);
         if let Some(pos) = parent {
             let mode = mem::replace(&mut self.mode, Mode::Normal);
-            self.expr_from = Some(ExprFrom::Line { mode, pos: mem::replace(&mut self.line_pos, pos) });
+            self.expr_from = Some(ExprFrom::Line {
+                mode,
+                pos: mem::replace(&mut self.line_pos, pos),
+            });
         }
         match value {
             Ok(t) => self.expr_restore(Some(t)),
@@ -475,7 +554,11 @@ impl Editor {
     /// The line ends: it goes into its history when it is not empty and some key of it was typed (a search always).
     fn push_history(&mut self, which: usize, line: &str) {
         if !line.is_empty() && (self.line_typed || which == cmdhist::HIST_SEARCH) {
-            let sep = if which == cmdhist::HIST_SEARCH { if self.search_back { '?' } else { '/' } } else { '\0' };
+            let sep = if which == cmdhist::HIST_SEARCH {
+                if self.search_back { '?' } else { '/' }
+            } else {
+                '\0'
+            };
             self.history.add(which, line, sep, Some(self.maptick));
             if which == cmdhist::HIST_CMD {
                 self.new_last_cmdline = Some(line.to_string());
@@ -486,7 +569,8 @@ impl Editor {
     /// Up/Down (entries starting with what was typed), S-Up/S-Down/PageUp/PageDown and `Ctrl+P`/`Ctrl+N` (any entry).
     fn line_history(&mut self, key: KeyEvent) {
         let up = matches!(key.code, KeyCode::Up | KeyCode::PageUp | KeyCode::Char('p'));
-        let prefixed = matches!(key.code, KeyCode::Up | KeyCode::Down) && !key.modifiers.contains(KeyModifiers::SHIFT);
+        let prefixed = matches!(key.code, KeyCode::Up | KeyCode::Down)
+            && !key.modifiers.contains(KeyModifiers::SHIFT);
         let shown = self.line_buf().clone();
         let h = self.history.list(self.history_of_line());
         let (at, typed) = self.hist_at.take().unwrap_or((h.len(), shown));
@@ -494,13 +578,23 @@ impl Editor {
         let found = if up {
             h[..at].iter().rposition(|l| l.text.starts_with(filter))
         } else {
-            h.iter().skip(at + 1).position(|l| l.text.starts_with(filter)).map(|i| i + at + 1)
+            h.iter()
+                .skip(at + 1)
+                .position(|l| l.text.starts_with(filter))
+                .map(|i| i + at + 1)
         };
         let (at, line) = match found {
             Some(i) => (i, h[i].text.clone()),
             // Past the newest entry: what was typed.
             None if !up => (h.len(), typed.clone()),
-            None => (at, if at < h.len() { h[at].text.clone() } else { typed.clone() }),
+            None => (
+                at,
+                if at < h.len() {
+                    h[at].text.clone()
+                } else {
+                    typed.clone()
+                },
+            ),
         };
         self.line_set(line);
         self.hist_at = Some((at, typed));
@@ -520,22 +614,36 @@ impl Editor {
                     while start > 0 && !line[..start].ends_with(char::is_whitespace) {
                         start = graphemes::prev(&line, start);
                     }
-                    let end = line[b + i..].find(char::is_whitespace).map_or(line.len(), |j| b + i + j);
+                    let end = line[b + i..]
+                        .find(char::is_whitespace)
+                        .map_or(line.len(), |j| b + i + j);
                     line[start..end].to_string()
                 })
             }
             ('r', KeyCode::Char('=')) if !ctrl => {
-                self.start_expr(ExprFrom::Line { mode: Mode::Normal, pos: 0 });
+                self.start_expr(ExprFrom::Line {
+                    mode: Mode::Normal,
+                    pos: 0,
+                });
                 return;
             }
-            ('r', KeyCode::Char('l')) if ctrl => Some(self.buf.doc.text().line(self.win.line).into_owned()),
+            ('r', KeyCode::Char('l')) if ctrl => {
+                Some(self.buf.doc.text().line(self.win.line).into_owned())
+            }
             // `Ctrl+R Ctrl+R` and `Ctrl+R Ctrl+O` insert the register as is, which is what a plain one does.
             ('r', KeyCode::Char('r' | 'o')) if ctrl => {
                 self.line_pending = Some('r');
                 return;
             }
-            ('r', KeyCode::Char(c)) if !ctrl => self.reg(c).map(|r| r.text.strip_suffix('\n').unwrap_or(&r.text).replace('\n', "\r")),
-            ('v', KeyCode::Char(c @ 'a'..='z')) if ctrl => Some(char::from(c as u8 - b'a' + 1).to_string()),
+            ('r', KeyCode::Char(c)) if !ctrl => self.reg(c).map(|r| {
+                r.text
+                    .strip_suffix('\n')
+                    .unwrap_or(&r.text)
+                    .replace('\n', "\r")
+            }),
+            ('v', KeyCode::Char(c @ 'a'..='z')) if ctrl => {
+                Some(char::from(c as u8 - b'a' + 1).to_string())
+            }
             ('v', KeyCode::Char(c)) if !ctrl && literal::Lit::begin(c).is_some() => {
                 (self.lit, self.line_pending) = (literal::Lit::begin(c), Some('l'));
                 return;
@@ -545,7 +653,10 @@ impl Editor {
                 (self.dig_first, self.line_pending) = (Some(c), Some('K'));
                 return;
             }
-            ('K', KeyCode::Char(c)) if !ctrl => self.dig_first.take().map(|a| digraphs::typed(&self.user_digraphs, a, c).to_string()),
+            ('K', KeyCode::Char(c)) if !ctrl => self
+                .dig_first
+                .take()
+                .map(|a| digraphs::typed(&self.user_digraphs, a, c).to_string()),
             ('v', KeyCode::Tab) => Some("\t".into()),
             ('v', KeyCode::Escape) => Some("\x1b".into()),
             ('v', KeyCode::Enter) => Some("\r".into()),
@@ -559,9 +670,17 @@ impl Editor {
     /// A key while the digits of a `Ctrl+V` code are typed; false when it ends the code without
     /// being a part of it.
     fn line_lit_key(&mut self, key: KeyEvent) -> bool {
-        let Some(mut lit) = self.lit.take() else { return false };
+        let Some(mut lit) = self.lit.take() else {
+            return false;
+        };
         let plain = match key.code {
-            KeyCode::Char(c) if !key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) => Some(c),
+            KeyCode::Char(c)
+                if !key
+                    .modifiers
+                    .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+            {
+                Some(c)
+            }
             _ => None,
         };
         let step = plain.map_or(literal::Push::End, |c| lit.push(c));
@@ -577,7 +696,8 @@ impl Editor {
 
     /// Command line (`:`) and search (`/`) input.
     pub(super) fn line_key(&mut self, key: KeyEvent) {
-        let watch = self.au.has_event(EVENT_CMDLINECHANGED) || self.au.has_event(EVENT_CURSORMOVEDC);
+        let watch =
+            self.au.has_event(EVENT_CMDLINECHANGED) || self.au.has_event(EVENT_CURSORMOVEDC);
         let before = watch.then(|| (self.line_id, self.line_buf().clone(), self.line_pos));
         self.line_key_inner(key);
         // Only the same line: one that ended, or the `=` line that started or ended, is not compared.
@@ -594,13 +714,19 @@ impl Editor {
             self.line_typed = true;
         }
         let searching = matches!(self.mode, Mode::Search(_));
-        let (ctrl, shift) = (key.modifiers.contains(KeyModifiers::CONTROL), key.modifiers.contains(KeyModifiers::SHIFT));
+        let (ctrl, shift) = (
+            key.modifiers.contains(KeyModifiers::CONTROL),
+            key.modifiers.contains(KeyModifiers::SHIFT),
+        );
         let nav = ctrl && matches!(key.code, KeyCode::Char('n' | 'p'));
         // A completion (`Tab`, the menu) takes its keys first; a key typed after `Ctrl+V` is not one.
         if self.line_pending.is_none() && self.wild_key(key) {
             return;
         }
-        let history = matches!(key.code, KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown) || nav;
+        let history = matches!(
+            key.code,
+            KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown
+        ) || nav;
         if !history {
             self.hist_at = None;
         }
@@ -622,7 +748,9 @@ impl Editor {
             KeyCode::Tab => self.line_insert("\t"),
             KeyCode::Char('d') if ctrl && matches!(self.mode, Mode::Command(_)) => self.wild_list(),
             KeyCode::Char('a') if ctrl && matches!(self.mode, Mode::Command(_)) => self.wild_all(),
-            KeyCode::Char('l') if ctrl && matches!(self.mode, Mode::Command(_)) => self.wild_longest(),
+            KeyCode::Char('l') if ctrl && matches!(self.mode, Mode::Command(_)) => {
+                self.wild_longest()
+            }
             KeyCode::Char('r') if ctrl => self.line_pending = Some('r'),
             KeyCode::Char('v' | 'q') if ctrl => self.line_pending = Some('v'),
             KeyCode::Char('k') if ctrl => self.line_pending = Some('k'),
@@ -638,7 +766,14 @@ impl Editor {
             // On an empty line Backspace, `Ctrl+H` and Delete leave the command line.
             // `v:char` of `K_BS` and `K_DEL`: the low byte of their negative number, as `utf_char2bytes` writes it.
             // shortcut: the byte 0x95 is not UTF-8, `v:char` holds U+0095; when strings hold bytes, give it the byte.
-            _ if len == 0 && (back || key.code == KeyCode::Delete) => self.line_leave(if key.code == KeyCode::Char('h') { "\x08" } else { "\u{95}" }, false),
+            _ if len == 0 && (back || key.code == KeyCode::Delete) => self.line_leave(
+                if key.code == KeyCode::Char('h') {
+                    "\x08"
+                } else {
+                    "\u{95}"
+                },
+                false,
+            ),
             _ if back && pos > 0 => {
                 let from = graphemes::prev(self.line_buf(), pos);
                 self.line_cut(from..pos);
@@ -659,35 +794,50 @@ impl Editor {
             }
             KeyCode::Char('u') if ctrl => self.line_cut(0..pos),
             // `c_<Esc>`: typed, it leaves the line; in a macro, a mapping or `:normal` (or with 'x' in 'cpoptions') it runs it.
-            KeyCode::Escape if !self.key_typed || self.buf.opts.cpoptions.contains('x') => self.line_enter("\x1b"),
+            KeyCode::Escape if !self.key_typed || self.buf.opts.cpoptions.contains('x') => {
+                self.line_enter("\x1b")
+            }
             KeyCode::Escape => self.line_leave("\x1b", true),
             KeyCode::Char('c') if ctrl => self.line_leave("\x03", true),
             KeyCode::Char('6' | '^') if ctrl => self.toggle_lmap(searching),
             // `ex_normal_busy`: under `:normal` and `feedkeys()` with `x` it is typed as any other key.
-            _ if !self.ex_normal_busy() && !self.buf.opts.cedit.is_empty() && super::wild::key_is_num(super::options::string_to_key(&self.buf.opts.cedit), key) => {
+            _ if !self.ex_normal_busy()
+                && !self.buf.opts.cedit.is_empty()
+                && super::wild::key_is_num(
+                    super::options::string_to_key(&self.buf.opts.cedit),
+                    key,
+                ) =>
+            {
                 self.cmdline_open_cmdwin();
                 return;
             }
             KeyCode::Enter => self.line_enter("\r"),
             KeyCode::Char('m') if ctrl => self.line_enter("\r"),
             KeyCode::Char('j') if ctrl => self.line_enter("\n"),
-            KeyCode::Char(c) if !ctrl && !key.modifiers.contains(KeyModifiers::ALT) => self.line_insert(c.encode_utf8(&mut [0; 4])),
+            KeyCode::Char(c) if !ctrl && !key.modifiers.contains(KeyModifiers::ALT) => {
+                self.line_insert(c.encode_utf8(&mut [0; 4]))
+            }
             // `Ctrl+G` and `Ctrl+T` move the match of 'incsearch' (a search line, or the pattern of `:s`, `:g`...); without one they are
             // typed.
-            KeyCode::Char(c @ ('g' | 't')) if ctrl && !key.modifiers.contains(KeyModifiers::ALT) && {
-                let p = self.inc_pattern();
-                p.is_some()
-            } =>
+            KeyCode::Char(c @ ('g' | 't'))
+                if ctrl && !key.modifiers.contains(KeyModifiers::ALT) && {
+                    let p = self.inc_pattern();
+                    p.is_some()
+                } =>
             {
                 return self.next_incsearch(c == 'g');
             }
             // Any other control character is put in the line as it is.
-            KeyCode::Char(c) if ctrl && c.is_ascii_lowercase() && !key.modifiers.contains(KeyModifiers::ALT) => {
+            KeyCode::Char(c)
+                if ctrl && c.is_ascii_lowercase() && !key.modifiers.contains(KeyModifiers::ALT) =>
+            {
                 self.line_insert(char::from(c as u8 & 0x1f).encode_utf8(&mut [0; 4]))
             }
             _ => {}
         }
-        if self.mode != Mode::Normal || !matches!(key.code, KeyCode::Enter | KeyCode::Char('m' | 'j')) {
+        if self.mode != Mode::Normal
+            || !matches!(key.code, KeyCode::Enter | KeyCode::Char('m' | 'j'))
+        {
             self.line_changed(searching);
         }
     }
@@ -718,7 +868,11 @@ impl Editor {
 
     /// While a here document waits for lines the command line is open again, without a `:` in front.
     fn heredoc_prompt(&mut self) {
-        if (self.scripts.pending_here.is_some() || self.scripts.pending_func.is_some() || self.scripts.pending_append.is_some()) && self.mode == Mode::Normal {
+        if (self.scripts.pending_here.is_some()
+            || self.scripts.pending_func.is_some()
+            || self.scripts.pending_append.is_some())
+            && self.mode == Mode::Normal
+        {
             // The lines of `:append` start with the autoindent.
             let indent = self.append_prompt();
             self.enter_line(Mode::Command(indent));
@@ -767,19 +921,34 @@ impl Editor {
         let scrolled = self.typed_scrolled(&text);
         // 'cmdheight' 0: the line stays above a message; one of more rows is cleared from its first row (`msg_clr_eos`).
         if self.buf.opts.cmdheight == 0 && !self.cmd_silent {
-            self.msgs.head = Some(if scrolled { String::new() } else { text.clone() });
+            self.msgs.head = Some(if scrolled {
+                String::new()
+            } else {
+                text.clone()
+            });
         }
-        self.cmdline_left = (!self.cmd_silent && !scrolled).then_some((self.msgs.seq, self.msgs.cleared, text));
+        self.cmdline_left =
+            (!self.cmd_silent && !scrolled).then_some((self.msgs.seq, self.msgs.cleared, text));
         // (Drawn after the `:` that opened it: no shown command is over it.)
         self.msgs.sc_over = None;
         // `msg_start` of `do_cmdline`: on a screen (`full_screen`) a redirection gets the line break each typed command line starts with
         // (what it holds is not redirected: `redir_off`) and the column is back at 0; without one (headless, as the corpora are recorded)
         // the column is left after the text of the line.
         if self.headless {
-            self.msgs.start_col = 1 + super::graphemes::iter(cmd).map(|g| super::graphemes::width(g, 1)).sum::<usize>();
+            self.msgs.start_col = 1 + super::graphemes::iter(cmd)
+                .map(|g| super::graphemes::width(g, 1))
+                .sum::<usize>();
             // (Typed by `feedkeys()` under `:silent` from a script: `exec_normal` without `:normal`; without `:silent` the line is drawn and the
             // column is back at 0 for the message.)
-            self.msgs.hdr_col = if self.scripts.msg_silent == 0 || self.scripts.stack.is_empty() || self.exec_normal == 0 || self.ex_normal > 0 { 0 } else { self.msgs.start_col };
+            self.msgs.hdr_col = if self.scripts.msg_silent == 0
+                || self.scripts.stack.is_empty()
+                || self.exec_normal == 0
+                || self.ex_normal > 0
+            {
+                0
+            } else {
+                self.msgs.start_col
+            };
         } else {
             self.capture_msg("", false);
             self.msgs.start_col = 0;
@@ -822,9 +991,16 @@ impl Editor {
     }
 
     fn run_search_line(&mut self, typed: &str) {
-        let line = super::render::msg_cells(&format!("{}{typed}", if self.search_back { '?' } else { '/' }));
+        let line = super::render::msg_cells(&format!(
+            "{}{typed}",
+            if self.search_back { '?' } else { '/' }
+        ));
         let scrolled = self.typed_scrolled(&line);
-        self.msgs.typed_rows = if scrolled { super::messages::cells(&line) / self.cols + 1 } else { 0 };
+        self.msgs.typed_rows = if scrolled {
+            super::messages::cells(&line) / self.cols + 1
+        } else {
+            0
+        };
         let under = self.msgs.under.then(|| self.msgs.snapshot());
         let ch0 = self.buf.opts.cmdheight == 0;
         if ch0 && !self.cmd_silent {
@@ -832,7 +1008,11 @@ impl Editor {
             // `msg_start` scrolls them.
             let rows = super::messages::cells(&line) / self.cols;
             let rest = &line[super::messages::cut_cells(&line, self.cols).len()..];
-            self.msgs.head = Some(if rows == 0 { line.clone() } else { format!("\n{rest}") });
+            self.msgs.head = Some(if rows == 0 {
+                line.clone()
+            } else {
+                format!("\n{rest}")
+            });
         }
         let search_op = self.search_op.take();
         self.push_history(1, typed);
@@ -842,7 +1022,11 @@ impl Editor {
         let (segs, bad_chain) = search::segments(typed, if self.search_back { '?' } else { '/' });
         // `set_vv_searchforward`: the direction of the first search.
         self.set_vim_var_nr("searchforward", i64::from(!self.search_back));
-        let n = if search_op.is_some() { search_op.map_or(1, |o| o.3) } else { self.inc_is.count.max(1) };
+        let n = if search_op.is_some() {
+            search_op.map_or(1, |o| o.3)
+        } else {
+            self.inc_is.count.max(1)
+        };
         // `do_search`: each search starts where the one before put the cursor; the cursor moves only when all of them found a match.
         let mut from: Option<usize> = None;
         let mut target = None;
@@ -871,7 +1055,10 @@ impl Editor {
             };
             target = Some((to, kind));
             // (After a line offset the next search starts at the start of the line.)
-            let lines = self.last_search.as_ref().is_some_and(|s| matches!(s.offset, search::Offset::Lines(_)));
+            let lines = self
+                .last_search
+                .as_ref()
+                .is_some_and(|s| matches!(s.offset, search::Offset::Lines(_)));
             from = Some(self.offset_of(if lines { (to.0, 0) } else { to }));
             if i + 1 == segs.len() && bad_chain {
                 self.error("E386: Expected '?' or '/'  after ';'");
@@ -882,7 +1069,12 @@ impl Editor {
             s.back = self.search_back;
         }
         // `normal_search`: `check_cursor`, an offset past the end of the line is on its last char, the motion stays exclusive.
-        let target = target.map(|(to, kind)| ((to.0, to.1.min(self.line_chars(to.0).saturating_sub(1))), kind));
+        let target = target.map(|(to, kind)| {
+            (
+                (to.0, to.1.min(self.line_chars(to.0).saturating_sub(1))),
+                kind,
+            )
+        });
         if let Some((op, reg, from, _)) = search_op {
             // `d/pat`: from where the operator started to the match, searched from where the line left the cursor (`Ctrl+G` moves
             // it).
@@ -908,9 +1100,17 @@ impl Editor {
         // So do the messages above a line typed at a hit-enter prompt.
         // (With 'cmdheight' 0 the search writes nothing: `messaging()` is false.)
         if (scrolled || under.is_some()) && target.is_some() && !ch0 {
-            let rows = if scrolled { super::messages::cells(&line) / self.cols } else { 0 };
+            let rows = if scrolled {
+                super::messages::cells(&line) / self.cols
+            } else {
+                0
+            };
             // ('rightleftcmd': the echo of `do_search` is the line reversed.)
-            let line = if self.win.opts.rightleft && self.win.opts.rightleftcmd.starts_with('s') { super::graphemes::iter(&line).rev().collect() } else { line };
+            let line = if self.win.opts.rightleft && self.win.opts.rightleftcmd.starts_with('s') {
+                super::graphemes::iter(&line).rev().collect()
+            } else {
+                line
+            };
             let shown = super::messages::cut_cells(&line, rows * self.cols).to_string();
             self.keep_msg = None;
             self.msgs.restore(under.unwrap_or_default(), &shown);
@@ -959,7 +1159,13 @@ impl Editor {
         let text = match &self.mode {
             Mode::Search(t) => {
                 let delim = if self.search_back { '?' } else { '/' };
-                return Some(IncPat { text: t.clone(), delim, skip: 0, len: t.len(), firstc: delim });
+                return Some(IncPat {
+                    text: t.clone(),
+                    delim,
+                    skip: 0,
+                    len: t.len(),
+                    firstc: delim,
+                });
             }
             Mode::Command(t) => t.clone(),
             _ => return None,
@@ -980,7 +1186,11 @@ impl Editor {
         if !b.get(cmd).is_some_and(|c| b"sgvlu".contains(c)) {
             return None;
         }
-        let mut p = cmd + b[cmd..].iter().take_while(|c| c.is_ascii_alphabetic()).count();
+        let mut p = cmd
+            + b[cmd..]
+                .iter()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .count();
         if skipwhite(p) >= b.len() {
             return None;
         }
@@ -1003,7 +1213,12 @@ impl Editor {
             if p >= b.len() {
                 return None;
             }
-        } else if is("vimgrep", 3) || is("vimgrepadd", 8) || is("lvimgrep", 2) || is("lvimgrepadd", 9) || is("global", 1) {
+        } else if is("vimgrep", 3)
+            || is("vimgrepadd", 8)
+            || is("lvimgrep", 2)
+            || is("lvimgrepadd", 9)
+            || is("global", 1)
+        {
             if b.get(p) == Some(&b'!') {
                 p += 1;
                 if skipwhite(p) >= b.len() {
@@ -1033,7 +1248,15 @@ impl Editor {
         // The range, read with the cursor where the search starts.
         let saved = (self.win.line, self.win.col);
         (self.win.line, self.win.col) = self.inc_is.search_start;
-        let range = self.parse_cmd_address(&text[at_range..], super::script::range::AddrType::Lines, false, false, false).ok();
+        let range = self
+            .parse_cmd_address(
+                &text[at_range..],
+                super::script::range::AddrType::Lines,
+                false,
+                false,
+                false,
+            )
+            .ok();
         (self.win.line, self.win.col) = saved;
         let start_line = self.inc_is.search_start.0 + 1;
         match range {
@@ -1042,10 +1265,18 @@ impl Editor {
                 (self.inc_is.first, self.inc_is.last) = (a.min(z), a.max(z));
             }
             // `:s` is on the current line.
-            _ if b[cmd] == b's' && b.get(cmd + 1) != Some(&b'o') => (self.inc_is.first, self.inc_is.last) = (start_line, start_line),
+            _ if b[cmd] == b's' && b.get(cmd + 1) != Some(&b'o') => {
+                (self.inc_is.first, self.inc_is.last) = (start_line, start_line)
+            }
             _ => {}
         }
-        Some(IncPat { text: text.clone(), delim: char::from(delim), skip: p, len: end - p, firstc: ':' })
+        Some(IncPat {
+            text: text.clone(),
+            delim: char::from(delim),
+            skip: p,
+            len: end - p,
+            firstc: ':',
+        })
     }
 
     /// `may_do_incsearch_highlighting` once nothing waits: the match of the pattern from `search_start` (or the first line of the
@@ -1071,7 +1302,11 @@ impl Editor {
             (first - 1, 0)
         };
         (self.win.line, self.win.col) = start;
-        let (pat, off) = if p.firstc == ':' { (&p.text[p.skip..p.skip + p.len], "") } else { search::split_typed(&p.text, p.delim) };
+        let (pat, off) = if p.firstc == ':' {
+            (&p.text[p.skip..p.skip + p.len], "")
+        } else {
+            search::split_typed(&p.text, p.delim)
+        };
         let offset = search::Offset::parse(off);
         // `SEARCH_END`: with an `e` offset the end of a match has to be after the cursor.
         let end_fwd = p.firstc == '/' && matches!(offset, search::Offset::End(_));
@@ -1113,13 +1348,18 @@ impl Editor {
         // A match outside the range is none.
         let found = found.filter(|m| (first..=last).contains(&(self.pos_of(m.start).0 + 1)));
         if found.is_none() && self.inc_search.is_some() {
-            (self.win.line, self.win.col) = if first != 0 { self.inc_is.search_start } else { start };
+            (self.win.line, self.win.col) = if first != 0 {
+                self.inc_is.search_start
+            } else {
+                start
+            };
         }
         self.inc_is.did = true;
         self.inc_is.cur = found.clone();
         // `match_start` is where the offset puts the cursor, `match_end` the end of the match (`set_search_match`).
         if let Some(m) = &found {
-            (self.inc_is.match_start, self.inc_is.match_end) = (self.offset_target(m, offset).0, Some(self.pos_of(m.end)));
+            (self.inc_is.match_start, self.inc_is.match_end) =
+                (self.offset_target(m, offset).0, Some(self.pos_of(m.end)));
         }
         // The cursor is left at the end of the match (for `Ctrl+R Ctrl+W`), but not when the pattern is followed by more (`:s/pat/`).
         if next_char.is_some() {
@@ -1171,7 +1411,11 @@ impl Editor {
                 Err(_) => return self.vim_beep("error"),
             }
         };
-        let IncState { match_start, match_end, .. } = self.inc_is.clone();
+        let IncState {
+            match_start,
+            match_end,
+            ..
+        } = self.inc_is.clone();
         let deadline = Instant::now() + self.incsearch_limit;
         let mut found = None;
         for k in 0..self.inc_is.count.max(1) {
@@ -1181,14 +1425,18 @@ impl Editor {
                     self.find_match_until(&re, next, m.start, Some(deadline))
                 }
                 // No match yet: `match_end` is cleared, line 0, so a match at the very start is found too.
-                (_, true, None, None) => search::find_forward_until(self.buf.doc.text(), &re, 0, 0, Some(deadline)),
+                (_, true, None, None) => {
+                    search::find_forward_until(self.buf.doc.text(), &re, 0, 0, Some(deadline))
+                }
                 (_, true, Some(mut t), None) => {
                     if match_start < t {
                         self.decl(&mut t);
                     }
                     self.find_match_until(&re, true, self.offset_of(t), Some(deadline))
                 }
-                (_, false, _, None) => self.find_match_until(&re, false, self.offset_of(match_start), Some(deadline)),
+                (_, false, _, None) => {
+                    self.find_match_until(&re, false, self.offset_of(match_start), Some(deadline))
+                }
             };
             match r {
                 // (Without 'wrapscan' a match found past the other end is none.)
@@ -1237,7 +1485,11 @@ impl Editor {
             }
         }
         let end = self.pos_of(m.end);
-        (self.inc_is.search_start, self.inc_is.match_start, self.inc_is.match_end) = (start, t, Some(end));
+        (
+            self.inc_is.search_start,
+            self.inc_is.match_start,
+            self.inc_is.match_end,
+        ) = (start, t, Some(end));
         self.inc_is.cur = Some(m);
         (self.win.line, self.win.col) = end;
     }

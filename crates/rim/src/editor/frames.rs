@@ -53,7 +53,21 @@ pub(super) struct FrameCtx<'a> {
 impl FrameCtx<'_> {
     /// The same, for `frame_minheight(frp, NOWIN)`: the current window has no extra row or column.
     fn nowin(&self) -> FrameCtx<'_> {
-        FrameCtx { wmh: self.wmh, wmw: self.wmw, columns: self.columns, rows_total: self.rows_total, unflat_dh: self.unflat_dh, unflat_status: self.unflat_status, cmdheight: self.cmdheight.clone(), min_set_ch: self.min_set_ch, wfh: self.wfh, wfw: self.wfw, cur: None, unflat: self.unflat, touched: self.touched }
+        FrameCtx {
+            wmh: self.wmh,
+            wmw: self.wmw,
+            columns: self.columns,
+            rows_total: self.rows_total,
+            unflat_dh: self.unflat_dh,
+            unflat_status: self.unflat_status,
+            cmdheight: self.cmdheight.clone(),
+            min_set_ch: self.min_set_ch,
+            wfh: self.wfh,
+            wfw: self.wfw,
+            cur: None,
+            unflat: self.unflat,
+            touched: self.touched,
+        }
     }
 }
 
@@ -61,30 +75,91 @@ impl Frame {
     /// The frames of `split`, with the sizes the windows have in `rects`; `right`: the frame ends at the right edge of the screen.
     /// The frames of `split`, with the sizes the windows have in `rects`; `right`: the frame ends at the right edge of the screen; a
     /// window is `dh(id)` rows higher than its frame (`Editor::dh`).
-    pub fn of_dh(split: &Split, rects: &[(usize, Rect)], right: bool, dh: &dyn Fn(usize) -> isize, below: &dyn Fn(usize) -> isize, above: &dyn Fn(usize) -> isize) -> Frame {
+    pub fn of_dh(
+        split: &Split,
+        rects: &[(usize, Rect)],
+        right: bool,
+        dh: &dyn Fn(usize) -> isize,
+        below: &dyn Fn(usize) -> isize,
+        above: &dyn Fn(usize) -> isize,
+    ) -> Frame {
         match split {
             Split::Win(id) => {
-                let r = rects.iter().find(|(w, _)| w == id).map(|(_, r)| *r).unwrap_or(Rect { x: 0, y: 0, w: 1, h: 1 });
-                Frame { win: Some(*id), row: false, kids: Vec::new(), w: r.w as isize + isize::from(!right), h: r.h as isize - dh(*id), st: below(*id), wb: above(*id) }
+                let r = rects
+                    .iter()
+                    .find(|(w, _)| w == id)
+                    .map(|(_, r)| *r)
+                    .unwrap_or(Rect {
+                        x: 0,
+                        y: 0,
+                        w: 1,
+                        h: 1,
+                    });
+                Frame {
+                    win: Some(*id),
+                    row: false,
+                    kids: Vec::new(),
+                    w: r.w as isize + isize::from(!right),
+                    h: r.h as isize - dh(*id),
+                    st: below(*id),
+                    wb: above(*id),
+                }
             }
             Split::Row(v) | Split::Col(v) => {
                 let row = matches!(split, Split::Row(_));
                 let n = v.len();
-                let kids: Vec<Frame> = v.iter().enumerate().map(|(i, c)| Frame::of_dh(&c.node, rects, right && (!row || i + 1 == n), dh, below, above)).collect();
-                let (w, h) = if row { (kids.iter().map(|k| k.w).sum(), kids.iter().map(|k| k.h).max().unwrap_or(0)) } else { (kids.iter().map(|k| k.w).max().unwrap_or(0), kids.iter().map(|k| k.h).sum()) };
-                Frame { win: None, row, kids, w, h, st: 0, wb: 0 }
+                let kids: Vec<Frame> = v
+                    .iter()
+                    .enumerate()
+                    .map(|(i, c)| {
+                        Frame::of_dh(
+                            &c.node,
+                            rects,
+                            right && (!row || i + 1 == n),
+                            dh,
+                            below,
+                            above,
+                        )
+                    })
+                    .collect();
+                let (w, h) = if row {
+                    (
+                        kids.iter().map(|k| k.w).sum(),
+                        kids.iter().map(|k| k.h).max().unwrap_or(0),
+                    )
+                } else {
+                    (
+                        kids.iter().map(|k| k.w).max().unwrap_or(0),
+                        kids.iter().map(|k| k.h).sum(),
+                    )
+                };
+                Frame {
+                    win: None,
+                    row,
+                    kids,
+                    w,
+                    h,
+                    st: 0,
+                    wb: 0,
+                }
             }
         }
     }
 
     /// Writes the sizes into `split` (the shape is the same as the one `of` read).
     pub fn apply(&self, split: &mut Split, right: bool) {
-        let (Split::Row(v) | Split::Col(v)) = split else { return };
+        let (Split::Row(v) | Split::Col(v)) = split else {
+            return;
+        };
         let (row, n) = (self.row, v.len());
         for (i, (c, f)) in v.iter_mut().zip(&self.kids).enumerate() {
             let r = right && (!row || i + 1 == n);
             let Child { node, size } = c;
-            *size = Some(if row { (f.w - isize::from(!r)).max(0) as usize } else { f.h.max(0) as usize });
+            *size = Some(if row {
+                (f.w - isize::from(!r)).max(0) as usize
+            } else {
+                f.h.max(0) as usize
+            });
             f.apply(node, r);
         }
     }
@@ -116,7 +191,12 @@ impl Frame {
     fn min_height(&self, cx: &FrameCtx) -> isize {
         match self.win {
             Some(w) => cx.wmh + self.st + self.wb + isize::from(cx.wmh == 0 && cx.cur == Some(w)),
-            None if self.row => self.kids.iter().map(|k| k.min_height(cx)).max().unwrap_or(0),
+            None if self.row => self
+                .kids
+                .iter()
+                .map(|k| k.min_height(cx))
+                .max()
+                .unwrap_or(0),
             None => self.kids.iter().map(|k| k.min_height(cx)).sum(),
         }
     }
@@ -127,9 +207,18 @@ impl Frame {
             Some(w) => cx.wmw + isize::from(!right) + isize::from(cx.wmw == 0 && cx.cur == Some(w)),
             None if self.row => {
                 let n = self.kids.len();
-                self.kids.iter().enumerate().map(|(i, k)| k.min_width(cx, right && i + 1 == n)).sum()
+                self.kids
+                    .iter()
+                    .enumerate()
+                    .map(|(i, k)| k.min_width(cx, right && i + 1 == n))
+                    .sum()
             }
-            None => self.kids.iter().map(|k| k.min_width(cx, right)).max().unwrap_or(0),
+            None => self
+                .kids
+                .iter()
+                .map(|k| k.min_width(cx, right))
+                .max()
+                .unwrap_or(0),
         }
     }
 
@@ -163,17 +252,53 @@ impl Frame {
     /// `new_size` rows or columns (plus its status row, or its separator) next to the frame `curfrp` (the top frame, or its first or
     /// last child when it has the layout of the split), which gives it the room. `status` is the status rows of the windows after it.
     #[allow(clippy::too_many_arguments)]
-    pub fn insert_toplevel(&mut self, cx: &FrameCtx, status: isize, wb: isize, vertical: bool, top: bool, new_id: usize, new_size: isize) {
+    pub fn insert_toplevel(
+        &mut self,
+        cx: &FrameCtx,
+        status: isize,
+        wb: isize,
+        vertical: bool,
+        top: bool,
+        new_id: usize,
+        new_size: isize,
+    ) {
         let same = self.win.is_none() && self.row == vertical;
         let (w, h) = (self.w, self.h);
         if !same {
-            let old = std::mem::replace(self, Frame { win: None, row: vertical, kids: Vec::new(), w, h, st: 0, wb: 0 });
+            let old = std::mem::replace(
+                self,
+                Frame {
+                    win: None,
+                    row: vertical,
+                    kids: Vec::new(),
+                    w,
+                    h,
+                    st: 0,
+                    wb: 0,
+                },
+            );
             self.kids.push(old);
         }
         let leaf = if vertical {
-            Frame { win: Some(new_id), row: false, kids: Vec::new(), w: new_size + isize::from(top), h, st: status, wb }
+            Frame {
+                win: Some(new_id),
+                row: false,
+                kids: Vec::new(),
+                w: new_size + isize::from(top),
+                h,
+                st: status,
+                wb,
+            }
         } else {
-            Frame { win: Some(new_id), row: false, kids: Vec::new(), w, h: new_size + status, st: status, wb }
+            Frame {
+                win: Some(new_id),
+                row: false,
+                kids: Vec::new(),
+                w,
+                h: new_size + status,
+                st: status,
+                wb,
+            }
         };
         let cur = if top { 0 } else { self.kids.len() - 1 };
         let cur_right = vertical && top && !same;
@@ -269,7 +394,14 @@ impl Frame {
     }
 
     /// The next frame of a column or row to take from (`fr_next`/`fr_prev`), skipping the fixed ones when `wf`.
-    fn step(&self, i: usize, forward: bool, wf: bool, height: bool, cx: &FrameCtx) -> Option<usize> {
+    fn step(
+        &self,
+        i: usize,
+        forward: bool,
+        wf: bool,
+        height: bool,
+        cx: &FrameCtx,
+    ) -> Option<usize> {
         let mut j = i;
         loop {
             if forward {
@@ -283,7 +415,11 @@ impl Frame {
                 }
                 j -= 1;
             }
-            let fixed = if height { self.kids[j].fixed_height(cx) } else { self.kids[j].fixed_width(cx) };
+            let fixed = if height {
+                self.kids[j].fixed_height(cx)
+            } else {
+                self.kids[j].fixed_width(cx)
+            };
             if !(wf && fixed) {
                 return Some(j);
             }
@@ -378,9 +514,15 @@ impl Frame {
             if child == height {
                 return;
             }
-            let room_cmdline = (cx.rows_total - cx.cmdheight.get() - child - cx.unflat_status).max(0);
+            let room_cmdline =
+                (cx.rows_total - cx.cmdheight.get() - child - cx.unflat_status).max(0);
             let height = height.min(child + room_cmdline);
-            let top = self.h + if height > child { room_cmdline.min(height - child) } else { 0 };
+            let top = self.h
+                + if height > child {
+                    room_cmdline.min(height - child)
+                } else {
+                    0
+                };
             self.new_height(cx, height, false, false);
             self.h = self.h.max(top);
             return;
@@ -420,7 +562,11 @@ impl Frame {
                 }
             }
             // Rows between the last window and the command line (the layout does not fill the screen after `'cmdheight'` grew).
-            room_cmdline = if cur_w != cx.columns { 0 } else { (cx.rows_total - cx.cmdheight.get() - self.bottom()).max(0) };
+            room_cmdline = if cur_w != cx.columns {
+                0
+            } else {
+                (cx.rows_total - cx.cmdheight.get() - self.bottom()).max(0)
+            };
             if height <= room + room_cmdline {
                 break;
             }
@@ -457,7 +603,11 @@ impl Frame {
         parent.kids[i].new_height(cx, height, false, false);
         // The frames after this one give first, then those before it.
         for run in 0..2 {
-            let mut cur = if run == 0 { (i + 1 < parent.kids.len()).then_some(i + 1) } else { i.checked_sub(1) };
+            let mut cur = if run == 0 {
+                (i + 1 < parent.kids.len()).then_some(i + 1)
+            } else {
+                i.checked_sub(1)
+            };
             while let Some(j) = cur {
                 if take == 0 {
                     break;
@@ -482,7 +632,11 @@ impl Frame {
                     parent.kids[j].new_height(cx, fh - take, false, false);
                     take = 0;
                 }
-                cur = if run == 0 { (j + 1 < parent.kids.len()).then_some(j + 1) } else { j.checked_sub(1) };
+                cur = if run == 0 {
+                    (j + 1 < parent.kids.len()).then_some(j + 1)
+                } else {
+                    j.checked_sub(1)
+                };
             }
         }
         // The column is as high as its frames are; the top frame keeps its own height (`Editor::top_h`: it took the rows between the
@@ -544,7 +698,9 @@ impl Frame {
     pub fn gain_status(&mut self, cx: &FrameCtx, gain: &[usize]) -> Vec<usize> {
         let mut failed = Vec::new();
         for &id in gain {
-            let Some(path) = self.path_to(id) else { continue };
+            let Some(path) = self.path_to(id) else {
+                continue;
+            };
             self.at(&path).st = 1;
             let mut p = path.clone();
             let found = loop {
@@ -554,7 +710,9 @@ impl Frame {
                 }
                 match p.last().copied() {
                     None => break false,
-                    Some(i) if i > 0 && !self.at(&p[..p.len() - 1]).row => *p.last_mut().expect("a step") -= 1,
+                    Some(i) if i > 0 && !self.at(&p[..p.len() - 1]).row => {
+                        *p.last_mut().expect("a step") -= 1
+                    }
                     Some(_) => {
                         p.pop();
                     }
@@ -585,7 +743,11 @@ impl Frame {
     /// The row below the last window of the frame, from its top: what its frames add up to (the frame itself can be higher, see
     /// `Editor::top_h`). `frame_setheight` takes its `room_cmdline` from the last window.
     fn bottom(&self) -> isize {
-        if self.win.is_none() && !self.row { self.kids.iter().map(|k| k.h).sum() } else { self.h }
+        if self.win.is_none() && !self.row {
+            self.kids.iter().map(|k| k.h).sum()
+        } else {
+            self.h
+        }
     }
 
     /// `frame_fix_height`: a column is as high as its frames, a row as the highest.
@@ -596,7 +758,11 @@ impl Frame {
         for k in &mut self.kids {
             k.fix_heights();
         }
-        self.h = if self.row { self.kids.iter().map(|k| k.h).max().unwrap_or(0) } else { self.kids.iter().map(|k| k.h).sum() };
+        self.h = if self.row {
+            self.kids.iter().map(|k| k.h).max().unwrap_or(0)
+        } else {
+            self.kids.iter().map(|k| k.h).sum()
+        };
     }
 
     /// `frame_new_height(fr, height, topfirst, false, true)`: at the top frame 'cmdheight' takes the change.
@@ -630,7 +796,11 @@ impl Frame {
         let mut offset = offset.abs();
         let Some(&i) = cur.last() else {
             // The top frame: the command line gives or takes the rows.
-            let room = if up { self.h - self.min_height(cx) } else { (cx.cmdheight.get() - isize::from(cx.min_set_ch > 0)).max(0) };
+            let room = if up {
+                self.h - self.min_height(cx)
+            } else {
+                (cx.cmdheight.get() - isize::from(cx.min_set_ch > 0)).max(0)
+            };
             offset = offset.min(room);
             if offset > 0 {
                 let h = if up { self.h - offset } else { self.h + offset };
@@ -639,7 +809,13 @@ impl Frame {
             return;
         };
         let col = self.at(&fr);
-        let room: isize = if up { col.kids[..=i].iter() } else { col.kids[i + 1..].iter() }.map(|k| k.h - k.min_height(cx)).sum();
+        let room: isize = if up {
+            col.kids[..=i].iter()
+        } else {
+            col.kids[i + 1..].iter()
+        }
+        .map(|k| k.h - k.min_height(cx))
+        .sum();
         offset = offset.min(room);
         if offset <= 0 {
             return;
@@ -703,7 +879,9 @@ impl Frame {
         let row = self.at(&fr);
         let n = row.kids.len();
         let is_right = |k: usize| right_edge && k + 1 == n;
-        let room: isize = (if left { 0..i + 1 } else { i + 1..n }).map(|k| row.kids[k].w - row.kids[k].min_width(cx, is_right(k))).sum();
+        let room: isize = (if left { 0..i + 1 } else { i + 1..n })
+            .map(|k| row.kids[k].w - row.kids[k].min_width(cx, is_right(k)))
+            .sum();
         offset = offset.min(room);
         // No room, or the rightmost window: nothing moves.
         if offset <= 0 || (left && i + 1 == n) {
@@ -789,7 +967,11 @@ impl Frame {
         }
         parent.kids[i].new_width(cx, width, false, false, right_of_parent && i + 1 == n);
         for run in 0..2 {
-            let mut cur = if run == 0 { (i + 1 < n).then_some(i + 1) } else { i.checked_sub(1) };
+            let mut cur = if run == 0 {
+                (i + 1 < n).then_some(i + 1)
+            } else {
+                i.checked_sub(1)
+            };
             while let Some(j) = cur {
                 if take == 0 {
                     break;
@@ -815,7 +997,11 @@ impl Frame {
                     parent.kids[j].new_width(cx, fw - take, false, false, kr);
                     take = 0;
                 }
-                cur = if run == 0 { (j + 1 < n).then_some(j + 1) } else { j.checked_sub(1) };
+                cur = if run == 0 {
+                    (j + 1 < n).then_some(j + 1)
+                } else {
+                    j.checked_sub(1)
+                };
             }
         }
         parent.w = parent.kids.iter().map(|k| k.w).sum();
@@ -862,7 +1048,15 @@ impl Frame {
 
     /// The room check of `win_split_ins`: whether the window at `path` can be split side by side (`vertical`) or one above the other.
     /// `need_status` is the status row a single window gets then; with `ea` ('equalalways') all the windows can give room.
-    pub fn split_room(&mut self, cx: &FrameCtx, path: &[usize], vertical: bool, ea: bool, need_status: isize, room: isize) -> (bool, isize, isize) {
+    pub fn split_room(
+        &mut self,
+        cx: &FrameCtx,
+        path: &[usize],
+        vertical: bool,
+        ea: bool,
+        need_status: isize,
+        room: isize,
+    ) -> (bool, isize, isize) {
         let nowin = cx.nowin();
         let cx = &nowin;
         let right = self.is_right(path);
@@ -912,7 +1106,10 @@ impl Frame {
                 own.h
             };
             // `cmdheight` 0: the last window needs its status row.
-            (available, needed) = (avail, wmh1 + 1 + min + room + isize::from(cx.cmdheight.get() < 1));
+            (available, needed) = (
+                avail,
+                wmh1 + 1 + min + room + isize::from(cx.cmdheight.get() < 1),
+            );
         }
         (available >= needed, available, min)
     }
@@ -920,7 +1117,15 @@ impl Frame {
     /// The windows of the frames as areas, from `(x, y)`.
     pub fn rects(&self, x: usize, y: usize, right: bool, out: &mut Vec<(usize, Rect)>) {
         if let Some(id) = self.win {
-            out.push((id, Rect { x, y, w: (self.w - isize::from(!right)).max(1) as usize, h: self.h.max(0) as usize }));
+            out.push((
+                id,
+                Rect {
+                    x,
+                    y,
+                    w: (self.w - isize::from(!right)).max(1) as usize,
+                    h: self.h.max(0) as usize,
+                },
+            ));
             return;
         }
         let (mut x, mut y) = (x, y);
@@ -941,22 +1146,33 @@ impl Frame {
         let (parent_path, i) = (&path[..path.len() - 1], path[path.len() - 1]);
         let parent = self.at(parent_path);
         let row = parent.row;
-        let fixed_to = parent.kids[to].win.is_some_and(|w| if row { (cx.wfw)(w) } else { (cx.wfh)(w) });
+        let fixed_to = parent.kids[to]
+            .win
+            .is_some_and(|w| if row { (cx.wfw)(w) } else { (cx.wfh)(w) });
         if !fixed_to {
             return to;
         }
-        let (mut before, mut after) = (i.checked_sub(1), (i + 1 < parent.kids.len()).then_some(i + 1));
+        let (mut before, mut after) = (
+            i.checked_sub(1),
+            (i + 1 < parent.kids.len()).then_some(i + 1),
+        );
         while before.is_some() || after.is_some() {
             if let Some(b) = before {
                 let k = &parent.kids[b];
-                if !(if row { k.fixed_width(cx) } else { k.fixed_height(cx) }) {
+                if !(if row {
+                    k.fixed_width(cx)
+                } else {
+                    k.fixed_height(cx)
+                }) {
                     return b;
                 }
                 before = b.checked_sub(1);
             }
             if let Some(a) = after {
                 let k = &parent.kids[a];
-                if k.win.is_some_and(|w| !(if row { (cx.wfw)(w) } else { (cx.wfh)(w) })) {
+                if k.win
+                    .is_some_and(|w| !(if row { (cx.wfw)(w) } else { (cx.wfh)(w) }))
+                {
                     return a;
                 }
                 after = (a + 1 < parent.kids.len()).then_some(a + 1);
@@ -999,7 +1215,9 @@ impl Frame {
         let mut old = old;
         let mut cur = Some(path);
         while new > old {
-            let Some(p) = cur.clone() else { return (false, old) };
+            let Some(p) = cur.clone() else {
+                return (false, old);
+            };
             let h = (new - old).min(self.at(&p).h - self.at(&p).min_height(cx));
             self.add_height(cx, &p, -h);
             old += h;

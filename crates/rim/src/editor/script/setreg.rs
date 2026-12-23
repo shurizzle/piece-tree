@@ -1,9 +1,6 @@
 //! `setreg()`: port of `f_setreg` (eval/funcs.c) and `write_reg_contents_ex`/`_lst` (register.c).
 
-use super::{
-    Value,
-    funcs::int,
-};
+use super::{Value, funcs::int};
 use crate::editor::{
     Editor,
     registers::{RegSource, YType},
@@ -31,7 +28,9 @@ fn get_yank_type(s: &str) -> Option<(YType, usize)> {
 }
 
 pub(super) fn f_setreg(e: &mut Editor, a: &[Value]) -> Value {
-    let Some(strreg) = e.str_chk(&a[0]) else { return int(1) };
+    let Some(strreg) = e.str_chk(&a[0]) else {
+        return int(1);
+    };
     let mut regname = strreg.chars().next().unwrap_or('"');
     if regname == '@' {
         regname = '"';
@@ -65,7 +64,10 @@ pub(super) fn f_setreg(e: &mut Editor, a: &[Value]) -> Value {
                     regname = c;
                 }
             }
-        } else if d.get("isunnamed").is_some_and(|v| matches!(v, Value::Int(n) if *n != 0)) {
+        } else if d
+            .get("isunnamed")
+            .is_some_and(|v| matches!(v, Value::Int(n) if *n != 0))
+        {
             point = Some(regname);
         }
     } else {
@@ -77,7 +79,9 @@ pub(super) fn f_setreg(e: &mut Editor, a: &[Value]) -> Value {
             e.error("E118: Too many arguments for function: setreg");
             return int(1);
         }
-        let Some(opt) = e.str_chk(opt) else { return int(1) };
+        let Some(opt) = e.str_chk(opt) else {
+            return int(1);
+        };
         let mut i = 0;
         while i < opt.len() {
             match opt.as_bytes()[i] {
@@ -137,7 +141,9 @@ fn write_lines(e: &mut Editor, name: char, lines: Vec<String>, append: bool, yan
         match lines.as_slice() {
             [] => write_str(e, name, String::new(), append, yank),
             [one] => write_str(e, name, one.clone(), append, yank),
-            _ => e.error(format!("E883: Register '{name}' cannot contain multiple lines")),
+            _ => e.error(format!(
+                "E883: Register '{name}' cannot contain multiple lines"
+            )),
         }
         return;
     }
@@ -145,9 +151,13 @@ fn write_lines(e: &mut Editor, name: char, lines: Vec<String>, append: bool, yan
         return;
     }
     if !valid_for_writing(name) {
-        return e.error(format!("E354: Invalid register name: '{}'", crate::editor::messages::trans(&name.to_string(), false)));
+        return e.error(format!(
+            "E354: Invalid register name: '{}'",
+            crate::editor::messages::trans(&name.to_string(), false)
+        ));
     }
-    e.regs.str_to_reg(name, RegSource::Lines(lines), yank, append);
+    e.regs
+        .str_to_reg(name, RegSource::Lines(lines), yank, append);
 }
 
 /// `write_reg_contents_ex`.
@@ -160,7 +170,12 @@ fn write_str(e: &mut Editor, name: char, text: String, append: bool, yank: YType
             // The alternate file: a buffer number, or a name.
             let found = match text.chars().next() {
                 Some(c) if c.is_ascii_digit() => {
-                    let n: i64 = text.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap_or(0);
+                    let n: i64 = text
+                        .chars()
+                        .take_while(char::is_ascii_digit)
+                        .collect::<String>()
+                        .parse()
+                        .unwrap_or(0);
                     let b = e.buflist_findnr(n);
                     if b.is_none() {
                         e.error(format!("E86: Buffer {n} does not exist"));
@@ -178,11 +193,18 @@ fn write_str(e: &mut Editor, name: char, text: String, append: bool, yank: YType
         }
         '=' => {
             // `expr_line` is the text of the expression; `a` appends to what is there.
-            let t = if append { format!("{}{text}", e.regs.expr_line.clone().unwrap_or_default()) } else { text };
+            let t = if append {
+                format!("{}{text}", e.regs.expr_line.clone().unwrap_or_default())
+            } else {
+                text
+            };
             e.regs.expr_line = Some(t);
         }
         '_' => {}
         c if valid_for_writing(c) => e.regs.str_to_reg(c, RegSource::Str(text), yank, append),
-        c => e.error(format!("E354: Invalid register name: '{}'", crate::editor::messages::trans(&c.to_string(), false))),
+        c => e.error(format!(
+            "E354: Invalid register name: '{}'",
+            crate::editor::messages::trans(&c.to_string(), false)
+        )),
     }
 }

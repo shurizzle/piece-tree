@@ -14,7 +14,10 @@ use super::{
     Value,
     docmd::expand_env,
     filesearch::copy_option_part,
-    mpjson::{decode_string, mp_array, mp_bin, mp_integer, mp_map, mp_str, mp_uint, msgpack_of, unpack_typval},
+    mpjson::{
+        decode_string, mp_array, mp_bin, mp_integer, mp_map, mp_str, mp_uint, msgpack_of,
+        unpack_typval,
+    },
 };
 use crate::editor::substitute::{self, LastSub};
 use crate::editor::{
@@ -106,7 +109,9 @@ impl<'a> Cur<'a> {
         if self.rem() < n {
             return Err(Mpack::Eof);
         }
-        let v = self.d[self.p..self.p + n].iter().fold(0u64, |a, &b| (a << 8) | u64::from(b));
+        let v = self.d[self.p..self.p + n]
+            .iter()
+            .fold(0u64, |a, &b| (a << 8) | u64::from(b));
         self.p += n;
         Ok(v)
     }
@@ -269,8 +274,19 @@ const SEARCH_KEYS: &[(&str, Field)] = &[
     ("so", Field::Int),
     ("sp", Field::Str),
 ];
-const MARK_KEYS: &[(&str, Field)] = &[("n", Field::Int), ("l", Field::Int), ("c", Field::Int), ("f", Field::Str)];
-const REGISTER_KEYS: &[(&str, Field)] = &[("rc", Field::StrArray), ("ru", Field::Bool), ("rt", Field::Int), ("n", Field::Int), ("rw", Field::Int)];
+const MARK_KEYS: &[(&str, Field)] = &[
+    ("n", Field::Int),
+    ("l", Field::Int),
+    ("c", Field::Int),
+    ("f", Field::Str),
+];
+const REGISTER_KEYS: &[(&str, Field)] = &[
+    ("rc", Field::StrArray),
+    ("ru", Field::Bool),
+    ("rt", Field::Int),
+    ("n", Field::Int),
+    ("rw", Field::Int),
+];
 const BUFLIST_KEYS: &[(&str, Field)] = &[("l", Field::Int), ("c", Field::Int), ("f", Field::Str)];
 
 /// What `unpack_keydict` found: the values of the known keys.
@@ -304,12 +320,20 @@ impl<'a> KeyDict<'a> {
 }
 
 /// `unpack_keydict`: the map of an entry; unknown keys are kept raw in `ad`.
-fn unpack_keydict<'a>(c: &mut Cur<'a>, fields: &[(&'static str, Field)], ad: &mut AdditionalData) -> Result<KeyDict<'a>, Option<String>> {
-    let Ok(Tok::Map(n)) = c.rtoken() else { return Err(Some("is not a dict".into())) };
+fn unpack_keydict<'a>(
+    c: &mut Cur<'a>,
+    fields: &[(&'static str, Field)],
+    ad: &mut AdditionalData,
+) -> Result<KeyDict<'a>, Option<String>> {
+    let Ok(Tok::Map(n)) = c.rtoken() else {
+        return Err(Some("is not a dict".into()));
+    };
     let mut out = KeyDict(Vec::new());
     for _ in 0..n {
         let item_start = c.p;
-        let Some(key) = c.string() else { return Err(Some("has key value which is not a string".into())) };
+        let Some(key) = c.string() else {
+            return Err(Some("has key value which is not a string".into()));
+        };
         if key.is_empty() {
             return Err(Some("has empty key".into()));
         }
@@ -330,13 +354,24 @@ fn unpack_keydict<'a>(c: &mut Cur<'a>, fields: &[(&'static str, Field)], ad: &mu
                 c.p += 1;
                 FieldVal::Bool(c.d[c.p - 1] & 1 != 0)
             }
-            Field::Int => FieldVal::Int(c.integer().ok_or_else(|| Some(format!("has {k} key value which is not an integer")))?),
-            Field::Str => FieldVal::Str(c.string().ok_or_else(|| Some(format!("has {k} key value which is not a binary")))?),
+            Field::Int => FieldVal::Int(
+                c.integer()
+                    .ok_or_else(|| Some(format!("has {k} key value which is not an integer")))?,
+            ),
+            Field::Str => FieldVal::Str(
+                c.string()
+                    .ok_or_else(|| Some(format!("has {k} key value which is not a binary")))?,
+            ),
             Field::StrArray => {
-                let len = c.array().ok_or_else(|| Some(format!("has {k} key with non-array value")))?;
+                let len = c
+                    .array()
+                    .ok_or_else(|| Some(format!("has {k} key with non-array value")))?;
                 let mut items = Vec::new();
                 for _ in 0..len {
-                    items.push(c.string().ok_or_else(|| Some(format!("has {k} array with non-binary value")))?);
+                    items.push(
+                        c.string()
+                            .ok_or_else(|| Some(format!("has {k} array with non-binary value")))?,
+                    );
                 }
                 FieldVal::StrArray(items)
             }
@@ -389,13 +424,34 @@ struct BufItem {
 /// A ShaDa entry that was read (or one to write).
 #[derive(Clone)]
 enum Entry {
-    Unknown { ty: u64, contents: Vec<u8> },
+    Unknown {
+        ty: u64,
+        contents: Vec<u8>,
+    },
     Search(SearchPat),
     SubString(Vec<u8>),
-    History { histtype: u8, string: Vec<u8>, sep: u8 },
-    Register { name: u8, ty: i64, width: i64, contents: Vec<Vec<u8>>, unnamed: bool },
-    Variable { name: Vec<u8>, value: Value },
-    Mark { ty: u64, name: u8, mark: Mark, fname: Vec<u8> },
+    History {
+        histtype: u8,
+        string: Vec<u8>,
+        sep: u8,
+    },
+    Register {
+        name: u8,
+        ty: i64,
+        width: i64,
+        contents: Vec<Vec<u8>>,
+        unnamed: bool,
+    },
+    Variable {
+        name: Vec<u8>,
+        value: Value,
+    },
+    Mark {
+        ty: u64,
+        name: u8,
+        mark: Mark,
+        fname: Vec<u8>,
+    },
     BufferList(Vec<BufItem>),
 }
 
@@ -434,7 +490,13 @@ fn readerr(what: &str, pos: usize, desc: &str) -> String {
 /// `ignore_buf` of the buffers left out of the jump list and the buffer list.
 pub(in crate::editor) fn home_replace(p: &str) -> String {
     match std::env::var("HOME") {
-        Ok(h) if !h.is_empty() && p.starts_with(&h) && (p.len() == h.len() || p[h.len()..].starts_with('/')) => format!("~{}", &p[h.len()..]),
+        Ok(h)
+            if !h.is_empty()
+                && p.starts_with(&h)
+                && (p.len() == h.len() || p[h.len()..].starts_with('/')) =>
+        {
+            format!("~{}", &p[h.len()..])
+        }
         _ => p.to_string(),
     }
 }
@@ -578,14 +640,27 @@ impl Editor {
         }
         let sf = &self.global_opts.shadafile;
         if !sf.is_empty() {
-            return if sf == "NONE" { None } else { Some(expand_env(sf)) };
+            return if sf == "NONE" {
+                None
+            } else {
+                Some(expand_env(sf))
+            };
         }
         let shada = &self.global_opts.shada;
-        let from_n = super::super::options::find_shada_parameter(shada, b'n').filter(|s| !s.is_empty());
+        let from_n =
+            super::super::options::find_shada_parameter(shada, b'n').filter(|s| !s.is_empty());
         let f = match from_n {
             Some(f) => f.to_string(),
             None => {
-                let state = std::env::var("XDG_STATE_HOME").ok().filter(|d| !d.is_empty()).or_else(|| std::env::var("HOME").ok().map(|h| format!("{h}/.local/state"))).unwrap_or_default();
+                let state = std::env::var("XDG_STATE_HOME")
+                    .ok()
+                    .filter(|d| !d.is_empty())
+                    .or_else(|| {
+                        std::env::var("HOME")
+                            .ok()
+                            .map(|h| format!("{h}/.local/state"))
+                    })
+                    .unwrap_or_default();
                 format!("{state}/rim/shada/main.shada")
             }
         };
@@ -594,7 +669,9 @@ impl Editor {
 
     /// `shada_read_file`: false on failure.
     fn shada_read_file(&mut self, file: Option<&str>, flags: u32) -> bool {
-        let Some(fname) = self.shada_filename(file) else { return false };
+        let Some(fname) = self.shada_filename(file) else {
+            return false;
+        };
         match fs::read(&fname) {
             Ok(data) => {
                 self.shada_read_bytes(&data, flags);
@@ -602,7 +679,10 @@ impl Editor {
             }
             Err(e) => {
                 if e.kind() != io::ErrorKind::NotFound || flags & MISSING_ERROR != 0 {
-                    self.error(format!("E886: System error while opening ShaDa file {fname} for reading: {}", os_err(&e)));
+                    self.error(format!(
+                        "E886: System error while opening ShaDa file {fname} for reading: {}",
+                        os_err(&e)
+                    ));
                 }
                 false
             }
@@ -624,7 +704,11 @@ impl Editor {
             self.global_opts.shada = "'100".into();
         }
         if read {
-            let flags = WANT_INFO | WANT_MARKS | GET_OLDFILES | if bang { FORCEIT } else { 0 } | MISSING_ERROR;
+            let flags = WANT_INFO
+                | WANT_MARKS
+                | GET_OLDFILES
+                | if bang { FORCEIT } else { 0 }
+                | MISSING_ERROR;
             self.shada_read_file(Some(file), flags);
         } else {
             self.shada_write_file(Some(file), bang);
@@ -634,8 +718,15 @@ impl Editor {
 
     /// `check_marks_read`: reads the local marks and changes of the ShaDa file for the current buffer, once.
     pub(in crate::editor) fn check_marks_read(&mut self) {
-        let wanted = super::super::options::shada_parameter(&self.global_opts.shada, b'\'').unwrap_or(-1) > 0;
-        if self.shada_auto && !self.buf.marks_read && wanted && self.buf.path.is_some() && !self.global_opts.shada.is_empty() {
+        let wanted = super::super::options::shada_parameter(&self.global_opts.shada, b'\'')
+            .unwrap_or(-1)
+            > 0;
+        if self.shada_auto
+            && !self.buf.marks_read
+            && wanted
+            && self.buf.path.is_some()
+            && !self.global_opts.shada.is_empty()
+        {
             let flags = WANT_MARKS;
             self.shada_read_file(None, flags);
         }
@@ -663,7 +754,9 @@ impl Editor {
             if super::super::options::find_shada_parameter(&shada, b'!').is_some() {
                 srni_flags |= READ_VARIABLES;
             }
-            if super::super::options::find_shada_parameter(&shada, b'%').is_some() && self.alist().is_empty() {
+            if super::super::options::find_shada_parameter(&shada, b'%').is_some()
+                && self.alist().is_empty()
+            {
                 srni_flags |= READ_BUFFERLIST;
             }
         }
@@ -679,13 +772,17 @@ impl Editor {
         let existing = self.vim_vars.borrow().get("oldfiles").cloned();
         let oldfiles: Value = if force || !matches!(existing, Some(Value::List(_))) {
             let v = Value::list(Vec::new());
-            self.vim_vars.borrow_mut().insert("oldfiles".into(), v.clone());
+            self.vim_vars
+                .borrow_mut()
+                .insert("oldfiles".into(), v.clone());
             v
         } else {
             existing.expect("checked a list")
         };
         // History merger state, one per history.
-        let mut hms: Vec<HistoryMerger> = (0..crate::editor::cmdhist::History::count()).map(|t| HistoryMerger::new(t, self.buf.opts.history, self.history.entries(t))).collect();
+        let mut hms: Vec<HistoryMerger> = (0..crate::editor::cmdhist::History::count())
+            .map(|t| HistoryMerger::new(t, self.buf.opts.history, self.history.entries(t)))
+            .collect();
         let mut oldfiles_set: HashSet<Vec<u8>> = HashSet::new();
         let mut seen_bufs: HashMap<Vec<u8>, Option<usize>> = HashMap::new();
         let mut c = Cur { d: data, p: 0 };
@@ -693,7 +790,16 @@ impl Editor {
             match self.read_next_item(&mut c, srni_flags, 0) {
                 Read::Finished | Read::NotShaDa => break,
                 Read::Malformed => continue,
-                Read::Success(item) => self.apply_item(item, force, get_old_files, want_marks, &oldfiles, &mut oldfiles_set, &mut hms, &mut seen_bufs),
+                Read::Success(item) => self.apply_item(
+                    item,
+                    force,
+                    get_old_files,
+                    want_marks,
+                    &oldfiles,
+                    &mut oldfiles_set,
+                    &mut hms,
+                    &mut seen_bufs,
+                ),
             }
         }
         for m in &mut hms {
@@ -703,14 +809,26 @@ impl Editor {
         }
     }
 
-    fn shada_find_buffer(&mut self, seen: &mut HashMap<Vec<u8>, Option<usize>>, fname: &[u8]) -> Option<usize> {
+    fn shada_find_buffer(
+        &mut self,
+        seen: &mut HashMap<Vec<u8>, Option<usize>>,
+        fname: &[u8],
+    ) -> Option<usize> {
         if let Some(v) = seen.get(fname) {
             return *v;
         }
         let name = String::from_utf8_lossy(fname);
         let full = super::full_name(&name, false);
         let p = std::path::Path::new(&full);
-        let found = self.all_buffers().iter().find(|b| b.path.as_deref().is_some_and(|bp| bp == p || crate::editor::buffers::same_file(bp, p))).map(|b| b.id);
+        let found = self
+            .all_buffers()
+            .iter()
+            .find(|b| {
+                b.path
+                    .as_deref()
+                    .is_some_and(|bp| bp == p || crate::editor::buffers::same_file(bp, p))
+            })
+            .map(|b| b.id);
         seen.insert(fname.to_vec(), found);
         found
     }
@@ -734,7 +852,11 @@ impl Editor {
             Entry::Search(mut sp) => {
                 let is_sub = sp.is_substitute_pattern;
                 if !force {
-                    let existing = if is_sub { self.sub_pat.as_ref() } else { self.search_pat.as_ref() };
+                    let existing = if is_sub {
+                        self.sub_pat.as_ref()
+                    } else {
+                        self.search_pat.as_ref()
+                    };
                     if existing.is_some_and(|p| p.timestamp >= ts) {
                         return;
                     }
@@ -777,10 +899,19 @@ impl Editor {
                 self.sub_prev_raw = expanded.clone();
                 let internal = substitute::raw_to_internal(&expanded);
                 self.sub_prev = internal.clone();
-                let pat = self.sub_pat.as_ref().map(|p| p.pat.clone()).or_else(|| self.last_sub.as_ref().map(|l| l.pat.clone())).unwrap_or_default();
+                let pat = self
+                    .sub_pat
+                    .as_ref()
+                    .map(|p| p.pat.clone())
+                    .or_else(|| self.last_sub.as_ref().map(|l| l.pat.clone()))
+                    .unwrap_or_default();
                 self.last_sub = Some(LastSub { pat, rep: internal });
             }
-            Entry::History { histtype, string, sep } => {
+            Entry::History {
+                histtype,
+                string,
+                sep,
+            } => {
                 let t = usize::from(histtype);
                 if t >= hms.len() {
                     return;
@@ -788,7 +919,13 @@ impl Editor {
                 let text = String::from_utf8_lossy(&string).into_owned();
                 hms[t].insert_file(text, sep_char(sep), ts, add);
             }
-            Entry::Register { name, ty, width, contents, unnamed } => {
+            Entry::Register {
+                name,
+                ty,
+                width,
+                contents,
+                unnamed,
+            } => {
                 let Some(idx) = reg_index(name) else { return };
                 let _ = idx;
                 let (rtype, kind) = match ty {
@@ -800,13 +937,20 @@ impl Editor {
                 if !force && self.regs.timestamp_of(char::from(name)).unwrap_or(0) >= ts {
                     return;
                 }
-                let lines: Vec<String> = contents.iter().map(|l| String::from_utf8_lossy(l).into_owned()).collect();
+                let lines: Vec<String> = contents
+                    .iter()
+                    .map(|l| String::from_utf8_lossy(l).into_owned())
+                    .collect();
                 let (text, kind) = match rtype {
                     0 => (lines.join("\n"), kind),
-                    1 => (lines.iter().map(|l| format!("{l}\n")).collect(), RegKind::Line),
+                    1 => (
+                        lines.iter().map(|l| format!("{l}\n")).collect(),
+                        RegKind::Line,
+                    ),
                     _ => (lines.join("\n"), kind),
                 };
-                self.regs.set_reg_shada(char::from(name), Reg { text, kind }, unnamed, ts, add);
+                self.regs
+                    .set_reg_shada(char::from(name), Reg { text, kind }, unnamed, ts, add);
             }
             Entry::Variable { name, value } => {
                 let name_str = String::from_utf8_lossy(&name).into_owned();
@@ -819,7 +963,12 @@ impl Editor {
                     self.error(m);
                 }
             }
-            Entry::Mark { ty, name, mark, fname } => match ty {
+            Entry::Mark {
+                ty,
+                name,
+                mark,
+                fname,
+            } => match ty {
                 GLOBAL_MARK => {
                     let c = char::from(name);
                     if mark_global_index(name).is_none() {
@@ -844,7 +993,15 @@ impl Editor {
                     } else {
                         self.file_mark_meta.remove(&c);
                         let fname_s = String::from_utf8_lossy(&fname).into_owned();
-                        self.pending_marks.insert(c, crate::editor::buffers::PendingMark { fname: fname_s, mark, timestamp: ts, additional: add });
+                        self.pending_marks.insert(
+                            c,
+                            crate::editor::buffers::PendingMark {
+                                fname: fname_s,
+                                mark,
+                                timestamp: ts,
+                                additional: add,
+                            },
+                        );
                     }
                 }
                 JUMP => {
@@ -869,7 +1026,12 @@ impl Editor {
                         }
                         i -= 1;
                     }
-                    let new = (buf.unwrap_or(0), mark, ts, if buf.is_some() { None } else { Some(fname_s) });
+                    let new = (
+                        buf.unwrap_or(0),
+                        mark,
+                        ts,
+                        if buf.is_some() { None } else { Some(fname_s) },
+                    );
                     if i < 0 {
                         return;
                     }
@@ -907,19 +1069,25 @@ impl Editor {
                         && oldfiles_set.insert(fname.clone())
                         && let Value::List(l) = oldfiles
                     {
-                        l.borrow_mut().push(Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&fname)));
+                        l.borrow_mut()
+                            .push(Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&fname)));
                     }
                     if !want_marks {
                         return;
                     }
-                    let Some(buf) = self.shada_find_buffer(seen, &fname) else { return };
+                    let Some(buf) = self.shada_find_buffer(seen, &fname) else {
+                        return;
+                    };
                     if ty == LOCAL_MARK {
                         if !matches!(name, b'a'..=b'z' | b'"' | b'^' | b'.') {
                             return;
                         }
                         let c = char::from(name);
                         if !force {
-                            let old = self.buffer(buf).and_then(|b| b.mark_meta.get(&c)).map_or(0, |m| m.0);
+                            let old = self
+                                .buffer(buf)
+                                .and_then(|b| b.mark_meta.get(&c))
+                                .map_or(0, |m| m.0);
                             if old >= ts {
                                 return;
                             }
@@ -975,18 +1143,35 @@ impl Editor {
                 _ => {}
             },
             Entry::BufferList(bufs) => {
-                for (fname, lnum, col, bad) in bufs.into_iter().map(|b| (b.fname, b.pos.line, b.pos.col, b.additional)) {
+                for (fname, lnum, col, bad) in bufs
+                    .into_iter()
+                    .map(|b| (b.fname, b.pos.line, b.pos.col, b.additional))
+                {
                     let fname_s = String::from_utf8_lossy(&fname).into_owned();
                     let sfname = shorten_fname(std::path::Path::new(&fname_s));
                     let id = self.buflist_add_listed(&sfname);
                     let win = self.win.id;
-                    let Some(b) = self.buffer_mut(id) else { continue };
-                    b.marks.insert('"', Mark { line: lnum, col, coladd: 0 });
+                    let Some(b) = self.buffer_mut(id) else {
+                        continue;
+                    };
+                    b.marks.insert(
+                        '"',
+                        Mark {
+                            line: lnum,
+                            col,
+                            coladd: 0,
+                        },
+                    );
                     b.mark_meta.insert('"', (ts, Default::default()));
                     b.additional = bad;
                     let mut wip = match b.wininfo.iter().position(|w| w.win == Some(win)) {
                         Some(i) => b.wininfo.remove(i),
-                        None => WinInfo { win: Some(win), opts: None, lnum: 1, col: 0 },
+                        None => WinInfo {
+                            win: Some(win),
+                            opts: None,
+                            lnum: 1,
+                            col: 0,
+                        },
                     };
                     (wip.lnum, wip.col) = (lnum + 1, col);
                     b.wininfo.insert(0, wip);
@@ -1000,9 +1185,15 @@ impl Editor {
         let pat = String::from_utf8_lossy(&sp.pat).into_owned();
         let no_scs = !sp.smartcase;
         let opts = &self.buf.opts;
-        let ic = opts.ignorecase && (no_scs || !(opts.smartcase && pat.chars().any(char::is_uppercase)));
-        let src = if ic { format!("(?m)(?i){pat}") } else { format!("(?m){pat}") };
-        let re = Regex::new(&src).unwrap_or_else(|_| Regex::new("(?m)(?!)").expect("literal regex"));
+        let ic =
+            opts.ignorecase && (no_scs || !(opts.smartcase && pat.chars().any(char::is_uppercase)));
+        let src = if ic {
+            format!("(?m)(?i){pat}")
+        } else {
+            format!("(?m){pat}")
+        };
+        let re =
+            Regex::new(&src).unwrap_or_else(|_| Regex::new("(?m)(?!)").expect("literal regex"));
         let offset = if sp.has_line_offset {
             Offset::Lines(sp.offset as isize)
         } else if sp.place_cursor_at_end {
@@ -1012,7 +1203,16 @@ impl Editor {
         } else {
             Offset::None
         };
-        Search { pat, re: Rc::new(re), back: sp.search_backward, offset, magic: sp.magic, no_scs, timestamp: ts, additional: add }
+        Search {
+            pat,
+            re: Rc::new(re),
+            back: sp.search_backward,
+            offset,
+            magic: sp.magic,
+            no_scs,
+            timestamp: ts,
+            additional: add,
+        }
     }
 }
 
@@ -1028,7 +1228,14 @@ struct HistoryMerger {
 
 impl HistoryMerger {
     fn new(ty: usize, capacity: usize, current: Vec<crate::editor::cmdhist::HistEntry>) -> Self {
-        let mut m = HistoryMerger { ty, list: Vec::new(), capacity, current, cur_at: 0, last: None };
+        let mut m = HistoryMerger {
+            ty,
+            list: Vec::new(),
+            capacity,
+            current,
+            cur_at: 0,
+            last: None,
+        };
         m.last = m.next_current();
         m
     }
@@ -1085,7 +1292,13 @@ impl HistoryMerger {
         if self.capacity == 0 {
             return;
         }
-        let entry = crate::editor::cmdhist::HistEntry { num: 0, text, sep, timestamp: ts, additional: add };
+        let entry = crate::editor::cmdhist::HistEntry {
+            num: 0,
+            text,
+            sep,
+            timestamp: ts,
+            additional: add,
+        };
         self.insert(entry, true);
     }
 
@@ -1096,7 +1309,6 @@ impl HistoryMerger {
         }
     }
 }
-
 
 impl Editor {
     // ---- read_next_item ------------------------------------------------------------------------------------------------------
@@ -1129,7 +1341,11 @@ impl Editor {
                 return Read::NotShaDa;
             }
             let length = length as usize;
-            let wanted = if ty > LAST_ENTRY { flags & READ_UNKNOWN != 0 } else { flags & (1 << ty) != 0 };
+            let wanted = if ty > LAST_ENTRY {
+                flags & READ_UNKNOWN != 0
+            } else {
+                flags & (1 << ty) != 0
+            };
             let mut verify = false;
             if !wanted || (max_kbyte > 0 && length > max_kbyte * 1024) {
                 if initial == 0 && (ty == u64::from(b'\n') || ty > LAST_ENTRY) {
@@ -1165,7 +1381,15 @@ impl Editor {
                         return Read::NotShaDa;
                     }
                 }
-                return Read::Success(Item { ty, ts: ts as i64, entry: Entry::Unknown { ty, contents: buf.to_vec() }, additional: AdditionalData::default() });
+                return Read::Success(Item {
+                    ty,
+                    ts: ts as i64,
+                    entry: Entry::Unknown {
+                        ty,
+                        contents: buf.to_vec(),
+                    },
+                    additional: AdditionalData::default(),
+                });
             }
             let mut ad = AdditionalData::default();
             return match self.parse_entry(&mut r, ty, initial, &mut ad) {
@@ -1174,7 +1398,12 @@ impl Editor {
                         self.error(readerr("item", initial, "additional bytes"));
                         return Read::Malformed;
                     }
-                    Read::Success(Item { ty, ts: ts as i64, entry, additional: ad })
+                    Read::Success(Item {
+                        ty,
+                        ts: ts as i64,
+                        entry,
+                        additional: ad,
+                    })
                 }
                 None => Read::Malformed,
             };
@@ -1218,43 +1447,94 @@ impl Editor {
     fn check_status(&mut self, pos: usize, st: Result<(), Mpack>, remaining: usize) -> bool {
         let msg = match st {
             Ok(()) if remaining == 0 => return true,
-            Ok(()) => format!("E576: Failed to parse ShaDa file: extra bytes in msgpack string at position {pos}"),
-            Err(Mpack::Eof) => format!("E576: Failed to parse ShaDa file: incomplete msgpack string at position {pos}"),
-            Err(Mpack::Error | Mpack::NoMem) => format!("E576: Failed to parse ShaDa file due to a msgpack parser error at position {pos}"),
+            Ok(()) => format!(
+                "E576: Failed to parse ShaDa file: extra bytes in msgpack string at position {pos}"
+            ),
+            Err(Mpack::Eof) => format!(
+                "E576: Failed to parse ShaDa file: incomplete msgpack string at position {pos}"
+            ),
+            Err(Mpack::Error | Mpack::NoMem) => format!(
+                "E576: Failed to parse ShaDa file due to a msgpack parser error at position {pos}"
+            ),
         };
         self.error(msg);
         false
     }
 
     /// The body of an entry of type `ty` (2 to 11); none, after the message, when it is malformed.
-    fn parse_entry(&mut self, r: &mut Cur, ty: u64, pos: usize, ad: &mut AdditionalData) -> Option<Entry> {
+    fn parse_entry(
+        &mut self,
+        r: &mut Cur,
+        ty: u64,
+        pos: usize,
+        ad: &mut AdditionalData,
+    ) -> Option<Entry> {
         let mut additional_elems = 0usize;
         let entry = match ty {
             SEARCH_PATTERN => {
-                let kd = unpack_keydict(r, SEARCH_KEYS, ad).map_err(|m| self.error(readerr("search pattern", pos, m.as_deref().unwrap_or("(null)")))).ok()?;
+                let kd = unpack_keydict(r, SEARCH_KEYS, ad)
+                    .map_err(|m| {
+                        self.error(readerr(
+                            "search pattern",
+                            pos,
+                            m.as_deref().unwrap_or("(null)"),
+                        ))
+                    })
+                    .ok()?;
                 let Some(pat) = kd.str("sp") else {
                     self.error(readerr("search pattern", pos, "has no pattern"));
                     return None;
                 };
                 let pat = pat.to_vec();
-                let mut sp = SearchPat { pat, ..Default::default() };
-                if let Some(v) = kd.bool("sm") { sp.magic = v; }
-                if let Some(v) = kd.bool("sc") { sp.smartcase = v; }
-                if let Some(v) = kd.bool("sl") { sp.has_line_offset = v; }
-                if let Some(v) = kd.bool("se") { sp.place_cursor_at_end = v; }
-                if let Some(v) = kd.bool("su") { sp.is_last_used = v; }
-                if let Some(v) = kd.bool("ss") { sp.is_substitute_pattern = v; }
-                if let Some(v) = kd.bool("sh") { sp.highlighted = v; }
-                if let Some(v) = kd.bool("sb") { sp.search_backward = v; }
-                if let Some(v) = kd.int("so") { sp.offset = v; }
+                let mut sp = SearchPat {
+                    pat,
+                    ..Default::default()
+                };
+                if let Some(v) = kd.bool("sm") {
+                    sp.magic = v;
+                }
+                if let Some(v) = kd.bool("sc") {
+                    sp.smartcase = v;
+                }
+                if let Some(v) = kd.bool("sl") {
+                    sp.has_line_offset = v;
+                }
+                if let Some(v) = kd.bool("se") {
+                    sp.place_cursor_at_end = v;
+                }
+                if let Some(v) = kd.bool("su") {
+                    sp.is_last_used = v;
+                }
+                if let Some(v) = kd.bool("ss") {
+                    sp.is_substitute_pattern = v;
+                }
+                if let Some(v) = kd.bool("sh") {
+                    sp.highlighted = v;
+                }
+                if let Some(v) = kd.bool("sb") {
+                    sp.search_backward = v;
+                }
+                if let Some(v) = kd.int("so") {
+                    sp.offset = v;
+                }
                 Entry::Search(sp)
             }
             GLOBAL_MARK | JUMP | LOCAL_MARK | CHANGE => {
-                let kd = unpack_keydict(r, MARK_KEYS, ad).map_err(|m| self.error(readerr("mark", pos, m.as_deref().unwrap_or("(null)")))).ok()?;
-                let default_name = if matches!(ty, GLOBAL_MARK | LOCAL_MARK) { b'"' } else { 0 };
+                let kd = unpack_keydict(r, MARK_KEYS, ad)
+                    .map_err(|m| self.error(readerr("mark", pos, m.as_deref().unwrap_or("(null)"))))
+                    .ok()?;
+                let default_name = if matches!(ty, GLOBAL_MARK | LOCAL_MARK) {
+                    b'"'
+                } else {
+                    0
+                };
                 let name = if kd.int("n").is_some() {
                     if matches!(ty, JUMP | CHANGE) {
-                        self.error(readerr("mark", pos, "has n key which is only valid for local and global mark entries"));
+                        self.error(readerr(
+                            "mark",
+                            pos,
+                            "has n key which is only valid for local and global mark entries",
+                        ));
                         return None;
                     }
                     kd.int("n").unwrap() as u8
@@ -1275,14 +1555,33 @@ impl Editor {
                     self.error(readerr("mark", pos, "has invalid column number"));
                     return None;
                 }
-                Entry::Mark { ty, name, mark: Mark { line: lnum as usize - 1, col: col as usize, coladd: 0 }, fname: fname.to_vec() }
+                Entry::Mark {
+                    ty,
+                    name,
+                    mark: Mark {
+                        line: lnum as usize - 1,
+                        col: col as usize,
+                        coladd: 0,
+                    },
+                    fname: fname.to_vec(),
+                }
             }
             REGISTER => {
-                let kd = unpack_keydict(r, REGISTER_KEYS, ad).map_err(|m| self.error(readerr("register", pos, m.as_deref().unwrap_or("(null)")))).ok()?;
+                let kd = unpack_keydict(r, REGISTER_KEYS, ad)
+                    .map_err(|m| {
+                        self.error(readerr("register", pos, m.as_deref().unwrap_or("(null)")))
+                    })
+                    .ok()?;
                 let contents = match kd.get("rc") {
-                    Some(FieldVal::StrArray(a)) if !a.is_empty() => a.iter().map(|s| s.to_vec()).collect(),
+                    Some(FieldVal::StrArray(a)) if !a.is_empty() => {
+                        a.iter().map(|s| s.to_vec()).collect()
+                    }
                     _ => {
-                        self.error(readerr("register", pos, "has rc key with missing or empty array"));
+                        self.error(readerr(
+                            "register",
+                            pos,
+                            "has rc key with missing or empty array",
+                        ));
                         return None;
                     }
                 };
@@ -1297,7 +1596,11 @@ impl Editor {
             HISTORY_ENTRY => {
                 let len = r.array().filter(|&n| n >= 2);
                 let Some(len) = len else {
-                    self.error(readerr("history", pos, "is not an array with enough elements"));
+                    self.error(readerr(
+                        "history",
+                        pos,
+                        "is not an array with enough elements",
+                    ));
                     return None;
                 };
                 let Some(hist_type) = r.integer() else {
@@ -1309,18 +1612,30 @@ impl Editor {
                     return None;
                 };
                 if item.contains(&0) {
-                    self.error(readerr("history", pos, "contains string with zero byte inside"));
+                    self.error(readerr(
+                        "history",
+                        pos,
+                        "contains string with zero byte inside",
+                    ));
                     return None;
                 }
                 let histtype = hist_type as u8;
                 let is_search = histtype == HIST_SEARCH;
                 let sep = if is_search {
                     if len < 3 {
-                        self.error(readerr("search history", pos, "does not have separator character"));
+                        self.error(readerr(
+                            "search history",
+                            pos,
+                            "does not have separator character",
+                        ));
                         return None;
                     }
                     let Some(s) = r.integer() else {
-                        self.error(readerr("search history", pos, "has wrong history separator type"));
+                        self.error(readerr(
+                            "search history",
+                            pos,
+                            "has wrong history separator type",
+                        ));
                         return None;
                     };
                     s as u8
@@ -1328,11 +1643,19 @@ impl Editor {
                     0
                 };
                 additional_elems = len - 2 - usize::from(is_search);
-                Entry::History { histtype, string: item.to_vec(), sep }
+                Entry::History {
+                    histtype,
+                    string: item.to_vec(),
+                    sep,
+                }
             }
             VARIABLE => {
                 let Some(len) = r.array().filter(|&n| n >= 2) else {
-                    self.error(readerr("variable", pos, "is not an array with enough elements"));
+                    self.error(readerr(
+                        "variable",
+                        pos,
+                        "is not an array with enough elements",
+                    ));
                     return None;
                 };
                 let Some(name) = r.string() else {
@@ -1357,7 +1680,11 @@ impl Editor {
                             v
                         }
                         None => {
-                            self.error(readerr("variable", pos, "has value that cannot be converted to the Vimscript value"));
+                            self.error(readerr(
+                                "variable",
+                                pos,
+                                "has value that cannot be converted to the Vimscript value",
+                            ));
                             return None;
                         }
                     }
@@ -1367,7 +1694,11 @@ impl Editor {
             }
             SUB_STRING => {
                 let Some(len) = r.array().filter(|&n| n >= 1) else {
-                    self.error(readerr("sub string", pos, "is not an array with enough elements"));
+                    self.error(readerr(
+                        "sub string",
+                        pos,
+                        "is not an array with enough elements",
+                    ));
                     return None;
                 };
                 let Some(sub) = r.string() else {
@@ -1384,7 +1715,9 @@ impl Editor {
                 };
                 let mut bufs = Vec::new();
                 for _ in 0..len {
-                    let head = format!("E575: Error while reading ShaDa file: buffer list at position {pos} contains entry");
+                    let head = format!(
+                        "E575: Error while reading ShaDa file: buffer list at position {pos} contains entry"
+                    );
                     let mut item_ad = AdditionalData::default();
                     let kd = match unpack_keydict(r, BUFLIST_KEYS, &mut item_ad) {
                         Ok(kd) => kd,
@@ -1407,7 +1740,15 @@ impl Editor {
                         self.error(format!("{head} that does not have a file name"));
                         return None;
                     };
-                    bufs.push(BufItem { pos: Mark { line: lnum as usize - 1, col: col as usize, coladd: 0 }, fname: fname.to_vec(), additional: item_ad });
+                    bufs.push(BufItem {
+                        pos: Mark {
+                            line: lnum as usize - 1,
+                            col: col as usize,
+                            coladd: 0,
+                        },
+                        fname: fname.to_vec(),
+                        additional: item_ad,
+                    });
                 }
                 Entry::BufferList(bufs)
             }
@@ -1446,7 +1787,12 @@ struct FileMarks {
 
 impl Default for FileMarks {
     fn default() -> Self {
-        FileMarks { marks: vec![None; NLOCALMARKS], changes: Vec::new(), additional_marks: Vec::new(), greatest_timestamp: 0 }
+        FileMarks {
+            marks: vec![None; NLOCALMARKS],
+            changes: Vec::new(),
+            additional_marks: Vec::new(),
+            greatest_timestamp: 0,
+        }
     }
 }
 
@@ -1484,8 +1830,18 @@ impl WriteState {
 
 fn replace_numbered_mark(wms: &mut WriteState, idx: usize, entry: Item) {
     wms.numbered_marks[EXTRA_MARKS - 1] = None;
-    for (i, m) in wms.numbered_marks.iter_mut().enumerate().take(EXTRA_MARKS - 1).skip(idx) {
-        if let Some(Item { entry: Entry::Mark { name, .. }, .. }) = m {
+    for (i, m) in wms
+        .numbered_marks
+        .iter_mut()
+        .enumerate()
+        .take(EXTRA_MARKS - 1)
+        .skip(idx)
+    {
+        if let Some(Item {
+            entry: Entry::Mark { name, .. },
+            ..
+        }) = m
+        {
             *name = b'0' + i as u8 + 1;
         }
     }
@@ -1505,7 +1861,9 @@ fn same_mark(a: &Mark, b: &Mark) -> bool {
 
 fn var_flavour_shada(name: &str) -> bool {
     let b = name.as_bytes();
-    let Some(&first) = b.first() else { return false };
+    let Some(&first) = b.first() else {
+        return false;
+    };
     if !first.is_ascii_uppercase() {
         return false;
     }
@@ -1541,7 +1899,9 @@ impl Editor {
 
     /// `ignore_buf`: a buffer without a file, unlisted, of quickfix or a terminal, or on a removable medium.
     fn shada_ignore_buf(&self, id: usize, removable: &HashSet<usize>) -> bool {
-        let Some(b) = self.buffer(id) else { return true };
+        let Some(b) = self.buffer(id) else {
+            return true;
+        };
         if b.path.is_none() || !b.listed || matches!(&*b.opts.buftype, "quickfix" | "terminal") {
             return true;
         }
@@ -1563,7 +1923,8 @@ impl Editor {
 
     /// `shada_get_buflist`: the listed buffers (up to `%`), with their `'"` mark.
     fn shada_get_buflist(&mut self, removable: &HashSet<usize>) -> Item {
-        let max = super::super::options::shada_parameter(&self.global_opts.shada, b'%').unwrap_or(-1);
+        let max =
+            super::super::options::shada_parameter(&self.global_opts.shada, b'%').unwrap_or(-1);
         let ids: Vec<usize> = self.all_buffers().iter().map(|b| b.id).collect();
         let mut bufs = Vec::new();
         for id in ids {
@@ -1573,12 +1934,27 @@ impl Editor {
             if max >= 0 && bufs.len() as i64 >= max {
                 break;
             }
-            let Some(fname) = self.buf_fname(id) else { continue };
+            let Some(fname) = self.buf_fname(id) else {
+                continue;
+            };
             let b = self.buffer(id).expect("a buffer of the list");
-            let pos = b.marks.get(&'"').copied().unwrap_or(Mark { line: 0, col: 0, coladd: 0 });
-            bufs.push(BufItem { pos, fname: fname.into_bytes(), additional: b.additional.clone() });
+            let pos = b.marks.get(&'"').copied().unwrap_or(Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            });
+            bufs.push(BufItem {
+                pos,
+                fname: fname.into_bytes(),
+                additional: b.additional.clone(),
+            });
         }
-        Item { ty: BUFFER_LIST, ts: undo::now(), entry: Entry::BufferList(bufs), additional: AdditionalData::default() }
+        Item {
+            ty: BUFFER_LIST,
+            ts: undo::now(),
+            entry: Entry::BufferList(bufs),
+            additional: AdditionalData::default(),
+        }
     }
 
     /// `shada_init_jumps`: the jump list as entries (after `setpcmark` and cleanup).
@@ -1599,13 +1975,20 @@ impl Editor {
                 if self.shada_ignore_buf(buf, removable) {
                     continue;
                 }
-                let Some(f) = self.buf_fname(buf) else { continue };
+                let Some(f) = self.buf_fname(buf) else {
+                    continue;
+                };
                 f
             };
             out.push(Item {
                 ty: JUMP,
                 ts,
-                entry: Entry::Mark { ty: JUMP, name: 0, mark: mk, fname: fname.into_bytes() },
+                entry: Entry::Mark {
+                    ty: JUMP,
+                    name: 0,
+                    mark: mk,
+                    fname: fname.into_bytes(),
+                },
                 additional: adds.get(i).cloned().unwrap_or_default(),
             });
         }
@@ -1644,17 +2027,30 @@ impl Editor {
 
     /// `add_search_pattern`: the current search or substitute pattern as an entry.
     fn cur_search_item(&self, sub: bool) -> Option<Item> {
-        let pat_state = if sub { self.sub_pat.as_ref() } else { self.search_pat.as_ref() }?;
+        let pat_state = if sub {
+            self.sub_pat.as_ref()
+        } else {
+            self.search_pat.as_ref()
+        }?;
         let shada = &self.global_opts.shada;
-        let search_highlighted = !(self.noh_done || super::super::options::find_shada_parameter(shada, b'h').is_some());
+        let search_highlighted =
+            !(self.noh_done || super::super::options::find_shada_parameter(shada, b'h').is_some());
         let search_last_used = !self.last_sub_used;
         let is_last_used = sub ^ search_last_used;
         let defaults = SearchPat::default();
         let sp = SearchPat {
             magic: pat_state.magic,
             smartcase: !pat_state.no_scs,
-            has_line_offset: if sub { defaults.has_line_offset } else { matches!(pat_state.offset, Offset::Lines(_)) },
-            place_cursor_at_end: if sub { defaults.place_cursor_at_end } else { matches!(pat_state.offset, Offset::End(_)) },
+            has_line_offset: if sub {
+                defaults.has_line_offset
+            } else {
+                matches!(pat_state.offset, Offset::Lines(_))
+            },
+            place_cursor_at_end: if sub {
+                defaults.place_cursor_at_end
+            } else {
+                matches!(pat_state.offset, Offset::End(_))
+            },
             offset: if sub {
                 defaults.offset
             } else {
@@ -1669,7 +2065,12 @@ impl Editor {
             search_backward: !sub && pat_state.back,
             pat: pat_state.pat.as_bytes().to_vec(),
         };
-        Some(Item { ty: SEARCH_PATTERN, ts: pat_state.timestamp, entry: Entry::Search(sp), additional: pat_state.additional.clone() })
+        Some(Item {
+            ty: SEARCH_PATTERN,
+            ts: pat_state.timestamp,
+            entry: Entry::Search(sp),
+            additional: pat_state.additional.clone(),
+        })
     }
 
     // ---- writing -------------------------------------------------------------------------------------------------------------
@@ -1683,7 +2084,9 @@ impl Editor {
 
     /// `shada_write_file`: writes (or merges into) the file; false on failure.
     fn shada_write_file(&mut self, file: Option<&str>, nomerge: bool) -> bool {
-        let Some(fname) = self.shada_filename(file) else { return false };
+        let Some(fname) = self.shada_filename(file) else {
+            return false;
+        };
         let mut nomerge = nomerge;
         let mut reader: Option<Vec<u8>> = None;
         let mut tempname: Option<String> = None;
@@ -1702,10 +2105,19 @@ impl Editor {
         }
         if !nomerge {
             perm = {
-                let existing_perm = fs::metadata(&fname).map(|m| m.permissions().mode()).unwrap_or(0o600);
+                let existing_perm = fs::metadata(&fname)
+                    .map(|m| m.permissions().mode())
+                    .unwrap_or(0o600);
                 (existing_perm & 0o777) | 0o600
             };
-            let open = |t: &str| OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW).mode(perm).open(t);
+            let open = |t: &str| {
+                OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .custom_flags(libc::O_NOFOLLOW)
+                    .mode(perm)
+                    .open(t)
+            };
             // `shada_open_tmp`: the first free `.tmp.X`; when all exist, the oldest one (by mtime seconds) is removed and taken (0.13).
             let mut oldest: Option<(String, i64)> = None;
             for c in b'a'..=b'z' {
@@ -1715,7 +2127,9 @@ impl Editor {
                         (writer, tempname) = (Some(f), Some(t));
                         break;
                     }
-                    Err(e) if matches!(e.raw_os_error(), Some(libc::EEXIST) | Some(libc::ELOOP)) => {
+                    Err(e)
+                        if matches!(e.raw_os_error(), Some(libc::EEXIST) | Some(libc::ELOOP)) =>
+                    {
                         if let Ok(m) = fs::symlink_metadata(&t)
                             && oldest.as_ref().is_none_or(|(_, o)| m.mtime() < *o)
                         {
@@ -1729,27 +2143,47 @@ impl Editor {
                 }
             }
             if writer.is_none() {
-                match oldest.filter(|(t, _)| fs::remove_file(t).is_ok()).and_then(|(t, _)| open(&t).ok().map(|f| (f, t))) {
+                match oldest
+                    .filter(|(t, _)| fs::remove_file(t).is_ok())
+                    .and_then(|(t, _)| open(&t).ok().map(|f| (f, t)))
+                {
                     Some((f, t)) => (writer, tempname) = (Some(f), Some(t)),
                     None => {
-                        self.error(format!("E138: All {fname}.tmp.X files exist, cannot write ShaDa file!"));
+                        self.error(format!(
+                            "E138: All {fname}.tmp.X files exist, cannot write ShaDa file!"
+                        ));
                         return false;
                     }
                 }
             }
         }
         if nomerge {
-            if let Some(parent) = std::path::Path::new(&fname).parent().filter(|p| !p.as_os_str().is_empty())
+            if let Some(parent) = std::path::Path::new(&fname)
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
                 && !parent.is_dir()
                 && let Err(e) = fs::create_dir_all(parent)
             {
-                self.error(format!("E886: Failed to create directory {} for writing ShaDa file: {}", parent.display(), os_err(&e)));
+                self.error(format!(
+                    "E886: Failed to create directory {} for writing ShaDa file: {}",
+                    parent.display(),
+                    os_err(&e)
+                ));
                 return false;
             }
-            match OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&fname) {
+            match OpenOptions::new()
+                .write(true)
+                .create(true)
+                .truncate(true)
+                .mode(0o600)
+                .open(&fname)
+            {
                 Ok(f) => writer = Some(f),
                 Err(e) => {
-                    self.error(format!("E886: System error while opening ShaDa file {fname} for writing: {}", os_err(&e)));
+                    self.error(format!(
+                        "E886: System error while opening ShaDa file {fname} for writing: {}",
+                        os_err(&e)
+                    ));
                     return false;
                 }
             }
@@ -1759,7 +2193,10 @@ impl Editor {
         let res = self.shada_write_body(reader.as_deref(), &mut body);
         let write_ok = w.write_all(&body).and_then(|_| w.flush());
         if let Err(e) = write_ok {
-            self.error(format!("E886: System error while writing ShaDa file: {}", os_err(&e)));
+            self.error(format!(
+                "E886: System error while writing ShaDa file: {}",
+                os_err(&e)
+            ));
             if let Some(t) = &tempname {
                 let _ = fs::remove_file(t);
             }
@@ -1796,26 +2233,35 @@ impl Editor {
             if !writable {
                 self.error(format!("E137: ShaDa file is not writable: {fname}"));
             } else if let Err(e) = fs::rename(&temp, &fname) {
-                self.error(format!("E136: Can't rename ShaDa file from {temp} to {fname}!"));
+                self.error(format!(
+                    "E136: Can't rename ShaDa file from {temp} to {fname}!"
+                ));
                 let _ = e;
             } else {
                 did_remove = true;
                 let _ = fs::remove_file(&temp);
             }
         } else if res == WriteResult::ReadNotShaDa {
-            self.error(format!("E136: Did not rename {temp} because {fname} does not look like a ShaDa file"));
+            self.error(format!(
+                "E136: Did not rename {temp} because {fname} does not look like a ShaDa file"
+            ));
         } else {
-            self.error(format!("E136: Did not rename {temp} to {fname} because there were errors during writing it"));
+            self.error(format!(
+                "E136: Did not rename {temp} to {fname} because there were errors during writing it"
+            ));
         }
         if !did_remove {
-            self.error(format!("E136: Do not forget to remove {temp} or rename it manually to {fname}."));
+            self.error(format!(
+                "E136: Do not forget to remove {temp} or rename it manually to {fname}."
+            ));
         }
         true
     }
 
     /// `shada_write`: the file bytes, merging `reader` when present.
     fn shada_write_body(&mut self, reader: Option<&[u8]>, out: &mut Vec<u8>) -> WriteResult {
-        let max_kbyte_i = super::super::options::shada_parameter(&self.global_opts.shada, b's').unwrap_or(-1);
+        let max_kbyte_i =
+            super::super::options::shada_parameter(&self.global_opts.shada, b's').unwrap_or(-1);
         let max_kbyte_i = if max_kbyte_i < 0 { 10 } else { max_kbyte_i };
         if max_kbyte_i == 0 {
             return WriteResult::Successful;
@@ -1829,8 +2275,11 @@ impl Editor {
         }
         let dump_registers = max_reg_lines != 0;
         let removable = self.find_removable_bufs();
-        let num_marked_files = super::super::options::shada_parameter(&shada, b'\'').unwrap_or(-1).max(0) as usize;
-        let dump_global_marks = super::super::options::shada_parameter(&shada, b'f').unwrap_or(-1) != 0;
+        let num_marked_files = super::super::options::shada_parameter(&shada, b'\'')
+            .unwrap_or(-1)
+            .max(0) as usize;
+        let dump_global_marks =
+            super::super::options::shada_parameter(&shada, b'f').unwrap_or(-1) != 0;
         let mut wms = WriteState::new();
         let mut dump_history = false;
         for i in 0..5 {
@@ -1848,7 +2297,11 @@ impl Editor {
             if num_saved > 0 {
                 dump_history = true;
                 wms.dump_history[i] = true;
-                wms.hms[i] = Some(HistoryMerger::new(i, num_saved as usize, self.history.entries(i)));
+                wms.hms[i] = Some(HistoryMerger::new(
+                    i,
+                    num_saved as usize,
+                    self.history.entries(i),
+                ));
             }
         }
         let mut ret = WriteResult::Successful;
@@ -1858,7 +2311,11 @@ impl Editor {
             b.marks.insert('"', cur_pos);
             b.mark_meta.insert('"', (undo::now(), Default::default()));
         }
-        let wins: Vec<(usize, usize, usize)> = self.windows.iter().map(|w| (w.buf, w.line, w.col)).collect();
+        let wins: Vec<(usize, usize, usize)> = self
+            .windows
+            .iter()
+            .map(|w| (w.buf, w.line, w.col))
+            .collect();
         for (buf, line, col) in wins {
             let col_byte = self.buffer(buf).map_or(col, |b| {
                 let text = b.doc.text();
@@ -1866,7 +2323,14 @@ impl Editor {
                 l.char_indices().nth(col).map_or(l.len(), |(i, _)| i)
             });
             if let Some(b) = self.buffer_mut(buf) {
-                b.marks.insert('"', Mark { line, col: col_byte, coladd: 0 });
+                b.marks.insert(
+                    '"',
+                    Mark {
+                        line,
+                        col: col_byte,
+                        coladd: 0,
+                    },
+                );
                 b.mark_meta.insert('"', (undo::now(), Default::default()));
             }
         }
@@ -1875,7 +2339,10 @@ impl Editor {
             ts: undo::now(),
             map: vec![
                 ("generator", HeaderVal::Str(b"rim".to_vec())),
-                ("version", HeaderVal::Str(format!("RIM v{}", env!("CARGO_PKG_VERSION")).into_bytes())),
+                (
+                    "version",
+                    HeaderVal::Str(format!("RIM v{}", env!("CARGO_PKG_VERSION")).into_bytes()),
+                ),
                 ("max_kbyte", HeaderVal::Int(max_kbyte_i)),
                 ("pid", HeaderVal::Int(i64::from(std::process::id()))),
                 ("encoding", HeaderVal::Str(b"utf-8".to_vec())),
@@ -1895,7 +2362,8 @@ impl Editor {
             let names: Vec<String> = match &self.vars.borrow().order {
                 Some(ht) => ht.in_order().iter().map(|s| s.to_string()).collect(),
                 None => {
-                    let mut v: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
+                    let mut v: Vec<String> =
+                        self.vars.borrow().keys().map(|s| s.to_string()).collect();
                     v.sort();
                     v
                 }
@@ -1904,11 +2372,21 @@ impl Editor {
                 if !var_flavour_shada(&name) {
                     continue;
                 }
-                let Some(value) = self.vars.borrow().get(&name).cloned() else { continue };
+                let Some(value) = self.vars.borrow().get(&name).cloned() else {
+                    continue;
+                };
                 if matches!(value, Value::Func(_) | Value::Partial(_)) {
                     continue;
                 }
-                let item = Item { ty: VARIABLE, ts: cur_ts, entry: Entry::Variable { name: var_name_bytes(&name), value }, additional: AdditionalData::default() };
+                let item = Item {
+                    ty: VARIABLE,
+                    ts: cur_ts,
+                    entry: Entry::Variable {
+                        name: var_name_bytes(&name),
+                        value,
+                    },
+                    additional: AdditionalData::default(),
+                };
                 match self.pack_item(out, item, max_kbyte) {
                     WriteResult::Failed => return WriteResult::Failed,
                     WriteResult::Successful => {
@@ -1926,38 +2404,58 @@ impl Editor {
             wms.search_pattern = self.cur_search_item(false);
             wms.sub_search_pattern = self.cur_search_item(true);
             if let Some((raw, ts, add)) = &self.sub_raw {
-                wms.replacement = Some(Item { ty: SUB_STRING, ts: *ts, entry: Entry::SubString(raw.as_bytes().to_vec()), additional: add.clone() });
+                wms.replacement = Some(Item {
+                    ty: SUB_STRING,
+                    ts: *ts,
+                    entry: Entry::SubString(raw.as_bytes().to_vec()),
+                    additional: add.clone(),
+                });
             }
         }
         if dump_global_marks {
             let mut digit_mark_idx = 0usize;
             for name in (b'A'..=b'Z').chain(b'0'..=b'9') {
                 let c = char::from(name);
-                let data: Option<(Mark, String, i64, AdditionalData)> = if let Some(&id) = self.file_mark_owner.get(&c) {
-                    if self.buffer(id).is_none() || removable.contains(&id) {
-                        None
-                    } else if let Some(mk) = self.buffer(id).and_then(|b| b.marks.get(&c).copied()).filter(|m| m.line != usize::MAX)
-                        && let Some(fname) = self.buf_fname(id)
-                    {
-                        let (ts, add) = self.file_mark_meta.get(&c).cloned().unwrap_or((0, Default::default()));
-                        Some((mk, fname, ts, add))
+                let data: Option<(Mark, String, i64, AdditionalData)> =
+                    if let Some(&id) = self.file_mark_owner.get(&c) {
+                        if self.buffer(id).is_none() || removable.contains(&id) {
+                            None
+                        } else if let Some(mk) = self
+                            .buffer(id)
+                            .and_then(|b| b.marks.get(&c).copied())
+                            .filter(|m| m.line != usize::MAX)
+                            && let Some(fname) = self.buf_fname(id)
+                        {
+                            let (ts, add) = self
+                                .file_mark_meta
+                                .get(&c)
+                                .cloned()
+                                .unwrap_or((0, Default::default()));
+                            Some((mk, fname, ts, add))
+                        } else {
+                            None
+                        }
+                    } else if let Some(p) = self.pending_marks.get(&c) {
+                        if self.shada_removable(&p.fname) {
+                            None
+                        } else {
+                            Some((p.mark, p.fname.clone(), p.timestamp, p.additional.clone()))
+                        }
                     } else {
                         None
-                    }
-                } else if let Some(p) = self.pending_marks.get(&c) {
-                    if self.shada_removable(&p.fname) {
-                        None
-                    } else {
-                        Some((p.mark, p.fname.clone(), p.timestamp, p.additional.clone()))
-                    }
-                } else {
-                    None
+                    };
+                let Some((mk, fname, ts, add)) = data else {
+                    continue;
                 };
-                let Some((mk, fname, ts, add)) = data else { continue };
                 let item = Item {
                     ty: GLOBAL_MARK,
                     ts,
-                    entry: Entry::Mark { ty: GLOBAL_MARK, name, mark: mk, fname: fname.into_bytes() },
+                    entry: Entry::Mark {
+                        ty: GLOBAL_MARK,
+                        name,
+                        mark: mk,
+                        fname: fname.into_bytes(),
+                    },
                     additional: add,
                 };
                 if name.is_ascii_digit() {
@@ -1976,15 +2474,23 @@ impl Editor {
                 if self.shada_ignore_buf(b.id, &removable) {
                     continue;
                 }
-                let Some(fname) = self.buf_fname(b.id) else { continue };
+                let Some(fname) = self.buf_fname(b.id) else {
+                    continue;
+                };
                 let fname_bytes = fname.into_bytes();
                 let fm = wms.file_marks.entry(fname_bytes.clone()).or_default();
                 let mut names: Vec<u8> = (b'a'..=b'z').collect();
                 names.extend(*b"\"^.");
                 for name in names {
                     let c = char::from(name);
-                    let Some(mk) = b.marks.get(&c).copied().filter(|m| m.line != usize::MAX) else { continue };
-                    let (ts, add) = b.mark_meta.get(&c).cloned().unwrap_or((0, Default::default()));
+                    let Some(mk) = b.marks.get(&c).copied().filter(|m| m.line != usize::MAX) else {
+                        continue;
+                    };
+                    let (ts, add) = b
+                        .mark_meta
+                        .get(&c)
+                        .cloned()
+                        .unwrap_or((0, Default::default()));
                     if ts > fm.greatest_timestamp {
                         fm.greatest_timestamp = ts;
                     }
@@ -1994,19 +2500,33 @@ impl Editor {
                     fm.marks[idx] = Some(Item {
                         ty: LOCAL_MARK,
                         ts,
-                        entry: Entry::Mark { ty: LOCAL_MARK, name, mark: mk, fname: fname_bytes.clone() },
+                        entry: Entry::Mark {
+                            ty: LOCAL_MARK,
+                            name,
+                            mark: mk,
+                            fname: fname_bytes.clone(),
+                        },
                         additional: add,
                     });
                 }
                 for (i, mk) in b.changes.iter().copied().enumerate() {
-                    let (ts, add) = b.changes_meta.get(i).cloned().unwrap_or((0, Default::default()));
+                    let (ts, add) = b
+                        .changes_meta
+                        .get(i)
+                        .cloned()
+                        .unwrap_or((0, Default::default()));
                     if ts > fm.greatest_timestamp {
                         fm.greatest_timestamp = ts;
                     }
                     fm.changes.push(Item {
                         ty: CHANGE,
                         ts,
-                        entry: Entry::Mark { ty: CHANGE, name: 0, mark: mk, fname: fname_bytes.clone() },
+                        entry: Entry::Mark {
+                            ty: CHANGE,
+                            name: 0,
+                            mark: mk,
+                            fname: fname_bytes.clone(),
+                        },
                         additional: add,
                     });
                 }
@@ -2018,8 +2538,16 @@ impl Editor {
                 | if dump_history { READ_HISTORY } else { 0 }
                 | if dump_registers { READ_REGISTERS } else { 0 }
                 | if dump_global_vars { READ_VARIABLES } else { 0 }
-                | if dump_global_marks { READ_GLOBALMARKS } else { 0 }
-                | if num_marked_files > 0 { READ_LOCALMARKS | READ_CHANGES } else { 0 };
+                | if dump_global_marks {
+                    READ_GLOBALMARKS
+                } else {
+                    0
+                }
+                | if num_marked_files > 0 {
+                    READ_LOCALMARKS | READ_CHANGES
+                } else {
+                    0
+                };
             let r = self.shada_read_when_writing(data, flags, max_kbyte, &mut wms, out);
             if r != WriteResult::Successful {
                 ret = r;
@@ -2029,11 +2557,19 @@ impl Editor {
             }
         }
         // '0 mark is the current cursor position.
-        if dump_global_marks && !self.shada_ignore_buf(cur_id, &removable) && let Some(fname) = self.buf_fname(cur_id) {
+        if dump_global_marks
+            && !self.shada_ignore_buf(cur_id, &removable)
+            && let Some(fname) = self.buf_fname(cur_id)
+        {
             let item = Item {
                 ty: GLOBAL_MARK,
                 ts: undo::now(),
-                entry: Entry::Mark { ty: GLOBAL_MARK, name: b'0', mark: cur_pos, fname: fname.into_bytes() },
+                entry: Entry::Mark {
+                    ty: GLOBAL_MARK,
+                    name: b'0',
+                    mark: cur_pos,
+                    fname: fname.into_bytes(),
+                },
                 additional: AdditionalData::default(),
             };
             replace_numbered_mark(&mut wms, 0, item);
@@ -2064,8 +2600,13 @@ impl Editor {
         pack_opt!(wms.search_pattern.take());
         pack_opt!(wms.sub_search_pattern.take());
         pack_opt!(wms.replacement.take());
-        let mut files: Vec<(Vec<u8>, FileMarks)> = std::mem::take(&mut wms.file_marks).into_iter().collect();
-        files.sort_by(|a, b| b.1.greatest_timestamp.cmp(&a.1.greatest_timestamp).then_with(|| a.0.cmp(&b.0)));
+        let mut files: Vec<(Vec<u8>, FileMarks)> =
+            std::mem::take(&mut wms.file_marks).into_iter().collect();
+        files.sort_by(|a, b| {
+            b.1.greatest_timestamp
+                .cmp(&a.1.greatest_timestamp)
+                .then_with(|| a.0.cmp(&b.0))
+        });
         let to_dump = num_marked_files.min(files.len());
         for (_, mut f) in files.into_iter().take(to_dump) {
             for m in &mut f.marks {
@@ -2087,13 +2628,19 @@ impl Editor {
                 if !wms.dump_history[i] {
                     continue;
                 }
-                let Some(m) = wms.hms[i].as_mut() else { continue };
+                let Some(m) = wms.hms[i].as_mut() else {
+                    continue;
+                };
                 m.finish();
                 for e in &m.list {
                     let item = Item {
                         ty: HISTORY_ENTRY,
                         ts: e.timestamp,
-                        entry: Entry::History { histtype: i as u8, string: e.text.as_bytes().to_vec(), sep: e.sep as u8 },
+                        entry: Entry::History {
+                            histtype: i as u8,
+                            string: e.text.as_bytes().to_vec(),
+                            sep: e.sep as u8,
+                        },
                         additional: e.additional.clone(),
                     };
                     if self.pack_item(out, item, max_kbyte) == WriteResult::Failed {
@@ -2106,7 +2653,14 @@ impl Editor {
     }
 
     /// `shada_read_when_writing`: merges the old file into `wms`, packing unmergeable entries to `out`.
-    fn shada_read_when_writing(&mut self, data: &[u8], flags: u32, max_kbyte: usize, wms: &mut WriteState, out: &mut Vec<u8>) -> WriteResult {
+    fn shada_read_when_writing(
+        &mut self,
+        data: &[u8],
+        flags: u32,
+        max_kbyte: usize,
+        wms: &mut WriteState,
+        out: &mut Vec<u8>,
+    ) -> WriteResult {
         let mut c = Cur { d: data, p: 0 };
         loop {
             let item = match self.read_next_item(&mut c, flags, max_kbyte) {
@@ -2125,14 +2679,27 @@ impl Editor {
                 }
                 Entry::Search(sp) => {
                     let is_sub = sp.is_substitute_pattern;
-                    let cur = if is_sub { self.sub_pat.as_ref() } else { self.search_pat.as_ref() };
+                    let cur = if is_sub {
+                        self.sub_pat.as_ref()
+                    } else {
+                        self.search_pat.as_ref()
+                    };
                     if cur.is_none() {
-                        let cur_ts = if is_sub { self.sub_pat.as_ref() } else { self.search_pat.as_ref() }.map_or(0, |p| p.timestamp);
+                        let cur_ts = if is_sub {
+                            self.sub_pat.as_ref()
+                        } else {
+                            self.search_pat.as_ref()
+                        }
+                        .map_or(0, |p| p.timestamp);
                         if cur_ts >= ts {
                             continue;
                         }
                     }
-                    let slot = if is_sub { &mut wms.sub_search_pattern } else { &mut wms.search_pattern };
+                    let slot = if is_sub {
+                        &mut wms.sub_search_pattern
+                    } else {
+                        &mut wms.search_pattern
+                    };
                     if let Some(old) = slot {
                         if old.ts >= ts {
                             continue;
@@ -2152,7 +2719,11 @@ impl Editor {
                         wms.replacement = Some(item);
                     }
                 }
-                Entry::History { histtype, string, sep } => {
+                Entry::History {
+                    histtype,
+                    string,
+                    sep,
+                } => {
                     let t = usize::from(histtype);
                     if t >= 5 {
                         if self.pack_item(out, item, 0) == WriteResult::Failed {
@@ -2160,12 +2731,23 @@ impl Editor {
                         }
                         continue;
                     }
-                    let Some(m) = wms.hms[t].as_mut() else { continue };
+                    let Some(m) = wms.hms[t].as_mut() else {
+                        continue;
+                    };
                     if m.capacity == 0 {
                         continue;
                     }
                     let text = String::from_utf8_lossy(&string).into_owned();
-                    m.insert(crate::editor::cmdhist::HistEntry { num: 0, text, sep: sep_char(sep), timestamp: ts, additional: add }, true);
+                    m.insert(
+                        crate::editor::cmdhist::HistEntry {
+                            num: 0,
+                            text,
+                            sep: sep_char(sep),
+                            timestamp: ts,
+                            additional: add,
+                        },
+                        true,
+                    );
                 }
                 Entry::Register { name, .. } => {
                     let Some(idx) = reg_index(name) else {
@@ -2182,7 +2764,10 @@ impl Editor {
                     }
                     if wms.registers[idx].is_none() {
                         let lower = char::from(name).to_ascii_lowercase();
-                        let empty = self.regs.get_key(lower).is_some_and(|r| r.text.is_empty() && r.kind == RegKind::Char);
+                        let empty = self
+                            .regs
+                            .get_key(lower)
+                            .is_some_and(|r| r.text.is_empty() && r.kind == RegKind::Char);
                         let cur_ts = self.regs.timestamp_of(lower).unwrap_or(0);
                         if empty && cur_ts >= ts {
                             continue;
@@ -2205,15 +2790,26 @@ impl Editor {
                         return WriteResult::Failed;
                     }
                 }
-                Entry::Mark { ty, name, mark, fname } if ty == GLOBAL_MARK => {
+                Entry::Mark {
+                    ty,
+                    name,
+                    mark,
+                    fname,
+                } if ty == GLOBAL_MARK => {
                     if name.is_ascii_digit() {
                         let mut processed = false;
                         for i in (1..=EXTRA_MARKS).rev() {
-                            let Some(existing) = wms.numbered_marks[i - 1].clone() else { continue };
+                            let Some(existing) = wms.numbered_marks[i - 1].clone() else {
+                                continue;
+                            };
                             if existing.ts == ts
                                 && existing.additional.len() == 0
                                 && item.additional.len() == 0
-                                && let Entry::Mark { mark: em, fname: ef, .. } = &existing.entry
+                                && let Entry::Mark {
+                                    mark: em,
+                                    fname: ef,
+                                    ..
+                                } = &existing.entry
                                 && same_mark(em, &mark)
                                 && *ef == fname
                             {
@@ -2239,7 +2835,11 @@ impl Editor {
                             continue;
                         };
                         let cur_ts = self.file_mark_timestamp(char::from(name));
-                        let slot = if idx < NMARKS { &mut wms.global_marks[idx] } else { &mut wms.numbered_marks[idx - NMARKS] };
+                        let slot = if idx < NMARKS {
+                            &mut wms.global_marks[idx]
+                        } else {
+                            &mut wms.numbered_marks[idx - NMARKS]
+                        };
                         if let Some(old) = slot {
                             if old.ts >= ts {
                                 continue;
@@ -2252,12 +2852,21 @@ impl Editor {
                         }
                     }
                 }
-                Entry::Mark { ty: JUMP, name: _, mark, fname } => {
+                Entry::Mark {
+                    ty: JUMP,
+                    name: _,
+                    mark,
+                    fname,
+                } => {
                     let mut i = wms.jumps.len() as isize;
                     while i > 0 {
                         let jl = &wms.jumps[i as usize - 1];
                         if jl.ts <= ts {
-                            if let Entry::Mark { mark: em, fname: ef, .. } = &jl.entry
+                            if let Entry::Mark {
+                                mark: em,
+                                fname: ef,
+                                ..
+                            } = &jl.entry
                                 && same_mark(em, &mark)
                                 && *ef == fname
                             {
@@ -2270,7 +2879,17 @@ impl Editor {
                     if i < 0 {
                         continue;
                     }
-                    let new = Item { ty: JUMP, ts, entry: Entry::Mark { ty: JUMP, name: 0, mark, fname }, additional: add };
+                    let new = Item {
+                        ty: JUMP,
+                        ts,
+                        entry: Entry::Mark {
+                            ty: JUMP,
+                            name: 0,
+                            mark,
+                            fname,
+                        },
+                        additional: add,
+                    };
                     if i > 0 {
                         if wms.jumps.len() == LIST_MAX {
                             let pos = i - 1;
@@ -2288,7 +2907,12 @@ impl Editor {
                         wms.jumps.insert(0, new);
                     }
                 }
-                Entry::Mark { ty, name, mark, fname } if ty == LOCAL_MARK || ty == CHANGE => {
+                Entry::Mark {
+                    ty,
+                    name,
+                    mark,
+                    fname,
+                } if ty == LOCAL_MARK || ty == CHANGE => {
                     let fname_str = String::from_utf8_lossy(&fname).into_owned();
                     if self.shada_removable(&fname_str) {
                         continue;
@@ -2309,9 +2933,19 @@ impl Editor {
                             fm.marks[idx] = Some(item);
                         } else {
                             // A mark of a buffer in memory that is newer stays.
-                            let cur_ts = self.all_buffers().iter().find(|b| {
-                                b.path.as_deref().map(|p| super::full_name(&p.display().to_string(), false) == fname_str).unwrap_or(false)
-                            }).and_then(|b| b.mark_meta.get(&char::from(name)).map(|m| m.0));
+                            let cur_ts = self
+                                .all_buffers()
+                                .iter()
+                                .find(|b| {
+                                    b.path
+                                        .as_deref()
+                                        .map(|p| {
+                                            super::full_name(&p.display().to_string(), false)
+                                                == fname_str
+                                        })
+                                        .unwrap_or(false)
+                                })
+                                .and_then(|b| b.mark_meta.get(&char::from(name)).map(|m| m.0));
                             if cur_ts.is_some_and(|t| t >= ts) {
                                 continue;
                             }
@@ -2382,7 +3016,11 @@ impl Editor {
         if ret == WriteResult::IgnError && matches!(item.entry, Entry::Variable { .. }) {
             return ret;
         }
-        let ty = if let Entry::Unknown { ty, .. } = &item.entry { *ty } else { item.ty };
+        let ty = if let Entry::Unknown { ty, .. } = &item.entry {
+            *ty
+        } else {
+            item.ty
+        };
         mp_uint(out, ty);
         mp_uint(out, item.ts as u64);
         if !body.is_empty() {
@@ -2429,15 +3067,42 @@ impl Editor {
                 mp_map(&mut d, n);
                 mp_str(&mut d, b"sp");
                 mp_bin(&mut d, &sp.pat);
-                if sp.magic != def.magic { mp_str(&mut d, b"sm"); mp_bool(&mut d, sp.magic); }
-                if sp.is_last_used != def.is_last_used { mp_str(&mut d, b"su"); mp_bool(&mut d, sp.is_last_used); }
-                if sp.smartcase != def.smartcase { mp_str(&mut d, b"sc"); mp_bool(&mut d, sp.smartcase); }
-                if sp.has_line_offset != def.has_line_offset { mp_str(&mut d, b"sl"); mp_bool(&mut d, sp.has_line_offset); }
-                if sp.place_cursor_at_end != def.place_cursor_at_end { mp_str(&mut d, b"se"); mp_bool(&mut d, sp.place_cursor_at_end); }
-                if sp.is_substitute_pattern != def.is_substitute_pattern { mp_str(&mut d, b"ss"); mp_bool(&mut d, sp.is_substitute_pattern); }
-                if sp.highlighted != def.highlighted { mp_str(&mut d, b"sh"); mp_bool(&mut d, sp.highlighted); }
-                if sp.search_backward != def.search_backward { mp_str(&mut d, b"sb"); mp_bool(&mut d, sp.search_backward); }
-                if sp.offset != def.offset { mp_str(&mut d, b"so"); mp_integer(&mut d, sp.offset); }
+                if sp.magic != def.magic {
+                    mp_str(&mut d, b"sm");
+                    mp_bool(&mut d, sp.magic);
+                }
+                if sp.is_last_used != def.is_last_used {
+                    mp_str(&mut d, b"su");
+                    mp_bool(&mut d, sp.is_last_used);
+                }
+                if sp.smartcase != def.smartcase {
+                    mp_str(&mut d, b"sc");
+                    mp_bool(&mut d, sp.smartcase);
+                }
+                if sp.has_line_offset != def.has_line_offset {
+                    mp_str(&mut d, b"sl");
+                    mp_bool(&mut d, sp.has_line_offset);
+                }
+                if sp.place_cursor_at_end != def.place_cursor_at_end {
+                    mp_str(&mut d, b"se");
+                    mp_bool(&mut d, sp.place_cursor_at_end);
+                }
+                if sp.is_substitute_pattern != def.is_substitute_pattern {
+                    mp_str(&mut d, b"ss");
+                    mp_bool(&mut d, sp.is_substitute_pattern);
+                }
+                if sp.highlighted != def.highlighted {
+                    mp_str(&mut d, b"sh");
+                    mp_bool(&mut d, sp.highlighted);
+                }
+                if sp.search_backward != def.search_backward {
+                    mp_str(&mut d, b"sb");
+                    mp_bool(&mut d, sp.search_backward);
+                }
+                if sp.offset != def.offset {
+                    mp_str(&mut d, b"so");
+                    mp_integer(&mut d, sp.offset);
+                }
                 push_additional(&mut d, ad);
             }
             Entry::SubString(sub) => {
@@ -2445,7 +3110,11 @@ impl Editor {
                 mp_bin(&mut d, sub);
                 push_additional(&mut d, ad);
             }
-            Entry::History { histtype, string, sep } => {
+            Entry::History {
+                histtype,
+                string,
+                sep,
+            } => {
                 let is_search = *histtype == HIST_SEARCH;
                 mp_array(&mut d, 2 + usize::from(is_search) + ad.len());
                 mp_uint(&mut d, u64::from(*histtype));
@@ -2455,8 +3124,18 @@ impl Editor {
                 }
                 push_additional(&mut d, ad);
             }
-            Entry::Register { name, ty, width, contents, unnamed } => {
-                let n = 2 + usize::from(*ty != 0) + usize::from(*width != 0) + usize::from(*unnamed) + ad.len();
+            Entry::Register {
+                name,
+                ty,
+                width,
+                contents,
+                unnamed,
+            } => {
+                let n = 2
+                    + usize::from(*ty != 0)
+                    + usize::from(*width != 0)
+                    + usize::from(*unnamed)
+                    + ad.len();
                 mp_map(&mut d, n);
                 mp_str(&mut d, b"rc");
                 mp_array(&mut d, contents.len());
@@ -2465,9 +3144,18 @@ impl Editor {
                 }
                 mp_str(&mut d, b"n");
                 mp_uint(&mut d, u64::from(*name));
-                if *ty != 0 { mp_str(&mut d, b"rt"); mp_uint(&mut d, *ty as u64); }
-                if *width != 0 { mp_str(&mut d, b"rw"); mp_uint(&mut d, *width as u64); }
-                if *unnamed { mp_str(&mut d, b"ru"); mp_bool(&mut d, true); }
+                if *ty != 0 {
+                    mp_str(&mut d, b"rt");
+                    mp_uint(&mut d, *ty as u64);
+                }
+                if *width != 0 {
+                    mp_str(&mut d, b"rw");
+                    mp_uint(&mut d, *width as u64);
+                }
+                if *unnamed {
+                    mp_str(&mut d, b"ru");
+                    mp_bool(&mut d, true);
+                }
                 push_additional(&mut d, ad);
             }
             Entry::Variable { name, value } => {
@@ -2476,7 +3164,10 @@ impl Editor {
                 mp_bin(&mut d, name);
                 let desc = format!("variable g:{}", String::from_utf8_lossy(name));
                 let Some(packed) = msgpack_of(self, value, &desc) else {
-                    self.error(format!("E574: Failed to write variable {}", String::from_utf8_lossy(name)));
+                    self.error(format!(
+                        "E574: Failed to write variable {}",
+                        String::from_utf8_lossy(name)
+                    ));
                     return None;
                 };
                 d.extend_from_slice(&packed);
@@ -2485,17 +3176,39 @@ impl Editor {
                 }
                 push_additional(&mut d, ad);
             }
-            Entry::Mark { ty, name, mark, fname } => {
-                let def_name = if matches!(*ty, GLOBAL_MARK | LOCAL_MARK) { b'"' } else { 0 };
+            Entry::Mark {
+                ty,
+                name,
+                mark,
+                fname,
+            } => {
+                let def_name = if matches!(*ty, GLOBAL_MARK | LOCAL_MARK) {
+                    b'"'
+                } else {
+                    0
+                };
                 let lnum = mark.line as i64 + 1;
                 let col = mark.col as i64;
-                let n = 1 + usize::from(lnum != 1) + usize::from(col != 0) + usize::from(*name != def_name) + ad.len();
+                let n = 1
+                    + usize::from(lnum != 1)
+                    + usize::from(col != 0)
+                    + usize::from(*name != def_name)
+                    + ad.len();
                 mp_map(&mut d, n);
                 mp_str(&mut d, b"f");
                 mp_bin(&mut d, fname);
-                if lnum != 1 { mp_str(&mut d, b"l"); mp_integer(&mut d, lnum); }
-                if col != 0 { mp_str(&mut d, b"c"); mp_integer(&mut d, col); }
-                if *name != def_name { mp_str(&mut d, b"n"); mp_uint(&mut d, u64::from(*name)); }
+                if lnum != 1 {
+                    mp_str(&mut d, b"l");
+                    mp_integer(&mut d, lnum);
+                }
+                if col != 0 {
+                    mp_str(&mut d, b"c");
+                    mp_integer(&mut d, col);
+                }
+                if *name != def_name {
+                    mp_str(&mut d, b"n");
+                    mp_uint(&mut d, u64::from(*name));
+                }
                 push_additional(&mut d, ad);
             }
             Entry::BufferList(bufs) => {
@@ -2507,8 +3220,14 @@ impl Editor {
                     mp_map(&mut d, n);
                     mp_str(&mut d, b"f");
                     mp_bin(&mut d, &b.fname);
-                    if lnum != 1 { mp_str(&mut d, b"l"); mp_uint(&mut d, lnum as u64); }
-                    if col != 0 { mp_str(&mut d, b"c"); mp_uint(&mut d, col as u64); }
+                    if lnum != 1 {
+                        mp_str(&mut d, b"l");
+                        mp_uint(&mut d, lnum as u64);
+                    }
+                    if col != 0 {
+                        mp_str(&mut d, b"c");
+                        mp_uint(&mut d, col as u64);
+                    }
                     push_additional(&mut d, &b.additional);
                 }
             }
@@ -2534,30 +3253,87 @@ mod tests {
     }
 
     fn fixture() -> &'static str {
-        concat!(env!("CARGO_MANIFEST_DIR"), "/src/editor/script/cases/shada_neovim.shada")
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/src/editor/script/cases/shada_neovim.shada"
+        )
     }
 
     #[test]
     fn neovim_shada_fixture_is_read_and_round_trips() {
         let mut e = Editor::with_path(piece_tree::Document::new(""), None);
         e.global_opts.shada = "'10,<50,s10,!,%,f1".into();
-        assert!(e.shada_read_file(Some(fixture()), WANT_INFO | WANT_MARKS | GET_OLDFILES | FORCEIT | MISSING_ERROR));
-        assert!(matches!(e.vars.borrow().get("FOO"), Some(Value::Str(s)) if &**s == "nvim-example"));
-        assert!(matches!(e.vars.borrow().get("BLOB"), Some(Value::Blob(b)) if b.borrow().bytes == [1, 2]));
+        assert!(e.shada_read_file(
+            Some(fixture()),
+            WANT_INFO | WANT_MARKS | GET_OLDFILES | FORCEIT | MISSING_ERROR
+        ));
+        assert!(
+            matches!(e.vars.borrow().get("FOO"), Some(Value::Str(s)) if &**s == "nvim-example")
+        );
+        assert!(
+            matches!(e.vars.borrow().get("BLOB"), Some(Value::Blob(b)) if b.borrow().bytes == [1, 2])
+        );
         assert!(e.vars.borrow().get("low").is_none());
         let a = e.regs.peek('a').expect("register a");
-        assert_eq!((a.text.as_str(), a.kind), ("hello", crate::editor::registers::RegKind::Char));
+        assert_eq!(
+            (a.text.as_str(), a.kind),
+            ("hello", crate::editor::registers::RegKind::Char)
+        );
         let b = e.regs.peek('b').expect("register b");
-        assert_eq!((b.text.as_str(), b.kind), ("one\ntwo\n", crate::editor::registers::RegKind::Line));
+        assert_eq!(
+            (b.text.as_str(), b.kind),
+            ("one\ntwo\n", crate::editor::registers::RegKind::Line)
+        );
         let c = e.regs.peek('c').expect("register c");
         assert_eq!(c.text, "ab\ncd");
-        assert!(matches!(c.kind, crate::editor::registers::RegKind::Block(_)));
-        assert_eq!(e.history.entries(HIST_CMD).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["echo hi"]);
-        assert_eq!(e.history.entries(HIST_SEARCH).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["pat", "x"]);
-        assert_eq!(e.history.entries(HIST_EXPR).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["1+1"]);
-        assert_eq!(e.history.entries(HIST_INPUT).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["ins"]);
-        assert_eq!(e.history.entries(HIST_DEBUG).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["dbg"]);
-        assert_eq!(e.search_pat.as_ref().map(|p| p.pat.as_str()), Some("searchpat"));
+        assert!(matches!(
+            c.kind,
+            crate::editor::registers::RegKind::Block(_)
+        ));
+        assert_eq!(
+            e.history
+                .entries(HIST_CMD)
+                .iter()
+                .map(|h| h.text.as_str())
+                .collect::<Vec<_>>(),
+            ["echo hi"]
+        );
+        assert_eq!(
+            e.history
+                .entries(HIST_SEARCH)
+                .iter()
+                .map(|h| h.text.as_str())
+                .collect::<Vec<_>>(),
+            ["pat", "x"]
+        );
+        assert_eq!(
+            e.history
+                .entries(HIST_EXPR)
+                .iter()
+                .map(|h| h.text.as_str())
+                .collect::<Vec<_>>(),
+            ["1+1"]
+        );
+        assert_eq!(
+            e.history
+                .entries(HIST_INPUT)
+                .iter()
+                .map(|h| h.text.as_str())
+                .collect::<Vec<_>>(),
+            ["ins"]
+        );
+        assert_eq!(
+            e.history
+                .entries(HIST_DEBUG)
+                .iter()
+                .map(|h| h.text.as_str())
+                .collect::<Vec<_>>(),
+            ["dbg"]
+        );
+        assert_eq!(
+            e.search_pat.as_ref().map(|p| p.pat.as_str()),
+            Some("searchpat")
+        );
         assert_eq!(e.sub_pat.as_ref().map(|p| p.pat.as_str()), Some("x"));
         assert!(matches!(e.sub_raw.as_ref(), Some((raw, _, _)) if raw == "y"));
         assert!(matches!(e.last_sub.as_ref(), Some(l) if l.rep == "y"));
@@ -2569,14 +3345,33 @@ mod tests {
         assert!(e.shada_write_file(Some(path.to_str().unwrap()), false));
         let bytes = fs::read(&path).unwrap();
         assert!(bytes.windows(3).any(|w| w == b"rim"));
-        assert!(bytes.windows(format!("RIM v{}", env!("CARGO_PKG_VERSION")).len()).any(|w| w == format!("RIM v{}", env!("CARGO_PKG_VERSION")).as_bytes()));
+        assert!(
+            bytes
+                .windows(format!("RIM v{}", env!("CARGO_PKG_VERSION")).len())
+                .any(|w| w == format!("RIM v{}", env!("CARGO_PKG_VERSION")).as_bytes())
+        );
         let mut r = Editor::with_path(piece_tree::Document::new(""), None);
         r.global_opts.shada = "'10,<50,s10,!,%,f1".into();
-        assert!(r.shada_read_file(Some(path.to_str().unwrap()), WANT_INFO | WANT_MARKS | GET_OLDFILES | FORCEIT | MISSING_ERROR));
-        assert!(matches!(r.vars.borrow().get("FOO"), Some(Value::Str(s)) if &**s == "nvim-example"));
+        assert!(r.shada_read_file(
+            Some(path.to_str().unwrap()),
+            WANT_INFO | WANT_MARKS | GET_OLDFILES | FORCEIT | MISSING_ERROR
+        ));
+        assert!(
+            matches!(r.vars.borrow().get("FOO"), Some(Value::Str(s)) if &**s == "nvim-example")
+        );
         assert_eq!(r.regs.peek('a').map(|x| x.text.as_str()), Some("hello"));
-        assert_eq!(r.history.entries(HIST_CMD).iter().map(|h| h.text.as_str()).collect::<Vec<_>>(), ["echo hi"]);
-        assert_eq!(r.search_pat.as_ref().map(|p| p.pat.as_str()), Some("searchpat"));
+        assert_eq!(
+            r.history
+                .entries(HIST_CMD)
+                .iter()
+                .map(|h| h.text.as_str())
+                .collect::<Vec<_>>(),
+            ["echo hi"]
+        );
+        assert_eq!(
+            r.search_pat.as_ref().map(|p| p.pat.as_str()),
+            Some("searchpat")
+        );
         assert_eq!(r.sub_pat.as_ref().map(|p| p.pat.as_str()), Some("x"));
         assert!(matches!(r.sub_raw.as_ref(), Some((raw, _, _)) if raw == "y"));
         let _ = fs::remove_dir_all(&dir);
@@ -2593,12 +3388,20 @@ mod tests {
         e.shada_auto = true;
         e.do_cmdline(Some("let g:FOO = 'at-exit'".into()), false, false, false);
         for ev in ["VimLeavePre", "VimLeave"] {
-            let cmd = format!("autocmd {ev} * call writefile(['{ev}:' . filereadable('{}')], '{}', 'a')", shada.display(), mark.display());
+            let cmd = format!(
+                "autocmd {ev} * call writefile(['{ev}:' . filereadable('{}')], '{}', 'a')",
+                shada.display(),
+                mark.display()
+            );
             e.do_cmdline(Some(cmd), false, false, false);
         }
         e.getout();
         assert!(shada.exists());
-        let rows: Vec<String> = fs::read_to_string(&mark).unwrap().lines().map(str::to_string).collect();
+        let rows: Vec<String> = fs::read_to_string(&mark)
+            .unwrap()
+            .lines()
+            .map(str::to_string)
+            .collect();
         assert_eq!(rows, ["VimLeavePre:0", "VimLeave:1"]);
         let _ = fs::remove_dir_all(&dir);
     }
@@ -2612,6 +3415,9 @@ mod tests {
         assert_eq!(e.shada_filename(None), None);
         e.global_opts.shadafile = "bar.shada".into();
         assert_eq!(e.shada_filename(None), Some("bar.shada".into()));
-        assert_eq!(e.shada_filename(Some("explicit.shada")), Some("explicit.shada".into()));
+        assert_eq!(
+            e.shada_filename(Some("explicit.shada")),
+            Some("explicit.shada".into())
+        );
     }
 }

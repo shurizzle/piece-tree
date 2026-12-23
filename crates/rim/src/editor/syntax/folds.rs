@@ -33,12 +33,24 @@ impl FoldInfo {
     /// `empty`: the buffer has no line yet, so the first computation of `M.foldexpr` returns at once and nothing is scheduled (the
     /// edits that fill it do).
     pub(super) fn new(empty: bool) -> Self {
-        FoldInfo { levels: Vec::new(), levels0: Vec::new(), init_pending: !empty, on_bytes_range: None, foldupdate_range: None, insert_leave: false, changes: Vec::new(), tree: None }
+        FoldInfo {
+            levels: Vec::new(),
+            levels0: Vec::new(),
+            init_pending: !empty,
+            on_bytes_range: None,
+            foldupdate_range: None,
+            insert_leave: false,
+            changes: Vec::new(),
+            tree: None,
+        }
     }
 
     /// `FoldInfo:remove_range`: the levels of rows `srow..erow` (0-based) are gone.
     fn remove_range(&mut self, srow: i64, erow: i64) {
-        let (s, e) = (srow.max(0) as usize, (erow.max(0) as usize).min(self.levels.len()));
+        let (s, e) = (
+            srow.max(0) as usize,
+            (erow.max(0) as usize).min(self.levels.len()),
+        );
         if s < e {
             self.levels.drain(s..e);
         }
@@ -52,7 +64,8 @@ impl FoldInfo {
     fn add_range(&mut self, srow: i64, erow: i64) {
         let n = (erow - srow).max(0) as usize;
         let s = (srow.max(0) as usize).min(self.levels.len());
-        self.levels.splice(s..s, std::iter::repeat_n((-1, false), n));
+        self.levels
+            .splice(s..s, std::iter::repeat_n((-1, false), n));
         let s = (srow.max(0) as usize).min(self.levels0.len());
         self.levels0.splice(s..s, std::iter::repeat_n(-1, n));
     }
@@ -111,9 +124,20 @@ fn is_space(c: char) -> bool {
 
 /// `#trim!` of Neovim: the range of `node` without the blank lines and blanks the flags ask for, `None` when nothing is left of it.
 fn trim(text: &Text, node: Node, flags: [bool; 4]) -> Option<(i64, i64, i64, i64)> {
-    let [trim_start_lines, trim_start_cols, trim_end_lines, trim_end_cols] = flags;
-    let (mut start_row, mut start_col) = (node.start_position().row as i64, node.start_position().column as i64);
-    let (mut end_row, mut end_col) = (node.end_position().row as i64, node.end_position().column as i64);
+    let [
+        trim_start_lines,
+        trim_start_cols,
+        trim_end_lines,
+        trim_end_cols,
+    ] = flags;
+    let (mut start_row, mut start_col) = (
+        node.start_position().row as i64,
+        node.start_position().column as i64,
+    );
+    let (mut end_row, mut end_col) = (
+        node.end_position().row as i64,
+        node.end_position().column as i64,
+    );
     // The fold tree has a line break past the text.
     let r = node.byte_range();
     let end = r.end.min(text.len());
@@ -129,14 +153,19 @@ fn trim(text: &Text, node: Node, flags: [bool; 4]) -> Option<(i64, i64, i64, i64
             end_idx -= 1;
             end_row -= 1;
             // The last column of the line before, or 0 when the last line went.
-            end_col = if end_idx > 0 { lines[end_idx - 1].len() as i64 } else { 0 };
+            end_col = if end_idx > 0 {
+                lines[end_idx - 1].len() as i64
+            } else {
+                0
+            };
         }
     }
     if trim_end_cols {
         if end_idx == 0 {
             (end_row, end_col) = (start_row, start_col);
         } else {
-            end_col = lines[end_idx - 1].trim_end_matches(is_space).len() as i64 + if end_idx == 1 { start_col } else { 0 };
+            end_col = lines[end_idx - 1].trim_end_matches(is_space).len() as i64
+                + if end_idx == 1 { start_col } else { 0 };
         }
     }
     if trim_start_lines {
@@ -147,9 +176,11 @@ fn trim(text: &Text, node: Node, flags: [bool; 4]) -> Option<(i64, i64, i64, i64
         }
     }
     if trim_start_cols && let Some(l) = lines.get(start_idx - 1) {
-        start_col = if start_idx == 1 { start_col } else { 0 } + (l.len() - l.trim_start_matches(is_space).len()) as i64;
+        start_col = if start_idx == 1 { start_col } else { 0 }
+            + (l.len() - l.trim_start_matches(is_space).len()) as i64;
     }
-    (start_row < end_row || (start_row == end_row && start_col <= end_col)).then_some((start_row, start_col, end_row, end_col))
+    (start_row < end_row || (start_row == end_row && start_col <= end_col))
+        .then_some((start_row, start_col, end_row, end_col))
 }
 
 impl Syntax {
@@ -158,8 +189,21 @@ impl Syntax {
     #[cfg(test)]
     pub fn fold_levels(&mut self, text: &Text, minlines: i64, nestmax: i64) -> FoldLevels {
         let mut info = FoldInfo::new(false);
-        let Some(tree) = self.tree.clone() else { return vec![(0, false); text.line_count()] };
-        self.compute_folds_levels(&tree, &mut info, text, 0, text.line_count() as i64, FoldCfg { minlines, nestmax, fresh: false });
+        let Some(tree) = self.tree.clone() else {
+            return vec![(0, false); text.line_count()];
+        };
+        self.compute_folds_levels(
+            &tree,
+            &mut info,
+            text,
+            0,
+            text.line_count() as i64,
+            FoldCfg {
+                minlines,
+                nestmax,
+                fresh: false,
+            },
+        );
         if info.levels.is_empty() {
             return vec![(0, false); text.line_count()];
         }
@@ -168,17 +212,40 @@ impl Syntax {
 
     /// `on_bytes` of `_fold.lua`: the text from `start` (row, column) of extent `old` (rows, columns) became one of extent `new`.
     /// These are the splices the signs follow (`extmark_splice`), also when an undo or redo replays them.
-    pub(in crate::editor) fn fold_splice(&mut self, start: (usize, usize), old: (usize, usize), new: (usize, usize), by: crate::editor::sign::By) {
+    pub(in crate::editor) fn fold_splice(
+        &mut self,
+        start: (usize, usize),
+        old: (usize, usize),
+        new: (usize, usize),
+        by: crate::editor::sign::By,
+    ) {
         self.splice(start, old, new, by);
         if let Some(info) = self.fold.as_mut() {
-            info.on_bytes(start.0 as i64, start.1 as i64, (old.0 as i64, old.1 as i64), (new.0 as i64, new.1 as i64));
+            info.on_bytes(
+                start.0 as i64,
+                start.1 as i64,
+                (old.0 as i64, old.1 as i64),
+                (new.0 as i64, new.1 as i64),
+            );
         }
     }
 
     /// `compute_folds_levels` of `_fold.lua` for the rows `srow..erow` (0-based, `erow` exclusive: the lines `srow + 1..=erow`), after
     /// the tree is parsed. Rows outside it keep their levels.
-    pub(super) fn compute_folds_levels(&self, tree: &Tree, info: &mut FoldInfo, text: &Text, srow: i64, erow: i64, cfg: FoldCfg) {
-        let FoldCfg { minlines, nestmax, fresh } = cfg;
+    pub(super) fn compute_folds_levels(
+        &self,
+        tree: &Tree,
+        info: &mut FoldInfo,
+        text: &Text,
+        srow: i64,
+        erow: i64,
+        cfg: FoldCfg,
+    ) {
+        let FoldCfg {
+            minlines,
+            nestmax,
+            fresh,
+        } = cfg;
         // Not clamped to the buffer: the rows of `on_bytes_range` can end past it, and `_fold.lua` writes the levels of those rows too (an
         // undo that takes lines away leaves them in the cache, where the `foldUpdate` of the next step reads them before its splices).
         let erow = erow.max(0) as usize;
@@ -189,7 +256,9 @@ impl Syntax {
         if fresh {
             return;
         }
-        let Some(fold) = q.capture_index_for_name("fold") else { return };
+        let Some(fold) = q.capture_index_for_name("fold") else {
+            return;
+        };
         // Folds starting and ending on each line, from 1 (index 0: a fold that ended on the line before the first).
         let (mut enter, mut leave) = (vec![0i64; erow + 2], vec![0i64; erow + 2]);
         let (mut prev_start, mut prev_stop) = (-1, -1);
@@ -197,18 +266,43 @@ impl Syntax {
         // without it), so there is nothing to match; when that matters, fold the layers too
         let mut cursor = QueryCursor::new();
         // Collect folds starting from srow - 1, because the folds that end at srow - 1 are subtracted from the level of srow - 1.
-        cursor.set_point_range(Point { row: srow.saturating_sub(1), column: 0 }..Point { row: erow, column: 0 });
+        cursor.set_point_range(
+            Point {
+                row: srow.saturating_sub(1),
+                column: 0,
+            }..Point {
+                row: erow,
+                column: 0,
+            },
+        );
         let mut it = cursor.matches(q, tree.root_node(), Nodes(text));
         while let Some(m) = it.next() {
-            let nodes: Vec<Node> = m.captures().iter().filter(|c| c.index == fold).map(|c| c.node).collect();
+            let nodes: Vec<Node> = m
+                .captures()
+                .iter()
+                .filter(|c| c.index == fold)
+                .map(|c| c.node)
+                .collect();
             let Some(first) = nodes.first() else { continue };
-            let (mut start, mut stop, mut stop_col) = (first.start_position().row as i64, first.end_position().row as i64, first.end_position().column as i64);
+            let (mut start, mut stop, mut stop_col) = (
+                first.start_position().row as i64,
+                first.end_position().row as i64,
+                first.end_position().column as i64,
+            );
             if nodes.len() > 1 {
                 let last = nodes[nodes.len() - 1];
-                (stop, stop_col) = (last.end_position().row as i64, last.end_position().column as i64);
+                (stop, stop_col) = (
+                    last.end_position().row as i64,
+                    last.end_position().column as i64,
+                );
             } else {
-                for p in q.general_predicates(m.pattern_index).iter().filter(|p| &*p.operator == "trim!") {
-                    if !matches!(p.args.first(), Some(QueryPredicateArg::Capture(c)) if *c == fold) {
+                for p in q
+                    .general_predicates(m.pattern_index)
+                    .iter()
+                    .filter(|p| &*p.operator == "trim!")
+                {
+                    if !matches!(p.args.first(), Some(QueryPredicateArg::Capture(c)) if *c == fold)
+                    {
                         continue;
                     }
                     let flag = |i: usize| matches!(p.args.get(i), Some(QueryPredicateArg::String(s)) if &**s == "1");
@@ -266,7 +360,12 @@ impl Syntax {
 
     /// The first half of what `_fold.lua` does when the tree is parsed: the `on_bytes` callback (`work`: its rows) works the levels of its rows
     /// out; returns the rows `foldupdate` is called for.
-    pub(super) fn fold_parse_work(&mut self, text: &Text, work: Option<(i64, i64)>, cfg: FoldCfg) -> Option<(i64, i64)> {
+    pub(super) fn fold_parse_work(
+        &mut self,
+        text: &Text,
+        work: Option<(i64, i64)>,
+        cfg: FoldCfg,
+    ) -> Option<(i64, i64)> {
         let mut info = self.fold.take()?;
         let tree = self.tree.clone();
         let done = tree.as_ref().and_then(|tree| {
@@ -282,7 +381,9 @@ impl Syntax {
     /// parse changed are worked out; returns the rows `foldupdate` is called for after each of them.
     pub(super) fn fold_parse_changes(&mut self, text: &Text, cfg: FoldCfg) -> Vec<(i64, i64)> {
         let FoldCfg { minlines, .. } = cfg;
-        let Some(mut info) = self.fold.take() else { return Vec::new() };
+        let Some(mut info) = self.fold.take() else {
+            return Vec::new();
+        };
         let mut updates = Vec::new();
         let max_erow = text.line_count() as i64;
         if let Some(tree) = self.tree.clone() {

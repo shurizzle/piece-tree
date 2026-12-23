@@ -29,7 +29,9 @@ pub(super) struct CmdWin {
 impl Editor {
     /// `cmdwin_in_curtab`: a window of the current tab page shows the buffer of the command-line window.
     pub(super) fn cmdwin_in_curtab(&self) -> bool {
-        self.cmdwin.as_ref().is_some_and(|c| self.win_list().iter().any(|&w| self.win_buf(w) == c.buf))
+        self.cmdwin
+            .as_ref()
+            .is_some_and(|c| self.win_list().iter().any(|&w| self.win_buf(w) == c.buf))
     }
 
     /// `bt_cmdwin(curbuf)`.
@@ -57,9 +59,17 @@ impl Editor {
         if self.win.id == caller {
             return;
         }
-        let hist = self.history.list(if kind == ':' { super::cmdhist::HIST_CMD } else { super::cmdhist::HIST_SEARCH });
+        let hist = self.history.list(if kind == ':' {
+            super::cmdhist::HIST_CMD
+        } else {
+            super::cmdhist::HIST_SEARCH
+        });
         // `fill_history`: one line for each entry that is not empty, a line break in an entry is a NUL.
-        let mut lines: Vec<String> = hist.iter().filter(|h| !h.text.is_empty()).map(|h| h.text.replace('\n', "\0")).collect();
+        let mut lines: Vec<String> = hist
+            .iter()
+            .filter(|h| !h.text.is_empty())
+            .map(|h| h.text.replace('\n', "\0"))
+            .collect();
         lines.push(typed.replace('\n', "\0"));
         let stc = format!("%#NonText#{kind}");
         self.command(&format!("setlocal buftype=nofile bufhidden=wipe noswapfile buflisted nofoldenable noscrollbind statuscolumn={stc}"));
@@ -77,7 +87,11 @@ impl Editor {
             self.command("nnoremap <buffer> <Tab> a<C-X><C-V>");
         }
         let buf = self.buf.id;
-        self.cmdwin = Some(CmdWin { kind, buf, caller_win: caller });
+        self.cmdwin = Some(CmdWin {
+            kind,
+            buf,
+            caller_win: caller,
+        });
         self.autocmd_register_native(EVENT_WINCLOSED, buf, NativeAu::CmdwinWinClosed);
         self.autocmd_register_native(EVENT_BUFWINLEAVE, buf, NativeAu::CmdwinBufWinLeave);
         let t = kind.to_string();
@@ -102,8 +116,13 @@ impl Editor {
     /// The buffer-local `WinClosed` autocommand of `cmdwin.lua`: when window `closing` was the last one of the command-line window,
     /// it is cleaned up and the autocommand goes (true).
     pub(super) fn cmdwin_win_closed(&mut self, closing: usize) -> bool {
-        let Some(b) = self.cmdwin.as_ref().map(|c| c.buf) else { return false };
-        let ids: Vec<usize> = (0..self.tabs.len()).flat_map(|t| self.tab_win_list(t)).chain(self.win_list()).collect();
+        let Some(b) = self.cmdwin.as_ref().map(|c| c.buf) else {
+            return false;
+        };
+        let ids: Vec<usize> = (0..self.tabs.len())
+            .flat_map(|t| self.tab_win_list(t))
+            .chain(self.win_list())
+            .collect();
         if ids.iter().any(|&w| w != closing && self.win_buf(w) == b) {
             return false;
         }
@@ -127,9 +146,13 @@ impl Editor {
         if !self.in_cmdwin_buf() {
             return false;
         }
-        let ctrl_c = key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
+        let ctrl_c =
+            key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
         let enter = key.code == KeyCode::Enter && key.modifiers.is_empty();
-        if !matches!(self.mode, Mode::Normal | Mode::Insert) || !self.pending.is_empty() || !(enter || ctrl_c) {
+        if !matches!(self.mode, Mode::Normal | Mode::Insert)
+            || !self.pending.is_empty()
+            || !(enter || ctrl_c)
+        {
             return false;
         }
         let insert = self.mode != Mode::Normal;
@@ -155,7 +178,11 @@ impl Editor {
             keys.extend(text_keys(&s));
         } else {
             // In Normal mode a cursor on the last char is after it.
-            let col = if !insert && line.get(col..).is_none_or(|s| s.chars().count() <= 1) { line.len() } else { col };
+            let col = if !insert && line.get(col..).is_none_or(|s| s.chars().count() <= 1) {
+                line.len()
+            } else {
+                col
+            };
             let mut s = String::new();
             for ch in line.chars() {
                 if ch.is_ascii_control() || matches!(ch, '"' | '\\') || !ch.is_ascii() {
@@ -171,7 +198,9 @@ impl Editor {
         }
         keys.push(KeyCode::Enter.into());
         // `nvim_feedkeys(keys, 'nt', ..)`: at the end of the typeahead, not mapped, typed.
-        self.scripts.feedq.extend(keys.into_iter().map(|k| (k, true, true)));
+        self.scripts
+            .feedq
+            .extend(keys.into_iter().map(|k| (k, true, true)));
         true
     }
 
@@ -180,7 +209,9 @@ impl Editor {
     pub(super) fn cmdline_open_cmdwin(&mut self) -> bool {
         let secret = self.input_line.as_ref().is_some_and(|i| i.secret);
         let kind = self.cmdline_type().filter(|t| matches!(t, ':' | '/' | '?'));
-        let Some(kind) = kind.filter(|_| self.scripts.textlock == 0 && !secret && !self.cmdwin_in_curtab()) else {
+        let Some(kind) =
+            kind.filter(|_| self.scripts.textlock == 0 && !secret && !self.cmdwin_in_curtab())
+        else {
             self.beep_flush();
             return true;
         };
@@ -211,7 +242,11 @@ impl Editor {
         let insert_range = kind == ':' && matches!(self.mode, Mode::Visual(_));
         // The new window shows another buffer: Visual mode ends (`win_enter` with another buffer).
         self.end_visual_mode();
-        if insert_range { self.open_cmdwin(kind, "'<,'>", 4) } else { self.open_cmdwin(kind, "", 0) }
+        if insert_range {
+            self.open_cmdwin(kind, "'<,'>", 4)
+        } else {
+            self.open_cmdwin(kind, "", 0)
+        }
     }
 
     /// `check_text_or_curbuf_locked`: the text is locked (`E565`), or `FileChangedRO` runs and another buffer may not be

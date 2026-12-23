@@ -2,8 +2,8 @@
 //! the part of `change.c` `open_line` they use to break a line with its comment leader.
 
 use super::comments::{option_parts, split_part};
-use super::replace::Replace;
 use super::ex::{Addr, Base, LineRange};
+use super::replace::Replace;
 use super::script::Value;
 use super::{Editor, Kind, Mode, Pos, flp, graphemes, render::str_width};
 
@@ -29,7 +29,9 @@ fn char_at(line: &str, col: usize) -> Option<char> {
 
 /// `WHITECHAR`: a blank that is not followed by a composing char (one that joins its cluster).
 fn white_char_at(line: &str, col: usize) -> bool {
-    let Some(c) = char_at(line, col) else { return false };
+    let Some(c) = char_at(line, col) else {
+        return false;
+    };
     if !is_white(c) {
         return false;
     }
@@ -44,7 +46,11 @@ impl Editor {
         let mut tw = self.buf.opts.textwidth.max(0) as usize;
         let wm = self.buf.opts.wrapmargin;
         if self.buf.opts.textwidth == 0 && wm != 0 {
-            let w = if self.win.width == usize::MAX { 80 } else { self.win.width } as i64;
+            let w = if self.win.width == usize::MAX {
+                80
+            } else {
+                self.win.width
+            } as i64;
             let mut t = w - wm - self.fdc_count() as i64 - self.win.scwidth as i64;
             if self.win.opts.number || self.win.opts.relativenumber {
                 t -= 8;
@@ -53,7 +59,11 @@ impl Editor {
         }
         if force && tw == 0 {
             // `w_view_width`: the window without its gutters; 80 when no frame was laid out.
-            let w = if self.win.width == usize::MAX { 80 } else { self.win.width };
+            let w = if self.win.width == usize::MAX {
+                80
+            } else {
+                self.win.width
+            };
             tw = (w.saturating_sub(1)).min(79);
         }
         tw
@@ -81,7 +91,9 @@ impl Editor {
             && (self.replacing != Some(Replace::Normal) || self.gchar_cursor().is_none())
             && (!on_insstart
                 || ((!self.has_format_option('l') || self.ins_start_textlen <= tw)
-                    && (!fo_ins_blank || (self.ins_start_blank_vcol != usize::MAX && self.ins_start_blank_vcol <= tw))));
+                    && (!fo_ins_blank
+                        || (self.ins_start_blank_vcol != usize::MAX
+                            && self.ins_start_blank_vcol <= tw))));
         if !ok {
             return;
         }
@@ -95,7 +107,14 @@ impl Editor {
     ///
     /// `flags` has `INSCHAR_FORMAT`, `INSCHAR_DO_COM`, `INSCHAR_COM_LIST`; `c` is the char about to be inserted (`'\0'` for
     /// formatting only). `second_indent` is -1 when it is not given (numbered list).
-    pub(super) fn internal_format(&mut self, textwidth: usize, mut second_indent: i64, flags: u8, format_only: bool, c: char) {
+    pub(super) fn internal_format(
+        &mut self,
+        textwidth: usize,
+        mut second_indent: i64,
+        flags: u8,
+        format_only: bool,
+        c: char,
+    ) {
         let fo_ins_blank = self.has_format_option('b');
         let fo_multibyte = self.has_format_option('m');
         let fo_rigor_tw = self.has_format_option(']');
@@ -106,11 +125,18 @@ impl Editor {
         let mut old_indent = self.old_indent.unwrap_or(0) as i64;
         let mut redraw = false;
         // Without 'autoindent' a blank under the cursor must not be deleted: Neovim swaps it for an 'x' while it breaks the line.
-        let x_cursor = !self.buf.opts.autoindent && self.replacing != Some(Replace::Virtual) && char_at(&self.buf.doc.text().line(self.win.line), self.win.col).is_some_and(is_white);
+        let x_cursor = !self.buf.opts.autoindent
+            && self.replacing != Some(Replace::Virtual)
+            && char_at(&self.buf.doc.text().line(self.win.line), self.win.col)
+                .is_some_and(is_white);
 
         while !self.interrupted {
             let line = self.buf.doc.text().line(self.win.line).into_owned();
-            let cur = if x_cursor { Some('x') } else { char_at(&line, self.win.col) };
+            let cur = if x_cursor {
+                Some('x')
+            } else {
+                char_at(&line, self.win.col)
+            };
             let ch = if c != '\0' { c } else { cur.unwrap_or('\0') };
             let virtcol = self.nolist_virtcol() + if ch == '\0' { 0 } else { cell_w(ch) };
             if virtcol <= textwidth {
@@ -124,7 +150,14 @@ impl Editor {
             }
 
             // Don't break until after the comment leader.
-            let leader = if do_comments { self.get_leader_len(&line, false, true) } else { super::comments::Leader { len: 0, flags: None } };
+            let leader = if do_comments {
+                self.get_leader_len(&line, false, true)
+            } else {
+                super::comments::Leader {
+                    len: 0,
+                    flags: None,
+                }
+            };
             let leader_bytes = leader.len;
             let leader_cols = graphemes::count(&line[..leader_bytes]);
             if leader_bytes == 0 {
@@ -204,7 +237,8 @@ impl Editor {
                     if self.win.col <= wantcol {
                         break;
                     }
-                } else if (cc as u32 >= 0x100 || !utf_allow_break_before(cc as u32)) && fo_multibyte {
+                } else if (cc as u32 >= 0x100 || !utf_allow_break_before(cc as u32)) && fo_multibyte
+                {
                     // Break after or before a multi-byte character.
                     if self.win.col != startcol {
                         if self.win.col < leader_cols {
@@ -287,7 +321,8 @@ impl Editor {
                 // `replace_offset`: how many chars after the break sit on the replace stack above the blanks it removes.
                 let lb = self.buf.doc.text().line(self.win.line).into_owned();
                 let nchars = self.line_chars(self.win.line);
-                let end_byte = graphemes::byte_of(&lb, end_foundcol.saturating_sub(1).min(nchars)) + 1;
+                let end_byte =
+                    graphemes::byte_of(&lb, end_foundcol.saturating_sub(1).min(nchars)) + 1;
                 let entry_byte = graphemes::byte_of(&lb, startcol.min(nchars));
                 self.replace_offset = entry_byte.saturating_sub(end_byte);
             }
@@ -300,7 +335,9 @@ impl Editor {
             loop {
                 let line = self.buf.doc.text().line(self.win.line).into_owned();
                 match char_at(&line, self.win.col) {
-                    Some(cc) if is_white(cc) && (!fo_white_par || self.win.col < startcol) => self.win.col += 1,
+                    Some(cc) if is_white(cc) && (!fo_white_par || self.win.col < startcol) => {
+                        self.win.col += 1
+                    }
                     _ => break,
                 }
             }
@@ -313,7 +350,9 @@ impl Editor {
                 let nchars = self.line_chars(self.win.line);
                 let b_after = graphemes::byte_of(&ln, self.win.col.min(nchars));
                 let b_entry = graphemes::byte_of(&ln, entry_col.min(nchars));
-                let n = b_entry.saturating_sub(b_after).min(ln.len().saturating_sub(b_after));
+                let n = b_entry
+                    .saturating_sub(b_after)
+                    .min(ln.len().saturating_sub(b_after));
                 saved_text = ln[b_after..b_after + n].to_string();
                 self.win.col = entry_col;
                 if !fo_white_par {
@@ -348,7 +387,8 @@ impl Editor {
             if first_line {
                 if !com_list {
                     if second_indent < 0 && self.has_format_option('n') {
-                        second_indent = self.get_number_indent_ctx(self.win.line.wrapping_sub(1), true);
+                        second_indent =
+                            self.get_number_indent_ctx(self.win.line.wrapping_sub(1), true);
                     }
                     if second_indent >= 0 {
                         let si = second_indent as usize;
@@ -391,14 +431,23 @@ impl Editor {
 
     /// `open_line(FORWARD, ...)` in Virtual Replace mode for a wrap: the rest of the line goes on the replace stack, the
     /// new line's indent replaces the next line (or an appended empty one), and the wrapped text is typed over it.
-    fn vreplace_open_line(&mut self, do_comments: bool, second_line_indent: i64, com_list: bool) -> (String, usize, bool) {
+    fn vreplace_open_line(
+        &mut self,
+        do_comments: bool,
+        second_line_indent: i64,
+        com_list: bool,
+    ) -> (String, usize, bool) {
         let line_no = self.win.line;
         let line = self.buf.doc.text().line(line_no).into_owned();
         let split = graphemes::byte_of(&line, self.win.col);
         let rest = line[split..].to_string();
         let saved_indent = self.indent_of(line_no);
         let ai = self.buf.opts.autoindent;
-        let mut newindent = if ai { self.buf.opts.indent_width(&saved_indent) } else { 0 };
+        let mut newindent = if ai {
+            self.buf.opts.indent_width(&saved_indent)
+        } else {
+            0
+        };
         if ai && newindent == 0 && !com_list && second_line_indent > 0 {
             newindent = second_line_indent as usize;
         }
@@ -406,7 +455,16 @@ impl Editor {
         let line_white = self.linewhite(line_no as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent;
-        let (prefix, leader_len, _) = self.comment_prefix(line_no, &line[..split], split, newindent, do_comments, false, true, after_code);
+        let (prefix, leader_len, _) = self.comment_prefix(
+            line_no,
+            &line[..split],
+            split,
+            newindent,
+            do_comments,
+            false,
+            true,
+            after_code,
+        );
         // A line break replaces the rest of the line: push it twice (BS over NL expects that) and the rest of the line.
         self.replace_push_nul();
         self.replace_push_nul();
@@ -419,7 +477,10 @@ impl Editor {
         }
         let has_next = line_no + 1 < self.orig_line_count;
         if has_next {
-            if self.ins_start.is_none_or(|(il, _)| line_no + 1 >= il + self.vr_lines_changed) {
+            if self
+                .ins_start
+                .is_none_or(|(il, _)| line_no + 1 >= il + self.vr_lines_changed)
+            {
                 self.u_save_lines(line_no + 1, line_no + 1);
                 self.vr_lines_changed += 1;
             }
@@ -459,7 +520,17 @@ impl Editor {
     /// `split` the cursor byte, `newindent` the indent to start with. Returns the prefix, the leader's bytes (without the
     /// indent it lost) and whether a leader was put.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn comment_prefix(&self, line_no: usize, saved: &str, split: usize, mut newindent: usize, do_comments: bool, backward: bool, p_extra: bool, after_code: bool) -> (String, usize, usize) {
+    pub(super) fn comment_prefix(
+        &self,
+        line_no: usize,
+        saved: &str,
+        split: usize,
+        mut newindent: usize,
+        do_comments: bool,
+        backward: bool,
+        p_extra: bool,
+        after_code: bool,
+    ) -> (String, usize, usize) {
         let mut leader_text = String::new();
         let mut extra_space = false;
         let mut newindent_override: Option<usize> = None;
@@ -475,7 +546,10 @@ impl Editor {
                     let l2 = self.get_leader_len(&full[cs..], false, true);
                     if l2.len != 0 {
                         let before = &full[..cs];
-                        let spaces: String = before.chars().map(|c| if c == ' ' || c == '\t' { c } else { ' ' }).collect();
+                        let spaces: String = before
+                            .chars()
+                            .map(|c| if c == ' ' || c == '\t' { c } else { ' ' })
+                            .collect();
                         adjusted = Some(format!("{spaces}{}", &full[cs..]));
                         lead.len = l2.len + cs;
                         lead.flags = l2.flags;
@@ -486,7 +560,10 @@ impl Editor {
             if lead.len > 0 {
                 let com = self.buf.opts.comments.clone();
                 let parts = option_parts(&com);
-                if let Some(idx) = lead.flags.and_then(|f| parts.iter().position(|(s, _)| *s == f)) {
+                if let Some(idx) = lead
+                    .flags
+                    .and_then(|f| parts.iter().position(|(s, _)| *s == f))
+                {
                     let flags_part = split_part(&parts[idx].1).0;
                     let mut require_blank = false;
                     let mut lead_repl: Option<String> = None;
@@ -509,7 +586,10 @@ impl Editor {
                             while k < flags_part.len() && flags_part[k].is_ascii_digit() {
                                 k += 1;
                             }
-                            let v: i64 = std::str::from_utf8(&flags_part[start..k]).ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+                            let v: i64 = std::str::from_utf8(&flags_part[start..k])
+                                .ok()
+                                .and_then(|s| s.parse().ok())
+                                .unwrap_or(0);
                             off = if neg { -v } else { v };
                             continue;
                         }
@@ -528,8 +608,14 @@ impl Editor {
                                 }
                                 let middle_idx = if b == b's' { idx + 1 } else { idx };
                                 let end_idx = middle_idx + 1;
-                                let middle = parts.get(middle_idx).and_then(|(_, p)| split_part(p).1).unwrap_or_default();
-                                let end = parts.get(end_idx).and_then(|(_, p)| split_part(p).1).unwrap_or_default();
+                                let middle = parts
+                                    .get(middle_idx)
+                                    .and_then(|(_, p)| split_part(p).1)
+                                    .unwrap_or_default();
+                                let end = parts
+                                    .get(end_idx)
+                                    .and_then(|(_, p)| split_part(p).1)
+                                    .unwrap_or_default();
                                 if b == b's' {
                                     require_blank = false;
                                 }
@@ -542,11 +628,19 @@ impl Editor {
                                 }
                                 if lead_len > 0 {
                                     if b == b's' {
-                                        lead_repl = Some(String::from_utf8_lossy(&middle).into_owned());
+                                        lead_repl =
+                                            Some(String::from_utf8_lossy(&middle).into_owned());
                                     }
-                                    let last = saved.as_bytes().get(lead_len - 1).copied().unwrap_or(0);
+                                    let last =
+                                        saved.as_bytes().get(lead_len - 1).copied().unwrap_or(0);
                                     let last_white = matches!(last, b' ' | b'\t');
-                                    if !last_white && ((if p_extra { split == lead_len } else { saved.len() == lead_len }) || require_blank) {
+                                    if !last_white
+                                        && ((if p_extra {
+                                            split == lead_len
+                                        } else {
+                                            saved.len() == lead_len
+                                        }) || require_blank)
+                                    {
                                         extra_space = true;
                                     }
                                 }
@@ -555,7 +649,10 @@ impl Editor {
                             b'e' => {
                                 if backward {
                                     // `O` on the end of a comment inserts the middle leader and a space.
-                                    lead_repl = parts.get(idx.wrapping_sub(1)).and_then(|(_, p)| split_part(p).1).map(|v| String::from_utf8_lossy(&v).into_owned());
+                                    lead_repl = parts
+                                        .get(idx.wrapping_sub(1))
+                                        .and_then(|(_, p)| split_part(p).1)
+                                        .map(|v| String::from_utf8_lossy(&v).into_owned());
                                     extra_space = true;
                                 } else {
                                     comment_end = Some(skip_white_byte(saved));
@@ -627,7 +724,8 @@ impl Editor {
                                 }
                             }
                             let leader_s: String = lc.iter().collect();
-                            let leading: String = leader_s.chars().take_while(|c| is_white(*c)).collect();
+                            let leading: String =
+                                leader_s.chars().take_while(|c| is_white(*c)).collect();
                             // Recompute the indent, it may have changed (only with 'autoindent').
                             if self.buf.opts.autoindent {
                                 newindent_override = Some(self.buf.opts.indent_width(&leading));
@@ -661,7 +759,9 @@ impl Editor {
             }
         }
         let saved = adjusted.as_deref().unwrap_or(saved0);
-        if self.buf.opts.autoindent && comment_end.is_some_and(|p| saved.as_bytes().get(p..p + 2) == Some(b"*/")) {
+        if self.buf.opts.autoindent
+            && comment_end.is_some_and(|p| saved.as_bytes().get(p..p + 2) == Some(b"*/"))
+        {
             // We finished a C comment: line up with the line that started it.
             let text = self.buf.doc.text();
             let end_off = text.line_to_offset(line_no) + comment_end.unwrap_or(0);
@@ -685,7 +785,11 @@ impl Editor {
             }
         }
         let stripped: String = leader_chars.into_iter().collect();
-        let indent_str = if newindent > 0 { self.buf.opts.indent(newindent) } else { String::new() };
+        let indent_str = if newindent > 0 {
+            self.buf.opts.indent(newindent)
+        } else {
+            String::new()
+        };
         let prefix = format!("{indent_str}{stripped}");
 
         (prefix, stripped.len(), indent_str.len())
@@ -693,7 +797,14 @@ impl Editor {
 
     /// The `open_line(FORWARD, ...)` of a wrap: split the current line at the cursor, with the comment leader and indent
     /// of the top line on the new one. Returns the new line text, its cursor column and whether a comment leader was put.
-    fn format_open_line(&mut self, do_comments: bool, keep_trail: bool, com_list: bool, second_line_indent: i64, _split_col: usize) -> (String, usize, bool) {
+    fn format_open_line(
+        &mut self,
+        do_comments: bool,
+        keep_trail: bool,
+        com_list: bool,
+        second_line_indent: i64,
+        _split_col: usize,
+    ) -> (String, usize, bool) {
         let line_no = self.win.line;
         let line = self.buf.doc.text().line(line_no).into_owned();
         let split = graphemes::byte_of(&line, self.win.col);
@@ -705,7 +816,11 @@ impl Editor {
         let p_extra = &line[rest_start..];
         let saved_indent = self.indent_of(line_no);
         let ai = self.buf.opts.autoindent;
-        let mut newindent = if ai { self.buf.opts.indent_width(&saved_indent) } else { 0 };
+        let mut newindent = if ai {
+            self.buf.opts.indent_width(&saved_indent)
+        } else {
+            0
+        };
         if ai && newindent == 0 && !com_list && second_line_indent > 0 {
             newindent = second_line_indent as usize;
         }
@@ -714,7 +829,16 @@ impl Editor {
         let line_white = self.linewhite(line_no as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent;
-        let (prefix, stripped_len, indent_len) = self.comment_prefix(line_no, saved, split, newindent, do_comments, false, true, after_code);
+        let (prefix, stripped_len, indent_len) = self.comment_prefix(
+            line_no,
+            saved,
+            split,
+            newindent,
+            do_comments,
+            false,
+            true,
+            after_code,
+        );
         let newcol = graphemes::count(&prefix);
         let _ = saved;
 
@@ -729,7 +853,10 @@ impl Editor {
             }
         }
         self.marks_split = true;
-        self.edit_replace(line_start + split..line_start + rest_start, &format!("\n{prefix}"));
+        self.edit_replace(
+            line_start + split..line_start + rest_start,
+            &format!("\n{prefix}"),
+        );
         self.marks_split = false;
         if replace_normal {
             for _ in 0..prefix.len() {
@@ -752,10 +879,19 @@ impl Editor {
     }
 
     /// `set_indent`'s correction of `saved_cursor` in `indent.c`: the cursor on the line keeps its place after the indent.
-    pub(super) fn adjust_saved_cursor_indent(&mut self, line: usize, old_len: usize, new_len: usize) {
-        if let Some(mut mk) = self.saved_cursor && mk.line == line {
+    pub(super) fn adjust_saved_cursor_indent(
+        &mut self,
+        line: usize,
+        old_len: usize,
+        new_len: usize,
+    ) {
+        if let Some(mut mk) = self.saved_cursor
+            && mk.line == line
+        {
             if mk.col >= old_len {
-                mk.col = mk.col.saturating_add_signed(new_len as isize - old_len as isize);
+                mk.col = mk
+                    .col
+                    .saturating_add_signed(new_len as isize - old_len as isize);
             } else if mk.col >= new_len {
                 mk.col = new_len;
             }
@@ -800,7 +936,13 @@ impl Editor {
         if self.has_format_option('n') && self.get_number_indent(line) > 0 {
             return true;
         }
-        !self.same_leader(line - 1, leader_len, leader_flags, next_leader_len, next_leader_flags)
+        !self.same_leader(
+            line - 1,
+            leader_len,
+            leader_flags,
+            next_leader_len,
+            next_leader_flags,
+        )
     }
 
     /// `auto_format`: when `'formatoptions'` has `a`, format from the cursor line to the end of the paragraph, keeping the
@@ -836,14 +978,22 @@ impl Editor {
             }
         }
         // Skip when the user just typed whitespace in the middle of the line; the next non-blank formats then.
-        if !old.is_empty() && !trailblank && !wasatend && pos.1 > 0 && (matches!(self.mode, Mode::Insert) || self.formatting) {
+        if !old.is_empty()
+            && !trailblank
+            && !wasatend
+            && pos.1 > 0
+            && (matches!(self.mode, Mode::Insert) || self.formatting)
+        {
             let line = self.buf.doc.text().line(pos.0).into_owned();
             if white_char_at(&line, pos.1 - 1) {
                 return;
             }
         }
         // With `c` in 'formatoptions' and `t` missing: only format comments.
-        if self.has_format_option('c') && !self.has_format_option('t') && self.get_leader_len(&old, false, true).len == 0 {
+        if self.has_format_option('c')
+            && !self.has_format_option('t')
+            && self.get_leader_len(&old, false, true).len == 0
+        {
             return;
         }
         // May start formatting in the previous line, so that after `x` a word moves back up if it fits now.
@@ -855,7 +1005,11 @@ impl Editor {
         }
         // Format and restore the cursor, which the edits move along (`saved_cursor`).
         let byte_col = self.line_byte(pos.0, pos.1.min(self.line_chars(pos.0)));
-        self.saved_cursor = Some(crate::editor::buffers::Mark { line: pos.0, col: byte_col, coladd: 0 });
+        self.saved_cursor = Some(crate::editor::buffers::Mark {
+            line: pos.0,
+            col: byte_col,
+            coladd: 0,
+        });
         self.format_lines(-1, false);
         if let Some(mk) = self.saved_cursor.take() {
             let ins = matches!(self.mode, Mode::Insert) || self.formatting;
@@ -869,7 +1023,11 @@ impl Editor {
                 let b = line.floor_char_boundary(mk.col.min(line.len()));
                 let c = graphemes::col_of(&line, b);
                 let n = self.line_chars(mk.line);
-                self.win.col = if ins { c.min(n) } else { c.min(n.saturating_sub(1)) };
+                self.win.col = if ins {
+                    c.min(n)
+                } else {
+                    c.min(n.saturating_sub(1))
+                };
             }
         }
         // Insert mode: a space after the cursor keeps the paragraph going when `w` is set and the line was broken there.
@@ -903,7 +1061,11 @@ impl Editor {
             self.did_add_space = false;
             return;
         }
-        let c = if end_insert { ' ' } else { char_at(&line, self.win.col + 1).unwrap_or('\0') };
+        let c = if end_insert {
+            ' '
+        } else {
+            char_at(&line, self.win.col + 1).unwrap_or('\0')
+        };
         if c != '\0' {
             let off = self.offset();
             let len = self.cluster_len((self.win.line, self.win.col));
@@ -955,7 +1117,9 @@ impl Editor {
         };
         let id = flp::id(&self.buf.opts.formatlistpat);
         let rest = &l[lead.min(l.len())..];
-        let Some((_, end)) = flp::find(id, rest) else { return -1 };
+        let Some((_, end)) = flp::find(id, rest) else {
+            return -1;
+        };
         if end >= rest.len() {
             return -1;
         }
@@ -979,13 +1143,27 @@ impl Editor {
         }
         let (mut col, mut idx): (usize, usize) = (0, 0);
         let inl = self.inline_of(line);
-        for c in graphemes::cells(&s, 0, 0, graphemes::Tabs { inl: &inl, ..self.buf.opts.tabs() }, self.wrap_w(), usize::MAX) {
+        for c in graphemes::cells(
+            &s,
+            0,
+            0,
+            graphemes::Tabs {
+                inl: &inl,
+                ..self.buf.opts.tabs()
+            },
+            self.wrap_w(),
+            usize::MAX,
+        ) {
             if col > wcol {
                 break;
             }
             (col, idx) = (c.end(), idx + 1);
         }
-        if col > wcol { idx.saturating_sub(1) } else { idx }
+        if col > wcol {
+            idx.saturating_sub(1)
+        } else {
+            idx
+        }
     }
 
     /// `op_format` for `gq`/`gw`/Visual `gq`, before the operator runs. `keep_cursor` is `gw`.
@@ -1014,8 +1192,14 @@ impl Editor {
         let fex = self.buf.opts.formatexpr.clone();
         self.set_vim_var_nr("lnum", lnum0 as i64 + 1);
         self.set_vim_var_nr("count", count);
-        let ch = if c == '\0' { String::new() } else { c.to_string() };
-        self.vim_vars.borrow_mut().insert("char".into(), Value::Str(ch.as_str().into()));
+        let ch = if c == '\0' {
+            String::new()
+        } else {
+            c.to_string()
+        };
+        self.vim_vars
+            .borrow_mut()
+            .insert("char".into(), Value::Str(ch.as_str().into()));
         let saved_calls = std::mem::take(&mut self.scripts.calls);
         if insecure {
             self.scripts.sandbox += 1;
@@ -1025,7 +1209,9 @@ impl Editor {
             self.scripts.sandbox -= 1;
         }
         self.scripts.calls = saved_calls;
-        self.vim_vars.borrow_mut().insert("char".into(), Value::Str("".into()));
+        self.vim_vars
+            .borrow_mut()
+            .insert("char".into(), Value::Str("".into()));
         match r {
             Ok(v) => self.to_int(&v).unwrap_or_else(|m| {
                 self.error(m);
@@ -1048,8 +1234,14 @@ impl Editor {
 
     fn op_formatprg(&mut self, a: Pos, end_line: usize, cmd: &str) {
         let range = LineRange {
-            first: Addr { base: Base::Line(a.0 + 1), offset: 0 },
-            last: Some(Addr { base: Base::Line(end_line + 1), offset: 0 }),
+            first: Addr {
+                base: Base::Line(a.0 + 1),
+                offset: 0,
+            },
+            last: Some(Addr {
+                base: Base::Line(end_line + 1),
+                offset: 0,
+            }),
             semi: false,
         };
         let _ = self.filter(Some(&range), cmd);
@@ -1078,7 +1270,9 @@ impl Editor {
         }
         // `beginline(BL_WHITE | BL_FIX)`.
         let line = self.win.line.min(self.line_count() - 1);
-        let col = self.first_non_blank(line).min(self.line_chars(line).saturating_sub(1));
+        let col = self
+            .first_non_blank(line)
+            .min(self.line_chars(line).saturating_sub(1));
         (self.win.line, self.win.col) = (line, col);
         self.win.want_set = true;
         let delta = self.line_count() as i64 - old_count;
@@ -1095,7 +1289,14 @@ impl Editor {
 
     fn fmt_check_par(&self, line: usize, do_comments: bool) -> (bool, usize, Option<usize>) {
         let ptr = self.buf.doc.text().line(line);
-        let lead = if do_comments { self.get_leader_len(&ptr, false, true) } else { super::comments::Leader { len: 0, flags: None } };
+        let lead = if do_comments {
+            self.get_leader_len(&ptr, false, true)
+        } else {
+            super::comments::Leader {
+                len: 0,
+                flags: None,
+            }
+        };
         let mut end_flag = false;
         if let Some(f) = lead.flags {
             let com = self.buf.opts.comments.as_bytes();
@@ -1117,10 +1318,19 @@ impl Editor {
 
     fn ends_in_white_line(&self, line: usize) -> bool {
         let l = self.buf.doc.text().line(line);
-        l.as_bytes().last().is_some_and(|&b| b == b' ' || b == b'\t')
+        l.as_bytes()
+            .last()
+            .is_some_and(|&b| b == b' ' || b == b'\t')
     }
 
-    fn same_leader(&self, lnum: usize, l1: usize, f1: Option<usize>, l2: usize, f2: Option<usize>) -> bool {
+    fn same_leader(
+        &self,
+        lnum: usize,
+        l1: usize,
+        f1: Option<usize>,
+        l2: usize,
+        f2: Option<usize>,
+    ) -> bool {
         if l1 == 0 {
             return l2 == 0;
         }
@@ -1279,7 +1489,13 @@ impl Editor {
                     }
                 }
                 if lnum as usize >= self.line_count().saturating_sub(1)
-                    || !self.same_leader(lnum as usize, leader_len, leader_flags, next_leader_len, next_leader_flags)
+                    || !self.same_leader(
+                        lnum as usize,
+                        leader_len,
+                        leader_flags,
+                        next_leader_len,
+                        next_leader_flags,
+                    )
                 {
                     let next_is_line_comment = next_leader_flags.is_some_and(|f| {
                         let com = self.buf.opts.comments.as_bytes();
@@ -1363,7 +1579,10 @@ impl Editor {
                     lnum -= 1;
                     self.win.line = lnum as usize;
                     // `do_join(..., setmark = false)`: `'[` and `']` stay.
-                    let marks = (self.buf.marks.get(&'[').copied(), self.buf.marks.get(&']').copied());
+                    let marks = (
+                        self.buf.marks.get(&'[').copied(),
+                        self.buf.marks.get(&']').copied(),
+                    );
                     self.join(1, true);
                     for (k, m) in [('[', marks.0), (']', marks.1)] {
                         match m {
@@ -1372,7 +1591,8 @@ impl Editor {
                         };
                     }
                     first_par_line = false;
-                    force_format = self.str_cells(&self.buf.doc.text().line(self.win.line), 0) > max_len;
+                    force_format =
+                        self.str_cells(&self.buf.doc.text().line(self.win.line), 0) > max_len;
                 }
             }
             count -= 1;
@@ -1384,10 +1604,11 @@ impl Editor {
 /// `utf_allow_break_before`: punctuation that cannot start a line.
 fn utf_allow_break_before(cc: u32) -> bool {
     const PUNCT: &[u32] = &[
-        '!' as u32, '%' as u32, ')' as u32, ',' as u32, ':' as u32, ';' as u32, '>' as u32, '?' as u32, ']' as u32,
-        '}' as u32, 0x2019, 0x201d, 0x2020, 0x2021, 0x2026, 0x2030, 0x2031, 0x203c, 0x2047, 0x2048, 0x2049, 0x2103, 0x2109,
-        0x3001, 0x3002, 0x3009, 0x300b, 0x300d, 0x300f, 0x3011, 0x3015, 0x3017, 0x3019, 0x301b, 0xff01, 0xff09, 0xff0c,
-        0xff0e, 0xff1a, 0xff1b, 0xff1f, 0xff3d, 0xff5d,
+        '!' as u32, '%' as u32, ')' as u32, ',' as u32, ':' as u32, ';' as u32, '>' as u32,
+        '?' as u32, ']' as u32, '}' as u32, 0x2019, 0x201d, 0x2020, 0x2021, 0x2026, 0x2030, 0x2031,
+        0x203c, 0x2047, 0x2048, 0x2049, 0x2103, 0x2109, 0x3001, 0x3002, 0x3009, 0x300b, 0x300d,
+        0x300f, 0x3011, 0x3015, 0x3017, 0x3019, 0x301b, 0xff01, 0xff09, 0xff0c, 0xff0e, 0xff1a,
+        0xff1b, 0xff1f, 0xff3d, 0xff5d,
     ];
     !PUNCT.contains(&cc)
 }
@@ -1395,8 +1616,8 @@ fn utf_allow_break_before(cc: u32) -> bool {
 /// `utf_allow_break_after`: punctuation that cannot end a line.
 fn utf_allow_break_after(cc: u32) -> bool {
     const PUNCT: &[u32] = &[
-        '(' as u32, '<' as u32, '[' as u32, '`' as u32, '{' as u32, 0x2018, 0x201c, 0x3008, 0x300a, 0x300c, 0x300e,
-        0x3010, 0x3014, 0x3016, 0x3018, 0x301a, 0xff08, 0xff3b, 0xff5b,
+        '(' as u32, '<' as u32, '[' as u32, '`' as u32, '{' as u32, 0x2018, 0x201c, 0x3008, 0x300a,
+        0x300c, 0x300e, 0x3010, 0x3014, 0x3016, 0x3018, 0x301a, 0xff08, 0xff3b, 0xff5b,
     ];
     !PUNCT.contains(&cc)
 }

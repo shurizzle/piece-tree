@@ -33,15 +33,24 @@ impl Editor {
     /// `atom_cmd_start` of a toplevel frame: the first command of an action opens it at the state before it.
     fn atom_cmd_start(&mut self) {
         if self.atom.is_none() {
-            self.atom = Some(Origin { buf: self.buf.id, pos: (self.win.line, self.win.col), tick: self.buf.changedtick });
+            self.atom = Some(Origin {
+                buf: self.buf.id,
+                pos: (self.win.line, self.win.col),
+                tick: self.buf.changedtick,
+            });
         }
     }
 
     /// `atom_cmd_end` of a toplevel frame: the action is resolved when no key of a mapping or `:normal` waits
     /// (`typebuf_typed`), no operator is pending, Visual mode is off and Insert mode will not resume (`restart_edit`).
     fn atom_cmd_end(&mut self) {
-        let typebuf_typed = !self.tb.iter().any(|t| t.mapped) && !(self.rest_mapped && !self.rest.is_empty());
-        if typebuf_typed && self.mode == Mode::Normal && self.pending.is_empty() && self.insert_one.is_none() {
+        let typebuf_typed =
+            !self.tb.iter().any(|t| t.mapped) && !(self.rest_mapped && !self.rest.is_empty());
+        if typebuf_typed
+            && self.mode == Mode::Normal
+            && self.pending.is_empty()
+            && self.insert_one.is_none()
+        {
             self.atom = None;
         }
     }
@@ -53,6 +62,8 @@ impl Editor {
 
     /// `atom_origin_pos`: where the action began when it is still in progress in this buffer and nothing changed it yet.
     pub(super) fn atom_origin_pos(&self) -> Option<(usize, usize)> {
-        self.atom.filter(|o| o.buf == self.buf.id && o.tick == self.buf.changedtick).map(|o| o.pos)
+        self.atom
+            .filter(|o| o.buf == self.buf.id && o.tick == self.buf.changedtick)
+            .map(|o| o.pos)
     }
 }
