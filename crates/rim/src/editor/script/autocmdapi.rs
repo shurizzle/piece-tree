@@ -53,7 +53,7 @@ pub(in crate::editor) fn opts(
                 api_bool(k, v)?;
                 true
             }
-            "Integer" | "Buffer" => matches!(v, Value::Int(_)),
+            "Integer" | "Buffer" | "Window" | "Tabpage" => matches!(v, Value::Int(_)),
             "String" => matches!(v, Value::Str(_)),
             _ => true,
         };

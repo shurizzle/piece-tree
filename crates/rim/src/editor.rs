@@ -67,6 +67,7 @@ mod motion;
 mod mouse;
 mod objects;
 mod opfunc;
+mod optinfo;
 mod options;
 mod parse;
 mod popup;
@@ -951,7 +952,7 @@ pub struct Editor {
     /// `:set background` was used: the colors of `Normal` do not change it (`option_was_set`).
     bg_was_set: bool,
     /// Where each option was last set (the script and the line), for `:verbose set`.
-    opt_last_set: std::collections::HashMap<(String, bool), (usize, usize)>,
+    pub(super) opt_last_set: std::collections::HashMap<(String, bool), (usize, usize)>,
     /// The scope of the `:set` that runs.
     set_scope: options::Scope,
     /// The options a `:setglobal` set, with their old values: their `OptionSet` waits for the local values to be back.
@@ -1957,6 +1958,10 @@ impl Editor {
     pub fn set_shadafile(&mut self, file: String) {
         self.global_opts.shadafile = file;
         self.buf.opts.shadafile = self.global_opts.shadafile.clone();
+        // `-i` sets the option: `was_set`, script id 0.
+        self.opt_last_set
+            .insert(("shadafile".into(), false), (0, 0));
+        self.opt_last_set.insert(("shadafile".into(), true), (0, 0));
     }
 
     /// Tells the next `render` that input is waiting, so it does not parse the syntax tree: the parse is the cost of an edit in a big

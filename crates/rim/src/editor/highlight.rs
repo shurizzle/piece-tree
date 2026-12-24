@@ -139,6 +139,46 @@ const HL_UNDERCURL: u32 = 0x10;
 const HL_STANDOUT: u32 = 0x40;
 const HL_STRIKETHROUGH: u32 = 0x80;
 const HL_NOCOMBINE: u32 = 0x400;
+pub(in crate::editor) const HL_FG_INDEXED: u32 = 0x1000;
+pub(in crate::editor) const HL_BG_INDEXED: u32 = 0x0800;
+pub(in crate::editor) const HL_DEFAULT: u32 = 0x2000;
+pub(in crate::editor) const HL_GLOBAL: u32 = 0x4000;
+
+/// `HlAttrs`: what `dict2hlattrs` builds and `syn_attr2entry` gives back. The terminal colors are plus one (0 is none).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::editor) struct HlAttrs {
+    pub rgb_ae: u32,
+    pub cterm_ae: u32,
+    pub rgb_fg: i32,
+    pub rgb_bg: i32,
+    pub rgb_sp: i32,
+    pub cterm_fg: i32,
+    pub cterm_bg: i32,
+    pub blend: i32,
+}
+
+impl HlAttrs {
+    /// `HLATTRS_INIT`.
+    pub const INIT: HlAttrs = HlAttrs {
+        rgb_ae: 0,
+        cterm_ae: 0,
+        rgb_fg: -1,
+        rgb_bg: -1,
+        rgb_sp: -1,
+        cterm_fg: 0,
+        cterm_bg: 0,
+        blend: -1,
+    };
+}
+
+/// `ColorItem` of `ns_hls`: a group as `nvim_set_hl()` defined it in a namespace other than 0. `attrs` is `None` for a link
+/// (`attr_id` -1).
+#[derive(Clone, Debug)]
+struct NsItem {
+    attrs: Option<HlAttrs>,
+    link: usize,
+    is_default: bool,
+}
 
 /// `hl_name_table` and `hl_attr_table`: the names of the `cterm=` and `gui=` values and what they mean.
 const ATTR_NAMES: [(&str, u32); 18] = [
@@ -231,6 +271,8 @@ struct HlGroup {
     blend: i32,
     /// The group `@a.b` is a part of, `@a`.
     parent: usize,
+    /// `sg_attr` has `HL_DEFAULT`: `nvim_set_hl()` with `default` gave the attributes, until `:highlight` sets them again.
+    api_default: bool,
 }
 
 impl HlGroup {
@@ -259,6 +301,7 @@ impl HlGroup {
             sp_idx: IDX_NONE,
             blend: -1,
             parent,
+            api_default: false,
         }
     }
 
@@ -294,6 +337,24 @@ impl HlGroup {
             || self.bg_idx != IDX_NONE
             || self.sp_idx != IDX_NONE
             || self.blend != -1
+            || self.api_default
+    }
+
+    /// `syn_attr2entry(sg_attr)`.
+    fn attrs(&self) -> HlAttrs {
+        if !self.has_attr() {
+            return HlAttrs::INIT;
+        }
+        HlAttrs {
+            rgb_ae: self.gui | if self.api_default { HL_DEFAULT } else { 0 },
+            cterm_ae: self.cterm,
+            rgb_fg: self.rgb_fg,
+            rgb_bg: self.rgb_bg,
+            rgb_sp: self.rgb_sp,
+            cterm_fg: self.cterm_fg,
+            cterm_bg: self.cterm_bg,
+            blend: self.blend,
+        }
     }
 
     /// `hl_has_settings`.
@@ -460,6 +521,9 @@ pub struct Highlights {
     verbose_out: Vec<String>,
     /// Counts the changes, for the caches of what was drawn with them.
     generation: u64,
+    /// `ns_hls`: the groups `nvim_set_hl()` defined in namespaces other than 0, by namespace and group number.
+    // shortcut: drawing never uses them (no `nvim_set_hl_ns()`, `nvim_win_set_hl_ns()`), when those are ported
+    ns_hls: HashMap<(i64, usize), NsItem>,
 }
 
 impl Default for Highlights {
@@ -489,6 +553,7 @@ impl Highlights {
             filter: None,
             verbose_out: Vec::new(),
             generation: 0,
+            ns_hls: HashMap::new(),
         };
         // The numbers Neovim has given at the start: a group with a parent comes after it.
         for name in GROUPS {
@@ -714,26 +779,41 @@ impl Highlights {
         self.groups.len()
     }
 
-    /// `hlgroup2dict` in the global namespace: the definition of group `id` as `nvim_get_hl()` gives it, `None` for a group
-    /// made but never set.
+    /// `hlgroup2dict`: the definition of group `id` in namespace `ns` as `nvim_get_hl()` gives it, `None` for a group
+    /// that was never set there.
     pub(in crate::editor) fn hlgroup2dict(
         &self,
+        ns: i64,
         id: usize,
     ) -> Option<super::script::value::DictMap> {
         use super::script::value::Value;
         let g = &self.groups[id - 1];
-        if g.cleared && g.set == 0 {
-            return None;
-        }
+        let (link, attr) = if ns == 0 {
+            if g.cleared && g.set == 0 {
+                return None;
+            }
+            (g.link, g.attrs())
+        } else {
+            // `ns_get_hl` with `link` and then without: a default definition gives way to the one `:highlight` made.
+            let it = self.ns_hls.get(&(ns, id))?;
+            if it.is_default && g.set != 0 {
+                return None;
+            }
+            match it.attrs {
+                Some(a) => (0, a),
+                None => (it.link, HlAttrs::INIT),
+            }
+        };
         let mut d = super::script::value::DictMap::new();
-        if g.link > 0 {
+        if attr.rgb_ae & HL_DEFAULT != 0 {
+            d.insert("default".into(), Value::Bool(true));
+        }
+        if link > 0 {
             d.insert(
                 "link".into(),
-                Value::Str(self.groups[g.link - 1].name.as_str().into()),
+                Value::Str(self.groups[link - 1].name.as_str().into()),
             );
         }
-        // `syn_attr2entry(sg_attr)`: a group with no attribute of its own has the empty entry.
-        let own = g.has_attr();
         let flags = |d: &mut super::script::value::DictMap, mask: u32| {
             let mut put = |k: &str, on: bool| {
                 if on {
@@ -760,30 +840,155 @@ impl Highlights {
             put("overline", mask & 0x20000 != 0);
             put("nocombine", mask & HL_NOCOMBINE != 0);
         };
-        if own {
-            flags(&mut d, g.gui);
-            for (k, c) in [("fg", g.rgb_fg), ("bg", g.rgb_bg), ("sp", g.rgb_sp)] {
-                if c != -1 {
-                    d.insert(k.into(), Value::Int(c.into()));
-                }
-            }
-            if g.blend > -1 {
-                d.insert("blend".into(), Value::Int(g.blend.into()));
+        // `hlattrs2dict` with `use_rgb`, then without.
+        flags(&mut d, attr.rgb_ae);
+        for (k, c) in [
+            ("fg", attr.rgb_fg),
+            ("bg", attr.rgb_bg),
+            ("sp", attr.rgb_sp),
+        ] {
+            if c != -1 {
+                d.insert(k.into(), Value::Int(c.into()));
             }
         }
+        for (k, f) in [("fg_indexed", HL_FG_INDEXED), ("bg_indexed", HL_BG_INDEXED)] {
+            if attr.rgb_ae & f != 0 {
+                d.insert(k.into(), Value::Bool(true));
+            }
+        }
+        if attr.blend > -1 {
+            d.insert("blend".into(), Value::Int(attr.blend.into()));
+        }
         let mut cterm = super::script::value::DictMap::new();
-        if own {
-            flags(&mut cterm, g.cterm);
-            for (k, c) in [("ctermfg", g.cterm_fg), ("ctermbg", g.cterm_bg)] {
-                if c != 0 {
-                    d.insert(k.into(), Value::Int((c - 1).into()));
-                }
+        flags(&mut cterm, attr.cterm_ae);
+        for (k, c) in [("ctermfg", attr.cterm_fg), ("ctermbg", attr.cterm_bg)] {
+            if c != 0 {
+                d.insert(k.into(), Value::Int((c - 1).into()));
             }
         }
         if !cterm.is_empty() {
             d.insert("cterm".into(), Value::dict(cterm));
         }
         Some(d)
+    }
+
+    /// `hl_ns_get_attrs` for the `update` of `nvim_set_hl()`: what group `id` has in namespace `ns`, the final group of
+    /// its links in namespace 0; `None` when that is nothing.
+    // shortcut: a link in a namespace other than 0 is not followed, when drawing uses the namespaces
+    pub(in crate::editor) fn ns_get_attrs(&self, ns: i64, id: usize) -> Option<HlAttrs> {
+        let a = if ns == 0 {
+            self.groups[self.final_id(id) - 1].attrs()
+        } else {
+            self.ns_hls.get(&(ns, id))?.attrs?
+        };
+        (a != HlAttrs::INIT || ns != 0).then_some(a)
+    }
+
+    /// `name_to_ctermcolor`: the terminal color of a name, -1 for none.
+    pub(in crate::editor) fn name_to_ctermcolor(name: &str) -> i32 {
+        CTERM_COLORS
+            .iter()
+            .rev()
+            .find(|(n, _)| n.eq_ignore_ascii_case(name))
+            .map_or(-1, |c| c.1)
+    }
+
+    /// `name_to_color`: the RGB color of a name, -1 for none.
+    pub(in crate::editor) fn rgb_of_name(&self, name: &str) -> i32 {
+        self.name_to_color(name).0
+    }
+
+    /// `ns_hl_def`: `nvim_set_hl()` sets group `id` in namespace `ns`. `names` are the `fg`, `bg` and `sp` given: `None` when
+    /// not given, `Some("")` when not a name.
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::editor) fn ns_hl_def(
+        &mut self,
+        ns: i64,
+        id: usize,
+        attrs: HlAttrs,
+        link: i32,
+        force: bool,
+        update: bool,
+        names: [Option<&str>; 3],
+        sctx: (usize, usize),
+    ) {
+        let is_default = attrs.rgb_ae & HL_DEFAULT != 0;
+        let link = usize::try_from(link).unwrap_or(0);
+        if ns != 0 {
+            if is_default && self.ns_hls.contains_key(&(ns, id)) {
+                return;
+            }
+            let it = NsItem {
+                attrs: (link == 0).then_some(attrs),
+                link,
+                is_default,
+            };
+            self.ns_hls.insert((ns, id), it);
+            return;
+        }
+        // `set_hl_group`.
+        let idx = id - 1;
+        if is_default && self.groups[idx].has_settings(true) && !force {
+            return;
+        }
+        let old_link = self.groups[idx].link;
+        let vals = [attrs.rgb_fg, attrs.rgb_bg, attrs.rgb_sp];
+        let mut idxs = [None; 3];
+        for (j, name) in names.iter().enumerate() {
+            idxs[j] = match name {
+                Some(_) if vals[j] < 0 => Some(IDX_NONE),
+                Some(n) if !n.is_empty() => Some(self.name_to_color(n).1),
+                Some(_) => Some(IDX_HEX),
+                None if !update => Some(IDX_NONE),
+                // The color indices of the group linked to, so that what is inherited still shows in `:highlight`.
+                None if old_link > 0 && vals[j] >= 0 => {
+                    let l = &self.groups[old_link - 1];
+                    let i = [l.fg_idx, l.bg_idx, l.sp_idx][j];
+                    Some(if i != IDX_NONE { i } else { IDX_HEX })
+                }
+                None => None,
+            };
+        }
+        let g = &mut self.groups[idx];
+        g.cleared = false;
+        if link > 0 {
+            g.link = link;
+            (g.script_sid, g.script_lnum) = sctx;
+            g.set |= SG_LINK;
+            if is_default {
+                g.deflink = link;
+                (g.deflink_sid, g.deflink_lnum) = sctx;
+            }
+        } else {
+            g.link = 0;
+        }
+        g.gui = attrs.rgb_ae & !HL_DEFAULT;
+        g.gui_given = true;
+        g.api_default = is_default;
+        (g.rgb_fg, g.rgb_bg, g.rgb_sp) = (attrs.rgb_fg, attrs.rgb_bg, attrs.rgb_sp);
+        for (dest, i) in [&mut g.fg_idx, &mut g.bg_idx, &mut g.sp_idx]
+            .into_iter()
+            .zip(idxs)
+        {
+            if let Some(i) = i {
+                *dest = i;
+            }
+        }
+        g.cterm = attrs.cterm_ae & !HL_DEFAULT;
+        g.cterm_bg = attrs.cterm_bg;
+        g.cterm_fg = attrs.cterm_fg;
+        g.cterm_bold = g.cterm & HL_BOLD != 0;
+        if attrs.blend != -1 {
+            g.blend = attrs.blend;
+        } else if !update {
+            g.blend = -1;
+        }
+        (g.script_sid, g.script_lnum) = sctx;
+        if g.name.eq_ignore_ascii_case("Normal") {
+            (self.cterm_normal_fg, self.cterm_normal_bg) = (g.cterm_fg, g.cterm_bg);
+            (self.normal_fg, self.normal_bg, self.normal_sp) = (g.rgb_fg, g.rgb_bg, g.rgb_sp);
+        }
+        self.generation += 1;
     }
 
     /// The name of group `id`.
@@ -1464,6 +1669,8 @@ impl Highlights {
                 }
                 let g = &mut self.groups[idx];
                 g.cleared = false;
+                // `set_hl_attr` makes `sg_attr` again, without `HL_DEFAULT`.
+                g.api_default = false;
                 // A group that was given settings is not a link.
                 if !init || g.set & SG_LINK == 0 {
                     g.link = 0;

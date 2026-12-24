@@ -5,6 +5,7 @@ use super::mapfuncs::fill_dict;
 use super::usercmd::{api_bool, api_err, find_buffer, keydict};
 use super::value::{DictMap, Value};
 use crate::editor::Editor;
+use crate::editor::highlight::HlAttrs;
 use crate::editor::mapping::{
     CMDLINE, INSERT, LANGMAP, MODE_MAP, MODE_MAP_BANG, MapTable, NORMAL, OP_PENDING, SELECT,
     TERMINAL, VISUAL,
@@ -129,7 +130,7 @@ pub(in crate::editor) fn f_nvim_exec2(e: &mut Editor, a: &[Value]) -> Value {
     Value::dict(d)
 }
 
-/// `nvim_get_hl({ns_id}, {opts})`: `ns_get_hl_defs`. rim has no `nvim_set_hl()`, so a namespace other than 0 defines nothing.
+/// `nvim_get_hl({ns_id}, {opts})`: `ns_get_hl_defs`.
 pub(in crate::editor) fn f_nvim_get_hl(e: &mut Editor, a: &[Value]) -> Value {
     use super::autocmdapi::{get, opts};
     let Value::Int(ns) = a[0] else {
@@ -183,14 +184,14 @@ pub(in crate::editor) fn f_nvim_get_hl(e: &mut Editor, a: &[Value]) -> Value {
         }
         let id = usize::try_from(id).unwrap_or(0);
         let id = if link { id } else { hl.final_id_pub(id) };
-        let d = if ns == 0 { hl.hlgroup2dict(id) } else { None };
+        let d = hl.hlgroup2dict(ns, id);
         return Value::dict(d.unwrap_or_default());
     }
     let mut rv = DictMap::new();
     let mut dups = Vec::new();
-    if ns == 0 {
+    {
         for i in 1..=hl.count() {
-            if let Some(d) = hl.hlgroup2dict(i) {
+            if let Some(d) = hl.hlgroup2dict(ns, i) {
                 let name = hl.name_of(if link { i } else { hl.final_id_pub(i) });
                 // Without `link` two groups can have one name: the API Dict keeps both, `object_to_vim` adds the first.
                 if rv.contains_key(name) {
@@ -207,4 +208,469 @@ pub(in crate::editor) fn f_nvim_get_hl(e: &mut Editor, a: &[Value]) -> Value {
         e.error(m);
     }
     Value::dict(rv)
+}
+
+/// The keys of `Dict(highlight)`, in the order of `keysets_defs.h`.
+const HIGHLIGHT_KEYS: [(&str, &str); 37] = [
+    ("altfont", "Boolean"),
+    ("blink", "Boolean"),
+    ("bold", "Boolean"),
+    ("conceal", "Boolean"),
+    ("dim", "Boolean"),
+    ("italic", "Boolean"),
+    ("nocombine", "Boolean"),
+    ("overline", "Boolean"),
+    ("reverse", "Boolean"),
+    ("standout", "Boolean"),
+    ("strikethrough", "Boolean"),
+    ("undercurl", "Boolean"),
+    ("underdashed", "Boolean"),
+    ("underdotted", "Boolean"),
+    ("underdouble", "Boolean"),
+    ("underline", "Boolean"),
+    ("default", "Boolean"),
+    ("cterm", "Dict"),
+    ("foreground", ""),
+    ("fg", ""),
+    ("background", ""),
+    ("bg", ""),
+    ("ctermfg", ""),
+    ("ctermbg", ""),
+    ("special", ""),
+    ("sp", ""),
+    ("link", "HLGroupID"),
+    ("link_global", "HLGroupID"),
+    ("fallback", "Boolean"),
+    ("blend", "Integer"),
+    ("fg_indexed", "Boolean"),
+    ("bg_indexed", "Boolean"),
+    ("force", "Boolean"),
+    ("update", "Boolean"),
+    ("url", "String"),
+    ("font", "String"),
+    ("", ""),
+];
+
+/// The attributes of `Dict(highlight)` and `Dict(highlight_cterm)` with their flags, in the order `dict2hlattrs` checks them.
+const HL_FLAGS: [(&str, u32); 16] = [
+    ("reverse", 0x01),
+    ("bold", 0x02),
+    ("italic", 0x04),
+    ("underline", 0x08),
+    ("undercurl", 0x10),
+    ("underdouble", 0x18),
+    ("underdotted", 0x20),
+    ("underdashed", 0x28),
+    ("standout", 0x40),
+    ("strikethrough", 0x80),
+    ("altfont", 0x100),
+    ("dim", 0x200),
+    ("blink", 0x8000),
+    ("conceal", 0x10000),
+    ("overline", 0x20000),
+    ("nocombine", 0x400),
+];
+
+/// `object_to_color`.
+fn object_to_color(e: &Editor, v: &Value, key: &str, rgb: bool) -> Result<i32, String> {
+    match v {
+        Value::Int(n) => Ok(*n as i32),
+        Value::Str(s) => {
+            if s.is_empty() || s.eq_ignore_ascii_case("NONE") {
+                return Ok(-1);
+            }
+            let c = if rgb {
+                e.hl_groups.rgb_of_name(s)
+            } else {
+                crate::editor::highlight::Highlights::name_to_ctermcolor(s)
+            };
+            if c < 0 {
+                return Err(format!("Invalid highlight color: '{s}'"));
+            }
+            Ok(c)
+        }
+        _ => Err(format!("Invalid '{key}': expected String or Integer")),
+    }
+}
+
+/// `object_to_hl_id`: the group a `link` names, made when it does not exist.
+fn object_to_hl_id(e: &mut Editor, v: &Value, what: &str) -> Result<i32, String> {
+    match v {
+        Value::Str(s) if s.is_empty() => Ok(0),
+        Value::Str(s) => {
+            let s = s.to_string();
+            e.hl_groups
+                .syn_check_group_pub(&s)
+                .map(|n| i32::try_from(n).unwrap_or(0))
+        }
+        Value::Int(n) => {
+            let ok = *n >= 1 && *n <= i64::try_from(e.hl_groups.count()).unwrap_or(0);
+            Ok(if ok { *n as i32 } else { 0 })
+        }
+        _ => Err(format!("Invalid 'hl_group': '{what}'")),
+    }
+}
+
+/// `dict2hlattrs` with `use_rgb`.
+fn dict2hlattrs(
+    e: &Editor,
+    o: &super::autocmdapi::Opts,
+    link_id: &mut i32,
+    links: (Option<i32>, Option<i32>),
+    base: Option<HlAttrs>,
+) -> Result<HlAttrs, String> {
+    use super::autocmdapi::{get, opts};
+    use crate::editor::highlight::{HL_BG_INDEXED, HL_DEFAULT, HL_FG_INDEXED, HL_GLOBAL};
+    let b = base.unwrap_or(HlAttrs::INIT);
+    let (mut fg, mut bg, mut sp) = (b.rgb_fg, b.rgb_bg, b.rgb_sp);
+    let mut ctermfg = if b.cterm_fg == 0 { -1 } else { b.cterm_fg - 1 };
+    let mut ctermbg = if b.cterm_bg == 0 { -1 } else { b.cterm_bg - 1 };
+    let mut blend = b.blend;
+    let mut mask = b.rgb_ae;
+    let mut cterm_mask = b.cterm_ae;
+    let mut cterm_given = false;
+    let flag = |k: &str| get(o, k).map(|v| api_bool(k, v).unwrap_or(false));
+    let indexed = [("fg_indexed", HL_FG_INDEXED), ("bg_indexed", HL_BG_INDEXED)];
+    let others = [("nocombine", 0x400), ("default", HL_DEFAULT)];
+    for (k, f) in HL_FLAGS[..15].iter().chain(&indexed).chain(&others) {
+        if let Some(on) = flag(k) {
+            let cmask = if f & 0x38 != 0 { 0x38 } else { *f };
+            if on {
+                mask = (mask & !cmask) | f;
+            } else if mask & cmask == *f {
+                mask &= !cmask;
+            }
+        }
+    }
+    let color = |pair: [&str; 2], rgb: bool, cur: i32| -> Result<i32, String> {
+        match pair.iter().find_map(|k| get(o, k).map(|v| (k, v))) {
+            Some((k, v)) => object_to_color(e, v, k, rgb),
+            None => Ok(cur),
+        }
+    };
+    fg = color(["fg", "foreground"], true, fg)?;
+    bg = color(["bg", "background"], true, bg)?;
+    sp = color(["sp", "special"], true, sp)?;
+    if let Some(Value::Int(n)) = get(o, "blend") {
+        if !(0..=100).contains(n) {
+            return Err("Invalid 'blend': out of range".into());
+        }
+        blend = *n as i32;
+    }
+    if let Some(l) = links.1 {
+        *link_id = l;
+        mask |= HL_GLOBAL;
+    } else if let Some(l) = links.0 {
+        *link_id = l;
+    }
+    if let Some(v) = get(o, "cterm") {
+        let c = if matches!(v, Value::List(_)) {
+            Vec::new()
+        } else {
+            let keys: Vec<(&str, &str)> = HL_FLAGS.iter().map(|f| (f.0, "Boolean")).collect();
+            opts(v, &keys, "nvim_set_hl", 3, "highlight_cterm")?
+        };
+        cterm_given = true;
+        cterm_mask = 0;
+        for (k, f) in HL_FLAGS {
+            if get(&c, k).is_some_and(|v| api_bool(k, v).unwrap_or(false)) {
+                if f & 0x38 != 0 {
+                    cterm_mask &= !0x38;
+                }
+                cterm_mask |= f;
+            }
+        }
+    }
+    if let Some(v) = get(o, "ctermfg") {
+        ctermfg = object_to_color(e, v, "ctermfg", false)?;
+    }
+    if let Some(v) = get(o, "ctermbg") {
+        ctermbg = object_to_color(e, v, "ctermbg", false)?;
+    }
+    if !cterm_given {
+        cterm_mask = mask;
+    }
+    let plus_one = |c: i32| {
+        if c == -1 {
+            0
+        } else {
+            i32::from((c + 1) as i16)
+        }
+    };
+    Ok(HlAttrs {
+        rgb_ae: mask,
+        cterm_ae: cterm_mask,
+        rgb_fg: fg,
+        rgb_bg: bg,
+        rgb_sp: sp,
+        cterm_fg: plus_one(ctermfg),
+        cterm_bg: plus_one(ctermbg),
+        blend,
+    })
+}
+
+/// `nvim_set_hl({ns_id}, {name}, {val})`.
+// shortcut: `font` is taken and dropped (rim draws no fonts), when a UI with fonts exists
+pub(in crate::editor) fn f_nvim_set_hl(e: &mut Editor, a: &[Value]) -> Value {
+    use super::autocmdapi::{get, opts};
+    let Value::Int(ns) = a[0] else {
+        return api_err(e, wrong(1, "nvim_set_hl", "Integer"));
+    };
+    let Value::Str(name) = &a[1] else {
+        return api_err(e, wrong(2, "nvim_set_hl", "String"));
+    };
+    let name = name.to_string();
+    let o = match opts(&a[2], &HIGHLIGHT_KEYS[..36], "nvim_set_hl", 3, "highlight") {
+        Ok(o) => o,
+        Err(m) => return api_err(e, m),
+    };
+    if let Some(v) = get(&o, "cterm")
+        && !matches!(v, Value::Dict(_))
+        && !matches!(v, Value::List(l) if l.borrow().is_empty())
+    {
+        let m = format!(
+            "Invalid 'cterm': expected Dict, got {}",
+            super::usercmd::api_type(v)
+        );
+        return api_err(e, m);
+    }
+    // The handler makes the groups of the links while it converts the Dict, before the call.
+    let mut links = (None, None);
+    for (k, v) in &o {
+        let slot = match k.as_str() {
+            "link" => &mut links.0,
+            "link_global" => &mut links.1,
+            _ => continue,
+        };
+        if matches!(v, Value::None) {
+            *slot = Some(0);
+            continue;
+        }
+        match object_to_hl_id(e, v, k) {
+            Ok(id) => *slot = Some(id),
+            Err(m) => return api_err(e, m),
+        }
+    }
+    // `syn_check_group` under `TRY_WRAP`: the error is the API's, `msg_source` comes before it all the same.
+    let hl_id = if name.is_empty() {
+        0
+    } else {
+        match e.hl_groups.syn_check_group_pub(&name) {
+            Ok(n) => n,
+            Err(m) => {
+                if m.starts_with("E5248") {
+                    e.msg_source();
+                }
+                return api_err(e, format!("Vim:{m}"));
+            }
+        }
+    };
+    if hl_id == 0 {
+        return Value::None;
+    }
+    if get(&o, "url").is_some() {
+        return api_err(e, "Invalid key: 'url'");
+    }
+    let flag = |k: &str| get(&o, k).is_some_and(|v| api_bool(k, v).unwrap_or(false));
+    let update = flag("update");
+    let base = if update {
+        e.hl_groups.ns_get_attrs(ns, hl_id)
+    } else {
+        None
+    };
+    let mut link_id = -1;
+    let attrs = match dict2hlattrs(e, &o, &mut link_id, links, base) {
+        Ok(a) => a,
+        Err(m) => return api_err(e, m),
+    };
+    let names = [
+        ["fg", "foreground"],
+        ["bg", "background"],
+        ["sp", "special"],
+    ]
+    .map(|p| {
+        p.iter().find_map(|k| get(&o, k)).map(|v| match v {
+            Value::Str(s) => s.to_string(),
+            _ => String::new(),
+        })
+    });
+    let sctx = e.current_sctx();
+    let force = flag("force");
+    e.hl_groups.ns_hl_def(
+        ns,
+        hl_id,
+        attrs,
+        link_id,
+        force,
+        update,
+        [0, 1, 2].map(|j| names[j].as_deref()),
+        sctx,
+    );
+    Value::None
+}
+
+/// `option_info_dict`. `flags` is `OPT_GLOBAL` (1), `OPT_LOCAL` (2) or 0 (the local value, else the global one).
+// shortcut: where an option was last set is kept per editor, not per buffer and window, when `:verbose set` needs it
+fn option_info_dict(e: &Editor, o: &crate::editor::options::OptInfo, flags: u8) -> Value {
+    use crate::editor::options::OptDef;
+    let mut d = DictMap::new();
+    let s = |v: &str| Value::Str(v.into());
+    d.insert("name".into(), s(o.name));
+    d.insert("shortname".into(), s(o.short));
+    d.insert("scope".into(), s(o.scope));
+    d.insert("global_local".into(), Value::Bool(o.global_local));
+    d.insert("commalist".into(), Value::Bool(o.commalist));
+    d.insert("flaglist".into(), Value::Bool(o.flaglist));
+    let int = |n: usize| i64::try_from(n).unwrap_or(0);
+    // `SID_LUA` (-8): what `_defaults.lua` set at startup.
+    let lua =
+        matches!(o.name, "grepprg" | "grepformat") && crate::editor::options::grep_set_by_lua();
+    let last = |local: bool| {
+        let c = e.opt_last_set.get(&(o.name.to_string(), local));
+        c.map(|&(s, l)| (int(s), int(l)))
+            .or_else(|| lua.then_some((-8, 0)))
+    };
+    let (global, local) = (last(false), last(true));
+    d.insert(
+        "was_set".into(),
+        Value::Bool(global.is_some() || local.is_some()),
+    );
+    let mut ctx = (0, 0);
+    if flags == 1 {
+        ctx = global.unwrap_or_default();
+    } else {
+        if o.scope == "buf" || o.scope == "win" {
+            ctx = local.unwrap_or_default();
+        }
+        if flags != 2 && ctx.0 == 0 {
+            ctx = global.unwrap_or_default();
+        }
+    }
+    d.insert("last_set_sid".into(), Value::Int(ctx.0));
+    d.insert("last_set_linenr".into(), Value::Int(ctx.1));
+    d.insert("last_set_chan".into(), Value::Int(0));
+    d.insert("type".into(), s(o.ty));
+    let def = match o.default {
+        OptDef::Bool(b) => Value::Bool(b),
+        OptDef::Num(n) => Value::Int(n),
+        OptDef::Str(v) => s(v),
+        // shortcut: the environment's defaults rim has no option for are empty, when rim has those options
+        OptDef::Dyn => match crate::editor::options::Options::default().lookup(o.name) {
+            Some(Value::Int(n)) if o.ty == "string" => Value::Str(n.to_string().into()),
+            Some(v) => v,
+            None => s(""),
+        },
+    };
+    d.insert("default".into(), def);
+    d.insert("allows_duplicates".into(), Value::Bool(o.allows_duplicates));
+    Value::dict(d)
+}
+
+/// `nvim_get_all_options_info()`.
+pub(in crate::editor) fn f_nvim_get_all_options_info(e: &mut Editor, _: &[Value]) -> Value {
+    let mut d = DictMap::new();
+    for o in crate::editor::optinfo::OPTINFO {
+        d.insert(o.name.into(), option_info_dict(e, o, 1));
+    }
+    Value::dict(d)
+}
+
+/// `nvim_get_option_info({name})` (deprecated): `get_option_info` with `OPT_GLOBAL`.
+pub(in crate::editor) fn f_nvim_get_option_info(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Str(name) = &a[0] else {
+        return api_err(e, wrong(1, "nvim_get_option_info", "String"));
+    };
+    match crate::editor::options::find_info(name) {
+        Some(o) => option_info_dict(e, o, 1),
+        None => api_err(e, format!("Invalid option (not found): '{name}'")),
+    }
+}
+
+/// `nvim_get_option_info2({name}, {opts})`: `validate_option_value_args` without `tab`, then `get_option_info`.
+pub(in crate::editor) fn f_nvim_get_option_info2(e: &mut Editor, a: &[Value]) -> Value {
+    use super::autocmdapi::{get, opts};
+    let Value::Str(name) = &a[0] else {
+        return api_err(e, wrong(1, "nvim_get_option_info2", "String"));
+    };
+    let o = match opts(
+        &a[1],
+        &[
+            ("scope", "String"),
+            ("win", "Window"),
+            ("buf", "Buffer"),
+            ("tab", "Tabpage"),
+            ("filetype", "String"),
+            ("operation", "String"),
+            ("dry_run", "Boolean"),
+        ],
+        "nvim_get_option_info2",
+        2,
+        "option",
+    ) {
+        Ok(o) => o,
+        Err(m) => return api_err(e, m),
+    };
+    let has = |k: &str| get(&o, k).is_some();
+    let con = |a: &str, b: &str| {
+        let b = if b.contains(' ') {
+            b.to_string()
+        } else {
+            format!("'{b}'")
+        };
+        format!("Conflict: '{a}' not allowed with {b}")
+    };
+    if has("filetype") && (has("scope") || has("buf") || has("win") || has("tab")) {
+        return api_err(e, con("filetype", "'scope', 'buf', 'win' or 'tab'"));
+    }
+    if has("tab") {
+        return api_err(e, con("tab", "this function"));
+    }
+    if has("win") && has("buf") {
+        return api_err(e, con("buf", "win"));
+    }
+    let mut flags = 0u8;
+    if let Some(Value::Str(sc)) = get(&o, "scope") {
+        match sc.as_ref() {
+            "local" => flags = 2,
+            "global" => flags = 1,
+            _ => return api_err(e, "Invalid 'scope': expected 'local' or 'global'"),
+        }
+    }
+    let mut scope = "global";
+    if let Some(Value::Int(w)) = get(&o, "win") {
+        scope = "win";
+        if let Err(m) = e.find_window_by_handle(*w) {
+            return api_err(e, m);
+        }
+    }
+    if let Some(Value::Int(b)) = get(&o, "buf") {
+        if has("scope") && flags == 1 {
+            return api_err(e, con("buf", "global scope"));
+        }
+        flags = 2;
+        scope = "buf";
+        if let Err(m) = find_buffer(e, *b) {
+            return api_err(e, m);
+        }
+    }
+    let Some(info) = crate::editor::options::find_info(name) else {
+        return api_err(e, format!("Unknown option '{name}'"));
+    };
+    if scope != "global" && info.scope != scope {
+        let global = if info.scope == "global" || info.global_local {
+            "global "
+        } else {
+            ""
+        };
+        let req = match info.scope {
+            "buf" => "buffer-local ",
+            "win" => "window-local ",
+            _ => "",
+        };
+        return api_err(
+            e,
+            format!("'{scope}' cannot be passed for {global}{req}option '{name}'"),
+        );
+    }
+    option_info_dict(e, info, flags)
 }

@@ -325,6 +325,18 @@ const FUNCS: &[Func] = &[
     func("nvim_get_hl", 2, 2, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_get_hl)
     }),
+    func("nvim_set_hl", 3, 3, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_set_hl)
+    }),
+    func("nvim_get_all_options_info", 0, 0, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_get_all_options_info)
+    }),
+    func("nvim_get_option_info", 1, 1, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_get_option_info)
+    }),
+    func("nvim_get_option_info2", 2, 2, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_get_option_info2)
+    }),
     func("nvim_exec2", 2, 2, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_exec2)
     }),

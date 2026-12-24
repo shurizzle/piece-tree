@@ -576,6 +576,10 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
         let mut defaults = crate::editor::options::Options::default();
         // The oracle runs Neovim with `-n`: `'updatecount'` is 0 until a case sets it.
         defaults.updatecount = 0;
+        // And with `-i NONE`: 'shadafile' was set (`was_set` of `nvim_get_option_info2()`).
+        for local in [false, true] {
+            e.opt_last_set.insert(("shadafile".into(), local), (0, 0));
+        }
         let win = crate::editor::options::WinOpts::load(&defaults, None, None);
         (e.buf.opts, e.global_opts, e.win.opts, e.win.all_opts) =
             (defaults.clone(), defaults, win.clone(), win);

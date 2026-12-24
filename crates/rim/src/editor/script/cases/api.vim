@@ -144,3 +144,113 @@ try | echo nvim_get_hl('x', {}) | catch | echo v:exception | endtry
 try | echo nvim_get_hl(0, 1) | catch | echo v:exception | endtry
 try | echo nvim_get_hl(0, {'name': 'a b'}) | catch | echo v:exception | endtry
 try | echo nvim_get_hl(0, {'name': ''}) | catch | echo v:exception | endtry
+"---
+call nvim_set_hl(0, 'SetA', {'fg': '#ff0000', 'bg': 'Blue', 'sp': 255, 'bold': v:true, 'underdouble': 1, 'blend': 40, 'ctermfg': 'Red', 'ctermbg': 4, 'fg_indexed': v:true})
+echo nvim_get_hl(0, {'name': 'SetA'})
+hi SetA
+call nvim_set_hl(0, 'SetA', {'italic': v:true, 'underdouble': v:false, 'update': v:true})
+echo nvim_get_hl(0, {'name': 'SetA'})
+hi SetA
+call nvim_set_hl(0, 'SetA', {'foreground': 'Green', 'special': 'Red', 'background': 3, 'update': v:true})
+echo nvim_get_hl(0, {'name': 'SetA'})
+call nvim_set_hl(0, 'SetA', {})
+echo nvim_get_hl(0, {'name': 'SetA'})
+hi SetA
+"---
+call nvim_set_hl(0, 'SetB', {'bold': 1, 'cterm': {'italic': v:true, 'underline': 1, 'undercurl': 1, 'nocombine': 1}})
+echo nvim_get_hl(0, {'name': 'SetB'})
+call nvim_set_hl(0, 'SetC', {'link': 'SetB'})
+echo nvim_get_hl(0, {'name': 'SetC'}) nvim_get_hl(0, {'name': 'SetC', 'link': v:false})
+hi SetC
+call nvim_set_hl(0, 'SetC', {'link': 'Comment', 'default': v:true})
+echo nvim_get_hl(0, {'name': 'SetC'})
+call nvim_set_hl(0, 'SetC', {'link': 'Comment', 'default': v:true, 'force': v:true})
+echo nvim_get_hl(0, {'name': 'SetC'})
+hi SetC
+hi clear SetC
+echo nvim_get_hl(0, {'name': 'SetC'})
+call nvim_set_hl(0, 'SetD', {'default': v:true, 'fg': 10})
+echo nvim_get_hl(0, {'name': 'SetD'})
+hi SetD
+hi SetD ctermfg=3
+echo nvim_get_hl(0, {'name': 'SetD'})
+call nvim_set_hl(0, 'SetE', {'link': 'NewTarget'})
+echo hlexists('NewTarget') nvim_get_hl(0, {'name': 'SetE'})
+call nvim_set_hl(0, 'SetF', {'link_global': 'SetB', 'bold': v:true})
+echo nvim_get_hl(0, {'name': 'SetF'})
+call nvim_set_hl(0, 'SetG', {'link': hlID('SetB'), 'dim': 1, 'blink': 1, 'conceal': 1, 'overline': 1, 'altfont': 1, 'standout': 1, 'strikethrough': 1, 'reverse': 1, 'bg_indexed': 1})
+echo nvim_get_hl(0, {'name': 'SetG'})
+call nvim_set_hl(0, 'SetG', {'dim': 1, 'blink': 1, 'conceal': 1, 'overline': 1, 'altfont': 1, 'standout': 1, 'strikethrough': 1, 'reverse': 1, 'bg_indexed': 1, 'underdashed': 1, 'fallback': 0, 'font': 'NONE'})
+echo nvim_get_hl(0, {'name': 'SetG'})
+hi SetG
+"---
+let ns = nvim_create_namespace('hlns')
+call nvim_set_hl(ns, 'NsA', {'fg': 1, 'italic': v:true})
+call nvim_set_hl(ns, 'NsB', {'link': 'NsA'})
+call nvim_set_hl(ns, 'Normal', {'bg': 2, 'default': v:true})
+call nvim_set_hl(ns, 'NsC', {'bg': 3, 'default': v:true})
+call nvim_set_hl(ns, 'NsC', {'bg': 4, 'default': v:true})
+call nvim_set_hl(ns, 'NsD', {})
+echo nvim_get_hl(ns, {})
+echo nvim_get_hl(ns, {'name': 'NsA'}) nvim_get_hl(ns, {'name': 'NsB'}) nvim_get_hl(0, {'name': 'NsA'})
+call nvim_set_hl(ns, 'NsA', {'bold': v:true, 'update': v:true})
+echo nvim_get_hl(ns, {'name': 'NsA'})
+hi NsC ctermfg=1
+echo nvim_get_hl(ns, {'name': 'NsC'})
+call nvim_set_hl(99, 'NsA', {'link_global': 'Comment'})
+echo nvim_get_hl(99, {})
+"---
+try | echo nvim_set_hl(0, 'ErrA', {'fg': 'nosuchcolor'}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'fg': v:true}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'ctermfg': 'fg'}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'blend': 101}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'blend': 'x'}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'url': 'x'}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'nope': 1}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'cterm': 1}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'cterm': {'nope': 1}}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'link': 1.5}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'a b', {}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, '', {}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl('x', 'ErrA', {}) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', 1) | catch | echo v:exception | endtry
+try | echo nvim_set_hl(0, 'ErrA', {'bold': 'x'}) | catch | echo v:exception | endtry
+call nvim_set_hl(0, 'ErrB', {'fg': 'NONE', 'bg': '', 'ctermfg': 'none', 'cterm': [], 'link': ''})
+echo nvim_get_hl(0, {'name': 'ErrB'}) hlexists('ErrA')
+call nvim_set_hl(0, 'Normal', {'fg': '#123456', 'bg': '#000000', 'ctermbg': 0, 'ctermfg': 300})
+call nvim_set_hl(0, 'ErrC', {'fg': 'bg', 'bg': 'fg'})
+echo nvim_get_hl(0, {'name': 'ErrC'}) nvim_get_hl(0, {'name': 'Normal'})
+hi ErrC
+"---
+let g:oi = nvim_get_all_options_info()
+echo len(g:oi) g:oi.tabstop g:oi.shortmess
+echo map(copy(g:oi), {k, v -> [v.shortname, v.scope, v.global_local, v.commalist, v.flaglist, v.allows_duplicates, v.type, v.was_set, v.last_set_sid]})
+"---
+let g:oi = nvim_get_all_options_info()
+echo filter(map(copy(g:oi), {k, v -> v.default}), {k -> index(['backupdir', 'backupskip', 'directory', 'helpfile', 'packlockfile', 'packpath', 'runtimepath', 'shell', 'undodir', 'viewdir'], k) < 0})
+"---
+set ts=4
+setlocal sw=3
+setglobal sts=2
+echo nvim_get_option_info2('ts', {})
+echo nvim_get_option_info2('sw', {'scope': 'local'}) nvim_get_option_info2('sw', {'scope': 'global'}) nvim_get_option_info2('sw', {})
+echo nvim_get_option_info2('sts', {'scope': 'local'}) nvim_get_option_info2('sts', {'scope': 'global'}) nvim_get_option_info2('sts', {})
+echo nvim_get_option_info('sw') nvim_get_option_info2('wrap', {'win': 0}) nvim_get_option_info2('et', {'buf': 0})
+echo nvim_get_option_info2('statusline', {'win': 0}) nvim_get_option_info2('undolevels', {'buf': 0, 'scope': 'local'})
+"---
+try | echo nvim_get_option_info2('nosuch', {}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info('nosuch') | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'scope': 'x'}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'tab': 0}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'filetype': 'c', 'buf': 0}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'buf': 0, 'win': 0}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'buf': 0, 'scope': 'global'}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'win': 0}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('wrap', {'buf': 0}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('hidden', {'win': 0}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'win': 9999}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'buf': 9999}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'win': 'x'}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'nope': 1}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2(1, {}) | catch | echo v:exception | endtry
+try | echo nvim_get_option_info2('ts', {'filetype': 'c'}) | catch | echo v:exception | endtry
