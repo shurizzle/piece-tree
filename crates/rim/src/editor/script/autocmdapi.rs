@@ -15,9 +15,9 @@ use crate::editor::Editor;
 /// `AUCMD_MAX_PATTERNS`.
 const MAX_PATTERNS: usize = 256;
 
-type Opts = Vec<(String, Value)>;
+pub(in crate::editor) type Opts = Vec<(String, Value)>;
 
-fn get<'a>(o: &'a Opts, k: &str) -> Option<&'a Value> {
+pub(in crate::editor) fn get<'a>(o: &'a Opts, k: &str) -> Option<&'a Value> {
     o.iter().find(|(n, _)| n == k).map(|(_, v)| v)
 }
 
@@ -31,7 +31,7 @@ fn obj_type(v: &Value) -> &'static str {
 }
 
 /// The keys of a `Dict(...)` argument, with the typed ones checked (`api_dict_to_keydict`).
-fn opts(
+pub(in crate::editor) fn opts(
     a: &Value,
     keys: &[(&str, &str)],
     fname: &str,

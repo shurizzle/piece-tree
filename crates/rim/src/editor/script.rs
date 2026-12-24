@@ -2,10 +2,11 @@
 //! (`funcs.rs`, `printf.rs`), and here the statements: variables and their scopes, `:let`,
 //! `:unlet`, `:echo` and friends.
 
+mod apifuncs;
 mod append;
 pub(in crate::editor) mod auevents;
 pub(in crate::editor) mod autocmd;
-mod autocmdapi;
+pub(in crate::editor) mod autocmdapi;
 mod bufinfo;
 pub(in crate::editor) mod cmdexpand;
 pub(in crate::editor) mod extmarkapi;

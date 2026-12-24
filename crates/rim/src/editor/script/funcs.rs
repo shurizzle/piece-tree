@@ -313,6 +313,21 @@ const FUNCS: &[Func] = &[
     func("nvim_get_autocmds", 1, 1, |e, a| {
         secure(e, a, super::autocmdapi::f_nvim_get_autocmds)
     }),
+    func("nvim_get_keymap", 1, 1, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_get_keymap)
+    }),
+    func("nvim_buf_get_keymap", 2, 2, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_buf_get_keymap)
+    }),
+    func("nvim_get_mode", 0, 0, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_get_mode)
+    }),
+    func("nvim_get_hl", 2, 2, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_get_hl)
+    }),
+    func("nvim_exec2", 2, 2, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_exec2)
+    }),
     func("nvim_get_commands", 1, 1, |e, a| {
         secure(e, a, super::usercmd::f_nvim_get_commands)
     }),

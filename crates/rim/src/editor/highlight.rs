@@ -709,6 +709,88 @@ impl Highlights {
     }
 
     /// `syn_get_final_id` for `synIDtrans()`.
+    /// The number of groups (`highlight_ga.ga_len`).
+    pub fn count(&self) -> usize {
+        self.groups.len()
+    }
+
+    /// `hlgroup2dict` in the global namespace: the definition of group `id` as `nvim_get_hl()` gives it, `None` for a group
+    /// made but never set.
+    pub(in crate::editor) fn hlgroup2dict(
+        &self,
+        id: usize,
+    ) -> Option<super::script::value::DictMap> {
+        use super::script::value::Value;
+        let g = &self.groups[id - 1];
+        if g.cleared && g.set == 0 {
+            return None;
+        }
+        let mut d = super::script::value::DictMap::new();
+        if g.link > 0 {
+            d.insert(
+                "link".into(),
+                Value::Str(self.groups[g.link - 1].name.as_str().into()),
+            );
+        }
+        // `syn_attr2entry(sg_attr)`: a group with no attribute of its own has the empty entry.
+        let own = g.has_attr();
+        let flags = |d: &mut super::script::value::DictMap, mask: u32| {
+            let mut put = |k: &str, on: bool| {
+                if on {
+                    d.insert(k.into(), Value::Bool(true));
+                }
+            };
+            put("reverse", mask & HL_INVERSE != 0);
+            put("bold", mask & HL_BOLD != 0);
+            put("italic", mask & HL_ITALIC != 0);
+            match mask & HL_UNDERLINE_MASK {
+                HL_UNDERLINE => put("underline", true),
+                HL_UNDERCURL => put("undercurl", true),
+                0x18 => put("underdouble", true),
+                0x20 => put("underdotted", true),
+                0x28 => put("underdashed", true),
+                _ => {}
+            }
+            put("standout", mask & HL_STANDOUT != 0);
+            put("strikethrough", mask & HL_STRIKETHROUGH != 0);
+            put("altfont", mask & 0x100 != 0);
+            put("dim", mask & 0x200 != 0);
+            put("blink", mask & 0x8000 != 0);
+            put("conceal", mask & 0x10000 != 0);
+            put("overline", mask & 0x20000 != 0);
+            put("nocombine", mask & HL_NOCOMBINE != 0);
+        };
+        if own {
+            flags(&mut d, g.gui);
+            for (k, c) in [("fg", g.rgb_fg), ("bg", g.rgb_bg), ("sp", g.rgb_sp)] {
+                if c != -1 {
+                    d.insert(k.into(), Value::Int(c.into()));
+                }
+            }
+            if g.blend > -1 {
+                d.insert("blend".into(), Value::Int(g.blend.into()));
+            }
+        }
+        let mut cterm = super::script::value::DictMap::new();
+        if own {
+            flags(&mut cterm, g.cterm);
+            for (k, c) in [("ctermfg", g.cterm_fg), ("ctermbg", g.cterm_bg)] {
+                if c != 0 {
+                    d.insert(k.into(), Value::Int((c - 1).into()));
+                }
+            }
+        }
+        if !cterm.is_empty() {
+            d.insert("cterm".into(), Value::dict(cterm));
+        }
+        Some(d)
+    }
+
+    /// The name of group `id`.
+    pub fn name_of(&self, id: usize) -> &str {
+        &self.groups[id - 1].name
+    }
+
     pub fn final_id_pub(&self, id: usize) -> usize {
         self.final_id(id)
     }

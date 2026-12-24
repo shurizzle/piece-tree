@@ -1537,10 +1537,7 @@ pub(in crate::editor) fn f_nvim_tabpage_list_wins(e: &mut Editor, a: &[Value]) -
     })();
     match r {
         Ok(v) => v,
-        Err(m) => {
-            api_err(e, m);
-            Value::list(Vec::new())
-        }
+        Err(m) => api_err(e, m),
     }
 }
 

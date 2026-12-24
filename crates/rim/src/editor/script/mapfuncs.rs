@@ -28,9 +28,16 @@ pub(in crate::editor) fn raw_text(keys: &[MKey]) -> String {
         .collect()
 }
 
-/// `mapblock_fill_dict`.
-fn fill_dict(mp: &MapBlock, local: bool) -> Value {
-    let lhs = display_keys(&mp.lhs, true);
+/// `mapblock_fill_dict`: `buffer` is the value of "buffer"; not `compatible` (the API) writes the sides by
+/// `str2special(.., false, kNone)`, `<script>` as noremap 2 and adds "buf".
+pub(in crate::editor) fn fill_dict(mp: &MapBlock, buffer: i64, compatible: bool) -> Value {
+    let special =
+        |keys: &[MKey]| -> String { keys.iter().map(|k| k.display(false, true)).collect() };
+    let lhs = if compatible {
+        display_keys(&mp.lhs, true)
+    } else {
+        special(&mp.lhs)
+    };
     let mut d = DictMap::new();
     let mut put = |k: &str, v: Value| {
         d.insert(k.into(), v);
@@ -39,7 +46,14 @@ fn fill_dict(mp: &MapBlock, local: bool) -> Value {
     // A mapping made by Lua has a "callback" instead of "rhs".
     // shortcut: rim's Lua callbacks are native, no Funcref stands for them: "callback" is missing, when a script needs to call it
     if !matches!(mp.rhs[..], [k] if k.code == crate::editor::mapping::K_LUA) {
-        put("rhs", string(&mp.orig_rhs));
+        put(
+            "rhs",
+            if compatible {
+                string(&mp.orig_rhs)
+            } else {
+                string(special(&mp.rhs))
+            },
+        );
     }
     if let Some(d) = &mp.desc {
         put("desc", string(d));
@@ -49,14 +63,24 @@ fn fill_dict(mp: &MapBlock, local: bool) -> Value {
     if let Some(alt) = &mp.alt {
         put("lhsrawalt", string(raw_text(alt)));
     }
-    put("noremap", int(i64::from(mp.noremap != Remap::Yes)));
+    put(
+        "noremap",
+        int(if !compatible && mp.noremap == Remap::Script {
+            2
+        } else {
+            i64::from(mp.noremap != Remap::Yes)
+        }),
+    );
     put("script", int(i64::from(mp.noremap == Remap::Script)));
     put("expr", int(i64::from(mp.expr)));
     put("silent", int(i64::from(mp.silent)));
     put("sid", int(i64::try_from(mp.sid).unwrap_or(0)));
     put("scriptversion", int(1));
     put("lnum", int(i64::try_from(mp.lnum).unwrap_or(0)));
-    put("buffer", int(i64::from(local)));
+    put("buffer", int(buffer));
+    if !compatible {
+        put("buf", int(buffer));
+    }
     put("nowait", int(i64::from(mp.nowait)));
     put("replace_keycodes", int(0));
     put("mode", string(mode_chars(mp.mode)));
@@ -96,7 +120,7 @@ fn get_maparg(e: &mut Editor, a: &[Value], exact: bool) -> Value {
     match found {
         Ok(Some((mp, local))) => {
             if dict {
-                fill_dict(&mp, local)
+                fill_dict(&mp, i64::from(local), true)
             } else if let [k] = mp.rhs[..]
                 && k.code == crate::editor::mapping::K_LUA
             {
@@ -200,8 +224,8 @@ pub(super) fn f_maplist(e: &mut Editor, a: &[Value]) -> Value {
     } else {
         (&e.maps, &e.buf.maps)
     };
-    let mut out: Vec<Value> = global.visible().map(|mp| fill_dict(mp, false)).collect();
-    out.extend(local.visible().map(|mp| fill_dict(mp, true)));
+    let mut out: Vec<Value> = global.visible().map(|mp| fill_dict(mp, 0, true)).collect();
+    out.extend(local.visible().map(|mp| fill_dict(mp, 1, true)));
     Value::list(out)
 }
 

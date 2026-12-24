@@ -1565,10 +1565,7 @@ pub(in crate::editor) fn f_nvim_win_set_config(e: &mut Editor, a: &[Value]) -> V
 pub(in crate::editor) fn f_nvim_win_get_config(e: &mut Editor, a: &[Value]) -> Value {
     match e.win_get_config(a) {
         Ok(v) => v,
-        Err(m) => {
-            api_err(e, m);
-            Value::dict(DictMap::new())
-        }
+        Err(m) => api_err(e, m),
     }
 }
 

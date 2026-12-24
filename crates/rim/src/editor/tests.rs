@@ -13728,6 +13728,8 @@ fn view_of(e: &Editor) -> [i64; 14] {
 fn settling_after_each_key_leaves_the_view_that_a_frame_after_each_key_leaves() {
     // The loop does not draw while input waits and calls `settle` (the part of a frame the next command needs): the editor that does it
     // must be where the one that draws every frame is, after every key, and show the same screen when it does draw.
+    // The two editors draw at different instants: the age of an undo message ("1 second ago") must not depend on the clock.
+    undo::freeze_clock(1_000_000);
     let (text, setups, keys) = frame_inputs();
     let mut settled = 0;
     for setup in setups {

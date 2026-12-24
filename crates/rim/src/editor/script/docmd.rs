@@ -703,7 +703,7 @@ impl Editor {
         }
     }
 
-    fn sourcing_lnum(&self) -> usize {
+    pub(in crate::editor) fn sourcing_lnum(&self) -> usize {
         self.scripts.stack.last().map_or(0, |f| f.lnum)
     }
 

@@ -1,0 +1,450 @@
+NVIM v0.13.0
+
+[{'lhs': 'zw', 'mode': 'n', 'expr': 1, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': '''<lt>Esc>''', 'buf': 0, 'lhsraw': 'zw', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'zq', 'mode': 'n', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 1, 'nowait': 0, 'rhs': ':echo 1<CR>', 'buf': 0, 'lhsraw': 'zq', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 1, 'buffer': 0, 'scriptversion': 1}]
+"---
+
+[{'lhs': 'z3', 'mode': 'o', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 0, 'nowait': 1, 'rhs': '<C-W>x', 'buf': 0, 'lhsraw': 'z3', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 4, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'z2', 'mode': 'x', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': 'a|b\c', 'buf': 0, 'lhsraw': 'z2', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 2, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'z1', 'mode': ' ', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 2, 'nowait': 0, 'rhs': '', 'buf': 0, 'lhsraw': 'z1', 'abbr': 0, 'script': 1, 'replace_keycodes': 0, 'mode_bits': 71, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': 'z2', 'mode': 'x', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': 'a|b\c', 'buf': 0, 'lhsraw': 'z2', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 2, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'z1', 'mode': ' ', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 2, 'nowait': 0, 'rhs': '', 'buf': 0, 'lhsraw': 'z1', 'abbr': 0, 'script': 1, 'replace_keycodes': 0, 'mode_bits': 71, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': 'z3', 'mode': 'o', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 0, 'nowait': 1, 'rhs': '<C-W>x', 'buf': 0, 'lhsraw': 'z3', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 4, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'z2', 'mode': 'x', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': 'a|b\c', 'buf': 0, 'lhsraw': 'z2', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 2, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'z1', 'mode': ' ', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 2, 'nowait': 0, 'rhs': '', 'buf': 0, 'lhsraw': 'z1', 'abbr': 0, 'script': 1, 'replace_keycodes': 0, 'mode_bits': 71, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+"---
+
+[{'lhs': '<C-A>', 'mode': 'i', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 0, 'nowait': 0, 'rhs': 'x', 'buf': 0, 'lhsraw': '<80><fc>^DA', 'abbr': 0, 'lhsrawalt': '^A', 'script': 0, 'replace_keycodes': 0, 'mode_bits': 16, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': '<C-A>', 'mode': 'i', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 0, 'nowait': 0, 'rhs': 'x', 'buf': 0, 'lhsraw': '<80><fc>^DA', 'abbr': 0, 'lhsrawalt': '^A', 'script': 0, 'replace_keycodes': 0, 'mode_bits': 16, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': '<M-x>', 'mode': 'c', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': '<S-F1>', 'buf': 0, 'lhsraw': '<80><fc>^Hx', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 8, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': '<M-x>', 'mode': 'c', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': '<S-F1>', 'buf': 0, 'lhsraw': '<80><fc>^Hx', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 8, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': '<lt>a', 'mode': 'i', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 1, 'nowait': 0, 'rhs': '<Tab> ', 'buf': 1, 'lhsraw': '<a', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 16, 'silent': 0, 'buffer': 1, 'scriptversion': 1}]
+"---
+
+[{'lhs': 'foo', 'mode': '!', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 1, 'nowait': 0, 'rhs': 'bar', 'buf': 0, 'lhsraw': 'foo', 'abbr': 1, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 24, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'teh', 'mode': 'i', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 0, 'nowait': 0, 'rhs': 'the', 'buf': 0, 'lhsraw': 'teh', 'abbr': 1, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 16, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': 'foo', 'mode': '!', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 1, 'nowait': 0, 'rhs': 'bar', 'buf': 0, 'lhsraw': 'foo', 'abbr': 1, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 24, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': 'foo', 'mode': '!', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 1, 'nowait': 0, 'rhs': 'bar', 'buf': 0, 'lhsraw': 'foo', 'abbr': 1, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 24, 'silent': 0, 'buffer': 0, 'scriptversion': 1}, {'lhs': 'teh', 'mode': 'i', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 0, 'nowait': 0, 'rhs': 'the', 'buf': 0, 'lhsraw': 'teh', 'abbr': 1, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 16, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+[{'lhs': 'W', 'mode': 'c', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': 'w', 'buf': 1, 'lhsraw': 'W', 'abbr': 1, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 8, 'silent': 0, 'buffer': 1, 'scriptversion': 1}]
+[]
+"---
+
+[{'lhs': 'za', 'mode': 'n', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 0, 'nowait': 0, 'rhs': 'zb', 'buf': 1, 'lhsraw': 'za', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 0, 'buffer': 1, 'scriptversion': 1}]
+[{'lhs': 'zc', 'mode': 'n', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 0, 'nowait': 0, 'rhs': 'zd', 'buf': 2, 'lhsraw': 'zc', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 0, 'buffer': 2, 'scriptversion': 1}]
+[{'lhs': 'zc', 'mode': 'n', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 0, 'nowait': 0, 'rhs': 'zd', 'buf': 2, 'lhsraw': 'zc', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 0, 'buffer': 2, 'scriptversion': 1}]
+[]
+"---
+
+Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_get_keymap, expecting String
+Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_buf_get_keymap, expecting Buffer
+Vim(echo):E5555: API call: Invalid buffer id: 99
+Vim(echo):E5555: API call: Wrong type for argument 2 when calling nvim_buf_get_keymap, expecting String
+Error in {file}:
+line    5:
+E5555: API call: Wrong type for argument 1 when calling nvim_get_keymap, expecting String
+"---
+
+[{'lhs': 'z1', 'mode': 't', 'expr': 0, 'sid': 1, 'lnum': 2, 'noremap': 1, 'nowait': 0, 'rhs': 'z2', 'buf': 0, 'lhsraw': 'z1', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 128, 'silent': 0, 'buffer': 0, 'scriptversion': 1}] [{'lhs': 'z3', 'mode': 'l', 'expr': 0, 'sid': 1, 'lnum': 3, 'noremap': 0, 'nowait': 0, 'rhs': 'z4', 'buf': 0, 'lhsraw': 'z3', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 32, 'silent': 0, 'buffer': 0, 'scriptversion': 1}] [{'lhs': 'z5', 'mode': 's', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 1, 'nowait': 0, 'rhs': 'z6', 'buf': 0, 'lhsraw': 'z5', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 64, 'silent': 0, 'buffer': 0, 'scriptversion': 1}] [{'lhs': 'z5', 'mode': 's', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 1, 'nowait': 0, 'rhs': 'z6', 'buf': 0, 'lhsraw': 'z5', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 64, 'silent': 0, 'buffer': 0, 'scriptversion': 1}] []
+[{'lhs': 'z5', 'mode': 's', 'expr': 0, 'sid': 1, 'lnum': 4, 'noremap': 1, 'nowait': 0, 'rhs': 'z6', 'buf': 0, 'lhsraw': 'z5', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 64, 'silent': 0, 'buffer': 0, 'scriptversion': 1}] []
+"---
+
+{'blocking': v:false, 'mode': 'n'}
+n 6
+{'blocking': v:false, 'mode': 'n'}
+{'blocking': v:false, 'mode': 'n'}
+"---
+
+{'blocking': v:false, 'mode': 'i'}
+{'blocking': v:false, 'mode': 'v'}
+{'blocking': v:false, 'mode': 'no'}
+"---
+
+1
+{}
+{'output': '1'}
+{'output': '1
+2'}
+{}
+5
+{'output': ''}
+{'output': ''}
+"---
+
+Error in {file}[9]..{file}:
+line    1:
+E5555: API call: {file}[1]..nvim_exec2() called at {file}:1, line 1: Vim:E492: Not an editor command: foo
+"---
+
+{'output': ''}
+7
+{'output': 'nvim_exec2() called at {file}:3'}
+{'output': '3'}
+Error in {file}:
+line    5:
+E5555: API call: {file}[5]..nvim_exec2() called at {file}:5, line 1: Vim(echoerr):boom
+0
+"---
+
+{'output': '3'}
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Wrong type for argument 1 when calling nvim_get_commands, expecting Dict(get_commands) *
+0
+line    2:
+E5555: API call: Invalid buffer id: 99
+0
+line    3:
+E5555: API call: Wrong type for argument 1 when calling nvim_create_augroup, expecting String
+0
+line    4:
+E5555: API call: Wrong type for argument 1 when calling nvim_create_namespace, expecting String
+0
+line    5:
+E5555: API call: Wrong type for argument 1 when calling nvim_get_autocmds, expecting Dict(get_autocmds) *
+0
+line    6:
+E5555: API call: Wrong type for argument 1 when calling nvim_del_autocmd, expecting Integer
+0
+line    7:
+E5555: API call: Invalid window id: 999
+0
+line    8:
+E5555: API call: Wrong type for argument 1 when calling nvim_eval_statusline, expecting String
+0
+line    9:
+E5555: API call: Wrong type for argument 5 when calling nvim_buf_set_extmark, expecting Dict(set_extmark) *
+0
+1
+line   11:
+E5555: API call: Invalid tabpage id: 99
+0
+line   12:
+E5555: API call: Wrong type for argument 1 when calling nvim_create_user_command, expecting String
+0
+line   13:
+E5555: API call: Invalid 'event': 'Foo'
+0
+"---
+
+{'bg': 255, 'blend': 30, 'undercurl': v:true, 'fg': 16711680, 'ctermfg': 1, 'ctermbg': 12, 'italic': v:true, 'cterm': {'bold': v:true, 'underline': v:true}, 'sp': 16711680}
+{'link': 'TestA'}
+{'bg': 255, 'blend': 30, 'undercurl': v:true, 'fg': 16711680, 'ctermfg': 1, 'ctermbg': 12, 'italic': v:true, 'cterm': {'bold': v:true, 'underline': v:true}, 'sp': 16711680}
+{'cterm': {'reverse': v:true, 'strikethrough': v:true}, 'nocombine': v:true, 'underdashed': v:true}
+{'bg': 255, 'blend': 30, 'undercurl': v:true, 'fg': 16711680, 'ctermfg': 1, 'ctermbg': 12, 'italic': v:true, 'cterm': {'bold': v:true, 'underline': v:true}, 'sp': 16711680}
+{}
+{} 1
+{'bg': 1316379, 'fg': 14738154} {'bg': 5198424, 'ctermbg': 15, 'ctermfg': 0} {'fg': 16761017, 'ctermfg': 9}
+{'fg': 10198692} {'bg': 21795, 'ctermbg': 10, 'fg': 15659512, 'ctermfg': 0} {'bg': 460813}
+{}
+"---
+
+392 1 {'bg': 7033600, 'ctermbg': 11, 'fg': 15659512, 'ctermfg': 0} {'link': 'CurSearch'} {'link': 'Comment'}
+Error in {file}:
+line    3:
+E685: Internal error: hash_add(): duplicate key "NonText"
+E685: Internal error: hash_add(): duplicate key "CurSearch"
+E685: Internal error: hash_add(): duplicate key "LineNr"
+E685: Internal error: hash_add(): duplicate key "LineNr"
+E685: Internal error: hash_add(): duplicate key "SignColumn"
+E685: Internal error: hash_add(): duplicate key "Normal"
+E685: Internal error: hash_add(): duplicate key "SignColumn"
+E685: Internal error: hash_add(): duplicate key "DiffText"
+E685: Internal error: hash_add(): duplicate key "SignColumn"
+E685: Internal error: hash_add(): duplicate key "PmenuSel"
+E685: Internal error: hash_add(): duplicate key "Pmenu"
+E685: Internal error: hash_add(): duplicate key "PmenuSel"
+E685: Internal error: hash_add(): duplicate key "Pmenu"
+E685: Internal error: hash_add(): duplicate key "PmenuSel"
+E685: Internal error: hash_add(): duplicate key "Pmenu"
+E685: Internal error: hash_add(): duplicate key "Pmenu"
+E685: Internal error: hash_add(): duplicate key "StatusLineNC"
+E685: Internal error: hash_add(): duplicate key "StatusLineNC"
+E685: Internal error: hash_add(): duplicate key "NonText"
+E685: Internal error: hash_add(): duplicate key "StatusLine"
+E685: Internal error: hash_add(): duplicate key "NormalFloat"
+E685: Internal error: hash_add(): duplicate key "Title"
+E685: Internal error: hash_add(): duplicate key "Title"
+E685: Internal error: hash_add(): duplicate key "StatusLine"
+E685: Internal error: hash_add(): duplicate key "StatusLineNC"
+E685: Internal error: hash_add(): duplicate key "ErrorMsg"
+E685: Internal error: hash_add(): duplicate key "Cursor"
+E685: Internal error: hash_add(): duplicate key "FloatShadow"
+E685: Internal error: hash_add(): duplicate key "FloatShadowThrough"
+E685: Internal error: hash_add(): duplicate key "Added"
+E685: Internal error: hash_add(): duplicate key "NonText"
+E685: Internal error: hash_add(): duplicate key "MoreMsg"
+E685: Internal error: hash_add(): duplicate key "CurSearch"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Search"
+E685: Internal error: hash_add(): duplicate key "DiffAdd"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Normal"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "PreProc"
+E685: Internal error: hash_add(): duplicate key "PreProc"
+E685: Internal error: hash_add(): duplicate key "PreProc"
+E685: Internal error: hash_add(): duplicate key "PreProc"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Comment"
+E685: Internal error: hash_add(): duplicate key "NonText"
+E685: Internal error: hash_add(): duplicate key "NonText"
+E685: Internal error: hash_add(): duplicate key "NonText"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "Visual"
+E685: Internal error: hash_add(): duplicate key "DiagnosticError"
+E685: Internal error: hash_add(): duplicate key "DiagnosticWarn"
+E685: Internal error: hash_add(): duplicate key "DiagnosticInfo"
+E685: Internal error: hash_add(): duplicate key "DiagnosticHint"
+E685: Internal error: hash_add(): duplicate key "DiagnosticOk"
+E685: Internal error: hash_add(): duplicate key "DiagnosticError"
+E685: Internal error: hash_add(): duplicate key "DiagnosticWarn"
+E685: Internal error: hash_add(): duplicate key "DiagnosticInfo"
+E685: Internal error: hash_add(): duplicate key "DiagnosticHint"
+E685: Internal error: hash_add(): duplicate key "DiagnosticOk"
+E685: Internal error: hash_add(): duplicate key "DiagnosticError"
+E685: Internal error: hash_add(): duplicate key "DiagnosticWarn"
+E685: Internal error: hash_add(): duplicate key "DiagnosticInfo"
+E685: Internal error: hash_add(): duplicate key "DiagnosticHint"
+E685: Internal error: hash_add(): duplicate key "DiagnosticOk"
+E685: Internal error: hash_add(): duplicate key "DiagnosticError"
+E685: Internal error: hash_add(): duplicate key "DiagnosticWarn"
+E685: Internal error: hash_add(): duplicate key "DiagnosticInfo"
+E685: Internal error: hash_add(): duplicate key "DiagnosticHint"
+E685: Internal error: hash_add(): duplicate key "DiagnosticOk"
+E685: Internal error: hash_add(): duplicate key "Comment"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Underlined"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "PreProc"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Function"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Comment"
+E685: Internal error: hash_add(): duplicate key "DiagnosticError"
+E685: Internal error: hash_add(): duplicate key "DiagnosticWarn"
+E685: Internal error: hash_add(): duplicate key "DiagnosticInfo"
+E685: Internal error: hash_add(): duplicate key "Todo"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Title"
+E685: Internal error: hash_add(): duplicate key "Underlined"
+E685: Internal error: hash_add(): duplicate key "Added"
+E685: Internal error: hash_add(): duplicate key "Removed"
+E685: Internal error: hash_add(): duplicate key "Changed"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Comment"
+E685: Internal error: hash_add(): duplicate key "PreProc"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Function"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Statement"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Function"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "@variable"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "@variable"
+E685: Internal error: hash_add(): duplicate key "DiagnosticDeprecated"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Operator"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Delimiter"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Constant"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "Type"
+E685: Internal error: hash_add(): duplicate key "Identifier"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "NvimInternalError"
+E685: Internal error: hash_add(): duplicate key "NvimInternalError"
+E685: Internal error: hash_add(): duplicate key "Normal"
+E685: Internal error: hash_add(): duplicate key "NvimInternalError"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "String"
+E685: Internal error: hash_add(): duplicate key "Special"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "Error"
+E685: Internal error: hash_add(): duplicate key "ErrorMsg"
+E685: Internal error: hash_add(): duplicate key "Error"
+95 {'bg': 7033600, 'ctermbg': 11, 'fg': 15659512, 'ctermfg': 0} none
+['Define', 'NvimInvalidTernaryColon', 'Italic', 'NvimInvalidMultiplication', 'QuickFixLine', 'NvimStringBody', 'lCursor', '@lsp.type.type', 'NvimInvalidOr', 'PreProc', 'NvimSingleQuotedQuote', 'NvimInvalidDoubleQuote', 'NvimInvalidSpacing', '@character', 'VisualNOS', 'NvimInvalidLambda', '@string.regexp', 'RedrawDebugClear', '@tag', 'NvimInvalidUnaryPlus', 'NvimEnvironmentSigil']
+{}
+"---
+
+Vim(echo):E5555: API call: Highlight id out of bounds
+Vim(echo):E5555: API call: Highlight id out of bounds
+Vim(echo):E5555: API call: Invalid 'id': expected Integer, got String
+Vim(echo):E5555: API call: Invalid 'name': expected String, got Integer
+Vim(echo):E5555: API call: Invalid key: 'nam'
+Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_get_hl, expecting Integer
+Vim(echo):E5555: API call: Wrong type for argument 2 when calling nvim_get_hl, expecting Dict(get_highlight) *
+Error in {file}:
+line    8:
+Vim(echo):E5248: Invalid character in group name
+{}

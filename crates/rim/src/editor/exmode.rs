@@ -412,9 +412,19 @@ impl Editor {
 
     /// `nvim_exec2(line, {output = output})` with its `TRY_WRAP`: the output, or the error as the API gives it.
     pub(super) fn exmode_exec(&mut self, line: &str, output: bool) -> Result<String, String> {
+        self.exec_impl("nvim_exec2()", line, output)
+    }
+
+    /// `exec_impl`: `line` sourced as `name`.
+    pub(super) fn exec_impl(
+        &mut self,
+        name: &str,
+        line: &str,
+        output: bool,
+    ) -> Result<String, String> {
         let (out, err) = self.try_wrap(|e| {
             if !output {
-                e.source_string("nvim_exec2()", line);
+                e.source_string(name, line);
                 return String::new();
             }
             let save_silent = e.scripts.msg_silent;
@@ -425,7 +435,7 @@ impl Editor {
             e.scripts.msg_silent += 1;
             // Prevents leading spaces.
             (e.msgs.start_col, e.msgs.silent_col) = (0, 0);
-            e.source_string("nvim_exec2()", line);
+            e.source_string(name, line);
             e.scripts.msg_silent = save_silent;
             (e.msgs.start_col, e.msgs.silent_col) = (save_col, save_silent_col);
             std::mem::replace(&mut e.msgs.cap, saved_cap).unwrap_or_default()
@@ -433,7 +443,10 @@ impl Editor {
         if let Some(m) = err {
             return Err(m);
         }
-        // `:redir` puts a newline first (`:echon` does not).
+        // A capture of one byte is no output; `:redir` puts a newline first (`:echon` does not).
+        if out.len() <= 1 {
+            return Ok(String::new());
+        }
         Ok(out.strip_prefix('\n').map_or(out.clone(), str::to_string))
     }
 

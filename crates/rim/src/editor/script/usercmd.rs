@@ -952,7 +952,8 @@ pub(in crate::editor) fn api_type(v: &Value) -> &'static str {
 /// An error of an API function called from Vimscript (`E5555`); the function returns nothing.
 pub(in crate::editor) fn api_err(e: &mut Editor, m: impl std::fmt::Display) -> Value {
     e.error(format!("E5555: API call: {m}"));
-    Value::None
+    // `api_wrapper` leaves the Number 0 the call returns.
+    Value::Int(0)
 }
 
 /// The keys of a `Dict(...)` argument (`api_dict_to_keydict`): an unknown key is an error.

@@ -110,6 +110,13 @@ const CWD_CORPORA: &[&str] = &[
 /// relative name, a wildcard) for reading.
 pub(in crate::editor) static CWD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
 
+/// The corpora whose recorded output depends on real time (`job`: a shell that must exit within a `sleep 30m`): they
+/// take `LOAD_LOCK` for writing, so no other corpus loads the cores while they run.
+const TIMED_CORPORA: &[&str] = &["job"];
+
+/// Every corpus takes this lock, for reading unless it is in `TIMED_CORPORA`.
+pub(in crate::editor) static LOAD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
+
 // `insarrow.typed`: `3iab<Down>`; `layout`: see limitations.md.
 const KNOWN: &[(&str, &[usize])] = &[
     ("range", &[]),
@@ -384,6 +391,7 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("cindent", &[]),
     ("timer", &[]),
     ("job", &[]),
+    ("api", &[]),
     ("shada", &[]),
     ("swap", &[]),
     ("winbar", &[]),
@@ -455,6 +463,11 @@ fn run(name: &str, vim: &str, golden: &str) {
 
 /// `typed`: each line of a script is typed at the `:` prompt, as in `*.typed.vim`.
 fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
+    let (_alone, _shared) = if TIMED_CORPORA.contains(&name) {
+        (Some(LOAD_LOCK.write()), None)
+    } else {
+        (None, Some(LOAD_LOCK.read()))
+    };
     // A corpus whose cases do not touch the process runs on every core, each thread taking every `n`th case.
     // Only the fold corpora: the cases of the others share the environment variables, files or options of the process (`edge` sets `$VAR`).
     let n = if name.starts_with("fold") && !CWD_CORPORA.contains(&name) {
@@ -4618,6 +4631,19 @@ fn job_cases_match_neovim() {
         "job",
         include_str!("cases/job.vim"),
         include_str!("cases/job.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn api_cases_match_neovim() {
+    run(
+        "api",
+        include_str!("cases/api.vim"),
+        include_str!("cases/api.golden"),
     );
 }
 

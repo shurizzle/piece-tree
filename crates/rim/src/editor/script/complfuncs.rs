@@ -38,8 +38,7 @@ pub(super) fn f_nvim_complete_set(e: &mut Editor, a: &[Value]) -> Value {
     }
     let mut d = DictMap::new();
     if e.cot() & crate::editor::insexpand::COT_POPUP == 0 {
-        api_err(e, "completeopt option does not include popup");
-        return Value::dict(d);
+        return api_err(e, "completeopt option does not include popup");
     }
     if let Some(info) = info
         && let Some(wp) = e.pum_set_info(index, &info)

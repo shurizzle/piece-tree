@@ -305,11 +305,12 @@ impl Editor {
         else {
             return Err("Wrong type for an argument when calling nvim_buf_set_extmark".into());
         };
+        // The handler converts the arguments, the Dict(set_extmark) too, before the call.
+        let o = keydict(&a[4], SET_KEYS).map_err(|m| if m.is_empty() { "Wrong type for argument 5 when calling nvim_buf_set_extmark, expecting Dict(set_extmark) *".to_string() } else { m })?;
         let b = find_buffer(self, *h)?;
         if !self.ns_ok(*ns) {
             return Err(format!("Invalid 'ns_id': {ns}"));
         }
-        let o = keydict(&a[4], SET_KEYS).map_err(|m| if m.is_empty() { "Wrong type for argument 5 when calling nvim_buf_set_extmark, expecting Dict(set_extmark) *".to_string() } else { m })?;
         typed(&o)?;
         let ns = *ns as u32;
         let mut id = 0u32;
@@ -931,10 +932,7 @@ pub(in crate::editor) fn f_nvim_buf_del_extmark(e: &mut Editor, a: &[Value]) -> 
     })();
     match r {
         Ok(b) => Value::Bool(b),
-        Err(m) => {
-            api_err(e, m);
-            Value::Bool(false)
-        }
+        Err(m) => api_err(e, m),
     }
 }
 
@@ -970,10 +968,10 @@ pub(in crate::editor) fn f_nvim_buf_clear_namespace(e: &mut Editor, a: &[Value])
         e.conceal_lines_changed(b, before);
         Ok(())
     })();
-    if let Err(m) = r {
-        api_err(e, m);
+    match r {
+        Ok(()) => Value::None,
+        Err(m) => api_err(e, m),
     }
-    Value::None
 }
 
 impl crate::editor::buffers::Buffer {
@@ -1438,9 +1436,6 @@ pub(in crate::editor) fn f_nvim_buf_set_mark(e: &mut Editor, a: &[Value]) -> Val
     })();
     match r {
         Ok(b) => Value::Bool(b),
-        Err(m) => {
-            api_err(e, m);
-            Value::Bool(false)
-        }
+        Err(m) => api_err(e, m),
     }
 }
