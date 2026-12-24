@@ -1712,6 +1712,7 @@ pub(super) fn transchar(c: char) -> Option<String> {
         0..0x20 => Some(format!("^{}", (n as u8 + b'@') as char)),
         0x7f => Some("^?".into()),
         0x80..0xa0 => Some(format!("<{n:02x}>")),
+        _ if let Some(b) = super::script::bytestr::raw_byte(c) => Some(format!("<{b:02x}>")),
         0x100.. if !utf_printable(n) => Some(format!("<{n:04x}>")),
         _ => None,
     }

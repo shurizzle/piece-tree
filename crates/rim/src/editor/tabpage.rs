@@ -1451,9 +1451,7 @@ pub(in crate::editor) fn api_roundtrip(v: &Value) -> Value {
     fn go(v: &Value, seen: &mut Vec<Value>) -> Value {
         match v {
             Value::Func(_) | Value::Partial(_) => Value::None,
-            Value::Blob(b) => Value::Str(super::super::rc::Rc::<str>::from_utf8_lossy(
-                &b.borrow().bytes,
-            )),
+            Value::Blob(b) => super::script::bytestr::str_value(&b.borrow().bytes),
             Value::List(_) | Value::Dict(_) if seen.iter().any(|s| same(s, v)) => Value::None,
             Value::List(l) => {
                 seen.push(v.clone());

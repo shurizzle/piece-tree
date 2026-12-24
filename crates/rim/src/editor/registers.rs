@@ -192,6 +192,15 @@ impl Registers {
             .collect()
     }
 
+    /// `free_register` of each register ShaDa keeps (`0`-`9`, `a`-`z`, `-`), as `ctx_load` does before reading them.
+    pub fn free_saved(&mut self) {
+        self.sync();
+        for c in ('0'..='9').chain('a'..='z').chain(['-']) {
+            self.map.remove(&c);
+            self.meta.remove(&c);
+        }
+    }
+
     /// The timestamp of register `name` (`op_reg_get` of ShaDa's read and merge), None when it holds nothing (`reg_empty`).
     pub fn timestamp_of(&mut self, name: char) -> Option<i64> {
         self.sync();

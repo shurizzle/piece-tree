@@ -90,11 +90,11 @@ fn special_dict(e: &Editor, kind: Mp, val: Value) -> Value {
 /// `encode_list_write` on nothing: the bytes as the lines of a List (a NL ends a line, a NUL in one is a NL).
 pub(super) fn lines_of(data: &[u8]) -> Value {
     let line = |b: &[u8]| {
-        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+        super::bytestr::str_value(
             &b.iter()
                 .map(|&c| if c == 0 { b'\n' } else { c })
                 .collect::<Vec<u8>>(),
-        ))
+        )
     };
     if data.is_empty() {
         return Value::list(Vec::new());
@@ -112,7 +112,11 @@ pub(super) fn list_to_buf(l: &List) -> Option<Vec<u8>> {
             out.push(b'\n');
         }
         // A NL in a line is a NUL.
-        out.extend(s.bytes().map(|c| if c == b'\n' { 0 } else { c }));
+        out.extend(
+            super::bytestr::decode(s)
+                .iter()
+                .map(|&c| if c == b'\n' { 0 } else { c }),
+        );
     }
     Some(out)
 }
@@ -507,7 +511,7 @@ impl Enc<'_> {
         match v {
             Value::Int(n) => self.number(*n),
             Value::Float(f) => self.float(*f)?,
-            Value::Str(s) => self.string(s.as_bytes(), false)?,
+            Value::Str(s) => self.string(&super::bytestr::decode(s), false)?,
             Value::Bool(b) => self.boolean(*b),
             Value::None => self.nil(),
             Value::Blob(b) => {
@@ -787,7 +791,7 @@ pub(super) fn decode_string(b: &[u8], force_blob: bool) -> Value {
     if force_blob || b.contains(&0) {
         Value::blob(b.to_vec())
     } else {
-        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(b))
+        super::bytestr::str_value(b)
     }
 }
 
@@ -1555,7 +1559,11 @@ pub(super) fn f_msgpackparse(e: &mut Editor, a: &[Value]) -> Value {
                     e.error("E475: Invalid argument: List item is not a string");
                     return Value::list(Vec::new());
                 };
-                out.extend(s.bytes().map(|c| if c == b'\n' { 0 } else { c }));
+                out.extend(
+                    super::bytestr::decode(s)
+                        .iter()
+                        .map(|&c| if c == b'\n' { 0 } else { c }),
+                );
                 if i + 1 < items.len() {
                     out.push(b'\n');
                 }

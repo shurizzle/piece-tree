@@ -229,13 +229,12 @@ pub(super) fn f_readfile(e: &mut Editor, a: &[Value]) -> Value {
     }
     let mut lines: Vec<Vec<u8>> = Vec::new();
     // A NUL stays in its line as a NL, which is how Vimscript holds one.
-    // shortcut: bytes that are not UTF-8 become U+FFFD (Neovim keeps them), strings being valid UTF-8; when they may hold any bytes
     let text = |b: &[u8]| {
-        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+        super::bytestr::str_value(
             &b.iter()
                 .map(|&c| if c == 0 { b'\n' } else { c })
                 .collect::<Vec<u8>>(),
-        ))
+        )
     };
     let mut start = 0;
     let mut done = maxline == 0;
@@ -422,11 +421,11 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
         }
         // `encode_list_write`: the lines, a NUL in one is a NL, and an empty one after a final line break.
         let line = |b: &[u8]| {
-            Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+            super::bytestr::str_value(
                 &b.iter()
                     .map(|&c| if c == 0 { b'\n' } else { c })
                     .collect::<Vec<u8>>(),
-            ))
+            )
         };
         let mut items: Vec<Value> = Vec::new();
         if !data.is_empty() {
@@ -435,11 +434,11 @@ pub(super) fn f_system(e: &mut Editor, a: &[Value], list: bool) -> Value {
         Value::list(items)
     } else {
         // A NUL would end the String: it is SOH.
-        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(
+        super::bytestr::str_value(
             &out.iter()
                 .map(|&c| if c == 0 { 1 } else { c })
                 .collect::<Vec<u8>>(),
-        ))
+        )
     }
 }
 

@@ -59,6 +59,10 @@ const WANT_MARKS: u32 = 2;
 const FORCEIT: u32 = 4;
 const GET_OLDFILES: u32 = 8;
 const MISSING_ERROR: u32 = 16;
+/// `kShaDaNoHistory`: no merge of the histories (Context).
+const NO_HISTORY: u32 = 64;
+/// `kShaDaNoOpt`: 'shada' does not decide what is read (Context).
+const NO_OPT: u32 = 128;
 
 /// `VAR_TYPE_BLOB`: the third item of a variable entry whose String is a Blob.
 const VAR_TYPE_BLOB: i64 = 10;
@@ -748,13 +752,14 @@ impl Editor {
         let shada = self.global_opts.shada.clone();
         if flags & WANT_INFO != 0 {
             srni_flags |= READ_UNDISABLEABLE | READ_REGISTERS | READ_GLOBALMARKS;
-            if self.buf.opts.history > 0 {
+            let no_opt = flags & NO_OPT != 0;
+            if self.buf.opts.history > 0 && flags & NO_HISTORY == 0 {
                 srni_flags |= READ_HISTORY;
             }
-            if super::super::options::find_shada_parameter(&shada, b'!').is_some() {
+            if no_opt || super::super::options::find_shada_parameter(&shada, b'!').is_some() {
                 srni_flags |= READ_VARIABLES;
             }
-            if super::super::options::find_shada_parameter(&shada, b'%').is_some()
+            if (no_opt || super::super::options::find_shada_parameter(&shada, b'%').is_some())
                 && self.alist().is_empty()
             {
                 srni_flags |= READ_BUFFERLIST;
@@ -801,6 +806,9 @@ impl Editor {
                     &mut seen_bufs,
                 ),
             }
+        }
+        if flags & NO_HISTORY != 0 {
+            return;
         }
         for m in &mut hms {
             m.finish();
@@ -939,7 +947,7 @@ impl Editor {
                 }
                 let lines: Vec<String> = contents
                     .iter()
-                    .map(|l| String::from_utf8_lossy(l).into_owned())
+                    .map(|l| super::bytestr::encode(l).into_owned())
                     .collect();
                 let (text, kind) = match rtype {
                     0 => (lines.join("\n"), kind),
@@ -2015,7 +2023,10 @@ impl Editor {
                         name: name as u8,
                         ty,
                         width,
-                        contents: lines.into_iter().map(|l| l.into_bytes()).collect(),
+                        contents: lines
+                            .into_iter()
+                            .map(|l| super::bytestr::decode(&l).into_owned())
+                            .collect(),
                         unnamed,
                     },
                     additional: add,
@@ -3226,6 +3237,191 @@ impl Editor {
         }
         Some(d)
     }
+}
+
+/// `string_to_array`: the bytes as the lines of a List, readfile-style (a NUL in one is a NL, a final NL adds an empty line).
+fn ctx_lines(b: &[u8]) -> Value {
+    if b.is_empty() {
+        return Value::list(Vec::new());
+    }
+    let line = |l: &[u8]| {
+        super::bytestr::str_value(
+            &l.iter()
+                .map(|&c| if c == 0 { b'\n' } else { c })
+                .collect::<Vec<u8>>(),
+        )
+    };
+    Value::list(b.split(|&c| c == b'\n').map(line).collect())
+}
+
+const CTX_REGS: u32 = 1;
+const CTX_JUMPS: u32 = 2;
+const CTX_BUFS: u32 = 4;
+const CTX_GVARS: u32 = 8;
+const CTX_SFUNCS: u32 = 16;
+const CTX_FUNCS: u32 = 32;
+const CTX_ALL: u32 = 63;
+
+impl Editor {
+    /// `ctx_save` + `ctx_to_dict` (`context.c`) for the types of `flags`.
+    fn ctx_to_dict(&mut self, flags: u32) -> Value {
+        let mut parts: [Vec<u8>; 4] = Default::default();
+        if flags & CTX_REGS != 0 {
+            // `shada_encode_regs`
+            for item in self.shada_initialize_registers(-1).into_iter().flatten() {
+                self.pack_item(&mut parts[0], item, 0);
+            }
+        }
+        if flags & CTX_JUMPS != 0 {
+            let removable = self.find_removable_bufs();
+            for item in self.shada_init_jumps(&removable) {
+                self.pack_item(&mut parts[1], item, 0);
+            }
+        }
+        if flags & CTX_BUFS != 0 {
+            let removable = self.find_removable_bufs();
+            let item = self.shada_get_buflist(&removable);
+            self.pack_item(&mut parts[2], item, 0);
+        }
+        if flags & CTX_GVARS != 0 {
+            // `shada_encode_gvars`: every global variable but Funcrefs, whatever 'shada' says.
+            let cur_ts = undo::now();
+            let names: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
+            for name in names {
+                let Some(value) = self.vars.borrow().get(&name).cloned() else {
+                    continue;
+                };
+                if matches!(value, Value::Func(_) | Value::Partial(_)) {
+                    continue;
+                }
+                let item = Item {
+                    ty: VARIABLE,
+                    ts: cur_ts,
+                    entry: Entry::Variable {
+                        name: var_name_bytes(&name),
+                        value,
+                    },
+                    additional: AdditionalData::default(),
+                };
+                self.pack_item(&mut parts[3], item, 0);
+            }
+        }
+        let mut funcs = Vec::new();
+        if flags & (CTX_FUNCS | CTX_SFUNCS) != 0 {
+            let scriptonly = flags & CTX_FUNCS == 0;
+            for name in self.scripts.funcs.in_order() {
+                let isscript = name.starts_with("<SNR>");
+                if name.starts_with("<lambda>") || (scriptonly && !isscript) {
+                    continue;
+                }
+                if let Ok(body) = self.exec_impl("nvim_exec2()", &format!("func! {name}"), true) {
+                    funcs.push(Value::Str(body.as_str().into()));
+                }
+            }
+        }
+        let mut d = super::value::DictMap::new();
+        for (k, b) in ["regs", "jumps", "bufs", "gvars"].into_iter().zip(&parts) {
+            d.insert(k.into(), ctx_lines(b));
+        }
+        d.insert("funcs".into(), Value::list(funcs));
+        Value::dict(d)
+    }
+}
+
+/// `nvim_get_context({opts})`.
+pub(in crate::editor) fn f_nvim_get_context(e: &mut Editor, a: &[Value]) -> Value {
+    let o = match super::usercmd::keydict(&a[0], &["types"]) {
+        Ok(o) => o,
+        Err(m) if m.is_empty() => {
+            return super::usercmd::api_err(
+                e,
+                "Wrong type for argument 1 when calling nvim_get_context, expecting Dict(context) *",
+            );
+        }
+        Err(m) => return super::usercmd::api_err(e, m),
+    };
+    let mut flags = CTX_ALL;
+    if let Some((_, v)) = o.iter().find(|(k, _)| k == "types") {
+        let Value::List(l) = v else {
+            let m = format!(
+                "Invalid 'types': expected Array, got {}",
+                super::usercmd::api_type(v)
+            );
+            return super::usercmd::api_err(e, m);
+        };
+        let items: Vec<Value> = l.borrow().iter().cloned().collect();
+        if !items.is_empty() {
+            flags = 0;
+        }
+        for it in &items {
+            let Value::Str(s) = it else { continue };
+            flags |= match &**s {
+                "regs" => CTX_REGS,
+                "jumps" => CTX_JUMPS,
+                "bufs" => CTX_BUFS,
+                "gvars" => CTX_GVARS,
+                "sfuncs" => CTX_SFUNCS,
+                "funcs" => CTX_FUNCS,
+                _ => return super::usercmd::api_err(e, format!("Invalid 'type': '{s}'")),
+            };
+        }
+    }
+    e.ctx_to_dict(flags)
+}
+
+/// `nvim_load_context({dict})`: `ctx_from_dict` and `ctx_load` of every type.
+pub(in crate::editor) fn f_nvim_load_context(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Dict(d) = &a[0] else {
+        return super::usercmd::api_err(
+            e,
+            "Wrong type for argument 1 when calling nvim_load_context, expecting Dict",
+        );
+    };
+    let items: Vec<(String, Value)> = d
+        .borrow()
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.clone()))
+        .collect();
+    let mut parts: [Vec<u8>; 4] = Default::default();
+    let mut funcs = Vec::new();
+    for (k, v) in &items {
+        let Value::List(l) = v else { continue };
+        let slot = match k.as_str() {
+            "regs" => 0,
+            "jumps" => 1,
+            "bufs" => 2,
+            "gvars" => 3,
+            "funcs" => {
+                funcs = l.borrow().iter().cloned().collect();
+                continue;
+            }
+            _ => continue,
+        };
+        match super::mpjson::list_to_buf(l) {
+            Some(b) => parts[slot] = b,
+            None => {
+                return super::usercmd::api_err(
+                    e,
+                    "E474: Failed to convert list to msgpack string buffer",
+                );
+            }
+        }
+    }
+    let save_did_emsg = std::mem::take(&mut e.scripts.did_emsg);
+    e.regs.free_saved();
+    let base = WANT_INFO | FORCEIT | NO_HISTORY;
+    for (i, p) in parts.iter().enumerate() {
+        if !p.is_empty() {
+            e.shada_read_bytes(p, if i >= 2 { base | NO_OPT } else { base });
+        }
+    }
+    for f in funcs {
+        if let Value::Str(s) = f {
+            e.do_cmdline(Some(s.to_string()), false, false, false);
+        }
+    }
+    e.scripts.did_emsg = save_did_emsg;
+    Value::None
 }
 
 fn max_kbyte_ok(body: &[u8], max_kbyte: usize) -> bool {

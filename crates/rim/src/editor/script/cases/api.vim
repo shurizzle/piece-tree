@@ -358,3 +358,68 @@ call nvim_create_user_command('Ut', 'echo <q-args>', {'nargs': '_'})
 echo nvim_get_commands({}).Ut.nargs
 Us x  y
 echo getcompletion('Us a b', 'cmdline')
+"---
+let f = tempname() | call writefile(0z61FF62C3A9800A00FE, f)
+let l = readfile(f)
+echo len(l) msgpackdump(l, 'B')
+let g = tempname() | call writefile(l, g, 'b')
+echo readblob(g)
+echo msgpackdump(msgpackparse(msgpackdump(l)), 'B')
+echo readblob(f) == readblob(g)
+"---
+let l = msgpackdump([0z80FF00])
+echo msgpackparse(l)
+echo msgpackparse(msgpackdump([0zC0FF, 0zC3]))
+echo msgpackdump(msgpackdump([0zC0FF]), 'B')
+"---
+function E(l)
+  let p = msgpackparse(a:l)
+  return map(range(0, len(p) - 1, 4), {_, i -> [p[i], p[i + 2], p[i + 3]]})
+endfunction
+let @a = 'hello' | let @b = "x\xffy" | call setreg('c', ['l1', 'l2'], 'l')
+let c = nvim_get_context({'types': ['regs']})
+echo keys(c) c.funcs c.jumps c.bufs c.gvars
+echo E(c.regs)
+let @a = 'other' | let @d = 'dd'
+echo nvim_load_context(c)
+echo @a @b getreg('c', 1, 1) getregtype('c') @d
+"---
+function E(l)
+  let p = msgpackparse(a:l)
+  return map(range(0, len(p) - 1, 4), {_, i -> [p[i], p[i + 2], p[i + 3]]})
+endfunction
+let g:x = 1 | let g:Y = [1, 'a', {'k': 0z01}] | let g:F = function('tr') | let g:s = "\xc3\xa9\x80"
+let c = nvim_get_context({'types': ['gvars']})
+echo E(c.gvars)
+unlet g:x g:Y g:s
+echo nvim_load_context(c)
+echo g:x g:Y g:s exists('g:F')
+"---
+function Foo(a)
+  return a:a * 2
+endfunction
+function s:Bar()
+  return 'bar'
+endfunction
+echo nvim_get_context({'types': ['sfuncs']}).funcs
+let c = nvim_get_context({'types': ['funcs']})
+echo filter(copy(c.funcs), 'v:val =~ "Foo"')
+delfunction Foo
+echo nvim_load_context(c)
+echo Foo(3)
+"---
+echo sort(keys(nvim_get_context({})))
+echo len(msgpackparse(nvim_get_context({'types': ['bufs']}).bufs))
+echo nvim_get_context({'types': ['jumps']}).jumps
+try | echo nvim_get_context({'types': ['x']}) | catch | echo v:exception | endtry
+try | echo nvim_get_context({'types': 'x'}) | catch | echo v:exception | endtry
+try | echo nvim_get_context({'foo': 1}) | catch | echo v:exception | endtry
+try | echo nvim_get_context(1) | catch | echo v:exception | endtry
+try | echo nvim_get_context({'types': [1]}).regs | catch | echo v:exception | endtry
+let @a = 'kept'
+try | echo nvim_load_context({'regs': 1}) | catch | echo v:exception | endtry
+echo @a
+try | echo nvim_load_context({'regs': [1]}) | catch | echo v:exception | endtry
+try | echo nvim_load_context(1) | catch | echo v:exception | endtry
+try | echo nvim_load_context({'gvars': ['a']}) | catch | echo v:exception | endtry
+echo nvim_load_context({})

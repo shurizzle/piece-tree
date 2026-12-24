@@ -55,6 +55,7 @@ mod morefuncs;
 mod region;
 pub(in crate::editor) mod searchfuncs;
 pub(in crate::editor) use morefuncs::run_command;
+pub(crate) mod bytestr;
 mod mpjson;
 mod printf;
 pub(super) mod range;

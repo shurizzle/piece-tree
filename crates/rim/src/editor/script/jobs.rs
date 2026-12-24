@@ -146,7 +146,7 @@ impl Jobs {
 pub(in crate::editor) fn buffer_to_tv_list(buf: &[u8]) -> Value {
     fn line(b: &[u8]) -> Value {
         let bytes: Vec<u8> = b.iter().map(|&c| if c == 0 { b'\n' } else { c }).collect();
-        Value::Str(crate::rc::Rc::<str>::from_utf8_lossy(&bytes))
+        super::bytestr::str_value(&bytes)
     }
     let mut items = vec![line(&[])];
     if !buf.is_empty() {
@@ -507,7 +507,11 @@ fn save_tv_as_string(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
             let mut out = Vec::new();
             for (i, x) in items.iter().enumerate() {
                 let s = e.tv_str(x);
-                out.extend(s.bytes().map(|c| if c == b'\n' { 0 } else { c }));
+                out.extend(
+                    super::bytestr::decode(&s)
+                        .iter()
+                        .map(|&c| if c == b'\n' { 0 } else { c }),
+                );
                 if i + 1 < items.len() {
                     out.push(b'\n');
                 }
@@ -520,7 +524,7 @@ fn save_tv_as_string(e: &mut Editor, v: &Value) -> Result<Option<Vec<u8>>, ()> {
         }
         Value::None => Ok(None),
         v => match e.str_chk(v) {
-            Some(s) => Ok((!s.is_empty()).then(|| s.into_bytes())),
+            Some(s) => Ok((!s.is_empty()).then(|| super::bytestr::decode(&s).into_owned())),
             None => Err(()),
         },
     }

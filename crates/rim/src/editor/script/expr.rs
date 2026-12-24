@@ -925,8 +925,16 @@ impl Editor {
                         i += 1;
                         n += 1;
                     }
-                    // Deliberate difference: strings are always valid UTF-8, so "\x80" and lone surrogates (bytes that are not UTF-8 in Neovim) become U+FFFD
-                    out.push(char::from_u32(nr).unwrap_or('\u{fffd}'));
+                    // "\x" is a byte, "\u" the bytes of `utf_char2bytes`: those that are not UTF-8 are escapes (`bytestr`).
+                    match (e, char::from_u32(nr)) {
+                        ('x' | 'X', _) if nr >= 0x80 => out.push(super::bytestr::escape(nr as u8)),
+                        (_, Some(c)) => out.push(c),
+                        _ => out.extend(
+                            super::bytestr::utf_char2bytes(nr)
+                                .into_iter()
+                                .map(super::bytestr::escape),
+                        ),
+                    }
                 }
                 // "\x" without a digit is the "x" itself.
                 '0'..='7' => {
@@ -937,8 +945,12 @@ impl Editor {
                             i += 1;
                         }
                     }
-                    // Deliberate difference: strings are always valid UTF-8, so an octal escape above 0x7f is the char of that code, not a bare byte
-                    out.push(char::from_u32(v & 0xff).unwrap_or('\u{fffd}'));
+                    let b = (v & 0xff) as u8;
+                    out.push(if b < 0x80 {
+                        b as char
+                    } else {
+                        super::bytestr::escape(b)
+                    });
                 }
                 '<' => {
                     // `"\<C-W>"`: `p[1] != '*'` is `FSK_SIMPLIFY`.
@@ -966,6 +978,10 @@ impl Editor {
                 }
                 other => out.push(other),
             }
+        }
+        // Escaped bytes that make valid UTF-8 together ("\xc3\xa9") are that char.
+        if let std::borrow::Cow::Owned(b) = super::bytestr::decode(&out) {
+            return Ok(super::bytestr::str_value(&b));
         }
         Ok(Value::Str(out.into()))
     }

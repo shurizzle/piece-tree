@@ -638,3 +638,52 @@ _
 _
 x  y
 []
+"---
+
+2 0zC40661FF.62C3A980.C4020AFE
+0z61FF62C3.A9800A00.FE
+0zC40661FF.62C3A980.C4020AFE
+1
+"---
+
+[0z80FF00]
+['<c0><ff>', '<c3>']
+0zC404C402.C0FF
+"---
+
+['jumps', 'funcs', 'bufs', 'gvars', 'regs'] [] [] [] []
+[[5, 15, {'rc': ['hello'], 'n': 97}], [5, 13, {'rc': ['x<ff>y'], 'n': 98}], [5, 20, {'rt': 1, 'rc': ['l1', 'l2'], 'n': 99}]]
+v:null
+hello x<ff>y ['l1', 'l2'] V 
+"---
+
+[[6, 9, ['s', 'é<80>']], [6, 5, ['x', 1]], [6, 15, ['Y', [1, 'a', {'k': '^A'}]]]]
+v:null
+1 [1, 'a', {'k': '^A'}] é<80> 1
+"---
+
+['function! <SNR>1_Bar()
+  return ''bar''
+endfunction']
+['function! Foo(a)
+  return a:a * 2
+endfunction']
+v:null
+6
+"---
+
+['bufs', 'funcs', 'gvars', 'jumps', 'regs']
+4
+[]
+Vim(echo):E5555: API call: Invalid 'type': 'x'
+Vim(echo):E5555: API call: Invalid 'types': expected Array, got String
+Vim(echo):E5555: API call: Invalid key: 'foo'
+Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_get_context, expecting Dict(context) *
+[]
+v:null
+
+Vim(echo):E5555: API call: E474: Failed to convert list to msgpack string buffer
+Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_load_context, expecting Dict
+v:null
+Vim(echo):E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
+v:null

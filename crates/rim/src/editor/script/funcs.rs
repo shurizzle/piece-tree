@@ -319,6 +319,12 @@ const FUNCS: &[Func] = &[
     func("nvim_buf_get_keymap", 2, 2, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_buf_get_keymap)
     }),
+    func("nvim_get_context", 1, 1, |e, a| {
+        secure(e, a, super::shada::f_nvim_get_context)
+    }),
+    func("nvim_load_context", 1, 1, |e, a| {
+        secure(e, a, super::shada::f_nvim_load_context)
+    }),
     func("nvim_get_mode", 0, 0, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_get_mode)
     }),
@@ -3595,15 +3601,20 @@ fn f_writefile(e: &mut Editor, a: &[Value]) -> Value {
     if mkdir_p && let Some(parent) = std::path::Path::new(&fname).parent() {
         let _ = std::fs::create_dir_all(parent);
     }
-    let mut text = String::new();
+    let mut text = Vec::new();
     for (i, it) in items.iter().enumerate() {
         // A NUL in a line is written as a line break.
-        text.push_str(&e.tv_str(it).replace('\n', "\0"));
+        let s = e.tv_str(it);
+        text.extend(
+            super::bytestr::decode(&s)
+                .iter()
+                .map(|&c| if c == b'\n' { 0 } else { c }),
+        );
         if !binary || i + 1 < items.len() {
-            text.push('\n');
+            text.push(b'\n');
         }
     }
-    let text = blob.unwrap_or_else(|| text.into_bytes());
+    let text = blob.unwrap_or(text);
     let file = std::fs::OpenOptions::new()
         .write(true)
         .create(true)

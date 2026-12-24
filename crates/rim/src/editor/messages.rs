@@ -356,6 +356,9 @@ pub(super) fn trans_in<II: IntoIterator<Item = char>, B: StringBuilder>(
                     }
                 }
             }
+            c if let Some(b) = super::script::bytestr::raw_byte(c) => {
+                let _ = write!(out, "<{b:02x}>");
+            }
             c if !utf_printable(c as u32) => {
                 let _ = write!(out, "<{:04x}>", c as u32);
             }
