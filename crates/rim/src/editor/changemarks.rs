@@ -761,8 +761,6 @@ impl Editor {
 
     /// `mark_line` of `vim._core.marks`: the line at 1-based `lnum` from its first non-blank, as it is (no char is translated), cut
     /// before the char that brings its cells (`strdisplaywidth()`) to `Columns - 15`; `-invalid-` when there is no such line.
-    // shortcut: the cut steps over grapheme clusters where `split(text, '\zs')` steps over a char and its composing chars; when an
-    // emoji sequence joined by ZWJ has to be cut in the middle.
     fn marks_line(&self, lnum: i64) -> String {
         if lnum <= 0 || lnum > self.line_count() as i64 {
             return "-invalid-".into();

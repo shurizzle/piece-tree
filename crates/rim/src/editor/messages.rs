@@ -779,7 +779,7 @@ pub(super) enum AfterQ {
     RowText,
     Newlines,
     Lines(Vec<String>),
-    /// The command's loop ignores `got_int` (`do_tags`): `q` keeps the listing going and prompts again on the next page.
+    /// The command's loop ignores `got_int` (`do_tags`): `q` keeps the listing going into the redirection; later prompts take Ctrl+C at once.
     Continue,
 }
 
@@ -2047,24 +2047,26 @@ impl Editor {
             if stop {
                 self.got_int = true;
                 if after_q == AfterQ::Continue {
-                    // `quit_more` leaves the page break's count of lines; the loop goes on and prompts again on the next page.
-                    top += page;
-                    let want = last_written(top);
-                    if want > captured {
-                        let mut add = logical[captured..want].join("\n");
-                        if want < total {
-                            add.push('\n');
+                    // `quit_more` leaves the page break's count of lines and the loop goes on, but each later page's prompt reads
+                    // Ctrl+C at once: `get_keystroke` returns it while `got_int` is set (0.13).
+                    loop {
+                        top += page;
+                        let want = last_written(top);
+                        if want > captured {
+                            let mut add = logical[captured..want].join("\n");
+                            if want < total {
+                                add.push('\n');
+                            }
+                            self.capture_msg(&add, true);
+                            captured = want;
                         }
-                        self.capture_msg(&add, true);
-                        captured = want;
+                        if total_disp < top + term {
+                            break;
+                        }
                     }
-                    (self.msgs.pager, self.msgs.more_at) = (Some(top), Some(top));
-                    if total_disp < top + term {
-                        // `wait_return` does not prompt when `quit_more` was set: the screen is cleared as the command ends.
-                        self.msgs.clear();
-                        break;
-                    }
-                    continue;
+                    // `wait_return` does not prompt when `quit_more` was set: the screen is cleared as the command ends.
+                    self.msgs.clear();
+                    break;
                 }
                 match after_q {
                     AfterQ::Stop => {}

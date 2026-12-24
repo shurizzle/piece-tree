@@ -23439,7 +23439,7 @@ fn marks_filters_args_and_names_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn colon_at_more_keeps_the_wrapped_page_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): a wrapped message pauses mid-line (`:echo repeat('a',300)` fills
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): a wrapped message pauses mid-line (`:echo repeat('a',300)` fills
     // six rows); `:` keeps only the five rows of the page shown, and the next command line scrolls them up.
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
     let key_of = |c: char| -> KeyEvent {
@@ -23523,7 +23523,7 @@ fn colon_at_more_keeps_the_wrapped_page_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn colon_at_more_keeps_the_message_colors_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:echohl ErrorMsg | echo join(range(1,20),"\n")` colors rows 1-5
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:echohl ErrorMsg | echo join(range(1,20),"\n")` colors rows 1-5
     // and `:` at `-- More --` leaves those cells as they are (`skip_redraw`), the command line on the last row in its own colors.
     use std::{cell::RefCell, rc::Rc};
     type Sig = Vec<Vec<(String, String)>>;
@@ -23595,7 +23595,7 @@ fn colon_at_more_keeps_the_message_colors_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn a_slow_message_pauses_a_command_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the `-- More --` prompt runs inside the output (`do_more_prompt`), so
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): the `-- More --` prompt runs inside the output (`do_more_prompt`), so
     // `q`, Esc and Ctrl+C set `got_int` and stop `:g` and `:p` at the line they were printing (`ex_print` still puts the cursor on the
     // range end); Space and `j` scroll on and the command continues. The screen after q is the window and the ruler: the message is
     // gone. `:g/a/s//b/|p` stops substituting too (no report is shown; `(Interrupted) N substitutions...` is in `:messages`).
@@ -24021,31 +24021,8 @@ fn a_slow_message_pauses_a_command_as_neovim() {
 
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
-fn tmp_probe_redir() {
-    let mut e = ed("a1\na2\na3\na4\na5");
-    e.command("set ls=0 nonu nornu ru sc");
-    e.command("redir => x");
-    e.command("echo join(map(range(1,20),'\"a\".v:val'),\"\\n\")");
-    e.command("redir END");
-    println!("echo redir: {:?}", e.eval_text("x").unwrap());
-    let mut e = ed("a1");
-    e.command("set ls=0 nonu nornu ru sc");
-    e.command("redir => y");
-    e.command("set all");
-    e.command("redir END");
-    let y = e.eval_text("y").unwrap();
-    println!(
-        "set redir head: {:?} tail: {:?} len {}",
-        &y[..y.len().min(120)],
-        &y[y.len().saturating_sub(80)..],
-        y.len()
-    );
-}
-
-#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
-#[test]
 fn long_single_message_pages_inside_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:echo` of a string of 20 newline-separated lines pauses inside
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty): `:echo` of a string of 20 newline-separated lines pauses inside
     // the message (`msg_multiline` writes a chunk and a newline at a time, `msg_puts_display` calls `do_more_prompt` when the screen
     // fills): Enter and `j` move a page on by one line, `q` and Ctrl+C stop it and `:redir` gets only the lines written before the
     // key (`msg_puts_len` writes the redirection before the display pauses). `:set all` keeps its typed command line as the first row
@@ -24264,7 +24241,7 @@ fn paged_case(setup: &[&str], cmd: &str, keys: &str) -> (Vec<Vec<String>>, Strin
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn wrapped_lines_page_inside_a_message_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:echo join(map(range(1,20),'repeat("a".v:val, 60)'),"\n")`
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty): `:echo join(map(range(1,20),'repeat("a".v:val, 60)'),"\n")`
     // writes 120-cell lines that wrap to three rows each. The prompt pauses in the middle of a line (three rows of a1 and two of a2),
     // the whole line's chunk is already in the redirection and its newline goes there when the display stops, and Enter scrolls one
     // display row.
@@ -24344,7 +24321,7 @@ fn wrapped_lines_page_inside_a_message_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn map_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:map` has no typed command line row, shows the mappings
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty): `:map` has no typed command line row, shows the mappings
     // from the hash table, and `showmap` checks `got_int` after the newline before a row: `q` leaves the redirection at that
     // newline; Space shows the last rows with the hit-enter prompt and the redirection has every row without a trailing newline.
     let mut setup = vec!["mapclear".to_string()];
@@ -24402,7 +24379,7 @@ fn map_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn highlight_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): the typed `:highlight` stays as the first row (`msg_start`), then the
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): the typed `:highlight` stays as the first row (`msg_start`), then the
     // first four groups, and `q` leaves the redirection at the newline after the fourth group (`syn_list_header` checks `got_int`).
     let setup = [
         "highlight MyGroup1 ctermfg=1",
@@ -24442,7 +24419,7 @@ fn highlight_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn let_listing_hash_order_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty, clean): `:let` walks the hashtable of global variables by
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty, clean): `:let` walks the hashtable of global variables by
     // its slots (`hashtab.c`), not sorted by name. These names are in hash order: iota, eta, zeta, delta, alpha, kappa, omega, zz,
     // gamma, beta, theta. `q` at the page writes the next row's text to the redirection (`list_one_var_a` checks `got_int` at the
     // loop top only).
@@ -24488,7 +24465,7 @@ fn let_listing_hash_order_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn messages_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:messages` shows the history entries without the typed
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty): `:messages` shows the history entries without the typed
     // command line; `ex_messages` does not check `got_int`, but `msg_multiline` does once per entry, so after `q` the redirection
     // gets the line break `msg_start` writes for every entry left; Space shows the rest and the hit-enter prompt.
     let setup: Vec<String> = (1..=8).map(|i| format!("echomsg 'message {i}'")).collect();
@@ -24542,7 +24519,7 @@ fn messages_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn history_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty): `:history` keeps the typed command line as the first row,
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty): `:history` keeps the typed command line as the first row,
     // then the title and the entries. `ex_history` checks `got_int` at the loop top only, so `q` at the page still writes the next
     // entry's text to the redirection (without its newline); the `:history` command itself is the newest entry (`>`).
     let setup: Vec<String> = (1..=8)
@@ -24620,7 +24597,7 @@ fn history_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn let_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py` and a pty, clean): `:let` lists the global variables; `list_one_var_a`
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py` and a pty, clean): `:let` lists the global variables; `list_one_var_a`
     // checks `got_int` at the loop top only, so `q` at the page writes the next variable's row to the redirection without a newline
     // (`g:zz` is the redirection variable). Neovim walks a hash table in its own order; these names are in alphabetical order in both.
     let setup = [
@@ -24665,7 +24642,7 @@ fn let_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn let_arg_vars_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:let g:a g:b ...` writes the rows of `list_one_var_a` as one
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:let g:a g:b ...` writes the rows of `list_one_var_a` as one
     // message; `q` at `-- More --` leaves the next row's text in the redirection (no trailing newline). An unknown variable flushes
     // the rows shown so far, then writes E121 as the next row and skips the arguments after it (`error` in `list_arg_vars`).
     let setup = [
@@ -24773,7 +24750,7 @@ fn let_arg_vars_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn menu_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:menu` keeps the typed command line as its first row, pauses at
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:menu` keeps the typed command line as its first row, pauses at
     // `-- More --` right after the newline before the next row (`show_menus_recursive` checks `got_int` after `msg_putchar('\n')`),
     // so the redirection has that newline alone.
     let setup: Vec<String> = (1..=8)
@@ -24826,7 +24803,7 @@ fn menu_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn digraph_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:digraphs` keeps the typed command line as its first row and
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:digraphs` keeps the typed command line as its first row and
     // pauses at `-- More --` on the newline of `printdigraph`; `listdigraphs` checks `got_int` per digraph, so after `q` the cell
     // that was being printed is still written to the redirection (`printdigraph` writes its pieces before the check), without a
     // trailing newline.
@@ -24877,7 +24854,7 @@ fn digraph_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn sign_place_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:sign place` keeps the typed command line as its first row and
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:sign place` keeps the typed command line as its first row and
     // pauses at `-- More --` on the newline before the third sign; `sign_list_placed` checks `got_int` only between buffers, not
     // between the signs of one, so after `q` the rest of the buffer's signs still goes to the redirection (without a trailing
     // newline) and the message is cleared.
@@ -24924,7 +24901,7 @@ fn sign_place_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn tabs_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:tabs` has no typed command line row, and `q` at `-- More --`
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:tabs` has no typed command line row, and `q` at `-- More --`
     // stops the inner loop before the next window's newline; the row being printed when the prompt came is still written to the
     // redirection (`ex_tabs` checks `got_int` at the top of each window).
     let setup = ["vsplit"; 5];
@@ -24950,7 +24927,7 @@ fn tabs_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn args_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:args` overwrites the command line (`gotocmdline(true)`), lists in
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:args` overwrites the command line (`gotocmdline(true)`), lists in
     // columns (`list_in_columns`); `q` at `-- More --` stops its loop at the top and the redirection keeps the newline after the last
     // row shown.
     let cmd = format!(
@@ -24983,7 +24960,7 @@ fn args_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn clist_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:clist` starts its rows on the command line, and after `q` at
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:clist` starts its rows on the command line, and after `q` at
     // `-- More --` the entry being printed is written to the redirection up to the space before its text (`msg_prt_line` stops on
     // `got_int`); `FOR_ALL_QFL_ITEMS` then stops the loop.
     let items = (1..=10)
@@ -25017,10 +24994,10 @@ fn clist_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn tags_listing_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`): `:tags` keeps the typed command line as its first row (`msg_puts_title`
-    // starts with a newline) and `do_tags` never checks `got_int`: `q` at `-- More --` sets `quit_more` and the listing goes on to
-    // prompt again on the next page, the whole list goes to the redirection, and the second `q` leaves the screen without the
-    // hit-enter prompt (`wait_return` skips it for `quit_more`).
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`): `:tags` keeps the typed command line as its first row (`msg_puts_title`
+    // starts with a newline) and `do_tags` never checks `got_int`: `q` at `-- More --` sets `quit_more` and the listing goes on, the
+    // whole list goes to the redirection, but the next page's prompt reads Ctrl+C at once (`get_keystroke` returns it while
+    // `got_int` is set) and the screen is left without the hit-enter prompt (`wait_return` skips it for `quit_more`).
     let items = (1..=12)
         .map(|i| format!("{{'tagname': 'tag{i:02}', 'from': [1, {i}, 1, 0], 'matchnr': 1}}"))
         .collect::<Vec<_>>()
@@ -25036,18 +25013,15 @@ fn tags_listing_pages_as_neovim() {
         "a5",
         "                                1,1            Top",
     ];
-    let (shots, redir) = paged_case(&setup, ":tags", "qq");
-    assert_eq!(shots.len(), 3);
+    let (shots, redir) = paged_case(&setup, ":tags", "q");
+    assert_eq!(shots.len(), 2);
     let mut first = vec![
         ":tags".to_string(),
         "  # TO tag         FROM line  in file/text".to_string(),
     ];
     first.extend([row(1), row(2), row(3), "-- More --".to_string()]);
     assert_eq!(shots[0], first);
-    let mut second: Vec<String> = (4..=8).map(row).collect();
-    second.push("-- More --".to_string());
-    assert_eq!(shots[1], second);
-    assert_eq!(shots[2], win);
+    assert_eq!(shots[1], win);
     let all: Vec<String> = (1..=12).map(row).collect();
     assert_eq!(
         redir,
@@ -25061,7 +25035,7 @@ fn tags_listing_pages_as_neovim() {
 #[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
 #[test]
 fn undolist_pages_as_neovim() {
-    // Recorded from Neovim 0.12.7 at 50x6 (`tools/nvim_ui.py`, where the changes read "1 second ago"): the clock is frozen here;
+    // Recorded from Neovim 0.13.0 at 50x6 (`tools/nvim_ui.py`, where the changes read "1 second ago"): the clock is frozen here;
     // `:undolist` starts with `msg_start`, the title then one row per leaf checked for `got_int` at the loop top, so `q` leaves the
     // newline before the fifth row in the redirection.
     undo::freeze_clock(1_000_000);
@@ -25169,4 +25143,18 @@ fn setlocal_lists_unset_window_scrolloffs() {
     for item in ["scrolloff=2 ", "scrolloffpad=-1 ", "sidescrolloff=-1"] {
         assert!(all.contains(item), "{item} in {all}");
     }
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn marks_cut_steps_over_grapheme_clusters_as_neovim() {
+    // Neovim 0.13.0: `mark_line` cuts over `split(text, '\zs')`, which keeps a ZWJ emoji sequence (and a flag) whole.
+    let mut e = ed("abcdefghijkl\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}zz");
+    e.frame(30, 6);
+    e.command("mark a");
+    let out = e.eval_text("execute('marks a')").unwrap();
+    assert!(
+        out.ends_with(" 0 abcdefghijkl\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"),
+        "{out:?}"
+    );
 }
