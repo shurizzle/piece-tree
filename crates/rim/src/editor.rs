@@ -739,6 +739,8 @@ pub struct Editor {
     put_cursend: bool,
     /// `nested` of `get_expr_line`: how deep the `=` register is being evaluated.
     expr_nested: u8,
+    /// `@=`: 1 while its expression is typed, 2 when the `=` that runs it comes back.
+    at_expr: u8,
     /// `TextYankPost` of a yank, fired after its marks (register name, register written, inclusive, Visual).
     yank_post: Option<(Option<char>, char, bool, bool)>,
     /// The buffer each file mark (`A`-`Z`, `0`-`9`) is in; the mark is in the `marks` of that buffer.
@@ -1380,6 +1382,7 @@ impl Editor {
             ml_empty: false,
             put_cursend: false,
             expr_nested: 0,
+            at_expr: 0,
             yank_post: None,
             file_mark_owner: HashMap::new(),
             file_mark_meta: HashMap::new(),
@@ -1810,14 +1813,7 @@ impl Editor {
                     return None;
                 }
             };
-            let text = match &v {
-                script::Value::List(l) => l
-                    .borrow()
-                    .iter()
-                    .map(|i| format!("{}\n", i.echo()))
-                    .collect(),
-                v => v.echo(),
-            };
+            let text = self.typval2string(&v);
             return Some(Reg {
                 text,
                 kind: RegKind::Char,
@@ -3930,6 +3926,15 @@ impl Editor {
         };
         // `"=`: the expression is typed now, the command that uses its value follows.
         if c == '=' && self.pending.ends_with('"') {
+            return self.start_expr(cmdline::ExprFrom::Normal);
+        }
+        // `nv_at`: `@=` reads the expression first (`get_expr_register`).
+        if c == '=' && mem::replace(&mut self.at_expr, 0) != 2 && {
+            let mut p = self.pending.clone();
+            p.push('=');
+            matches!(parse(&p), Parse::Cmd(cmd) if cmd.key == '@' && cmd.arg == Some('='))
+        } {
+            self.at_expr = 1;
             return self.start_expr(cmdline::ExprFrom::Normal);
         }
         self.pending.push(c);
@@ -8621,7 +8626,11 @@ impl Editor {
         }
         let s = match (p, key.code) {
             ('r', KeyCode::Char('=')) if !ctrl => {
-                self.start_expr(cmdline::ExprFrom::Insert { keys: 0, rec: None });
+                self.start_expr(cmdline::ExprFrom::Insert {
+                    keys: 0,
+                    rec: None,
+                    literal: literally == Some('R'),
+                });
                 return;
             }
             ('r', KeyCode::Char(c)) if !ctrl => match self.reg(c) {

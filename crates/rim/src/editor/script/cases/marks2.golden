@@ -2440,3 +2440,109 @@ E486: Pattern not found: a\nb
 3 fewer lines; before #1  0 seconds ago
 3 more lines; after #1  0 seconds ago
 1 1 ['epsilon zeta eta', 'theta iota', 'kappa'] [[0, 0], [1, 10], [0, 0], [2, 10], [1, 1], [1, 17], [1, 1], [3, 1], [1, 1], [0, 0]]
+"---
+
+[0, 2, 1, 0]
+4 fewer lines; before #1  0 seconds ago
+[0, 0, 0, 0] ['']
+4 more lines; after #1  0 seconds ago
+[0, 2, 1, 0] ['1test1', '1test2', '1test3', 'y']
+"---
+
+[0, 0, 0, 0]
+3 fewer lines; before #1  0 seconds ago
+[0, 0, 0, 0] 
+Error in {file}:
+line    7:
+E16: Invalid range: 2delete
+line    8:
+E16: Invalid range: 2mark f
+Already at oldest change
+[0, 0, 0, 0] 
+3 more lines; after #1  0 seconds ago
+[0, 0, 0, 0] ['1test1', '1test3', 'x y']
+"---
+
+3 fewer lines; before #1  0 seconds ago
+[0, 1, 1, 0] [0, 0, 0, 0] ['']
+3 more lines; after #1  0 seconds ago
+[0, 1, 1, 0] [0, 2, 1, 0]
+3 fewer lines; before #1  0 seconds ago
+3 more lines; after #1  0 seconds ago
+[0, 1, 1, 0]
+3 fewer lines; before #1  0 seconds ago
+[0, 1, 1, 0]
+"---
+
+3 fewer lines; before #1  0 seconds ago
+3 more lines; after #1  0 seconds ago
+3 fewer lines; before #1  0 seconds ago
+[0, 1, 1, 0] ['']
+"---
+
+4 fewer lines; before #1  0 seconds ago
+[0, 0, 0, 0]
+4 more lines; after #1  0 seconds ago
+[0, 3, 1, 0]
+"---
+
+[0, 2, 1, 0]
+1 change; before #2  0 seconds ago
+[0, 2, 1, 0] ['1test1', '1test2', '1test3', 'x y']
+1 change; after #2  0 seconds ago
+[0, 2, 1, 0] ['1test1', '1test2', '1test3', 'y']
+"---
+
+[0, 0, 0, 0]
+1 more line; before #2  0 seconds ago
+[0, 2, 3, 0] 1test2
+1 more line; before #3  0 seconds ago
+[0, 3, 1, 0] 1test3
+1 line less; after #3  0 seconds ago
+[0, 2, 1, 0] ['1test1', '1test3', 'x y']
+"---
+
+1 more line; before #2  0 seconds ago
+[0, 1, 1, 0] [0, 3, 1, 0] ['a', 'b', 'c', 'd']
+1 line less; after #2  0 seconds ago
+[0, 1, 1, 0] [0, 2, 1, 0]
+1 more line; before #2  0 seconds ago
+1 line less; after #2  0 seconds ago
+[0, 3, 1, 0]
+1 more line; before #2  0 seconds ago
+[0, 4, 1, 0]
+"---
+
+1 more line; before #2  0 seconds ago
+1 line less; after #2  0 seconds ago
+1 more line; before #2  0 seconds ago
+[0, 4, 1, 0] ['a', 'b', 'c', 'd']
+"---
+
+1 line less; before #3  0 seconds ago
+[0, 3, 1, 0] ['b', 'c', 'd']
+1 more line; before #2  0 seconds ago
+[0, 2, 1, 0] ['abc', 'b', 'c', 'd']
+1 line less; after #2  0 seconds ago
+1 more line; after #3  0 seconds ago
+[0, 4, 1, 0] ['z', 'b', 'c', 'd']
+"---
+
+v:true [0, 2, 2, 0]
+v:true [1, 1, 3, 0]
+v:true [0, 0, 0, 0]
+Error in {file}:
+line    5:
+E5555: API call: Invalid mark name (must be a single char): 'ab'
+line    6:
+E5555: API call: Invalid 'line': out of range
+line    7:
+E5555: API call: Invalid 'line': out of range
+line    8:
+E5555: API call: Failed to set named mark: !
+line    9:
+E5555: API call: Failed to delete named mark: !
+line   10:
+E5555: API call: Invalid buffer id: 99
+v:true [0, 1, 2, 0] [0, 1, 2, 0]
+v:true [0, 2, 3, 0]

@@ -3638,3 +3638,534 @@ Type Name Content
 next
 Type Name Content
   c  "x   ex
+"---
+
+['o{''a'': 1}ne two'] [0, 1, 2, 0] [0, 1, 9, 0] [0, 1, 9, 0, 9]
+"---
+
+{'a': 1} {'a': 1}
+['{''a'': 1}one two'] [0, 1, 1, 0] [0, 1, 8, 0] [0, 1, 8, 0, 8]
+"---
+
+['o{''a'': 1}ne two'] [0, 1, 2, 0] [0, 1, 10, 0] [0, 1, 9, 0, 9]
+"---
+
+['o{''a'': 1}ne two'] [0, 1, 2, 0] [0, 1, 10, 0] [0, 1, 9, 0, 9]
+"---
+
+['one two', '{''a'': 1}'] [0, 2, 1, 0] [0, 2, 8, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E492: Not an editor command: {'a': 1}
+{'a': 1}
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+{'a': 1} ['{''a'': 1}']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['o1.5ne two'] [0, 1, 2, 0] [0, 1, 4, 0] [0, 1, 4, 0, 4]
+"---
+
+1.5 1.5
+['1.5one two'] [0, 1, 1, 0] [0, 1, 3, 0] [0, 1, 3, 0, 3]
+"---
+
+['o1.5ne two'] [0, 1, 2, 0] [0, 1, 5, 0] [0, 1, 4, 0, 4]
+"---
+
+['o1.5ne two'] [0, 1, 2, 0] [0, 1, 5, 0] [0, 1, 4, 0, 4]
+"---
+
+['one two', '1.5'] [0, 2, 1, 0] [0, 2, 3, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E492: Not an editor command: 1.5
+1.5
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+1.5 ['1.5']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['o1.0e20ne two'] [0, 1, 2, 0] [0, 1, 7, 0] [0, 1, 7, 0, 7]
+"---
+
+1.0e20 1.0e20
+['1.0e20one two'] [0, 1, 1, 0] [0, 1, 6, 0] [0, 1, 6, 0, 6]
+"---
+
+['o1.0e20ne two'] [0, 1, 2, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+['o1.0e20ne two'] [0, 1, 2, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+['one two', '1.0e20'] [0, 2, 1, 0] [0, 2, 6, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E481: No range allowed
+1.0e20
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+1.0e20 ['1.0e20']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['o-0.25ne two'] [0, 1, 2, 0] [0, 1, 6, 0] [0, 1, 6, 0, 6]
+"---
+
+-0.25 -0.25
+['-0.25one two'] [0, 1, 1, 0] [0, 1, 5, 0] [0, 1, 5, 0, 5]
+"---
+
+['o-0.25ne two'] [0, 1, 2, 0] [0, 1, 7, 0] [0, 1, 6, 0, 6]
+"---
+
+['o-0.25ne two'] [0, 1, 2, 0] [0, 1, 7, 0] [0, 1, 6, 0, 6]
+"---
+
+['one two', '-0.25'] [0, 2, 1, 0] [0, 2, 5, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E492: Not an editor command: -0.25
+-0.25
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+-0.25 ['-0.25']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+line    3:
+E729: Using a Funcref as a String
+ function('tr')
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two', ''] [0, 2, 1, 0] [0, 2, 1, 0] [0, 2, 1, 0, 1]
+"---
+
+Error in {file}:
+line    3:
+E729: Using a Funcref as a String
+:
+line    4:
+E121: Undefined variable: g:c
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    3:
+E729: Using a Funcref as a String
+ ['function(''tr'')']
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+line    3:
+E729: Using a Funcref as a String
+ function('tr', [1])
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two', ''] [0, 2, 1, 0] [0, 2, 1, 0] [0, 2, 1, 0, 1]
+"---
+
+Error in {file}:
+line    3:
+E729: Using a Funcref as a String
+:
+line    4:
+E121: Undefined variable: g:c
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    3:
+E729: Using a Funcref as a String
+ ['function(''tr'', [1])']
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+line    3:
+E976: Using a Blob as a String
+ 0z0102
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+['one two', ''] [0, 2, 1, 0] [0, 2, 1, 0] [0, 2, 1, 0, 1]
+"---
+
+Error in {file}:
+line    3:
+E976: Using a Blob as a String
+:
+line    4:
+E121: Undefined variable: g:c
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    3:
+E976: Using a Blob as a String
+ ['0z0102']
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['ov:truene two'] [0, 1, 2, 0] [0, 1, 7, 0] [0, 1, 7, 0, 7]
+"---
+
+v:true v:true
+['v:trueone two'] [0, 1, 1, 0] [0, 1, 6, 0] [0, 1, 6, 0, 6]
+"---
+
+['ov:truene two'] [0, 1, 2, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+['ov:truene two'] [0, 1, 2, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+['one two', 'v:true'] [0, 2, 1, 0] [0, 2, 6, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+one two
+v:true
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+v:true ['v:true']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['ov:nullne two'] [0, 1, 2, 0] [0, 1, 7, 0] [0, 1, 7, 0, 7]
+"---
+
+v:null v:null
+['v:nullone two'] [0, 1, 1, 0] [0, 1, 6, 0] [0, 1, 6, 0, 6]
+"---
+
+['ov:nullne two'] [0, 1, 2, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+['ov:nullne two'] [0, 1, 2, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+['one two', 'v:null'] [0, 2, 1, 0] [0, 2, 6, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+one two
+v:null
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+v:null ['v:null']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+3 more lines
+['one two', 'x', '1.5', '{''k'': ''v''}'] [0, 2, 1, 0] [0, 4, 10, 0] [0, 2, 1, 0, 1]
+"---
+
+3 more lines
+x
+1.5
+{'k': 'v'}
+ ['x', 1.5, {'k': 'v'}]
+['x', '1.5', '{''k'': ''v''}', 'one two'] [0, 1, 1, 0] [0, 3, 10, 0] [0, 1, 1, 0, 1]
+"---
+
+['ox', '1.5', '{''k'': ''v''}', 'ne two'] [0, 1, 2, 0] [0, 4, 1, 0] [0, 4, 1, 0, 1]
+"---
+
+['ox
+1.5
+{''k'': ''v''}
+ne two'] [0, 1, 2, 0] [0, 1, 19, 0] [0, 1, 18, 0, 20]
+"---
+
+3 more lines
+['one two', 'x', '1.5', '{''k'': ''v''}'] [0, 2, 1, 0] [0, 4, 10, 0] [0, 4, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E32: No file name
+x
+1.5
+{'k': 'v'}
+
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+x
+1.5
+{'k': 'v'}
+ ['[''x'', 1.5, {''k'': ''v''}]']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+ []
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two'] [0, 1, 2, 0] [0, 1, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two', ''] [0, 2, 1, 0] [0, 2, 1, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+ ['[]']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two', '[1]', '0z01'] [0, 2, 1, 0] [0, 3, 4, 0] [0, 2, 1, 0, 1]
+"---
+
+[1]
+0z01
+ [[1], 0z01]
+['[1]', '0z01', 'one two'] [0, 1, 1, 0] [0, 2, 4, 0] [0, 1, 1, 0, 1]
+"---
+
+['o[1]', '0z01', 'ne two'] [0, 1, 2, 0] [0, 3, 1, 0] [0, 3, 1, 0, 1]
+"---
+
+['o[1]
+0z01
+ne two'] [0, 1, 2, 0] [0, 1, 11, 0] [0, 1, 10, 0, 11]
+"---
+
+['one two', '[1]', '0z01'] [0, 2, 1, 0] [0, 3, 4, 0] [0, 3, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E492: Not an editor command: [1]^@0z01^@
+[1]
+0z01
+
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+[1]
+0z01
+ ['[[1], 0z01]']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['o42ne two'] [0, 1, 2, 0] [0, 1, 3, 0] [0, 1, 3, 0, 3]
+"---
+
+42 42
+['42one two'] [0, 1, 1, 0] [0, 1, 2, 0] [0, 1, 2, 0, 2]
+"---
+
+['o42ne two'] [0, 1, 2, 0] [0, 1, 4, 0] [0, 1, 3, 0, 3]
+"---
+
+['o42ne two'] [0, 1, 2, 0] [0, 1, 4, 0] [0, 1, 3, 0, 3]
+"---
+
+['one two', '42'] [0, 2, 1, 0] [0, 2, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+42
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+42 ['42']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+['o{}ne two'] [0, 1, 2, 0] [0, 1, 3, 0] [0, 1, 3, 0, 3]
+"---
+
+{} {}
+['{}one two'] [0, 1, 1, 0] [0, 1, 2, 0] [0, 1, 2, 0, 2]
+"---
+
+['o{}ne two'] [0, 1, 2, 0] [0, 1, 4, 0] [0, 1, 3, 0, 3]
+"---
+
+['o{}ne two'] [0, 1, 2, 0] [0, 1, 4, 0] [0, 1, 3, 0, 3]
+"---
+
+['one two', '{}'] [0, 2, 1, 0] [0, 2, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+:
+Error in {file}:
+line    3:
+E492: Not an editor command: {}
+{}
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+{} ['{}']
+Error in {file}:
+line    4:
+E353: Nothing in register "
+['one two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E729: Using a Funcref as a String
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E976: Using a Blob as a String
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+Error in {file}:
+line    2:
+E20: Mark not set
+['one two'] [0, 0, 0, 0] [0, 0, 0, 0] [0, 1, 1, 0, 1]
+"---
+
+['ne two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]

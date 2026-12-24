@@ -291,6 +291,12 @@ impl Editor {
             'a'..='z' | '[' | ']' | '<' | '>' | '"' => {
                 self.buf.marks.insert(c, mk);
                 self.note_mark(c);
+                // `u_update_named_mark`: moving a mark is not part of the pending change, undo must not put it back.
+                if c.is_ascii_lowercase()
+                    && let Some(id) = self.buf.undo.curhead.or(self.buf.undo.newhead)
+                {
+                    self.buf.undo.headers[id].namedm.retain(|m| m.0 != c);
+                }
             }
             '`' | '\'' => {
                 // `setmark_pos` at the cursor: `setpcmark`, and the mark is kept even when the cursor does not move.
@@ -1251,7 +1257,8 @@ impl Editor {
     /// charwise delete (`op_delete`), a line split. A change inside a line moves nothing: a mark keeps its column.
     pub(super) fn adjust_marks(&mut self, before: &Text) {
         let dellines = std::mem::take(&mut self.marks_dellines);
-        if self.marks_manual {
+        // `u_undoredo` moves the marks itself (`undoredo_marks`).
+        if self.marks_manual || self.undoing {
             return;
         }
         let after = self.buf.doc.text().clone();

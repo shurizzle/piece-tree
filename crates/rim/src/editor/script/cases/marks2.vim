@@ -5522,3 +5522,143 @@ execute "normal! 3Gvjl\<Esc>"
 execute "normal! 4G$"
 execute "1,3delete | undo | redo"
 let g:o = [] | for m in ["a","b","c","d","<",">","[","]",".","^"] | call add(g:o, getpos("'" . m)[1:2]) | endfor | echo line(".") col(".") string(getline(1,"$")) string(g:o)
+"---
+call setline(1, ['1test1', '1test2', '1test3', 'x y'])
+1mark d
+$
+normal! dw
+2mark d
+echo getpos("'d")
+undo
+echo getpos("'d") getline(1, '$')
+redo
+echo getpos("'d") getline(1, '$')
+"---
+call setline(1, ['1test1', '1test2', '1test3', 'x y'])
+call nvim_buf_set_mark(0, 'e', 2, 2, {})
+2delete
+echo getpos("'e")
+undo
+echo getpos("'e") getline(2)
+2delete
+2mark f
+undo
+echo getpos("'f") getline(3)
+redo
+echo getpos("'f") getline(1, '$')
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+normal! 3Gmx
+2delete
+normal! ggmx
+call setpos("'y", [0, 2, 1, 0])
+undo
+echo getpos("'x") getpos("'y") getline(1, '$')
+redo
+echo getpos("'x") getpos("'y")
+undo
+normal! 4Gmx
+redo
+echo getpos("'x")
+undo
+echo getpos("'x")
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+normal! 2Gma
+3delete
+undo
+normal! 4Gma
+redo
+undo
+echo getpos("'a") getline(1, '$')
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+normal! 2Gma
+normal! x
+normal! 3Gma
+normal! u
+echo getpos("'a")
+execute "normal! \<C-R>"
+echo getpos("'a")
+"---
+call setline(1, ['1test1', '1test2', '1test3', 'x y'])
+let &undolevels = &undolevels
+1mark d
+$
+normal! dw
+2mark d
+echo getpos("'d")
+undo
+echo getpos("'d") getline(1, '$')
+redo
+echo getpos("'d") getline(1, '$')
+"---
+call setline(1, ['1test1', '1test2', '1test3', 'x y'])
+let &undolevels = &undolevels
+call nvim_buf_set_mark(0, 'e', 2, 2, {})
+2delete
+echo getpos("'e")
+undo
+echo getpos("'e") getline(2)
+let &undolevels = &undolevels
+2delete
+2mark f
+undo
+echo getpos("'f") getline(3)
+redo
+echo getpos("'f") getline(1, '$')
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+let &undolevels = &undolevels
+normal! 3Gmx
+2delete
+normal! ggmx
+call setpos("'y", [0, 2, 1, 0])
+undo
+echo getpos("'x") getpos("'y") getline(1, '$')
+redo
+echo getpos("'x") getpos("'y")
+undo
+normal! 4Gmx
+redo
+echo getpos("'x")
+undo
+echo getpos("'x")
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+let &undolevels = &undolevels
+normal! 2Gma
+3delete
+undo
+normal! 4Gma
+redo
+undo
+echo getpos("'a") getline(1, '$')
+"---
+call setline(1, ['abc', 'b', 'c', 'd'])
+let &undolevels = &undolevels
+normal! 2Gma
+1delete
+let &undolevels = &undolevels
+call append(0, 'z')
+normal! 4Gma
+undo
+echo getpos("'a") getline(1, '$')
+undo
+echo getpos("'a") getline(1, '$')
+redo
+redo
+echo getpos("'a") getline(1, '$')
+"---
+call setline(1, ['abc', 'def'])
+echo nvim_buf_set_mark(0, 'a', 2, 1, {}) getpos("'a")
+echo nvim_buf_set_mark(0, 'A', 1, 2, {}) getpos("'A")
+echo nvim_buf_set_mark(0, 'a', 0, 5, {}) getpos("'a")
+call nvim_buf_set_mark(0, 'ab', 1, 0, {})
+call nvim_buf_set_mark(0, 'a', 3, 0, {})
+call nvim_buf_set_mark(0, 'a', -1, 0, {})
+call nvim_buf_set_mark(0, '!', 1, 0, {})
+call nvim_buf_set_mark(0, '!', 0, 0, {})
+call nvim_buf_set_mark(99, 'a', 1, 0, {})
+echo nvim_buf_set_mark(0, '<', 1, 1, {}) getpos("'<") getpos("'>")
+echo nvim_buf_set_mark(0, '[', 2, 2, {}) getpos("'[")

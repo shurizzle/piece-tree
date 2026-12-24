@@ -2199,3 +2199,485 @@ reg a"b
 reg a | echo 'next'
 call setreg('x', 'ex')
 reg x " comment?
+"---
+call setline(1, ["one two"])
+execute "normal! \"={'a': 1}\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"={'a': 1}\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>={'a': 1}\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>={'a': 1}\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put ={'a': 1}
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>={'a': 1}\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "{'a': 1}")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=1.5\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=1.5\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=1.5\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=1.5\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =1.5
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=1.5\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "1.5")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=1.0e20\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=1.0e20\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=1.0e20\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=1.0e20\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =1.0e20
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=1.0e20\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "1.0e20")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=-0.25\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=-0.25\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=-0.25\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=-0.25\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =-0.25
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=-0.25\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "-0.25")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=function('tr')\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=function('tr')\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=function('tr')\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=function('tr')\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =function('tr')
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=function('tr')\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "function('tr')")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=function('tr', [1])\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=function('tr', [1])\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=function('tr', [1])\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=function('tr', [1])\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =function('tr', [1])
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=function('tr', [1])\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "function('tr', [1])")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=0z0102\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=0z0102\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=0z0102\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=0z0102\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =0z0102
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=0z0102\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "0z0102")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=v:true\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=v:true\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=v:true\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=v:true\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =v:true
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=v:true\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "v:true")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=v:null\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=v:null\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=v:null\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=v:null\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =v:null
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=v:null\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "v:null")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=['x', 1.5, {'k': 'v'}]\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=['x', 1.5, {'k': 'v'}]\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=['x', 1.5, {'k': 'v'}]\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=['x', 1.5, {'k': 'v'}]\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =['x', 1.5, {'k': 'v'}]
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=['x', 1.5, {'k': 'v'}]\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "['x', 1.5, {'k': 'v'}]")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=[]\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=[]\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=[]\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=[]\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =[]
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=[]\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "[]")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=[[1], 0z01]\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=[[1], 0z01]\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=[[1], 0z01]\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=[[1], 0z01]\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =[[1], 0z01]
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=[[1], 0z01]\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "[[1], 0z01]")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=42\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"=42\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>=42\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>=42\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put =42
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>=42\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "42")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"={}\<CR>p"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! \"={}\<CR>P"
+echo getreg("=") getreg("=", 1)
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>={}\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! a\<C-R>\<C-R>={}\<CR>\<Esc>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+put ={}
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+cnoremap <expr> <F2> execute("let g:c = getcmdline()")
+execute "normal :\<C-R>={}\<CR>\<F2>\<Esc>"
+echo g:c
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+call setreg("=", "{}")
+echo getreg("=") getreg("=", 1, 1)
+normal! p
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! @=function('tr')\<CR>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! @=0z0102\<CR>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! @=1.5\<CR>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! @={'a': 1}\<CR>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ["one two"])
+execute "normal! @=['x', 'y']\<CR>"
+echo getline(1, "$") getpos("'[") getpos("']") getcurpos()

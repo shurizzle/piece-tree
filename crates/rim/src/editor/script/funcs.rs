@@ -279,6 +279,9 @@ const FUNCS: &[Func] = &[
     func("nvim_buf_del_extmark", 3, 3, |e, a| {
         secure(e, a, super::extmarkapi::f_nvim_buf_del_extmark)
     }),
+    func("nvim_buf_set_mark", 5, 5, |e, a| {
+        secure(e, a, super::extmarkapi::f_nvim_buf_set_mark)
+    }),
     func("nvim_buf_clear_namespace", 4, 4, |e, a| {
         secure(e, a, super::extmarkapi::f_nvim_buf_clear_namespace)
     }),
@@ -6236,14 +6239,29 @@ pub(super) fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {
     };
     let regname = name.chars().next().unwrap_or('"');
     let mut return_list = false;
+    let mut strval = false;
     if a.len() > 1 {
-        if e.nr_chk(&a[1]).is_none() {
+        let Some(n) = e.nr_chk(&a[1]) else {
             return int(0);
-        }
+        };
+        strval = n != 0;
         if let Some(l) = a.get(2) {
             let Some(n) = e.nr_chk(l) else { return int(0) };
             return_list = n != 0;
         }
+    }
+    // `get_reg_contents`: `=` is its expression with `kGRegExprSrc`, and one item as a List (`get_reg_wrap_one_line`).
+    if regname == '=' {
+        let text = if strval {
+            e.regs.expr_line.clone()
+        } else {
+            e.reg('=').map(|r| r.text)
+        };
+        return match (text, return_list) {
+            (None, true) => Value::list(Vec::new()),
+            (t, true) => Value::list(vec![Value::Str(t.unwrap_or_default().into())]),
+            (t, false) => Value::Str(t.unwrap_or_default().into()),
+        };
     }
     let reg = e.reg(regname);
     if return_list {

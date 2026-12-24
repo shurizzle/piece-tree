@@ -1391,3 +1391,56 @@ fn splice_keys(
         itr += 1;
     }
 }
+
+/// `nvim_buf_set_mark({buf}, {name}, {line}, {col}, {opts})`: `set_mark` of `api/private/helpers.c` over `setmark_pos`; line 0
+/// deletes the mark.
+pub(in crate::editor) fn f_nvim_buf_set_mark(e: &mut Editor, a: &[Value]) -> Value {
+    let r = (|| -> Result<bool, String> {
+        let (
+            Some(Value::Int(h)),
+            Some(Value::Str(name)),
+            Some(Value::Int(line)),
+            Some(Value::Int(col)),
+        ) = (a.first(), a.get(1), a.get(2), a.get(3))
+        else {
+            return Err("Wrong type for an argument when calling nvim_buf_set_mark".into());
+        };
+        let b = find_buffer(e, *h)?;
+        let mut chars = name.chars();
+        let (Some(c), None) = (chars.next(), chars.next()) else {
+            return Err(format!(
+                "Invalid mark name (must be a single char): '{name}'"
+            ));
+        };
+        let deleting = *line == 0;
+        let col = if deleting { 0 } else { *col };
+        if !deleting {
+            if col > i64::from(i32::MAX) {
+                return Err("Invalid 'column': out of range".into());
+            }
+            let count = e.buffer(b).map_or(0, |buf| buf.doc.text().line_count()) as i64;
+            if *line < 1 || *line > count {
+                return Err("Invalid 'line': out of range".into());
+            }
+        }
+        let mk = crate::editor::buffers::Mark {
+            line: (*line - 1).max(0) as usize,
+            col: col.max(0) as usize,
+            coladd: 0,
+        };
+        if e.set_mark_pos(c, mk, deleting, b) {
+            Ok(true)
+        } else if deleting {
+            Err(format!("Failed to delete named mark: {c}"))
+        } else {
+            Err(format!("Failed to set named mark: {c}"))
+        }
+    })();
+    match r {
+        Ok(b) => Value::Bool(b),
+        Err(m) => {
+            api_err(e, m);
+            Value::Bool(false)
+        }
+    }
+}

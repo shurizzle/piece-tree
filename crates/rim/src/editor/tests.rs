@@ -7119,9 +7119,9 @@ fn expression_register_from_the_command_line_insert_mode_and_normal_mode() {
     press(&mut e, KeyCode::Left);
     feed(&mut e, "\x12=6*7\n");
     assert_eq!(line(&e), ("x42y".into(), 3));
-    // The search line too, and a list makes line breaks.
+    // The search line too; a list is its items, each ended by a NL (`typval2string`).
     feed(&mut e, "\x1b/p\x12=[1,2]\n");
-    assert_eq!(line(&e), ("p1\r2".into(), 4));
+    assert_eq!(line(&e), ("p1\n2\n".into(), 5));
     feed(&mut e, "\x1b");
     // Esc and an error give the line back unchanged; the error stays on the screen.
     feed(&mut e, ":a\x12=1\x1b");
@@ -7140,7 +7140,7 @@ fn expression_register_from_the_command_line_insert_mode_and_normal_mode() {
     feed(&mut e, "3i\x12=7\n\x1b");
     assert_eq!(text(&e), "777");
     feed(&mut e, "ix\x12=[1,2]\n\x1b");
-    assert_eq!(text(&e), "77x1\n27");
+    assert_eq!(text(&e), "77x1\n2\n7");
     let mut e = ed("");
     feed(&mut e, "i\x12=1+\n");
     assert_eq!(

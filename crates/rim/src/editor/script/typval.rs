@@ -61,9 +61,34 @@ impl Editor {
         self.eval0(src).0
     }
 
-    /// The text of the value of `src`, as inserted.
+    /// The text of the value of `src`.
+    #[cfg(test)]
     pub(in crate::editor) fn eval_text(&mut self, src: &str) -> Res<String> {
         Ok(self.eval(src)?.text())
+    }
+
+    /// `eval_to_string` with `join_list`: the value of `src` as the `=` register and a backtick `=` give it.
+    pub(in crate::editor) fn eval_to_string(&mut self, src: &str) -> Res<String> {
+        let v = self.eval(src)?;
+        Ok(self.typval2string(&v))
+    }
+
+    /// `typval2string` with `join_list`: a List is its items as `:echo` shows them, one per line, each ended by a line
+    /// break; a Dictionary is `string()` of it; anything else is `tv_get_string`, whose error is given at once and leaves
+    /// an empty string.
+    pub(in crate::editor) fn typval2string(&mut self, v: &Value) -> String {
+        match v {
+            Value::List(l) => l
+                .borrow()
+                .iter()
+                .map(|i| format!("{}\n", i.echo()))
+                .collect(),
+            Value::Dict(_) => v.literal(),
+            v => self.to_string(v).unwrap_or_else(|m| {
+                self.error(m);
+                String::new()
+            }),
+        }
     }
 
     /// The truth of a value, as `tv_get_number_chk` gives it.

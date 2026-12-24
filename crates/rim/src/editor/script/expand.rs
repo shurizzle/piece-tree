@@ -337,7 +337,7 @@ impl Editor {
     fn expand_backtick(&mut self, ga: &mut Vec<String>, pat: &str, flags: u32) -> i32 {
         let cmd = &pat[1..pat.len() - 1];
         let buffer = if let Some(expr) = cmd.strip_prefix('=') {
-            match self.eval_text(expr) {
+            match self.eval_to_string(expr) {
                 Ok(t) => t,
                 Err(_) => return -1,
             }

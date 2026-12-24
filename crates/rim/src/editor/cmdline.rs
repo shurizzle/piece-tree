@@ -37,7 +37,11 @@ pub(super) enum ExprFrom {
     /// The command line or search it was started from, and the cursor in it.
     Line { mode: Mode, pos: usize },
     /// An insert session (`Ctrl+R =`); the number of keys it had recorded before, and of the keys `.` repeats (none when replaying).
-    Insert { keys: usize, rec: Option<usize> },
+    Insert {
+        keys: usize,
+        rec: Option<usize>,
+        literal: bool,
+    },
     /// The register of the next Normal command (`"=`).
     Normal,
 }
@@ -396,7 +400,8 @@ impl Editor {
                     pos,
                 }
             }
-            ExprFrom::Insert { .. } => ExprFrom::Insert {
+            ExprFrom::Insert { literal, .. } => ExprFrom::Insert {
+                literal,
                 keys: self.insert_keys.len().saturating_sub(2),
                 rec: (!self.replaying).then(|| self.rec.len().saturating_sub(2)),
             },
@@ -412,12 +417,16 @@ impl Editor {
                 self.mode = mode;
                 self.line_pos = pos;
                 let before = self.line_buf().clone();
+                // `redrawcmd` after the `=` line ends draws the line it came back to, which a redirection collects.
+                if let Some(c) = self.cmdline_type() {
+                    self.msgs.capture(&format!("{c}{before}"), false);
+                }
                 // `setcmdpos()` moved the cursor before the value goes in.
                 if let Some(p) = self.new_cmdpos.take() {
                     self.line_pos = self.line_clamp(p);
                 }
                 if let Some(t) = result {
-                    self.line_insert(&t.replace('\n', "\r"));
+                    self.line_insert(&t);
                 }
                 // The `Ctrl+R` of the line it came back to ends: its line changed. The key that ended the `=` line does not
                 // compare it again.
@@ -425,39 +434,58 @@ impl Editor {
                 self.line_id += 1;
                 self.line_changed(matches!(self.mode, Mode::Search(_)));
             }
-            Some(ExprFrom::Insert { keys, rec }) => {
+            Some(ExprFrom::Insert { keys, rec, literal }) => {
                 self.mode = Mode::Insert;
+                // `stuffescaped`: with `literally` a control char goes in after a `Ctrl+V` (a line break is then a NUL).
+                let lit = |c: char| literal && ((c < ' ' && c != '\t') || c == '\x7f');
+                let result = result.map(|t| {
+                    t.chars()
+                        .map(|c| if lit(c) && c == '\n' { '\0' } else { c })
+                        .collect::<String>()
+                });
+                let as_keys = |t: &str| -> Vec<KeyEvent> {
+                    t.chars()
+                        .flat_map(|c| {
+                            let mut v = Vec::new();
+                            if lit(if c == '\0' { '\n' } else { c }) {
+                                v.push(KeyEvent::new(KeyCode::Char('v'), KeyModifiers::CONTROL));
+                            }
+                            v.push(match c {
+                                '\n' => KeyCode::Enter.into(),
+                                '\0' => KeyEvent::new(KeyCode::Char('j'), KeyModifiers::CONTROL),
+                                c => KeyEvent::from(KeyCode::Char(c)),
+                            });
+                            v
+                        })
+                        .collect()
+                };
                 // `insert_reg`: `.` repeats the value that went in (stuffed as typed), not `Ctrl+R =` and the expression.
                 if let Some(at) = rec {
                     self.rec.truncate(at);
                     if let Some(t) = &result {
-                        self.rec.extend(t.chars().map(|c| {
-                            if c == '\n' {
-                                KeyCode::Enter.into()
-                            } else {
-                                KeyEvent::from(KeyCode::Char(c))
-                            }
-                        }));
+                        self.rec.extend(as_keys(t));
                     }
                 }
                 if let Some(t) = result {
                     // A repeated insert (`3i`) types the value, not the expression.
                     self.insert_keys.truncate(keys);
-                    self.insert_keys.extend(t.chars().map(|c| {
-                        if c == '\n' {
-                            KeyCode::Enter.into()
-                        } else {
-                            KeyEvent::from(KeyCode::Char(c))
-                        }
-                    }));
+                    self.insert_keys.extend(as_keys(&t));
                     self.insert(&t);
                 }
             }
             Some(ExprFrom::Normal) => {
                 self.mode = Mode::Normal;
                 match result {
+                    // `nv_at`: `@=` runs once the expression is there (`do_execreg`).
+                    Some(_) if self.at_expr == 1 => {
+                        self.at_expr = 2;
+                        self.normal_key(KeyCode::Char('=').into());
+                    }
                     Some(_) => self.pending.push('='),
-                    None => self.pending.clear(),
+                    None => {
+                        self.at_expr = 0;
+                        self.pending.clear();
+                    }
                 }
             }
             None => self.mode = Mode::Normal,
@@ -497,7 +525,7 @@ impl Editor {
             }
             Ok(String::new())
         } else {
-            self.eval_text(src)
+            self.eval_to_string(src)
         };
         if let Some(pos) = parent {
             let mode = mem::replace(&mut self.mode, Mode::Normal);
