@@ -65,6 +65,7 @@ mod modeline;
 mod motion;
 mod mouse;
 mod objects;
+mod opfunc;
 mod options;
 mod parse;
 mod popup;
@@ -116,8 +117,8 @@ use objects::Obj;
 pub use options::Background;
 use options::Options;
 use parse::{
-    Cmd, MAX_COUNT, OP_FOLD, OP_FORMAT, OP_FORMAT2, OP_LOWER, OP_ROT13, OP_TOGGLE, OP_UPPER, Parse,
-    VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg,
+    Cmd, MAX_COUNT, OP_FOLD, OP_FORMAT, OP_FORMAT2, OP_FUNCTION, OP_LOWER, OP_ROT13, OP_TOGGLE,
+    OP_UPPER, Parse, VISUAL_KEYS, char_key, normal_char, parse, strip_counts, valid_reg,
 };
 pub use paste::PasteHold;
 pub use registers::parse_osc52_reply;
@@ -717,6 +718,8 @@ pub struct Editor {
     op_visual: bool,
     /// `finish_op`: the key being run ends an operator (`no` of `mode(1)`).
     finish_op: bool,
+    /// `p_opfunc`: the Funcref of 'operatorfunc' (`did_set_operatorfunc`).
+    opfunc_cb: Option<script::value::Value>,
     /// `cmdchar` `r` of `edit()` (`r<CR>`, `r<Tab>`): no `InsertEnter`, `InsertLeavePre` or `InsertLeave`.
     ins_quiet: bool,
     /// Insert mode is left by `Ctrl-C`: no `InsertLeave`.
@@ -747,6 +750,10 @@ pub struct Editor {
     pub(in crate::editor) swap_state: swap::SwapState,
     /// The exclusive rule changed the end of the motion that runs (`oap->end_adjusted`).
     end_adjusted: bool,
+    /// The exclusive rule made the area linewise: `oap->end` stays in column 0 of the line before (what `g@` puts in `']`).
+    end_col0: bool,
+    /// An inclusive object rim keeps exclusive (it ends on a NUL or is empty): `g@` sees `oap->inclusive`.
+    obj_incl: bool,
     /// Marks a command left past the last line (`dd` on it): the position and the length of the text then.
     /// The command moves marks itself (`:sort`): `adjust_marks` leaves them alone.
     marks_manual: bool,
@@ -767,6 +774,8 @@ pub struct Editor {
     marks_dellines: bool,
     /// The last text object ended inclusively (`oap->inclusive`): the exclusive rules of `do_pending_operator` do not apply to it.
     obj_inclusive: std::cell::Cell<Option<bool>>,
+    /// The `coladd` of the start and end of the last word object (`current_word` keeps them in `oap->start` and the cursor).
+    obj_adds: std::cell::Cell<(usize, usize)>,
     /// `CA_NO_ADJ_OP_END` of `nv_object` (the tag objects): the `o_v` rule does not change the end of the area.
     obj_no_adj: std::cell::Cell<bool>,
     /// A beep waits for the next frame (`vim_beep`): `Some(true)` for the visual bell; and when the last ones were (at most three in half a second).
@@ -1353,6 +1362,7 @@ impl Editor {
             reg_one: false,
             op_visual: false,
             finish_op: false,
+            opfunc_cb: None,
             ins_quiet: false,
             ins_leave_ctrl_c: false,
             did_add_space: false,
@@ -1371,6 +1381,8 @@ impl Editor {
             swap_enabled: false,
             swap_state: Default::default(),
             end_adjusted: false,
+            end_col0: false,
+            obj_incl: false,
             marks_manual: false,
             changes_manual: false,
             vis_saved: None,
@@ -1380,6 +1392,7 @@ impl Editor {
             marks_chardel: false,
             marks_dellines: false,
             obj_inclusive: std::cell::Cell::new(None),
+            obj_adds: std::cell::Cell::new((0, 0)),
             obj_no_adj: std::cell::Cell::new(false),
             bell: None,
             beeps: (None, 0),
@@ -2413,8 +2426,17 @@ impl Editor {
         if v == 0 {
             return false;
         }
+        let (nc, na) = self.oneleft_from(l, v, (self.win.col, self.win.coladd));
+        self.win.col = nc;
+        self.win.coladd = na;
+        self.win.want_set = true;
+        true
+    }
+
+    /// The loop of `oneleft` when `virtual_active`, from the cell `v` of `line` (`cur` is where it starts).
+    pub(super) fn oneleft_from(&self, l: usize, v: usize, cur: (usize, usize)) -> (usize, usize) {
         let mut width = 1usize;
-        let (mut nc, mut na) = (self.win.col, self.win.coladd);
+        let (mut nc, mut na) = cur;
         while width <= v {
             let (c, a, _) = self.coladvance2(l, false, true, v - width);
             if self.vvcol(l, c, a).2 < v {
@@ -2429,10 +2451,7 @@ impl Editor {
                 na = 0;
             }
         }
-        self.win.col = nc;
-        self.win.coladd = na;
-        self.win.want_set = true;
-        true
+        (nc, na)
     }
 
     /// `oneright` when `virtual_active`: the cursor goes to the cell right of its screen column.
@@ -3433,7 +3452,16 @@ impl Editor {
                 && key.modifiers.is_empty();
             self.finish_op = optrans || parse::op_pending(&self.pending);
             self.may_trigger_modechanged();
+            // `nv_optrans` stuffs `dl`, `dh`, `d$`, `c$`, `cl` or `cc`: `nv_operator` sets `v:operator`.
+            if optrans && let KeyCode::Char(c) = key.code {
+                self.set_op_var(if matches!(c, 'x' | 'X' | 'D') {
+                    'd'
+                } else {
+                    'c'
+                });
+            }
         }
+        let op_before = self.mode == Mode::Normal && parse::op_pending(&self.pending);
         let key = if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty()
         {
             self.keymodel(key)
@@ -3441,7 +3469,18 @@ impl Editor {
             key
         };
         match self.mode {
-            Mode::Normal => self.normal_key(key),
+            Mode::Normal => {
+                self.normal_key(key);
+                // `nv_operator`: the key made an operator wait for its motion.
+                if !op_before && self.mode == Mode::Normal && parse::op_pending(&self.pending) {
+                    let p = &self.pending;
+                    if let Parse::Cmd(c) = parse(&format!("{p}_"))
+                        && let Some(op) = c.op
+                    {
+                        self.set_op_var(op);
+                    }
+                }
+            }
             Mode::Insert => self.insert_key(key),
             Mode::Visual(kind) => self.visual_key(key, kind),
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => {
@@ -3991,6 +4030,7 @@ impl Editor {
                             self.no_adj_op_end = incl || self.obj_no_adj.take();
                             self.obj_nul_pos = self.obj_end_nul.take();
                             self.obj_nul = self.obj_nul_pos.is_some();
+                            self.obj_incl = incl;
                             if incl && !self.obj_nul && b.1 > 0 && a < b {
                                 // An inclusive end on a char: `op_yank` marks that char, not the position after it.
                                 (a, (b.0, b.1 - 1), Kind::Inclusive)
@@ -4015,6 +4055,7 @@ impl Editor {
                         return self.operate_pending(op, a, b, kind);
                     }
                     let kind = self.delete_rule(op, a, b, kind);
+                    (self.op_start_add, self.op_end_add) = self.obj_adds.take();
                     self.operate_pending(op, a, b, kind)
                 }
                 Some(Obj::Lines(a, b)) => {
@@ -4028,6 +4069,8 @@ impl Editor {
                     } else {
                         (from, to, kind)
                     };
+                    // `current_par` sets only the lines and columns: `oap->start` and the cursor keep the cursor's `coladd`.
+                    (self.op_start_add, self.op_end_add) = (self.win.coladd, self.win.coladd);
                     self.operate_pending(op, from, to, kind)
                 }
                 // `nv_object`: no such object; the cursor stays where the search for it left it.
@@ -4068,12 +4111,25 @@ impl Editor {
                 self.win.col.min(at)
             };
             // `nv_lineop`: for `=` the cursor moves to the first non-blank of the last line (`beginline(BL_WHITE | BL_FIX)`).
-            let end_col = if key == '=' {
+            let end_col = if matches!(key, '=' | OP_FUNCTION) {
                 self.first_non_blank(last)
                     .min(self.line_chars(last).saturating_sub(1))
             } else {
                 self.win.col
             };
+            // `g@`: the area runs from where the cursor was (its `coladd` too) to the first non-blank of the last line, in order.
+            if key == OP_FUNCTION {
+                let cur = (self.win.line, self.win.col, self.win.coladd);
+                let (from, to) = if (last, end_col, 0) < cur {
+                    self.op_start_add = 0;
+                    self.op_end_add = cur.2;
+                    ((last, end_col), (cur.0, cur.1))
+                } else {
+                    self.op_start_add = cur.2;
+                    ((cur.0, cur.1), (last, end_col))
+                };
+                return self.operate_pending(key, from, to, Kind::Linewise);
+            }
             let (from, to) =
                 self.include_folds((self.win.line, col), (last, end_col), Kind::Linewise);
             return self.operate_pending(key, from, to, Kind::Linewise);
@@ -5199,6 +5255,7 @@ impl Editor {
         let before = b.0 - 1;
         let indent = self.indent_of(a.0).chars().count();
         if a.1 <= indent {
+            self.end_col0 = true;
             // (The end keeps the start's column on the same line: the area is sorted by position.)
             return (
                 a,
@@ -5457,6 +5514,8 @@ impl Editor {
 
     fn operate_inner(&mut self, op: char, from: Pos, to: Pos, kind: Kind) {
         let (sa, ea) = mem::take(&mut self.op_adds);
+        let end_col0 = mem::take(&mut self.end_col0);
+        let obj_incl = mem::take(&mut self.obj_incl);
         let virtual_op = self.virtual_active();
         // `zf` is never redone, and changes no text.
         if op == OP_FOLD {
@@ -5489,6 +5548,22 @@ impl Editor {
         }
         if matches!(op, OP_FORMAT | OP_FORMAT2) {
             self.op_format_operator(a, b, op == OP_FORMAT2, kind);
+            return;
+        }
+        if op == OP_FUNCTION {
+            let t = if kind == Kind::Linewise {
+                "line"
+            } else {
+                "char"
+            };
+            if end_col0 {
+                b.1 = 0;
+            }
+            // A linewise area is inclusive in Visual mode only (`oap->inclusive = true` of a Visual area).
+            let inclusive = kind == Kind::Inclusive
+                || (kind == Kind::Exclusive && obj_incl)
+                || (kind == Kind::Linewise && self.op_visual);
+            self.op_function((a, sa), (b, ea), t, inclusive);
             return;
         }
         if op == '=' {
@@ -6338,7 +6413,7 @@ impl Editor {
             parse::OP_LOWER => 'u',
             parse::OP_TOGGLE => '~',
             parse::OP_ROT13 => '?',
-            c @ ('d' | 'c' | 'y' | '<' | '>') => c,
+            c @ ('d' | 'c' | 'y' | '<' | '>' | OP_FUNCTION) => c,
             _ => return self.beep_flush(),
         };
         // `oap->empty` is never set for a block (9.2.1233): `oap->end` is already its last column.
@@ -6739,13 +6814,18 @@ impl Editor {
             self.visual_op(if c == 'q' { OP_FORMAT } else { OP_FORMAT2 }, kind, n);
         } else if digits(rest.strip_suffix('g').unwrap_or("x"))
             && rest.ends_with('g')
-            && matches!(c, 'u' | 'U' | '~' | '?' | 'J')
+            && matches!(c, 'u' | 'U' | '~' | '?' | 'J' | '@')
         {
             // `gu`, `gU`, `g~` and `gJ` are `u`, `U`, `~` and `J` (without the spaces) on the area (`nv_operator`, `nv_join`).
             let n = num(rest.strip_suffix('g').unwrap_or(""));
             self.pending.clear();
             self.cur_reg = reg;
-            self.visual_op(if c == 'J' { G_JOIN } else { c }, kind, n);
+            let op = match c {
+                'J' => G_JOIN,
+                '@' => OP_FUNCTION,
+                c => c,
+            };
+            self.visual_op(op, kind, n);
         } else if digits(&rest) && matches!(c, 'i' | 'a' | 'r') {
             return self.pending.push(c);
         } else if digits(&rest) && VISUAL_KEYS.contains(c) {
@@ -6914,6 +6994,13 @@ impl Editor {
     }
 
     fn visual_op_inner(&mut self, c: char, kind: VKind, n: usize) {
+        // `nv_operator` in Visual mode (and `nv_put_opt`, whose delete is `d`).
+        if matches!(
+            c,
+            'd' | 'c' | 'y' | '<' | '>' | '!' | '=' | OP_FORMAT | OP_FORMAT2 | OP_FUNCTION
+        ) {
+            self.set_op_var(c);
+        }
         let orig_kind = kind;
         // `do_pending_operator`: `virtual_op = virtual_active(curwin)`, taken before `VIsual_active` goes off.
         let virtual_op = self.virtual_active();
@@ -7152,6 +7239,18 @@ impl Editor {
             {
                 self.u_save_cursor();
             }
+            OP_FUNCTION if kind == VKind::Block => {
+                let op = self.block_oparg(block::BOp::Yank);
+                (self.win.line, self.win.col, self.win.coladd) =
+                    (op.start.0, op.start.1, op.start_add);
+                self.redo_force = true;
+                self.op_function(
+                    (op.start, op.start_add),
+                    (op.end, op.end_add),
+                    "block",
+                    op.inclusive,
+                );
+            }
             _ if kind == VKind::Block && matches!(c, OP_FORMAT | OP_FORMAT2 | '=') => {
                 let (a, b) = sorted(self.anchor, cur);
                 let from = if kind == VKind::Block { (a.0, 0) } else { a };
@@ -7204,14 +7303,17 @@ impl Editor {
             'p' | 'P' => self.visual_put(kind, c == 'P', n, false),
             _ => {
                 // The start of a linewise area is `VIsual` at column 0 (`oap->start`); the case operators leave the cursor there.
-                let case_op = matches!(c, '~' | 'u' | 'U' | '?');
+                let case_op = matches!(c, '~' | 'u' | 'U' | '?' | OP_FUNCTION);
                 let (base_a, base_b, sa0, sb0) = if case_op {
                     (a_op, b_op, a_op_add, b_op_add)
                 } else {
                     (a, b, aa, ab)
                 };
-                let (from, mut to, k) =
-                    self.visual_range(kind, base_a, base_b, virtual_op, include_lb);
+                let (from, mut to, k) = if c == OP_FUNCTION && kind == VKind::Line {
+                    (base_a, base_b, Kind::Linewise)
+                } else {
+                    self.visual_range(kind, base_a, base_b, virtual_op, include_lb)
+                };
                 // For `=`, `oap->end` of a linewise area is the cursor, not column 0 (`get_op_vcol` only changes Ctrl-V).
                 if c == '=' && k == Kind::Linewise {
                     to.1 = base_b.1;
@@ -7232,7 +7334,9 @@ impl Editor {
                     '?' => OP_ROT13,
                     op => op,
                 };
-                let (sa, ea) = if kind == VKind::Line {
+                let (sa, ea) = if kind == VKind::Line && c == OP_FUNCTION {
+                    (sa0, sb0)
+                } else if kind == VKind::Line {
                     (0, 0)
                 } else if !case_op
                     && to.0 == base_b.0 + 1

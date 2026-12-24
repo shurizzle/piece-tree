@@ -222,6 +222,8 @@ pub(super) struct Options {
     pub shellredir: String,
     pub shellquote: String,
     pub quickfixtextfunc: String,
+    /// 'operatorfunc' (global): the function `g@` calls; its Funcref is `Editor::opfunc_cb`.
+    pub operatorfunc: String,
     pub chistory: i64,
     /// `'tagbsearch'`, `'taglength'`, `'tagrelative'`, `'tagstack'`, `'showfulltag'` (global).
     pub tagbsearch: bool,
@@ -725,6 +727,7 @@ impl Default for Options {
             shellredir: ">%s 2>&1".into(),
             shellquote: String::new(),
             quickfixtextfunc: String::new(),
+            operatorfunc: String::new(),
             chistory: 10,
             tagbsearch: true,
             taglength: 0,
@@ -1075,6 +1078,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("shellredir", Some("srr"), false),
     ("shellquote", Some("shq"), false),
     ("quickfixtextfunc", Some("qftf"), false),
+    ("operatorfunc", Some("opfunc"), false),
     ("chistory", Some("chi"), false),
     ("lhistory", Some("lhi"), false),
     ("tagbsearch", Some("tbs"), true),
@@ -1361,6 +1365,7 @@ const STR_DIGITS: &[&str] = &[
     "shellredir",
     "shellquote",
     "quickfixtextfunc",
+    "operatorfunc",
     "colorcolumn",
     "diffanchors",
 ];
@@ -1541,6 +1546,7 @@ impl Options {
             self.shellquote.clone(),
         );
         (to.quickfixtextfunc, to.chistory) = (self.quickfixtextfunc.clone(), self.chistory);
+        to.operatorfunc = self.operatorfunc.clone();
         to.switchbuf = self.switchbuf.clone();
         to.scrollopt = self.scrollopt.clone();
         (to.diffopt, to.diffexpr, to.patchexpr) = (
@@ -2171,6 +2177,7 @@ impl Options {
             "shellredir" => format!("shellredir={}", self.shellredir),
             "shellquote" => format!("shellquote={}", self.shellquote),
             "quickfixtextfunc" => format!("quickfixtextfunc={}", self.quickfixtextfunc),
+            "operatorfunc" => format!("operatorfunc={}", self.operatorfunc),
             "chistory" => format!("chistory={}", self.chistory),
             "lhistory" => format!("lhistory={}", self.fold.lhistory),
             "tagfunc" => format!("tagfunc={}", self.tagfunc),
@@ -2692,6 +2699,7 @@ impl Options {
             "shellredir" => self.shellredir = value.to_string(),
             "shellquote" => self.shellquote = value.to_string(),
             "quickfixtextfunc" => self.quickfixtextfunc = value.to_string(),
+            "operatorfunc" => self.operatorfunc = value.to_string(),
             "chistory" => self.chistory = value.parse().map_err(|_| invalid())?,
             "lhistory" => self.fold.lhistory = value.parse().map_err(|_| invalid())?,
             // `did_set_tagcase`: the values of `opt_tc_values`; an empty local value is the global one (`set_one` refuses an empty global one).

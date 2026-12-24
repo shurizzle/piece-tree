@@ -93,6 +93,8 @@ pub(super) const OP_FOLD: char = '\u{E003}';
 pub(super) const OP_FORMAT: char = '\u{E005}';
 /// Internal operator char for `gw` (format, keep cursor).
 pub(super) const OP_FORMAT2: char = '\u{E006}';
+/// Internal operator char for `g@` (call 'operatorfunc').
+pub(super) const OP_FUNCTION: char = '\u{E007}';
 
 /// One parsed Normal-mode command.
 /// The composing chars after the char of `r`, `f`, `F`, `t` and `T`: a few, which is all a cluster of text has here.
@@ -162,7 +164,7 @@ pub(super) fn op_pending(s: &str) -> bool {
     matches!(
         (it.next(), it.peek()),
         (Some('d' | 'c' | 'y' | '<' | '>' | '!' | '='), _)
-            | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w'))
+            | (Some('g'), Some('u' | 'U' | '~' | '?' | 'q' | 'w' | '@'))
             | (Some('z'), Some('f'))
     )
 }
@@ -192,6 +194,7 @@ pub(super) fn parse(s: &str) -> Parse {
             Some('?') => Some(OP_ROT13),
             Some('q') => Some(OP_FORMAT),
             Some('w') => Some(OP_FORMAT2),
+            Some('@') => Some(OP_FUNCTION),
             Some(_) => None,
         },
         'z' => match it.peek() {
@@ -215,6 +218,8 @@ pub(super) fn parse(s: &str) -> Parse {
             OP_FORMAT2 => Some('w'),
             _ => None,
         };
+        // `g@g@` is doubled, `g@@` is not (`@` is `nv_at`, which clears the operator).
+        let gsuffix = if op == OP_FUNCTION { Some('@') } else { suffix };
         let mut c2 = count(&mut it);
         // `nv_visual` while an operator is pending: the last of `v`, `V` and `CTRL-V` forces the motion type; a count may follow it.
         while let Some(&f) = it.peek() {
@@ -245,11 +250,11 @@ pub(super) fn parse(s: &str) -> Parse {
                 }
                 Some(_) => return Parse::Invalid,
             }
-        } else if m == 'g' && suffix.is_some() {
+        } else if m == 'g' && gsuffix.is_some() {
             // `gugu` is doubled, `gugg` lowercases to the first line.
             match it.peek() {
                 None => return Parse::Incomplete,
-                Some(&n) if Some(n) == suffix => {
+                Some(&n) if Some(n) == gsuffix => {
                     it.next();
                     op
                 }
@@ -772,6 +777,13 @@ mod tests {
         assert_eq!(parse("g??"), cmd(None, Some(OP_ROT13), OP_ROT13, None));
         assert_eq!(parse("g?g?"), cmd(None, Some(OP_ROT13), OP_ROT13, None));
         assert_eq!(parse("g?iw"), cmd(None, Some(OP_ROT13), 'i', Some('w')));
+        assert_eq!(
+            parse("g@g@"),
+            cmd(None, Some(OP_FUNCTION), OP_FUNCTION, None)
+        );
+        assert_eq!(parse("g@iw"), cmd(None, Some(OP_FUNCTION), 'i', Some('w')));
+        assert_eq!(parse("g@@"), Parse::Invalid);
+        assert!(op_pending("2g@"));
         assert_eq!(parse("gugg"), cmd(None, Some(OP_LOWER), 'g', None));
         assert_eq!(parse("gu3j"), cmd(Some(3), Some(OP_LOWER), 'j', None));
     }

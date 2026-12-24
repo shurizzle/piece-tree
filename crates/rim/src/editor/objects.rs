@@ -74,6 +74,7 @@ impl Editor {
     pub(super) fn text_object(&self, around: bool, obj: char, n: usize) -> Option<Obj> {
         self.obj_inclusive.set(None);
         self.obj_no_adj.set(false);
+        self.obj_adds.set((0, 0));
         let (open, close) = match obj {
             'w' | 'W' => {
                 let cur = (self.win.line, self.win.col);
@@ -87,7 +88,10 @@ impl Editor {
                     };
                 // The area runs from the smaller position to the larger; an inclusive end on the NUL takes nothing (`op_yank`'s
                 // `is_oneChar`, `del_bytes` stops at the end of the line).
-                let (start, end) = if end < start {
+                // `do_pending_operator` orders `oap->start` and the cursor by position and `coladd`.
+                let (sa, ea) = self.obj_adds.get();
+                let (start, end) = if (end, ea) < (start, sa) {
+                    self.obj_adds.set((ea, sa));
                     (end, start)
                 } else {
                     (start, end)
@@ -198,6 +202,8 @@ impl Editor {
         let (mut cursor, mut anchor) = (cur, vis);
         let (mut start_pos, mut inclusive, mut include_white) = (cur, true, false);
         let mut op_start = cur;
+        // The `coladd` of `oap->start` and of the cursor: only a virtual `oneleft` puts the end inside a Tab.
+        let (mut start_add, mut end_add) = (0, 0);
         // 'selection' exclusive: the cursor is one char after the end of the area, so the object starts from the char before it.
         if self.sel_exclusive() && vis.is_some_and(|v| v < cursor) {
             self.dec_cur(&mut cursor);
@@ -207,6 +213,10 @@ impl Editor {
         if vis.is_none() || vis == Some(cursor) {
             cursor = self.back_in_line(cursor, big);
             start_pos = cursor;
+            // `back_in_line` keeps the `coladd` only when it does not move.
+            if cursor == cur && cur.1 == 0 {
+                start_add = self.win.coladd;
+            }
             if (self.cls(cursor, big) == 0) == include {
                 // On white space and it is included, or on a word that is not: find the end of the word.
                 let (p, ok) = self.end_word(cursor, 1, big, true, true);
@@ -221,7 +231,7 @@ impl Editor {
                 if cursor.1 == 0 {
                     self.decl(&mut cursor);
                 } else {
-                    cursor.1 -= 1;
+                    (cursor, end_add) = self.word_oneleft(cursor);
                 }
                 if include {
                     include_white = true;
@@ -237,6 +247,7 @@ impl Editor {
         // When the count is still > 0, extend with more objects.
         while count > 0 {
             inclusive = true;
+            end_add = 0;
             if anchor.is_some_and(|v| cursor < v) {
                 // In Visual mode with the cursor at the start: move the cursor back.
                 if self.decl(&mut cursor) == -1 {
@@ -271,7 +282,7 @@ impl Editor {
                     if cursor.1 == 0 {
                         inclusive = false;
                     } else {
-                        cursor.1 -= 1;
+                        (cursor, end_add) = self.word_oneleft(cursor);
                     }
                 } else {
                     let (p, ok) = self.end_word(cursor, 1, big, true, true);
@@ -294,6 +305,7 @@ impl Editor {
                         anchor = Some(p);
                     } else {
                         op_start = p;
+                        start_add = 0;
                     }
                 }
             }
@@ -306,7 +318,18 @@ impl Editor {
         if vis.is_some() && self.sel_exclusive() && inclusive && start <= cursor {
             self.inc_cur(&mut cursor);
         }
+        self.obj_adds.set((start_add, end_add));
         Ok((start, cursor, inclusive))
+    }
+
+    /// `oneleft` from `p` (`coladd` 0), with the `coladd` it ends with: 'virtualedit' stops on the last cell of a Tab.
+    fn word_oneleft(&self, p: Pos) -> (Pos, usize) {
+        if !self.virtual_active() {
+            return ((p.0, p.1 - 1), 0);
+        }
+        let v = self.vvcol(p.0, p.1, 0).2;
+        let (c, a) = self.oneleft_from(p.0, v, (p.1, 0));
+        ((p.0, c), a)
     }
 
     /// `current_quote` (`i"`, `a"`, `i'`, ...): `vis` is the Visual anchor when Visual mode is active. Columns are bytes, as in C.

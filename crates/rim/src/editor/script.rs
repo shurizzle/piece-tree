@@ -836,8 +836,26 @@ impl Editor {
                 if matches!(rhs, Value::Bool(_) | Value::None) {
                     return Err("E928: String required".into());
                 }
-                let Some(mut s) = self.str_chk(rhs) else {
-                    return Err(String::new());
+                // `tv_to_optval`: a Funcref for an option of `kOptFlagFunc` is its `string()`.
+                let func_opt = matches!(
+                    super::options::long(name),
+                    Some(
+                        "completefunc"
+                            | "omnifunc"
+                            | "thesaurusfunc"
+                            | "findfunc"
+                            | "tagfunc"
+                            | "quickfixtextfunc"
+                            | "operatorfunc"
+                    )
+                );
+                let mut s = if func_opt && matches!(rhs, Value::Func(_) | Value::Partial(_)) {
+                    rhs.literal()
+                } else {
+                    let Some(s) = self.str_chk(rhs) else {
+                        return Err(String::new());
+                    };
+                    s
                 };
                 if op.is_some() {
                     s = format!("{}{s}", cur.text());
@@ -897,7 +915,10 @@ impl Editor {
                         super::options::Scope::Both
                     });
                 }
-                if r.is_none() && long == "quickfixtextfunc" && !self.qf_did_set(long) {
+                if r.is_none()
+                    && matches!(long, "quickfixtextfunc" | "operatorfunc")
+                    && !self.qf_did_set(long)
+                {
                     return Ok(Some("E474: Invalid argument".into()));
                 }
                 if r.is_none()

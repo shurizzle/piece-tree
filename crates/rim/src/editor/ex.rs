@@ -2731,7 +2731,7 @@ impl Editor {
             self.set_cpt_callbacks(scope);
         }
         if err.is_none() {
-            for n in ["chistory", "lhistory", "quickfixtextfunc"] {
+            for n in ["chistory", "lhistory", "quickfixtextfunc", "operatorfunc"] {
                 if set_names.contains(&n) && !self.qf_did_set(n) {
                     err = Some(format!("E474: Invalid argument: {arg}"));
                 }

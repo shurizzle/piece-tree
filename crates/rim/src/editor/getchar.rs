@@ -1071,6 +1071,16 @@ impl Editor {
                         text.push(c);
                     }
                 }
+                // `nv_colon`: after a count or a register `<Cmd>` is the command, which takes them (it uses neither).
+                if self.mode == Mode::Normal
+                    && !self.pending.is_empty()
+                    && matches!(
+                        parse::parse(&format!("{}:", self.pending)),
+                        parse::Parse::Cmd(c) if c.op.is_none() && c.key == ':'
+                    )
+                {
+                    self.pending.clear();
+                }
                 let outer = mem::replace(&mut self.mapped_exec, true);
                 let one = self.insert_one.is_some();
                 // `insert_execute` gets the key of the command: `ins_compl_init_get_longest()` comes before `ins_compl_prep()` ignores it.

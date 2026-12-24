@@ -4756,6 +4756,26 @@ impl Editor {
                     Err(()) => return false,
                 }
             }
+            // `did_set_operatorfunc`.
+            "operatorfunc" => {
+                let v = self.global_opts.operatorfunc.clone();
+                match self.option_set_callback_value(&v) {
+                    Ok((text, cb)) => {
+                        self.buf.opts.operatorfunc = text.clone();
+                        (self.global_opts.operatorfunc, self.opfunc_cb) = (text, cb);
+                    }
+                    Err(()) => {
+                        // The value stays the one of the Funcref in use (`opt_from_callback`).
+                        self.global_opts.operatorfunc = match &self.opfunc_cb {
+                            None => String::new(),
+                            Some(Value::Func(n) | Value::Str(n)) => n.to_string(),
+                            Some(v) => v.literal(),
+                        };
+                        self.buf.opts.operatorfunc = self.global_opts.operatorfunc.clone();
+                        return false;
+                    }
+                }
+            }
             _ => {}
         }
         true

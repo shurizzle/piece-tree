@@ -373,6 +373,7 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("textformat4", &[]),
     ("textformat5", &[]),
     ("virtualedit", &[]),
+    ("opfunc", &[]),
     ("reindent", &[]),
     ("cindent", &[]),
     ("timer", &[]),
@@ -4624,5 +4625,18 @@ fn winbar_cases_match_neovim() {
         "winbar",
         include_str!("cases/winbar.vim"),
         include_str!("cases/winbar.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn opfunc_cases_match_neovim() {
+    run(
+        "opfunc",
+        include_str!("cases/opfunc.vim"),
+        include_str!("cases/opfunc.golden"),
     );
 }
