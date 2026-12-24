@@ -687,3 +687,42 @@ Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_load_cont
 v:null
 Vim(echo):E576: Error while reading ShaDa file: expected positive integer at position 1, but got nothing
 v:null
+"---
+
+{'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0}
+"---
+
+{'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0}
+"---
+
+1 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000}
+"---
+
+1
+0
+"---
+
+
+0
+"---
+
+1000
+"---
+
+0
+"---
+
+1000
+"---
+
+1000
+"---
+
+{'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0}
+"---
+
+1000
+"---
+
+x
+1000

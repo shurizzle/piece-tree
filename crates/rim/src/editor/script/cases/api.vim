@@ -423,3 +423,38 @@ try | echo nvim_load_context({'regs': [1]}) | catch | echo v:exception | endtry
 try | echo nvim_load_context(1) | catch | echo v:exception | endtry
 try | echo nvim_load_context({'gvars': ['a']}) | catch | echo v:exception | endtry
 echo nvim_load_context({})
+"---
+echo getmousepos()
+"---
+set laststatus=0
+echo getmousepos()
+"---
+echo 1 getmousepos()
+"---
+silent echo 1
+echo getmousepos().winid
+"---
+echo ""
+echo getmousepos().winid
+"---
+set cmdheight=3
+echo getmousepos().winid
+"---
+set cmdheight=1
+echo getmousepos().winid
+"---
+redraw
+echo getmousepos().winid
+"---
+call feedkeys(":\<Esc>", 'x')
+echo getmousepos().winid
+"---
+split
+vsplit
+echo getmousepos()
+"---
+set display=lastline
+echo getmousepos().winid
+"---
+echomsg 'x'
+echo getmousepos().winid

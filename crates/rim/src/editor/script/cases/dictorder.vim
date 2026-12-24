@@ -297,3 +297,13 @@ echo nvim_eval_statusline('%#DictOrdS#ab%*cd', {'highlights': v:true})
 "---
 command! -buffer -nargs=1 -range=% -count -addr=lines DictOrdBuf echo 1
 echo nvim_buf_get_commands(0, {})
+"---
+autocmd RecordingLeave * echo v:event
+normal! qaxq
+"---
+autocmd RecordingLeave * echo v:event
+call feedkeys('qaxq', 'x')
+"---
+autocmd RecordingLeave * echo v:event
+call feedkeys('qbq', 'x')
+echo 'after'

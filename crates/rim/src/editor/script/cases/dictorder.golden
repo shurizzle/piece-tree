@@ -189,3 +189,16 @@ alpha{'preinserted_text': '', 'pum_visible': 1, 'mode': 'keyword', 'selected': 0
 "---
 
 {'DictOrdBuf': {'bang': v:false, 'complete': v:null, 'desc': '', 'range': '%', 'name': 'DictOrdBuf', 'nargs': '1', 'script_id': 1, 'addr': v:null, 'bar': v:false, 'register': v:false, 'complete_arg': v:null, 'count': '0', 'keepscript': v:false, 'definition': 'echo 1'}}
+"---
+
+{'regcontents': '', 'regname': 'a'}
+
+"---
+
+{'regcontents': '', 'regname': 'a'}
+
+"---
+
+{'regcontents': '', 'regname': 'b'}
+
+after

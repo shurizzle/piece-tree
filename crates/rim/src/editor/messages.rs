@@ -142,6 +142,9 @@ pub(super) struct Messages {
     pub last_rows: Option<(Level, String, Vec<Mark>)>,
     /// Messages shown so far: a command tells whether it reported something by comparing it.
     pub seq: u64,
+    /// `msg_grid.handle` is not 0: `msg_grid_validate()` ran (a message was displayed, the screen drawn, a command line entered).
+    /// Until then a `getmousepos()` without a mouse event finds the command line (`mouse_find_grid_win`).
+    pub grid: bool,
     /// The message with this `seq` had the shown command written over it (`display_showcmd` at `sc_col`, ten cells): a key of Normal mode
     /// came while it was on the screen.
     pub sc_over: Option<u64>,
@@ -400,6 +403,8 @@ impl Messages {
         // own colour.
         let own = level;
         self.nl_open = false;
+        // `msg_puts_display`.
+        self.grid |= !text.is_empty();
         // (An empty `:echo` started a row and wrote nothing on it, `msg_didout` is off: the next message goes on that row.)
         let open =
             self.scroll && !self.didout && !text.is_empty() && std::mem::take(&mut self.open_row);
@@ -629,6 +634,7 @@ impl Messages {
     /// `:echon`: continues the message of this command line; the first one just shows.
     pub fn append(&mut self, level: Level, text: &str, keep: usize) {
         self.nl_open = false;
+        self.grid |= !text.is_empty();
         if self.scroll && (self.didout || (self.open_row && !text.is_empty())) {
             self.open_row = false;
             self.didout = true;

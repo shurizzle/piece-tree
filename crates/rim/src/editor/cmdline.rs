@@ -151,6 +151,8 @@ impl Editor {
     pub(super) fn enter_line(&mut self, mode: Mode) {
         // The new command line is drawn over the one left there.
         self.cmdline_left = None;
+        // `command_line_enter`: `msg_grid_validate()`.
+        self.msgs.grid = true;
         // `init_incsearch_state`.
         let cur = (self.win.line, self.win.col);
         self.inc_is = IncState {

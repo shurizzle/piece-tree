@@ -4240,6 +4240,8 @@ impl Editor {
     }
 
     pub fn frame(&mut self, w: usize, h: usize) -> Frame {
+        // A drawn screen has its message grid (`msg_grid_validate()` of `screenclear`).
+        self.msgs.grid = true;
         // A frame is drawn when the keys stop (or after `MAX_SKIP`): the preview that was left for the last key is made if none waits.
         if self.incsearch_postponed
             && matches!(self.mode, Mode::Search(_) | Mode::Command(_))

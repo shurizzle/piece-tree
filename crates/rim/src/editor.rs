@@ -3443,9 +3443,22 @@ impl Editor {
                         );
                     });
                 }
-                self.regs.set_macro(r, text);
                 self.last_recorded = Some(r);
                 self.recording = None;
+                // `do_record` with 'cmdheight' above 0: `msg("", 0)`, a line break below what was shown (`:redir` gets it).
+                if self.buf.opts.cmdheight > 0 {
+                    self.capture_msg("", false);
+                    if self.scripts.msg_silent == 0 {
+                        if self.msgs.scroll && self.msgs.didout {
+                            let keep = self.buf.opts.msg_history;
+                            self.msgs.append(messages::Level::Info, "\n", keep);
+                            (self.msgs.didout, self.msgs.open_row) = (false, true);
+                        } else {
+                            self.msgs.clear();
+                        }
+                    }
+                }
+                self.regs.set_macro(r, text);
                 return !self.quit;
             }
             if self.macro_depth == 0 && !self.replaying && !self.mapped_exec {

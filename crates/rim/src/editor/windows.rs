@@ -1769,6 +1769,8 @@ impl Editor {
 
     /// `:redraw`: the current window is drawn, so its cursor cell is known.
     pub(super) fn redraw_cmd(&mut self) {
+        // `update_screen`: `screenclear`/`showmode` run `msg_grid_validate()`.
+        self.msgs.grid = true;
         // The screen is drawn again: nothing is written on the message row (`msg_didout`).
         self.msgs.wrote = false;
         self.msgs.didout = false;

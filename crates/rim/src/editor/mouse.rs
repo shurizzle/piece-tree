@@ -1005,18 +1005,25 @@ impl Editor {
     /// `getmousepos()`: where the pointer was at the last mouse event (none yet: the top left cell), the window there and the text
     /// position under it (`mouse_find_win_inner`, `mouse_comp_pos`, `vcol2col`).
     pub(super) fn getmousepos(&mut self) -> [(&'static str, i64); 8] {
-        let (x, y) = if self.mouse_cell.0 == usize::MAX {
-            (0, 0)
+        let (x, y, at) = if self.mouse_cell.0 == usize::MAX {
+            // `mouse_grid` 0 is `msg_grid.handle` until it gets one: `mouse_find_grid_win` adds `msg_grid_pos` (Rows - 'cmdheight') to
+            // the row, which lands on the command line.
+            let at = if self.msgs.grid {
+                0
+            } else {
+                self.term_rows.saturating_sub(self.buf.opts.cmdheight)
+            };
+            (0, 0, at)
         } else {
-            self.mouse_cell
+            (self.mouse_cell.0, self.mouse_cell.1, self.mouse_cell.1)
         };
         let (mut winid, mut winrow, mut wincol, mut line, mut column, mut coladd) =
             (0, 0, 0, 0, 0, 0);
-        if let Some((id, g, row, col)) = self.float_at(x, y) {
+        if let Some((id, g, row, col)) = self.float_at(x, at) {
             let status = self.status_height(id) as isize;
             // `mouse_find_win_inner` gives the row relative to the text; the border and the winbar are added back for `winrow`.
             if row < g.height as isize + status + g.adj[2] as isize {
-                (winid, winrow, wincol) = (id as i64, y as i64 - g.row + 1, x as i64 - g.col + 1);
+                (winid, winrow, wincol) = (id as i64, at as i64 - g.row + 1, x as i64 - g.col + 1);
                 if row >= 0 && (row as usize) < g.height && col >= 0 && (col as usize) < g.width {
                     let (lnum, byte, add) = self.with_window(id, |e| {
                         let (r, c) = (row as usize, col as usize);
@@ -1028,14 +1035,14 @@ impl Editor {
                     (line, column, coladd) = (lnum as i64 + 1, byte as i64 + 1, add as i64);
                 }
             }
-        } else if let Some((id, r, part)) = self.locate(x, y) {
-            let (row, col) = (y - r.y, x.saturating_sub(r.x));
+        } else if let Some((id, r, part)) = self.locate(x, at) {
+            let (row, col) = (at - r.y, x.saturating_sub(r.x));
             (winid, winrow, wincol) = (id as i64, row as i64 + 1, col as i64 + 1);
             if part == Part::Text {
                 let trow = row - self.above_of(id) as usize;
                 let (lnum, byte, add) = self.with_window(id, |e| {
                     let lnum = e.pos_at(col, trow).0;
-                    let vcol = e.mouse_vcol(x, y);
+                    let vcol = e.mouse_vcol(x, at);
                     let (byte, add) = e.mouse_col_at(lnum, vcol);
                     (lnum, byte, add)
                 });

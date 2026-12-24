@@ -2619,6 +2619,8 @@ impl Editor {
         if super::options::Options::names(&args, "display")
             || super::options::Options::names(&args, "all")
         {
+            // (`did_set_display` validates the message grid too.)
+            self.msgs.grid = true;
             super::graphemes::set_uhex(self.buf.opts.dy("uhex"));
         }
         if err.is_none()
@@ -2647,6 +2649,8 @@ impl Editor {
                 self.on_global(|g| g.cmdheight = most);
             }
             if self.buf.opts.cmdheight != old_ch {
+                // `command_height`: `msg_grid_validate()` clears the rows of 'cmdheight'.
+                self.msgs.grid = true;
                 self.command_height(old_ch, self.buf.opts.cmdheight);
             }
         }
