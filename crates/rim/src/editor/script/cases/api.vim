@@ -254,3 +254,107 @@ try | echo nvim_get_option_info2('ts', {'win': 'x'}) | catch | echo v:exception 
 try | echo nvim_get_option_info2('ts', {'nope': 1}) | catch | echo v:exception | endtry
 try | echo nvim_get_option_info2(1, {}) | catch | echo v:exception | endtry
 try | echo nvim_get_option_info2('ts', {'filetype': 'c'}) | catch | echo v:exception | endtry
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+echo nvim_parse_cmd('echo "foo"', {})
+echo nvim_parse_cmd('2,3d x', {})
+echo nvim_parse_cmd('4,s/a/b/g', {})
+echo nvim_parse_cmd('silent! vertical 3tab split foo bar', {})
+echo nvim_parse_cmd('botright 2verbose filter! /x/ ls! | echo 1', {})
+echo nvim_parse_cmd('map  a  b  c', {})
+echo nvim_parse_cmd('sandbox keepalt keepjumps keepmarks keeppatterns lockmarks noswapfile noautocmd hide confirm browse unsilent horizontal aboveleft wincmd p', {})
+echo nvim_parse_cmd('2', {})
+echo nvim_parse_cmd('aboveleft', {})
+echo nvim_parse_cmd('put a', {})
+echo nvim_parse_cmd('5bnext', {})
+echo nvim_parse_cmd('sleep 3', {})
+echo nvim_parse_cmd('!ls -l', {})
+echo nvim_parse_cmd('edit ++ff=dos +1 file', {})
+"---
+command! -nargs=* -range -count=4 -bang -register -addr=buffers Foo echo <q-args>
+command! -nargs=? Bar echo <q-args>
+command! -nargs=1 -complete=file Baz echo <q-args>
+echo nvim_parse_cmd('Foo! a b', {})
+echo nvim_parse_cmd('3Foo x', {})
+echo nvim_parse_cmd('Bar a b', {})
+echo nvim_parse_cmd('Baz a b', {})
+try | echo nvim_parse_cmd('', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('" x', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('nosuchcmd', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('echo! x', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('2echo x', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('sleep 0', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('Fo', {}) | catch | echo v:exception | endtry
+try | echo nvim_parse_cmd('echo', {'x': 1}) | catch | echo v:exception | endtry
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+echo nvim_cmd({'cmd': 'echo', 'args': ['"x"', '1']}, {'output': v:true})
+call nvim_cmd({'cmd': 'delete', 'range': [2, 3]}, {})
+echo getline(1, '$')
+call nvim_cmd({'cmd': 'normal', 'args': ['Ax'], 'bang': v:true}, {})
+echo getline(1, '$')
+echo nvim_cmd({'cmd': 'ls', 'mods': {'silent': v:true}}, {'output': v:true}) == ''
+echo nvim_cmd({'cmd': 'echo', 'args': ['1'], 'mods': {'unsilent': v:true}}, {'output': v:true})
+call nvim_cmd({'cmd': 'yank', 'reg': 'q', 'range': [1]}, {})
+echo getreg('q')
+call nvim_cmd({'cmd': 'put', 'reg': 'q'}, {})
+echo getline(1, '$')
+call nvim_cmd({'cmd': 'split', 'mods': {'vertical': v:true}}, {})
+echo winlayout()[0] winnr('$')
+call nvim_cmd({'cmd': 'only'}, {})
+call nvim_cmd({'cmd': '', 'range': [2]}, {})
+echo line('.')
+echo nvim_cmd({'cmd': 'echo', 'args': [1, v:true, 'a|b']}, {'output': v:true})
+echo nvim_cmd({'cmd': 'let', 'args': ['g:zz', '=', '3']}, {}) g:zz
+echo nvim_cmd({'cmd': 'aboveleft'}, {})
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+try | echo nvim_cmd({}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': ''}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'nosuch'}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'ech'}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'range': [1]}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'range': [1, 2, 3]}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'range': [-1]}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'bang': v:true}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'count': 1}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'count': -1}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'reg': 'ab'}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'reg': '='}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'reg': '%'}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'reg': 'a'}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'only', 'args': ['x']}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'args': [' ']}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'args': [[1]]}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'mods': {'split': 'x'}}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'normal', 'mods': {'sandbox': v:true}, 'args': ['x']}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'nope': 1}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo'}, {'nope': 1}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'delete', 'count': 2, 'args': ['3']}, {}) | catch | echo v:exception | endtry
+try | echo nvim_cmd({'cmd': 'echo', 'args': ['nosuchvar']}, {}) | catch | echo v:exception | endtry
+call nvim_cmd({'cmd': 'delete', 'args': ['2']}, {})
+echo getline(1, '$')
+"---
+command! -bar -nargs=* Qb echo <q-args>
+command! -nargs=1 -complete=file Fx echo <q-args>
+command! -register -nargs=* Rg echo '[' .. <q-reg> .. ']' <q-args>
+file foo.txt
+echo nvim_cmd({'cmd': 'Qb', 'args': ['a|b', 'c']}, {'output': v:true})
+echo nvim_cmd({'cmd': 'Qb', 'args': ['a|b'], 'magic': {'bar': v:false}}, {'output': v:true})
+echo nvim_cmd({'cmd': 'Fx', 'args': ['%']}, {'output': v:true})
+echo nvim_cmd({'cmd': 'Fx', 'args': ['%'], 'magic': {'file': v:false}}, {'output': v:true})
+echo nvim_cmd({'cmd': 'Qb', 'args': ['%'], 'magic': {'file': v:true}}, {'output': v:true})
+echo nvim_cmd({'cmd': 'Rg', 'args': ['a', 'b']}, {'output': v:true})
+echo nvim_cmd({'cmd': 'Rg', 'reg': 'x', 'args': ['a']}, {'output': v:true})
+autocmd CmdUndefined Zz command! Zz echo 'zz'
+echo nvim_cmd({'cmd': 'Zz'}, {'output': v:true})
+try | echo nvim_cmd({'cmd': 'Zy'}, {}) | catch | echo v:exception | endtry
+"---
+command! -nargs=_ -complete=file Us echo <q-args>
+echo nvim_parse_cmd('Us a  b', {})
+echo nvim_get_commands({}).Us.nargs
+command Us
+call nvim_create_user_command('Ut', 'echo <q-args>', {'nargs': '_'})
+echo nvim_get_commands({}).Ut.nargs
+Us x  y
+echo getcompletion('Us a b', 'cmdline')

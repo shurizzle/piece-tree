@@ -16224,7 +16224,14 @@ fn user_commands_complete_names_attributes_and_arguments() {
         cand(&e, "command -nargs="),
         Some((
             15,
-            vec!["*".into(), "+".into(), "0".into(), "1".into(), "?".into()]
+            vec![
+                "*".into(),
+                "+".into(),
+                "0".into(),
+                "1".into(),
+                "?".into(),
+                "_".into()
+            ]
         ))
     );
     assert_eq!(

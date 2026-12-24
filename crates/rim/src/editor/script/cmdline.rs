@@ -52,6 +52,8 @@ pub(super) const WHOLEFOLD: u32 = 1 << 17;
 pub(super) const DFLALL: u32 = 1 << 18;
 /// A user command runs in the script that calls it (`EX_KEEPSCRIPT`: `-keepscript`).
 pub(super) const KEEPSCRIPT: u32 = 1 << 19;
+/// Completion keeps the blanks of the argument (`EX_ARGSPACE`: `-nargs=_`).
+pub(super) const ARGSPACE: u32 = 1 << 20;
 
 /// The commands of Neovim's `ex_cmds.lua` without `EX_BUFLOCK_OK` (once `EX_CMDWIN`; the command modifiers left out), sorted: they may edit another buffer
 /// or window, so `curbuf_locked` refuses them.
@@ -1529,6 +1531,9 @@ pub(in crate::editor) struct Mods {
     pub filter: Option<(regex::Regex, bool)>,
     /// `:filter` with a pattern `regex` refuses: the pattern, for the error of `vim_regcomp`.
     pub filter_err: Option<String>,
+    /// `cmod_filter_pat` and `cmod_filter_force` as written, for `nvim_parse_cmd()`.
+    pub filter_src: String,
+    pub filter_force: bool,
 }
 
 pub(in crate::editor) const WSP_TOP: u8 = 1;
@@ -1548,6 +1553,14 @@ pub(in crate::editor) const WSP_QUICKFIX: u8 = 128;
 /// when it has no command (`Err`: a comment, an empty command, a newline).
 pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> {
     let mut mods = Mods::default();
+    parse_modifiers_into(text, &mut mods).map(|r| (r, mods))
+}
+
+/// `parse_modifiers` that keeps the modifiers it read when no command follows them (`nvim_parse_cmd` of `:aboveleft`).
+pub(in crate::editor) fn parse_modifiers_into<'a>(
+    text: &'a str,
+    mods: &mut Mods,
+) -> Result<&'a str, Option<&'a str>> {
     let mut pos = 0;
     // `checkforcmd`: `cmd` at `at`, at least `len` chars of it, not followed by a letter.
     let check = |at: usize, cmd: &str, len: usize| -> Option<usize> {
@@ -1602,16 +1615,20 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
                 Some(n) => match filter_pat(text, n) {
                     Ok((q, pat, force, cut)) => match regex::Regex::new(&pat) {
                         Ok(re) => {
+                            mods.filter_src = pat;
+                            mods.filter_force = force;
                             mods.filter = Some((re, force));
                             Some(q)
                         }
                         Err(_) => {
+                            mods.filter_src.clone_from(&pat);
+                            mods.filter_force = force;
                             mods.filter_err = Some(pat);
-                            return Ok((&text[pos..cut], mods));
+                            return Ok(&text[pos..cut]);
                         }
                     },
                     // A pattern that was read is cut off where it ends: the command is the text up to there.
-                    Err(Some(cut)) => return Ok((&text[pos..cut], mods)),
+                    Err(Some(cut)) => return Ok(&text[pos..cut]),
                     Err(None) => None,
                 },
                 None => None,
@@ -1688,7 +1705,7 @@ pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Opt
         };
         match next {
             Some(n) => pos = n,
-            None => return Ok((&text[pos..], mods)),
+            None => return Ok(&text[pos..]),
         }
     }
 }

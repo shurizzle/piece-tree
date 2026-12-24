@@ -987,7 +987,12 @@ impl Editor {
         if kind == "command" {
             return Err(arg);
         }
-        let start = s[arg..].rfind([' ', '\t']).map_or(arg, |i| arg + i + 1);
+        // `EX_ARGSPACE`: the whole argument is the pattern.
+        let start = if uc.argt & super::cmdline::ARGSPACE != 0 {
+            arg
+        } else {
+            s[arg..].rfind([' ', '\t']).map_or(arg, |i| arg + i + 1)
+        };
         Ok(match (kind, &uc.compl_arg) {
             ("custom" | "customlist", Some(f)) => Ctx {
                 kind: intern(format!("{kind},{f}")),

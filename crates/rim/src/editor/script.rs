@@ -2,6 +2,7 @@
 //! (`funcs.rs`, `printf.rs`), and here the statements: variables and their scopes, `:let`,
 //! `:unlet`, `:echo` and friends.
 
+mod apicmd;
 mod apifuncs;
 mod append;
 pub(in crate::editor) mod auevents;

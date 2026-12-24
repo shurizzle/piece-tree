@@ -422,9 +422,20 @@ impl Editor {
         line: &str,
         output: bool,
     ) -> Result<String, String> {
+        self.exec_capture(output, |e| {
+            e.source_string(name, line);
+        })
+    }
+
+    /// `TRY_WRAP` around `run`, its messages captured when `output` is set (`nvim_exec2()`, `nvim_cmd()`).
+    pub(in crate::editor) fn exec_capture(
+        &mut self,
+        output: bool,
+        run: impl FnOnce(&mut Self),
+    ) -> Result<String, String> {
         let (out, err) = self.try_wrap(|e| {
             if !output {
-                e.source_string(name, line);
+                run(e);
                 return String::new();
             }
             let save_silent = e.scripts.msg_silent;
@@ -435,7 +446,7 @@ impl Editor {
             e.scripts.msg_silent += 1;
             // Prevents leading spaces.
             (e.msgs.start_col, e.msgs.silent_col) = (0, 0);
-            e.source_string(name, line);
+            run(e);
             e.scripts.msg_silent = save_silent;
             (e.msgs.start_col, e.msgs.silent_col) = (save_col, save_silent_col);
             std::mem::replace(&mut e.msgs.cap, saved_cap).unwrap_or_default()
@@ -452,7 +463,10 @@ impl Editor {
 
     /// `try_enter`/`try_leave` (`TRY_WRAP`): errors are thrown as exceptions while `f` runs; the message of the first one, or of the
     /// exception nothing caught.
-    fn try_wrap<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> (R, Option<String>) {
+    pub(in crate::editor) fn try_wrap<R>(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> R,
+    ) -> (R, Option<String>) {
         let s = &mut self.scripts;
         let saved = (
             s.current_exception.take(),

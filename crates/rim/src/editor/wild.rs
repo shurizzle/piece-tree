@@ -810,7 +810,7 @@ impl Editor {
                 };
                 let pool = match &attr[..eq] {
                     a if is_prefix_of(a, "complete") => sorted(COMPLETE),
-                    a if is_prefix_of(a, "nargs") => sorted(&["0", "1", "*", "?", "+"]),
+                    a if is_prefix_of(a, "nargs") => sorted(&["0", "1", "_", "*", "?", "+"]),
                     a if is_prefix_of(a, "addr") => sorted(ADDR_NAMES),
                     _ => return None,
                 };

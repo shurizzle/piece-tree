@@ -6,8 +6,8 @@
 //! with a Lua callback, `-preview` and `nvim_create_user_command()` are not there (no Lua, no API).
 
 use super::cmdline::{
-    self, BANG, BUFNAME, COUNT, DFLALL, EXTRA, KEEPSCRIPT, Mods, NEEDARG, NOSPC, RANGE, REGSTR,
-    TRLBAR, XFILE, ZEROR,
+    self, ARGSPACE, BANG, BUFNAME, COUNT, DFLALL, EXTRA, KEEPSCRIPT, Mods, NEEDARG, NOSPC, RANGE,
+    REGSTR, TRLBAR, XFILE, ZEROR,
 };
 use super::range::AddrType;
 use crate::editor::Editor;
@@ -110,7 +110,7 @@ pub(in crate::editor) struct Ucmd {
     rep: String,
     pub argt: u32,
     /// The default count or line of `-count=N` and `-range=N` (`uc_def`), -1 without one.
-    def: i64,
+    pub def: i64,
     /// The value of `-complete` (`uc_compl`), and the function of `custom` and `customlist` (`uc_compl_arg`).
     pub compl: Option<&'static str>,
     pub compl_arg: Option<String>,
@@ -240,6 +240,7 @@ fn uc_scan_attr(attr: &str, full: &str, a: &mut Attrs) -> Result<(), String> {
                 Some("*") => EXTRA,
                 Some("?") => EXTRA | NOSPC,
                 Some("+") => EXTRA | NEEDARG,
+                Some("_") => EXTRA | NOSPC | NEEDARG | ARGSPACE,
                 _ => return Err("E176: Invalid number of arguments".into()),
             };
         } else if is_prefix_of(name, "range") {
@@ -775,11 +776,12 @@ impl Editor {
                         break;
                     }
                 };
-                buf.push(match a & (EXTRA | NOSPC | NEEDARG) {
+                buf.push(match a & (EXTRA | NOSPC | NEEDARG | ARGSPACE) {
                     0 => '0',
                     EXTRA => '*',
                     x if x == EXTRA | NOSPC => '?',
                     x if x == EXTRA | NEEDARG => '+',
+                    x if x & ARGSPACE != 0 => '_',
                     _ => '1',
                 });
                 pad(&mut buf, 5);
@@ -1072,6 +1074,7 @@ impl Editor {
                     "*" => EXTRA,
                     "?" => EXTRA | NOSPC,
                     "+" => EXTRA | NEEDARG,
+                    "_" => EXTRA | NOSPC | NEEDARG | ARGSPACE,
                     _ => return Err(invalid("'nargs'", &s)),
                 }
             }
@@ -1177,11 +1180,12 @@ impl Editor {
         for uc in gap {
             let a = uc.argt;
             let mut d = DictMap::new();
-            let nargs = match a & (EXTRA | NOSPC | NEEDARG) {
+            let nargs = match a & (EXTRA | NOSPC | NEEDARG | ARGSPACE) {
                 0 => "0",
                 EXTRA => "*",
                 x if x == EXTRA | NOSPC => "?",
                 x if x == EXTRA | NEEDARG => "+",
+                x if x & ARGSPACE != 0 => "_",
                 _ => "1",
             };
             let count = (a & COUNT != 0).then(|| {

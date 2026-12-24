@@ -539,3 +539,102 @@ Vim(echo):E5555: API call: Invalid 'win': expected Window, got String
 Vim(echo):E5555: API call: Invalid key: 'nope'
 Vim(echo):E5555: API call: Wrong type for argument 1 when calling nvim_get_option_info2, expecting String
 {'last_set_sid': 0, 'last_set_chan': 0, 'was_set': v:false, 'global_local': v:false, 'allows_duplicates': v:true, 'name': 'tabstop', 'scope': 'buf', 'default': 8, 'type': 'number', 'flaglist': v:false, 'commalist': v:false, 'last_set_linenr': 0, 'shortname': 'ts'}
+"---
+
+{'cmd': 'echo', 'bang': v:false, 'nargs': '*', 'args': ['"foo"'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'delete', 'bang': v:false, 'reg': 'x', 'nargs': '0', 'args': [], 'nextcmd': '', 'addr': 'line', 'magic': {'file': v:false, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'count': 3, 'range': [2, 3]}
+{'cmd': 'substitute', 'bang': v:false, 'nargs': '*', 'args': ['/a/b/g'], 'nextcmd': '', 'addr': 'line', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'range': [4, 1]}
+Error in {file}:
+line    5:
+E5555: API call: Parsing command-line: E16: Invalid range
+0
+{'cmd': 'ls', 'bang': v:true, 'nargs': '*', 'args': [], 'nextcmd': 'echo 1', 'addr': 'none', 'magic': {'file': v:false, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': 'botright', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': 'x', 'force': v:true}, 'noswapfile': v:false, 'verbose': 2, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'map', 'bang': v:false, 'nargs': '*', 'args': ['a', 'b  c'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:false, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'wincmd', 'bang': v:false, 'nargs': '1', 'args': ['p'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:true, 'lockmarks': v:true, 'hide': v:true, 'horizontal': v:true, 'keepmarks': v:true, 'browse': v:true, 'keepalt': v:true, 'confirm': v:true, 'split': 'aboveleft', 'keeppatterns': v:true, 'silent': v:false, 'noautocmd': v:true, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:true, 'verbose': -1, 'sandbox': v:true, 'tab': -1, 'keepjumps': v:true, 'emsg_silent': v:false}}
+{'cmd': '', 'bang': v:false, 'nargs': '0', 'args': [], 'nextcmd': '', 'addr': 'line', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'range': [2]}
+{'cmd': '', 'bang': v:false, 'nargs': '0', 'args': [], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': 'aboveleft', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'put', 'bang': v:false, 'reg': 'a', 'nargs': '0', 'args': [], 'nextcmd': '', 'addr': 'line', 'magic': {'file': v:false, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'bnext', 'bang': v:false, 'nargs': '0', 'args': [], 'nextcmd': '', 'addr': '?', 'magic': {'file': v:false, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'count': 5, 'range': [5]}
+{'cmd': 'sleep', 'bang': v:false, 'nargs': '*', 'args': [], 'nextcmd': '', 'addr': '?', 'magic': {'file': v:false, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'count': 3, 'range': [3]}
+{'cmd': '!', 'bang': v:false, 'nargs': '*', 'args': ['ls', '-l'], 'nextcmd': '', 'addr': 'line', 'magic': {'file': v:true, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'edit', 'bang': v:false, 'nargs': '?', 'args': ['++ff=dos +1 file'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:true, 'bar': v:true}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+"---
+
+{'cmd': 'Foo', 'bang': v:true, 'reg': 'a', 'nargs': '*', 'args': ['b'], 'nextcmd': '', 'addr': 'buf', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'count': 4}
+{'cmd': 'Foo', 'bang': v:false, 'reg': 'x', 'nargs': '*', 'args': [], 'nextcmd': '', 'addr': 'buf', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'count': 3, 'range': [3]}
+{'cmd': 'Bar', 'bang': v:false, 'nargs': '?', 'args': ['a b'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+{'cmd': 'Baz', 'bang': v:false, 'nargs': '1', 'args': ['a b'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:true, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+Vim(echo):E5555: API call: Parsing command-line
+Vim(echo):E5555: API call: Parsing command-line
+Vim(echo):E5555: API call: Parsing command-line: E492: Not an editor command: nosuchcmd
+Vim(echo):E5555: API call: Parsing command-line: E477: No ! allowed
+Vim(echo):E5555: API call: Parsing command-line: E481: No range allowed
+Vim(echo):E5555: API call: Parsing command-line: E939: Positive count required
+{'cmd': 'Foo', 'bang': v:false, 'reg': '', 'nargs': '*', 'args': [], 'nextcmd': '', 'addr': 'buf', 'magic': {'file': v:false, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}, 'count': 4}
+Vim(echo):E5555: API call: Invalid key: 'x'
+"---
+
+x 1
+['a', 'd']
+['a', 'dx']
+0
+1
+a
+
+['a', 'dx', 'a']
+row 2
+2
+Error in {file}:
+line   18:
+E5555: API call: Vim:E121: Undefined variable: a
+0
+ 3
+line   20:
+E5555: API call: Vim:E476: Invalid command
+0
+"---
+
+Vim(echo):E5555: API call: Required: 'cmd'
+Vim(echo):E5555: API call: Invalid 'cmd': expected non-empty String
+Vim(echo):E5555: API call: Command not found: nosuch
+
+Vim(echo):E5555: API call: Command cannot accept range: echo
+Vim(echo):E5555: API call: Invalid 'range': expected <=2 elements
+Vim(echo):E5555: API call: Invalid range element: expected non-negative Integer
+Vim(echo):E5555: API call: Command cannot accept bang: echo
+Vim(echo):E5555: API call: Command cannot accept count: echo
+Vim(echo):E5555: API call: Invalid 'count': expected non-negative Integer
+Vim(echo):E5555: API call: Invalid 'reg': expected single character, got ab
+Vim(echo):E5555: API call: Cannot use register "=
+Vim(echo):E5555: API call: Invalid register: "%
+Vim(echo):E5555: API call: Command cannot accept register: echo
+Vim(echo):E5555: API call: Wrong number of arguments
+Vim(echo):E5555: API call: Invalid command arg: expected non-whitespace
+Vim(echo):E5555: API call: Invalid command arg: expected valid type, got Array
+Vim(echo):E5555: API call: Invalid 'mods.split'
+Vim(echo):E5555: API call: Vim:E48: Not allowed in sandbox
+Vim(echo):E5555: API call: Invalid key: 'nope'
+Vim(echo):E5555: API call: Invalid key: 'nope'
+Vim(echo):E5555: API call: Cannot specify both 'count' and numeric argument
+Vim(echo):E5555: API call: Vim:E121: Undefined variable: nosuchvar
+['a', 'c', 'd']
+"---
+
+a|b c
+a|b
+foo.txt
+%
+foo.txt
+[] a b
+[x] a
+zz
+Vim(echo):E5555: API call: Command not found: Zy
+"---
+
+{'cmd': 'Us', 'bang': v:false, 'nargs': '_', 'args': ['a  b'], 'nextcmd': '', 'addr': 'none', 'magic': {'file': v:true, 'bar': v:false}, 'mods': {'vertical': v:false, 'unsilent': v:false, 'lockmarks': v:false, 'hide': v:false, 'horizontal': v:false, 'keepmarks': v:false, 'browse': v:false, 'keepalt': v:false, 'confirm': v:false, 'split': '', 'keeppatterns': v:false, 'silent': v:false, 'noautocmd': v:false, 'filter': {'pattern': '', 'force': v:false}, 'noswapfile': v:false, 'verbose': -1, 'sandbox': v:false, 'tab': -1, 'keepjumps': v:false, 'emsg_silent': v:false}}
+_
+    Name              Args Address Complete    Definition
+    Us                _            file        echo <q-args>
+_
+x  y
+[]

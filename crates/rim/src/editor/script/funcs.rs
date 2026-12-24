@@ -337,6 +337,10 @@ const FUNCS: &[Func] = &[
     func("nvim_get_option_info2", 2, 2, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_get_option_info2)
     }),
+    func("nvim_parse_cmd", 2, 2, super::apicmd::f_nvim_parse_cmd),
+    func("nvim_cmd", 2, 2, |e, a| {
+        secure(e, a, super::apicmd::f_nvim_cmd)
+    }),
     func("nvim_exec2", 2, 2, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_exec2)
     }),
