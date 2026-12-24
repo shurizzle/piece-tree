@@ -605,6 +605,7 @@ dependencies = [
  "calloop",
  "cc",
  "dumpster",
+ "indexmap",
  "konomanoasa-tree-sitter-gitattributes",
  "konomanoasa-tree-sitter-gitconfig",
  "konomanoasa-tree-sitter-gitignore",

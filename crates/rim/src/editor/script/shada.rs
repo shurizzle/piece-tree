@@ -2359,15 +2359,7 @@ impl Editor {
         // Global variables.
         if dump_global_vars {
             let cur_ts = undo::now();
-            let names: Vec<String> = match &self.vars.borrow().order {
-                Some(ht) => ht.in_order().iter().map(|s| s.to_string()).collect(),
-                None => {
-                    let mut v: Vec<String> =
-                        self.vars.borrow().keys().map(|s| s.to_string()).collect();
-                    v.sort();
-                    v
-                }
-            };
+            let names: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
             for name in names {
                 if !var_flavour_shada(&name) {
                     continue;

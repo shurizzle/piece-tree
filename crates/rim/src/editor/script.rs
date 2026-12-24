@@ -71,7 +71,7 @@ use value::RcStr;
 
 /// The empty Dictionary of a scope of variables, whose keys keep Neovim's hashtable order.
 pub(super) fn new_vars() -> Vars {
-    Vars::new(std::cell::RefCell::new(value::DictData::tracked()))
+    Vars::new(std::cell::RefCell::new(value::DictData::default()))
 }
 
 /// The `v:` dictionary at start.
@@ -103,13 +103,16 @@ pub(in crate::editor) fn init_vim_vars() -> Vars {
                 x.borrow_mut().lock = value::Lock::Fixed;
             }
         }
-        let mut ht = Box::new(hashtab::HashTab::default());
-        for &(name, _, _) in vimvars::VIMVARS {
-            if d.map.contains_key(name) {
-                ht.add(name.into());
-            }
+        // `evalvars_init` adds the variables in the order of `vimvars[]`.
+        let mut rest = std::mem::take(&mut d.map);
+        let mut map: hashtab::HashTab<value::DictItem> = vimvars::VIMVARS
+            .iter()
+            .filter_map(|&(name, _, _)| rest.remove(name).map(|i| (name.into(), i)))
+            .collect();
+        for (k, i) in rest {
+            map.insert(k, i);
         }
-        d.order = Some(ht);
+        d.map = map;
         Vars::new(std::cell::RefCell::new(d))
     }
 }
@@ -535,17 +538,10 @@ impl Editor {
         }
     }
 
-    /// `list_hashtable_vars`: the variables of a scope, in the slot order of Neovim's hashtable (`dict.order`).
+    /// `list_hashtable_vars`: the variables of a scope, in the slot order of Neovim's hashtable .
     fn hashtable_lines(&self, scope: Scope, prefix: &str, out: &mut Vec<String>) {
         let dict = self.vars(scope).borrow();
-        let keys: Vec<RcStr> = match &dict.order {
-            Some(ht) => ht.in_order(),
-            None => {
-                let mut v: Vec<RcStr> = dict.map.keys().cloned().collect();
-                v.sort();
-                v
-            }
-        };
+        let keys: Vec<RcStr> = dict.keys().cloned().collect();
         // `empty` is false for `s:` and `v:`: a String that was never set (NULL) is not listed. rim has no NULL
         // String, so an empty one in `v:` stands for it.
         let skip = |v: &Value| scope == Scope::Vim && matches!(v, Value::Str(s) if s.is_empty());
@@ -1132,7 +1128,7 @@ impl Editor {
                 };
                 let (tv, mut slot) = {
                     let mut b = d.borrow_mut();
-                    let it = b.map.get_mut(&*k).expect("found");
+                    let it = b.map.get_mut(&k).expect("found");
                     // For historical reasons a List or Dictionary of a fixed variable may be locked.
                     if it.flags & value::DI_FIX != 0
                         && !matches!(it.tv, Value::List(_) | Value::Dict(_))
@@ -1150,7 +1146,7 @@ impl Editor {
                 };
                 if deep != 0 {
                     self.tv_item_lock(&mut slot, &tv, deep, lock);
-                    if let Some(it) = d.borrow_mut().map.get_mut(&*k) {
+                    if let Some(it) = d.borrow_mut().map.get_mut(&k) {
                         it.lock = slot;
                     }
                 }
@@ -1170,16 +1166,13 @@ impl Editor {
             }
             lval::Place::Item { list, idx } => self.lock_list_item(list, *idx, deep, lock),
             lval::Place::Key { dict, key } => {
-                let Some((tv, mut slot)) = dict
-                    .borrow()
-                    .map
-                    .get(&**key)
-                    .map(|i| (i.tv.clone(), i.lock))
+                let Some((tv, mut slot)) =
+                    dict.borrow().map.get(key).map(|i| (i.tv.clone(), i.lock))
                 else {
                     return true;
                 };
                 self.tv_item_lock(&mut slot, &tv, deep, lock);
-                if let Some(it) = dict.borrow_mut().map.get_mut(&**key) {
+                if let Some(it) = dict.borrow_mut().map.get_mut(key) {
                     it.lock = slot;
                 }
             }
@@ -1267,7 +1260,7 @@ impl Editor {
                 if !(0..=1).contains(&deep) {
                     let keys: Vec<RcStr> = d.borrow().keys().cloned().collect();
                     for k in keys {
-                        let Some((child, mut s, sh)) = d.borrow().map.get(&*k).map(|it| {
+                        let Some((child, mut s, sh)) = d.borrow().map.get(&k).map(|it| {
                             let sh = it.tv.is_shared();
                             (it.tv.clone(), it.lock, sh)
                         }) else {
@@ -1281,7 +1274,7 @@ impl Editor {
                             check.map(|_| sh),
                             recurse + 1,
                         );
-                        if let Some(it) = d.borrow_mut().map.get_mut(&*k) {
+                        if let Some(it) = d.borrow_mut().map.get_mut(&k) {
                             it.lock = s;
                         }
                     }

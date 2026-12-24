@@ -45,6 +45,7 @@ konomanoasa-tree-sitter-gitignore = { version = "0.7", optional = true }
 konomanoasa-tree-sitter-gitattributes = { version = "0.8", optional = true }
 konomanoasa-tree-sitter-gitconfig = { version = "0.7", optional = true }
 sha2 = "0.11.2"
+indexmap = "2.14"
 terminfo = "0.9.0"
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
 

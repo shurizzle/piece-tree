@@ -95,7 +95,7 @@ def main():
         for (s, c), r in zip(jobs, res):
             if r is None:
                 sys.exit("no answer for %s %s" % (s, c))
-            # Sorted keys, as rim writes a Dictionary; the blanks are those of `json_encode()`.
+            # Sorted keys (the test sorts rim's too); the blanks are those of `json_encode()`.
             v = json.loads(r)
             cell = "%d:%d>%d:%d" % (*c[0], *c[1]) if isinstance(c[0], tuple) else "%d:%d" % c
             f.write("%s\t%s\t%s\n" % (s, cell, json.dumps(v, sort_keys=True, ensure_ascii=False)))

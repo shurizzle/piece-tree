@@ -15462,7 +15462,14 @@ fn getmousepos_and_the_screen_positions_are_those_of_neovim() {
             );
             e.frame(80, 24);
         }
-        let got = e.eval(&format!("json_encode([getmousepos(), screenrow(), screencol(), map({spos}, {{_, p -> screenpos(win_getid(), p[0], p[1])}}), winrestcmd(), &ch])"));
+        // The recording sorts the keys of its Dictionaries (`tools/mousepos_oracle.py`): `g:SJ` writes rim's sorted too.
+        script(
+            &mut e,
+            &[
+                "let g:SJ = {v -> type(v) == v:t_dict ? '{' .. join(map(sort(keys(v)), {_, k -> json_encode(k) .. ': ' .. g:SJ(v[k])}), ', ') .. '}' : type(v) == v:t_list ? '[' .. join(map(copy(v), {_, x -> g:SJ(x)}), ', ') .. ']' : json_encode(v)}",
+            ],
+        );
+        let got = e.eval(&format!("g:SJ([getmousepos(), screenrow(), screencol(), map({spos}, {{_, p -> screenpos(win_getid(), p[0], p[1])}}), winrestcmd(), &ch])"));
         let got = got.map(|v| v.echo()).unwrap_or_else(|m| m);
         n += 1;
         if got != f[2] {
@@ -16561,41 +16568,41 @@ fn win_scrolled_and_resized_follow_neovim() {
     }
     let d = |w: i64, h: i64, t: i64| {
         format!(
-            "{{'height': {h}, 'leftcol': 0, 'skipcol': 0, 'topfill': 0, 'topline': {t}, 'width': {w}}}"
+            "{{'leftcol': 0, 'topfill': 0, 'topline': {t}, 'width': {w}, 'height': {h}, 'skipcol': 0}}"
         )
     };
     assert_eq!(
         log,
         [
             format!(
-                "[['S', '1000', {{'1000': {}, 'all': {}}}]]",
+                "[['S', '1000', {{'all': {1}, '1000': {0}}}]]",
                 d(0, 0, 1),
                 d(0, 0, 1)
             ),
             "1000 [2]".into(),
             format!(
-                "[['S', '1000', {{'1000': {}, 'all': {}}}]]",
+                "[['S', '1000', {{'all': {1}, '1000': {0}}}]]",
                 d(0, 0, 38),
                 d(0, 0, 38)
             ),
             "1000 [40]".into(),
             // `win_split_ins`: the new window keeps the cursor where it was in the old one (`set_fraction` after the redraw).
             format!(
-                "[['R', '1001', {{'windows': [1001, 1000]}}], ['S', '1001', {{'1000': {}, '1001': {}, 'all': {}}}]]",
+                "[['R', '1001', {{'windows': [1001, 1000]}}], ['S', '1001', {{'all': {2}, '1000': {0}, '1001': {1}}}]]",
                 d(0, -12, 6),
                 d(80, 11, 45),
                 d(80, 23, 51)
             ),
             "1001 [45, 46]".into(),
             format!(
-                "[['R', '1002', {{'windows': [1002, 1001]}}], ['S', '1002', {{'1001': {}, '1002': {}, 'all': {}}}]]",
+                "[['R', '1002', {{'windows': [1002, 1001]}}], ['S', '1002', {{'all': {2}, '1001': {0}, '1002': {1}}}]]",
                 d(-41, 0, 0),
                 d(40, 11, 45),
                 d(81, 11, 45)
             ),
             "1002 [45, 45, 46]".into(),
             format!(
-                "[['R', '1002', {{'windows': [1002]}}], ['S', '1002', {{'1002': {}, 'all': {}}}]]",
+                "[['R', '1002', {{'windows': [1002]}}], ['S', '1002', {{'all': {1}, '1002': {0}}}]]",
                 d(40, 11, -5),
                 d(40, 11, 5)
             ),

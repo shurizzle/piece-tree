@@ -3,7 +3,7 @@
 
 use super::hashtab::HashTab;
 use super::value::RcStr;
-use std::{collections::HashMap, rc::Rc};
+use std::rc::Rc;
 
 use super::{
     cmdline::{self, FNE_CHECK_START},
@@ -915,11 +915,7 @@ impl Editor {
                 // A function cannot be added to a locked Dictionary, nor change a locked item.
                 let lock = match &fudi.key {
                     None => dict.borrow().lock,
-                    Some(k) => dict
-                        .borrow()
-                        .map
-                        .get(&**k)
-                        .map_or(Lock::Unlocked, |i| i.lock),
+                    Some(k) => dict.borrow().map.get(k).map_or(Lock::Unlocked, |i| i.lock),
                 };
                 if let Some(m) = super::value::value_check_lock(lock, Some(&arg)) {
                     self.error(m);
@@ -1271,53 +1267,44 @@ pub(in crate::editor) struct PendingFunc {
     cmdline: String,
 }
 
-/// The functions of the editor: a map and Neovim's `func_hashtab` order.
+/// The functions of the editor in Neovim's `func_hashtab`.
 #[derive(Default)]
 pub(in crate::editor) struct Funcs {
-    map: HashMap<RcStr, Rc<UFunc>>,
-    table: HashTab,
+    table: HashTab<Rc<UFunc>>,
 }
 
 impl Funcs {
     pub(in crate::editor) fn get(&self, name: &str) -> Option<&Rc<UFunc>> {
-        self.map.get(name)
+        self.table.get(name)
     }
 
     pub(in crate::editor) fn contains_key(&self, name: &str) -> bool {
-        self.map.contains_key(name)
+        self.table.contains_key(name)
     }
 
+    /// A redefinition keeps the place of the name in Neovim's table (`hash_add` is only called for a new name).
     pub(in crate::editor) fn insert(&mut self, name: RcStr, f: Rc<UFunc>) -> Option<Rc<UFunc>> {
-        let old = self.map.insert(name.clone(), f);
-        // A redefinition keeps the place of the name in Neovim's table (`hash_add` is only called for a new name).
-        if old.is_none() {
-            self.table.add(name);
-        }
-        old
+        self.table.insert(name, f)
     }
 
     fn remove(&mut self, name: &str) -> Option<Rc<UFunc>> {
-        let old = self.map.remove(name);
-        if old.is_some() {
-            self.table.remove(name);
-        }
-        old
+        self.table.remove(name)
     }
 
     pub(in crate::editor) fn values(&self) -> impl Iterator<Item = &Rc<UFunc>> {
-        self.map.values()
+        self.table.values()
     }
 
     /// The names in the order of Neovim's `func_hashtab` (`list_functions` walks the slots).
     pub(in crate::editor) fn in_order(&self) -> Vec<RcStr> {
-        self.table.in_order()
+        self.table.keys().cloned().collect()
     }
 }
 
 impl std::ops::Index<&str> for Funcs {
     type Output = Rc<UFunc>;
     fn index(&self, name: &str) -> &Rc<UFunc> {
-        &self.map[name]
+        &self.table[name]
     }
 }
 

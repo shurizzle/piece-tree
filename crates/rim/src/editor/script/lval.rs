@@ -368,7 +368,7 @@ impl Editor {
         lv.place = Place::VarTv;
         lv.rest = self.tail(s, start);
         lv.tv_lock = self.find_item(&name).map_or(Lock::Unlocked, |(d, k)| {
-            d.borrow().map.get(&*k).map_or(Lock::Unlocked, |i| i.lock)
+            d.borrow().map.get(&k).map_or(Lock::Unlocked, |i| i.lock)
         });
         let mut range = false;
         // Loop until no more [idx] or .key is following.

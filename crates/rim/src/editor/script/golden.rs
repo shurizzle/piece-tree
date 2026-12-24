@@ -137,6 +137,7 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("funcref", &[]),
     ("lambda", &[]),
     ("dictfunc", &[]),
+    ("dictorder", &[]),
     ("try", &[]),
     ("try2", &[]),
     ("execute", &[]),
@@ -1228,6 +1229,19 @@ fn lambda_cases_match_neovim() {
         "lambda",
         include_str!("cases/lambda.vim"),
         include_str!("cases/lambda.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn dictorder_cases_match_neovim() {
+    run(
+        "dictorder",
+        include_str!("cases/dictorder.vim"),
+        include_str!("cases/dictorder.golden"),
     );
 }
 

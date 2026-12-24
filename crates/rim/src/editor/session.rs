@@ -1370,8 +1370,7 @@ impl Editor {
     /// `store_session_globals`: `let` commands for the global variables with an upper case first letter and a lower case one later.
     fn store_session_globals(&mut self) -> Vec<u8> {
         let mut out = Vec::new();
-        let mut names: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
-        names.sort();
+        let names: Vec<String> = self.vars.borrow().keys().map(|s| s.to_string()).collect();
         for name in names {
             let b = name.as_bytes();
             if !(b[0].is_ascii_uppercase() && b[1..].iter().any(u8::is_ascii_lowercase)) {

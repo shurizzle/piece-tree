@@ -1780,7 +1780,7 @@ fn extend_common(e: &mut Editor, a: &[Value], is_new: bool) -> Value {
                 let exists = d1.borrow().contains_key(&k);
                 if !exists || action == "force" {
                     // An item that is replaced must be unlocked and writable.
-                    let old = d1.borrow().map.get(&*k).map(|i| (i.lock, i.flags));
+                    let old = d1.borrow().map.get(&k).map(|i| (i.lock, i.flags));
                     if let Some((lock, flags)) = old
                         && let Some(m) = value_check_lock(lock, Some(what))
                             .or_else(|| var_check_ro(flags, what, e.scripts.sandbox > 0))
@@ -4102,12 +4102,15 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
             // The Dictionary is locked while the expression runs.
             let prev_lock = d.borrow().lock;
             // `VAR_FIXED` (9.2.1337), so that `:unlockvar` cannot undo it.
+            // `hash_lock`: a removed item does not shrink the table before the walk ends.
             if !blocked {
-                d.borrow_mut().lock = Lock::Fixed;
+                let mut d = d.borrow_mut();
+                d.lock = Lock::Fixed;
+                d.map.lock();
             }
             for (k, v) in items {
                 if kind == FilterMap::Map {
-                    let cur = d.borrow().map.get(&*k).map(|i| (i.lock, i.flags));
+                    let cur = d.borrow().map.get(&k).map(|i| (i.lock, i.flags));
                     if let Some((lock, flags)) = cur
                         && let Some(m) = value_check_lock(lock, Some(&what))
                             .or_else(|| var_check_ro(flags, &what, e.scripts.sandbox > 0))
@@ -4133,7 +4136,7 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
                         out.insert(k, new);
                     }
                     FilterMap::Filter if rem => {
-                        let flags = d.borrow().map.get(&*k).map_or(0, |i| i.flags);
+                        let flags = d.borrow().map.get(&k).map_or(0, |i| i.flags);
                         if let Some(m) = var_check_fixed(flags, &what)
                             .or_else(|| var_check_ro(flags, &what, e.scripts.sandbox > 0))
                         {
@@ -4144,6 +4147,9 @@ fn filter_map(e: &mut Editor, a: &[Value], kind: FilterMap) -> Value {
                     }
                     _ => {}
                 }
+            }
+            if !blocked {
+                d.borrow_mut().map.unlock();
             }
             d.borrow_mut().lock = prev_lock;
             if kind == FilterMap::Mapnew {

@@ -1,6 +1,6 @@
 //! Vimscript values: the types, their text and `string()` form, number parsing and formatting.
 
-use std::{cell::RefCell, collections::HashMap};
+use std::cell::RefCell;
 
 use dumpster::Trace;
 pub(in crate::editor) use dumpster::unsync::Gc;
@@ -26,7 +26,9 @@ unsafe impl<V: dumpster::Visitor> dumpster::TraceWith<V> for RcStr {
     }
 }
 
-pub(in crate::editor) type DictMap = HashMap<RcStr, Value>;
+/// Values by key in the order they are added: a Dictionary built from it adds them in that order (`tv_dict_add`), which
+/// decides the slots of colliding keys.
+pub(in crate::editor) type DictMap = indexmap::IndexMap<RcStr, Value>;
 
 /// `VarLockStatus`: `:lockvar` sets `Locked`, `Fixed` is what a built-in variable or a `v:` Dictionary has.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Trace)]
@@ -181,12 +183,9 @@ impl std::ops::Index<&str> for DictData {
 
 impl<'a> IntoIterator for &'a DictData {
     type Item = (&'a RcStr, &'a Value);
-    type IntoIter = std::iter::Map<
-        std::collections::hash_map::Iter<'a, RcStr, DictItem>,
-        fn((&'a RcStr, &'a DictItem)) -> (&'a RcStr, &'a Value),
-    >;
+    type IntoIter = Box<dyn Iterator<Item = (&'a RcStr, &'a Value)> + 'a>;
     fn into_iter(self) -> Self::IntoIter {
-        self.map.iter().map(|(k, i)| (k, &i.tv))
+        Box::new(self.iter())
     }
 }
 
@@ -208,13 +207,11 @@ impl DictItem {
     }
 }
 
-/// `dict_T`: the lock of the Dictionary itself (`dv_lock`) and its items.
+/// `dict_T`: the lock of the Dictionary itself (`dv_lock`) and its items in Neovim's hashtable (`dv_hashtab`).
 #[derive(Clone, Default, Trace)]
 pub(in crate::editor) struct DictData {
     pub lock: Lock,
-    pub map: HashMap<RcStr, DictItem>,
-    /// Neovim's hashtable order, for the tables of variables (`:let`, `:let g:`...); None for other Dictionaries.
-    pub order: Option<Box<HashTab>>,
+    pub map: HashTab<DictItem>,
 }
 
 impl DictData {
@@ -225,16 +222,6 @@ impl DictData {
                 .into_iter()
                 .map(|(k, v)| (k, DictItem::new(v)))
                 .collect(),
-            order: None,
-        }
-    }
-
-    /// An empty Dictionary whose keys keep Neovim's hashtable order (a scope of variables).
-    pub fn tracked() -> DictData {
-        DictData {
-            lock: Lock::Unlocked,
-            map: HashMap::new(),
-            order: Some(Box::default()),
         }
     }
 
@@ -259,23 +246,14 @@ impl DictData {
         match self.map.get_mut(&k) {
             Some(i) => Some(std::mem::replace(&mut i.tv, v)),
             None => {
-                self.map.insert(k.clone(), DictItem::new(v));
-                if let Some(ht) = &mut self.order {
-                    ht.add(k);
-                }
+                self.map.insert(k, DictItem::new(v));
                 None
             }
         }
     }
 
     pub fn remove(&mut self, k: &str) -> Option<Value> {
-        let old = self.map.remove(k);
-        if old.is_some()
-            && let Some(ht) = &mut self.order
-        {
-            ht.remove(k);
-        }
-        old.map(|i| i.tv)
+        self.map.remove(k).map(|i| i.tv)
     }
 
     pub fn keys(&self) -> impl Iterator<Item = &RcStr> {
@@ -292,19 +270,14 @@ impl DictData {
 
     /// `DI_FLAGS_RO | DI_FLAGS_FIX` item with the lock `lock`: what `a:` variables, `l:self` and `v:` ones are.
     pub fn insert_fixed(&mut self, k: RcStr, v: Value, lock: Lock) {
-        let old = self.map.insert(
-            k.clone(),
+        self.map.insert(
+            k,
             DictItem {
                 tv: v,
                 lock,
                 flags: DI_RO | DI_FIX,
             },
         );
-        if old.is_none()
-            && let Some(ht) = &mut self.order
-        {
-            ht.add(k);
-        }
     }
 
     /// The values by key, unlocked.
@@ -535,10 +508,7 @@ impl Value {
                     Value::Dict(d) => {
                         out.push('{');
                         let d = d.borrow();
-                        let mut keys: Vec<&RcStr> = d.keys().collect();
-                        keys.sort();
-                        for (i, k) in keys.into_iter().enumerate() {
-                            let x = d.get(k).expect("a key");
+                        for (i, (k, x)) in d.iter().enumerate() {
                             if i > 0 {
                                 out.push_str(", ");
                             }

@@ -581,8 +581,7 @@ impl Enc<'_> {
             self.recurse()?;
             return Ok(());
         }
-        let mut keys: Vec<super::value::RcStr> = d.borrow().keys().cloned().collect();
-        keys.sort();
+        let keys: Vec<super::value::RcStr> = d.borrow().keys().cloned().collect();
         self.open.push(ptr);
         let r = (|| {
             if self.target == Target::Json {
