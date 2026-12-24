@@ -2334,11 +2334,16 @@ impl Editor {
         let mut wcol = wcol;
         let width = self.win.text_w;
         if finetune && self.win.opts.wrap && self.win.width != 0 && wcol >= width && width > 0 {
-            let csize = self.linetabsize(line).saturating_sub(1);
-            if wcol / width > csize / width
-                && (!matches!(self.mode, Mode::Insert) || wcol > csize + 1)
+            // (`linetabsize_disp_eol`: displayed cells, the `eol` of 'listchars' included.)
+            let eol = self.win.opts.list
+                && options::parse_listchars(&self.buf.opts.listchars)
+                    .is_ok_and(|l| l.eol.is_some());
+            let csize = (self.linetabsize_disp(line) + usize::from(eol)).saturating_sub(1);
+            let disp_wcol = self.vcol2disp_vcol(line, wcol);
+            if disp_wcol / width > csize / width
+                && (!matches!(self.mode, Mode::Insert) || disp_wcol > csize + 1)
             {
-                wcol = (csize / width + 1) * width - 1;
+                wcol = self.disp_vcol2vcol(line, (csize / width + 1) * width - 1);
             }
         }
         let s = self.buf.doc.text().line(line);

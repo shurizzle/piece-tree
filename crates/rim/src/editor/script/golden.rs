@@ -360,6 +360,7 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("conceal", &[]),
     ("extmark", &[]),
     ("conceallines", &[]),
+    ("concealwrap", &[]),
     ("select", &[]),
     ("virttext", &[]),
     ("virtlines", &[]),
@@ -2233,6 +2234,19 @@ fn display_cases_match_neovim() {
         "display",
         include_str!("cases/display.vim"),
         include_str!("cases/display.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn concealwrap_cases_match_neovim() {
+    run(
+        "concealwrap",
+        include_str!("cases/concealwrap.vim"),
+        include_str!("cases/concealwrap.golden"),
     );
 }
 

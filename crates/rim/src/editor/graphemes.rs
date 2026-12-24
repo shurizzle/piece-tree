@@ -912,6 +912,8 @@ pub(super) struct Cell {
     /// The cells 'linebreak' adds after it (`CharSize.tail`), and the ones of the char extmark-conceal hides (`CharSize.hidden`, not in `cells`).
     pub tail: usize,
     pub hidden: isize,
+    /// It ends a run of 'breakat' chars followed by a word (`CharSize.linebreak`), even when the word fits and `tail` is 0.
+    pub lbr: bool,
 }
 
 impl Cell {
@@ -1063,17 +1065,18 @@ impl Cells<'_> {
         };
         let before_lbr = cells + shift + mid;
         let mut total = before_lbr;
+        let mut lbr = false;
         if self.w.lbr != 0 && lbr_char != 0 && lbr_char < 128 && self.w.is_break(lbr_char as u8) {
-            total = self
-                .linebreak_from(
-                    a,
-                    e,
-                    self.vcol,
-                    total,
-                    hidden,
-                    own.saturating_add_signed(hidden) + virt,
-                )
-                .unwrap_or(total);
+            let t = self.linebreak_from(
+                a,
+                e,
+                self.vcol,
+                total,
+                hidden,
+                own.saturating_add_signed(hidden) + virt,
+            );
+            lbr = t.is_some();
+            total = t.unwrap_or(total);
         }
         // (A wide char with its `>` has the 'showbreak' of the rows it goes over in `head`; `getvcol` counts only the first one when the char
         // does not fit a row after 'showbreak' either, hence a difference that is negative.)
@@ -1104,6 +1107,7 @@ impl Cells<'_> {
             own,
             tail: total - before_lbr,
             hidden,
+            lbr,
         };
         self.vcol += c.cells;
         c
@@ -1111,7 +1115,8 @@ impl Cells<'_> {
 
     /// The `need_lbr` part of `charsize_regular` for the char at bytes `a..e`, at displayed vcol `vcol0`, with `total` cells so far, `hidden` of
     /// them hidden by extmark-conceal and `body` its raw cells: a char of 'breakat' that is followed by one that is not (and is not in the
-    /// blanks the line starts with) takes the cells up to the end of the row when the word after it does not fit in the rest of the row.
+    /// blanks the line starts with) takes the cells up to the end of the row when the word after it does not fit in the rest of the row. `None`
+    /// where 'linebreak' is not needed here, else its cells (`total` when the word fits).
     fn linebreak_from(
         &self,
         a: usize,
@@ -1184,7 +1189,9 @@ impl Cells<'_> {
         let (mut vcol2, mut prev_break, mut pos) = (vcol, true, a);
         loop {
             pos += self.s[pos..].chars().next().map_or(1, char::len_utf8);
-            let &c0 = b.get(pos)?;
+            let Some(&c0) = b.get(pos) else {
+                return Some(total);
+            };
             let ch = self.s[pos..].chars().next().unwrap_or('\0');
             let mut c = u32::from(c0);
             let (vl, vr) = self.tabs.virt_at(pos);
@@ -1235,7 +1242,7 @@ impl Cells<'_> {
             let is_break = c < 128 && w.is_break(c as u8);
             // The word ends where the next one starts, after break chars.
             if !is_break && prev_break && vcol2 != vcol {
-                return None;
+                return Some(total);
             }
             prev_break = is_break;
             vcol2 += wd + virt - lh;

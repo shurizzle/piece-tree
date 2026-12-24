@@ -2106,9 +2106,124 @@ impl Editor {
         self.gutter_cols(self.line_count(), self.win.rows)
     }
 
+    /// `win_text_height(wp, ..)` with `vcol_is_disp` false: the rows of the text from `start_vcol` (-1: the whole line) of `start_lnum` to
+    /// `end_vcol` (-1: the whole line) of `end_lnum`, at most `max`; `end_lnum`, `end_vcol` and `fill` get where it stopped and the filler rows.
+    pub(super) fn win_text_height(
+        &self,
+        start_lnum: i64,
+        start_vcol: i64,
+        end_lnum: &mut i64,
+        end_vcol: &mut i64,
+        fill: &mut i64,
+        max: i64,
+    ) -> i64 {
+        let (width1, width2) = self.widths();
+        let (width1, width2) = (width1.max(0) as i64, width2.max(0) as i64);
+        // `plines_win_nofill(wp, lnum, false)`
+        let nofill = |l: i64| -> i64 {
+            if self.line_folded(l) && !self.decor_conceal_line(l as usize - 1, false) {
+                1
+            } else {
+                self.height_to(l as usize - 1, usize::MAX) as i64
+            }
+        };
+        // `extconceal_vcol_map`, raw to displayed, `cell` false.
+        let disp = |l: i64, v: i64, to_disp: bool| {
+            self.extconceal_vcol_map(l as usize - 1, v as usize, to_disp, false) as i64
+        };
+        let (mut height_sum_fill, mut height_cur_nofill, mut height_sum_nofill) =
+            (0i64, 0i64, 0i64);
+        let mut lnum = start_lnum;
+        let mut cur_lnum = lnum;
+        let mut cur_folded = false;
+        if start_vcol >= 0 {
+            let fold = self.has_folding(lnum);
+            cur_folded = fold.is_some();
+            let (first, next) = fold.unwrap_or((lnum, lnum));
+            lnum = first;
+            height_cur_nofill = nofill(lnum);
+            height_sum_nofill += height_cur_nofill;
+            // Rows are counted in displayed vcols.
+            let start_disp = if cur_folded {
+                start_vcol
+            } else {
+                disp(lnum, start_vcol, true)
+            };
+            let row_off = if start_disp < width1 || width2 <= 0 {
+                0
+            } else {
+                1 + (start_disp - width1) / width2
+            };
+            height_sum_nofill -= row_off.min(height_cur_nofill);
+            lnum = next + 1;
+        }
+        while lnum <= *end_lnum && height_sum_nofill + height_sum_fill < max {
+            let fold = self.has_folding(lnum);
+            cur_folded = fold.is_some();
+            let (first, next) = fold.unwrap_or((lnum, lnum));
+            lnum = first;
+            height_sum_fill += self.win_fill(lnum as isize) as i64;
+            height_cur_nofill = nofill(lnum);
+            height_sum_nofill += height_cur_nofill;
+            cur_lnum = lnum;
+            lnum = next + 1;
+        }
+        let mut vcol_end = *end_vcol;
+        let use_vcol = vcol_end >= 0 && lnum > *end_lnum;
+        if use_vcol {
+            height_sum_nofill -= height_cur_nofill;
+            let end_disp = if cur_folded {
+                vcol_end
+            } else {
+                disp(cur_lnum, vcol_end, true)
+            };
+            let row_off = if end_disp == 0 {
+                0
+            } else if end_disp <= width1 || width2 <= 0 {
+                1
+            } else {
+                1 + (end_disp - width1 + width2 - 1) / width2
+            };
+            height_sum_nofill += row_off.min(height_cur_nofill);
+        }
+        if cur_folded {
+            vcol_end = 0;
+        } else {
+            // `linetabsize_eol`
+            let eol = self.win.opts.list
+                && super::options::parse_listchars(&self.buf.opts.listchars)
+                    .is_ok_and(|l| l.eol.is_some());
+            let linesize = (self.linetabsize(cur_lnum as usize - 1) + usize::from(eol)) as i64;
+            vcol_end = if use_vcol { vcol_end } else { i64::MAX }.min(linesize);
+        }
+        // Cut the end back to the row that reaches `max`, in displayed vcols, and report it in raw ones.
+        let overflow = height_sum_nofill + height_sum_fill - max;
+        if overflow > 0 && width2 > 0 {
+            let mut end_disp = disp(cur_lnum, vcol_end, true);
+            if end_disp > width2 {
+                end_disp -= (end_disp - width1) % width2 + (overflow - 1) * width2;
+                vcol_end = disp(cur_lnum, end_disp, false);
+            }
+        }
+        *end_lnum = cur_lnum;
+        *end_vcol = vcol_end;
+        *fill = height_sum_fill;
+        height_sum_fill + height_sum_nofill
+    }
+
     /// `sms_marker_overlap(wp, extra2)`: the columns of the `<<<` marker that overlap the text, `extra2` the padding of the lines
     /// after the first (the width of the number column without `'cpoptions'` `n`).
-    fn sms_marker_overlap(&self, extra2: isize) -> isize {
+    pub(super) fn sms_marker_overlap(&self, extra2: isize) -> isize {
+        // No marker overlap with 'showbreak' (`wlv_put_linebuf`).
+        if !self.sbr_text().is_empty() {
+            return 0;
+        }
+        if self.win.opts.list
+            && super::options::parse_listchars(&self.buf.opts.listchars)
+                .is_ok_and(|l| l.prec.is_some())
+        {
+            return 1;
+        }
         if extra2 > 3 { 0 } else { 3 - extra2 }
     }
 
@@ -2128,7 +2243,11 @@ impl Editor {
         let size = if so == 0 {
             0
         } else {
-            self.linetabsize(self.win.top) as isize
+            // (`linetabsize_disp_eol`.)
+            let eol = self.win.opts.list
+                && super::options::parse_listchars(&self.buf.opts.listchars)
+                    .is_ok_and(|l| l.eol.is_some());
+            (self.linetabsize_disp(self.win.top) + usize::from(eol)) as isize
         };
         let skipcol = self.skipcol();
         if self.win.top == 0 && skipcol == 0 {
@@ -2155,7 +2274,8 @@ impl Editor {
         let bot = skipcol + width1 + (h - 1) * width2 - so_cols;
         // `validate_virtcol`: it also notices that the cursor line moved, which makes the top line valid no more.
         self.check_cursor_moved();
-        let mut col = self.cursor_vcols().2 as isize;
+        // (Displayed vcols: the cells extmark-conceal hides are left out.)
+        let mut col = self.cursor_disp_vcol(self.cursor_vcols()) as isize;
         let virtcol = col;
         if col < top {
             if col < width1 {
@@ -2170,7 +2290,7 @@ impl Editor {
             }
         }
         if col != virtcol {
-            self.win.want_col = col as usize;
+            self.win.want_col = self.disp_vcol2vcol(self.win.line, col as usize);
             self.win.want_set = false;
             let at = self.coladvance(self.win.line, self.win.want_col);
             self.win.col = at;
@@ -2178,11 +2298,11 @@ impl Editor {
             self.clear_valid(VALID_WROW | VALID_WCOL | VALID_CHEIGHT | VALID_CROW | VALID_VIRTCOL);
             // `coladvance` fails when the line does not reach the column.
             let (_, end, _) = self.cursor_vcols();
-            let failed = (col as usize) >= end;
+            let failed = self.win.want_col >= end;
             if failed
                 && skipcol > 0
                 && self.win.line + 1 < self.line_count()
-                && (self.cursor_vcols().2 as isize) < skipcol + overlap
+                && (self.cursor_disp_vcol(self.cursor_vcols()) as isize) < skipcol + overlap
             {
                 // The cursor is still not visible: it goes to the next line.
                 self.win.line += 1;

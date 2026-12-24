@@ -698,12 +698,22 @@ impl Editor {
                 let wrap = self.win.opts.wrap && !w.is_none();
                 let mut i = if wrap {
                     let (w1, w2) = (w.first, w.rest);
-                    let vcol = self.cursor_vcols().2;
-                    if vcol >= w1 && w2 > 0 {
+                    // (Rows hold displayed vcols: the cells extmark-conceal hides are left out.)
+                    let vcol = self.cursor_disp_vcol(self.cursor_vcols());
+                    let mut i = if vcol >= w1 && w2 > 0 {
                         (vcol - w1) / w2 * w2 + w1
                     } else {
                         0
+                    };
+                    // Below the 'smoothscroll' marker: just beyond it, so that the skipcol is not adjusted later.
+                    if self.skipcol() > 0 && line == self.win.top {
+                        let overlap =
+                            self.sms_marker_overlap(self.gutter() as isize - self.col_off2());
+                        if overlap > 0 && i as isize == self.skipcol() {
+                            i += overlap as usize;
+                        }
                     }
+                    i
                 } else {
                     self.win.left
                 };
@@ -711,6 +721,7 @@ impl Editor {
                     let off2 = if wrap && i > 0 { w.rest - w.first } else { 0 };
                     i += (self.win.text_w + off2) / 2;
                 }
+                let i = self.disp_vcol2vcol(line, i);
                 let (mut c, add, _) = self.getvpos(line, i);
                 self.pending_coladd = Some(add);
                 self.win.want_set = true;
@@ -718,11 +729,30 @@ impl Editor {
                     self.coladvance_cached(line, c, i);
                 }
                 if key == G_CARET {
-                    // `oneright` does not go past the last char.
-                    while c + 1 < self.line_chars(line)
-                        && matches!(self.char_at((line, c)), ' ' | '\t')
-                    {
+                    // Also over the text extmark-conceal hides (`conceal_disp_byte` is NUL there); `oneright` does not go past the last
+                    // char, but with 'virtualedit' it goes on to the end of the line.
+                    let spans = self.extconceal_spans(line);
+                    let n = self.line_chars(line);
+                    let lim = if self.virtual_active() {
+                        n
+                    } else {
+                        n.saturating_sub(1)
+                    };
+                    let from = c;
+                    while c < lim && {
+                        let b = self.line_byte(line, c);
+                        match super::conceal::ext_span_at(&spans, b) {
+                            None => matches!(self.char_at((line, c)), ' ' | '\t'),
+                            Some(sp) => sp
+                                .repl
+                                .filter(|_| sp.start == b)
+                                .is_none_or(|r| matches!(r, ' ' | '\t')),
+                        }
+                    } {
                         c += 1;
+                    }
+                    if c != from {
+                        self.pending_coladd = Some(0);
                     }
                 }
                 ((line, c), Kind::Exclusive)
@@ -753,24 +783,28 @@ impl Editor {
                             // `update_curswant_force`: the column wanted is the one the cursor ends on.
                             (self.win.want_col, self.win.want_set) = (0, true);
                             let (w1, w2) = (w.first, w.rest);
-                            let vcol = self.cursor_vcols().2;
+                            let vcol = self.cursor_disp_vcol(self.cursor_vcols());
                             let mut i = w1 - 1;
                             if vcol >= w1 {
                                 i += ((vcol - w1) / w2 + 1) * w2;
                             }
+                            // (`i` is a displayed vcol, the cursor goes to its raw one.)
+                            let ri = self.disp_vcol2vcol(line, i);
                             if self.virtual_active() {
-                                let (c0, add0, _) = self.getvpos(line, i);
+                                let (c0, add0, _) = self.getvpos(line, ri);
                                 let landed = self.vvcol(line, c0, add0).2;
                                 self.win.want_col = landed;
                                 self.win.want_set = false;
                                 self.pending_coladd = Some(add0);
-                                let c = if c0 > 0 && landed > i { c0 - 1 } else { c0 };
+                                let disp = self.vcol2disp_vcol(line, landed);
+                                let c = if c0 > 0 && disp > i { c0 - 1 } else { c0 };
                                 ((line, c), Kind::Inclusive)
                             } else {
-                                let mut c = self.coladvance(line, i);
+                                let mut c = self.coladvance(line, ri);
                                 // A char that got split at the end of the row does not go on to the next one.
-                                let landed = self.vcols_at((line, c)).2;
-                                if c > 0 && landed > i {
+                                let raw = self.vcols_at((line, c));
+                                let landed = raw.2;
+                                if c > 0 && self.disp_vcol_at(line, c, raw) > i {
                                     // (The column wanted was set before the cursor moved back: it stays the one of the char it landed on.)
                                     (self.win.want_col, self.win.want_set) = (landed, false);
                                     c -= 1;

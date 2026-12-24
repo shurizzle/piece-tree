@@ -213,6 +213,9 @@ const FUNCS: &[Func] = &[
     func("nvim_win_get_height", 1, 1, |e, a| {
         secure(e, a, crate::editor::float::f_nvim_win_get_height)
     }),
+    func("nvim_win_text_height", 2, 2, |e, a| {
+        secure(e, a, crate::editor::float::f_nvim_win_text_height)
+    }),
     func("nvim_input_mouse", 6, 6, |e, a| {
         secure(e, a, crate::editor::mouse::f_nvim_input_mouse)
     }),

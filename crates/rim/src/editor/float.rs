@@ -1560,6 +1560,130 @@ pub(in crate::editor) fn f_nvim_win_get_height(e: &mut Editor, a: &[Value]) -> V
     Value::Int(h as i64)
 }
 
+/// `nvim_win_text_height({window}, {opts})`: the rows a range of text takes in a window (`win_text_height` of `plines.c`).
+pub(in crate::editor) fn f_nvim_win_text_height(e: &mut Editor, a: &[Value]) -> Value {
+    const F: &str = "nvim_win_text_height";
+    let r = (|| -> Result<Value, String> {
+        let Value::Int(n) = &a[0] else {
+            return Err(format!(
+                "Wrong type for argument 1 when calling {F}, expecting Window"
+            ));
+        };
+        let o = keydict(
+            &a[1],
+            &[
+                "start_row",
+                "end_row",
+                "start_vcol",
+                "end_vcol",
+                "max_height",
+            ],
+        )
+        .map_err(|m| {
+            if m.is_empty() {
+                format!(
+                    "Wrong type for argument 2 when calling {F}, expecting Dict(win_text_height) *"
+                )
+            } else {
+                m
+            }
+        })?;
+        let mut keys: [Option<i64>; 5] = [None; 5];
+        for (k, v) in &o {
+            let Value::Int(x) = v else {
+                return Err(format!(
+                    "Invalid '{k}': expected Integer, got {}",
+                    api_type(v)
+                ));
+            };
+            let at = [
+                "start_row",
+                "end_row",
+                "start_vcol",
+                "end_vcol",
+                "max_height",
+            ]
+            .iter()
+            .position(|n| n == k)
+            .expect("a key of the keydict");
+            keys[at] = Some(*x);
+        }
+        let [start_row, end_row, start_vcol, end_vcol, max_height] = keys;
+        let id = e.find_window_by_handle(*n)?;
+        e.with_window(id, |e| -> Result<Value, String> {
+            let line_count = e.line_count() as i64;
+            let mut oob = false;
+            // `normalize_index`: a negative index counts from the bottom, out of bounds is clamped.
+            let mut norm = |i: i64| {
+                let i = if i < 0 { line_count + i } else { i };
+                if i > line_count - 1 {
+                    oob = true;
+                    line_count
+                } else if i < 0 {
+                    oob = true;
+                    1
+                } else {
+                    i + 1
+                }
+            };
+            let start_lnum = start_row.map_or(1, &mut norm);
+            let mut end_lnum = end_row.map_or(line_count, &mut norm);
+            if oob {
+                return Err("Line index out of bounds".into());
+            }
+            if start_lnum > end_lnum {
+                return Err("'start_row' is higher than 'end_row'".into());
+            }
+            const MAXCOL: i64 = 0x7fff_ffff;
+            let mut svcol = -1;
+            if let Some(v) = start_vcol {
+                if start_row.is_none() {
+                    return Err("'start_vcol' specified without 'start_row'".into());
+                }
+                if !(0..=MAXCOL).contains(&v) {
+                    return Err("Invalid 'start_vcol': out of range".into());
+                }
+                svcol = v;
+            }
+            let mut evcol = -1;
+            if let Some(v) = end_vcol {
+                if end_row.is_none() {
+                    return Err("'end_vcol' specified without 'end_row'".into());
+                }
+                if !(0..=MAXCOL).contains(&v) {
+                    return Err("Invalid 'end_vcol': out of range".into());
+                }
+                evcol = v;
+            }
+            let mut max = i64::MAX;
+            if let Some(m) = max_height {
+                if m <= 0 {
+                    return Err("Invalid 'max_height': out of range".into());
+                }
+                max = m;
+            }
+            if start_lnum == end_lnum && svcol >= 0 && evcol >= 0 && svcol > evcol {
+                return Err("'start_vcol' is higher than 'end_vcol'".into());
+            }
+            let mut fill = 0;
+            let mut all =
+                e.win_text_height(start_lnum, svcol, &mut end_lnum, &mut evcol, &mut fill, max);
+            if end_row.is_none() {
+                let end_fill = e.win_fill(line_count as isize + 1) as i64;
+                fill += end_fill;
+                all += end_fill;
+            }
+            let mut d = DictMap::new();
+            d.insert("all".into(), Value::Int(all));
+            d.insert("fill".into(), Value::Int(fill));
+            d.insert("end_row".into(), Value::Int(end_lnum - 1));
+            d.insert("end_vcol".into(), Value::Int(evcol));
+            Ok(Value::dict(d))
+        })
+    })();
+    r.unwrap_or_else(|m| api_err(e, m))
+}
+
 /// `nvim_win_close({win}, {force})`: `ex_win_close`.
 pub(in crate::editor) fn f_nvim_win_close(e: &mut Editor, a: &[Value]) -> Value {
     let Value::Int(n) = &a[0] else {

@@ -422,7 +422,13 @@ impl Editor {
 
     /// `extconceal_vcol_map`: `target` on line `l` mapped between raw and displayed vcols (`to_disp`: raw to displayed). `cell`: `target` is a
     /// cell (it stays in its char), else the boundary before it.
-    fn extconceal_vcol_map(&self, l: usize, target: usize, to_disp: bool, cell: bool) -> usize {
+    pub(super) fn extconceal_vcol_map(
+        &self,
+        l: usize,
+        target: usize,
+        to_disp: bool,
+        cell: bool,
+    ) -> usize {
         if target < usize::from(!cell) {
             return target;
         }
@@ -607,7 +613,8 @@ impl Editor {
         let (a, e, vl, vr, on_nul) =
             graphemes::cell_range_inl(&line, col, tabs, self.wrap_w(), normal);
         if self.virtual_active() {
-            return a + (raw.2 - raw.0);
+            // (`raw` of `getvvcol` counts `coladd` in all three: the cursor is that far from the start of its char.)
+            return a + raw.2.saturating_sub(self.vcols_at((l, col)).0);
         }
         let b = graphemes::byte_of(&line, col);
         // The cursor sits at the end of a Tab, unless extmark-conceal hides or replaces the Tab.
@@ -798,6 +805,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
         usize::MAX,
     );
     let (mut i, mut guard) = (0usize, 0usize);
+    let (mut inl_done, mut inl_left) = (None::<usize>, 0usize);
     // `extconceal_off` (the cells extmark-conceal hid, for the tab stops), and the sizes of `charsize_regular` with it (the 'linebreak' tails).
     let mut eoff = 0isize;
     let lay: Vec<graphemes::Cell> = if wrap && !p.ext.is_empty() {
@@ -818,6 +826,11 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
     };
     let disp_len = lay.last().map_or(0, |c| c.end()) + usize::from(p.eol);
     let lay_tail = |i: usize| lay.get(i).map_or(0, |c| c.tail);
+    // `lbr_size.width` of `win_line`: the cells of `charsize_regular` with the ones extmark-conceal hid (a Tab's 'showbreak' too).
+    let lay_width = |i: usize| {
+        lay.get(i)
+            .map_or(0, |c| c.cells.saturating_add_signed(c.hidden))
+    };
     // A wide replacement is two cells wide whatever the char it stands for.
     let wide_repl = |r: char| graphemes::width(r.encode_utf8(&mut [0; 4]), tabs.ts) > 1;
     // 'nowrap' scrolled: `win_line` walks the cells left of `w_leftcol` first, and starts at the char the edge cuts with `skip_cells` of it left.
@@ -920,6 +933,18 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
             continue;
         }
         let (a, e) = z.cl[i];
+        // Inline virtual text before the char takes cells of the row (`n_extra` of `win_line`): blanks here, painted over by the caller.
+        if inl_done != Some(i) {
+            inl_done = Some(i);
+            let (l, r) = tabs.virt_at(a);
+            inl_left = l + r;
+        }
+        if inl_left > 0 {
+            store!(Item::TabCell(i, 0, 0), 1);
+            vcol += 1;
+            inl_left -= 1;
+            continue;
+        }
         let g = &s[a..e];
         // (With 'list' and no `tab:` a Tab is the two cells of `^I`, a char like `^A`: no padding to a stop.)
         let tab = g == "\t" && !tabs.ctrl;
@@ -980,7 +1005,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
         let lbr_here = if lay.is_empty() {
             z.lbr_here(i)
         } else {
-            lay_tail(i) > 0
+            lay.get(i).is_some_and(|c| c.lbr)
         };
         if tab {
             // A Tab at the start of a row is sized before the row's 'showbreak' and 'breakindent' (`prefix_vcol`).
@@ -996,7 +1021,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
                 n_extra = if lay.is_empty() {
                     z.csize(i, vcol).saturating_sub(1)
                 } else {
-                    natural_pad + lay_tail(i) - 1
+                    lay_width(i).saturating_sub(1)
                 };
                 if n_extra + col > w {
                     n_extra = tabs.pad(vcol.saturating_add_signed(eoff)) - 1;
@@ -1004,14 +1029,15 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
             }
             // The cells of the Tab that are the `tab` of 'listchars' (`n_attr` of `win_line`): all of them, but where 'linebreak' made the Tab longer than
             // its tabstop or ('nowrap') the hidden text moved it: then the ones up to the tabstop, unless text was hidden before on the row ('wrap').
-            let list_cells = |total: usize, off_co: usize, bog: usize| {
+            let list_cells = |total: usize, off_co: usize, bog: usize, eoff0: isize| {
                 if !p.list_tab {
                     total
                 } else if wrap && lbr_here {
                     if bog > 0 {
                         total
                     } else {
-                        total.min(natural_pad + off_co)
+                        // ('list': the hidden cells are `tab` too, absorbed at "Tab alignment".)
+                        total.min(natural_pad + off_co + eoff0.max(0) as usize)
                     }
                 } else if !wrap && p.nowrap_lbr {
                     total.min(tabs.pad(adjusted.saturating_sub(off_co)))
@@ -1019,7 +1045,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
                     total
                 }
             };
-            let (off_co0, bog0) = (off_co, bog);
+            let (off_co0, bog0, eoff0) = (off_co, bog, eoff);
             // `fix_for_boguscols`
             n_extra += off_co;
             vcol -= off_co;
@@ -1065,7 +1091,7 @@ pub(super) fn conceal_flow(s: &str, p: &FlowParams, row: &ConcealRow) -> ConcFlo
                         }
                         at_cursor!();
                         // 'nowrap' with 'linebreak': only the cells up to the tabstop are the `tab` of 'listchars'; the ones that make up for hidden text are blanks.
-                        let beyond = k >= list_cells(n_extra + 1, off_co0, bog0);
+                        let beyond = k >= list_cells(n_extra + 1, off_co0, bog0, eoff0);
                         store!(Item::TabCell(i, k, if beyond { 0 } else { n_extra + 1 }), 1);
                         vcol += 1;
                     }

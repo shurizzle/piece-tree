@@ -2774,11 +2774,18 @@ impl Editor {
             let inl_starts = if inl_items.is_empty() {
                 Vec::new()
             } else {
+                // (Under 'wrap' the columns are displayed ones: extmark-conceal hides cells before the text.)
+                let conc = if wrap {
+                    self.extconceal_spans(n)
+                } else {
+                    Vec::new()
+                };
                 super::virttext::inline_starts(
                     &self.buf.doc.text().line(n),
                     &inl_items,
                     graphemes::Tabs {
                         inl: &inl_line,
+                        conc: &conc,
                         ..tabs
                     },
                     ww,
