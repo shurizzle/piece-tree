@@ -66,3 +66,126 @@ NVIM v0.13.0
 "---
 
 ['1080', '1081', '1082', '1083', '1084', '1085', '1086', '1087', '1088', '1089', '1060', '1061', '1062', '1063', '1064', '1065', '1066', '1067', '1068', '1069', '1097', '1090', '1091', '1092', '1093', '1094', '1095', '1096', '1070', '1071', '1072', '1073', '1074', '1075', '1076', '1077', '1078', '1079', '1098', '1099', '1050', '1051', '1052', '1053', '1054', '1055', '1056', '1057', '1058', '1059']
+"---
+
+{'lnum': 1, 'bufnr': 1, 'variables': {'zeta': 1, 'changedtick': 2, 'alpha': 2}, 'windows': [1000], 'name': '', 'changed': 0, 'loaded': 1, 'command': 0, 'hidden': 0, 'listed': 1, 'changedtick': 2, 'linecount': 1}
+"---
+
+[{'winnr': 1, 'variables': {}, 'botline': 1, 'height': 22, 'bufnr': 1, 'winbar': 0, 'width': 80, 'leftcol': 0, 'tabnr': 1, 'quickfix': 0, 'topline': 1, 'loclist': 0, 'wincol': 1, 'status_height': 1, 'winrow': 1, 'textoff': 0, 'winid': 1000, 'terminal': 0}]
+"---
+
+[{'windows': [1000], 'variables': {'x': 1}, 'tabnr': 1}]
+"---
+
+{'changedtick': 1, 'context': '', 'quickfixtextfunc': '', 'qfbufnr': 0, 'items': [{'lnum': 3, 'bufnr': 2, 'end_lnum': 0, 'pattern': '', 'valid': 1, 'vcol': 0, 'nr': 0, 'module': '', 'type': 'E', 'end_col': 0, 'col': 2, 'text': 'hello'}], 'id': 1, 'nr': 1, 'winid': 0, 'idx': 1, 'title': ':setqflist()', 'size': 1}
+"---
+
+[{'lnum': 1, 'bufnr': 1, 'end_lnum': 0, 'pattern': '', 'valid': 1, 'vcol': 0, 'nr': 0, 'module': '', 'type': '', 'end_col': 0, 'col': 0, 'text': 'x'}]
+"---
+
+{'changedtick': 1, 'context': '', 'quickfixtextfunc': '', 'filewinid': 0, 'qfbufnr': 0, 'items': [{'lnum': 1, 'bufnr': 1, 'end_lnum': 0, 'pattern': '', 'valid': 1, 'vcol': 0, 'nr': 0, 'module': '', 'type': '', 'end_col': 0, 'col': 0, 'text': 'x'}], 'id': 1, 'nr': 1, 'winid': 0, 'idx': 1, 'title': ':setloclist()', 'size': 1}
+"---
+
+{'regcontents': ['one', 'two'], 'isunnamed': v:false, 'regtype': 'V'}
+{}
+"---
+
+{'preinserted_text': '', 'pum_visible': 0, 'mode': '', 'selected': -1, 'items': []}
+{'pum_visible': 0, 'mode': '', 'selected': -1, 'items': []}
+"---
+
+{'lhs': 'zq', 'mode': 'n', 'expr': 1, 'noremap': 1, 'nowait': 1, 'rhs': '''x''', 'lhsraw': 'zq', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 1, 'buffer': 1, 'scriptversion': 1}
+"---
+
+[{'lhs': 'zw', 'mode': 'n', 'expr': 0, 'noremap': 1, 'nowait': 0, 'rhs': 'x', 'lhsraw': 'zw', 'abbr': 0, 'script': 0, 'replace_keycodes': 0, 'mode_bits': 1, 'silent': 0, 'buffer': 0, 'scriptversion': 1}]
+"---
+
+{'repeat': 3, 'paused': 0, 'time': 100000, 'callback': function('TimerCb')}
+"---
+
+{'forward': 1, 'char': 'b', 'until': 0}
+"---
+
+{'exact_match': 1, 'current': 1, 'incomplete': 0, 'maxcount': 999, 'total': 4}
+"---
+
+{'lnum': 20, 'leftcol': 0, 'col': 0, 'topfill': 0, 'topline': 1, 'coladd': 0, 'skipcol': 0, 'curswant': 0}
+"---
+
+{'split': 'left', 'mouse': v:true, 'hide': v:false, 'relative': '', 'style': '', 'external': v:false, 'width': 80, 'height': 22, 'focusable': v:true}
+"---
+
+{'border': ['┌', '─', '┐', '│', '┘', '─', '└', '│'], 'external': v:false, 'height': 2, 'hide': v:false, 'relative': 'editor', 'anchor': 'NW', 'mouse': v:true, 'col': 1.0, 'row': 1.0, 'zindex': 50, 'width': 5, 'title': [['x']], 'focusable': v:true, 'style': '', 'title_pos': 'left'}
+"---
+
+{'str': '[No Name] 0', 'width': 11}
+"---
+
+[0, 1, {'hl_group': 'Error', 'virt_text_hide': v:false, 'hl_eol': v:false, 'end_right_gravity': v:false, 'priority': 10, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false, 'right_gravity': v:false, 'end_col': 3, 'ns_id': 4, 'end_row': 0, 'virt_text': [['x', 'Comment']]}]
+[[1, 0, 1, {'hl_group': 'Error', 'virt_text_hide': v:false, 'hl_eol': v:false, 'end_right_gravity': v:false, 'priority': 10, 'virt_text_pos': 'eol', 'virt_text_repeat_linebreak': v:false, 'right_gravity': v:false, 'end_col': 3, 'ns_id': 4, 'end_row': 0, 'virt_text': [['x', 'Comment']]}]]
+"---
+
+{'bang': v:true, 'complete': 'file', 'desc': '', 'range': v:null, 'name': 'DictOrdCmd', 'nargs': '*', 'script_id': 1, 'addr': v:null, 'bar': v:false, 'register': v:false, 'complete_arg': v:null, 'count': v:null, 'keepscript': v:false, 'definition': 'echo 1'}
+"---
+
+[{'buflocal': v:false, 'group': 7, 'pattern': '*.dictord', 'once': v:false, 'group_name': 'DictOrd', 'event': 'BufEnter', 'command': 'echo 1'}]
+"---
+
+[{'mark': '''a', 'pos': [1, 1, 1, 0]}, {'mark': '''''', 'pos': [1, 1, 1, 0]}, {'mark': '''"', 'pos': [1, 1, 1, 0]}, {'mark': '''.', 'pos': [1, 2, 1, 0]}]
+"---
+
+[[{'lnum': 5, 'col': 0, 'coladd': 0}], 1]
+[[{'lnum': 1, 'bufnr': 1, 'col': 0, 'coladd': 0}, {'lnum': 10, 'bufnr': 1, 'col': 0, 'coladd': 0}], 2]
+"---
+
+[{'group': 'Error', 'pattern': 'abc', 'priority': 20, 'id': 77}]
+"---
+
+1 line less; before #1  0 seconds ago
+{'seq_last': 1, 'entries': [{'curhead': 1, 'seq': 1, 'newhead': 1}], 'save_last': 0, 'synced': 1, 'save_cur': 0, 'seq_cur': 0}
+"---
+
+{'chars': 14, 'cursor_chars': 1, 'words': 3, 'cursor_words': 1, 'bytes': 14, 'cursor_bytes': 1}
+"---
+
+{'fillchars': '', 'conceallevel': 0, 'statuscolumn': '', 'scrolloffpad': 0, 'cursorcolumn': 0, 'list': 0, 'previewwindow': 0, 'signcolumn': 'auto', 'statusline': '%(%#(%#StatusLineRemote# @%.30(%{ v:lua.require(''vim._core.util'').remote_host() }%<%) %#) %)%<%f%( %h%w%m%r%{ v:lua.require(''vim._core.util'').term_exitcode() }%)%= %(%-10S %)%{ &busy > 0 ? ''◐ '' : '''' }%(%{ luaeval(''(package.loaded[''''vim.ui''''] and vim.api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or -1) and vim.ui.progress_status()) or '''''''' '')} %)%{% luaeval(''(package.loaded[''''vim.diagnostic''''] and next(vim.diagnostic.count(0)) and vim.diagnostic.status() .. '''' '''') or '''''''' '') %}%(%k %)%{% &ruler ? &rulerformat : '''' %}', 'winpinned': 0, 'linebreak': 0, 'winblend': 0, 'foldmarker': '{{{,}}}', 'showbreak': '', 'sidescrolloff': 0, 'scrollbind': 0, 'eventignorewin': '', 'winfixheight': 0, 'numberwidth': 4, 'wrap': 1, 'foldmethod': 'manual', 'concealcursor': '', 'number': 0, 'winhighlight': '', 'cursorbind': 0, 'virtualedit': '', 'foldlevel': 0, 'foldenable': 1, 'breakindent': 0, 'winfixbuf': 0, 'foldcolumn': '0', 'foldignore': '#', 'cursorline': 0, 'spell': 0, 'scrolloff': 0, 'relativenumber': 0, 'foldexpr': '0', 'arabic': 0, 'rightleftcmd': 'search', 'scroll': 11, 'smoothscroll': 0, 'lhistory': 10, 'breakindentopt': '', 'colorcolumn': '', 'winfixwidth': 0, 'cursorlineopt': 'both', 'winbar': '', 'foldminlines': 1, 'foldtext': 'foldtext()', 'foldnestmax': 20, 'rightleft': 0, 'listchars': 'tab:> ,trail:-,nbsp:+', 'diff': 0}
+"---
+
+{'indentkeys': '0{,0},0),0],:,0#,!^F,o,O,e', 'keymap': '', 'binary': 0, 'makeprg': 'make', 'lisp': 0, 'channel': 0, 'endoffile': 0, 'quoteescape': '\', 'path': '.,,', 'spelloptions': '', 'filetype': '', 'busy': 0, 'omnifunc': '', 'completeslash': '', 'iminsert': 0, 'grepformat': '%f:%l:%c:%m', 'cindent': 0, 'errorformat': '%*[^"]"%f"%*\D%l: %m,"%f"%*\D%l: %m,%-Gg%\?make[%*\d]: *** [%f:%l:%m,%-Gg%\?make: *** [%f:%l:%m,%-G%f:%l: (Each undeclared identifier is reported only once,%-G%f:%l: for each function it appears in.),%-GIn file included from %f:%l:%c:,%-GIn file included from %f:%l:%c\,,%-GIn file included from %f:%l:%c,%-GIn file included from %f:%l,%-G%*[ ]from %f:%l:%c,%-G%*[ ]from %f:%l:,%-G%*[ ]from %f:%l\,,%-G%*[ ]from %f:%l,%f:%l:%c:%m,%f(%l):%m,%f:%l:%m,"%f"\, line %l%*\D%c%*[^ ] %m,%D%*\a[%*\d]: Entering directory %*[`'']%f'',%X%*\a[%*\d]: Leaving directory %*[`'']%f'',%D%*\a: Entering directory %*[`'']%f'',%X%*\a: Leaving directory %*[`'']%f'',%DMaking %*\a in %f,%f|%l| %m', 'varsofttabstop': '', 'modifiable': 1, 'autoread': 1, 'modeline': 1, 'imsearch': -1, 'indentexpr': '', 'synmaxcol': 3000, 'findfunc': '', 'complete': '.,w,b,u,t', 'keywordprg': ':Man', 'undofile': 0, 'preserveindent': 0, 'fixendofline': 1, 'textwidth': 0, 'tabstop': 8, 'smartindent': 0, 'completeopt': 'menu,popup', 'follow': 0, 'include': '', 'undolevels': 1000, 'softtabstop': 0, 'tags': './tags;,tags', 'commentstring': '', 'tagfunc': '', 'iskeyword': '@,48-57,_,192-255', 'endofline': 1, 'autocomplete': 0, 'fileencoding': '', 'equalprg': '', 'diffanchors': '', 'bomb': 0, 'suffixesadd': '', 'readonly': 0, 'nrformats': 'bin,hex', 'spelllang': 'en', 'expandtab': 0, 'define': '', 'spellfile': '', 'bufhidden': '', 'thesaurus': '', 'tagcase': 'followic', 'buflisted': 1, 'wrapmargin': 0, 'vartabstop': '', 'lispwords': 'defun,define,defmacro,set!,lambda,if,case,let,flet,let*,letrec,do,do*,define-syntax,let-syntax,letrec-syntax,destructuring-bind,defpackage,defparameter,defstruct,deftype,defvar,do-all-symbols,do-external-symbols,do-symbols,dolist,dotimes,ecase,etypecase,eval-when,labels,macrolet,multiple-value-bind,multiple-value-call,multiple-value-prog1,multiple-value-setq,prog1,progv,typecase,unless,unwind-protect,when,with-input-from-string,with-open-file,with-open-stream,with-output-to-string,with-package-iterator,define-condition,handler-bind,handler-case,restart-bind,restart-case,with-simple-restart,store-value,use-value,muffle-warning,abort,continue,with-slots,with-slots*,with-accessors,with-accessors*,defclass,defmethod,print-unreadable-object', 'fileformat': 'unix', 'formatoptions': 'tcqj', 'formatprg': '', 'cinscopedecls': 'public,protected,private', 'infercase': 0, 'completefunc': '', 'scrollback': -1, 'modified': 0, 'spellcapcheck': '[.?!]\_[\])''"\t ]\+', 'thesaurusfunc': '', 'grepprg': 'rg --vimgrep -uu ', 'cinkeys': '0{,0},0),0],:,0#,!^F,o,O,e', 'dictionary': '', 'matchpairs': '(:),{:},[:]', 'formatlistpat': '^\s*\d\+[\]:.)}\t ]\s*', 'buftype': '', 'syntax': '', 'formatexpr': '', 'cinwords': 'if,else,while,do,for,switch', 'comments': 's1:/*,mb:*,ex:*/,://,b:#,:%,:XCOMM,n:>,fb:-,fb:•', 'swapfile': 1, 'copyindent': 0, 'fsync': 1, 'makeencoding': '', 'cinoptions': '', 'shiftwidth': 8, 'backupcopy': 'auto', 'includeexpr': '', 'autoindent': 1, 'lispoptions': ''}
+"---
+
+{'regcontents': ['one'], 'inclusive': v:true, 'regname': '', 'operator': 'y', 'visual': v:false, 'regtype': 'v'}
+"---
+
+{'old_mode': 'v', 'new_mode': 'n'}
+"---
+
+[{'name': 'DictOrd', 'numhl': 'Search', 'texthl': 'Error', 'linehl': 'Search', 'text': '>>'}]
+[{'signs': [{'lnum': 1, 'id': 5, 'name': 'DictOrd', 'priority': 20, 'group': 'grp'}], 'bufnr': 1}]
+"---
+
+{'length': 1, 'curidx': 2, 'items': [{'bufnr': 1, 'tagname': 'x', 'from': [1, 1, 1, 0], 'matchnr': 1}]}
+"---
+
+{'modes': ' ', 'script': v:false, 'name': 'Item', 'priority': 500, 'enabled': v:true, 'shortcut': '', 'silent': v:false, 'rhs': ':echo 1<CR>', 'display': 'Item', 'noremenu': v:false}
+[{'hidden': 0, 'submenus': [{'hidden': 0, 'name': 'Item', 'priority': 500, 'mappings': {'s': {'noremap': 0, 'enabled': 1, 'silent': 0, 'sid': 0, 'rhs': ':echo 1<CR>'}, 'v': {'noremap': 0, 'enabled': 1, 'silent': 0, 'sid': 0, 'rhs': ':echo 1<CR>'}, 'n': {'noremap': 0, 'enabled': 1, 'silent': 0, 'sid': 0, 'rhs': ':echo 1<CR>'}, 'o': {'noremap': 0, 'enabled': 1, 'silent': 0, 'sid': 0, 'rhs': ':echo 1<CR>'}}}], 'name': 'DictOrd', 'priority': 500}]
+"---
+
+[0, 1, 1, 0, 1]
+[0, 1, 1, 0]
+{}
+"---
+
+{'abort': v:false, 'cmdlevel': 1, 'cmdtype': ':'}
+"---
+
+alpha{'preinserted_text': '', 'pum_visible': 1, 'mode': 'keyword', 'selected': 0, 'items': [{'word': 'alpha', 'menu': '', 'kind_hlgroup': '', 'abbr_hlgroup': '', 'user_data': '', 'info': '', 'kind': '', 'abbr': ''}, {'word': 'alphabet', 'menu': '', 'kind_hlgroup': '', 'abbr_hlgroup': '', 'user_data': '', 'info': '', 'kind': '', 'abbr': ''}]}
+{'reason': 'discard', 'complete_word': '', 'complete_type': 'keyword'}
+{'word': 'alpha', 'menu': '', 'kind_hlgroup': '', 'abbr_hlgroup': '', 'user_data': '', 'info': '', 'kind': '', 'abbr': ''}
+{'col': 0.0, 'row': 3.0, 'scrollbar': v:false, 'completed_item': {'word': 'alpha', 'menu': '', 'kind_hlgroup': '', 'abbr_hlgroup': '', 'user_data': '', 'info': '', 'kind': '', 'abbr': ''}, 'width': 15.0, 'height': 2.0, 'size': 2}
+"---
+
+{'str': 'abcd', 'highlights': [{'group': 'DictOrdS', 'groups': ['StatusLine', 'DictOrdS'], 'start': 0}, {'group': 'StatusLine', 'groups': ['StatusLine'], 'start': 2}], 'width': 4}
+"---
+
+{'DictOrdBuf': {'bang': v:false, 'complete': v:null, 'desc': '', 'range': '%', 'name': 'DictOrdBuf', 'nargs': '1', 'script_id': 1, 'addr': v:null, 'bar': v:false, 'register': v:false, 'complete_arg': v:null, 'count': '0', 'keepscript': v:false, 'definition': 'echo 1'}}

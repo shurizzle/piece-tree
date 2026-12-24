@@ -1391,6 +1391,34 @@ impl Editor {
         if let Some(off) = c.cmdline_offset {
             d.insert("_cmdline_offset".into(), Value::Int(off));
         }
+        // `api_keydict_to_dict` walks `win_config_table` (the generated order of the keyset), not the `PUT_KEY_X` order.
+        const TABLE: [&str; 24] = [
+            "col",
+            "row",
+            "win",
+            "hide",
+            "width",
+            "split",
+            "title",
+            "mouse",
+            "fixed",
+            "style",
+            "anchor",
+            "bufpos",
+            "height",
+            "zindex",
+            "footer",
+            "border",
+            "external",
+            "relative",
+            "vertical",
+            "focusable",
+            "noautocmd",
+            "title_pos",
+            "footer_pos",
+            "_cmdline_offset",
+        ];
+        d.sort_by_cached_key(|k, _| TABLE.iter().position(|t| **t == **k));
         Ok(Value::dict(d))
     }
 

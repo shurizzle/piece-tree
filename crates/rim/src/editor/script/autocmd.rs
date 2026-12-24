@@ -1541,10 +1541,13 @@ impl Editor {
             let buf = buf_of(self, id)
                 .filter(|&b| self.buffer(b).is_some())
                 .unwrap_or(self.buf.id);
-            let items: Vec<(&str, Value)> = scroll_dict
-                .iter()
-                .map(|(k, v)| (k.as_str(), v.clone()))
-                .collect();
+            // `tv_dict_extend(v_event, scroll_dict, "move")` walks `scroll_dict` in its table order (locked: no shrink while
+            // items leave it).
+            let mut ht = super::hashtab::HashTab::<Value>::default();
+            for (k, v) in &scroll_dict {
+                ht.insert(k.as_str().into(), v.clone());
+            }
+            let items: Vec<(&str, Value)> = ht.iter().map(|(k, v)| (&**k, v.clone())).collect();
             self.with_v_event(items, |e| {
                 e.apply_autocmds(EVENT_WINSCROLLED, Some(&pat), Some(&pat), false, Some(buf));
             });

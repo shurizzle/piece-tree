@@ -35,32 +35,33 @@ fn fill_dict(mp: &MapBlock, local: bool) -> Value {
     let mut put = |k: &str, v: Value| {
         d.insert(k.into(), v);
     };
-    put("lhs", string(&lhs));
-    put("lhsraw", string(raw_text(&mp.lhs)));
-    if let Some(alt) = &mp.alt {
-        put("lhsrawalt", string(raw_text(alt)));
-    }
+    // The order of `mapblock_fill_dict`: its API Dict becomes the typval in this order.
     // A mapping made by Lua has a "callback" instead of "rhs".
     // shortcut: rim's Lua callbacks are native, no Funcref stands for them: "callback" is missing, when a script needs to call it
     if !matches!(mp.rhs[..], [k] if k.code == crate::editor::mapping::K_LUA) {
         put("rhs", string(&mp.orig_rhs));
     }
-    put("silent", int(i64::from(mp.silent)));
-    put("noremap", int(i64::from(mp.noremap != Remap::Yes)));
-    put("script", int(i64::from(mp.noremap == Remap::Script)));
-    put("expr", int(i64::from(mp.expr)));
-    put("buffer", int(i64::from(local)));
-    put("mode", string(mode_chars(mp.mode)));
-    put("sid", int(i64::try_from(mp.sid).unwrap_or(0)));
-    put("scriptversion", int(1));
-    put("lnum", int(i64::try_from(mp.lnum).unwrap_or(0)));
-    put("nowait", int(i64::from(mp.nowait)));
-    put("abbr", int(i64::from(mp.abbr)));
-    put("mode_bits", int(i64::from(mp.mode)));
-    put("replace_keycodes", int(0));
     if let Some(d) = &mp.desc {
         put("desc", string(d));
     }
+    put("lhs", string(&lhs));
+    put("lhsraw", string(raw_text(&mp.lhs)));
+    if let Some(alt) = &mp.alt {
+        put("lhsrawalt", string(raw_text(alt)));
+    }
+    put("noremap", int(i64::from(mp.noremap != Remap::Yes)));
+    put("script", int(i64::from(mp.noremap == Remap::Script)));
+    put("expr", int(i64::from(mp.expr)));
+    put("silent", int(i64::from(mp.silent)));
+    put("sid", int(i64::try_from(mp.sid).unwrap_or(0)));
+    put("scriptversion", int(1));
+    put("lnum", int(i64::try_from(mp.lnum).unwrap_or(0)));
+    put("buffer", int(i64::from(local)));
+    put("nowait", int(i64::from(mp.nowait)));
+    put("replace_keycodes", int(0));
+    put("mode", string(mode_chars(mp.mode)));
+    put("abbr", int(i64::from(mp.abbr)));
+    put("mode_bits", int(i64::from(mp.mode)));
     Value::dict(d)
 }
 
