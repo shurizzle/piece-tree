@@ -2529,14 +2529,18 @@ fn increment_and_decrement() {
     assert_eq!(text(&run("a-3", "l5\x01")), "a2");
     assert_eq!(text(&run("12 34", "l\x01")), "13 34");
     assert_eq!(text(&run("12 34", "lll\x18")), "12 33");
-    assert_eq!(text(&run("007", "3\x01")), "10");
+    // Leading zeros keep the width when 'nrformats' has no `octal`.
+    assert_eq!(text(&run("007", "3\x01")), "010");
     assert_eq!(text(&run("abc", "\x01")), "abc");
     assert_eq!(text(&run("1 x", "ll\x01")), "1 x");
-    let e = run("9223372036854775807", "\x01");
+    // `do_addsub` works on the unsigned value: past the largest Number is no error.
     assert_eq!(
-        (text(&e).as_str(), e.msg()),
-        ("9223372036854775807", "Number out of range")
+        text(&run("9223372036854775807", "\x01")),
+        "9223372036854775808"
     );
+    assert_eq!(text(&run("0x0f", "\x01")), "0x10");
+    assert_eq!(text(&run("0b101", "\x18")), "0b100");
+    assert_eq!(text(&run("-3", "5\x01")), "2");
     assert_eq!(text(&run("1", "\x01u")), "1");
     assert_eq!(text(&run("1", "\x01.")), "3");
 }
@@ -7150,16 +7154,17 @@ fn expression_register_from_the_command_line_insert_mode_and_normal_mode() {
     feed(&mut e, "\"=5*5\np");
     assert_eq!(text(&e), "25");
     feed(&mut e, "\"=@=.'!'\nP");
-    assert_eq!(text(&e), "225!5");
+    // `@=` is the expression itself (`kGRegExprSrc`), recorded from Neovim 0.13.
+    assert_eq!(text(&e), "2@=.'!'!5");
+    // Enter keeps the expression (`set_expr_line`): it fails when a put evaluates it, recorded from Neovim 0.13.
     feed(&mut e, "\"=1+\n");
-    assert_eq!(
-        (e.msg(), e.pending.as_str()),
-        ("E15: Invalid expression: \"1+\"", "")
-    );
+    assert_eq!((e.msg(), e.pending.as_str()), ("", "\"="));
+    feed(&mut e, "\x1b\"=\np");
+    assert_eq!(e.msg(), "E15: Invalid expression: \"1+\"");
     feed(&mut e, "\"=2\x1bx");
     assert_eq!(
         text(&e),
-        "2255",
+        "2@=.'!'5",
         "Esc cancelled the register: `x` ran without it"
     );
     // The expressions have a history of their own (Up), apart from the command line's.
@@ -25156,5 +25161,61 @@ fn marks_cut_steps_over_grapheme_clusters_as_neovim() {
     assert!(
         out.ends_with(" 0 abcdefghijkl\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"),
         "{out:?}"
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn gp_of_the_dot_register_moves_past_the_text() {
+    // Recorded from Neovim 0.13: `PUT_CURSEND` stuffs `l` (not at the end of the line) or `j0` (linewise Visual).
+    for (keys, out, cur) in [
+        ("ixy\x1b0\".gp", "xxyy\nb", (0, 3)),
+        ("ixy\x1b$\".gp", "xyxy\nb", (0, 3)),
+        ("ixy\x1b0\".gP", "xyxy\nb", (0, 2)),
+        ("ixy\x1bjV\".gp", "xy\nxy", (1, 1)),
+        ("ixy\x1bj\".gp", "xy\nbxy", (1, 2)),
+        ("ixy\x1bj$v\".gp", "xy\nxy", (1, 1)),
+        ("ixy\x1bV\".gp", "xy\nb", (1, 0)),
+    ] {
+        let e = run("\nb", keys);
+        assert_eq!(
+            (text(&e).as_str(), (e.win.line, e.win.col)),
+            (out, cur),
+            "{keys:?}"
+        );
+    }
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn a_paste_fires_the_put_events_of_nvim_put() {
+    // Recorded from Neovim 0.13 (`nvim_paste()`): `nvim_put()` is `do_put('_', reg, ..)`; Replace mode sets the lines, no events.
+    let setup = ":let g:l = [] | au TextPutPre * call add(g:l, ['pre', [v:event.regcontents, v:event.operator, v:event.regname, v:event.regtype, v:event.visual], getline(1, '$'), getcurpos()])\n\
+                 :au TextPutPost * call add(g:l, ['post', [v:event.regcontents, v:event.operator, v:event.regname, v:event.regtype, v:event.visual], getline(1, '$'), getcurpos()])\n";
+    let mut e = ed("one two\nthree");
+    feed(&mut e, setup);
+    feed(&mut e, "0w");
+    e.paste_text("ab\ncd", -1);
+    assert_eq!(
+        e.eval("g:l").unwrap().echo(),
+        "[['pre', [['ab', 'cd'], 'p', '_', 'v', v:false], ['one two', 'three'], [0, 1, 5, 0, 5]], ['post', [['ab', 'cd'], 'p', '_', 'v', v:false], ['one tab', 'cdwo', 'three'], [0, 1, 6, 0, 6]]]"
+    );
+    assert_eq!(e.eval("getcurpos()").unwrap().echo(), "[0, 2, 2, 0, 2]");
+    let mut e = ed("one two\nthree");
+    feed(&mut e, setup);
+    feed(&mut e, "A");
+    e.paste_text("xy", -1);
+    feed(&mut e, "\x1b0R");
+    e.paste_text("zz", -1);
+    feed(&mut e, "\x1b");
+    assert_eq!(
+        e.eval("[g:l, getline(1, '$')]").unwrap().echo(),
+        "[[['pre', [['xy'], 'P', '_', 'v', v:false], ['one two', 'three'], [0, 1, 8, 0, 8]], ['post', [['xy'], 'P', '_', 'v', v:false], ['one twoxy', 'three'], [0, 1, 10, 0, 10]]], ['zze twoxy', 'three']]"
     );
 }

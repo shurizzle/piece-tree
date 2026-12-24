@@ -1125,6 +1125,12 @@ impl Editor {
             let id = self.buf.id;
             self.free_events(id, true, true);
             self.reuse_curbuf(Document::new(""), None);
+            // `do_ecmd` of another file: the context mark goes to line 1.
+            self.win.pcmark = Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            };
             self.au_buf_new(id, true);
             self.enter_events();
             return Ok(());
@@ -1140,6 +1146,13 @@ impl Editor {
             !split,
             (!hide).then_some(super::bufdel::BufAction::Unload),
         );
+        if self.buf.id == id {
+            self.win.pcmark = Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            };
+        }
         self.unload_if_unused(prev, !hide);
         self.enter_events();
         Ok(())
@@ -1515,14 +1528,11 @@ impl Editor {
             );
             // `do_ecmd`: `curwin->w_pcmark` goes back to line 1, column 0 on another file.
             if self.buf.id == id {
-                self.buf.marks.insert(
-                    '\'',
-                    Mark {
-                        line: 0,
-                        col: 0,
-                        coladd: 0,
-                    },
-                );
+                self.win.pcmark = Mark {
+                    line: 0,
+                    col: 0,
+                    coladd: 0,
+                };
             }
             // `do_ecmd`: autocommands, or an error or exception before them, abort: `goto theend` (FAIL).
             if self.buf.id != id && self.aborting() {
@@ -1587,14 +1597,11 @@ impl Editor {
                     (!hide).then_some(super::bufdel::BufAction::Unload),
                 );
                 if self.buf.id == id {
-                    self.buf.marks.insert(
-                        '\'',
-                        Mark {
-                            line: 0,
-                            col: 0,
-                            coladd: 0,
-                        },
-                    );
+                    self.win.pcmark = Mark {
+                        line: 0,
+                        col: 0,
+                        coladd: 0,
+                    };
                 }
             }
             if self.buf.id != id && self.aborting() {
@@ -2257,7 +2264,10 @@ impl Editor {
             self.error("E32: No file name");
             return false;
         };
-        match self.write_pre(id, &sfname, false, true, check_bt, bang) {
+        let last = self
+            .buffer(id)
+            .map_or(0, |b| b.doc.text().line_count().saturating_sub(1));
+        match self.write_pre(id, &sfname, false, true, check_bt, bang, (0, last)) {
             super::script::autocmd::WriteAu::Write => {}
             super::script::autocmd::WriteAu::Done => return true,
             super::script::autocmd::WriteAu::Fail => return false,

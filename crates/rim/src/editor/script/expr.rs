@@ -678,10 +678,17 @@ impl Editor {
                 }
                 Some(if ev {
                     Value::Str(
-                        name.map(|c| if c == '@' { '"' } else { c })
-                            .and_then(|c| self.reg(c))
-                            .map_or_else(String::new, |r| r.text)
-                            .into(),
+                        // `get_reg_contents` with `kGRegExprSrc`: `@=` is the expression, not its value.
+                        match name {
+                            Some('=') if self.regs.expr_line.is_some() => {
+                                self.regs.expr_line.clone().unwrap_or_default()
+                            }
+                            _ => name
+                                .map(|c| if c == '@' { '"' } else { c })
+                                .and_then(|c| self.reg(c))
+                                .map_or_else(String::new, |r| r.text),
+                        }
+                        .into(),
                     )
                 } else {
                     Value::None

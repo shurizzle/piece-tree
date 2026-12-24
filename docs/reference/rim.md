@@ -156,7 +156,7 @@ Doubled (`dd`, `cc`, `yy`, `>>`, `<<`, `!!`, `guu`/`gugu`, `gUU`/`gUgU`, `g~~`/`
 | `Ctrl+D` `Ctrl+U` | `pagescroll` with `half`: scroll half the window (`count` sets how many for the next ones) without showing more of the end of the text, the cursor moves as many screen rows; not a motion, it is refused after an operator |
 | `u` `Ctrl+R` | undo/redo `count` steps and say what changed (`3 fewer lines; before #4  2 seconds ago`, Neovim's `u_undo_end`); a step is what `u_sync` closes: the keys between two typed keys of Normal mode, so an Insert session, `:normal`, `:g`, a macro and a sourced script are one step each; the cursor goes to the start of the change (undo puts back the cursor of before the action, `atom_origin_pos`; a change made to a buffer in the autocommand window, `setbufline()` on a hidden buffer, has none, so the cursor goes to the first changed line); a linewise `d` on a buffer of one empty line deletes nothing (0.13 `del_lines`: no undo step, `'.` stays) |
 | `g-` `g+` | `count` versions back/forward in time, across undo branches |
-| `Ctrl+A` `Ctrl+X` | add/subtract `count` to the decimal number at or after the cursor in the line (`-` sign included); cursor on its last digit; `i64` overflow → `Number out of range` |
+| `Ctrl+A` `Ctrl+X` | `op_addsub`/`do_addsub` (`editor/addsub.rs`): add/subtract `count` to the number at or after the cursor by 'nrformats' (`bin`, `octal`, `hex`, `alpha`, `unsigned`, `blank`), unsigned 64-bit wraparound as Neovim; cursor on its last char; in Visual mode the first number of each line of the area, `g Ctrl+A`/`g Ctrl+X` one step more on each changed line, "N lines changed" over 'report' |
 | `m<a-z>` | set a mark |
 | `q<a-z>` … `q` | record a macro into the register (`q<A-Z>` appends) |
 | `[count]@<r>` `@@` | play register `r` as keys (any register, `+` asks the terminal), or the last one played |
@@ -293,6 +293,7 @@ Typed in the message row, with a cursor like neovim's command line; a line wider
 | `Ctrl+W c` `o` `s` `v` | `:close`, `:only`, `:sp`, `:vs` |
 | `Ctrl+W P` `z` | go to the preview window (`E441: There is no preview window`) / `:pclose` |
 | `Ctrl+W K` `J` `H` `L` | `win_splitmove`: the window goes to the top, bottom, left or right of the whole layout (full width or height) |
+| `:lockmarks` `:keepjumps` | `cmod_lockmarks`/`cmod_keepjumps` (`script/docmd.rs`): see [vimscript.md](vimscript.md); `''` is per window (`w_pcmark`/`w_prev_pcmark`, `checkpcmark` after each Normal command and in `:syncbind`) |
 | `:topleft` `:botright` `:aboveleft` `:belowright` (`:leftabove`, `:rightbelow`) | modifiers of `:sp`, `:vs`, `:new`, `:vnew`: the window at the far side of the layout, or above/left or below/right of the current one |
 | `Ctrl+W + -` | window one row (`N`: N rows) taller / shorter; the next windows give or take the rows (the previous ones when they are the last) |
 | `Ctrl+W > <` | same for the width |
@@ -367,7 +368,7 @@ The menu: with `wildoptions` holding `pum` (default `pum,tagfile`, `tagfile` is 
 
 ### Expression register
 
-`Ctrl+R =` on the command line and in Insert mode, and `"=` before a Normal command (`"=5*5<CR>p`), open the `=` line: type an expression, Enter evaluates it and uses the value, Esc gives up, an error stays on the message row. The `=` line has the editing keys of the command line and a history of its own. The value of the last one is register `=`.
+`Ctrl+R =` on the command line and in Insert mode, and `"=` before a Normal command (`"=5*5<CR>p`), open the `=` line: type an expression, Enter evaluates it and uses the value (after `"=` Enter keeps the expression, `set_expr_line`, an empty one keeps the last: the put evaluates it, `get_spec_reg`; `:put =expr` too; `@=` in an expression is the expression itself), Esc gives up, an error stays on the message row. The `=` line has the editing keys of the command line and a history of its own. Register `=` evaluates the last expression kept, 10 levels deep at most when it reads itself (`get_expr_line`). `".p` stuffs the last insert (`a`/`i`/`c`, `:put _` for a linewise area); `".gp` adds the `l` (or `j0`) of `PUT_CURSEND`. `[p`, `]p`, `[P`, `]P` put with the indent adjusted.
 
 Numbers (decimal, `0x`, `0b`, `0o` and leading-zero octal, floats `1.5e3`), strings (`'it''s'`, `"a\tb\x41\u20ac"`), lists (`[1, 2]`, `l[i]`, `l[a:b]`, `l1 + l2`), registers (`@a`), options (`&tabstop`), `v:true`/`v:false`; the operators `? :`, `||`, `&&`, `== != < <= > >= =~ !~` (each also with `#` to match case and `?` to ignore it; plain ones follow `ignorecase`), `+ - . ..`, `* / %`, `! - +`, calls. A string is a number by its first digits (`"12ab" + 1` is 13), `1/0` is the largest number, errors have vim's messages (`E15`, `E117`, `E684`…). Patterns are the regex syntax of `/`, replacements `$1`. Dictionaries (`{'a': 1}`, `d.a`), variables (`g:x`, `b:x`, `w:x`), `is`/`isnot` and `->` work too; the language, its commands and its functions are in [vimscript.md](vimscript.md). The value is inserted as text, a list one item per line.
 

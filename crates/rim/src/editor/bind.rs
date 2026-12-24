@@ -262,8 +262,6 @@ impl Editor {
     /// `ex_syncbind`: every 'scrollbind' window of the tab page is put at the same relative top line.
     pub(super) fn ex_syncbind(&mut self) {
         let old_linenr = self.win.line;
-        // `setpcmark`, then `checkpcmark`: the previous context mark comes back when the cursor did not move.
-        let prev_pcmark = self.buf.marks.get(&'\'').copied();
         self.set_jump();
         // The highest top line all of them can have.
         let vtopline = if self.win.opts.scrollbind {
@@ -296,15 +294,7 @@ impl Editor {
         }
         if self.win.opts.scrollbind {
             self.bind.did_syncbind = true;
-            if let Some(prev) = prev_pcmark
-                && self
-                    .buf
-                    .marks
-                    .get(&'\'')
-                    .is_some_and(|m| self.mark_offset(*m) == self.offset())
-            {
-                self.buf.marks.insert('\'', prev);
-            }
+            self.checkpcmark();
             if old_linenr != self.win.line {
                 // The cursor moved: `Ctrl+O` goes back where it was.
                 self.ins_typebuf(

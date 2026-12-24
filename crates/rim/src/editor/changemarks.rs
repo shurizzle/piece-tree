@@ -193,18 +193,12 @@ impl Editor {
     /// A mark as `getmark_buf` gives it: `'<` is the first of the two ends of the Visual area, `'>` the last, whatever the edits
     /// did to each (a deleted line moves one to the top).
     pub(super) fn mark_get(&self, m: char) -> Option<Mark> {
+        if m == '\'' {
+            // `w_pcmark` of the current window; lnum 0 is not set.
+            return Some(self.win.pcmark).filter(|mk| mk.line != GONE);
+        }
         if !matches!(m, '<' | '>') {
-            // A window starts with its context mark on the first line (`w_pcmark.lnum = 1`).
-            return self
-                .buf
-                .marks
-                .get(&m)
-                .copied()
-                .or((m == '\'').then_some(Mark {
-                    line: 0,
-                    col: 0,
-                    coladd: 0,
-                }));
+            return self.buf.marks.get(&m).copied();
         }
         let (lo, hi) = (
             self.buf.marks.get(&'<').copied(),
@@ -247,7 +241,7 @@ impl Editor {
     /// Sets mark `m` at an offset of the text now.
     pub(super) fn put_off(&mut self, m: char, off: usize) {
         let mk = self.mark_at(off);
-        self.buf.marks.insert(m, mk);
+        self.put_op_mark(m, mk);
         if matches!(m, '"' | '^' | '.' | 'a'..='z' | 'A'..='Z' | '0'..='9') {
             self.note_mark(m);
         }
@@ -266,7 +260,7 @@ impl Editor {
         } else {
             col
         };
-        self.buf.marks.insert(
+        self.put_op_mark(
             m,
             Mark {
                 line,
@@ -294,12 +288,18 @@ impl Editor {
 
     fn set_mark_inner(&mut self, c: char, mk: Mark) -> bool {
         match c {
-            'a'..='z' | '[' | ']' | '<' | '>' | '"' | '\'' => {
+            'a'..='z' | '[' | ']' | '<' | '>' | '"' => {
                 self.buf.marks.insert(c, mk);
                 self.note_mark(c);
             }
-            '`' => {
-                self.buf.marks.insert('\'', mk);
+            '`' | '\'' => {
+                // `setmark_pos` at the cursor: `setpcmark`, and the mark is kept even when the cursor does not move.
+                if mk == self.mark_at(self.offset()) {
+                    self.set_jump();
+                    self.win.prev_pcmark = self.win.pcmark;
+                } else {
+                    self.win.pcmark = mk;
+                }
                 self.note_mark('\'');
             }
             'A'..='Z' | '0'..='9' => {
@@ -352,6 +352,20 @@ impl Editor {
             b.marks.remove(&c);
         }
         let key = if c == '`' { '\'' } else { c };
+        if key == '\'' {
+            // `w_pcmark = *pos`.
+            self.win.pcmark = if unset {
+                Mark {
+                    line: GONE,
+                    col: 0,
+                    coladd: 0,
+                }
+            } else {
+                mk
+            };
+            self.note_mark(key);
+            return true;
+        }
         if unset {
             self.buf.marks.remove(&key);
             self.buf.mark_meta.remove(&key);
@@ -607,11 +621,7 @@ impl Editor {
             }
         };
         if asked('\'') {
-            let mk = self.buf.marks.get(&'\'').copied().unwrap_or(Mark {
-                line: 0,
-                col: 0,
-                coladd: 0,
-            });
+            let mk = self.win.pcmark;
             self.show_local_mark(&mut rows, &mut did_title, '\'', mk);
         }
         for c in 'a'..='z' {
@@ -939,14 +949,39 @@ impl Editor {
         Some(b.marks.get(&c)?.line.min(b.doc.text().line_count() - 1))
     }
 
+    /// Sets `m`; `'[` and `']` stay as they are under `:lockmarks` (the `CMOD_LOCKMARKS` checks of the operators).
+    pub(super) fn put_op_mark(&mut self, m: char, mk: Mark) {
+        // `changed_common` and `ins_esc` leave `'.` and `'^` alone under `:keepjumps`.
+        if !(self.scripts.cmod_lockmarks && matches!(m, '[' | ']'))
+            && !(self.scripts.cmod_keepjumps && matches!(m, '.' | '^'))
+        {
+            self.buf.marks.insert(m, mk);
+        }
+    }
+
+    /// Runs `f` without `:lockmarks`: the places of Neovim that set `'[`/`']` without checking it (undo, the end of Insert mode,
+    /// `r`, `~`, `'operatorfunc'`) or that turn it off (`do_filter`).
+    pub(super) fn unlocked<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
+        let lock = std::mem::take(&mut self.scripts.cmod_lockmarks);
+        let r = f(self);
+        self.scripts.cmod_lockmarks = lock;
+        r
+    }
+
     /// `'[` and `']`.
     pub(super) fn set_op_marks(&mut self, start: usize, end: usize) {
+        if self.scripts.cmod_lockmarks {
+            return;
+        }
         self.put_off('[', start);
         self.put_off(']', end);
     }
 
     /// `set_op_marks` for byte columns, `(line, byte)`: Neovim keeps a column inside a multibyte char or past the end of the line.
     pub(super) fn set_op_marks_bytes(&mut self, start: (usize, usize), end: (usize, usize)) {
+        if self.scripts.cmod_lockmarks {
+            return;
+        }
         self.buf.marks.insert(
             '[',
             Mark {
@@ -1015,8 +1050,11 @@ impl Editor {
             return;
         }
         let end = first.saturating_add(count);
+        // `:lockmarks` leaves the marks, the lists and the Visual area where they are; the context mark, the cursors and the views
+        // still follow.
+        let lock = self.scripts.cmod_lockmarks;
         // `qf_mark_adjust` of the lists with entries in the buffer (an undo moves them by its own `mark_adjust`, `undoredo_marks`).
-        if self.buf.has_qf_entry != 0 && !self.undoing {
+        if self.buf.has_qf_entry != 0 && !self.undoing && !lock {
             let line2 = i64::try_from(end).unwrap_or(i64::MAX);
             self.qf_mark_adjust_all(
                 first as i64 + 1,
@@ -1029,19 +1067,29 @@ impl Editor {
             adjust_pos(&mut mk, first, end, amount, after, Adj::NoDel);
             self.saved_cursor = Some(mk);
         }
+        // `one_adjust` of `w_pcmark` and `w_prev_pcmark` of the current window: a deleted line leaves them at lnum 0.
+        for mk in [&mut self.win.pcmark, &mut self.win.prev_pcmark] {
+            if mk.line != GONE && !adjust_pos(mk, first, end, amount, after, Adj::Del) {
+                mk.line = GONE;
+            }
+        }
         self.buf.marks.retain(|&m, mk| match m {
             // `'"` stays where `clrallmarks` put it (`initpos`) until it is set.
             '"' if (mk.line, mk.col) == (0, 0) => true,
-            'a'..='z' | '.' | '^' | '"' | '\'' => {
-                adjust_pos(mk, first, end, amount, after, Adj::Del)
-            }
+            _ if lock => true,
+            'a'..='z' | '.' | '^' | '"' => adjust_pos(mk, first, end, amount, after, Adj::Del),
             'A'..='Z' | '0'..='9' | '<' | '>' => {
                 adjust_pos(mk, first, end, amount, after, Adj::NoDel)
             }
             _ => true,
         });
         let id = self.buf.id;
-        for w in self.windows.iter_mut().chain([&mut self.win]) {
+        for w in self
+            .windows
+            .iter_mut()
+            .chain([&mut self.win])
+            .filter(|_| !lock)
+        {
             for j in w.jumps.iter_mut().filter(|j| j.0 == id) {
                 adjust_pos(&mut j.1, first, end, amount, after, Adj::NoDel);
             }
@@ -1062,10 +1110,10 @@ impl Editor {
                 }
             }
         }
-        for c in &mut self.buf.changes {
+        for c in self.buf.changes.iter_mut().filter(|_| !lock) {
             adjust_pos(c, first, end, amount, after, Adj::NoDel);
         }
-        if let Some((_, a, b)) = &mut self.buf.last_visual {
+        if let Some((_, a, b)) = self.buf.last_visual.as_mut().filter(|_| !lock) {
             adjust_pos(a, first, end, amount, after, Adj::NoDel);
             adjust_pos(b, first, end, amount, after, Adj::NoDel);
         }
@@ -1141,7 +1189,7 @@ impl Editor {
         col_amount: isize,
         spaces_removed: usize,
     ) {
-        if col_amount == 0 && lnum_amount == 0 {
+        if (col_amount == 0 && lnum_amount == 0) || self.scripts.cmod_lockmarks {
             return;
         }
         let one = |mk: &mut Mark| {
@@ -1159,10 +1207,12 @@ impl Editor {
             self.saved_cursor = Some(mk);
         }
         for (&m, mk) in self.buf.marks.iter_mut() {
-            if matches!(m, 'a'..='z' | 'A'..='Z' | '0'..='9' | '.' | '^' | '<' | '>' | '\'') {
+            if matches!(m, 'a'..='z' | 'A'..='Z' | '0'..='9' | '.' | '^' | '<' | '>') {
                 one(mk);
             }
         }
+        one(&mut self.win.pcmark);
+        one(&mut self.win.prev_pcmark);
         let id = self.buf.id;
         for w in self.windows.iter_mut().chain([&mut self.win]) {
             for j in w.jumps.iter_mut().filter(|j| j.0 == id) {

@@ -858,6 +858,10 @@ impl Editor {
             &format!("\n{prefix}"),
         );
         self.marks_split = false;
+        // `open_line`: `changed_lines(lnum, col, ..)` of the break puts `'.` where the line was cut.
+        if self.formatting {
+            self.set_dot(line_start + split);
+        }
         if replace_normal {
             for _ in 0..prefix.len() {
                 self.replace_push_nul();

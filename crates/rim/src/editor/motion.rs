@@ -1157,7 +1157,13 @@ impl Editor {
                     self.enter_buffer_msg(id, false);
                 }
                 let Some(off) = self.mark(m) else {
-                    self.error("E20: Mark not set");
+                    // `mark_check`: `mark_get` has no mark of that name (`:` is one only in a prompt buffer).
+                    let known = m.is_ascii_alphanumeric() || "[]<>'`\"^.(){}".contains(m);
+                    self.error(if known {
+                        "E20: Mark not set"
+                    } else {
+                        "E78: Unknown mark"
+                    });
                     return None;
                 };
                 let p = self.pos_of(off);
@@ -1366,11 +1372,24 @@ impl Editor {
     /// Records the cursor as the `''` mark and in the jump list before a jump.
     pub(super) fn set_jump(&mut self) {
         // `setpcmark`: for `:global` the mark is set only once, by `:global` itself; `:argdo` and its relatives set it before they run.
-        if self.scripts.global_busy || self.scripts.listcmd_busy {
+        if self.scripts.global_busy || self.scripts.listcmd_busy || self.scripts.cmod_keepjumps {
             return;
         }
-        self.put_off('\'', self.offset());
+        self.win.prev_pcmark = self.win.pcmark;
+        self.win.pcmark = self.mark_at(self.offset());
         self.push_jump();
+    }
+
+    /// `checkpcmark`: when the cursor did not move since the context mark was set (or it is not set) the previous one comes back.
+    pub(super) fn checkpcmark(&mut self) {
+        if self.win.prev_pcmark.line != super::changemarks::GONE
+            && (self.win.pcmark == self.mark_at(self.offset())
+                || self.win.pcmark.line == super::changemarks::GONE)
+        {
+            self.win.pcmark = self.win.prev_pcmark;
+        }
+        // It has been checked.
+        self.win.prev_pcmark.line = super::changemarks::GONE;
     }
 
     /// The `n`-th match of `last_search` forward or backward from byte `from` (the cursor by

@@ -212,6 +212,9 @@ impl Editor {
             st.did_undo = true;
         }
         self.insert_lines(st.lnum, theline);
+        // `appended_lines_mark(lnum, 1)`: `'.` is the start of the new line.
+        let off = self.buf.doc.text().line_to_offset(st.lnum);
+        self.set_dot(off);
         st.lnum += 1;
         if st.empty {
             // The dummy line of the empty buffer is now the last one.
@@ -232,7 +235,8 @@ impl Editor {
             start = start.saturating_sub(1);
         }
         let end = if line2 < lnum { lnum } else { start };
-        for (mark, l) in [('[', start), (']', end)] {
+        let lock = self.scripts.cmod_lockmarks;
+        for (mark, l) in [('[', start), (']', end)].into_iter().filter(|_| !lock) {
             // Line 0 (`:change` of the whole buffer) leaves the mark unset.
             if l == 0 {
                 self.buf.marks.remove(&mark);

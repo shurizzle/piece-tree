@@ -56,7 +56,7 @@ and nesting stops at 10 (`E218`).
 | `BufFilePre`, `BufFilePost` | `:file {name}`, `:0file` |
 | `WinNew`, `WinEnter`, `WinLeave`, `WinClosed` | `:split` and its family, `Ctrl-W` moves, `win_gotoid()`, `:close`, `:only`, `:quit` of a window |
 | `WinNewPre` | before a window is split off; the layout is locked while it runs (`E242` for a split, `E1312` for `:close`, `:only`, `:hide`, `:quit`) |
-| `InsertEnter`, `InsertChange`, `InsertCharPre` (not for keys a count or `.` repeats: `KeyStuffed`), `InsertLeavePre`, `InsertLeave`, `ModeChanged`, `TextYankPost`, `RecordingEnter`, `RecordingLeave`, `SearchWrapped` | the keys that change the mode, a yank, `q`, a search that wraps |
+| `InsertEnter`, `InsertChange`, `InsertCharPre` (not for keys a count or `.` repeats: `KeyStuffed`), `InsertLeavePre`, `InsertLeave`, `ModeChanged`, `TextYankPost`, `TextPutPre`, `TextPutPost`, `RecordingEnter`, `RecordingLeave`, `SearchWrapped` | the keys that change the mode, a yank, a put (`put_do_autocmd` of `do_put`: `p`, `:put`, Visual put, Insert `Ctrl-R`, the `.` register (both before its text goes in), a paste (`nvim_put()`, register `_`; Replace mode none); `v:event` has `regcontents`, `regname`, `regtype`, `operator`, `visual`; text lock; `:lockmarks` restores `'[`/`']` before `TextPutPost`), `q`, a search that wraps |
 | `CursorMoved`, `CursorMovedI`, `TextChanged`, `TextChangedI`, `SafeState`, `WinScrolled`, `WinResized` | the main loop before it waits for a key (`Editor::main_loop_check`: `normal_check`, `ins_redraw`); an edit on the cursor line counts as a move |
 | `CursorHold`, `CursorHoldI` | `'updatetime'` ms without a key (`Editor::cursorhold`), once until the next key, not while an operator or a count waits |
 | `CmdlineEnter`, `CmdlineChanged`, `CursorMovedC`, `CmdlineLeavePre`, `CmdlineLeave` | the `:`, `/`, `?`, `=` lines and the `-` lines of `:append` and of here documents; `v:event` has `cmdtype` and `cmdlevel` (the `=` line of `Ctrl+R` and a line typed in the command-line window are nested), `CmdlineLeave` an `abort` the autocommand may set; `v:char` is the key that ended the line |
@@ -82,7 +82,7 @@ file is written. A redirection gets the line `"name" ` of `filemess` that a writ
 - Events of what rim does not have never fire: `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
   terminal, no jobs), `SpellFileMissing`, `SwapExists` (no swap
   file), `DiffUpdated`, `SessionLoad*`, `Progress`
-  (no `nvim_echo()`), `CmdAtom` (`input_cmdatom.c`, not ported), `TextPutPre`/`TextPutPost` (not ported yet), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
+  (no `nvim_echo()`), `CmdAtom` (`input_cmdatom.c`, not ported), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
   queries come before the init file. `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,
   `GUIFailed`, `EncodingChanged`, `FileEncoding`, `RemoteReply` never fire in Neovim either.
 - `v:char` of a Backspace or Delete that ends the command line is U+0095 (Neovim gives the lone byte 0x95: rim's strings are UTF-8);

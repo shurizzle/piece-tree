@@ -752,6 +752,10 @@ impl Editor {
         if self.check_secure() {
             return false;
         }
+        if self.scripts.textlock > 0 {
+            self.error("E565: Not allowed to change text or change window");
+            return false;
+        }
         // `change_warning`: the first change of a 'readonly' buffer warns once, after `FileChangedRO` (which may reset 'readonly').
         if !self.buf.did_warn
             && !self.buf.is_dirty()
@@ -930,7 +934,7 @@ impl Editor {
             self.mark_off(moved.op_start.saturating_sub(1), 0),
             self.mark_off(moved.op_end.saturating_sub(1), 0),
         );
-        self.set_op_marks(s, e);
+        self.unlocked(|ed| ed.set_op_marks(s, e));
         // The cursor: on the line found, at the column the change began at or where `beginline(BL_SOL | BL_FIX)` goes.
         self.win.line = moved.line;
         self.win.col = match moved.col {

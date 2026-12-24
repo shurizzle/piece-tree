@@ -60,6 +60,12 @@ impl Editor {
         } else {
             b
         };
+        // `op_function` sets the marks under `:lockmarks` too, and puts the old ones back after the call.
+        let lock = mem::take(&mut self.scripts.cmod_lockmarks);
+        let orig = (
+            self.buf.marks.get(&'[').copied(),
+            self.buf.marks.get(&']').copied(),
+        );
         for (m, ((l, c), add)) in [('[', a), (']', end)] {
             self.put_mark(m, l, c);
             // `do_pending_operator`: an inclusive end takes the trailing bytes of its char (`end.col += utfc_ptr2len - 1`).
@@ -86,8 +92,17 @@ impl Editor {
             self.rec.clone(),
             self.rec_cmd.clone(),
         );
+        self.scripts.cmod_lockmarks = lock;
         let r = self.call_value(&cb, vec![Value::Str(kind.into())], None);
         (self.last_change, self.rec, self.rec_cmd) = save_redo;
+        if lock {
+            for (m, mk) in [('[', orig.0), (']', orig.1)] {
+                match mk {
+                    Some(mk) => self.buf.marks.insert(m, mk),
+                    None => self.buf.marks.remove(&m),
+                };
+            }
+        }
         self.redo_force = true;
         self.op_virtual = save_virtual;
         self.finish_op = save_finish;

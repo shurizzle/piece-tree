@@ -440,6 +440,8 @@ pub(super) struct Options {
     pub matchtime: i64,
     /// 'matchpairs' (local to the buffer): `x:y` pairs, comma separated.
     pub matchpairs: String,
+    /// 'nrformats' (local to the buffer): the number formats `Ctrl+A` and `Ctrl+X` know.
+    pub nrformats: String,
     /// 'keymap' (local to the buffer): the keymap whose `:lmap`s the buffer has.
     pub keymap: String,
     pub showcmd: bool,
@@ -819,6 +821,7 @@ impl Default for Options {
             selection: Selection::Inclusive,
             matchtime: 5,
             matchpairs: "(:),{:},[:]".into(),
+            nrformats: "bin,hex".into(),
             keymap: String::new(),
             showcmd: true,
             ruler: true,
@@ -1152,6 +1155,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("autocompletetimeout", Some("act"), false),
     ("completetimeout", Some("cto"), false),
     ("matchpairs", Some("mps"), false),
+    ("nrformats", Some("nf"), false),
     ("keymap", Some("kmp"), false),
     ("showcmd", Some("sc"), true),
     ("ruler", Some("ru"), true),
@@ -2338,6 +2342,7 @@ impl Options {
             "keymodel" => format!("keymodel={}", self.keymodel),
             "selection" => format!("selection={}", self.selection.name()),
             "matchpairs" => format!("matchpairs={}", self.matchpairs),
+            "nrformats" => format!("nrformats={}", self.nrformats),
             "keymap" => format!("keymap={}", self.keymap),
             "verbose" => format!("verbose={}", self.verbose),
             "background" => format!(
@@ -2577,6 +2582,14 @@ impl Options {
             // `did_set_matchpairs`: `x:y` pairs (each a char, a colon, a char) separated by commas.
             // `did_set_keymap` loads the keymap after the assignment (`Editor::did_set_keymap`).
             "keymap" => self.keymap = value.to_string(),
+            "nrformats" => {
+                opt_strings_flags(
+                    value,
+                    &["bin", "octal", "hex", "alpha", "unsigned", "blank"],
+                    true,
+                )?;
+                self.nrformats = value.to_string();
+            }
             "matchpairs" => {
                 let mut chars = value.chars().peekable();
                 while chars.peek().is_some() {
@@ -3845,6 +3858,7 @@ fn has_local_value(name: &str) -> bool {
             | "quoteescape"
             | "formatlistpat"
             | "matchpairs"
+            | "nrformats"
             | "keymap"
             | "buftype"
             | "modeline"
@@ -4542,7 +4556,7 @@ pub(super) fn meta(name: &str) -> Meta {
             flaglist: true,
             ..m
         },
-        "matchpairs" => Meta {
+        "matchpairs" | "nrformats" => Meta {
             comma: true,
             onecomma: true,
             nodup: true,

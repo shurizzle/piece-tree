@@ -319,6 +319,10 @@ pub(in crate::editor) struct State {
     pub cmod_hide: bool,
     /// `CMOD_CONFIRM` of the command being run (`:confirm`): a changed buffer that would be abandoned asks (`dialog_changed`).
     pub cmod_confirm: bool,
+    /// `CMOD_LOCKMARKS` of the command being run (`:lockmarks`): `'[`/`']` and the marks that follow lines stay where they are.
+    pub cmod_lockmarks: bool,
+    /// `CMOD_KEEPJUMPS` of the command being run (`:keepjumps`): `setpcmark` does nothing, `'.`, `'^` and the change list stay.
+    pub cmod_keepjumps: bool,
     /// `cmdmod.cmod_filter_regmatch` and `cmod_filter_force` of the command being run (`message_filtered`).
     pub cmod_filter: Option<(regex::Regex, bool)>,
     /// `CMOD_BROWSE` (`:browse`) of the command being run.
@@ -1040,6 +1044,8 @@ impl Editor {
         let mut did_esilent = 0;
         let mut saved_hide = self.scripts.cmod_hide;
         let mut saved_confirm = self.scripts.cmod_confirm;
+        let mut saved_lockmarks = self.scripts.cmod_lockmarks;
+        let mut saved_keepjumps = self.scripts.cmod_keepjumps;
         let mut saved_browse = self.scripts.cmod_browse;
         let mut saved_noswapfile = self.scripts.cmod_noswapfile;
         let mut saved_filter = None;
@@ -1089,6 +1095,8 @@ impl Editor {
             }
             saved_hide = std::mem::replace(&mut self.scripts.cmod_hide, mods.hide);
             saved_confirm = std::mem::replace(&mut self.scripts.cmod_confirm, mods.confirm);
+            saved_lockmarks = std::mem::replace(&mut self.scripts.cmod_lockmarks, mods.lockmarks);
+            saved_keepjumps = std::mem::replace(&mut self.scripts.cmod_keepjumps, mods.keepjumps);
             saved_browse = std::mem::replace(&mut self.scripts.cmod_browse, mods.browse);
             saved_noswapfile =
                 std::mem::replace(&mut self.scripts.cmod_noswapfile, mods.noswapfile);
@@ -2240,6 +2248,8 @@ impl Editor {
         // `undo_cmdmod`
         self.scripts.cmod_hide = saved_hide;
         self.scripts.cmod_confirm = saved_confirm;
+        self.scripts.cmod_lockmarks = saved_lockmarks;
+        self.scripts.cmod_keepjumps = saved_keepjumps;
         self.scripts.cmod_browse = saved_browse;
         self.scripts.cmod_noswapfile = saved_noswapfile;
         if let Some(f) = saved_filter {

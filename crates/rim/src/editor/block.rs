@@ -311,7 +311,7 @@ impl Editor {
     }
 
     /// `block_prep` for the line `l`, whose inline virtual text takes cells too (`win_charsize`).
-    fn prep(&self, l: usize, line: &str, op: &BlockOp, is_del: bool) -> BlockDef {
+    pub(super) fn prep(&self, l: usize, line: &str, op: &BlockOp, is_del: bool) -> BlockDef {
         self.prep_ve(l, line, op, is_del, self.virtual_active())
     }
 
@@ -427,13 +427,14 @@ impl Editor {
             self.mark_off(end.0, end.1),
         );
         let (ms, me) = (mark(s, op.start_add), mark(e, end_add));
-        self.buf.marks.insert('[', ms);
-        self.buf.marks.insert(']', me);
+        self.put_op_mark('[', ms);
+        self.put_op_mark(']', me);
         self.win.line = op.start.0;
         self.set_col(op.start.1);
         self.win.coladd = op.start_add;
         self.check_cursor_col();
         self.keep_cursor_col = true;
+        self.yank_post_fire();
     }
 
     /// `op_delete` of a block; `for_change` keeps the cursor where `op_change` wants it (the caller clamps).
@@ -485,7 +486,7 @@ impl Editor {
         }
         // `'[` is the start, `']` the line of the end and the column of the start (its `coladd` is left as it was).
         let sb = self.line_byte(op.start.0, op.start.1);
-        self.buf.marks.insert(
+        self.put_op_mark(
             '[',
             super::buffers::Mark {
                 line: op.start.0,
@@ -493,7 +494,7 @@ impl Editor {
                 coladd: op.start_add,
             },
         );
-        self.buf.marks.insert(
+        self.put_op_mark(
             ']',
             super::buffers::Mark {
                 line: op.end.0,
@@ -571,7 +572,7 @@ impl Editor {
             self.put_line(l, &new);
             l += 1;
         }
-        self.buf.marks.insert(
+        self.put_op_mark(
             '[',
             super::buffers::Mark {
                 line: op.start.0,
@@ -579,7 +580,7 @@ impl Editor {
                 coladd: op.start_add,
             },
         );
-        self.buf.marks.insert(
+        self.put_op_mark(
             ']',
             super::buffers::Mark {
                 line: op.end.0,
@@ -618,19 +619,23 @@ impl Editor {
         let tb = self.buf.doc.text();
         let sb = tb.line_to_offset(op.start.0) + self.line_byte(op.start.0, op.start.1);
         let eb = tb.line_to_offset(op.end.0) + self.line_byte(op.end.0, op.end.1);
-        self.buf.marks.insert(
+        let (sc, ec) = (
+            sb - tb.line_to_offset(op.start.0),
+            eb - tb.line_to_offset(op.end.0),
+        );
+        self.put_op_mark(
             '[',
             super::buffers::Mark {
                 line: op.start.0,
-                col: sb - tb.line_to_offset(op.start.0),
+                col: sc,
                 coladd: op.start_add,
             },
         );
-        self.buf.marks.insert(
+        self.put_op_mark(
             ']',
             super::buffers::Mark {
                 line: op.end.0,
-                col: eb - tb.line_to_offset(op.end.0),
+                col: ec,
                 coladd: op.end_add,
             },
         );

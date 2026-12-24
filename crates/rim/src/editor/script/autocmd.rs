@@ -165,6 +165,8 @@ pub(in crate::editor) struct Autocmds {
     dir_recursive: bool,
     /// `recursive` of `do_autocmd_textyankpost`.
     yank_recursive: bool,
+    /// `recursive` of `put_do_autocmd`.
+    put_recursive: bool,
     /// `next_autocmd_id` of `api/autocmd.c`.
     pub(in crate::editor) next_autocmd_id: i64,
     /// The buffer that left its last window and whose `BufWinLeave` waits for `close_buffer`.
@@ -211,6 +213,7 @@ impl Default for Autocmds {
             scrolled_recursive: false,
             dir_recursive: false,
             yank_recursive: false,
+            put_recursive: false,
             next_autocmd_id: 1,
             left: None,
             freed: None,
@@ -1741,20 +1744,11 @@ impl Editor {
             return;
         };
         self.au.yank_recursive = true;
-        use crate::editor::registers::RegKind;
-        let mut lines: Vec<&str> = r.text.split('\n').collect();
-        if r.kind == RegKind::Line && lines.last() == Some(&"") {
-            lines.pop();
-        }
+        let (lines, regtype) = r.event_contents();
         let list = Value::list(lines.into_iter().map(|l| Value::Str(l.into())).collect());
         if let Value::List(l) = &list {
             l.borrow_mut().lock = super::value::Lock::Fixed;
         }
-        let regtype = match r.kind {
-            RegKind::Line => "V".to_string(),
-            RegKind::Char => "v".to_string(),
-            RegKind::Block(w) => format!("\x16{}", w.wrapping_add(1)),
-        };
         let s = |t: &str| Value::Str(t.into());
         let items = vec![
             ("regcontents", list),
@@ -1771,6 +1765,47 @@ impl Editor {
             e.scripts.textlock -= 1;
         });
         self.au.yank_recursive = false;
+    }
+
+    /// `put_do_autocmd`: `TextPutPre` (`post` false) or `TextPutPost`. `regname` is the register asked for (None for the unnamed
+    /// one), `contents` the lines and type of what is put (None: a register that holds nothing). The caller skips the black hole.
+    pub(in crate::editor) fn textput(
+        &mut self,
+        post: bool,
+        regname: Option<char>,
+        contents: Option<(Vec<String>, String)>,
+        after: bool,
+        visual: bool,
+    ) {
+        let ev = if post {
+            EVENT_TEXTPUTPOST
+        } else {
+            EVENT_TEXTPUTPRE
+        };
+        if self.au.put_recursive || !self.au.has_event(ev) {
+            return;
+        }
+        let (lines, regtype) = contents.unwrap_or_else(|| (Vec::new(), "v".into()));
+        let list = Value::list(lines.into_iter().map(|l| Value::Str(l.into())).collect());
+        if let Value::List(l) = &list {
+            l.borrow_mut().lock = super::value::Lock::Fixed;
+        }
+        let s = |t: &str| Value::Str(t.into());
+        let items = vec![
+            ("regcontents", list),
+            ("regname", s(&regname.map(String::from).unwrap_or_default())),
+            ("operator", s(if after { "p" } else { "P" })),
+            ("regtype", s(&regtype)),
+            ("visual", Value::Bool(visual)),
+        ];
+        self.au.put_recursive = true;
+        self.with_v_event(items, |e| {
+            e.scripts.textlock += 1;
+            let id = e.buf.id;
+            e.apply_autocmds(ev, None, None, false, Some(id));
+            e.scripts.textlock -= 1;
+        });
+        self.au.put_recursive = false;
     }
 
     /// `ex_doautocmd`.
@@ -2678,7 +2713,46 @@ impl Editor {
     /// `buf_write_do_autocmds`: the `Cmd` and `Pre` events of a write of buffer `id` to `sfname` (`FileAppend*` when `append`,
     /// `BufWrite*` for the whole buffer, else `FileWrite*`). `overwriting`: the file is the buffer's own.
     /// The autocommands run with that buffer current (`aucmd_prepbuf`).
+    /// `range`: the 0-based lines written, `'[` and `']` during the autocommands (`buf_write`; put back under `:lockmarks`).
+    #[allow(clippy::too_many_arguments)]
     pub(in crate::editor) fn write_pre(
+        &mut self,
+        id: usize,
+        sfname: &str,
+        append: bool,
+        whole: bool,
+        overwriting: bool,
+        bang: bool,
+        range: (usize, usize),
+    ) -> WriteAu {
+        use crate::editor::buffers::Mark;
+        let mark = |line| Mark {
+            line,
+            col: 0,
+            coladd: 0,
+        };
+        let orig = self.buffer_mut(id).map(|b| {
+            let orig = (b.marks.get(&'[').copied(), b.marks.get(&']').copied());
+            b.marks.insert('[', mark(range.0));
+            b.marks.insert(']', mark(range.1));
+            orig
+        });
+        let r = self.write_pre_au(id, sfname, append, whole, overwriting, bang);
+        if self.scripts.cmod_lockmarks
+            && let Some(orig) = orig
+            && let Some(b) = self.buffer_mut(id)
+        {
+            for (m, mk) in [('[', orig.0), (']', orig.1)] {
+                match mk {
+                    Some(mk) => b.marks.insert(m, mk),
+                    None => b.marks.remove(&m),
+                };
+            }
+        }
+        r
+    }
+
+    fn write_pre_au(
         &mut self,
         id: usize,
         sfname: &str,

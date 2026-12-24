@@ -19,6 +19,22 @@ pub(super) struct Reg {
     pub kind: RegKind,
 }
 
+impl Reg {
+    /// `regcontents` and `regtype` of `v:event` (`TextYankPost`, `TextPutPre`, `TextPutPost`).
+    pub(super) fn event_contents(&self) -> (Vec<String>, String) {
+        let mut lines: Vec<String> = self.text.split('\n').map(String::from).collect();
+        if self.kind == RegKind::Line && lines.last().is_some_and(String::is_empty) {
+            lines.pop();
+        }
+        let regtype = match self.kind {
+            RegKind::Line => "V".to_string(),
+            RegKind::Char => "v".to_string(),
+            RegKind::Block(w) => format!("\x16{}", w.wrapping_add(1)),
+        };
+        (lines, regtype)
+    }
+}
+
 /// The motion type `setreg()` is given (`kMTUnknown` when it is to be found out).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum YType {
@@ -365,19 +381,6 @@ impl Registers {
         if name == '"' {
             self.prev = Some(target);
         }
-    }
-
-    /// The value of the last expression (register `=`), apart from the unnamed register.
-    pub fn set_expr(&mut self, text: String) {
-        self.expr_line = None;
-        self.map.insert(
-            '=',
-            Reg {
-                text,
-                kind: RegKind::Char,
-            },
-        );
-        self.touch('=');
     }
 
     /// The register stored under `k` (what `store` returns), the clipboard ones included.

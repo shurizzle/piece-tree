@@ -323,7 +323,16 @@ impl Editor {
     fn paste_apply(&mut self, text: &str, phase: i8) -> bool {
         match self.mode {
             Mode::Insert if self.replacing.is_some() && phase >= 2 => return false,
-            Mode::Insert => self.paste_insert(text),
+            // Replace mode: `nvim_buf_set_lines()`, no put events.
+            Mode::Insert if self.replacing.is_some() => self.paste_insert(text),
+            Mode::Insert => self.nvim_put(
+                Reg {
+                    text: text.into(),
+                    kind: RegKind::Char,
+                },
+                false,
+                |e, _| e.paste_insert(text),
+            ),
             // After a piece that ended with a line break the cursor is on the first character of the next line: before it.
             Mode::Normal => self.paste_put(text, !self.paste_state.trailing_nl),
             Mode::Visual(kind) => {
@@ -335,13 +344,15 @@ impl Editor {
                 }
                 if kind == VKind::Line && self.win.line < start.0 {
                     // The lines were the last ones: a new empty line to take the text.
-                    self.paste_reg(
+                    self.nvim_put(
                         Reg {
                             text: "\n".into(),
                             kind: RegKind::Line,
                         },
                         true,
-                        1,
+                        |e, r| {
+                            e.paste_reg(r, true, 1);
+                        },
                     );
                 }
                 let after = kind != VKind::Line && self.win.col < start.1;
@@ -370,19 +381,29 @@ impl Editor {
         }
     }
 
+    /// `do_put('_', reg, ..)` of `nvim_put()`: a register is given, so `TextPutPre`/`TextPutPost` fire with the name `_` around
+    /// `put`.
+    fn nvim_put(&mut self, reg: Reg, after: bool, put: impl FnOnce(&mut Self, Reg)) {
+        let marks = self.put_marks_start();
+        let c = Self::put_contents(Some('_'), Some(&reg));
+        self.textput(false, Some('_'), c.clone(), after, false);
+        put(self, reg);
+        self.put_marks_end(marks);
+        self.textput(true, Some('_'), c, after, false);
+    }
+
     /// `nvim_put(lines, 'c', after, false)` and then the cursor on the last character put.
     fn paste_put(&mut self, text: &str, after: bool) {
         if text.is_empty() {
             return;
         }
-        self.paste_reg(
-            Reg {
-                text: text.into(),
-                kind: RegKind::Char,
-            },
-            after,
-            1,
-        );
+        let reg = Reg {
+            text: text.into(),
+            kind: RegKind::Char,
+        };
+        self.nvim_put(reg, after, |e, r| {
+            e.paste_reg(r, after, 1);
+        });
         if let Some(m) = self.mark_get(']') {
             let off = self.mark_offset(m);
             (self.win.line, self.win.col) = self.pos_of(off);

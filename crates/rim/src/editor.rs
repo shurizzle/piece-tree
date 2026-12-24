@@ -3,6 +3,7 @@
 //! Key handling never touches the terminal, and rendering builds a `Frame`
 //! before drawing it, so both are tested without a terminal.
 
+mod addsub;
 mod arglist;
 mod autowrite;
 mod bind;
@@ -736,6 +737,10 @@ pub struct Editor {
     ml_empty: bool,
     /// `PUT_CURSEND` for the put that runs next (`gp`, `gP`).
     put_cursend: bool,
+    /// `nested` of `get_expr_line`: how deep the `=` register is being evaluated.
+    expr_nested: u8,
+    /// `TextYankPost` of a yank, fired after its marks (register name, register written, inclusive, Visual).
+    yank_post: Option<(Option<char>, char, bool, bool)>,
     /// The buffer each file mark (`A`-`Z`, `0`-`9`) is in; the mark is in the `marks` of that buffer.
     file_mark_owner: HashMap<char, usize>,
     /// ShaDa timestamp and additional data of each file mark.
@@ -1374,6 +1379,8 @@ impl Editor {
             bangredo: false,
             ml_empty: false,
             put_cursend: false,
+            expr_nested: 0,
+            yank_post: None,
             file_mark_owner: HashMap::new(),
             file_mark_meta: HashMap::new(),
             pending_marks: HashMap::new(),
@@ -1786,7 +1793,23 @@ impl Editor {
         if name == '='
             && let Some(expr) = self.regs.expr_line.clone()
         {
-            let v = self.eval(&expr).ok()?;
+            // `get_expr_line`: evaluated recursively 10 levels deep at most, then the text as it is.
+            if self.expr_nested >= 10 {
+                return Some(Reg {
+                    text: expr,
+                    kind: RegKind::Char,
+                });
+            }
+            self.expr_nested += 1;
+            let v = self.eval(&expr);
+            self.expr_nested -= 1;
+            let v = match v {
+                Ok(v) => v,
+                Err(e) => {
+                    self.error(e);
+                    return None;
+                }
+            };
             let text = match &v {
                 script::Value::List(l) => l
                     .borrow()
@@ -2914,6 +2937,10 @@ impl Editor {
 
     /// `changed_common` for a change at `last`.
     fn add_change_at(&mut self, last: buffers::Mark) {
+        // `changed_common`: no change list entry under `:keepjumps`.
+        if self.scripts.cmod_keepjumps {
+            return;
+        }
         let ch = &mut self.buf.changes;
         if self.buf.new_change || ch.is_empty() {
             let add = ch.last().is_none_or(|p| {
@@ -3127,7 +3154,19 @@ impl Editor {
             .store(name, Reg { text, kind }, op == 'y', self.reg_one)
         {
             let visual = self.op_visual;
-            self.textyankpost(op, name, r, inclusive, visual);
+            // `op_yank` sets `'[`, `']` and its message before `TextYankPost`: the caller fires it (`yank_post_fire`).
+            if op == 'y' {
+                self.yank_post = Some((name, r, inclusive, visual));
+            } else {
+                self.textyankpost(op, name, r, inclusive, visual);
+            }
+        }
+    }
+
+    /// The `TextYankPost` of a yank that `store_reg` kept back.
+    pub(super) fn yank_post_fire(&mut self) {
+        if let Some((name, r, inclusive, visual)) = self.yank_post.take() {
+            self.textyankpost('y', name, r, inclusive, visual);
         }
     }
 
@@ -3750,6 +3789,8 @@ impl Editor {
             }
         }
         if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty() {
+            // `normal_end`: check if the cursor moved since the context mark was set.
+            self.checkpcmark();
             self.mb_check_adjust_col();
             // After `Ctrl+O` Insert resumes at the cursor the command left, past the end of its line too.
             if !std::mem::take(&mut self.keep_cursor_col) && self.insert_one.is_none() {
@@ -4321,13 +4362,8 @@ impl Editor {
             G_PASTE | G_PASTE_BEFORE => {
                 // The cursor goes just after the pasted text.
                 self.put_cursend = true;
-                let end = self.paste(key == G_PASTE, n);
+                self.paste(key == G_PASTE, n);
                 self.put_cursend = false;
-                if let Some(end) = end {
-                    let end = end.min(self.buf.doc.text().len());
-                    (self.win.line, self.win.col) = self.pos_of(end);
-                    self.win.want_set = true;
-                }
             }
             ']' | '[' => {
                 // `nv_brackets`: `[z` and `]z` move to the start or the end of the open fold; `]p` puts with the indent adjusted.
@@ -4338,8 +4374,9 @@ impl Editor {
                     if !self.fold_move_to(false, key == ']', n) {
                         self.beep_flush();
                     }
-                } else if key == ']' && arg() == 'p' {
-                    self.paste_indented(n);
+                } else if matches!(arg(), 'p' | 'P') {
+                    // "[p", "[P", "]P" put above, "]p" below.
+                    self.paste_indented(n, key == ']' && arg() == 'p');
                 } else {
                     // Not a command (`nv_brackets` makes `clearopbeep` of it).
                     self.beep_flush();
@@ -4599,7 +4636,7 @@ impl Editor {
                     // `b_op_end` is the cursor less one byte (not one char).
                     let at = self.mark_off(l, col);
                     let last = if at > self.mark_off(l, 0) { at - 1 } else { at };
-                    self.set_op_marks(start, last);
+                    self.unlocked(|e| e.set_op_marks(start, last));
                     self.set_dot(start);
                 }
                 (self.win.line, self.win.col) = (l, col);
@@ -4675,7 +4712,7 @@ impl Editor {
                     self.set_col(c);
                     // `nv_replace`: `'[` the first char, `']` and `'.` the last one replaced.
                     let last = self.offset();
-                    self.set_op_marks(start, last);
+                    self.unlocked(|e| e.set_op_marks(start, last));
                     self.set_dot(last);
                     // `set_last_insert`: the `.` register is the char (a control char after `Ctrl+V`).
                     let c = arg();
@@ -4771,8 +4808,7 @@ impl Editor {
                 }
                 None => self.vim_beep("mess"),
             },
-            '\x01' => self.add_number(n as i64),
-            '\x18' => self.add_number(-(n as i64)),
+            '\x01' | '\x18' => self.op_addsub(cmd.key == '\x18', n as i64, false, None),
             'm' => {
                 let off = self.offset();
                 let m = arg();
@@ -4781,9 +4817,14 @@ impl Editor {
                     self.beep_flush();
                 } else {
                     // `setmark` keeps the cursor's `coladd` with the mark.
-                    let key = if m == '`' { '\'' } else { m };
-                    if let Some(mk) = self.buf.marks.get_mut(&key) {
-                        mk.coladd = self.win.coladd;
+                    let coladd = self.win.coladd;
+                    match m {
+                        '`' | '\'' => self.win.pcmark.coladd = coladd,
+                        _ => {
+                            if let Some(mk) = self.buf.marks.get_mut(&m) {
+                                mk.coladd = coladd;
+                            }
+                        }
                     }
                 }
             }
@@ -5309,6 +5350,11 @@ impl Editor {
     }
 
     fn operate(&mut self, op: char, from: Pos, to: Pos, kind: Kind) {
+        // `op_delete`, `op_yank`: `valid_yank_reg(regname, true)` refuses the read-only registers.
+        if matches!(op, 'd' | 'c' | 'y') && matches!(self.cur_reg, Some('.' | '%' | ':' | '/')) {
+            self.cur_reg = None;
+            return self.beep_flush();
+        }
         // A delete leaves the cursor on the byte where it started, which may be inside a cluster that the delete made (`keep_cursor_byte`).
         let start = (op == 'd' && kind != Kind::Linewise && matches!(self.mode, Mode::Normal))
             .then(|| self.offset_of(sorted(from, to).0));
@@ -5885,10 +5931,14 @@ impl Editor {
                 if op != 'y' {
                     // `op_delete`: an empty region only prepares the undo for `op_change`; within a line the line is saved, over line breaks
                     // the lines with the text after the end.
-                    if a.0 == b.0 || range.is_empty() {
-                        self.u_save_line(a.0);
+                    let saved = if a.0 == b.0 || range.is_empty() {
+                        self.u_save_line(a.0)
                     } else {
-                        self.u_save_lines(a.0, b.0);
+                        self.u_save_lines(a.0, b.0)
+                    };
+                    // `u_save() == FAIL` (`E565` under the text lock): the register is written, the text stays.
+                    if !saved && self.scripts.textlock > 0 {
+                        return;
                     }
                     self.marks_chardel = true;
                     // `del_bytes(.., fixpos)`: a delete up to the end of the line moves the cursor left before it reports the change.
@@ -6012,7 +6062,7 @@ impl Editor {
             }
         } else if op == 'd' || op == 'c' {
             if kind == Kind::Linewise && op == 'd' {
-                self.buf.marks.insert(
+                self.put_op_mark(
                     '[',
                     buffers::Mark {
                         line: a.0,
@@ -6020,7 +6070,7 @@ impl Editor {
                         coladd: 0,
                     },
                 );
-                self.buf.marks.insert(
+                self.put_op_mark(
                     ']',
                     buffers::Mark {
                         line: a.0,
@@ -6055,6 +6105,7 @@ impl Editor {
                     if lines == 1 { "" } else { "s" }
                 ));
             }
+            self.yank_post_fire();
         } else {
             // `op_delete` ends with the report of the lines it took away. Taking them all leaves
             // "--No lines in buffer--" to be shown at the next redraw, which keeps the report back
@@ -6367,24 +6418,145 @@ impl Editor {
         self.win.coladd = 0;
     }
 
-    /// The register of the command (`"` by default) for a paste; reports an empty one.
-    fn paste_source(&mut self) -> Option<Reg> {
-        let name = self.cur_reg.take().unwrap_or('"');
-        let seq = self.msgs.seq;
-        let reg = self.reg(name);
-        if reg.is_none() {
-            // `do_put` starts with `'[` and `']` on the cursor.
-            let off = self.offset();
-            self.set_op_marks(off, off);
+    /// `put_do_autocmd` of `do_put`: the `v:event` contents of register `name` (`reg`, None when it holds nothing). A special
+    /// register (`get_spec_reg`) is one charwise line, cut at its first line break (`=` puts a NUL there before the event).
+    fn put_contents(name: Option<char>, reg: Option<&Reg>) -> Option<(Vec<String>, String)> {
+        let reg = reg?;
+        match name {
+            Some('%' | '#' | ':' | '/' | '=') => Some((
+                vec![reg.text.split('\n').next().unwrap_or("").into()],
+                "v".into(),
+            )),
+            _ => Some(reg.event_contents()),
         }
-        if reg.is_none() && self.msgs.seq == seq {
-            // `do_put` saves the cursor line before it looks at what the register holds.
-            // A buffer that is not 'modifiable' stops at the `E21` of that save.
-            if self.u_save(self.win.line + 1, self.win.line + 2) {
-                self.error(format!("E353: Nothing in register {name}"));
+    }
+
+    /// `TextPutPre` and `TextPutPost` of a put of the `.` register: the text is stuffed, so both come before it is put.
+    fn put_dot_events(&mut self, after: bool, n: usize, visual: bool) {
+        let c = self.reg('.').map(|r| (vec![r.text.repeat(n)], "v".into()));
+        self.textput(false, Some('.'), c.clone(), after, visual);
+        self.textput(true, Some('.'), c, after, visual);
+    }
+
+    /// The start of `do_put`: `'[` and `']` go to the cursor, whatever `:lockmarks` says; the marks they had are returned.
+    fn put_marks_start(&mut self) -> (Option<buffers::Mark>, Option<buffers::Mark>) {
+        let old = (
+            self.buf.marks.get(&'[').copied(),
+            self.buf.marks.get(&']').copied(),
+        );
+        let line = self.win.line;
+        let m = buffers::Mark {
+            line,
+            col: self.line_byte(line, self.win.col),
+            coladd: 0,
+        };
+        self.buf.marks.insert('[', m);
+        self.buf.marks.insert(']', m);
+        old
+    }
+
+    /// The `end:` of `do_put`: under `:lockmarks` the marks of before come back (before `TextPutPost`).
+    fn put_marks_end(&mut self, old: (Option<buffers::Mark>, Option<buffers::Mark>)) {
+        if !self.scripts.cmod_lockmarks {
+            return;
+        }
+        for (m, v) in [('[', old.0), (']', old.1)] {
+            match v {
+                Some(v) => self.buf.marks.insert(m, v),
+                None => self.buf.marks.remove(&m),
+            };
+        }
+    }
+
+    /// `stuff_inserted(cmd, n, false)` and `exec_stuffed`: `cmd`, the text inserted last `n` times, Esc.
+    fn put_dot_keys(&mut self, cmd: char, n: usize, cursend: bool) {
+        let Some(keys) = self.last_insert_keys.clone() else {
+            self.error("E29: No inserted text yet");
+            return;
+        };
+        let mut stuffed = vec![char_key(cmd)];
+        for _ in 0..n {
+            stuffed.extend(keys.iter().cloned());
+        }
+        stuffed.push(KeyCode::Escape.into());
+        // `PUT_CURSEND`: `l` after the insert, unless it would ring the bell at the end of the line (or one past the end of the
+        // last line), which 'virtualedit' `all` or `onemore` allow.
+        if cursend {
+            let len = self.line_chars(self.win.line);
+            let one_past_line = self.win.col >= len;
+            let eol = !one_past_line && self.win.col + 1 >= len;
+            let ve = self.ve_flags();
+            let ve_allows = ve == options::VE_ALL || ve == options::VE_ONEMORE;
+            let eof = self.win.line + 1 == self.line_count() && one_past_line;
+            if ve_allows || !(eol || eof) {
+                stuffed.push(char_key('l'));
             }
         }
-        reg
+        self.run_keys(&stuffed);
+    }
+
+    /// `TextPutPost` at the end of `do_put` (`reg` re-read: `TextPutPre` may have changed it).
+    fn put_post(&mut self, name: Option<char>, after: bool, visual: bool, expr: Option<Reg>) {
+        // `=` keeps the value `get_spec_reg` gave (`insert_string`): no second evaluation.
+        let reg = if name == Some('=') {
+            expr
+        } else {
+            self.reg(name.unwrap_or('"'))
+        };
+        let c = Self::put_contents(name, reg.as_ref());
+        self.textput(true, name, c, after, visual);
+    }
+
+    /// The register of the command (`"` by default) for a paste; reports an empty one. The second value says whether `do_put`
+    /// got as far as `TextPutPost`.
+    fn paste_source(&mut self, after: bool, n: usize) -> (Option<Reg>, bool) {
+        let raw = self.cur_reg.take();
+        let name = raw.unwrap_or('"');
+        if name == '_' {
+            return (None, false);
+        }
+        if let Some(e) = self.spec_reg_error(name) {
+            self.error(e);
+            return (None, false);
+        }
+        // `get_spec_reg` of `=` evaluates the expression once, before the undo save; no value puts nothing.
+        let expr = (name == '=').then(|| self.reg(name));
+        if matches!(expr, Some(None)) {
+            return (None, false);
+        }
+        // `do_put` saves the cursor line before the event: a buffer that cannot change stops there.
+        if !self.u_save(self.win.line + 1, self.win.line + 2) {
+            return (None, false);
+        }
+        if name == '.' {
+            self.put_dot_events(after, n, false);
+            return (self.reg(name), false);
+        }
+        let reg = match &expr {
+            Some(r) => r.clone(),
+            None => self.reg(name),
+        };
+        // `get_spec_reg` with `errmsg`: a special register without a value returns before the events.
+        let post = reg.is_some() || !matches!(name, '%' | '#' | ':' | '/' | '=');
+        if post {
+            let c = Self::put_contents(raw, reg.as_ref());
+            self.textput(false, raw, c, after, false);
+        }
+        let mut reg = match expr {
+            Some(r) => r,
+            None => self.reg(name),
+        };
+        // `=`: a trailing line break makes the text linewise.
+        if name == '='
+            && let Some(r) = &mut reg
+            && r.text.ends_with('\n')
+        {
+            r.kind = RegKind::Line;
+        }
+        if reg.is_none() && post {
+            self.error(format!("E353: Nothing in register {name}"));
+        }
+        (reg, post)
     }
 
     /// The type of a motion after `v` or `V` typed after the operator (`oap->motion_force`): the same positions, a different kind.
@@ -6435,9 +6607,27 @@ impl Editor {
         // `nv_put`: `prep_redo_cmd` comes before `do_put`, so `.` repeats a put that found nothing to put as well.
         self.redo_force = true;
         // (`nv_put_opt` formats after `do_put` even when the register was empty.)
-        let r = self
-            .paste_source()
-            .and_then(|reg| self.paste_reg(reg, after, n));
+        let name = self.cur_reg;
+        let marks = self.put_marks_start();
+        let (reg, post) = self.paste_source(after, n);
+        let expr = reg.clone().filter(|_| name == Some('='));
+        let cursend = self.put_cursend;
+        let r = if name == Some('.') {
+            // `do_put` of `.`: the insert is stuffed and run (`stuff_inserted`, `exec_stuffed`).
+            self.put_dot_keys(if after { 'a' } else { 'i' }, n, cursend);
+            None
+        } else {
+            reg.and_then(|reg| self.paste_reg(reg, after, n))
+        };
+        if cursend && let Some(end) = r {
+            let end = end.min(self.buf.doc.text().len());
+            (self.win.line, self.win.col) = self.pos_of(end);
+            self.win.want_set = true;
+        }
+        self.put_marks_end(marks);
+        if post {
+            self.put_post(name, after, false, expr);
+        }
         self.auto_format(false, true);
         r
     }
@@ -6567,17 +6757,34 @@ impl Editor {
 
     /// `]p`: like `p`, but a linewise register's lines get the cursor line's indent in place of
     /// the first pasted line's, the others keeping their indent relative to it.
-    fn paste_indented(&mut self, n: usize) {
-        let Some(reg) = self.paste_source() else {
-            return;
-        };
+    fn paste_indented(&mut self, n: usize, after: bool) {
+        let name = self.cur_reg;
+        let marks = self.put_marks_start();
+        let (reg, post) = self.paste_source(after, n);
+        let expr = reg.clone().filter(|_| name == Some('='));
+        let cursend = self.put_cursend;
+        if let Some(end) = self.paste_indented_reg(reg, n, after)
+            && cursend
+        {
+            let end = end.min(self.buf.doc.text().len());
+            (self.win.line, self.win.col) = self.pos_of(end);
+            self.win.want_set = true;
+        }
+        self.put_marks_end(marks);
+        if post {
+            self.put_post(name, after, false, expr);
+        }
+        self.auto_format(false, true);
+    }
+
+    fn paste_indented_reg(&mut self, reg: Option<Reg>, n: usize, after: bool) -> Option<usize> {
+        let reg = reg?;
         let Reg {
             text,
             kind: RegKind::Line,
         } = &reg
         else {
-            self.paste_reg(reg, true, n);
-            return;
+            return self.paste_reg(reg, after, n);
         };
         let width = |l: &str| -> (usize, usize) {
             let blanks = l.len() - l.trim_start_matches([' ', '\t']).len();
@@ -6605,65 +6812,9 @@ impl Editor {
                 text: lines,
                 kind: RegKind::Line,
             },
-            true,
+            after,
             n,
-        );
-        self.auto_format(false, true);
-    }
-
-    /// `Ctrl+A`/`Ctrl+X`: adds `delta` to the decimal number at or after the cursor in the line.
-    fn add_number(&mut self, delta: i64) {
-        // `op_addsub`: the line is saved before a number is looked for.
-        self.u_save_cursor();
-        let virt = self.virtual_active();
-        let save_add = self.win.coladd;
-        if virt {
-            self.win.coladd = 0;
-            // `do_addsub`: a cursor in virtual space is past the end if its column is the last one.
-            if self.win.col + usize::from(save_add > 0) >= self.line_chars(self.win.line) {
-                self.win.coladd = save_add;
-                return;
-            }
-        }
-        let line = self.buf.doc.text().line(self.win.line);
-        let from = byte_of_col(&line, self.win.col);
-        let Some(k) = line[from..].find(|c: char| c.is_ascii_digit()) else {
-            // `do_addsub`: no number to change beeps, but not on an empty line or past the end.
-            if from < line.len() {
-                self.beep_flush();
-            }
-            if virt {
-                self.win.coladd = save_add;
-            }
-            return;
-        };
-        // Digits are ASCII: byte and char counts agree inside the number.
-        let mut i = from + k;
-        i -= line[..i]
-            .bytes()
-            .rev()
-            .take_while(u8::is_ascii_digit)
-            .count();
-        let start = if line[..i].ends_with('-') { i - 1 } else { i };
-        let end = i + line[i..]
-            .find(|c: char| !c.is_ascii_digit())
-            .unwrap_or(line.len() - i);
-        let s = &line[start..end];
-        let col = graphemes::col_of(&line, start);
-        let Some(v) = s.parse::<i64>().ok().and_then(|v| v.checked_add(delta)) else {
-            self.error("Number out of range");
-            if virt {
-                self.win.coladd = save_add;
-            }
-            return;
-        };
-        let v = v.to_string();
-        let off = self.buf.doc.text().line_to_offset(self.win.line);
-        self.edit_replace(off + start..off + end, &v);
-        self.set_col(col + v.len() - 1);
-        if virt {
-            self.win.coladd = 0;
-        }
+        )
     }
 
     fn visual_key(&mut self, key: KeyEvent, kind: VKind) {
@@ -6826,6 +6977,11 @@ impl Editor {
                 c => c,
             };
             self.visual_op(op, kind, n);
+        } else if digits(rest.strip_suffix('g').unwrap_or(&rest)) && matches!(c, '\x01' | '\x18') {
+            // `nv_addsub` in Visual mode: `op_addsub` over the area, `g` adds one more step on each changed line.
+            let n = num(rest.strip_suffix('g').unwrap_or(&rest)) as i64;
+            self.pending.clear();
+            self.op_addsub(c == '\x18', n, rest.ends_with('g'), Some(kind));
         } else if digits(&rest) && matches!(c, 'i' | 'a' | 'r') {
             return self.pending.push(c);
         } else if digits(&rest) && VISUAL_KEYS.contains(c) {
@@ -7380,15 +7536,30 @@ impl Editor {
             }
             at
         };
+        // `nv_put` of `.` over a charwise or block area: no delete, `do_put` stuffs `c`, the text and Esc; the direction compares
+        // the cursor with the `'[` there is.
+        if name == Some('.') && kind != VKind::Line {
+            let forward = self
+                .buf
+                .marks
+                .get(&'[')
+                .is_some_and(|m| self.line_byte(self.win.line, self.win.col) < m.col);
+            self.put_marks_start();
+            self.put_dot_events(forward, n, true);
+            self.cur_reg = None;
+            self.mode = Mode::Visual(kind);
+            self.put_dot_keys('c', n, cursend);
+            return;
+        }
         // The delete may overwrite the register that is to be put: it is copied first.
-        let saved = self.reg(name.unwrap_or('"'));
+        let mut saved = self.reg(name.unwrap_or('"'));
+        // `nv_put`: only these are copied before the delete; `do_put` reads the others itself (after `TextPutPre`).
+        let copied = matches!(name, None | Some('"' | '0'..='9' | '-'));
         let save_fen = self.win.opts.fold.enable;
         // Folding is off while the text is deleted: deleting a fold marker may put the cursor in a fold.
         self.win.opts.fold.enable = false;
-        self.cur_reg = Some(if keep { '_' } else { name.unwrap_or('"') });
-        if !keep && name.is_none() {
-            self.cur_reg = None;
-        }
+        // `cap->oap->regname = keep_registers ? '_' : NUL`: the area goes to the unnamed register, whatever is put.
+        self.cur_reg = keep.then_some('_');
         self.scripts.msg_silent += 1;
         self.visual_op('d', kind, 1);
         // The put has its own cursor: the delete's clamp exemption does not apply to the end of the key.
@@ -7440,7 +7611,50 @@ impl Editor {
             self.line_byte(self.win.line, self.win.col) < start.col
         };
         let mut put_end = None;
+        let marks = self.put_marks_start();
+        let post = match name {
+            Some('_') => false,
+            Some('.') => {
+                // A linewise area: `:put _` (`:put! _`), `i`, the text, Esc, `g'[`.
+                self.put_dot_events(forward, n, true);
+                if let Some(keys) = self.last_insert_keys.clone() {
+                    let mut stuffed = vec![char_key('i')];
+                    stuffed.extend(keys);
+                    stuffed.push(KeyCode::Escape.into());
+                    let put = if forward { "put _" } else { "put! _" };
+                    if cursend {
+                        // `PUT_CURSEND` with `PUT_LINE` stuffs `j0` instead of `g'[`: a `j` that fails flushes the `0` (`beep_flush`).
+                        self.command(put);
+                        self.run_keys(&stuffed);
+                        if self.win.line + 1 < self.line_count() {
+                            self.win.line += 1;
+                            self.win.col = 0;
+                            self.win.want_set = true;
+                        }
+                    } else {
+                        self.scripts.stuffed.push((Some(put), stuffed));
+                        self.run_stuffed();
+                    }
+                } else {
+                    self.error("E29: No inserted text yet");
+                }
+                saved = None;
+                false
+            }
+            _ => {
+                let c = Self::put_contents(name, saved.as_ref());
+                self.textput(false, name, c, forward, true);
+                if !copied {
+                    saved = self.reg(name.unwrap_or('"'));
+                }
+                true
+            }
+        };
+        let put_reg = saved.clone();
+        // `PUT_LINE_FORWARD` turns `do_put` forward after `TextPutPre`.
+        let mut post_forward = forward;
         match saved {
+            None if name == Some('.') => {}
             None => {
                 let off = self.offset();
                 self.set_op_marks(off, off);
@@ -7482,6 +7696,7 @@ impl Editor {
                     self.edit_insert(off, "\n");
                     put_end = self.paste_reg(reg, true, n);
                 } else if kind == VKind::Block && reg.kind == RegKind::Line && !keep {
+                    post_forward = true;
                     (self.win.line, self.win.col) = (block_end.0.min(self.line_count() - 1), 0);
                     put_end = self.paste_reg(reg, true, n);
                 } else {
@@ -7526,6 +7741,11 @@ impl Editor {
                     }
                 }
             }
+        }
+        self.put_marks_end(marks);
+        if post {
+            let c = Self::put_contents(name, put_reg.as_ref());
+            self.textput(true, name, c, post_forward, true);
         }
         if save_fen {
             self.win.opts.fold.enable = true;
@@ -7614,6 +7834,17 @@ impl Editor {
             replace(self, r);
             self.win.line = a.0;
             self.set_col(if kind == VKind::Line { 0 } else { a.1 });
+            // `op_replace`: `'[` and `']` are the ends of the area, a line one from its first to its last byte.
+            let (start, end) = if kind == VKind::Line {
+                let len = self.buf.doc.text().line(b.0).len();
+                ((a.0, 0), (b.0, len.saturating_sub(1)))
+            } else {
+                (
+                    (a.0, self.line_byte(a.0, a.1)),
+                    (b.0, self.line_byte(b.0, b.1)),
+                )
+            };
+            self.set_op_marks_bytes(start, end);
         }
     }
 
@@ -8354,6 +8585,40 @@ impl Editor {
             }
             return self.ins_ctrl_g(key);
         }
+        // `ins_reg`: `Ctrl+R Ctrl+R`, `Ctrl+R Ctrl+O` and `Ctrl+R Ctrl+P` read a third key (`literally`).
+        if p == 'r' && ctrl && matches!(key.code, KeyCode::Char('r' | 'o' | 'p')) {
+            if let KeyCode::Char(c) = key.code {
+                self.insert_pending = Some(c.to_ascii_uppercase());
+            }
+            return;
+        }
+        let (p, literally) = match p {
+            'R' | 'O' | 'P' => ('r', Some(p)),
+            p => (p, None),
+        };
+        // `ins_reg`: `Ctrl+O`/`Ctrl+P`, or a register of more than one line that `is_literal_register`, is put with `do_put`
+        // (`BACKWARD`, `PUT_CURSEND`, `PUT_FIXINDENT` for `Ctrl+P`).
+        if p == 'r'
+            && !ctrl
+            && let KeyCode::Char(c) = key.code
+            && c != '='
+            && parse::valid_reg(c)
+            && (matches!(literally, Some('O' | 'P'))
+                || (c.is_ascii_alphanumeric() || matches!(c, '*' | '+'))
+                    && self.reg(c).is_some_and(|r| r.event_contents().0.len() > 1))
+        {
+            self.cur_reg = Some(c);
+            self.put_cursend = true;
+            if literally == Some('P') {
+                self.paste_indented(1, false);
+            } else {
+                self.paste(false, 1);
+            }
+            self.put_cursend = false;
+            self.cur_reg = None;
+            self.inserted_space = false;
+            return;
+        }
         let s = match (p, key.code) {
             ('r', KeyCode::Char('=')) if !ctrl => {
                 self.start_expr(cmdline::ExprFrom::Insert { keys: 0, rec: None });
@@ -8837,10 +9102,13 @@ impl Editor {
             self.last_insert_keys = Some(keys.clone());
             self.last_insert = Some(keys_text(&keys));
             let end = self.mark_off(end.0, end.1);
-            self.set_op_marks(end, end);
-            if let Some((l, c)) = self.ins_start {
-                self.put_mark('[', l, c);
-            }
+            let start = self.ins_start;
+            self.unlocked(|e| {
+                e.set_op_marks(end, end);
+                if let Some((l, c)) = start {
+                    e.put_mark('[', l, c);
+                }
+            });
         } else if !jump || self.arrow_jump {
             return;
         }
@@ -8890,10 +9158,13 @@ impl Editor {
             self.last_insert_keys = Some(keys);
             // `stop_insert`: `'[` is where the insert started, `']` where it ended.
             let end = self.offset();
-            self.set_op_marks(end, end);
-            if let Some((l, c)) = self.ins_start {
-                self.put_mark('[', l, c);
-            }
+            let start = self.ins_start;
+            self.unlocked(|e| {
+                e.set_op_marks(end, end);
+                if let Some((l, c)) = start {
+                    e.put_mark('[', l, c);
+                }
+            });
         }
         self.end_command();
         self.mode = match visual {
@@ -8977,11 +9248,12 @@ impl Editor {
         self.ins_edited = false;
         self.interrupted = false;
         // `ins_esc`: after a cursor key `stop_insert` ran at the key, with the marks of the text typed before it.
+        let lock = mem::take(&mut self.scripts.cmod_lockmarks);
         if !was_arrow {
             self.set_op_marks(end, end);
             if let Some((line, col)) = start_b {
                 // (Not checked against the line: `'[` may be past its end, as `b_op_start` is.)
-                self.buf.marks.insert(
+                self.put_op_mark(
                     '[',
                     buffers::Mark {
                         line,
@@ -8997,6 +9269,7 @@ impl Editor {
         if let Some(off) = block.op_end {
             self.put_off(']', off);
         }
+        self.scripts.cmod_lockmarks = lock;
         // `^`: where Insert mode was left, for `gi` (with its `coladd`).
         self.put_off('^', self.offset());
         if let Some(mk) = self.buf.marks.get_mut(&'^') {

@@ -456,10 +456,7 @@ impl Editor {
             Some(ExprFrom::Normal) => {
                 self.mode = Mode::Normal;
                 match result {
-                    Some(t) => {
-                        self.regs.set_expr(t);
-                        self.pending.push('=');
-                    }
+                    Some(_) => self.pending.push('='),
                     None => self.pending.clear(),
                 }
             }
@@ -492,7 +489,16 @@ impl Editor {
             self.may_trigger_modechanged();
         }
         let insert_from = matches!(self.expr_from, Some(ExprFrom::Insert { .. }));
-        let value = self.eval_text(src);
+        // `get_expr_register`: Normal mode keeps the expression (`set_expr_line`, an empty line keeps the last one); the put
+        // evaluates it (`get_spec_reg`).
+        let value = if matches!(self.expr_from, Some(ExprFrom::Normal)) {
+            if !src.is_empty() {
+                self.regs.expr_line = Some(src.to_string());
+            }
+            Ok(String::new())
+        } else {
+            self.eval_text(src)
+        };
         if let Some(pos) = parent {
             let mode = mem::replace(&mut self.mode, Mode::Normal);
             self.expr_from = Some(ExprFrom::Line {

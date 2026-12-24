@@ -145,7 +145,12 @@ pub(super) enum Parse {
 }
 
 pub(super) fn valid_reg(c: char) -> bool {
-    c.is_ascii_alphanumeric() || matches!(c, '"' | '+' | '*' | '=' | '/' | '_' | '-')
+    // `valid_yank_reg(regname, false)`: the read-only `.`, `%`, `:` too (an operator that writes beeps on them).
+    c.is_ascii_alphanumeric()
+        || matches!(
+            c,
+            '"' | '+' | '*' | '=' | '/' | '_' | '-' | '.' | '%' | ':' | '#'
+        )
 }
 
 /// Parses pending keys: `["x] [count] cmd [arg]` or `["x] [count] op [count] (motion [arg] | (i|a) obj | op)`.

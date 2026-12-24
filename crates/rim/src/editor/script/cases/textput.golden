@@ -1,0 +1,795 @@
+NVIM v0.13.0
+
+pre p  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p  v v:false ['unn']
+post ['one two', '  thunnree four', 'five six'] [0, 2, 7, 0, 7]
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+pre P  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P  v v:false ['unn']
+post ['one two', '  tunnhree four', 'five six'] [0, 2, 6, 0, 6]
+['one two', '  tunnhree four', 'five six']
+[0, 2, 4, 0] [0, 2, 6, 0] [0, 2, 6, 0, 6]
+"---
+
+pre p  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p  v v:false ['unn']
+post ['one two', '  thunnree four', 'five six'] [0, 2, 8, 0, 8]
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 8, 0, 8]
+"---
+
+pre P  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P  v v:false ['unn']
+post ['one two', '  tunnhree four', 'five six'] [0, 2, 7, 0, 7]
+['one two', '  tunnhree four', 'five six']
+[0, 2, 4, 0] [0, 2, 6, 0] [0, 2, 7, 0, 7]
+"---
+
+pre p  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p  v v:false ['unn']
+post ['one two', '  thunnunnree four', 'five six'] [0, 2, 10, 0, 10]
+['one two', '  thunnunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 10, 0] [0, 2, 10, 0, 10]
+"---
+
+pre P  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P  v v:false ['unn']
+post ['one two', '  tunnunnunnhree four', 'five six'] [0, 2, 12, 0, 12]
+['one two', '  tunnunnunnhree four', 'five six']
+[0, 2, 4, 0] [0, 2, 12, 0] [0, 2, 12, 0, 12]
+"---
+
+pre p a v v:false ['chr']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p a v v:false ['chr']
+post ['one two', '  thchrree four', 'five six'] [0, 2, 7, 0, 7]
+['one two', '  thchrree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+pre P a v v:false ['chr']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P a v v:false ['chr']
+post ['one two', '  tchrhree four', 'five six'] [0, 2, 6, 0, 6]
+['one two', '  tchrhree four', 'five six']
+[0, 2, 4, 0] [0, 2, 6, 0] [0, 2, 6, 0, 6]
+"---
+
+pre p b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p b V v:false ['l1', 'l2']
+post ['one two', '  three four', 'l1', 'l2', 'five six'] [0, 3, 1, 0, 1]
+['one two', '  three four', 'l1', 'l2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 3, 1, 0, 1]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P b V v:false ['l1', 'l2']
+post ['one two', 'l1', 'l2', '  three four', 'five six'] [0, 2, 1, 0, 1]
+['one two', 'l1', 'l2', '  three four', 'five six']
+[0, 2, 1, 0] [0, 3, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+pre p b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+4 more lines
+post p b V v:false ['l1', 'l2']
+post ['one two', '  three four', 'l1', 'l2', 'l1', 'l2', 'five six'] [0, 7, 1, 0, 1]
+['one two', '  three four', 'l1', 'l2', 'l1', 'l2', 'five six']
+[0, 3, 1, 0] [0, 6, 2, 0] [0, 7, 1, 0, 1]
+"---
+
+pre p c ^V3 v:false ['b1', 'bb2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p c ^V3 v:false ['b1', 'bb2']
+post ['one two', '  thb1 ree four', 'fivebb2 six'] [0, 2, 5, 0, 5]
+['one two', '  thb1 ree four', 'fivebb2 six']
+[0, 2, 5, 0] [0, 3, 7, 0] [0, 2, 5, 0, 5]
+"---
+
+pre P c ^V3 v:false ['b1', 'bb2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P c ^V3 v:false ['b1', 'bb2']
+post ['one two', '  tb1 hree four', 'fivbb2e six'] [0, 2, 4, 0, 4]
+['one two', '  tb1 hree four', 'fivbb2e six']
+[0, 2, 4, 0] [0, 3, 6, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p c ^V3 v:false ['b1', 'bb2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p c ^V3 v:false ['b1', 'bb2']
+post ['one two', '  thb1 b1 ree four', 'fivebb2bb2 six'] [0, 2, 5, 0, 5]
+['one two', '  thb1 b1 ree four', 'fivebb2bb2 six']
+[0, 2, 5, 0] [0, 3, 10, 0] [0, 2, 5, 0, 5]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P b V v:false ['l1', 'l2']
+post ['one two', 'l1', 'l2', '  three four', 'five six'] [0, 4, 1, 0, 1]
+['one two', 'l1', 'l2', '  three four', 'five six']
+[0, 2, 1, 0] [0, 3, 2, 0] [0, 4, 1, 0, 1]
+"---
+
+pre p c ^V3 v:false ['b1', 'bb2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p c ^V3 v:false ['b1', 'bb2']
+post ['one two', '  thb1 ree four', 'fivebb2 six'] [0, 3, 8, 0, 8]
+['one two', '  thb1 ree four', 'fivebb2 six']
+[0, 2, 5, 0] [0, 3, 7, 0] [0, 3, 8, 0, 8]
+"---
+
+pre p  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p  v v:false ['unn']
+post ['one two', '  thunnree four', 'five six'] [0, 2, 7, 0, 7]
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+pre P  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P  v v:false ['unn']
+post ['one two', '  tunnhree four', 'five six'] [0, 2, 6, 0, 6]
+['one two', '  tunnhree four', 'five six']
+[0, 2, 4, 0] [0, 2, 6, 0] [0, 2, 6, 0, 6]
+"---
+
+pre p b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p b V v:false ['l1', 'l2']
+post ['one two', '  three four', '  l1', '  l2', 'five six'] [0, 3, 3, 0, 3]
+['one two', '  three four', '  l1', '  l2', 'five six']
+[0, 3, 1, 0] [0, 4, 4, 0] [0, 3, 3, 0, 3]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P b V v:false ['l1', 'l2']
+post ['one two', '  l1', '  l2', '  three four', 'five six'] [0, 2, 3, 0, 3]
+['one two', '  l1', '  l2', '  three four', 'five six']
+[0, 2, 1, 0] [0, 3, 4, 0] [0, 2, 3, 0, 3]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P b V v:false ['l1', 'l2']
+post ['one two', '  l1', '  l2', '  three four', 'five six'] [0, 2, 3, 0, 3]
+['one two', '  l1', '  l2', '  three four', 'five six']
+[0, 2, 1, 0] [0, 3, 4, 0] [0, 2, 3, 0, 3]
+"---
+
+pre p a v v:false ['chr']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p a v v:false ['chr']
+post ['one two', '  thchrree four', 'five six'] [0, 2, 7, 0, 7]
+['one two', '  thchrree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p z v v:false []
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+Error in {file}:
+line   13:
+E353: Nothing in register z
+post p z v v:false []
+post ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+Error in {file}:
+line   13:
+E32: No file name
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+Error in {file}:
+line   13:
+E23: No alternate file
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+Error in {file}:
+line   13:
+E35: No previous regular expression
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+Error in {file}:
+line   13:
+E30: No previous command line
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p 0 v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p 0 v v:false ['unn']
+post ['one two', '  thunnree four', 'five six'] [0, 2, 7, 0, 7]
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+pre p 1 v v:false []
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+Error in {file}:
+line   13:
+E353: Nothing in register 1
+post p 1 v v:false []
+post ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p - v v:false []
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+Error in {file}:
+line   13:
+E353: Nothing in register -
+post p - v v:false []
+post ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', '   four', 'five six'] [0, 2, 3, 0, 3]
+post P  v v:true ['unn']
+post ['one two', '  unn four', 'five six'] [0, 2, 5, 0, 5]
+['one two', '  unn four', 'five six']
+[0, 2, 3, 0] [0, 2, 5, 0] [0, 2, 5, 0, 5]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', '   four', 'five six'] [0, 2, 3, 0, 3]
+post P  v v:true ['unn']
+post ['one two', '  unn four', 'five six'] [0, 2, 5, 0, 5]
+['one two', '  unn four', 'five six']
+[0, 2, 3, 0] [0, 2, 5, 0] [0, 2, 5, 0, 5]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', 'five six'] [0, 2, 1, 0, 1]
+post P  v v:true ['unn']
+post ['one two', 'unn', 'five six'] [0, 2, 1, 0, 1]
+['one two', 'unn', 'five six']
+[0, 2, 1, 0] [0, 2, 3, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', 'five six'] [0, 2, 1, 0, 1]
+post P  v v:true ['unn']
+post ['one two', 'unn', 'five six'] [0, 2, 1, 0, 1]
+['one two', 'unn', 'five six']
+[0, 2, 1, 0] [0, 2, 3, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', 'five six'] [0, 2, 1, 0, 1]
+post P  v v:true ['unn']
+post ['one two', 'unn', 'five six'] [0, 2, 1, 0, 1]
+['one two', 'unn', 'five six']
+[0, 2, 1, 0] [0, 2, 3, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', '   four', 'five six'] [0, 2, 3, 0, 3]
+post P  v v:true ['unn']
+post ['one two', '  unn four', 'five six'] [0, 2, 5, 0, 5]
+['one two', '  unn four', 'five six']
+[0, 2, 3, 0] [0, 2, 5, 0] [0, 2, 5, 0, 5]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', '   four', 'five six'] [0, 2, 3, 0, 3]
+post P  v v:true ['unn']
+post ['one two', '  unn four', 'five six'] [0, 2, 5, 0, 5]
+['one two', '  unn four', 'five six']
+[0, 2, 3, 0] [0, 2, 5, 0] [0, 2, 5, 0, 5]
+"---
+
+pre P  v v:true ['unn']
+pre ['one two', '  tee four', 'fivsix'] [0, 2, 4, 0, 4]
+post P  v v:true ['unn']
+post ['one two', '  tunnee four', 'fivunnsix'] [0, 2, 6, 0, 6]
+['one two', '  tunnee four', 'fivunnsix']
+[0, 2, 4, 0] [0, 2, 6, 0] [0, 2, 6, 0, 6]
+"---
+
+pre P b V v:true ['l1', 'l2']
+pre ['one two', '  tee four', 'fivsix'] [0, 2, 4, 0, 4]
+post p b V v:true ['l1', 'l2']
+post ['one two', '  tee four', 'fivsix', 'l1', 'l2'] [0, 4, 1, 0, 1]
+['one two', '  tee four', 'fivsix', 'l1', 'l2']
+[0, 4, 1, 0] [0, 5, 2, 0] [0, 4, 1, 0, 1]
+"---
+
+pre P c ^V3 v:true ['b1', 'bb2']
+pre ['one two', '  tee four', 'fivsix'] [0, 2, 4, 0, 4]
+post P c ^V3 v:true ['b1', 'bb2']
+post ['one two', '  tb1 ee four', 'fivbb2six'] [0, 2, 4, 0, 4]
+['one two', '  tb1 ee four', 'fivbb2six']
+[0, 2, 4, 0] [0, 3, 6, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p  v v:false ['unn']
+post ['one two', '  three four', 'unn', 'five six'] [0, 3, 1, 0, 1]
+['one two', '  three four', 'unn', 'five six']
+[0, 3, 1, 0] [0, 3, 3, 0] [0, 3, 1, 0, 1]
+"---
+
+pre P  v v:false ['unn']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post P  v v:false ['unn']
+post ['one two', 'unn', '  three four', 'five six'] [0, 2, 1, 0, 1]
+['one two', 'unn', '  three four', 'five six']
+[0, 2, 1, 0] [0, 2, 3, 0] [0, 2, 1, 0, 1]
+"---
+
+pre p a v v:false ['chr']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p a v v:false ['chr']
+post ['one two', '  three four', 'chr', 'five six'] [0, 3, 1, 0, 1]
+['one two', '  three four', 'chr', 'five six']
+[0, 3, 1, 0] [0, 3, 3, 0] [0, 3, 1, 0, 1]
+"---
+
+pre p b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p b V v:false ['l1', 'l2']
+post ['one two', '  three four', 'l1', 'l2', 'five six'] [0, 4, 1, 0, 1]
+['one two', '  three four', 'l1', 'l2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 4, 1, 0, 1]
+"---
+
+pre p c ^V3 v:false ['b1', 'bb2']
+pre ['one two', '  three four', 'five six'] [0, 1, 4, 0, 4]
+post p c ^V3 v:false ['b1', 'bb2']
+post ['one two', 'b1', 'bb2', '  three four', 'five six'] [0, 3, 1, 0, 1]
+['one two', 'b1', 'bb2', '  three four', 'five six']
+[0, 2, 1, 0] [0, 3, 3, 0] [0, 3, 1, 0, 1]
+"---
+
+pre P a v v:false ['chr']
+pre ['one two', '  three four', 'five six'] [0, 1, 4, 0, 4]
+post P a v v:false ['chr']
+post ['chr', 'one two', '  three four', 'five six'] [0, 1, 1, 0, 1]
+['chr', 'one two', '  three four', 'five six']
+[0, 1, 1, 0] [0, 1, 3, 0] [0, 1, 1, 0, 1]
+"---
+
+['one two', '  three four', '', 'five six']
+[0, 3, 1, 0] [0, 3, 1, 0] [0, 3, 1, 0, 1]
+"---
+
+pre p z v v:false []
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+Error in {file}:
+line   13:
+E353: Nothing in register z
+post p z v v:false []
+post ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p = v v:false ['xx']
+pre ['one two', '  three four', 'five six'] [0, 3, 4, 0, 4]
+post p = v v:false ['xx']
+post ['one two', '  three four', 'five six', 'xx'] [0, 4, 1, 0, 1]
+['one two', '  three four', 'five six', 'xx']
+[0, 4, 1, 0] [0, 4, 2, 0] [0, 4, 1, 0, 1]
+"---
+
+pre p = v v:false ['e1']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p = v v:false ['e1']
+post ['one two', '  three four', 'e1', 'e2', 'five six'] [0, 4, 1, 0, 1]
+['one two', '  three four', 'e1', 'e2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 4, 1, 0, 1]
+"---
+
+Error in {file}:
+line   13:
+E32: No file name
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+Error in {file}:
+line   13:
+E30: No previous command line
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p = v v:false ['ex']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p = v v:false ['ex']
+post ['one two', '  thexree four', 'five six'] [0, 2, 6, 0, 6]
+['one two', '  thexree four', 'five six']
+[0, 2, 5, 0] [0, 2, 6, 0] [0, 2, 6, 0, 6]
+"---
+
+Error in {file}:
+line   13:
+E78: Unknown mark
+['one two', '  three four', 'five six']
+[0, 0, 0, 0] [0, 0, 0, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}:
+line   13:
+E78: Unknown mark
+['one two', '  three four', 'five six']
+[0, 0, 0, 0] [0, 0, 0, 0] [0, 2, 4, 0, 4]
+"---
+
+pre p = v v:false ['l1']
+pre ['one two', '  three four', 'five six'] [0, 2, 4, 0, 4]
+post p = v v:false ['l1']
+post ['one two', '  three four', 'l1', 'l2', 'five six'] [0, 3, 1, 0, 1]
+['one two', '  three four', 'l1', 'l2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 3, 1, 0, 1]
+"---
+
+pre P a v v:false ['chr']
+pre ['one two', '  three four', 'five six'] [0, 2, 5, 0, 5]
+post P a v v:false ['chr']
+post ['one two', '  thchrree four', 'five six'] [0, 2, 8, 0, 8]
+['one two', '  thchrree four', 'five six']
+[0, 2, 5, 0] [0, 2, 8, 0] [0, 2, 7, 0, 7]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 5, 0, 5]
+post P b V v:false ['l1', 'l2']
+post ['one two', '  l1', '  l2', '  three four', 'five six'] [0, 4, 1, 0, 1]
+['one two', '  l1', '  l2', '  three four', 'five six']
+[0, 2, 5, 0] [0, 4, 1, 0] [0, 4, 1, 0, 1]
+"---
+
+pre P c ^V3 v:false ['b1', 'bb2']
+pre ['one two', '  three four', 'five six'] [0, 2, 5, 0, 5]
+post P c ^V3 v:false ['b1', 'bb2']
+post ['one two', '  thb1 ree four', 'fivebb2 six'] [0, 3, 8, 0, 8]
+['one two', '  thb1 ree four', 'fivebb2 six']
+[0, 2, 5, 0] [0, 3, 8, 0] [0, 3, 7, 0, 7]
+"---
+
+['one two', '  thchrree four', 'five six']
+[0, 2, 5, 0] [0, 2, 8, 0] [0, 2, 7, 0, 7]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 5, 0, 5]
+post P b V v:false ['l1', 'l2']
+post ['one two', 'l1', 'l2', '  three four', 'five six'] [0, 4, 1, 0, 1]
+['one two', 'l1', 'l2', '  three four', 'five six']
+[0, 2, 5, 0] [0, 4, 1, 0] [0, 4, 1, 0, 1]
+"---
+
+pre P b V v:false ['l1', 'l2']
+pre ['one two', '  three four', 'five six'] [0, 2, 5, 0, 5]
+post P b V v:false ['l1', 'l2']
+post ['one two', 'l1', 'l2', '  three four', 'five six'] [0, 4, 1, 0, 1]
+['one two', 'l1', 'l2', '  three four', 'five six']
+[0, 2, 5, 0] [0, 4, 1, 0] [0, 4, 1, 0, 1]
+"---
+
+pre p . v v:false ['xy']
+pre ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+post p . v v:false ['xy']
+post ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+['one txywo', '  txyhree four', 'five six']
+[0, 1, 6, 0] [0, 1, 8, 0] [0, 1, 7, 0, 7]
+"---
+
+pre P . v v:false ['xy']
+pre ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+post P . v v:false ['xy']
+post ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+['one xytwo', '  txyhree four', 'five six']
+[0, 1, 5, 0] [0, 1, 7, 0] [0, 1, 6, 0, 6]
+"---
+
+pre p . v v:false ['xyxy']
+pre ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+post p . v v:false ['xyxy']
+post ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+['one txyxywo', '  txyhree four', 'five six']
+[0, 1, 6, 0] [0, 1, 10, 0] [0, 1, 9, 0, 9]
+"---
+
+pre p . v v:false ['xy']
+pre ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+post p . v v:false ['xy']
+post ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+['one two', 'xy', '  txyhree four', 'five six']
+[0, 2, 1, 0] [0, 2, 3, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P . v v:false ['xy']
+pre ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+post P . v v:false ['xy']
+post ['one two', '  txyhree four', 'five six'] [0, 1, 5, 0, 5]
+['xy', 'one two', '  txyhree four', 'five six']
+[0, 1, 1, 0] [0, 1, 3, 0] [0, 1, 1, 0, 1]
+"---
+
+pre P . v v:true ['xy']
+pre ['one two', '  txyhree four', 'five six'] [0, 1, 7, 0, 7]
+post P . v v:true ['xy']
+post ['one two', '  txyhree four', 'five six'] [0, 1, 7, 0, 7]
+['one xy', '  txyhree four', 'five six']
+[0, 1, 5, 0] [0, 1, 7, 0] [0, 1, 6, 0, 6]
+"---
+
+pre P . v v:true ['xy']
+pre ['  txyhree four', 'five six'] [0, 1, 1, 0, 1]
+post P . v v:true ['xy']
+post ['  txyhree four', 'five six'] [0, 1, 1, 0, 1]
+['xy', '  txyhree four', 'five six']
+[0, 1, 1, 0] [0, 1, 3, 0] [0, 1, 1, 0, 1]
+"---
+
+pre p . v v:false ['xy
+z']
+pre ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+post p . v v:false ['xy
+z']
+post ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+['onexy', 'ztwo', '  txy', '  zhree four', 'five six']
+[0, 1, 4, 0] [0, 2, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P . v v:false ['xy
+z']
+pre ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+post P . v v:false ['xy
+z']
+post ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+['onxy', 'ze two', '  txy', '  zhree four', 'five six']
+[0, 1, 3, 0] [0, 2, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+pre p . v v:false ['xy
+zxy
+z']
+pre ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+post p . v v:false ['xy
+zxy
+z']
+post ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+['onexy', 'zxy', 'ztwo', '  txy', '  zhree four', 'five six']
+[0, 1, 4, 0] [0, 3, 2, 0] [0, 3, 1, 0, 1]
+"---
+
+pre p . v v:false ['xy
+z']
+pre ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+post p . v v:false ['xy
+z']
+post ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+['one two', 'xy', 'z', '  txy', '  zhree four', 'five six']
+[0, 2, 1, 0] [0, 3, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P . v v:false ['xy
+z']
+pre ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+post P . v v:false ['xy
+z']
+post ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+['xy', 'z', 'one two', '  txy', '  zhree four', 'five six']
+[0, 1, 1, 0] [0, 2, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+pre p . v v:true ['xy
+z']
+pre ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+post p . v v:true ['xy
+z']
+post ['one two', '  txy', '  zhree four', 'five six'] [0, 1, 3, 0, 3]
+['xy', 'ztwo', '  txy', '  zhree four', 'five six']
+[0, 1, 1, 0] [0, 2, 2, 0] [0, 2, 1, 0, 1]
+"---
+
+pre P . v v:true ['xy
+z']
+pre ['  txy', '  zhree four', 'five six'] [0, 1, 1, 0, 1]
+post P . v v:true ['xy
+z']
+post ['  txy', '  zhree four', 'five six'] [0, 1, 1, 0, 1]
+['xy', 'z', '  txy', '  zhree four', 'five six']
+[0, 1, 1, 0] [0, 2, 2, 0] [0, 1, 1, 0, 1]
+"---
+
+pre ['unn'] ['one two', '  three four', 'five six']
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+post ['l1', 'l2'] ['one two', '  three four', 'l1', 'l2', 'five six']
+['one two', '  three four', 'l1', 'l2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 3, 1, 0, 1]
+"---
+
+pre
+['one two', '  txyxyhree four', 'five six']
+[0, 2, 6, 0] [0, 2, 8, 0] [0, 2, 7, 0, 7]
+"---
+
+['new']
+['one two', '  thnewree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+['n1', 'n2'] V
+['one two', '  three four', 'n1', 'n2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 3, 1, 0, 1]
+"---
+
+['unn']
+['one two', '  unn four', 'five six']
+[0, 2, 3, 0] [0, 2, 5, 0] [0, 2, 5, 0, 5]
+"---
+
+['one two', '  three four', 'new', 'five six']
+[0, 3, 1, 0] [0, 3, 3, 0] [0, 3, 1, 0, 1]
+"---
+
+Error in {file}:
+line    8:
+E30: No previous command line
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E565: Not allowed to change text or change window
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPost Autocommands for "*":
+E565: Not allowed to change text or change window
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E565: Not allowed to change text or change window
+['one two', '  thhree four', 'five six']
+[0, 2, 5, 0] [0, 2, 5, 0] [0, 2, 5, 0, 5]
+"---
+
+Error in {file}[8]..TextPutPost Autocommands for "*":
+E565: Not allowed to change text or change window
+['one two', '  thunnree four', 'five six']
+[0, 2, 7, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E46: Cannot change read-only variable "v:event.regname"
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E742: Cannot change value of add() argument
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E742: Cannot change value of v:event.new = 1
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*"..{file}[8]..TextPutPre Autocommands for "*":
+E605: Exception not caught: oops
+"---
+
+caught oops
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+Error in {file}[8]..TextPutPost Autocommands for "*":
+bad
+['one two', '  three four', 'chr', 'five six']
+[0, 3, 1, 0] [0, 3, 3, 0] [0, 3, 1, 0, 1]
+"---
+
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E117: Unknown function: nosuch
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+pre 
+Error in {file}[8]..TextPutPre Autocommands for "*":
+E565: Not allowed to change text or change window
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+yank 
+Error in {file}[10]..TextYankPost Autocommands for "*":
+E565: Not allowed to change text or change window
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]
+"---
+
+{}  v:false
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+put [0, 2, 4, 0] [0, 2, 4, 0]
+put [0, 0, 0, 0] [0, 0, 0, 0]
+['one two', '  thunnree four', 'five six']
+[0, 0, 0, 0] [0, 0, 0, 0] [0, 2, 7, 0, 7]
+"---
+
+put [0, 2, 4, 0] [0, 2, 4, 0]
+put [0, 0, 0, 0] [0, 0, 0, 0]
+['one two', '  three four', 'l1', 'l2', 'five six']
+[0, 0, 0, 0] [0, 0, 0, 0] [0, 4, 1, 0, 1]
+"---
+
+put [0, 2, 4, 0] [0, 2, 4, 0]
+put [0, 3, 1, 0] [0, 4, 2, 0]
+['one two', '  three four', 'l1', 'l2', 'five six']
+[0, 3, 1, 0] [0, 4, 2, 0] [0, 3, 1, 0, 1]
+"---
+
+buf 1 
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+['one two', '  thunnree four', 'five six']
+[0, 2, 5, 0] [0, 2, 7, 0] [0, 2, 7, 0, 7]
+"---
+
+post
+['one two', '  thunnunnree four', 'five six']
+[0, 2, 8, 0] [0, 2, 10, 0] [0, 2, 10, 0, 10]
+"---
+
+3 fewer lines; before #1  0 seconds ago
+['']
+[0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 7]
+y
+"---
+
+Error in {file}:
+line   14:
+E21: Cannot make changes, 'modifiable' is off
+line   15:
+E21: Cannot make changes, 'modifiable' is off: put a
+['one two', '  three four', 'five six']
+[0, 2, 4, 0] [0, 2, 4, 0] [0, 2, 4, 0, 4]

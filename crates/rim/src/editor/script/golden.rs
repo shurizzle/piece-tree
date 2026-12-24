@@ -103,6 +103,7 @@ const CWD_CORPORA: &[&str] = &[
     "mksession",
     "mkrc",
     "readmsg",
+    "lockmarks",
 ];
 
 /// The current directory is the process's: the tests that change it take this lock for writing, the ones that read it (a
@@ -374,6 +375,9 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("textformat5", &[]),
     ("virtualedit", &[]),
     ("opfunc", &[]),
+    ("lockmarks", &[]),
+    ("addsub", &[]),
+    ("textput", &[]),
     ("reindent", &[]),
     ("cindent", &[]),
     ("timer", &[]),
@@ -4638,5 +4642,44 @@ fn opfunc_cases_match_neovim() {
         "opfunc",
         include_str!("cases/opfunc.vim"),
         include_str!("cases/opfunc.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn lockmarks_cases_match_neovim() {
+    run(
+        "lockmarks",
+        include_str!("cases/lockmarks.vim"),
+        include_str!("cases/lockmarks.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn textput_cases_match_neovim() {
+    run(
+        "textput",
+        include_str!("cases/textput.vim"),
+        include_str!("cases/textput.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn addsub_cases_match_neovim() {
+    run(
+        "addsub",
+        include_str!("cases/addsub.vim"),
+        include_str!("cases/addsub.golden"),
     );
 }

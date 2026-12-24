@@ -3109,28 +3109,12 @@ impl Editor {
         self.win.col = self.win.col.min(self.line_chars(l2 - 1).saturating_sub(1));
         let name = ea.reg.unwrap_or('"');
         // `do_put` starts with `'[` and `']` on the cursor, whatever follows.
-        let here = self.offset_of((l2 - 1, self.win.col));
-        self.put_off('[', here);
-        self.put_off(']', here);
-        // `get_spec_reg` with `errmsg`: what a register that has no value says.
-        let none = match name {
-            '%' if self.buf.path.is_none() => Some("E32: No file name"),
-            '#' if self
-                .win
-                .alt
-                .and_then(|id| self.buffer(id))
-                .and_then(|b| b.path.as_ref())
-                .is_none() =>
-            {
-                Some("E23: No alternate file")
-            }
-            '/' if self.last_search.is_none() => Some("E35: No previous regular expression"),
-            ':' if self.last_cmdline().is_none() => Some("E30: No previous command line"),
-            _ => None,
-        };
+        let marks = self.put_marks_start();
+        let none = self.spec_reg_error(name);
         if let Some(e) = none {
             return Err(e.into());
         }
+        let after = !bang;
         let reg = match name {
             // Nothing is kept in the black hole: one empty line.
             '_' => Some(Reg {
@@ -3149,6 +3133,7 @@ impl Editor {
                     self.first_line(l);
                     return Ok(());
                 };
+                self.put_dot_events(after, 1, false);
                 let mut stuffed = vec![KeyEvent::from(KeyCode::Char('i'))];
                 stuffed.extend(keys);
                 stuffed.push(KeyCode::Escape.into());
@@ -3159,39 +3144,37 @@ impl Editor {
                 return Ok(());
             }
             '=' => {
-                // The expression is evaluated and its value is the text: a List has a line per item.
-                if let Some(expr) = &ea.expr {
-                    let v = self.eval(expr).map_err(|e| e.to_string())?;
-                    let t = match &v {
-                        crate::editor::script::Value::List(l) => {
-                            let items: Vec<_> = l.borrow().iter().cloned().collect();
-                            let mut t = String::new();
-                            for i in &items {
-                                t.push_str(&self.to_string(i).map_err(|e| e.to_string())?);
-                                t.push('\n');
-                            }
-                            t
-                        }
-                        v => self.to_string(v).map_err(|e| e.to_string())?,
-                    };
-                    self.regs.set_expr(t);
+                // `set_expr_line` of `do_one_cmd` (an empty one keeps the last); `do_put` evaluates it (`get_spec_reg`).
+                if let Some(expr) = ea.expr.as_ref().filter(|e| !e.is_empty()) {
+                    self.regs.expr_line = Some(expr.clone());
                 }
-                self.regs.get('=').cloned()
+                self.reg('=')
             }
-            _ => self.reg(name),
+            _ => {
+                let c = Self::put_contents(ea.reg, self.reg(name).as_ref());
+                self.textput(false, ea.reg, c, after, false);
+                self.reg(name)
+            }
         };
         // An expression that gave nothing puts nothing (`insert_string.data` is NULL).
         if name == '=' && reg.is_none() {
             return Ok(());
         }
+        if name == '=' {
+            let c = Self::put_contents(ea.reg, reg.as_ref());
+            self.textput(false, ea.reg, c, after, false);
+        }
         // A register that was set to an empty string holds one empty line; one never set holds none.
-        let Some(Reg { text, .. }) = reg else {
+        let Some(Reg { text, kind }) = reg else {
             let shown = if ea.reg.is_none() || name == '"' {
                 "\"".to_string()
             } else {
                 super::messages::trans(&name.to_string(), false)
             };
-            return Err(format!("E353: Nothing in register {shown}"));
+            self.error(format!("E353: Nothing in register {shown}"));
+            self.put_marks_end(marks);
+            self.put_post(ea.reg, after, false, None);
+            return Ok(());
         };
         let mut lines: Vec<&str> = text.split('\n').collect();
         // A trailing line break ends the last line (a linewise register, or an expression with one).
@@ -3222,7 +3205,31 @@ impl Editor {
         self.set_dot(start);
         self.first_line(last);
         self.msgmore(lines.len() as i64);
+        self.put_marks_end(marks);
+        if name != '_' {
+            let c = Self::put_contents(ea.reg, Some(&Reg { text, kind }));
+            self.textput(true, ea.reg, c, after, false);
+        }
         Ok(())
+    }
+
+    /// `get_spec_reg` with `errmsg`: what a register that has no value says.
+    pub(super) fn spec_reg_error(&self, name: char) -> Option<&'static str> {
+        match name {
+            '%' if self.buf.path.is_none() => Some("E32: No file name"),
+            '#' if self
+                .win
+                .alt
+                .and_then(|id| self.buffer(id))
+                .and_then(|b| b.path.as_ref())
+                .is_none() =>
+            {
+                Some("E23: No alternate file")
+            }
+            '/' if self.last_search.is_none() => Some("E35: No previous regular expression"),
+            ':' if self.last_cmdline().is_none() => Some("E30: No previous command line"),
+            _ => None,
+        }
     }
 
     /// `ex_mark` (`:k`, `:mark`): a mark on the last line of the range, at its first non-blank; the cursor stays.
@@ -3257,7 +3264,7 @@ impl Editor {
         }
     }
 
-    fn run_keys(&mut self, keys: &[KeyEvent]) {
+    pub(super) fn run_keys(&mut self, keys: &[KeyEvent]) {
         self.run_keys_as(keys, false, true);
     }
 
@@ -3909,6 +3916,9 @@ impl Editor {
         let s = t.slice(0..t.len()).into_owned();
         let lines = t.line_count();
         self.insert_lines(after, &s);
+        // `appended_lines_mark(from, linecnt)`: `'.` is the start of the first line read.
+        let off = self.buf.doc.text().line_to_offset(after);
+        self.set_dot(off);
         // `readfile`: no `U` after adding lines, and the lines read are `'[` to `']`.
         self.u_clearline();
         self.set_op_marks_bytes((after, 0), (after + lines - 1, 0));
@@ -4118,6 +4128,25 @@ impl Editor {
     /// output and error replace them). The new lines are put below the old ones, the marks of the old lines move to them, then the old
     /// lines go, so undo is one step and the cursor ends on the first new line.
     pub(super) fn filter(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
+        // `do_filter` turns `:lockmarks` off while it runs (the marks follow the lines), then puts `'[`/`']` back.
+        let lock = self.scripts.cmod_lockmarks;
+        let orig = (
+            self.buf.marks.get(&'[').copied(),
+            self.buf.marks.get(&']').copied(),
+        );
+        let res = self.unlocked(|e| e.filter_lines(r, arg));
+        if lock {
+            for (m, mk) in [('[', orig.0), (']', orig.1)] {
+                match mk {
+                    Some(mk) => self.buf.marks.insert(m, mk),
+                    None => self.buf.marks.remove(&m),
+                };
+            }
+        }
+        res
+    }
+
+    fn filter_lines(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
         let (a, b) = self.range0(r, false)?;
         let cmd = self.bang_command(arg)?;
         if cmd.is_empty() {
@@ -4157,18 +4186,82 @@ impl Editor {
         }
         self.u_savedel(a + 1, n);
         self.delete_lines(a, b);
+        // `deleted_lines_mark(line1, linecount)`: `'.` is the start of the first filtered line.
+        let off = self
+            .buf
+            .doc
+            .text()
+            .line_to_offset(a.min(self.line_count() - 1));
+        self.set_dot(off);
         self.u_clearline();
         // `'[` is the first new line and `']` the last; with no output both are clamped to a valid line (0.13).
+        // The pipes of `do_filter` set only the lines of `'[`/`']`: their columns stay.
+        let col = |e: &Self, m| {
+            e.buf
+                .marks
+                .get(&m)
+                .map_or(0, |mk: &super::buffers::Mark| mk.col)
+        };
         let (first, last) = if read == 0 {
             let l = a.min(self.line_count() - 1);
-            (l, l)
+            ((l, 0), (l, 0))
         } else {
-            (a, a + read - 1)
+            ((a, col(self, '[')), (a + read - 1, col(self, ']')))
         };
-        self.set_op_marks_bytes((first, 0), (last, 0));
+        self.set_op_marks_bytes(first, last);
         self.first_line(a);
         if n > self.buf.opts.report {
             self.info(format!("{n} lines filtered"));
+        }
+        self.filter_au(super::script::auevents::EVENT_SHELLFILTERPOST);
+        Ok(())
+    }
+
+    /// `do_filter` with `do_in` alone: the lines of the range go to the stdin of `arg` through a pipe; its output is shown.
+    fn write_filter(&mut self, r: Option<&LineRange>, arg: &str) -> Result<(), String> {
+        let (a, b) = self.range0(r, true)?;
+        let cmd = self.bang_command(arg)?;
+        if cmd.is_empty() {
+            return Ok(());
+        }
+        self.prevcmd = Some(cmd.clone());
+        let orig = (
+            self.buf.marks.get(&'[').copied(),
+            self.buf.marks.get(&']').copied(),
+        );
+        // `kShellOptWrite`: only the lines of `'[`/`']` are set, their columns stay.
+        for (m, line) in [('[', a), (']', b)] {
+            let col = self.buf.marks.get(&m).map_or(0, |mk| mk.col);
+            self.buf.marks.insert(
+                m,
+                super::buffers::Mark {
+                    line,
+                    col,
+                    coladd: 0,
+                },
+            );
+        }
+        let mut input = self.lines_text(a, b).into_bytes();
+        input.push(b'\n');
+        let (status, out) = super::script::run_command(&self.shell_argv(&cmd), Some(input));
+        (self.ts.did, self.ts.need) = (false, true);
+        self.vim_vars
+            .borrow_mut()
+            .insert("shell_error".into(), super::script::funcs::int(status));
+        // `msg_putchar('\n')` before the output of the command.
+        let mut text = format!("\n{}", String::from_utf8_lossy(&out.unwrap_or_default()));
+        if status != 0 && self.scripts.emsg_silent == 0 {
+            text.push_str(&format!("\nshell returned {status}"));
+        }
+        self.info(text);
+        // `filterend`: `:lockmarks` puts `'[`/`']` back.
+        if self.scripts.cmod_lockmarks {
+            for (m, mk) in [('[', orig.0), (']', orig.1)] {
+                match mk {
+                    Some(mk) => self.buf.marks.insert(m, mk),
+                    None => self.buf.marks.remove(&m),
+                };
+            }
         }
         self.filter_au(super::script::auevents::EVENT_SHELLFILTERPOST);
         Ok(())
@@ -4762,6 +4855,10 @@ impl Editor {
         bang: &mut bool,
         arg: &str,
     ) -> Result<(), String> {
+        // `ex_write`: `:w !cmd` is `do_bang(1, eap, false, true, false)`.
+        if let Some(cmd) = arg.strip_prefix('!') {
+            return self.write_filter(r, cmd);
+        }
         if self.not_writing() {
             return Err(String::new());
         }
@@ -4845,7 +4942,7 @@ impl Editor {
         } else {
             file.to_string()
         };
-        match self.write_pre(id, &sfname, append, whole, own, *bang) {
+        match self.write_pre(id, &sfname, append, whole, own, *bang, (a, b)) {
             super::script::autocmd::WriteAu::Write => {}
             super::script::autocmd::WriteAu::Done => return Ok(()),
             super::script::autocmd::WriteAu::Fail => return Err(String::new()),

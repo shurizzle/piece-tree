@@ -104,6 +104,10 @@ pub(super) struct Window {
     pub vars: super::script::Vars,
     /// `w_localdir` and `w_prevdir`: the directory of `:lcd` and the one before it.
     pub localdir: Option<String>,
+    /// `w_pcmark`: the previous context mark `''` of the window (`GONE` is lnum 0, not set).
+    pub pcmark: Mark,
+    /// `w_prev_pcmark`: the context mark before it, for `checkpcmark`.
+    pub prev_pcmark: Mark,
     pub prevdir: Option<String>,
     /// `w_wcol`, `w_wrow`: the cell the cursor was in the window the last time Neovim worked it out (`curs_columns`): at a redraw, and
     /// when the window changes its height.
@@ -163,6 +167,17 @@ impl Window {
             winbar_height: 0,
             status_height: 0,
             alt: None,
+            // `win_init_empty`: the context mark on line 1, the previous one not set.
+            pcmark: Mark {
+                line: 0,
+                col: 0,
+                coladd: 0,
+            },
+            prev_pcmark: Mark {
+                line: super::changemarks::GONE,
+                col: 0,
+                coladd: 0,
+            },
             buf,
             line: 0,
             col: 0,
@@ -2826,6 +2841,7 @@ impl Editor {
             (self.win.alist, self.win.arg_idx, self.win.arg_idx_invalid);
         // `win_init`: the local directory of the old window.
         (w.localdir, w.prevdir) = (self.win.localdir.clone(), self.win.prevdir.clone());
+        (w.pcmark, w.prev_pcmark) = (self.win.pcmark, self.win.prev_pcmark);
         // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
         w.scwidth = super::sign::check_scl(&w.opts, 0);
         // `copyFoldingState`.
