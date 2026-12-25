@@ -73,8 +73,8 @@ leaves. Recovery reads the same tree; block 0 carries the fields `swapinfo()` re
   set `swap_exists_action` to `SEA_DIALOG` as Neovim's do: `:edit` (`do_ecmd`), and `:buffer`/`:sbuffer` and their family,
   `:argdo`/`:bufdo` of a buffer not loaded (`Editor::goto_buffer`, `goto_buffer` of `buffer.c`: "Quit" after `:sbuffer`
   closes the new window); `load_current` alone (`bufload()`, API) does not ask.
-- The dialog and what the command writes after it are drawn over the screen as it was (`Editor::frozen`: the windows keep the
-  rows of the last frame while a message is scrolled up). Esc is `SEA_CHOICE_NONE` (a line break, the hit-enter prompt). Under
+- The dialog and what the command writes after it are drawn over the screen as it was (no window is drawn while a command runs: the windows keep the
+  rows of the last frame while a message is scrolled up, `Editor::frozen`). Esc is `SEA_CHOICE_NONE` (a line break, the hit-enter prompt). Under
   `nvim_command()`/`do_cmdline_cmd` (`DOCMD_NOWAIT`, `Scripts::nowait`) nothing holds the hit-enter prompt back
   (`no_wait_return` is 0): each message of a recovery waits for a key where it is written (`Editor::msg_end`), so a UI sees
   `Using swap file` alone first; a typed `:recover`/`:edit` (`Scripts::wait_held`) waits once, at the end.

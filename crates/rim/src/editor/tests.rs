@@ -14,6 +14,11 @@ pub(super) fn ed(s: &str) -> Editor {
 /// Returns false if the editor asked to quit.
 /// A command that waits for a key (`:s///c`) reads the rest of `keys`, as it would read the terminal; then the reader of the test, if any.
 pub(super) fn feed(e: &mut Editor, keys: &str) -> bool {
+    feed_with(e, keys, None)
+}
+
+/// `feed`, with `settle` at `size` between keys as the main loop does when input waits (`Editor::settle`).
+fn feed_with(e: &mut Editor, keys: &str, size: Option<(usize, usize)>) -> bool {
     use std::{cell::RefCell, collections::VecDeque, rc::Rc};
     let queue: Rc<RefCell<VecDeque<KeyEvent>>> = Rc::new(RefCell::new(
         keys.chars()
@@ -45,6 +50,11 @@ pub(super) fn feed(e: &mut Editor, keys: &str) -> bool {
         if !e.key(k) {
             ok = false;
             break;
+        }
+        if let Some((w, h)) = size
+            && !queue.borrow().is_empty()
+        {
+            e.settle(w, h);
         }
     }
     e.key_reader = prev.borrow_mut().take();
@@ -18547,7 +18557,7 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
                     // A UI is attached: a hit-enter prompt waits for its key (`wait_return`), which headless Neovim does not.
                     e.headless = false;
                 }
-                feed(&mut e, &keys);
+                feed_with(&mut e, &keys, (rows.len() == 24).then_some((80, 24)));
                 dirty = true;
                 continue;
             }
@@ -19323,7 +19333,19 @@ fn a_message_that_scrolls_up_has_the_msgsep_row_above_it() {
     );
     // The row is composed when the session first scrolls, which a typed line does before it runs: what the line changes shows from the
     // next line on, or after `:redraw`.
-    let default = Style::Syntax(e.hl_groups.style("MsgSeparator", e.buf.opts.env()).unwrap());
+    // (Both color planes of the group, as a status line's cells.)
+    let both = |e: &Editor| {
+        let env = e.buf.opts.env();
+        let alt = crate::editor::highlight::Env {
+            gui: !env.gui,
+            ..env
+        };
+        Style::Dual(
+            e.hl_groups.style("MsgSeparator", env).unwrap(),
+            e.hl_groups.style("MsgSeparator", alt).unwrap(),
+        )
+    };
+    let default = both(&e);
     let sep = |e: &mut Editor, keys: &str| {
         feed(e, keys);
         let f = e.frame(30, 8);
@@ -19337,7 +19359,7 @@ fn a_message_that_scrolls_up_has_the_msgsep_row_above_it() {
         ),
         (" ".repeat(30), default)
     );
-    let red = Style::Syntax(e.hl_groups.style("MsgSeparator", e.buf.opts.env()).unwrap());
+    let red = both(&e);
     assert_ne!(red, default);
     assert_eq!(sep(&mut e, "\n:echo \"1\\n2\"\n"), ("-".repeat(30), red));
     assert_eq!(

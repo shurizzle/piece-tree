@@ -476,6 +476,17 @@ pub struct Span {
     pub text: String,
 }
 
+/// The rows of the windows of a frame and its 'cursorline' cells (`Frame::cursor_line`, `other_lines`, `no_line`): what stays under a
+/// message that scrolled up.
+pub(super) type FrozenRows = (
+    Vec<Vec<Span>>,
+    Range<usize>,
+    Range<usize>,
+    Range<usize>,
+    Vec<(usize, Range<usize>)>,
+    Vec<(usize, Range<usize>)>,
+);
+
 /// One screen: text rows then the status row, cursor cell and shape.
 pub struct Frame {
     pub rows: Vec<Vec<Span>>,
@@ -1080,10 +1091,21 @@ impl Editor {
 
     /// The `msgsep` item of 'fillchars' and `MsgSeparator`, as `ui_comp_msg_set_pos` composes them now.
     pub(super) fn msgsep(&self) -> (char, Style) {
-        let style = self
-            .hl_groups
-            .style("MsgSeparator", self.buf.opts.env())
-            .map_or(Style::Plain, Style::Syntax);
+        // (Both color planes, as a status line's cells: the same group draws the same attribute.)
+        let env = self.buf.opts.env();
+        let alt = super::highlight::Env {
+            gui: !env.gui,
+            ..env
+        };
+        let style = match self.hl_groups.style("MsgSeparator", env) {
+            Some(a) => Style::Dual(
+                a,
+                self.hl_groups
+                    .style("MsgSeparator", alt)
+                    .unwrap_or_default(),
+            ),
+            None => Style::Plain,
+        };
         (self.fillchar("msgsep", FILL_MSGSEP), style)
     }
 
@@ -4149,6 +4171,7 @@ impl Editor {
     /// and `w_botline` (`normal_redraw` does this after every command, drawn or not). A loop that has input waiting calls this instead
     /// of `frame` and `draw`; the rows are made by the next frame, which the windows do not need to have had in between.
     pub fn settle(&mut self, w: usize, h: usize) {
+        self.rows_stale = Some((w, h));
         // `update_screen` shows `keep_msg` and forgets it, drawn or not: the message stays the last one, the next frame shows it.
         self.show_keep_msg();
         // A key typed on the command line leaves the windows as they are (`getcmdline` makes no `update_topline` or `validate_cursor`):
@@ -4268,6 +4291,25 @@ impl Editor {
     }
 
     /// `frame` once the previews are made.
+    /// `update_screen` ran after each Normal mode command even with keys typed ahead: a command line starts over the windows it drew.
+    /// `settle` stood in for that frame, so the windows are laid out now for the rows a message that scrolls up leaves (`frozen_rows`).
+    pub(super) fn draw_skipped_frame(&mut self) {
+        if let Some((w, h)) = self.rows_stale {
+            // (`update_screen` leaves `keep_msg` to `normal_redraw`.)
+            let _ = self.screen_update(w, h);
+        }
+    }
+
+    /// `update_screen` in the middle of a command: the frame is made for the windows it draws, `keep_msg` is left to `normal_redraw`.
+    pub(super) fn screen_update(&mut self, w: usize, h: usize) -> Frame {
+        let keep = self.keep_msg.take();
+        self.update_screen = true;
+        let f = self.frame(w, h);
+        self.update_screen = false;
+        self.keep_msg = keep;
+        f
+    }
+
     pub(super) fn frame_now(&mut self, w: usize, h: usize) -> Frame {
         // 'incsearch': the first redraw of a search line typed at a hit-enter prompt takes the messages above it away (`skip_redraw`).
         if self.msgs.under && self.buf.opts.incsearch && matches!(self.mode, Mode::Search(_)) {
@@ -4283,6 +4325,7 @@ impl Editor {
         if self.diffg.need_redraw {
             self.diff_redraw(true);
         }
+        self.rows_stale = None;
         let base_seq = self.frame_seq;
         self.frame_seq += 1;
         let seq = self.frame_seq;
@@ -4858,11 +4901,8 @@ impl Editor {
             self.cursor_cell = at;
             (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
         }
-        // A message taller than 'cmdheight' (`msg_scrolled`, the condition of the hit-enter prompt below) written while the screen is
-        // not redrawn (`do_dialog` of the ATTENTION prompt and what follows it in the command): the windows keep the rows the last
-        // frame gave them.
-        // shortcut: only after an ATTENTION prompt, Neovim does not redraw under any message that scrolled up until its hit-enter
-        // prompt is answered; when the rest of the messages wait in the middle of a command as Neovim's do.
+        // A message taller than 'cmdheight' (`msg_scrolled`, the condition of the hit-enter prompt below) written by a command line:
+        // nothing redraws the windows until the prompt is answered, they keep the rows the last frame gave them (`frozen`).
         let cmd_mode = matches!(
             self.mode,
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm
@@ -4871,17 +4911,27 @@ impl Editor {
         if !scrolled_up {
             self.frozen = false;
         }
+        // A frame drawn while a command runs (a prompt or dialog waiting for a key) has the windows of the last `update_screen`.
+        let hold = self.frozen || self.scripts.depth > 0 && !self.update_screen;
+        // (With the 'cursorline' cells of that frame.)
         match &self.frozen_rows {
-            Some(old) if self.frozen && old.len() == rows.len() => {
-                rows.clone_from(old);
-                (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
-                (other_lines, no_line) = (Vec::new(), Vec::new());
+            Some(old) if hold && old.0.len() == rows.len() => {
+                rows.clone_from(&old.0);
+                (cursor_rows, cursor_cols, cursor_cols_rest) =
+                    (old.1.clone(), old.2.clone(), old.3.clone());
+                (other_lines, no_line) = (old.4.clone(), old.5.clone());
             }
-            _ if self.frozen => {}
-            _ => self
-                .frozen_rows
-                .get_or_insert_with(Vec::new)
-                .clone_from(&rows),
+            _ if hold => {}
+            _ => {
+                self.frozen_rows = Some((
+                    rows.clone(),
+                    cursor_rows.clone(),
+                    cursor_cols.clone(),
+                    cursor_cols_rest.clone(),
+                    other_lines.clone(),
+                    no_line.clone(),
+                ))
+            }
         }
         let input = match &self.mode {
             // The lines of a here document have no `:` (`getexline` with no first character).

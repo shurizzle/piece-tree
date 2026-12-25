@@ -79,6 +79,38 @@ for ch in ["", "set cmdheight=2", "set cmdheight=3"]:
     for c in WRITES:
         CASES.append(['"cwd', "set termguicolors", "call setline(1, ['alpha', 'beta'])"] + ([ch] if ch else []) + [f'"key :{c}<CR>'])
 
+# A command line typed at a hit-enter prompt (`wait_return` with `:`: `skip_redraw`, `cmdline_row = msg_row`): below the messages; when
+# it writes nothing `update_screen` takes them away (`msg_scrolled` cleared), else they stay and the prompt comes again.
+TYPED = [
+    ['echo "a\\nb"', 'let x = 1'],
+    ['echo "a\\nb"', 'echo "c"'],
+    ['echo "a\\nb"', 'echo "c\\nd"'],
+    ['echo "a\\nb"', 'call setline(1, "z")'],
+    [f'echo {X90}', 'let x = 1'],
+    [f'echo {X90}', f'let x = {X90}'],
+    ['echo "a\\nb"', 'let x = 1', 'echo "c\\nd"'],
+]
+for t in TYPED:
+    CASES.append(["set termguicolors", "call setline(1, ['alpha', 'beta'])"] + [f'"key :{c}<CR>' for c in t])
+# The windows under messages that scrolled up show the last frame (`update_screen` is not called while a command line runs): a change
+# of the buffer, of the window, of the cursor, and what `:redraw` drew in the middle of the line.
+FROZEN = [
+    ['call setline(1, "x") | echo "a\\nb"'],
+    ['split | echo "a\\nb"'],
+    ['vsplit | echo "a\\nb"'],
+    ['split', 'wincmd j | echo "a\\nb"'],
+    ['split', 'wincmd j | call setline(1, "x") | echo "a\\nb"'],
+    ['enew | echo "a\\nb"'],
+    ['2 | echo "a\\nb"'],
+    ['normal! j | echo "a\\nb"'],
+    ['call setline(1, "x") | redraw | echo "a\\nb"'],
+    ['echo "a" | call setline(1, "x") | redraw | echo "b\\nc"'],
+    ['split | redraw | call setline(1, "x") | echo "a\\nb"'],
+    ['2 | redraw | 1 | echo "a\\nb"'],
+]
+for f in FROZEN:
+    CASES.append(["set termguicolors", "set number relativenumber cursorline", "call setline(1, ['alpha', 'beta', 'gamma'])"] + [f'"key :{c}<CR>' for c in f])
+
 
 def run(lines):
     actions = [("key", l[len('"key '):]) for l in lines if l.startswith('"key ')]
@@ -101,7 +133,12 @@ def job(lines):
 
 
 if __name__ == "__main__":
+    # Append only: the cases recorded already stay as they are, the new ones go at the end.
+    have = set()
+    if os.path.exists(sys.argv[1]):
+        have = {l.split("\t", 1)[0] for l in open(sys.argv[1])}
+    todo = [c for c in CASES if "¦".join(V.esc(x) for x in c) not in have]
     with ThreadPoolExecutor(6) as ex:
-        res = [r for r in ex.map(job, CASES) if r]
-    open(sys.argv[1], "w").write("".join("\t".join(["¦".join(V.esc(x) for x in l), "¦".join(V.esc(x) for x in rows)]) + "\n" for l, rows in res))
-    print(len(res), "of", len(CASES))
+        res = [r for r in ex.map(job, todo) if r]
+    open(sys.argv[1], "a").write("".join("\t".join(["¦".join(V.esc(x) for x in l), "¦".join(V.esc(x) for x in rows)]) + "\n" for l, rows in res))
+    print(len(res), "of", len(todo), "new")

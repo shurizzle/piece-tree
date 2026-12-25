@@ -169,6 +169,9 @@ pub(super) struct Messages {
     /// A command line is typed below the messages of a hit-enter prompt (`wait_return` with `:`: `cmdline_row = msg_row`,
     /// `skip_redraw`): they stay above it, and what it writes goes below them.
     pub under: bool,
+    /// The `seq` of the message when that command line started: if it wrote none, `update_screen` takes the messages away
+    /// (`msg_scrolled` is cleared, `need_wait_return` was never set).
+    pub under_seq: u64,
     /// An empty `:echo` started a row and wrote nothing on it (`msg_didout` off): the next message goes on that row.
     pub open_row: bool,
     /// `need_wait_return` of `msg_check`: a message of this command line ran into the shown command, then the row was given to a command
@@ -2376,6 +2379,8 @@ impl Editor {
                 if list.is_empty() {
                     return Ok(());
                 }
+                // (A message was written: one typed at a hit-enter prompt keeps it.)
+                self.msgs.seq += 1;
                 // Shown, not recorded again; each entry in its own colors. `ex_messages` writes an entry per `msg_multihl`
                 // (`msg_start` and `msg_multiline` with `got_int` checked): `q` leaves the line breaks of the rest in a redirection.
                 if self.msgs.scroll && self.msgs.didout

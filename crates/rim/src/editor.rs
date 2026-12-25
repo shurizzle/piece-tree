@@ -878,9 +878,13 @@ pub struct Editor {
     intro_colon: bool,
     /// The rows of the windows of the last frame no message scrolled up: `update_screen` is not called while one did
     /// (`msg_scrolled`), the windows show these under it.
-    frozen_rows: Option<Vec<Vec<render::Span>>>,
-    /// The screen is not redrawn under the messages (the ATTENTION prompt), until a frame has no message that scrolled up.
+    frozen_rows: Option<render::FrozenRows>,
+    /// The screen is not redrawn under the messages that scrolled up while a command line ran, until a frame has none.
     pub(super) frozen: bool,
+    /// `settle` stood in for a frame after the last one, at this screen size: `frozen_rows` are older than the screen Neovim would show.
+    pub(super) rows_stale: Option<(usize, usize)>,
+    /// The frame is the `update_screen` of `:redraw` or of the command line starting: its windows are drawn though a command runs.
+    pub(super) update_screen: bool,
     /// `exiting`: a command that quits the editor runs (`:wq`, `:x` in the last window, `:wqall`): the file messages of its
     /// writes scroll instead of overwriting each other.
     pub(super) exiting: bool,
@@ -1450,6 +1454,8 @@ impl Editor {
             still_may_intro: false,
             frozen_rows: None,
             frozen: false,
+            rows_stale: None,
+            update_screen: false,
             exiting: false,
             intro_colon: false,
             u_oldcount: 0,
@@ -3281,6 +3287,7 @@ impl Editor {
                     self.msgs.didout,
                     self.msgs.under,
                 ) = (false, None, true, true);
+                self.msgs.under_seq = self.msgs.seq;
             } else {
                 self.msgs.clear();
                 self.msgs.scrolled = false;
@@ -3397,7 +3404,9 @@ impl Editor {
                 // `:` at `-- More --` waits in the typeahead: its command line is typed below the message (just ended).
             } else {
                 self.msgs.under = false;
-                if !self.msgs.hit_enter && self.msgs.wait != Some(self.msgs.seq) {
+                if self.msgs.seq == self.msgs.under_seq
+                    || !self.msgs.hit_enter && self.msgs.wait != Some(self.msgs.seq)
+                {
                     self.msgs.clear();
                     self.msgs.scrolled = false;
                     self.cmdline_left = None;

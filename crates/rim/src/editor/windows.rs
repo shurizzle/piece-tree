@@ -1813,15 +1813,13 @@ impl Editor {
         // (`update_screen` does not work `w_botline` out: the field as it is, a scroll may have approximated it, is what `win_update`
         // compares with; `window_layout` does the rest.)
         // No terminal to draw on (a script run headless): the screen is made in memory, for `screenstring()` and `screenattr()`.
+        // With one the frame is drawn when the command is over, but a message that scrolls up after this keeps the windows as they are now.
+        let f = self.screen_update(self.cols, self.term_rows);
         if self.headless {
             let size = (self.cols as u16, self.term_rows as u16);
             if self.shown.size != size {
                 self.shown.reset(size);
             }
-            // (`update_screen` leaves `keep_msg` to `normal_redraw`, after the command.)
-            let keep = self.keep_msg.take();
-            let f = self.frame(self.cols, self.term_rows);
-            self.keep_msg = keep;
             let _ = super::render::draw(&f, &mut self.shown, &mut std::io::sink());
         }
     }

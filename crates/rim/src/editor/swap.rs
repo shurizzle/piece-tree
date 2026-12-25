@@ -1245,8 +1245,6 @@ impl Editor {
                                 );
                                 (doc, self.win.line, self.win.col, self.win.top)
                             });
-                            // The dialog and what the command writes after it are drawn over the screen as it was.
-                            self.frozen = true;
                             choice = super::script::inputfuncs::do_dialog(
                                 self,
                                 &format!("{msg}Swap file \"{fhname}\" already exists!"),

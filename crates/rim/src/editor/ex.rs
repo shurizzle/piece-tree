@@ -2849,9 +2849,21 @@ impl Editor {
     fn may_print(&mut self, flags: u8) {
         if flags != 0 && !self.message_filtered(&self.buf.doc.text().line(self.win.line)) {
             let l = self.win.line;
-            let text = self.print_line(l, flags & EXFLAG_NR != 0, flags & EXFLAG_LIST != 0);
-            self.info_puts(text);
+            self.print_out(l, flags & EXFLAG_NR != 0, flags & EXFLAG_LIST != 0);
         }
+    }
+
+    /// `print_line`: line `l` shown as a message, its number in `LineNr` (`msg_puts_hl(numbuf, HLF_N + 1)`).
+    fn print_out(&mut self, l: usize, number: bool, list: bool) {
+        let text = self.print_line(l, number, list);
+        if self.buf.opts.number || number {
+            // (`number_width` digits and a space, as `print_line` writes them.)
+            let n = self.line_count().to_string().len().max(3) + 1;
+            if self.scripts.msg_silent == 0 {
+                self.msgs.pending = vec![(0, 0..n, super::messages::MsgHl::Name("LineNr"))];
+            }
+        }
+        self.info_puts(text);
     }
 
     /// `print_line`: the text of 0-based line `l` as `:print` shows it, with its number when `number`.
@@ -3130,12 +3142,11 @@ impl Editor {
             if self.message_filtered(&self.buf.doc.text().line(l)) {
                 continue;
             }
-            let text = self.print_line(
+            self.print_out(
                 l,
                 how == Print::Number || ea.flags & EXFLAG_NR != 0,
                 how == Print::List || ea.flags & EXFLAG_LIST != 0,
             );
-            self.info_puts(text);
         }
         self.set_jump();
         self.line_wanted_col(b);
