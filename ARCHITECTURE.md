@@ -66,7 +66,7 @@ rim (TUI)  ──uses──▶  Document  ──owns──▶  undo tree of Text
 | `Node`/`Tree` | balanced ordering of pieces, subtree totals (`len`, `lf`, `height`) | immutable, shared via `Arc` |
 | `Text` | public API: byte offsets, lines, slices, chunks; holds the current add chunk | immutable value, `Clone` is O(1) |
 | `Document` | undo tree, groups, edit log, output line ending, writing | mutable wrapper |
-| `rim` | buffers, windows, cursor, rendering, keys, file I/O (`:w` on a thread from a `Text` snapshot) | application |
+| `rim` | buffers, windows, cursor, rendering, keys, file I/O (`:w` synchronous, as in Neovim) | application |
 
 ## Core invariants
 

@@ -1800,9 +1800,9 @@ pub(super) fn set_env(name: &str, value: Option<&str>) -> Res<()> {
     if name.is_empty() || name.contains(['=', '\0']) || value.is_some_and(|v| v.contains('\0')) {
         return Err("E474: Invalid argument".into());
     }
-    // SAFETY: changing the environment is unsound only while another thread reads it. The one other
-    // thread rim starts is the background save (`ex::write_atomic`), which opens files by path and
-    // never reads the environment; the name and value hold no `=` or NUL, the other panics of std.
+    // SAFETY: changing the environment is unsound only while another thread reads it. The other
+    // threads rim starts (the tty reader, the poll threads of jobs) only read and poll their fds and
+    // never read the environment; the name and value hold no `=` or NUL, the other panics of std.
     unsafe {
         match value {
             Some(v) => std::env::set_var(name, v),

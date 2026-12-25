@@ -1789,9 +1789,12 @@ impl Editor {
         // The screen is composed again: so is the separator row, with the 'fillchars' of now.
         self.msgs.sep = None;
         // `update_screen` with `msg_scrolled`: the rows a message scrolled up are drawn over and the command line is cleared.
-        if self.msgs.text().contains('\n') {
+        if self.msg_scrolled() {
             self.msgs.clear();
             self.msgs.scrolled = false;
+        } else {
+            // The rows stay on the screen; `msg_row` is still the last of them, where the next message of the command goes.
+            self.msgs.row_kept = true;
         }
         // `ex_redraw`: `need_wait_return = false`, the message left on the row asks for no prompt.
         self.msgs.no_wait = Some(self.msgs.seq);

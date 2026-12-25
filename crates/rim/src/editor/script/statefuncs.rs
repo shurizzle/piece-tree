@@ -45,7 +45,8 @@ pub(super) fn f_state(e: &mut Editor, a: &[Value]) -> Value {
     for _ in 0..e.scripts.callback_depth.min(3) {
         add('c', true);
     }
-    add('s', e.msgs.scrolled);
+    // `msg_scrolled > 0`: the messages scrolled the screen up.
+    add('s', e.msg_scrolled());
     string(out)
 }
 

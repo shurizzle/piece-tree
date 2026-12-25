@@ -184,6 +184,15 @@ pub(super) struct Messages {
     pub hint: bool,
     /// The message does not fit one row: the next key only dismisses it (vim's hit-enter prompt).
     pub hit_enter: bool,
+    /// `State == MODE_HITRETURN`: the main loop decided the hit-enter prompt (`check_wait_return`) and it waits for its key, so
+    /// `mode()` of a timer or job callback gives `r`. A message written in the middle of a command does not set it.
+    pub waiting: bool,
+    /// `Columns` and `p_ch` as the editor last told them (`Editor::msg_geom`): what `msg_puts_display` scrolls by.
+    pub cols: usize,
+    /// `:redraw` left the message on the rows it did not scroll: the next one of the command (`msg_scroll` on, `msg_didout` off) is
+    /// written over its last row (`msg_row`), the rows above it stay.
+    pub row_kept: bool,
+    pub ch: usize,
     /// The separator row of the message session, composed when it first scrolled (`ui_comp_msg_set_pos` with `!msg_was_scrolled`): later
     /// scrolls move the row, they do not draw it again. A typed command line scrolls it before it runs, so a 'fillchars' or
     /// `MsgSeparator` it changes shows only after a redraw.
@@ -410,6 +419,14 @@ impl Messages {
     }
 
     pub fn show_as(&mut self, level: Level, text: String, history: Option<String>, keep: usize) {
+        if std::mem::take(&mut self.row_kept) && self.scroll && !self.didout {
+            self.overwrite_row();
+            // (`msg_clr_eos`: an empty message only clears that row.)
+            if text.is_empty() && self.cur.is_some() {
+                self.seq += 1;
+                return;
+            }
+        }
         self.area_plain = false;
         // `msg_start` with `msg_scroll`: a message after another one starts on the next row, and keeps its
         // own colour.
@@ -474,11 +491,12 @@ impl Messages {
         if !self.scroll {
             (self.more_end, self.more_at) = (false, None);
         }
-        self.hit_enter = text.contains('\n');
+        // `msg_puts_display`: the rows past the message area scroll the screen up and set `need_wait_return`.
+        self.hit_enter = self.scrolls(&text);
         if self.hit_enter {
             self.last_rows = Some((own, text.clone(), self.marks.clone()));
         }
-        self.scrolled |= joined || self.hit_enter;
+        self.scrolled |= self.hit_enter;
         if let Some(h) = history.filter(|h| !h.is_empty()) {
             self.history
                 .push_back((own, h, std::mem::take(&mut self.hist_hl)));
@@ -530,8 +548,13 @@ impl Messages {
     pub fn end_questions(&mut self) {
         if let Some((cur, levels, marks, didout)) = self.question.take() {
             (self.cur, self.levels, self.marks, self.didout) = (cur, levels, marks, didout);
-            self.hit_enter = self.text().contains('\n');
+            self.hit_enter = self.scrolls(self.text());
         }
+    }
+
+    /// `msg_scrolled`: `text` needs more rows than the message area ('cmdheight', one row with 0) at the width of the screen.
+    pub fn scrolls(&self, text: &str) -> bool {
+        super::render::msg_rows(text, self.cols) > self.ch.max(1)
     }
 
     /// The startup hint: shown, not remembered.
@@ -672,7 +695,7 @@ impl Messages {
                 }
             }));
             let joined = format!("{}{text}", self.text());
-            self.hit_enter = joined.contains('\n');
+            self.hit_enter = self.scrolls(&joined);
             self.scrolled |= self.hit_enter;
             self.seq += 1;
             self.levels
@@ -684,12 +707,39 @@ impl Messages {
         // (With 'cmdheight' 0 no `msg_start` scrolled a row in: the text goes to the row under the screen.)
     }
 
+    /// `overwrite_row` for the messages of a write: before anything scrolled (`compute_cmdrow`: `msg_scrolled` 0),
+    /// `cmdline_row` is the top of the command-line area, so the whole message goes.
+    pub fn overwrite_from_cmdline_row(&mut self) {
+        if self.scrolled {
+            self.overwrite_row();
+        } else if self.cur.take().is_some() {
+            self.levels.clear();
+            self.marks.clear();
+            self.didout = false;
+        }
+    }
+
     /// `msg_start` with `msg_scroll` off: the next message is written over the row the last one is on (`msg_row = cmdline_row`,
     /// `msg_col = 0`); the rows above it stay.
     pub fn overwrite_row(&mut self) {
-        let Some((level, text)) = self.cur.take() else {
+        let Some((level, mut text)) = self.cur.take() else {
             return;
         };
+        // A last line wrapped over more rows keeps the ones above its last row: they end where that row starts.
+        let from = text.rfind('\n').map_or(0, |i| i + 1);
+        let cut = super::render::last_row_start(&text[from..], self.cols.max(1));
+        if cut > 0 {
+            let line = text[..from].matches('\n').count();
+            for m in self.marks.iter_mut().filter(|m| m.0 == line) {
+                m.1 = m.1.start.min(cut)..m.1.end.min(cut);
+            }
+            self.marks.retain(|m| m.0 != line || !m.1.is_empty());
+            text.truncate(from + cut);
+            text.push('\n');
+            let lv = self.levels.get(line).copied().unwrap_or(level);
+            self.levels.truncate(line + 1);
+            self.levels.push(lv);
+        }
         match text.rfind('\n') {
             None => {
                 self.levels.clear();
@@ -731,6 +781,7 @@ impl Messages {
         self.nl_open = false;
         self.didout = false;
         self.open_row = false;
+        self.row_kept = false;
         self.cleared += 1;
         self.hint = false;
         self.levels.clear();
@@ -769,7 +820,7 @@ impl Messages {
                 .extend(std::iter::repeat_n(Level::Info, more.split('\n').count()));
         }
         self.seq += 1;
-        self.hit_enter = self.text().contains('\n');
+        self.hit_enter = self.scrolls(self.text());
     }
 
     pub fn text(&self) -> &str {
@@ -918,7 +969,7 @@ impl Editor {
         if self.headless
             || self.scripts.wait_held
             || self.scripts.msg_silent > 0
-            || !self.msgs.text().contains('\n')
+            || !self.msgs.scrolled
             || self.key_reader.is_none()
         {
             return;
@@ -968,8 +1019,15 @@ impl Editor {
         self.capture_msg(&format!("\"{name}\" "), read);
         // `readfile` turns `msg_scroll` off for its file messages ('shortmess' `o`), `filemess` too ('shortmess' `O`): each one is
         // written over the row of the one before.
+        // `buf_write` turns `msg_scroll` off for a write ('shortmess' `o`), `filemess` too (`O`); not while the editor exits.
+        let o = &self.buf.opts;
+        let write_over = !self.exiting
+            && (o.shortmess('o')
+                || (o.shortmess('O') && self.scripts.listdo_overwrite == 0 && o.verbose == 0));
         if read && self.msg_overwrites_file_message() {
             self.msgs.overwrite_row();
+        } else if !read && write_over {
+            self.msgs.overwrite_from_cmdline_row();
         }
         let keep = self.buf.opts.msg_history;
         self.msgs.show(Level::Info, screen, keep);
@@ -2328,13 +2386,13 @@ impl Editor {
                     self.msgs.levels = levels;
                     self.msgs.marks = marks;
                     self.msgs.cur = Some((Level::Info, list.clone()));
-                    self.msgs.hit_enter = list.contains('\n');
+                    self.msgs.hit_enter = self.msgs.scrolls(&list);
                     return Ok(());
                 }
                 self.msgs.levels = levels;
                 self.msgs.marks = marks;
                 self.msgs.cur = Some((Level::Info, list.clone()));
-                self.msgs.hit_enter = list.contains('\n');
+                self.msgs.hit_enter = self.msgs.scrolls(&list);
                 self.more_pause_paged(0, AfterQ::Newlines);
                 Ok(())
             }

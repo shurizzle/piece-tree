@@ -663,8 +663,6 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
                 e.command(&format!("source {}", path.display()));
             }
         }
-        // A write runs on a thread: it ends before the directory of the case goes.
-        e.wait_saves();
         let mut got = e
             .msgs
             .redir

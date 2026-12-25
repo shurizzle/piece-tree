@@ -388,37 +388,12 @@ fn quit_commands() {
     assert!(!feed(&mut e, ":q!\n"));
     // The save target does not exist: write-and-quit stays open.
     let mut e = run("a", "x:wq\n");
-    assert!(e.msg().starts_with("Save failed"));
+    // `filemess` of `buf_write` (the file message scrolls while exiting), then `E212` below it.
+    assert_eq!(
+        e.msg(),
+        "\"/nonexistent/rim-test\"\nE212: Can't open file for writing: no such file or directory"
+    );
     assert!(feed(&mut e, ":x\n:w\n"));
-}
-
-#[cfg_attr(
-    miri,
-    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
-)]
-#[test]
-fn a_write_that_ends_wakes_the_loop_and_poll_saves_takes_it() {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    let dir = env_dir();
-    let path = dir.join("wake.txt");
-    let woken = std::sync::Arc::new(AtomicUsize::new(0));
-    let mut e = Editor::new(Document::new("a"), path.clone());
-    let w = std::sync::Arc::clone(&woken);
-    e.set_waker(std::sync::Arc::new(move || {
-        w.fetch_add(1, Ordering::AcqRel);
-    }));
-    feed(&mut e, "x:w\n");
-    // The thread says it is done, then wakes the loop: nothing polls.
-    let start = std::time::Instant::now();
-    while woken.load(Ordering::Acquire) == 0 && start.elapsed() < std::time::Duration::from_secs(10)
-    {
-        std::thread::sleep(std::time::Duration::from_millis(1));
-    }
-    assert_eq!(woken.load(Ordering::Acquire), 1);
-    // No `assert!(e.saving())`: a write that ends before the `poll_saves` at the end of the key is already taken there.
-    e.poll_saves();
-    assert!(!e.saving() && !e.is_dirty());
-    fs::remove_dir_all(dir).unwrap();
 }
 
 #[cfg_attr(
@@ -434,7 +409,6 @@ fn save_writes_and_cleans() {
     assert_eq!(fs::read_to_string(&path).unwrap(), "b\n");
     let mut e = Editor::new(Document::new("a"), path.clone());
     feed(&mut e, "x:w\n");
-    assert!(e.wait_saves());
     assert!(!e.is_dirty());
     assert!(!feed(&mut e, ":q\n"));
     fs::remove_dir_all(dir).unwrap();
@@ -892,7 +866,6 @@ fn write_asks_when_the_file_changed_since_it_was_read() {
         fs::write(&path, "other\n").unwrap();
         set_time(1_600_000_100);
         feed(&mut e, &format!(":call feedkeys(\"{keys}\", 't') | w\n"));
-        e.wait_saves();
         assert_eq!(
             fs::read_to_string(&path).unwrap() == "ne\n",
             written,
@@ -908,7 +881,6 @@ fn write_asks_when_the_file_changed_since_it_was_read() {
         fs::write(&path, "other\n").unwrap();
         set_time(1_600_000_200);
         feed(&mut e, "x:w!\n");
-        e.wait_saves();
         assert_eq!(fs::read_to_string(&path).unwrap(), "e\n", "{keys:?}");
     }
     fs::remove_dir_all(&dir).unwrap();
@@ -977,7 +949,6 @@ fn save_keeps_permissions_and_symlinks() {
     symlink(&path, &link).unwrap();
     let mut e = Editor::open(link.clone()).unwrap();
     feed(&mut e, "rb:w\n");
-    assert!(e.wait_saves());
     assert_eq!(
         e.msg(),
         format!(
@@ -4017,18 +3988,12 @@ fn ex_read_write_saveas() {
     feed(&mut e, &format!(":2,3w {}\n", out.display()));
     assert_eq!(fs::read_to_string(&out).unwrap(), "b\nc\n");
     feed(&mut e, &format!(":1w {}\n", out.display()));
-    // (Typed at the hit-enter prompt of the message before: that one stays above, `wait_return` with `:`.)
-    let written = format!("\"{0}\"\n\"{0}\" [New] 2L, 4B written", out.display());
-    assert_eq!(
-        e.msg(),
-        format!("{written}\nE13: File exists (add ! to override)")
-    );
+    // The written message of `:2,3w` is one row over its file message ('shortmess' `o`): no prompt, a new command line clears it.
+    assert_eq!(e.msg(), "E13: File exists (add ! to override)");
     feed(&mut e, &format!(":1w! {}\n", out.display()));
     assert_eq!(fs::read_to_string(&out).unwrap(), "a\n");
     feed(&mut e, &format!(":w >> {}\n", out.display()));
     assert_eq!(fs::read_to_string(&out).unwrap(), "a\na\nb\nc\n");
-    // (Enter answers the prompt of the messages of the writes.)
-    feed(&mut e, "\n");
     feed(&mut e, ":2w\n");
     assert_eq!(e.msg(), "E140: Use ! to write partial buffer");
     feed(&mut e, ":2w!\n");
@@ -4383,22 +4348,19 @@ fn modified_flag_after_write_and_reload_matches_neovim() {
     let mut e = Editor::open(path.clone()).unwrap();
     // A write clears the flag and every header: undoing the change makes the buffer modified, redoing it clears it again.
     feed(&mut e, "jjx:w\n");
-    assert!(e.wait_saves());
     assert!(!e.is_dirty());
     feed(&mut e, "u");
     assert_eq!((text(&e).lines().nth(2), e.is_dirty()), (Some("l3"), true));
     feed(&mut e, "\x12");
     assert_eq!((text(&e).lines().nth(2), e.is_dirty()), (Some("3"), false));
-    // The steps made while the write runs count from the write: undoing the first of them is back to what was written.
+    // The steps made after the write count from it: undoing the first of them is back to what was written.
     feed(&mut e, "x:w\nix\x1bu");
     assert!(!e.is_dirty(), "undone to the text of the write");
     feed(&mut e, "u");
     assert!(e.is_dirty());
     feed(&mut e, "\x12\x12");
     assert!(e.is_dirty());
-    assert!(e.wait_saves());
     feed(&mut e, ":w\n");
-    assert!(e.wait_saves());
     assert!(!e.is_dirty());
     // A reload is an undo step, and undoing it modifies the buffer; the cursor goes to the first line that differs.
     feed(&mut e, "2Gx4G:e!\n");
@@ -4457,23 +4419,21 @@ fn modified_flag_after_write_and_reload_matches_neovim() {
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
 )]
 #[test]
-fn background_save_writes_the_snapshot() {
+fn a_write_then_edits_keep_the_buffer_modified() {
     // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
     let _cwd = super::script::golden::CWD_LOCK.read();
-    let dir = temp_dir("bgsave");
+    let dir = temp_dir("writeedit");
     let (path, other) = (dir.join("f.txt"), dir.join("g.txt"));
     let mut e = Editor::new(Document::new("a"), path.clone());
     feed(&mut e, "rb:w\nic\x1b");
-    assert!(e.wait_saves());
-    assert!(!e.saving());
     assert_eq!(
         fs::read_to_string(&path).unwrap(),
         "b\n",
-        "the version of `:w`, not the later edit"
+        "the text of `:w`, not the later edit"
     );
     assert!(
         e.is_dirty(),
-        "edits made during the write keep the buffer modified"
+        "edits made after the write keep the buffer modified"
     );
     // `:wqa` writes every modified buffer, then quits.
     feed(&mut e, &format!(":e {}\nix\x1b", other.display()));
@@ -4512,30 +4472,30 @@ fn reload_clamps_a_parked_window_cursor() {
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
 )]
 #[test]
-fn saves_waited_for_and_their_messages() {
+fn writes_and_their_messages() {
     // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
     let _cwd = super::script::golden::CWD_LOCK.read();
-    let dir = short_temp_dir("savewait");
+    let dir = short_temp_dir("writemsg");
     let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
     let mut e = Editor::new(Document::new("a"), a.clone());
     e.open_more(b.clone()).unwrap();
     e.open_more(a.clone()).unwrap();
     assert_eq!(e.buffers.len(), 1, "a file already loaded is skipped");
-    // `:bd` and `:e` right after `:w` wait for it instead of refusing a modified buffer.
+    // `:bd` and `:e` right after `:w` find the buffer written.
     feed(&mut e, ":b 2\nix\x1b:w\n:bd\n");
     assert_eq!((e.buf.id, e.buffers.len()), (1, 1), "{}", e.msg());
-    feed(&mut e, "x:w\n:e\n");
+    feed(&mut e, "x:w\n");
     assert!(
         e.msg().starts_with(&format!("\"{}\" ", a.display())) && e.msg().ends_with("B written"),
         "{}",
         e.msg()
     );
-    // A write ending later does not cover the message of a later command, but replaces its own.
+    feed(&mut e, ":e\n");
+    assert!(!e.is_dirty(), "{}", e.msg());
+    // The message of a later command replaces the one of the write.
     feed(&mut e, "ix\x1b:w\n:ls\n");
-    assert!(e.wait_saves());
     assert!(e.msg().starts_with("  1 %a"), "{}", e.msg());
     feed(&mut e, ":w\n");
-    assert!(e.wait_saves());
     assert!(
         e.msg().starts_with(&format!("\"{}\" ", a.display())) && e.msg().ends_with("B written"),
         "{}",
@@ -5453,7 +5413,6 @@ fn buffers_without_a_file() {
         )
     );
     feed(&mut e, &format!(":w {}\n", a.display()));
-    e.wait_saves();
     assert_eq!(
         (
             e.buf.path.as_deref(),
@@ -8857,6 +8816,49 @@ fn messages_translate_control_characters() {
     assert_eq!(e.msgs.list().0, "a\nb\tc^H");
 }
 
+/// `get_mode` gives `r` while `wait_return` waits (`MODE_HITRETURN`): a timer that fires at the hit-enter prompt reads it, one after
+/// a message that fits its row does not. Recorded through `tools/nvim_ui.py` at 40x8 (a timer of 50 ms, or of 600 ms with `G`
+/// typed at `-- More --`, then Enter): `['r', 'r', 'r']`, `['n', 'n', 'n']`, `['r', 'r', 'r']`.
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn a_timer_at_the_hit_enter_prompt_reads_mode_r() {
+    let cases: &[(&str, &[&str], &str)] = &[
+        (
+            ":call timer_start(50, 'F') | echo \"a\\nb\"\n",
+            &[],
+            "['r', 'r', 'r']",
+        ),
+        (
+            ":call timer_start(50, 'F') | echo 'a'\n",
+            &[],
+            "['n', 'n', 'n']",
+        ),
+        (
+            ":call timer_start(600, 'F') | echo join(range(40), \"\\n\")\n",
+            &["G"],
+            "['r', 'r', 'r']",
+        ),
+    ];
+    for (cmd, keys, want) in cases {
+        let mut e = ed("x");
+        e.command("let g:log = []");
+        e.command("func F(t)\nlet g:log += [mode(1), nvim_get_mode().mode, mode()]\nendfunc");
+        e.frame(40, 8);
+        feed(&mut e, cmd);
+        e.frame(40, 8);
+        for k in *keys {
+            feed(&mut e, k);
+            e.frame(40, 8);
+        }
+        e.advance_timers(std::time::Duration::from_millis(600));
+        feed(&mut e, "\n");
+        assert_eq!(e.eval_to_string("string(g:log)").unwrap(), *want, "{cmd}");
+    }
+}
+
 /// The messages of one typed command line go below each other and wait for a key (`msg_scroll`), the next
 /// command line starts again.
 #[cfg_attr(
@@ -11887,7 +11889,6 @@ fn silent_write_says_nothing_when_it_ends() {
     let mut e = Editor::open(path).unwrap();
     e.msgs.clear();
     feed(&mut e, "x:silent w\n");
-    assert!(e.wait_saves());
     assert_eq!(e.msg(), "");
 }
 
@@ -12059,7 +12060,8 @@ fn a_click_in_the_statuscolumn_runs_its_function_and_toggles_folds() {
             "2,3fold",
         ],
     );
-    let _ = e.frame(20, 8);
+    // Wide enough that `echo g:clicks` fits one row: a wrapped one would wait at a hit-enter prompt that eats the next click.
+    let _ = e.frame(30, 8);
     let click = |e: &mut Editor, col: u16, row: u16| {
         e.mouse(
             MouseEvent {
@@ -18480,6 +18482,20 @@ fn colorcolumn_draws_as_neovim_does() {
 /// The cases of a screen oracle (`tools/float_oracle.py`): each script is sourced in an editor that starts as the golden corpora do, and
 /// rows 1 to 23 are compared with those Neovim drew. `show` names the variable that prints a case, with the lines of its script `shown`
 /// keeps.
+/// Goes back to the directory a `"cwd` case of `screens_as_neovim` left and removes the one it ran in.
+struct CwdBack {
+    old: std::path::PathBuf,
+    dir: std::path::PathBuf,
+    _lock: parking_lot::RwLockWriteGuard<'static, ()>,
+}
+
+impl Drop for CwdBack {
+    fn drop(&mut self) {
+        let _ = std::env::set_current_dir(&self.old);
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
 fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
     use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use std::time::Instant;
@@ -18488,6 +18504,20 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         let (script, rows) = line.split_once('\t').expect("two fields");
         let script: Vec<String> = script.split('\u{a6}').map(unescape_case).collect();
         let rows: Vec<String> = rows.split('\u{a6}').map(unescape_case).collect();
+        // A `"cwd` case runs in an empty directory of its own, as the oracle ran it (it writes files there).
+        let _cwd = script.iter().any(|l| l == "\"cwd").then(|| {
+            let lock = crate::editor::script::golden::CWD_LOCK.write();
+            let old = std::env::current_dir().expect("a current directory");
+            let dir = std::env::temp_dir().join(format!("rim-screens-{}-{n}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).expect("a case directory");
+            std::env::set_current_dir(&dir).expect("the case directory");
+            CwdBack {
+                old,
+                dir,
+                _lock: lock,
+            }
+        });
         // As the golden corpora start: the options and groups of Neovim, a screen of 80x24 that was drawn, no startup hint.
         let mut e = ed("");
         let defaults = crate::editor::options::Options::default();
@@ -25298,4 +25328,43 @@ fn a_window_draws_with_its_highlight_namespace() {
         feed(&mut e, ":echo screenattr(1, 1) == a\n");
         assert_eq!(e.msg().lines().last(), Some("1"), "{set}");
     }
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn message_scroll_draws_as_neovim_does() {
+    // `msgscroll.cases` (`tools/msgscroll_oracle.py`): the 24 rows after a command line whose messages may scroll the screen up
+    // (`need_wait_return` of `msg_puts_display`, `msg_start`, `msg_check`), as a UI of Neovim 0.13.0 gets them. `RIM_MSGSCROLL_SHOW=<n>`
+    // prints case `n` row by row.
+    screens_as_neovim(
+        include_str!("msgscroll.cases"),
+        "RIM_MSGSCROLL_SHOW",
+        |_| true,
+    );
+}
+
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe")]
+#[test]
+fn message_groups_alike_in_one_color_plane_stay_apart() {
+    // An attribute of Neovim keeps both color planes: two groups drawn alike in the plane in use are still two attributes.
+    let mut e = ed("");
+    script(
+        &mut e,
+        &[
+            "set notermguicolors",
+            "hi A ctermfg=1 guifg=#ff0000",
+            "hi B ctermfg=1 guifg=#00ff00",
+            "echohl A | echo 'aa' | echohl B | echon 'bb' | echohl None",
+        ],
+    );
+    let f = e.frame(80, 24);
+    let _ = crate::editor::render::draw(&f, &mut e.shown, &mut std::io::sink());
+    let attr = |c| e.shown.cell(23, c).unwrap_or_default().1;
+    assert_eq!(e.shown.cell(23, 0).unwrap_or_default().0, "a");
+    assert_eq!(attr(0), attr(1));
+    assert_eq!(attr(2), attr(3));
+    assert_ne!(attr(0), attr(2));
 }

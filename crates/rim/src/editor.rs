@@ -487,10 +487,6 @@ pub struct Editor {
     next_buf: usize,
     next_win: usize,
     /// Buffer `Ctrl+^` goes back to.
-    /// `:w` writes running on threads.
-    saves: Vec<buffers::Saving>,
-    /// Called by a save thread that is done (`set_waker`).
-    waker: Option<std::sync::Arc<dyn Fn() + Send + Sync>>,
     /// Window area and cursor cell of the last frame, for `Ctrl+W hjkl`.
     screen: windows::Rect,
     /// `Rows`: the lines of the terminal; the windows have what 'cmdheight' leaves.
@@ -885,6 +881,9 @@ pub struct Editor {
     frozen_rows: Option<Vec<Vec<render::Span>>>,
     /// The screen is not redrawn under the messages (the ATTENTION prompt), until a frame has no message that scrolled up.
     pub(super) frozen: bool,
+    /// `exiting`: a command that quits the editor runs (`:wq`, `:x` in the last window, `:wqall`): the file messages of its
+    /// writes scroll instead of overwriting each other.
+    pub(super) exiting: bool,
     /// `u_oldcount` and `u_newcount`: lines in the regions an undo or redo replaced, before and after.
     u_oldcount: i64,
     u_newcount: i64,
@@ -1249,8 +1248,6 @@ impl Editor {
             split: windows::Split::Win(FIRST_WIN_ID),
             next_buf: 1,
             next_win: FIRST_WIN_ID,
-            saves: Vec::new(),
-            waker: None,
             screen: windows::Rect {
                 x: 0,
                 y: 0,
@@ -1453,6 +1450,7 @@ impl Editor {
             still_may_intro: false,
             frozen_rows: None,
             frozen: false,
+            exiting: false,
             intro_colon: false,
             u_oldcount: 0,
             u_newcount: 0,
@@ -1628,6 +1626,7 @@ impl Editor {
             langs: HashMap::new(),
         };
         // The mappings Neovim starts with that are not Lua (`:help default-mappings`).
+        e.msg_geom();
         e.install_default_maps();
         e.install_default_menus();
         e.msgs
@@ -3613,11 +3612,6 @@ impl Editor {
         }
         // `normal_cmd` and `insert_handle_key_post`: a key typed may give `CursorHold` again, a command that reads more keys not.
         self.au.did_cursorhold = !self.pending.is_empty();
-        if self.quit {
-            self.wait_saves();
-        } else {
-            self.poll_saves();
-        }
         !self.quit
     }
 
@@ -10777,14 +10771,14 @@ impl Editor {
             .min((self.line_chars(self.win.line) + past).saturating_sub(1));
     }
 
-    /// Writes the current buffer on a thread; with `wait`, waits and returns false on failure.
-    fn save(&mut self, wait: bool, bang: bool) -> bool {
-        self.save_buffer_in(self.buf.id, wait, true, bang)
+    /// Writes the current buffer; false on failure.
+    fn save(&mut self, bang: bool) -> bool {
+        self.save_buffer_in(self.buf.id, true, bang)
     }
 
     /// `save` of a buffer that is written under a name that is not its own yet.
-    fn save_other(&mut self, wait: bool, bang: bool) -> bool {
-        self.save_buffer_in(self.buf.id, wait, false, bang)
+    fn save_other(&mut self, bang: bool) -> bool {
+        self.save_buffer_in(self.buf.id, false, bang)
     }
 }
 

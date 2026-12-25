@@ -211,7 +211,6 @@ impl Editor {
             if self.ecmd_check_changed(false, false, false) {
                 Err(String::new())
             } else {
-                self.wait_saves();
                 self.reload();
                 Ok(())
             }

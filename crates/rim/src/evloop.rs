@@ -420,7 +420,7 @@ pub fn run(
         st.resized = true
     })?;
     add_signal(&handle, signal_hook::consts::SIGUSR1, |st| st.usr1 = true)?;
-    // A write that ends wakes the loop, which takes its outcome (`Editor::poll_saves`): nothing polls for it.
+    // A job with output wakes the loop (`Editor::set_waker`): nothing polls for it.
     let (ping, ping_source) = calloop::ping::make_ping().map_err(io::Error::other)?;
     handle
         .insert_source(ping_source, |(), _, st: &mut Shared| st.woke = true)
@@ -562,8 +562,6 @@ pub fn run(
             set_motion(&mut motion_on, editor.mouse_motion_wanted(), mouse_on)?;
             continue;
         }
-        // The writes that ended while the loop was busy or asleep.
-        editor.poll_saves();
         let base = if idle { None } else { Some(IDLE) };
         let esc = shared.borrow().esc_left(editor.keycode_wait());
         let timeout = match (editor.poll_timeout(base), esc) {

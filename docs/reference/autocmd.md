@@ -74,8 +74,7 @@ and nesting stops at 10 (`E218`).
 | `TabMoved` | `:tabmove`, `:+tabmove`... (`tabpage_move`), deferred as `MarkSet`: `<amatch>` the old number, `v:event` `tabnr_old`, `tabnr_new` |
 | `DirChangedPre`, `DirChanged` | `:cd`, `:lcd`, `:tcd`, `:bcd` (scope `buffer`; none while a `:bcd` keeps the process in its directory), `:lcd!`/`:tcd!`/`:bcd!`, `chdir()`, entering a buffer with a `:bcd` directory (scope `buffer`) or a window with another local directory (`changed_window` true); not while a buffer is changed in its directory without being current |
 
-A write on a thread (`:w` of the buffer's own file) is waited for when a `BufWritePost` autocommand matches, so the event comes after the
-file is written. A redirection gets the line `"name" ` of `filemess` that a write (and `:read`) begins with, as Neovim's does.
+A write is synchronous, as in Neovim: `BufWritePost` comes after the file is written. A redirection gets the line `"name" ` of `filemess` that a write (and `:read`) begins with, as Neovim's does.
 
 ## Not the same as Neovim
 

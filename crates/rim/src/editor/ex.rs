@@ -506,6 +506,7 @@ impl Editor {
     pub(super) fn share_global(&mut self) {
         // Every option set (`:set`, `:let &opt`, `setbufvar()`...) ends here: what was worked out from the options is stale.
         self.opt_tick += 1;
+        self.msg_geom();
         // `syn_check_group` of `parse_winhl_opt` and `parse_shape_opt`: the groups the value names exist now (`hlexists()`), a bad name
         // of 'guicursor' gives its error and the value stays. (The global copy checked the same value: its list goes.)
         let mut groups = std::mem::take(&mut self.buf.opts.new_groups);
@@ -1149,22 +1150,24 @@ fn retab_line(
     (out, touched)
 }
 
-/// Writes through a temp file renamed over the target, so a failed write never truncates it.
-/// Symlinks are followed so the link survives and the temp file sits on the target's filesystem.
+/// Writes through a temp file renamed over the target, so a failed write never truncates it (as 'writebackup' restoring the
+/// original: no "Original file may be lost" warning). Symlinks are followed so the link survives and the temp file sits on the
+/// target's filesystem. The error is the message of `buf_write` (`E212`, `E514`, `E667`).
 pub(super) fn write_atomic(
     path: &Path,
     text: &Text,
     eol: LineEnding,
     final_eol: bool,
     empty: bool,
-) -> io::Result<u64> {
+) -> Result<u64, String> {
     let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mut tmp = target.clone().into_os_string();
     tmp.push(".rim.tmp");
     let tmp = PathBuf::from(tmp);
-    let file = fs::File::create(&tmp)?;
+    let file = fs::File::create(&tmp).map_err(|e| e212(&e))?;
     if let Ok(meta) = fs::metadata(&target) {
-        file.set_permissions(meta.permissions())?;
+        file.set_permissions(meta.permissions())
+            .map_err(|e| e212(&e))?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::{MetadataExt, fchown};
@@ -1172,19 +1175,50 @@ pub(super) fn write_atomic(
             let _ = fchown(&file, Some(meta.uid()), Some(meta.gid()));
         }
     }
+    let r = write_body(file, text, eol, final_eol, empty)
+        .and_then(|n| fs::rename(&tmp, &target).map(|()| n).map_err(|e| e212(&e)));
+    if r.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    r
+}
+
+/// `E212: Can't open file for writing: %s` of `buf_write`.
+fn e212(e: &io::Error) -> String {
+    format!(
+        "E212: Can't open file for writing: {}",
+        super::script::funcs::os_strerror(e)
+    )
+}
+
+/// The lines into `file`, then `os_fsync`: `E514` when a write fails, `E667` when the sync does.
+fn write_body(
+    file: fs::File,
+    text: &Text,
+    eol: LineEnding,
+    final_eol: bool,
+    empty: bool,
+) -> Result<u64, String> {
+    const E514: &str = "E514: Write error (file system full?)";
     let mut w = Counting(BufWriter::new(file), 0);
     // `ML_EMPTY`: a buffer created empty or emptied by an edit writes nothing.
     if !empty {
-        text.write_to(&mut w, eol)?;
+        text.write_to(&mut w, eol).map_err(|_| E514.to_string())?;
         if final_eol {
-            w.write_all(eol.as_str().as_bytes())?;
+            w.write_all(eol.as_str().as_bytes())
+                .map_err(|_| E514.to_string())?;
         }
     }
     let n = w.1;
     w.0.into_inner()
-        .map_err(io::IntoInnerError::into_error)?
-        .sync_all()?;
-    fs::rename(&tmp, &target)?;
+        .map_err(|_| E514.to_string())?
+        .sync_all()
+        .map_err(|e| {
+            format!(
+                "E667: Fsync failed: {}",
+                super::script::funcs::os_strerror(&e)
+            )
+        })?;
     Ok(n)
 }
 
@@ -1232,23 +1266,13 @@ fn append_to(
     eol: LineEnding,
     final_eol: bool,
     empty: bool,
-) -> io::Result<u64> {
+) -> Result<u64, String> {
     let file = fs::OpenOptions::new()
         .append(true)
         .create(true)
-        .open(path)?;
-    let mut w = Counting(BufWriter::new(file), 0);
-    if !empty {
-        text.write_to(&mut w, eol)?;
-        if final_eol {
-            w.write_all(eol.as_str().as_bytes())?;
-        }
-    }
-    let n = w.1;
-    w.0.into_inner()
-        .map_err(io::IntoInnerError::into_error)?
-        .sync_all()?;
-    Ok(n)
+        .open(path)
+        .map_err(|e| e212(&e))?;
+    write_body(file, text, eol, final_eol, empty)
 }
 
 /// Lines `:g` and `:normal` still have to visit, as `(start, end, alive)` (end: the next line's
@@ -1522,14 +1546,17 @@ impl Editor {
             "" if a.is_empty() => Ok(()),
             "wq" | "x" | "xi" | "xit" => {
                 // `ex_exit`: `:wq` always writes, `:x` only when the buffer was changed; a file name goes
-                // with the write, as `:w file`. A write of the buffer's own file runs in the background, so
-                // the quit waits for it; one that failed leaves the buffer modified, and `:q` then refuses.
+                // with the write, as `:w file`. A write that failed leaves the buffer modified, and `:q` then refuses.
                 let write = n == "wq" || self.is_dirty();
+                // We plan to exit if there is only one relevant window.
+                let save_exiting = self.exiting;
+                if self.check_more(false, bang) && self.only_one_window() {
+                    self.exiting = true;
+                }
                 let mut ok = true;
                 if write {
                     match self.write_cmd(None, bang, a) {
                         Ok(()) => {
-                            self.wait_saves();
                             ok = !self.is_dirty() || !a.is_empty();
                         }
                         Err(e) => {
@@ -1538,13 +1565,24 @@ impl Editor {
                         }
                     }
                 }
+                // `not_exiting`.
                 if !ok {
+                    self.exiting = save_exiting;
                     return true;
                 }
-                return self.quit(bang, false, None);
+                let running = self.quit(bang, false, None);
+                if running {
+                    self.exiting = save_exiting;
+                }
+                return running;
             }
             "wqa" | "wqal" | "wqall" | "xa" | "xal" | "xall" => {
-                return !self.write_all(bang) || self.quit(false, true, None);
+                let save_exiting = std::mem::replace(&mut self.exiting, true);
+                let running = !self.write_all(bang) || self.quit(false, true, None);
+                if running {
+                    self.exiting = save_exiting;
+                }
+                return running;
             }
             // `ex_cquit`: no question, no `QuitPre`: `getout` with the count, else 1.
             _ if abbr(n, "cq", "cquit") => {
@@ -1752,7 +1790,6 @@ impl Editor {
                 Err("cannot :edit a prompt buffer".into())
             }
             _ if abbr(n, "e", "edit") && a.is_empty() => {
-                self.wait_saves();
                 self.set_jump();
                 if self.ecmd_check_changed(false, false, bang) {
                     Err(String::new())
@@ -3817,7 +3854,7 @@ impl Editor {
             };
             if self.check_readonly(&mut forceit, id)
                 || !self.check_overwrite(id, &path, &name, false, &mut forceit, false)
-                || !self.save_buffer_in(id, true, true, forceit)
+                || !self.save_buffer_in(id, true, forceit)
             {
                 ok = false;
             }
@@ -4735,8 +4772,6 @@ impl Editor {
             }
             return true;
         }
-        // A `:w` still running makes its buffer clean when it ends.
-        self.wait_saves();
         if all {
             // `ex_quitall`: `!` quits, else every changed buffer has to be written.
             return !bang && self.check_changed_any(false, false);
@@ -4904,7 +4939,7 @@ impl Editor {
                 .as_deref()
                 .map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text()))
                 .into();
-            self.save_other(false, *bang);
+            self.save_other(*bang);
             return Ok(());
         }
         let own = self.buf.path.as_ref() == Some(&path);
@@ -4937,7 +4972,7 @@ impl Editor {
             return Err(String::new());
         }
         if r.is_none() && own && !append {
-            self.save(false, *bang);
+            self.save(*bang);
             return Ok(());
         }
         // `buf_write`: appending needs the file, `!` creates it.
@@ -4985,7 +5020,7 @@ impl Editor {
         } else {
             write_atomic(&path, &part, eol, final_eol, empty)
         };
-        let bytes = res.map_err(|e| format!("Save failed: {e}"))?;
+        let bytes = res?;
         // If written to the current file, update the timestamp (`ml_timestamp`); an append clears `BF_NEW` only.
         if own {
             self.ml_timestamp(id);
@@ -4995,6 +5030,10 @@ impl Editor {
         }
         let lines = if empty { 0 } else { b - a + 1 };
         let msg = written_msg(&name, new, eol, !final_eol, lines, bytes);
+        // `msg_scroll = false` after `filemess`: the outcome is written over the file message.
+        if self.scripts.msg_silent == 0 {
+            self.msgs.overwrite_from_cmdline_row();
+        }
         // `buf_write`: `_(" appended")` in place of `_(" written")`.
         self.info(if append {
             format!("{} appended", msg.trim_end_matches(" written"))
@@ -5040,7 +5079,7 @@ impl Editor {
             }
             return Err(m);
         }
-        if !self.save_other(true, bang) {
+        if !self.save_other(bang) {
             (self.buf.path, self.buf.sfname) = old;
         } else if let (Some(old_path), old_sfname) = old {
             // `do_write` of `:saveas` exchanges the names of the current and the alternate buffer: the old name is the alternate

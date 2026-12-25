@@ -302,6 +302,9 @@ pub enum Style {
     CurSearch,
     /// What a group draws, the same in both color planes.
     Syntax(hl::Style),
+    /// A group of a message, in the plane drawn and in the other one: the frame keeps it as `Syntax` of the plane drawn and the other
+    /// plane apart (`Frame::msg_planes`), where `screen::fill` takes it back.
+    MsgGroup(hl::Style, hl::Style),
     /// The colors of a tree-sitter capture: its group in the plane drawn and in the other one.
     Code(hl::Style, hl::Style),
     /// A group of the menu with an item's own group over it, in the colors that are drawn and in the other color plane.
@@ -455,6 +458,7 @@ impl Style {
             Style::Over(u, t) => 40 + (u as u64) * 4 + t as u64,
             Style::Syntax(_)
             | Style::Code(..)
+            | Style::MsgGroup(..)
             | Style::Dual(..)
             | Style::Tag(..)
             | Style::VisualOver(..)
@@ -511,6 +515,9 @@ pub struct Frame {
     pub base_seq: u64,
     /// The first row of the message grid on the screen (`msg_grid_pos`): its cells are over `MsgArea` (`HLF_MSG`); `usize::MAX` for none.
     pub msg_top: usize,
+    /// The other color plane of the message spans drawn as `Style::Syntax` (row, index of the span in it, plane): an attribute of
+    /// Neovim keeps both planes, so a group of a message is the same attribute as that group in a window (`LineNr` and `NonText`).
+    pub msg_planes: Vec<(usize, usize, hl::Style)>,
 }
 
 /// What `window_layout` worked out for a window: the text it shows, how wide its columns before the text and the text are.
@@ -4051,6 +4058,7 @@ impl Editor {
         };
         self.screen_changed(area);
         (self.cols, self.screen_drawn) = (area.w, true);
+        self.msg_geom();
         (self.buf.opts.columns, self.global_opts.columns) = (area.w, area.w);
         if let Some((_, _, w, h)) = self.win_box(self.win.id) {
             let rows = h.max(1);
@@ -4131,6 +4139,7 @@ impl Editor {
         };
         self.screen_changed(area);
         self.cols = w;
+        self.msg_geom();
         self.screen_drawn = true;
         let rects = self.win_rects();
         (w, area, rects)
@@ -5266,6 +5275,15 @@ impl Editor {
         if self.hl_timed_out.take() {
             self.set_no_hlsearch(true);
         }
+        let mut msg_planes = Vec::new();
+        for (y, row) in rows.iter_mut().enumerate() {
+            for (i, sp) in row.iter_mut().enumerate() {
+                if let Style::MsgGroup(a, b) = sp.style {
+                    sp.style = Style::Syntax(a);
+                    msg_planes.push((y, i, b));
+                }
+            }
+        }
         Frame {
             same: (0..rows.len())
                 .map(|y| quiet && y < grid_rows && same_acc.get(y).copied().flatten() == Some(true))
@@ -5279,6 +5297,7 @@ impl Editor {
             seq,
             base_seq,
             msg_top,
+            msg_planes,
             rows,
             cursor,
             cursor_style: self.cursor_style(bar),
@@ -5841,7 +5860,13 @@ impl Editor {
     /// shown command) calls `wait_return` once the command is over and before the screen is drawn or the next key read. A command
     /// line, a search line or a question being typed has none yet; headless Neovim without a UI never waits; `:normal` and `:g` run
     /// their commands without the main loop.
+    /// Tells the messages the width of the screen and 'cmdheight', which decide when their rows scroll the screen up.
+    pub(super) fn msg_geom(&mut self) {
+        (self.msgs.cols, self.msgs.ch) = (self.cols, self.buf.opts.cmdheight);
+    }
+
     pub(super) fn check_wait_return(&mut self) {
+        self.msgs.waiting = false;
         if self.msgs.hint
             || self.headless && !self.ui_active
             || self.ex_normal != 0
@@ -5855,6 +5880,7 @@ impl Editor {
         }
         // (`Messages::show` guessed it from the line breaks, without the size of the screen.)
         self.msgs.hit_enter = self.msg_scrolled() || self.msg_runs_into();
+        self.msgs.waiting = self.msgs.hit_enter;
         if self.msgs.hit_enter {
             self.msgs.prompt = self.buf.opts.msg_hit_enter && !self.dialog;
         }
@@ -6210,11 +6236,22 @@ impl Editor {
                         text: line[at..s].into(),
                     });
                 }
-                let st = match *g {
-                    MsgHl::Name(n) => self.hl_groups.style(n, env).map_or(style, Style::Syntax),
-                    MsgHl::Id(0) => style,
-                    MsgHl::Id(id) => Style::Syntax(self.hl_groups.style_of_id(id, env)),
+                let alt = hl::Env {
+                    gui: !env.gui,
+                    ..env
                 };
+                let planes = match *g {
+                    MsgHl::Name(n) => self
+                        .hl_groups
+                        .style(n, env)
+                        .zip(self.hl_groups.style(n, alt)),
+                    MsgHl::Id(0) => None,
+                    MsgHl::Id(id) => Some((
+                        self.hl_groups.style_of_id(id, env),
+                        self.hl_groups.style_of_id(id, alt),
+                    )),
+                };
+                let st = planes.map_or(style, |(a, b)| Style::MsgGroup(a, b));
                 out.push(Span {
                     style: st,
                     text: line[s..e].into(),
@@ -8322,6 +8359,34 @@ fn wrap_marked(
     }
     out.push((row, rr));
     out
+}
+
+/// The rows `text` takes in the message area `w` cells wide (`msg_lines` without the runs).
+pub(super) fn msg_rows(text: &str, w: usize) -> usize {
+    if text.is_empty() {
+        return 0;
+    }
+    text.split('\n')
+        .map(|part| wrap(&msg_cells(part), w).len())
+        .sum()
+}
+
+/// The byte of `line` (no line break) where its last row in the message area `w` cells wide starts, as `wrap` cuts it; 0 for a line
+/// with Tabs or carriage returns, whose cells are not its bytes.
+pub(super) fn last_row_start(line: &str, w: usize) -> usize {
+    if line.contains(['\t', '\r']) {
+        return 0;
+    }
+    let (mut start, mut x, mut b) = (0, 0, 0);
+    for g in graphemes::iter(line) {
+        let cw = graphemes::width(g, 1);
+        if x + cw > w && b > start {
+            (start, x) = (b, 0);
+        }
+        x += cw;
+        b += g.len();
+    }
+    start
 }
 
 fn wrap(s: &str, w: usize) -> Vec<String> {

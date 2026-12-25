@@ -198,7 +198,7 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
         Style::Substitute => ui.substitute,
         Style::CurSearch => ui.cur_search,
         Style::Syntax(st) => st,
-        Style::Code(shown, other) => {
+        Style::Code(shown, other) | Style::MsgGroup(shown, other) => {
             if hidden {
                 other
             } else {
@@ -284,11 +284,10 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
 /// the group does not have are the default ones (`Normal`), which the TUI fills in. `alt` is the other color plane (see `HlAttrs`).
 /// The tag of an attribute `hl_get_ui_attr` made of a group with nothing in it: a table entry, not attribute 0.
 pub(super) const EXPLICIT: u32 = 2;
-/// The tag of the cells of the message grid: they are over `MsgArea` (`HL_ATTR(HLF_MSG)`, an attribute of its own even when the group
-/// is empty), and so are the attributes of the messages (`hl_combine_attr(HLF_MSG, attr)`).
-pub(super) const MSGAREA: u32 = 4;
-
-/// An attribute of the message grid: `MsgArea` under it in both color planes, tagged.
+/// An attribute of the message grid: `MsgArea` under it in both color planes (`hl_combine_attr(HL_ATTR(HLF_MSG), attr)`). `HLF_MSG`
+/// is an attribute of its own even when the group is empty, and attributes are told apart by what they hold (`get_attr_entry`
+/// without `ext_hlstate`): over an empty `MsgArea` a message's own attribute stays itself, plain text becomes the empty attribute
+/// (`EXPLICIT`), not attribute 0 of the windows.
 fn over_msg_area(a: HlAttrs, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
     let (m, o) = (ui.msg_area, alt.msg_area);
     let st = m.combine(hl::Style {
@@ -303,12 +302,18 @@ fn over_msg_area(a: HlAttrs, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
         attrs: a.hidden.2,
         ..hl::Style::default()
     });
+    let empty =
+        st == hl::Style::default() && other == hl::Style::default() && a.tag & !EXPLICIT == 0;
     HlAttrs {
         fg: st.fg,
         bg: st.bg,
         attrs: st.attrs,
         hidden: (other.fg, other.bg, other.attrs),
-        tag: a.tag | MSGAREA,
+        tag: if empty {
+            a.tag | EXPLICIT
+        } else {
+            a.tag & !EXPLICIT
+        },
         ..a
     }
 }
@@ -414,8 +419,17 @@ fn fill(
                     .no_line
                     .iter()
                     .any(|(row, cols)| *row == y && cols.contains(&x));
+            // A group of a message keeps its other color plane (`Frame::msg_planes`).
+            let style = match s.style {
+                Style::Syntax(st) => f
+                    .msg_planes
+                    .iter()
+                    .find(|p| p.0 == y && p.1 == idx)
+                    .map_or(s.style, |p| Style::Code(st, p.2)),
+                other => other,
+            };
             let a = resolve(
-                s.style,
+                style,
                 line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)),
                 ui,
                 &f.ui_alt,

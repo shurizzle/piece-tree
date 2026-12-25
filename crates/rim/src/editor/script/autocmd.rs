@@ -1197,10 +1197,22 @@ impl Editor {
     }
 
     /// `get_mode` of `state.c`: what `mode(1)` gives and `ModeChanged` compares.
-    // shortcut: no Ex mode, hit-enter or more prompt (`r`, `rm`), terminal and `gR` (`Rv`, `niV`) in rim, so their letters are never
-    // given; when rim gets them, add them here.
+    // shortcut: no Ex mode, terminal and `gR` (`Rv`, `niV`) in rim, so their letters are never given; when rim gets them, add
+    // them here.
     pub(in crate::editor) fn get_mode(&self) -> String {
         use crate::editor::{Mode, VKind};
+        // `MODE_ASKMORE`: `-- More --` waits before the last page.
+        if self.msgs.more_busy
+            || self
+                .msgs
+                .pager
+                .is_some_and(|top| top + self.msgs.page < self.msgs.total)
+        {
+            return "rm".into();
+        }
+        if self.msgs.waiting {
+            return "r".into();
+        }
         match &self.mode {
             Mode::Confirm => "r?".into(),
             Mode::Insert => format!(
@@ -1263,7 +1275,8 @@ impl Editor {
 
     /// `may_trigger_modechanged`: `ModeChanged` when the mode is not the one it last told of; the pattern is `old:new`.
     pub(in crate::editor) fn may_trigger_modechanged(&mut self) {
-        if !self.au.has_event(EVENT_MODECHANGED) || self.interrupted {
+        // `wait_return` never gets here: the main loop is not back until its key.
+        if !self.au.has_event(EVENT_MODECHANGED) || self.interrupted || self.msgs.waiting {
             return;
         }
         let cur = self.get_mode();
@@ -2864,12 +2877,6 @@ impl Editor {
         } else {
             f(self)
         }
-    }
-
-    /// Whether a `Post` event of a write would run an autocommand (a write on a thread is waited for then).
-    pub(in crate::editor) fn has_write_post(&self, fname: &str, append: bool, whole: bool) -> bool {
-        let (_, _, post) = write_events(append, whole);
-        self.has_autocmd(post, fname, None)
     }
 
     /// `close_buffer` of buffer `id`, current, as it leaves its last window: `BufWinLeave`, then `BufHidden` when it stays loaded,

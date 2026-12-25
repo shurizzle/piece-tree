@@ -1,4 +1,4 @@
-//! Buffers (`:e`, `:b`, `:ls`, `:bd`, `Ctrl+^`) and `:w` on a background thread.
+//! Buffers (`:e`, `:b`, `:ls`, `:bd`, `Ctrl+^`) and `:w` of a whole buffer (`buf_write`).
 
 use std::{
     cell::RefCell,
@@ -7,9 +7,8 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc,
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicU64, Ordering},
     },
-    thread::{self, JoinHandle},
 };
 
 use piece_tree::{Document, LineEnding};
@@ -509,30 +508,6 @@ impl Buffer {
         self.path_name()
             .unwrap_or_else(|| self.title.map_or_else(|| self.special_name(), String::from))
     }
-}
-
-/// A `:w` running on a thread: it writes a clone of the text (a snapshot) while editing goes on.
-pub(super) struct Saving {
-    buf: usize,
-    path: PathBuf,
-    /// `b_fname` as shown in the message.
-    name: String,
-    eol: LineEnding,
-    /// Started under `:silent`: the outcome is not shown either (a redirection gets it).
-    silent: bool,
-    /// The file did not exist (`[New]`), the last line has no break (`[noeol]`), and the lines written.
-    new: bool,
-    noeol: bool,
-    lines: usize,
-    handle: JoinHandle<io::Result<u64>>,
-    /// Set by the thread when the write is over, before it wakes the loop: `JoinHandle::is_finished` can still say no right after that.
-    done: Arc<AtomicBool>,
-    /// `Messages::seq` after the "writing" message: the write reports itself only if nothing else was shown since.
-    seq: u64,
-}
-
-fn writing_msg(path: &Path) -> String {
-    format!("\"{}\" writing...", path.display())
 }
 
 thread_local! {
@@ -2247,16 +2222,10 @@ impl Editor {
         out
     }
 
-    /// Starts writing buffer `id` on a thread, after any running write of the same file; with `wait`, also waits for it.
-    /// Returns false when a write that was waited for failed. `check_bt` is false when the buffer is written under another name (`do_write` with `other`), which a
-    /// `nofile`, `nowrite` or `prompt` buffer may do. `bang`: `v:cmdbang` of the autocommands.
-    pub(super) fn save_buffer_in(
-        &mut self,
-        id: usize,
-        wait: bool,
-        check_bt: bool,
-        bang: bool,
-    ) -> bool {
+    /// `buf_write` of the whole buffer `id` to its own file, at once as Neovim does. False when the write failed. `check_bt` is
+    /// false when the buffer is written under another name (`do_write` with `other`), which a `nofile`, `nowrite` or `prompt`
+    /// buffer may do. `bang`: `v:cmdbang` of the autocommands.
+    pub(super) fn save_buffer_in(&mut self, id: usize, check_bt: bool, bang: bool) -> bool {
         let b = self.buffer(id).expect("save a known buffer");
         if check_bt && b.opts.bt_dontwrite() {
             self.error(super::ex::BT_DONTWRITE);
@@ -2282,10 +2251,6 @@ impl Editor {
         {
             return false;
         }
-        // `BufWritePost` comes after the file is written: the thread is waited for.
-        let post = self.has_write_post(&sfname, false, true);
-        // What collects the messages gets the one of the write where Neovim, which writes at once, gives it (`execute('silent update')`).
-        let wait = wait || post || self.msgs.redirecting();
         let Some(b) = self.buffer(id) else {
             return false;
         };
@@ -2297,142 +2262,50 @@ impl Editor {
         // The last line gets its line break unless `'binary'`/`'nofixendofline'` leave it to `'endofline'`.
         let final_eol = !((b.opts.binary || !b.opts.fixendofline) && !b.opts.endofline);
         let empty = b.ml_empty();
-        let mut ok = self.wait_saves_where(|s| same_file(&s.path, &path));
-        let (new, noeol, lines) = (
-            !path.exists(),
-            !final_eol,
-            if empty { 0 } else { text.line_count() },
-        );
-        let done = Arc::new(AtomicBool::new(false));
-        let handle = {
-            let (path, text, done, waker) = (
-                path.clone(),
-                text.clone(),
-                Arc::clone(&done),
-                self.waker.clone(),
-            );
-            thread::spawn(move || {
-                let r = ex::write_atomic(&path, &text, eol, final_eol, empty);
-                done.store(true, Ordering::Release);
-                // The loop is asleep until something happens: this is what happens.
-                if let Some(wake) = waker {
-                    wake();
-                }
-                r
-            })
-        };
+        let new = !path.exists();
+        let lines = if empty { 0 } else { text.line_count() };
         // A write is a command of its own in Neovim (`msg_scroll`): its message is never cut.
-        self.filemess_busy(&sfname, writing_msg(&path), false);
-        let seq = self.msgs.seq;
-        self.saves.push(Saving {
-            buf: id,
-            path,
-            name,
-            eol,
-            silent: self.scripts.msg_silent > 0,
-            new,
-            noeol,
-            lines,
-            handle,
-            done,
-            seq,
-        });
-        // `u_update_save_nr`: the change this text ends with is the one of this write (`:earlier 1f`).
-        // `unchanged()`, `save_file_ff()` and `u_unchanged()` as the write begins (`bufwrite.c`): later edits and the steps they
-        // make count from here; a write that fails gives the flag back.
-        if let Some(b) = self.buffer_mut(id) {
-            b.undo.update_save_nr();
-            // `unchanged()` counts when it clears the flag.
-            b.changedtick += u64::from(b.is_dirty());
-            // `buf_write`: the count of `unchanged()` is no `TextChanged`.
-            if b.last_changedtick + 1 == b.changedtick {
-                b.last_changedtick = b.changedtick;
+        self.filemess_busy(&sfname, format!("\"{sfname}\""), false);
+        let res = ex::write_atomic(&path, &text, eol, final_eol, empty);
+        let ok = match res {
+            Ok(bytes) => {
+                // `msg_scroll = false` after `filemess`: the outcome is written over the file message.
+                if self.scripts.msg_silent == 0 {
+                    self.msgs.overwrite_from_cmdline_row();
+                }
+                self.info_whole(ex::written_msg(&name, new, eol, !final_eol, lines, bytes));
+                // `unchanged()`, `u_unchanged()` and `u_update_save_nr()` once the whole buffer is written to its own file.
+                if let Some(b) = self.buffer_mut(id) {
+                    // `unchanged()` counts when it clears the flag.
+                    b.changedtick += u64::from(b.is_dirty());
+                    // `buf_write`: the count of `unchanged()` is no `TextChanged`.
+                    if b.last_changedtick + 1 == b.changedtick {
+                        b.last_changedtick = b.changedtick;
+                    }
+                    b.set_modified(false);
+                    b.save_file_ff();
+                    b.undo.unchanged();
+                    b.undo.update_save_nr();
+                    // `BF_WRITE_MASK` goes with a write of the whole buffer.
+                    (b.notedited, b.new_file) = (false, false);
+                }
+                // `ml_timestamp`.
+                self.ml_timestamp(id);
+                true
             }
-            // `BF_WRITE_MASK` goes with a write of the whole buffer.
-            (b.notedited, b.new_file) = (false, false);
-            b.set_modified(false);
-            b.save_file_ff();
-            b.undo.unchanged();
-        }
-        if wait {
-            ok &= self.wait_saves_where(|s| s.buf == id);
-        }
-        if post && ok {
+            Err(m) => {
+                self.error(m);
+                false
+            }
+        };
+        if ok {
             self.write_post(id, &sfname, false, true, bang);
         }
         ok
     }
 
-    /// What wakes the loop when a write is over (`main` makes it: the loop does not poll for it).
+    /// What wakes the loop when a job has output (`main` makes it: the loop does not poll for it).
     pub fn set_waker(&mut self, wake: Arc<dyn Fn() + Send + Sync>) {
-        self.jobs.set_waker(Arc::clone(&wake));
-        self.waker = Some(wake);
-    }
-
-    /// `b_saving` of buffer `id`: a write of it runs.
-    pub(super) fn saving_buf(&self, id: usize) -> bool {
-        self.saves.iter().any(|s| s.buf == id)
-    }
-
-    #[cfg(test)]
-    pub fn saving(&self) -> bool {
-        !self.saves.is_empty()
-    }
-
-    /// Applies the writes that ended (called by `main` while `saving`, and after every key).
-    pub fn poll_saves(&mut self) {
-        self.wait_saves_where(|s| s.done.load(Ordering::Acquire));
-    }
-
-    /// Waits for every running write (before quitting).
-    pub(super) fn wait_saves(&mut self) -> bool {
-        self.wait_saves_where(|_| true)
-    }
-
-    /// Joins the writes matching `pick`: a buffer whose write succeeded becomes clean at the
-    /// version written, so edits made meanwhile keep it modified. False if one failed.
-    fn wait_saves_where(&mut self, pick: impl Fn(&Saving) -> bool) -> bool {
-        let mut ok = true;
-        let (done, running) = mem::take(&mut self.saves)
-            .into_iter()
-            .partition(|s| pick(s));
-        self.saves = running;
-        // The outcome of a write belongs to the command that started it, not to the one running now: it
-        // replaces the row instead of going below what that command shows.
-        let scroll = mem::take(&mut self.msgs.scroll);
-        for s in done {
-            match s.handle.join().expect("the save thread does not panic") {
-                Ok(bytes) => {
-                    // If written to the current file, update the timestamp (`ml_timestamp`).
-                    if self
-                        .buffer(s.buf)
-                        .and_then(|b| b.path.as_deref())
-                        .is_some_and(|p| same_file(p, &s.path))
-                    {
-                        self.ml_timestamp(s.buf);
-                    }
-                    // Success does not cover what a later command reported; a failure does.
-                    // Under `:silent` the message is not shown, but a redirection gets it (`msg_silent` only hides).
-                    if self.msgs.seq == s.seq {
-                        self.scripts.msg_silent += u32::from(s.silent);
-                        self.info_whole(ex::written_msg(
-                            &s.name, s.new, s.eol, s.noeol, s.lines, bytes,
-                        ));
-                        self.scripts.msg_silent -= u32::from(s.silent);
-                    }
-                }
-                Err(e) => {
-                    // (The error turns `msg_scroll` on: without `msg_didout` it still starts the row over.)
-                    self.msgs.didout = false;
-                    self.error(format!("Save failed: {e}"));
-                    if let Some(b) = self.buffer_mut(s.buf) {
-                        b.set_modified(true);
-                    }
-                    ok = false;
-                }
-            }
-        }
-        self.msgs.scroll = scroll;
-        ok
+        self.jobs.set_waker(wake);
     }
 }

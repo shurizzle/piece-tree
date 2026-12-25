@@ -51,7 +51,7 @@ impl Editor {
     /// `buf_write_all`: buffer `id` is written whole, waiting for the write. False when it failed.
     fn buf_write_all(&mut self, id: usize, forceit: bool) -> bool {
         let before = self.buf.id;
-        let ok = self.save_buffer_in(id, true, true, forceit);
+        let ok = self.save_buffer_in(id, true, forceit);
         if self.buf.id != before {
             self.info("Warning: Entered other buffer unexpectedly (check autocommands)");
         }

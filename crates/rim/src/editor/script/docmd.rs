@@ -754,6 +754,9 @@ impl Editor {
         if self.scripts.depth == 1 {
             self.scripts.wait_held = !self.scripts.nowait;
         }
+        // The text the windows showed when the command line began (see the end).
+        let start_tick = (self.scripts.depth == 1 && !self.scripts.nowait)
+            .then_some((self.buf.id, self.buf.changedtick));
         if self.scripts.depth == 1 && !self.scripts.nowait {
             self.msgs.scroll = true;
             // (Below the messages of a hit-enter prompt the first one starts a row of its own.)
@@ -1001,6 +1004,14 @@ impl Editor {
         self.scripts.sourcing = saved_sourcing;
         self.scripts.verbose = saved_verbose;
         self.scripts.depth -= 1;
+        // Nothing redraws the windows while the commands run: a message that scrolled up stays over the rows of the last frame,
+        // which no longer show the text when a command changed it.
+        // shortcut: only when the current buffer changed, upgrade when the windows of rim are drawn only by `update_screen`.
+        if start_tick.is_some_and(|t| t != (self.buf.id, self.buf.changedtick))
+            && self.msgs.hit_enter
+        {
+            self.frozen = true;
+        }
         if self.scripts.depth == 0 {
             self.scripts.wait_held = false;
             self.msgs.scroll = false;

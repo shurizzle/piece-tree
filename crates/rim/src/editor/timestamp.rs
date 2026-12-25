@@ -149,12 +149,11 @@ impl Editor {
     /// `buf_check_timestamp(buf)`: 1 when the file of buffer `id` changed, 2 when a message was given, 0 otherwise. Also checks
     /// whether the file of a new buffer appeared.
     pub(super) fn buf_check_timestamp(&mut self, id: usize) -> i32 {
-        let saving = self.saving_buf(id);
         let Some(b) = self.buffer(id) else { return 0 };
         // If there is no file name, the buffer is not loaded, 'buftype' is set, we are in the middle of a save or being called
         // recursively: ignore this buffer.
         let Some(path) = b.path.clone() else { return 0 };
-        if b.unloaded || !b.opts.buftype.is_empty() || saving || self.ts.busy {
+        if b.unloaded || !b.opts.buftype.is_empty() || self.ts.busy {
             return 0;
         }
         let (orig_size, orig_mode) = (b.stamp.size, b.stamp.mode);
