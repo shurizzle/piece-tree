@@ -454,11 +454,15 @@ mod tests {
             Value::Float(1.0),
             Value::list(vec![]),
         ] {
+            // Each call is a command of its own: `normal_check` turns off the `msg_scroll` the error before set, `normal_cmd`
+            // `msg_didout`.
+            (e.msgs.scroll, e.msgs.didout) = (false, false);
             assert!(callback_from_typval(&mut e, &v).is_none(), "{v:?}");
             assert_eq!(e.msg(), "E921: Invalid callback argument");
         }
         // `s:F` outside a script: E81, and the name as written.
         e.scripts.cur = 0;
+        (e.msgs.scroll, e.msgs.didout) = (false, false);
         assert!(
             matches!(callback_from_typval(&mut e, &Value::Str("s:F".into())), Some(Some(Value::Func(n))) if &*n == "s:F")
         );

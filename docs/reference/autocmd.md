@@ -17,6 +17,8 @@
 - `:doautocmd [<nomodeline>] [group] {event} [fname]` and `:doautoall` (every loaded buffer). `:noautocmd {cmd}` runs the command with
   every event off (`au_event_disable`). `'eventignore'` and `'eventignorewin'` (`E474` for a name that is not an event) are honoured.
 - `exists('#Event')`, `exists('#Group#Event#pat')`, `exists('##Event')` (`au_exists`, `autocmd_supported`).
+- The commands of an event run through `do_cmdline` with `DOCMD_NOWAIT` (`Editor::apply_autocmds`): their messages do not go below each other
+  unless something before turned `msg_scroll` on (a typed command line, an error), and they hold no hit-enter prompt back.
 - `<afile>`, `<abuf>`, `<amatch>` in file names and `expand()`; `v:cmdarg`/`v:cmdbang` for the events of reading and writing.
 
 ## API functions

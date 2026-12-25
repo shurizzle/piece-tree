@@ -979,6 +979,8 @@ impl Editor {
         }
         if self.scripts.msg_silent == 0 {
             self.capture_msg("\r", true);
+            // `readfile`: `msg_scroll = false`, the message overwrites the file message.
+            self.msgs.overwrite_row();
         }
         self.info(text);
     }
@@ -2420,6 +2422,8 @@ impl Editor {
                     }
                 }
                 Err(e) => {
+                    // (The error turns `msg_scroll` on: without `msg_didout` it still starts the row over.)
+                    self.msgs.didout = false;
                     self.error(format!("Save failed: {e}"));
                     if let Some(b) = self.buffer_mut(s.buf) {
                         b.set_modified(true);

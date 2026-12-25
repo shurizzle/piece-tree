@@ -148,10 +148,14 @@ pub(super) struct Messages {
     /// 'cmdheight' changed and nothing was written in the message area since: `command_height` cleared its rows on the default grid
     /// (attribute 0), the message grid is not over them yet.
     pub area_plain: bool,
-    /// 'cmdheight' 0 and `msg_scroll` off: the message wrote its first line on the row `msg_start` scrolled in (`msg_scroll_up(false,
-    /// true)`), not flushed yet; the scroll of its next line is throttled and `msg_scroll_flush` sends only the last `delta` rows, so
-    /// that row stays blank on the screen. (A typed command line on that row was flushed when it was drawn.)
-    pub ch0_overwrite: bool,
+    /// `head` is the blank row `msg_start` scrolls in for a message of a Normal mode key ('cmdheight' 0, `msg_scrolled` 0): with
+    /// `msg_scroll` on the message starts on the row below it (`msg_putchar('\n')`), off it is written on that row.
+    pub key_head: bool,
+    /// `msg_grid.dirty_col` of the row `msg_start` scrolled in ('cmdheight' 0, `msg_scroll` off): the message wrote its first line
+    /// there, not flushed yet; the scroll of its next line is throttled (`msg_scroll_up(true, ..)`) and `msg_scroll_flush` sends only
+    /// the last `msg_scrolled - msg_scrolled_at_flush` rows, so that row stays blank on the screen. (A typed command line on that row
+    /// was flushed when it was drawn.)
+    pub unflushed_row: bool,
     /// The message with this `seq` had the shown command written over it (`display_showcmd` at `sc_col`, ten cells): a key of Normal mode
     /// came while it was on the screen.
     pub sc_over: Option<u64>,
@@ -418,7 +422,16 @@ impl Messages {
             self.scroll && !self.didout && !text.is_empty() && std::mem::take(&mut self.open_row);
         let joined = (self.scroll && self.didout && !text.is_empty()) || open;
         // 'cmdheight' 0: `msg_start` scrolls the screen up (`msg_scroll_up`), the rows of what was typed (or a blank one) stay above.
-        let (text, new, hk) = match self.head.take().filter(|_| !text.is_empty()) {
+        let key_head = std::mem::take(&mut self.key_head);
+        let head = self.head.take().filter(|_| !text.is_empty());
+        // `msg_start` with `msg_scroll` off: `msg_row = cmdline_row`, the row it scrolled in.
+        let head = if key_head && !self.scroll && head.as_deref() == Some("") {
+            self.unflushed_row = true;
+            None
+        } else {
+            head
+        };
+        let (text, new, hk) = match head {
             Some(h) => {
                 let k = h.split('\n').count();
                 (
@@ -671,6 +684,28 @@ impl Messages {
         // (With 'cmdheight' 0 no `msg_start` scrolled a row in: the text goes to the row under the screen.)
     }
 
+    /// `msg_start` with `msg_scroll` off: the next message is written over the row the last one is on (`msg_row = cmdline_row`,
+    /// `msg_col = 0`); the rows above it stay.
+    pub fn overwrite_row(&mut self) {
+        let Some((level, text)) = self.cur.take() else {
+            return;
+        };
+        match text.rfind('\n') {
+            None => {
+                self.levels.clear();
+                self.marks.clear();
+                self.didout = false;
+            }
+            Some(i) => {
+                let last = text[..i].matches('\n').count() + 1;
+                self.marks.retain(|m| m.0 < last);
+                self.levels.truncate(last + 1);
+                self.cur = Some((level, text[..=i].to_string()));
+                (self.didout, self.open_row) = (false, true);
+            }
+        }
+    }
+
     /// `s` (no line break) written on the row of the message, after it: the key typed at a prompt.
     /// Replaces the text of the message shown (`redrawcmd` of a prompt when keys are typed).
     pub fn replace_text(&mut self, text: String) {
@@ -692,7 +727,7 @@ impl Messages {
 
     pub fn clear(&mut self) {
         self.area_plain = false;
-        self.ch0_overwrite = false;
+        self.unflushed_row = false;
         self.nl_open = false;
         self.didout = false;
         self.open_row = false;
@@ -931,9 +966,22 @@ impl Editor {
         };
         self.capture_msg(cr, false);
         self.capture_msg(&format!("\"{name}\" "), read);
+        // `readfile` turns `msg_scroll` off for its file messages ('shortmess' `o`), `filemess` too ('shortmess' `O`): each one is
+        // written over the row of the one before.
+        if read && self.msg_overwrites_file_message() {
+            self.msgs.overwrite_row();
+        }
         let keep = self.buf.opts.msg_history;
         self.msgs.show(Level::Info, screen, keep);
         self.more_pause();
+    }
+
+    /// `msg_scroll` of the first file message of `readfile`: off with 'shortmess' `o`, or `O` in `filemess` unless `:argdo` and its
+    /// family run (`msg_listdo_overwrite`); never with 'verbose'.
+    pub(super) fn msg_overwrites_file_message(&self) -> bool {
+        self.buf.opts.verbose == 0
+            && (self.buf.opts.shortmess('o')
+                || self.buf.opts.shortmess('O') && self.scripts.listdo_overwrite == 0)
     }
 
     /// `info` without `msg_strtrunc`: a message the user asked for whole (`g Ctrl+G` empties `'shortmess'` for it).
@@ -1607,6 +1655,8 @@ impl Editor {
         self.scripts.global_error |= self.scripts.global_busy;
         // An error switches the messages back on.
         self.scripts.msg_silent = 0;
+        // `emsg_multiline`: `msg_scroll = true`, the error and what follows it do not overwrite what was shown.
+        self.msgs.scroll = true;
         self.capture_msg(&text, false);
         self.msgs.pending = marks;
         self.msgs.show(Level::Error, text, keep);

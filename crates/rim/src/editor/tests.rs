@@ -3969,6 +3969,24 @@ fn ex_sort() {
     assert_eq!(text(&run(s, ":sort\nu")), s);
 }
 
+#[cfg_attr(miri, ignore = "safe editor logic; no unsafe is reached")]
+#[test]
+fn the_file_messages_of_a_read_overwrite_their_row_as_neovim() {
+    // Neovim 0.13.0 (`tools/nvim_ui.py`, 40x8): `:echo 'x' | r in` and `:r in` leave one row, `"in" [dos] 2L, 6B` (`readfile` and
+    // `filemess` turn `msg_scroll` off: each file message is written over the row of the one before).
+    let _cwd = super::script::golden::CWD_LOCK.read();
+    let dir = short_temp_dir("read-msg");
+    let input = dir.join("in");
+    fs::write(&input, "1\r\n2\r\n").unwrap();
+    let want = format!("\"{}\" [dos] 2L, 6B", input.display());
+    let mut e = ed("a\nb\nc");
+    feed(&mut e, &format!(":echo 'x' | r {}\n", input.display()));
+    assert_eq!(e.msg(), want);
+    feed(&mut e, &format!(":r {}\n", input.display()));
+    assert_eq!(e.msg(), want);
+    let _ = fs::remove_dir_all(&dir);
+}
+
 #[cfg_attr(
     miri,
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
@@ -5924,7 +5942,10 @@ fn incsearch_and_inccommand_screens_as_neovim() {
             ],
         ),
     ];
-    let state = ":let pb = get(filter(range(1, bufnr('$')), 'bufname(v:val) ==# \"[Preview]\"'), 0, 0) | echo string([undotree().seq_last, @/, line('.'), col('.'), winnr('$'), pb > 0 ? getbufline(pb, 1, '$') : [], v:errmsg, len(getchangelist()[0]), &icm, getline(1, '$')])\n";
+    // Neovim reads the state from a timer callback, not from typed keys: at 24 columns the report of `:%s` and E486 wrap and leave
+    // a hit-enter prompt up, and the timer still reads it there (recorded through `tools/nvim_ui.py` at 24x8: `mode(1)` is `r`,
+    // the screen ends with `Press ENTER or type command to continue`). So the readout is evaluated, not typed.
+    let state = "string([undotree().seq_last, @/, line('.'), col('.'), winnr('$'), get(map(filter(range(1, bufnr('$')), 'bufname(v:val) ==# \"[Preview]\"'), 'getbufline(v:val, 1, \"$\")'), 0, []), v:errmsg, len(getchangelist()[0]), &icm, getline(1, '$')])";
     let quote = |s: &str| format!("'{}'", s.replace('\'', "''"));
     // A status line is a whole row in `[]` in Neovim's, its own spans in rim's; `[~]` is the `EndOfBuffer` row of both.
     let status = regex::Regex::new(r"'\[(\[?[^~].*?)\]'").unwrap();
@@ -5962,8 +5983,8 @@ fn incsearch_and_inccommand_screens_as_neovim() {
                     got.push(format!("S [{}]", rows.join(", ")));
                 }
                 "P" => {
-                    feed(&mut e, state);
-                    got.push(format!("P {}", e.msg()));
+                    let got_state = e.eval_to_string(state).expect("the readout evaluates");
+                    got.push(format!("P {got_state}"));
                 }
                 // One timer of Neovim: the keys are in the typeahead together, the preview is of the last.
                 k => {
@@ -7547,6 +7568,8 @@ fn wildmode_steps_lists_and_keys_of_the_command_line() {
     e.regs.set_macro('c', ":s\x1a".into());
     feed(&mut e, "@c");
     assert_eq!(line(&e).0, "saveas", "Ctrl-Z completes in a macro");
+    // Back to 80 columns: at 24 the errors below wrap and wait at a hit-enter prompt, as Neovim's do.
+    e.set_size(80, 24);
     feed(&mut e, "\x1b:set wc=bad\n");
     assert_eq!(e.msg(), "E521: Number required after =: wc=bad");
     feed(&mut e, ":set wim=a,b,c,d,e\n");
@@ -12328,6 +12351,8 @@ fn the_xxx_of_a_highlight_listing_has_the_colors_of_its_group() {
     use super::render::Style;
     let mut e = ed("a");
     script(&mut e, &["set tgc", "hi Foo guifg=#ff0000"]);
+    // The screen of the frame below: the prompt is decided at its width when the command ends.
+    e.set_size(60, 3);
     feed(&mut e, ":hi Foo\n");
     // (It runs into the shown command: the row above the hit-enter prompt, as in Neovim.)
     let f = e.frame(60, 3);
@@ -18380,6 +18405,10 @@ fn attention_prompt_draws_as_neovim_does() {
             let Some(k) = k else { break };
             e.frame(80, 24);
             e.key(key_of(&k));
+        }
+        // Back in the main loop with no key: `normal_check` (`wait_return` of a message that scrolled) before the screen is drawn.
+        if waiting.borrow().is_none() {
+            e.main_loop_check(false);
         }
         let got = waiting.borrow_mut().take().unwrap_or_else(|| shot(&mut e));
         std::env::set_current_dir(&old).unwrap();

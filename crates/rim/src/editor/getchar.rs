@@ -401,6 +401,14 @@ fn wants_char(pending: &str) -> bool {
 impl Editor {
     /// A key typed, replayed or given by a command: it goes through the mappings, then it is run (`key_exec`).
     pub fn key(&mut self, key: KeyEvent) -> bool {
+        // `normal_check`: `msg_scroll = false` before the main loop reads a key (an error of the last command set it).
+        if self.key_depth == 0 && self.scripts.depth == 0 {
+            self.msgs.scroll = false;
+            // `normal_cmd`: `msg_didout = false`, a message of the command does not scroll the screen up.
+            if self.mode == super::Mode::Normal && self.pending.is_empty() {
+                self.msgs.didout = false;
+            }
+        }
         // `state_no_longer_safe("key typed")`.
         self.was_safe = false;
         self.key_depth += 1;
@@ -429,6 +437,10 @@ impl Editor {
             if !self.scripts.feedq.is_empty() && self.scripts.depth == 0 {
                 return self.run_feedq();
             }
+        }
+        // Back in the main loop: `normal_check_stuff_buffer`.
+        if self.key_depth == 0 {
+            self.check_wait_return();
         }
         go
     }

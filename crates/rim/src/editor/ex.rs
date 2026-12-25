@@ -3934,6 +3934,8 @@ impl Editor {
         // `filemess` again: `msg_putchar('\r')` on the line of the first one, then the message.
         if self.scripts.msg_silent == 0 {
             self.capture_msg("\r", true);
+            // `readfile`: `msg_scroll = false`, the message overwrites the file message.
+            self.msgs.overwrite_row();
         }
         // `msg_add_fileformat`
         let ff = match doc.eol() {

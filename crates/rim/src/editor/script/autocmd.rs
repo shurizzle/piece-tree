@@ -2293,7 +2293,11 @@ impl Editor {
             });
             let save_did_emsg = self.scripts.did_emsg;
             self.scripts.next_base = Some(ReaderBase::Aucmd(apc));
+            // `DOCMD_NOWAIT`: the commands of an event neither put their messages below each other (`msg_scroll`) nor hold the
+            // hit-enter prompt back.
+            let nowait = std::mem::replace(&mut self.scripts.nowait, true);
             self.do_cmdline(None, true, true, true);
+            self.scripts.nowait = nowait;
             self.scripts.did_emsg |= save_did_emsg;
             if let Some((old_arg, old_bang)) = saved_v {
                 match old_arg {

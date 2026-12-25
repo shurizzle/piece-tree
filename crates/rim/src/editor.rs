@@ -1873,6 +1873,9 @@ impl Editor {
                 Some(Reg { text, kind })
             }
             None => {
+                // rim's own message (Neovim has no terminal to ask): it takes the place of what the command showed, each read of
+                // the register gives it again.
+                self.msgs.clear();
                 self.error("Clipboard read failed: the terminal did not answer OSC 52");
                 None
             }
@@ -1999,6 +2002,8 @@ impl Editor {
             }
             Mode::Confirm => {}
         }
+        // `normal_check_stuff_buffer`: a message of an event (a timer, a job, an autocommand) waits as one of a command does.
+        self.check_wait_return();
         self.input_waiting = before;
     }
 
@@ -3225,15 +3230,9 @@ impl Editor {
         }
         // Keys of `:normal` do not answer a hit-enter prompt: it runs inside the command, without going back to `wait_return`. Nor do the
         // keys of `input()`: its line is typed below the messages (`getcmdline_prompt`).
-        // `msg_check` ran when the message was written: a key typed ahead finds the prompt the next frame would draw.
-        if !self.msgs.hit_enter
-            && self.mode == Mode::Normal
-            && !self.msgs.hint
-            && self.msg_runs_into()
-        {
-            (self.msgs.hit_enter, self.msgs.prompt) =
-                (true, self.buf.opts.msg_hit_enter && !self.dialog);
-        }
+        // `normal_check_stuff_buffer` ran when the message was written between keys: a key typed ahead finds the prompt the next frame
+        // would draw.
+        self.check_wait_return();
         // `wait_return`: Enter, Space, `q` and `Ctrl+C` dismiss the prompt; any other key goes back to the typeahead (in Insert mode
         // Esc still ends it, a count and an operator wait for their rest).
         let consumed = matches!(key.code, KeyCode::Enter | KeyCode::Char('q'))
@@ -3354,6 +3353,8 @@ impl Editor {
             (self.buf.opts.cmdheight == 0 && !self.msgs.hit_enter && !self.msgs.text().is_empty())
                 .then_some((self.msgs.seq, self.buf.changedtick));
         self.msgs.head = (self.buf.opts.cmdheight == 0).then(String::new);
+        // (Under `:normal` the command line it runs in scrolled already: `msg_start` scrolls no row in.)
+        self.msgs.key_head = self.buf.opts.cmdheight == 0 && !self.ex_normal_busy();
         let more = self.key_inner(key);
         if let Some((seq, tick)) = ch0_msg
             && self.msgs.seq == seq
@@ -3442,12 +3443,6 @@ impl Editor {
                 let keys = mem::take(&mut self.macro_keys);
                 let text = parse::macro_text(self.expand_pastes(keys));
                 // `do_record`: `RecordingLeave` while `reg_recording()` still names the register, before it is set.
-                // (`nv_record` runs with `msg_scroll` off: with 'cmdheight' 0 a message of the event overwrites the row `msg_start`
-                // scrolled in, no blank row above it.)
-                if self.buf.opts.cmdheight == 0 && !self.ex_normal_busy() {
-                    self.msgs.head = None;
-                    self.msgs.ch0_overwrite = true;
-                }
                 if self.au.has_event(script::auevents::EVENT_RECORDINGLEAVE) {
                     let items = vec![
                         ("regcontents", script::Value::Str(text.as_str().into())),
@@ -4887,11 +4882,6 @@ impl Editor {
                     self.recording = Some(r);
                     self.macro_keys.clear();
                     let id = self.buf.id;
-                    // As for `RecordingLeave`: `msg_scroll` is off, a message of the event takes the row scrolled in.
-                    if self.buf.opts.cmdheight == 0 && !self.ex_normal_busy() {
-                        self.msgs.head = None;
-                        self.msgs.ch0_overwrite = true;
-                    }
                     self.apply_autocmds(
                         script::auevents::EVENT_RECORDINGENTER,
                         None,

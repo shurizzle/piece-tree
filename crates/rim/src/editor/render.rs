@@ -4854,14 +4854,11 @@ impl Editor {
         // frame gave them.
         // shortcut: only after an ATTENTION prompt, Neovim does not redraw under any message that scrolled up until its hit-enter
         // prompt is answered; when the rest of the messages wait in the middle of a command as Neovim's do.
-        let msg_rows = self.msg_lines(self.msgs.text(), w).len();
         let cmd_mode = matches!(
             self.mode,
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm
         );
-        let scrolled_up = (msg_rows > self.buf.opts.cmdheight.max(1) || self.msg_runs_into())
-            && !self.msgs.hint
-            && !cmd_mode;
+        let scrolled_up = self.msgs.hit_enter && !self.msgs.hint && !cmd_mode;
         if !scrolled_up {
             self.frozen = false;
         }
@@ -5119,21 +5116,12 @@ impl Editor {
         let lines = self.msg_lines(self.msgs.text(), w);
         // The question of `:s///c` (`prompt_for_input`) scrolls up as a message does, and waits for its key without a hit-enter prompt.
         let asking = matches!(self.mode, Mode::Confirm) && !self.dialog;
-        // `msg_check`: a message whose last row is the last of the screen and runs into the shown command waits for a key too, so that
-        // the ruler and the shown command are not written over it.
         let ch_rows = self.buf.opts.cmdheight.max(1);
-        if (lines.len() > ch_rows || self.msg_runs_into())
-            && !self.msgs.hint
-            && (asking
-                || !matches!(
-                    self.mode,
-                    Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm
-                ))
+        // The prompt was decided when the command ended (`check_wait_return`); the frame only draws it.
+        if !self.msgs.hint
+            && (asking && (self.msg_scrolled() || self.msg_runs_into())
+                || self.msgs.hit_enter && !cmd_mode)
         {
-            if !asking {
-                (self.msgs.hit_enter, self.msgs.prompt) =
-                    (true, self.buf.opts.msg_hit_enter && !self.dialog);
-            }
             quiet = false;
             let total = rows.len();
             if !asking
@@ -5209,9 +5197,9 @@ impl Editor {
                 };
                 // `hit_return_msg`: after a line break nothing is on the row (`msg_didout` off), the prompt goes on it.
                 let mut lines = lines;
-                // `msg_scroll_flush` never sent the row the message wrote before its scroll was throttled (`ch0_overwrite`).
+                // `msg_scroll_flush` never sent the row the message wrote before its scroll was throttled (`unflushed_row`).
                 if self.buf.opts.cmdheight == 0
-                    && self.msgs.ch0_overwrite
+                    && self.msgs.unflushed_row
                     && lines.len() > 1
                     && let Some(first) = lines.first_mut()
                 {
@@ -5840,6 +5828,35 @@ impl Editor {
             let text = self.msgs.text().to_string();
             self.capture_msg(&text, false);
             self.msgs.eos = Some(seq);
+        }
+    }
+
+    /// `msg_scrolled > 0`: the message took more rows than 'cmdheight' (at least one), so `msg_puts_display` scrolled the screen up
+    /// and set `need_wait_return`. Measured at the width of the screen (`Columns`), as the message was written.
+    pub(super) fn msg_scrolled(&self) -> bool {
+        self.msg_lines(self.msgs.text(), self.cols).len() > self.buf.opts.cmdheight.max(1)
+    }
+
+    /// `normal_check_stuff_buffer`: `need_wait_return` (the message scrolled the screen up, or `msg_check` found it running into the
+    /// shown command) calls `wait_return` once the command is over and before the screen is drawn or the next key read. A command
+    /// line, a search line or a question being typed has none yet; headless Neovim without a UI never waits; `:normal` and `:g` run
+    /// their commands without the main loop.
+    pub(super) fn check_wait_return(&mut self) {
+        if self.msgs.hint
+            || self.headless && !self.ui_active
+            || self.ex_normal != 0
+            || !self.line_marks.is_empty()
+            || matches!(
+                self.mode,
+                Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) | Mode::Confirm
+            )
+        {
+            return;
+        }
+        // (`Messages::show` guessed it from the line breaks, without the size of the screen.)
+        self.msgs.hit_enter = self.msg_scrolled() || self.msg_runs_into();
+        if self.msgs.hit_enter {
+            self.msgs.prompt = self.buf.opts.msg_hit_enter && !self.dialog;
         }
     }
 

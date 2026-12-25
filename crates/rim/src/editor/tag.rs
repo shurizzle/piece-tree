@@ -2389,7 +2389,8 @@ impl Editor {
 
     /// `wait_return(true)` after a command of a tags file did what secure mode refuses.
     fn wait_return_tag(&mut self) {
-        self.msgs.hit_enter = true;
+        // The message waits even when it fits its row (`check_wait_return` reads `wait`).
+        (self.msgs.hit_enter, self.msgs.wait) = (true, Some(self.msgs.seq));
     }
 
     /// `do_search(NULL, dirc, dirc, pat, 1, search_options)` of a tag: a search without 'magic', 'wrapscan' on, 'smartcase' off; from
