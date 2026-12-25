@@ -18228,34 +18228,6 @@ fn attention_prompt_draws_as_neovim_does() {
             att.iter().collect::<String>()
         )
     }
-    // shortcut: rim draws the message rows with the attribute of `Normal`, Neovim with one of its own for the empty `MsgArea` (the same
-    // look); the letter of `MsgArea` (the end of the last row) becomes the one of `Normal` (row 0), and the letters are given again.
-    // Upgrade when the message grid has a `MsgArea` attribute of its own.
-    fn msgarea_as_normal(rows: &[String]) -> Vec<String> {
-        let att = |r: &String| r.rsplit_once('|').unwrap().1.to_string();
-        let (from, to) = (
-            att(&rows[rows.len() - 1]).chars().last().unwrap(),
-            att(&rows[0]).chars().next().unwrap(),
-        );
-        let mut seen: Vec<char> = Vec::new();
-        rows.iter()
-            .map(|r| {
-                let (t, a) = r.rsplit_once('|').unwrap();
-                let a: String = a
-                    .chars()
-                    .map(|c| if c == from { to } else { c })
-                    .map(|c| {
-                        let k = seen.iter().position(|&x| x == c).unwrap_or_else(|| {
-                            seen.push(c);
-                            seen.len() - 1
-                        });
-                        char::from(65 + k as u8)
-                    })
-                    .collect();
-                format!("{t}|{a}")
-            })
-            .collect()
-    }
     let _cwd = super::script::golden::CWD_LOCK.write();
     let old = std::env::current_dir().unwrap();
     let (mut bad, mut n) = (Vec::new(), 0);
@@ -18402,7 +18374,6 @@ fn attention_prompt_draws_as_neovim_does() {
             e.key(key_of(&k));
         }
         let got = waiting.borrow_mut().take().unwrap_or_else(|| shot(&mut e));
-        let rows = msgarea_as_normal(&rows);
         std::env::set_current_dir(&old).unwrap();
         let _ = std::fs::remove_dir_all(&d);
         if std::env::var("RIM_ATTENTION_SHOW").is_ok_and(|v| v.parse() == Ok(n)) {
@@ -18452,6 +18423,17 @@ fn winbar_draws_as_neovim_does() {
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
 )]
 #[test]
+fn recording_end_draws_as_neovim_does() {
+    // `record.cases` (`tools/record_oracle.py`): the 24 rows after `q` ends a recording (`do_record`: `msg("", 0)` or `showmode()`), as a
+    // UI of Neovim 0.13.0 gets them. `RIM_RECORD_SHOW=<n>` prints case `n` row by row.
+    screens_as_neovim(include_str!("record.cases"), "RIM_RECORD_SHOW", |_| true);
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
 fn colorcolumn_draws_as_neovim_does() {
     // `colcol.cases` (`tools/colcol_oracle.py`): 'colorcolumn', 'cursorcolumn', 'cursorline' and 'cursorlineopt' as a UI of Neovim 0.13.0 gets them. `RIM_COLCOL_SHOW=<n>`
     // prints case `n` row by row.
@@ -18492,7 +18474,21 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         let mut dirty = false;
         for l in &script {
             if let Some(keys) = l.strip_prefix("\"key ") {
-                feed(&mut e, keys);
+                // `<CR>` and `<Esc>` as `nvim_input()` reads them.
+                let keys = keys.replace("<CR>", "\n").replace("<Esc>", "\x1b");
+                if rows.len() == 24 {
+                    // A UI is attached: a hit-enter prompt waits for its key (`wait_return`), which headless Neovim does not.
+                    e.headless = false;
+                    // A key at a time with the screen drawn after each, as a terminal types them: rim's hit-enter prompt starts in the
+                    // frame drawn after the message (Neovim's `wait_return` reads the next key itself).
+                    for c in keys.chars() {
+                        feed(&mut e, &c.to_string());
+                        let f = e.frame(80, 24);
+                        let _ = crate::editor::render::draw(&f, &mut e.shown, &mut std::io::sink());
+                    }
+                } else {
+                    feed(&mut e, &keys);
+                }
                 dirty = true;
                 continue;
             }
@@ -18527,11 +18523,16 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
             );
             dirty = true;
         }
-        if dirty {
+        // (A case with the message area is drawn as the UI gets it once idle: `:redraw` would take a hit-enter prompt away.)
+        if dirty && rows.len() == 24 {
+            let f = e.frame(80, 24);
+            let _ = crate::editor::render::draw(&f, &mut e.shown, &mut std::io::sink());
+        } else if dirty {
             e.command("redraw");
         }
         let mut seen: Vec<u32> = Vec::new();
-        let got: Vec<String> = (0..23)
+        // Rows 1 to 23, or all 24 when the case recorded the message row.
+        let got: Vec<String> = (0..rows.len() as i64)
             .map(|r| {
                 let (mut t, mut a) = (String::new(), String::new());
                 // Neovim's rows are as wide as 'columns'.

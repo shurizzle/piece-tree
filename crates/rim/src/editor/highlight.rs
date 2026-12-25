@@ -1728,6 +1728,7 @@ pub struct Ui {
     pub warning_msg: Style,
     pub mode_msg: Style,
     pub more_msg: Style,
+    pub msg_area: Style,
     pub pmenu: Style,
     pub pmenu_sel: Style,
     pub pmenu_sbar: Style,
@@ -1772,6 +1773,7 @@ impl Ui {
             warning_msg: s("WarningMsg"),
             mode_msg: s("ModeMsg"),
             more_msg: s("MoreMsg"),
+            msg_area: s("MsgArea"),
             pmenu: s("Pmenu"),
             // `pum_redraw`: every part is over `Pmenu` (`hl_combine_attr(HLF_PNI, ..)`).
             pmenu_sel: s("Pmenu").combine(s("PmenuSel")),

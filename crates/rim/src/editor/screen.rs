@@ -284,6 +284,34 @@ pub(super) fn plane(style: Style, ui: &hl::Ui, hidden: bool) -> hl::Style {
 /// the group does not have are the default ones (`Normal`), which the TUI fills in. `alt` is the other color plane (see `HlAttrs`).
 /// The tag of an attribute `hl_get_ui_attr` made of a group with nothing in it: a table entry, not attribute 0.
 pub(super) const EXPLICIT: u32 = 2;
+/// The tag of the cells of the message grid: they are over `MsgArea` (`HL_ATTR(HLF_MSG)`, an attribute of its own even when the group
+/// is empty), and so are the attributes of the messages (`hl_combine_attr(HLF_MSG, attr)`).
+pub(super) const MSGAREA: u32 = 4;
+
+/// An attribute of the message grid: `MsgArea` under it in both color planes, tagged.
+fn over_msg_area(a: HlAttrs, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
+    let (m, o) = (ui.msg_area, alt.msg_area);
+    let st = m.combine(hl::Style {
+        fg: a.fg,
+        bg: a.bg,
+        attrs: a.attrs,
+        ..hl::Style::default()
+    });
+    let other = o.combine(hl::Style {
+        fg: a.hidden.0,
+        bg: a.hidden.1,
+        attrs: a.hidden.2,
+        ..hl::Style::default()
+    });
+    HlAttrs {
+        fg: st.fg,
+        bg: st.bg,
+        attrs: st.attrs,
+        hidden: (other.fg, other.bg, other.attrs),
+        tag: a.tag | MSGAREA,
+        ..a
+    }
+}
 
 fn resolve(style: Style, line_bg: bool, ui: &hl::Ui, alt: &hl::Ui) -> HlAttrs {
     let (mut st, mut other) = (plane(style, ui, false), plane(style, alt, true));
@@ -386,12 +414,17 @@ fn fill(
                     .no_line
                     .iter()
                     .any(|(row, cols)| *row == y && cols.contains(&x));
-            let attr = tui.attr_id(resolve(
+            let a = resolve(
                 s.style,
                 line_bg && s.style != Style::NonTextEdge && !matches!(s.style, Style::Virt(..)),
                 ui,
                 &f.ui_alt,
-            ));
+            );
+            let attr = tui.attr_id(if y >= f.msg_top {
+                over_msg_area(a, ui, &f.ui_alt)
+            } else {
+                a
+            });
             if s.text.bytes().all(|b| (0x20..0x7f).contains(&b)) {
                 for b in s.text.bytes().take(w - x) {
                     row[x] = Cell {
@@ -416,7 +449,16 @@ fn fill(
                 x += cw;
             }
         }
-        row[x..].fill(BLANK);
+        if y >= f.msg_top {
+            let a = resolve(Style::Plain, false, ui, &f.ui_alt);
+            let attr = tui.attr_id(over_msg_area(a, ui, &f.ui_alt));
+            row[x..].fill(Cell {
+                data: ' ' as u32,
+                attr,
+            });
+        } else {
+            row[x..].fill(BLANK);
+        }
     }
 }
 

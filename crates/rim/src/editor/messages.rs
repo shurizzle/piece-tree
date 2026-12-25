@@ -145,6 +145,12 @@ pub(super) struct Messages {
     /// `msg_grid.handle` is not 0: `msg_grid_validate()` ran (a message was displayed, the screen drawn, a command line entered).
     /// Until then a `getmousepos()` without a mouse event finds the command line (`mouse_find_grid_win`).
     pub grid: bool,
+    /// 'cmdheight' changed and nothing was written in the message area since: `command_height` cleared its rows on the default grid
+    /// (attribute 0), the message grid is not over them yet.
+    pub area_plain: bool,
+    /// 'cmdheight' 0 and `msg_scroll` off: the message took the row `msg_start` scrolled in; once it scrolls on, that row is drawn blank
+    /// (recorded from Neovim 0.13.0 with a UI).
+    pub ch0_overwrite: bool,
     /// The message with this `seq` had the shown command written over it (`display_showcmd` at `sc_col`, ten cells): a key of Normal mode
     /// came while it was on the screen.
     pub sc_over: Option<u64>,
@@ -399,6 +405,7 @@ impl Messages {
     }
 
     pub fn show_as(&mut self, level: Level, text: String, history: Option<String>, keep: usize) {
+        self.area_plain = false;
         // `msg_start` with `msg_scroll`: a message after another one starts on the next row, and keeps its
         // own colour.
         let own = level;
@@ -633,6 +640,7 @@ impl Messages {
 
     /// `:echon`: continues the message of this command line; the first one just shows.
     pub fn append(&mut self, level: Level, text: &str, keep: usize) {
+        self.area_plain = false;
         self.nl_open = false;
         self.grid |= !text.is_empty();
         if self.scroll && (self.didout || (self.open_row && !text.is_empty())) {
@@ -682,6 +690,8 @@ impl Messages {
     }
 
     pub fn clear(&mut self) {
+        self.area_plain = false;
+        self.ch0_overwrite = false;
         self.nl_open = false;
         self.didout = false;
         self.open_row = false;

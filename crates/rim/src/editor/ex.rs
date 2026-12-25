@@ -2652,6 +2652,7 @@ impl Editor {
                 // `command_height`: `msg_grid_validate()` clears the rows of 'cmdheight'.
                 self.msgs.grid = true;
                 self.command_height(old_ch, self.buf.opts.cmdheight);
+                self.msgs.area_plain = true;
             }
         }
         // `did_set_winminheight`: 'winminheight' is reduced until the windows and the command line fit; `E36` once.

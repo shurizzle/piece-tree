@@ -3345,8 +3345,20 @@ impl Editor {
             && self.pending.bytes().all(|b| b.is_ascii_digit())
             && matches!(normal_char(key), Some('v' | 'V' | '\x16'));
         // 'cmdheight' 0: a message of this key goes below a blank row (`msg_start` scrolls once, then starts a line).
+        // 'cmdheight' 0: a message over the windows that asks for no key (`msg_scrolled`) goes at the next `update_screen`, which a change
+        // of the text asks for (`must_redraw`).
+        let ch0_msg =
+            (self.buf.opts.cmdheight == 0 && !self.msgs.hit_enter && !self.msgs.text().is_empty())
+                .then_some((self.msgs.seq, self.buf.changedtick));
         self.msgs.head = (self.buf.opts.cmdheight == 0).then(String::new);
         let more = self.key_inner(key);
+        if let Some((seq, tick)) = ch0_msg
+            && self.msgs.seq == seq
+            && self.buf.changedtick != tick
+            && !self.msgs.hit_enter
+        {
+            self.msgs.clear();
+        }
         // `normal_redraw`: the buffer was used when a Normal mode command ended.
         // Neovim reads the clock at every pass of its Normal mode loop (once per key too), which this is; 23 ns against about 1 us
         // for a key (docs/guides/benchmarks.md, `key_clock_cost`)
@@ -3427,6 +3439,12 @@ impl Editor {
                 let keys = mem::take(&mut self.macro_keys);
                 let text = parse::macro_text(self.expand_pastes(keys));
                 // `do_record`: `RecordingLeave` while `reg_recording()` still names the register, before it is set.
+                // (`nv_record` runs with `msg_scroll` off: with 'cmdheight' 0 a message of the event overwrites the row `msg_start`
+                // scrolled in, no blank row above it.)
+                if self.buf.opts.cmdheight == 0 && !self.ex_normal_busy() {
+                    self.msgs.head = None;
+                    self.msgs.ch0_overwrite = true;
+                }
                 if self.au.has_event(script::auevents::EVENT_RECORDINGLEAVE) {
                     let items = vec![
                         ("regcontents", script::Value::Str(text.as_str().into())),
@@ -3449,7 +3467,11 @@ impl Editor {
                 if self.buf.opts.cmdheight > 0 {
                     self.capture_msg("", false);
                     if self.scripts.msg_silent == 0 {
-                        if self.msgs.scroll && self.msgs.didout {
+                        // A message taller than 'cmdheight' scrolled (`need_wait_return`): it stays for the hit-enter prompt of `msg_end`.
+                        if self.msg_lines(self.msgs.text(), self.cols).len()
+                            > self.buf.opts.cmdheight
+                        {
+                        } else if self.msgs.scroll && self.msgs.didout {
                             let keep = self.buf.opts.msg_history;
                             self.msgs.append(messages::Level::Info, "\n", keep);
                             (self.msgs.didout, self.msgs.open_row) = (false, true);
@@ -4862,6 +4884,11 @@ impl Editor {
                     self.recording = Some(r);
                     self.macro_keys.clear();
                     let id = self.buf.id;
+                    // As for `RecordingLeave`: `msg_scroll` is off, a message of the event takes the row scrolled in.
+                    if self.buf.opts.cmdheight == 0 && !self.ex_normal_busy() {
+                        self.msgs.head = None;
+                        self.msgs.ch0_overwrite = true;
+                    }
                     self.apply_autocmds(
                         script::auevents::EVENT_RECORDINGENTER,
                         None,

@@ -509,6 +509,8 @@ pub struct Frame {
     pub skips: Vec<Vec<SkipRun>>,
     pub seq: u64,
     pub base_seq: u64,
+    /// The first row of the message grid on the screen (`msg_grid_pos`): its cells are over `MsgArea` (`HLF_MSG`); `usize::MAX` for none.
+    pub msg_top: usize,
 }
 
 /// What `window_layout` worked out for a window: the text it shows, how wide its columns before the text and the text are.
@@ -5065,6 +5067,17 @@ impl Editor {
             }]);
         }
         let cmd_start = rows.len();
+        // The message grid starts at the command line rows (or at the first row of what scrolled up, below the `msgsep` row).
+        let mut msg_top = if (cmd_rows.is_empty() && ch == 0)
+            || (self.msgs.area_plain
+                && !matches!(
+                    self.mode,
+                    Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
+                )) {
+            usize::MAX
+        } else {
+            cmd_start
+        };
         rows.extend(cmd_rows);
         rows.extend((cmd_len..ch).map(|_| Vec::new()));
         let wild = self.wild_draw(w, cmd_start);
@@ -5154,6 +5167,7 @@ impl Editor {
                     self.msgs.prompt,
                 ) = (Some(top), page, lines.len(), true);
                 rows.clear();
+                msg_top = 0;
                 rows.extend(
                     lines[top..(top + content).min(lines.len())]
                         .iter()
@@ -5195,6 +5209,13 @@ impl Editor {
                 };
                 // `hit_return_msg`: after a line break nothing is on the row (`msg_didout` off), the prompt goes on it.
                 let mut lines = lines;
+                if self.buf.opts.cmdheight == 0
+                    && self.msgs.ch0_overwrite
+                    && lines.len() > 1
+                    && let Some(first) = lines.first_mut()
+                {
+                    first.0.clear();
+                }
                 if !press.is_empty() && self.msgs.nl_open && self.msgs.text().ends_with('\n') {
                     lines.pop();
                 }
@@ -5212,6 +5233,7 @@ impl Editor {
                             .repeat(w / graphemes::count_cells(&c.to_string()).max(1)),
                     }]);
                 }
+                msg_top = rows.len();
                 rows.extend(
                     lines[lines.len() - keep..]
                         .iter()
@@ -5267,6 +5289,7 @@ impl Editor {
             },
             seq,
             base_seq,
+            msg_top,
             rows,
             cursor,
             cursor_style: self.cursor_style(bar),
