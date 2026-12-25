@@ -640,6 +640,8 @@ pub struct Editor {
     /// The named namespaces of `nvim_create_namespace()` and the next id (`next_namespace_id`; 1 and 2 are made by Neovim at start).
     ext_ns: Vec<(String, u32)>,
     ext_next_ns: u32,
+    /// `ns_hl_global`: the highlight namespace of `nvim_set_hl_ns()`.
+    pub(super) ns_hl_global: i64,
     sign_add_seq: u64,
     /// The window and buffer that are current while another window is made the current one to be drawn (`g:actual_curwin`).
     actual_cur: Option<(usize, usize)>,
@@ -1327,6 +1329,7 @@ impl Editor {
                 ("nvim.multicursor".into(), 1),
             ],
             ext_next_ns: 4,
+            ns_hl_global: 0,
             sign_add_seq: 0,
             actual_cur: None,
             stc_redraw: false,

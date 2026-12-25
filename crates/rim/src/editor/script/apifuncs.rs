@@ -130,6 +130,67 @@ pub(in crate::editor) fn f_nvim_exec2(e: &mut Editor, a: &[Value]) -> Value {
     Value::dict(d)
 }
 
+/// `nvim_get_hl_ns({opts})`.
+pub(in crate::editor) fn f_nvim_get_hl_ns(e: &mut Editor, a: &[Value]) -> Value {
+    use super::autocmdapi::{get, opts};
+    let o = match opts(&a[0], &[("winid", "Window")], "nvim_get_hl_ns", 1, "get_ns") {
+        Ok(o) => o,
+        Err(m) => return api_err(e, m),
+    };
+    let Some(&Value::Int(n)) = get(&o, "winid") else {
+        return Value::Int(e.ns_hl_global);
+    };
+    match e.find_window_by_handle(n) {
+        Ok(id) => {
+            e.win_ns_sync(id, false);
+            Value::Int(e.window_by_id(id).map_or(-1, |w| w.ns_hl))
+        }
+        Err(m) => api_err(e, m),
+    }
+}
+
+/// `nvim_set_hl_ns({ns_id})`.
+pub(in crate::editor) fn f_nvim_set_hl_ns(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Int(ns) = a[0] else {
+        return api_err(e, wrong(1, "nvim_set_hl_ns", "Integer"));
+    };
+    if ns < 0 {
+        return api_err(e, format!("Invalid 'namespace': {ns}"));
+    }
+    e.ns_hl_global = ns;
+    // `redraw_all_later`: what was worked out from the highlights is stale.
+    e.opt_tick += 1;
+    Value::Int(0)
+}
+
+/// `nvim_win_set_hl_ns({window}, {ns_id})`.
+pub(in crate::editor) fn f_nvim_win_set_hl_ns(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Int(w) = a[0] else {
+        return api_err(e, wrong(1, "nvim_win_set_hl_ns", "Window"));
+    };
+    let Value::Int(ns) = a[1] else {
+        return api_err(e, wrong(2, "nvim_win_set_hl_ns", "Integer"));
+    };
+    let id = match e.find_window_by_handle(w) {
+        Ok(id) => id,
+        Err(m) => return api_err(e, m),
+    };
+    if ns < -1 {
+        return api_err(e, "Invalid 'namespace'");
+    }
+    e.win_ns_sync(id, false);
+    let w = if id == e.win.id {
+        Some(&mut e.win)
+    } else {
+        e.window_mut_any(id)
+    };
+    if let Some(w) = w {
+        w.ns_hl = ns;
+    }
+    e.opt_tick += 1;
+    Value::Int(0)
+}
+
 /// `nvim_get_hl({ns_id}, {opts})`: `ns_get_hl_defs`.
 pub(in crate::editor) fn f_nvim_get_hl(e: &mut Editor, a: &[Value]) -> Value {
     use super::autocmdapi::{get, opts};

@@ -400,6 +400,18 @@ impl HlGroup {
     }
 }
 
+impl HlAttrs {
+    /// What the attributes of a group of a namespace draw: a group of namespace 0 with them.
+    fn style(&self, gui: bool) -> Style {
+        let mut g = HlGroup::new("", 0);
+        (g.gui, g.cterm) = (self.rgb_ae & !HL_DEFAULT, self.cterm_ae);
+        (g.rgb_fg, g.rgb_bg, g.rgb_sp) = (self.rgb_fg, self.rgb_bg, self.rgb_sp);
+        (g.cterm_fg, g.cterm_bg, g.blend) = (self.cterm_fg, self.cterm_bg, self.blend);
+        (g.fg_idx, g.bg_idx) = (0, 0);
+        g.style(gui)
+    }
+}
+
 fn rgb_color(c: i32) -> Color {
     Color::Rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)
 }
@@ -522,7 +534,6 @@ pub struct Highlights {
     /// Counts the changes, for the caches of what was drawn with them.
     generation: u64,
     /// `ns_hls`: the groups `nvim_set_hl()` defined in namespaces other than 0, by namespace and group number.
-    // shortcut: drawing never uses them (no `nvim_set_hl_ns()`, `nvim_win_set_hl_ns()`), when those are ported
     ns_hls: HashMap<(i64, usize), NsItem>,
 }
 
@@ -870,6 +881,29 @@ impl Highlights {
             d.insert("cterm".into(), Value::dict(cterm));
         }
         Some(d)
+    }
+
+    /// `ns_get_hl` for drawing: the groups namespace `ns` defines, by name, with what they draw in the plane of `env` and in the other; a
+    /// link is the final group of its target in namespace 0, a default definition gives way to the one `:highlight` made.
+    // shortcut: a link is followed in namespace 0 only (`syn_ns_get_final_id` looks each step up in `ns`), when a case needs it
+    pub(in crate::editor) fn ns_styles(&self, ns: i64, env: Env) -> Vec<(String, (Style, Style))> {
+        let mut v: Vec<_> = self
+            .ns_hls
+            .iter()
+            .filter(|((n, id), it)| *n == ns && !(it.is_default && self.groups[id - 1].set != 0))
+            .map(|(&(_, id), it)| {
+                let st = |gui: bool| match it.attrs {
+                    Some(a) => a.style(gui),
+                    None => self.style_of_id(it.link, Env { gui, ..env }),
+                };
+                (
+                    self.groups[id - 1].name.clone(),
+                    (st(env.gui), st(!env.gui)),
+                )
+            })
+            .collect();
+        v.sort_by(|a, b| a.0.cmp(&b.0));
+        v
     }
 
     /// `hl_ns_get_attrs` for the `update` of `nvim_set_hl()`: what group `id` has in namespace `ns`, the final group of

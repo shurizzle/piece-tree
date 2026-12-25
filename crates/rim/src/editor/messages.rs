@@ -148,8 +148,9 @@ pub(super) struct Messages {
     /// 'cmdheight' changed and nothing was written in the message area since: `command_height` cleared its rows on the default grid
     /// (attribute 0), the message grid is not over them yet.
     pub area_plain: bool,
-    /// 'cmdheight' 0 and `msg_scroll` off: the message took the row `msg_start` scrolled in; once it scrolls on, that row is drawn blank
-    /// (recorded from Neovim 0.13.0 with a UI).
+    /// 'cmdheight' 0 and `msg_scroll` off: the message wrote its first line on the row `msg_start` scrolled in (`msg_scroll_up(false,
+    /// true)`), not flushed yet; the scroll of its next line is throttled and `msg_scroll_flush` sends only the last `delta` rows, so
+    /// that row stays blank on the screen. (A typed command line on that row was flushed when it was drawn.)
     pub ch0_overwrite: bool,
     /// The message with this `seq` had the shown command written over it (`display_showcmd` at `sc_col`, ten cells): a key of Normal mode
     /// came while it was on the screen.

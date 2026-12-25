@@ -726,3 +726,37 @@ v:null
 
 x
 1000
+"---
+
+0
+-1
+Vim(echo):E5555: API call: Invalid window id: 9999
+Vim(echo):E5555: API call: Invalid key: 'x'
+"---
+
+4 -1
+Error in {file}[8]..{file}:
+line    4:
+E5555: API call: Invalid 'namespace': -1
+"---
+
+4 0
+-1
+Error in {file}[10]..{file}:
+line    6:
+E5555: API call: Invalid 'namespace'
+"---
+
+1 1
+0
+1
+"---
+
+1
+1
+"---
+
+{'fg': 16711680}
+"---
+
+1 1 1

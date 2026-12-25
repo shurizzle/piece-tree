@@ -522,6 +522,9 @@ impl Editor {
                 self.error(m);
             }
         }
+        if self.buf.opts.touched.contains(&"winhighlight") {
+            self.win_ns_sync(self.win.id, true);
+        }
         self.buf.opts.copy_global(&mut self.global_opts);
         for b in &mut self.buffers {
             self.buf.opts.copy_global(&mut b.opts);

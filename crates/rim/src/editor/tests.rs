@@ -821,6 +821,14 @@ fn dash_p_opens_tab_pages_like_nvim() {
     fs::remove_dir_all(dir).unwrap();
 }
 
+/// A directory with a short path: a message naming a file in it does not wrap at 80 columns whatever the machine's temp dir is (a
+/// wrapped message waits for a key, `msg_end`).
+fn short_temp_dir(name: &str) -> PathBuf {
+    let dir = PathBuf::from(format!("/tmp/rim-{name}-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("rim-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
@@ -3969,7 +3977,7 @@ fn ex_sort() {
 fn ex_read_write_saveas() {
     // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
     let _cwd = super::script::golden::CWD_LOCK.read();
-    let dir = temp_dir("ex-files");
+    let dir = short_temp_dir("ex-files");
     let (input, out, own) = (dir.join("in"), dir.join("out"), dir.join("own"));
     fs::write(&input, "1\r\n2\r\n").unwrap();
     let _ = fs::remove_file(&out);
@@ -4351,7 +4359,7 @@ fn insert_mode_survives_drawing_other_windows() {
 )]
 #[test]
 fn modified_flag_after_write_and_reload_matches_neovim() {
-    let dir = temp_dir("modflag");
+    let dir = short_temp_dir("modflag");
     let path = dir.join("f.txt");
     fs::write(&path, "l1\nl2\nl3\nl4\nl5\n").unwrap();
     let mut e = Editor::open(path.clone()).unwrap();
@@ -4489,7 +4497,7 @@ fn reload_clamps_a_parked_window_cursor() {
 fn saves_waited_for_and_their_messages() {
     // The messages name files relative to the current directory, which the corpora of `CWD_CORPORA` change.
     let _cwd = super::script::golden::CWD_LOCK.read();
-    let dir = temp_dir("savewait");
+    let dir = short_temp_dir("savewait");
     let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
     let mut e = Editor::new(Document::new("a"), a.clone());
     e.open_more(b.clone()).unwrap();
@@ -18479,16 +18487,8 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
                 if rows.len() == 24 {
                     // A UI is attached: a hit-enter prompt waits for its key (`wait_return`), which headless Neovim does not.
                     e.headless = false;
-                    // A key at a time with the screen drawn after each, as a terminal types them: rim's hit-enter prompt starts in the
-                    // frame drawn after the message (Neovim's `wait_return` reads the next key itself).
-                    for c in keys.chars() {
-                        feed(&mut e, &c.to_string());
-                        let f = e.frame(80, 24);
-                        let _ = crate::editor::render::draw(&f, &mut e.shown, &mut std::io::sink());
-                    }
-                } else {
-                    feed(&mut e, &keys);
                 }
+                feed(&mut e, &keys);
                 dirty = true;
                 continue;
             }
@@ -25235,4 +25235,38 @@ fn a_paste_fires_the_put_events_of_nvim_put() {
         e.eval("[g:l, getline(1, '$')]").unwrap().echo(),
         "[[['pre', [['xy'], 'P', '_', 'v', v:false], ['one two', 'three'], [0, 1, 8, 0, 8]], ['post', [['xy'], 'P', '_', 'v', v:false], ['one twoxy', 'three'], [0, 1, 10, 0, 10]]], ['zze twoxy', 'three']]"
     );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn a_window_draws_with_its_highlight_namespace() {
+    // `win_check_ns_hl`: the groups of the window's namespace (`nvim_win_set_hl_ns()`, or the global one of `nvim_set_hl_ns()`) draw it.
+    let mut e = ed("abc");
+    let draw = |e: &mut Editor| {
+        // Tall enough that the messages piling up never reach row 1.
+        let f = e.frame(20, 24);
+        let _ = crate::editor::render::draw(&f, &mut e.shown, &mut std::io::sink());
+    };
+    feed(
+        &mut e,
+        ":let ns = nvim_create_namespace('t') | call nvim_set_hl(ns, 'Normal', {'bg': '#ff0000', 'ctermbg': 1})\n",
+    );
+    draw(&mut e);
+    feed(&mut e, ":let a = screenattr(1, 1)\n");
+    for set in ["call nvim_win_set_hl_ns(0, ns)", "call nvim_set_hl_ns(ns)"] {
+        feed(&mut e, &format!(":{set}\n"));
+        draw(&mut e);
+        feed(&mut e, ":echo screenattr(1, 1) != a\n");
+        assert_eq!(e.msg().lines().last(), Some("1"), "{set}");
+        feed(
+            &mut e,
+            ":call nvim_win_set_hl_ns(0, -1) | call nvim_set_hl_ns(0)\n",
+        );
+        draw(&mut e);
+        feed(&mut e, ":echo screenattr(1, 1) == a\n");
+        assert_eq!(e.msg().lines().last(), Some("1"), "{set}");
+    }
 }

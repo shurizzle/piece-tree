@@ -458,3 +458,52 @@ echo getmousepos().winid
 "---
 echomsg 'x'
 echo getmousepos().winid
+"---
+echo nvim_get_hl_ns({})
+echo nvim_get_hl_ns({'winid': win_getid()})
+try | echo nvim_get_hl_ns({'winid': 9999}) | catch | echo v:exception | endtry
+try | echo nvim_get_hl_ns({'x': 1}) | catch | echo v:exception | endtry
+"---
+let ns = nvim_create_namespace('a')
+call nvim_set_hl_ns(ns)
+echo nvim_get_hl_ns({}) nvim_get_hl_ns({'winid': win_getid()})
+try | call nvim_set_hl_ns(-1) | catch | echo v:exception | endtry
+try | call nvim_set_hl_ns('x') | catch | echo v:exception | endtry
+call nvim_set_hl_ns(0)
+echo nvim_get_hl_ns({})
+"---
+let ns = nvim_create_namespace('b')
+call nvim_win_set_hl_ns(0, ns)
+echo nvim_get_hl_ns({'winid': win_getid()}) nvim_get_hl_ns({})
+split
+echo nvim_get_hl_ns({'winid': win_getid()})
+try | call nvim_win_set_hl_ns(0, -2) | catch | echo v:exception | endtry
+try | call nvim_win_set_hl_ns(9999, 1) | catch | echo v:exception | endtry
+call nvim_win_set_hl_ns(0, -1)
+echo nvim_get_hl_ns({'winid': win_getid()})
+"---
+setlocal winhighlight=Normal:Search
+let a = nvim_get_hl_ns({'winid': win_getid()})
+echo a > 0 nvim_create_namespace('') - a
+setlocal winhighlight=
+echo nvim_get_hl_ns({'winid': win_getid()})
+setlocal winhighlight=Normal:Search
+echo nvim_get_hl_ns({'winid': win_getid()}) == a
+"---
+let ns = nvim_create_namespace('c')
+call nvim_win_set_hl_ns(0, ns)
+setlocal winhighlight=Normal:Search
+echo nvim_get_hl_ns({'winid': win_getid()}) == ns
+setlocal winhighlight=
+echo nvim_get_hl_ns({'winid': win_getid()}) == ns
+"---
+let ns = nvim_create_namespace('d')
+call nvim_set_hl(ns, 'Visual', {'fg': '#ff0000'})
+call nvim_win_set_hl_ns(0, ns)
+echo nvim_get_hl(ns, {'name': 'Visual'})
+"---
+set winhighlight=Normal:Search
+split
+let a = nvim_get_hl_ns({'winid': win_getid()})
+wincmd w
+echo a > 0 nvim_get_hl_ns({'winid': win_getid()}) > 0 a != nvim_get_hl_ns({'winid': win_getid()})

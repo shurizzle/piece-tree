@@ -5209,6 +5209,7 @@ impl Editor {
                 };
                 // `hit_return_msg`: after a line break nothing is on the row (`msg_didout` off), the prompt goes on it.
                 let mut lines = lines;
+                // `msg_scroll_flush` never sent the row the message wrote before its scroll was throttled (`ch0_overwrite`).
                 if self.buf.opts.cmdheight == 0
                     && self.msgs.ch0_overwrite
                     && lines.len() > 1
@@ -5617,18 +5618,74 @@ impl Editor {
 
     /// What 'winhighlight' of window `id` makes of the groups it draws (`update_window_hl`, `win_hl_attr`); `float`: the window is a float,
     /// whose `Normal` is `NormalFloat`.
+    /// `parse_winhl_opt` with a window: the namespace 'winhighlight' fills is made the first time it is set and becomes the window's
+    /// unless `nvim_win_set_hl_ns()` gave it one; an empty value gives the window namespace 0 back. `force` after the option is set, else
+    /// when the value changed since or the window has not had it yet (one copied from another: `win_init` then `didset_window_options`).
+    // shortcut: a copied window gets its namespace when it is first looked at, not when it is made, when a case orders namespaces by it
+    pub(super) fn win_ns_sync(&mut self, id: usize, force: bool) {
+        let cur = id == self.win.id;
+        let spec = if cur {
+            self.buf.opts.winhighlight.clone()
+        } else {
+            self.window_by_id(id)
+                .map(|w| w.opts.winhighlight.clone())
+                .unwrap_or_default()
+        };
+        let spec_empty = spec.is_empty();
+        let Some(w) = self.window_by_id(id) else {
+            return;
+        };
+        let (mut ns, mut winhl) = if w.ns_owner != id {
+            (-1, 0)
+        } else if !force && w.ns_spec == spec {
+            return;
+        } else {
+            (w.ns_hl, w.ns_hl_winhl)
+        };
+        if spec_empty {
+            if winhl > 0 && ns == winhl {
+                ns = 0;
+            }
+        } else {
+            if winhl == 0 {
+                winhl = i64::from(self.ext_next_ns);
+                self.ext_next_ns += 1;
+            }
+            if ns <= 0 {
+                ns = winhl;
+            }
+        }
+        if let Some(w) = self.window_mut_any(id) {
+            (w.ns_hl, w.ns_hl_winhl, w.ns_owner, w.ns_spec) = (ns, winhl, id, spec);
+        }
+    }
+
     pub(super) fn win_hl(&mut self, id: usize, float: bool) -> WinHl {
         let env = self.buf.opts.env();
         let alt_env = hl::Env {
             gui: !env.gui,
             ..env
         };
+        self.win_ns_sync(id, false);
+        // `win_check_ns_hl`: the window's namespace, or the global one; 'winhighlight' is its own namespace, which another replaces.
+        let (ns, winhl_ns) = self
+            .window_by_id(id)
+            .map_or((-1, 0), |w| (w.ns_hl, w.ns_hl_winhl));
+        let ns = if ns < 0 { self.ns_hl_global } else { ns };
         let spec = self
             .window_by_id(id)
-            .filter(|w| !w.opts.winhl_dead)
+            .filter(|w| !w.opts.winhl_dead && ns == winhl_ns)
             .map(|w| w.opts.winhighlight.clone())
             .unwrap_or_default();
         let mut map: Vec<(String, (hl::Style, hl::Style), u32)> = Vec::new();
+        if ns > 0 && ns != winhl_ns {
+            map.extend(
+                self.hl_groups
+                    .ns_styles(ns, env)
+                    .into_iter()
+                    .map(|(n, st)| (n, st, 0)),
+            );
+        }
         for part in spec.split(',').filter(|p| !p.is_empty()) {
             let Some((from, to)) = part.split_once(':') else {
                 continue;

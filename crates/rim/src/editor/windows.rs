@@ -32,6 +32,14 @@ pub(super) struct Window {
     pub stl_click_defs: Vec<super::stl::ClickDef>,
     /// `w_winbar_click_defs`: what a click on each cell of the window bar does.
     pub winbar_click_defs: Vec<super::stl::ClickDef>,
+    /// `w_ns_hl`: the highlight namespace of the window (`nvim_win_set_hl_ns()`, 'winhighlight'), -1 for the global one.
+    pub ns_hl: i64,
+    /// `w_ns_hl_winhl`: the namespace 'winhighlight' fills, 0 before it is first set.
+    pub ns_hl_winhl: i64,
+    /// The window `ns_hl` and `ns_hl_winhl` belong to: a window made as a copy of another starts with its own (`win_alloc`).
+    pub ns_owner: usize,
+    /// The value of 'winhighlight' `ns_hl` was last worked out from.
+    pub ns_spec: String,
     /// `w_winbar_height`: 1 when the window bar is shown (`set_winbar_win`).
     pub winbar_height: isize,
     /// `w_status_height` of a float: 1 when its own 'statusline' is shown, 0 otherwise (`win_config_float`).
@@ -164,6 +172,10 @@ impl Window {
             stc_click_defs: Vec::new(),
             stl_click_defs: Vec::new(),
             winbar_click_defs: Vec::new(),
+            ns_hl: -1,
+            ns_hl_winhl: 0,
+            ns_owner: 0,
+            ns_spec: String::new(),
             winbar_height: 0,
             status_height: 0,
             alt: None,
