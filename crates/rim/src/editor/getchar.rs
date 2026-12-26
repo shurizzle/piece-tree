@@ -628,6 +628,7 @@ impl Editor {
             {
                 self.u_sync(false);
             }
+            self.vcount_prepare();
             let front = self.match_front(timed_out);
             timed_out = always;
             match front {
@@ -878,11 +879,18 @@ impl Editor {
             self.scripts.textlock += 1;
             self.scripts.expr_map_lock += 1;
             let cursor = (self.win.line, self.win.col);
-            let res = self.eval(&keys_text(&mp.rhs)).and_then(|v| match v {
-                // A List or Dictionary is the text `string()` gives; a Funcref or a Blob is an error.
-                Value::List(_) | Value::Dict(_) => Ok(v.encode(Enc::String).0),
-                v => self.str_chk(&v).ok_or_else(String::new),
-            });
+            let res = if let [k] = mp.rhs[..]
+                && k.code == super::mapping::K_LUA
+            {
+                // A Lua callback of `<expr>` (`replace_keycodes`): the keys it gives.
+                Ok(self.visual_search(k.mods == super::mapping::LUA_VISUAL_STAR))
+            } else {
+                self.eval(&keys_text(&mp.rhs)).and_then(|v| match v {
+                    // A List or Dictionary is the text `string()` gives; a Funcref or a Blob is an error.
+                    Value::List(_) | Value::Dict(_) => Ok(v.encode(Enc::String).0),
+                    v => self.str_chk(&v).ok_or_else(String::new),
+                })
+            };
             (self.win.line, self.win.col) = cursor;
             self.scripts.textlock -= 1;
             self.scripts.expr_map_lock -= 1;
@@ -1045,6 +1053,8 @@ impl Editor {
         }
         self.tb_restore(saved, false);
         self.pending.clear();
+        // (The command of `normal_cmd` ends with the keys: the next one starts with `normal_prepare`.)
+        self.vcount_prepared = false;
         self.macro_depth -= 1;
         self.ex_normal -= 1;
         self.exec_normal -= 1;
@@ -1112,6 +1122,7 @@ impl Editor {
                     self.insert_one_done();
                 }
                 self.may_stop_insert();
+                self.vcount_after_key();
                 return go && !self.quit;
             }
             // `<Ignore>` is nothing. A `<Plug>` or `<SNR>` that no mapping took is typed as its name where text is typed (a command line, Insert
@@ -1159,6 +1170,7 @@ impl Editor {
         self.cmd_silent = t.silent;
         let at = (self.win.line, self.win.col);
         let go = self.key_exec(ev);
+        self.vcount_after_key();
         self.mapped_exec = outer;
         // A key that moves the cursor in Insert mode starts the text anew (`start_arrow`): an abbreviation cannot begin before it.
         if self.mode == Mode::Insert

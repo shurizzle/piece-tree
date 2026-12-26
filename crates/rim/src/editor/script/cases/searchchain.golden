@@ -3809,3 +3809,141 @@ Error in {file}:
 line   14:
 E486: Pattern not found: zzz
 1 3 'E486: Pattern not found: zzz'
+"---
+
+1 9 n 1 1 '\Vfoo' '\Vfoo' 'keep' ''
+"---
+
+1 1 n 0 1 '\Vfoo' '\Vfoo' 'keep' ''
+"---
+
+2 9 n 1 1 '\Va.b' '\Va.b' 'keep' ''
+2 1
+"---
+
+3 7 n 1 1 '\Vx/y\\z' '\Vx/y\\z' 'keep' ''
+3 1
+"---
+
+5 10 n 1 1 '\V~^$[' '\V~^$[' 'keep' ''
+"---
+
+5 10 n 0 1 '\V~^$[' '\V~^$[' 'keep' ''
+"---
+
+1 1 n 1 1 '\Vfoo bar foo\na' '\Vfoo bar foo\na' 'keep' ''
+"---
+
+1 5 n 0 1 '\Vbar foo\na.b ' '\Vbar foo\na.b ' 'keep' ''
+"---
+
+4 1 n 1 1 '\Vfoo bar foo' '\Vfoo bar foo' 'keep' ''
+"---
+
+4 1 n 0 1 '\Vfoo bar foo' '\Vfoo bar foo' 'keep' ''
+"---
+
+3 1 n 0 1 '\Vx/y\\z x/y\\z\nfoo bar foo' '\Vx/y\\z x/y\\z\nfoo bar foo' 'keep' ''
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: \Vfo\na.
+2 2 n 1 1 '\Vfo\na.' '\Vfo\na.' 'keep' 'E486: Pattern not found: \Vfo\na.'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: \Vfo\na.
+2 2 n 0 1 '\Vfo\na.' '\Vfo\na.' 'keep' 'E486: Pattern not found: \Vfo\na.'
+"---
+
+Error in {file}:
+line    6:
+E486: Pattern not found: \Vfo\na.
+2 1 n 0 1 '\Vfo\na.' '\Vfo\na.' 'keep' 'E486: Pattern not found: \Vfo\na.'
+"---
+
+4 1 n 1 1 '\Vfoo' '\Vfoo' 'keep' ''
+"---
+
+1 9 n 0 1 '\Vfoo' '\Vfoo' 'keep' ''
+"---
+
+Error in {file}:
+line    7:
+E385: Search hit BOTTOM without match for: \Vfoo
+4 11 n 1 1 '\Vfoo' '\Vfoo' 'keep' 'E385: Search hit BOTTOM without match for: \Vfoo'
+"---
+
+Error in {file}:
+line    7:
+E384: Search hit TOP without match for: \Vfoo
+1 3 n 0 1 '\Vfoo' '\Vfoo' 'keep' 'E384: Search hit TOP without match for: \Vfoo'
+"---
+
+
+Error in {file}:
+line    6:
+E348: No string under cursor
+1 1 n 1 1 '' '' 'keep' 'E348: No string under cursor'
+"---
+
+
+Error in {file}:
+line    6:
+E348: No string under cursor
+1 1 n 1 1 '' '' 'keep' 'E348: No string under cursor'
+"---
+
+2 1 n 1 1 '\Vab' '\Vab' 'keep' ''
+"---
+
+1 6 n 1 1 '\Vit''s' '\Vit''s' 'keep' ''
+"---
+
+1 9 n 1 1 '\Vfoo' '\Vfoo' 'keep' ''
+4 1
+"---
+
+1 9 n 1 1 '\Vfoo' '\Vfoo' 'keep' ''
+"---
+
+1 9 n 1 1 '\Vfo' '\Vfo' 'keep' ''
+"---
+
+2 1 n 1 1 '\Vfoo' '\Vfoo' 'keep' ''
+1 ''
+"---
+
+x  *           * <Lua 6: vim/_core/defaults:111>
+                 :help v_star-default
+x  #           * <Lua 9: vim/_core/defaults:114>
+                 :help v_#-default
+<Lua 6: vim/_core/defaults:111> <Lua 9: vim/_core/defaults:114>
+':help v_#-default' 1 1
+"---
+
+Error in {file}:line    4:E348: No string under cursor
+1 1 n '' 'E348: No string under cursor'
+"---
+
+2 4 n 1 '\Vbar' ''
+3 1
+"---
+
+1 9 '\Vfoo'
+2 5 '\VFoo'
+"---
+
+-8 1 0 0 0 0
+-8 1 0
+-8 0 y$
+-8 1
+1
+x  *           * <Lua 6: vim/_core/defaults:111>
+                 :help v_star-default
+	Last set from Lua (run Nvim with -V1 for more details)
+n  Y           * y$
+                 :help Y-default
+	Last set from Lua (run Nvim with -V1 for more details)

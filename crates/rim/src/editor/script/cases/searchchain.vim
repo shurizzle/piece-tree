@@ -5845,3 +5845,268 @@ echo line('.') col('.') string(v:errmsg)
 let v:errmsg = ''
 silent! normal! N
 echo line('.') col('.') string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 9)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(2, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal vll*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+silent! normal! n
+echo line('.') col('.')
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(3, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal v4l*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+silent! normal! N
+echo line('.') col('.')
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(5, 5)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal v3l*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(5, 5)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal v3l#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal vj*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 5)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal vjh#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal V*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 3)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal V#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(4, 3)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal Vk#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal \<C-V>jl*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal \<C-V>jl#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 2)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal \<C-V>jh#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw2*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(4, 9)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw2#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(4, 9)
+set nowrapscan
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+set nowrapscan
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['', 'abc', ''])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal v*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['', 'abc', ''])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal V#"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['ab', 'ab'])
+call cursor(1, 1)
+set hlsearch
+nohlsearch
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal vl*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['it''s it''s'])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal v3l*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal v2l*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+silent! normal! n
+echo line('.') col('.')
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viwo*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar foo', 'a.b a*b a.b', 'x/y\z x/y\z', 'foo bar foo', 'end ~^$[ ~^$['])
+call cursor(1, 1)
+set selection=exclusive
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal vll*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo', 'foo'])
+call cursor(1, 1)
+let @/ = 'old'
+let v:errmsg = ''
+let @" = 'keep'
+silent! execute "normal viw*"
+echo line('.') col('.') mode() v:searchforward v:hlsearch string(@/) string(histget('/', -1)) string(@") string(v:errmsg)
+echo histnr('/') string(histget('/', -2))
+"---
+xmap *
+xmap #
+echo maparg('*', 'x') maparg('#', 'x')
+echo string(maparg('#', 'x', 0, 1)->get('desc')) maparg('#', 'x', 0, 1).expr maparg('*', 'x', 0, 1).noremap
+"---
+call setline(1, ['', 'abc'])
+call cursor(1, 1)
+let v:errmsg = ''
+execute "normal v*"
+echo line('.') col('.') mode() string(@/) string(v:errmsg)
+"---
+set report=0
+call setline(1, ['foo bar', 'xx bar yy', 'bar'])
+call cursor(1, 1)
+silent! execute "normal! /bar/e\<CR>"
+call cursor(1, 5)
+let v:errmsg = ''
+silent! execute "normal viw*"
+echo line('.') col('.') mode() v:searchforward string(@/) string(v:errmsg)
+silent! normal! n
+echo line('.') col('.')
+"---
+set report=0 ignorecase smartcase
+call setline(1, ['Foo foo FOO', 'foo Foo'])
+call cursor(1, 5)
+let v:errmsg = ''
+silent! execute "normal viw*"
+echo line('.') col('.') string(@/)
+call cursor(1, 1)
+silent! execute "normal viw*"
+echo line('.') col('.') string(@/)
+"---
+let d = maparg('*', 'x', 0, 1)
+echo d.sid d.replace_keycodes d.lnum d.silent d.script has_key(d, 'rhs')
+let d = maparg('#', 'x', 0, 1)
+echo d.sid d.replace_keycodes d.lnum
+let d = maparg('Y', 'n', 0, 1)
+echo d.sid d.replace_keycodes d.rhs
+let d = maparg('@', 'x', 0, 1)
+echo d.sid d.replace_keycodes
+echo len(filter(nvim_get_keymap('x'), {_, m -> m.lhs ==# '*' && m.sid == -8 && m.replace_keycodes == 1}))
+verbose xmap *
+verbose nmap Y

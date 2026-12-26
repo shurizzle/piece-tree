@@ -3399,6 +3399,8 @@ impl Editor {
         }
         self.tb_restore(saved, false);
         self.pending.clear();
+        // (The command of `normal_cmd` ends with the keys: the next one starts with `normal_prepare`.)
+        self.vcount_prepared = false;
         if !typed {
             self.macro_depth -= 1;
             self.ex_normal -= 1;

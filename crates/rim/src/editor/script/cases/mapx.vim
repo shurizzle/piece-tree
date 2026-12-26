@@ -4738,3 +4738,272 @@ call setline(1, ["a","b","c","d"])
 normal gg
 try | execute "normal 5:call s:F()\<CR>\<Esc>" | catch | echo v:exception | endtry
 echo get(g:, "z", "none") line(".") mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 3Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 3jQ"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 3j2Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 3jQ2jQ"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+onoremap <expr> Q Log('o') .. 'j'
+execute "normal 2dQ"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+onoremap <expr> Q Log('o') .. 'j'
+execute "normal 2d3Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+onoremap <expr> Q Log('o') .. 'j'
+execute "normal d2Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 2\"aQ\<Esc>\"a3Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+xnoremap <expr> Q Log('x')
+execute "normal v3Q\<Esc>"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+xnoremap <expr> Q Log('x')
+execute "normal 3vQ\<Esc>"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+xnoremap <expr> Q Log('x')
+execute "normal v2jQ4Q\<Esc>"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+xnoremap <expr> Q Log('x') .. 'j'
+execute "normal Vj3Q\<Esc>"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+nnoremap <expr> W Log('W') .. 'l'
+execute "normal 4WQ"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 5xQ"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 2iab\<Esc>Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+inoremap <expr> Q Log('i')
+execute "normal 3iQ\<Esc>"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 3x"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+execute "normal Q"
+echo string(g:log) v:count v:prevcount
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 2"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+execute "normal Q"
+echo string(g:log) v:count v:prevcount
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['abc def ghi', 'second line here', 'third', 'fourth one', 'five', 'six', 'seven'])
+normal gg0
+let g:log = []
+function! Log(k)
+  call add(g:log, a:k .. ':' .. v:count .. '/' .. v:count1 .. '/' .. v:prevcount)
+  return ''
+endfunction
+nnoremap <expr> Q Log('Q')
+execute "normal 2x.Q"
+echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()

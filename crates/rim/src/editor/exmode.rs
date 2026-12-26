@@ -191,15 +191,17 @@ impl Editor {
         }
     }
 
-    /// The `<Lua N: ...>` a listing of the mappings shows for `K_LUA` (`mods`, as `exmode_open` gave them).
-    // shortcut: the numbers are the ones `nvim --clean` 0.13 gives the Lua functions of the first Ex mode, when a listing needs them.
+    /// The `<Lua N: ...>` a listing of the mappings shows for `K_LUA` (`mods`, as `exmode_open` and `install_default_maps` gave them).
+    // shortcut: the numbers are the ones `nvim --clean` 0.13 gives the Lua functions of the first Ex mode and of `defaults.lua`, when a listing needs them.
     pub(super) fn lua_ref_name(mods: u32) -> &'static str {
         [
             "<Lua 71: vim/_core/exmode:120>",
             "<Lua 83: vim/_core/exmode:120>",
             "<Lua 82: vim/_core/exmode:120>",
             "<Lua 84: vim/_core/exmode:120>",
-        ][mods as usize % 4]
+            "<Lua 6: vim/_core/defaults:111>",
+            "<Lua 9: vim/_core/defaults:114>",
+        ][mods as usize % 6]
     }
 
     /// The window is closed or Ex mode ended: the state goes (`cont_lines` stays).

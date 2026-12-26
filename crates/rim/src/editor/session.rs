@@ -379,7 +379,13 @@ impl Editor {
         };
         for (abbr, table) in [(false, maps), (true, abbrs)] {
             for mp in table.iter_all() {
-                if mp.noremap == Remap::Script || mp.rhs.iter().any(|k| k.code == K_SNR) {
+                // (A Lua mapping, `K_LUA`, is skipped as one with `<SNR>`.)
+                if mp.noremap == Remap::Script
+                    || mp
+                        .rhs
+                        .iter()
+                        .any(|k| matches!(k.code, K_SNR | super::mapping::K_LUA))
+                {
                     continue;
                 }
                 // simplified map blocks are not created explicitly

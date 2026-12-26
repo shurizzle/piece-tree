@@ -673,6 +673,8 @@ pub struct Editor {
     select: bool,
     /// `restart_VIsual_select`: `CTRL-O` in Select mode runs one command in Visual mode (2), then Select mode comes back (1 at the end of the next one).
     restart_select: u8,
+    /// `normal_prepare` ran for the Normal-mode command being typed: `v:prevcount` took `v:count` and `v:count` is reset.
+    pub(super) vcount_prepared: bool,
     /// Normal-mode keys typed so far, re-parsed on every key.
     pending: String,
     /// The mappings of every buffer (`maphash`); the ones of a buffer are in `Buffer::maps`.
@@ -1359,6 +1361,7 @@ impl Editor {
             anchor_add: 0,
             select: false,
             restart_select: 0,
+            vcount_prepared: false,
             pending: String::new(),
             maps: Default::default(),
             abbrs: mapping::MapTable::flat(),
@@ -3203,15 +3206,53 @@ impl Editor {
     }
 
     /// Returns false to quit.
-    /// `set_vcount`: `v:count` and `v:count1` are the count of the command that runs, `v:prevcount` the one of the command before.
+    /// `set_vcount` without `set_prevcount`: `v:count` and `v:count1` are the count of the command being typed or run.
     fn set_vcount(&mut self, count: Option<usize>) {
         let n = count.map_or(0, |c| i64::try_from(c).unwrap_or(i64::MAX));
         let mut vars = self.vim_vars.borrow_mut();
-        if let Some(old) = vars.get("count").cloned() {
-            vars.insert("prevcount".into(), old);
-        }
         vars.insert("count".into(), script::Value::Int(n));
         vars.insert("count1".into(), script::Value::Int(n.max(1)));
+    }
+
+    /// `normal_prepare` before the first key of a Normal-mode command (Visual mode too) is taken from the typeahead (its mapping
+    /// may read `v:count`): `set_vcount_ca` with no count, `v:prevcount` taking `v:count` (`set_prevcount`: no operator and no
+    /// register pending, `self.pending` is empty).
+    pub(super) fn vcount_prepare(&mut self) {
+        if self.vcount_prepared
+            || !self.pending.is_empty()
+            || !matches!(self.mode, Mode::Normal | Mode::Visual(_))
+        {
+            return;
+        }
+        self.vcount_prepared = true;
+        let old = self.vim_vars.borrow().get("count").cloned();
+        if let Some(old) = old {
+            self.vim_vars.borrow_mut().insert("prevcount".into(), old);
+        }
+        self.set_vcount(None);
+    }
+
+    /// After a key of Normal or Visual mode: the command ended (the next one prepares again), or `set_vcount_ca` of
+    /// `normal_get_command_count` and of an operator or a register pending (`opcount` times the count typed after it).
+    pub(super) fn vcount_after_key(&mut self) {
+        if !matches!(self.mode, Mode::Normal | Mode::Visual(_)) {
+            return;
+        }
+        if self.pending.is_empty() {
+            self.vcount_prepared = false;
+            return;
+        }
+        // (The count of what is pending is the one of the command it would make with any key that completes it.)
+        let count =
+            ["l", "w", "("]
+                .iter()
+                .find_map(|k| match parse(&format!("{}{k}", self.pending)) {
+                    Parse::Cmd(c) => Some(c.count),
+                    _ => None,
+                });
+        if let Some(c) = count {
+            self.set_vcount(c);
+        }
     }
 
     /// What a command asked of the terminal side (`:stop`, `Ctrl-Z`), once.

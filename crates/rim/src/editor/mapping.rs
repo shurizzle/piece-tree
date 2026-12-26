@@ -31,6 +31,11 @@ pub(super) const K_IGNORE: i32 = -13821;
 pub(super) const K_COMMAND: i32 = -26877;
 /// `K_LUA`: the callback of a mapping made by Lua (`<Lua N>`); rim's are native, `mods` says which.
 pub(super) const K_LUA: i32 = -26621;
+/// The `mods` of `K_LUA` for the `*` and `#` of `defaults.lua` (`_visual_search`); 0 to 3 are Ex mode's.
+pub(super) const LUA_VISUAL_STAR: u32 = 4;
+const LUA_VISUAL_HASH: u32 = 5;
+/// `SID_LUA` (-8) in `m_script_ctx`: a mapping made by Lua (`vim.keymap.set` of `defaults.lua`).
+pub(super) const SID_LUA: usize = usize::MAX - 7;
 
 /// A key: a char, or the negative number of a key of its own (`K_UP`), and the modifiers in front of it that are not
 /// part of it (`<M-a>`, `<C-A>` before it is simplified).
@@ -794,14 +799,21 @@ impl Editor {
                     rows.push_str(&format!("\n{:17}{d}", ""));
                 }
                 if verbose && mp.sid != 0 {
-                    let file = names
-                        .get(&mp.sid)
-                        .cloned()
-                        .unwrap_or_else(|| format!("anonymous :source (script id {})", mp.sid));
+                    let file = if mp.sid == SID_LUA {
+                        "Lua".into()
+                    } else {
+                        names
+                            .get(&mp.sid)
+                            .cloned()
+                            .unwrap_or_else(|| format!("anonymous :source (script id {})", mp.sid))
+                    };
+                    // `last_set_msg`: Lua with no line says how to learn more (`script_is_lua`).
                     rows.push_str(&format!(
                         "\n\tLast set from {file}{}",
                         if mp.lnum > 0 {
                             format!(" line {}", mp.lnum)
+                        } else if mp.sid == SID_LUA {
+                            " (run Nvim with -V1 for more details)".into()
                         } else {
                             String::new()
                         }
@@ -1047,7 +1059,7 @@ const DEFAULT_MAPS: &[(u16, &str, &str, &str, &str)] = &[
 ];
 
 impl Editor {
-    /// Makes the default mappings: noremap, no script, the text that says where they are told of.
+    /// Makes the default mappings: noremap, made by Lua (`SID_LUA`), the text that says where they are told of.
     pub(super) fn install_default_maps(&mut self) {
         for &(mode, flags, lhs, rhs, desc) in DEFAULT_MAPS {
             let kind = if lhs == "<C-W><C-D>" {
@@ -1067,10 +1079,87 @@ impl Editor {
                     .filter(|mp| mp.mode == mode && mp.orig_rhs == rhs)
                 {
                     mp.desc = Some(desc.into());
-                    (mp.sid, mp.lnum) = (0, 0);
+                    (mp.sid, mp.lnum) = (SID_LUA, 0);
                 }
             }
         }
+        // `vim.keymap.set('x', '*', function() return _visual_search(1) end, {expr = true})` and `#` with 0.
+        for (lhs, mods, desc) in [
+            ('*', LUA_VISUAL_STAR, ":help v_star-default"),
+            ('#', LUA_VISUAL_HASH, ":help v_#-default"),
+        ] {
+            let mp = MapBlock {
+                lhs: vec![MKey::ch(lhs)],
+                rhs: vec![MKey { code: K_LUA, mods }],
+                mode: VISUAL,
+                noremap: Remap::None,
+                nowait: false,
+                expr: true,
+                silent: false,
+                orig_rhs: String::new(),
+                alt: None,
+                abbr: false,
+                desc: Some(desc.into()),
+                simplified: false,
+                sid: SID_LUA,
+                lnum: 0,
+            };
+            let _ = self.maps.define(VISUAL, mp, false);
+        }
+    }
+
+    /// `_visual_search` of `defaults.lua`: the selected text, `\V` and escaped, becomes the last search pattern and goes in the
+    /// history, and the keys it gives end Visual mode and run `n` (one more for `#` when the cursor is not at the start).
+    pub(super) fn visual_search(&mut self, forward: bool) -> String {
+        let num = |e: &mut Self, src: &str| e.eval(src).map_or(0, |v| e.nr_chk(&v).unwrap_or(0));
+        let (line, col) = (num(self, "line('.')"), num(self, "col('.')"));
+        let (vline, vcol) = (num(self, "getpos('v')[1]"), num(self, "getpos('v')[2]"));
+        let mode = self.eval("mode()").map(|v| v.text()).unwrap_or_default();
+        let chunks = match self.eval("getregion(getpos('.'), getpos('v'), #{type: mode()})") {
+            Ok(super::script::Value::List(l)) => {
+                l.borrow().iter().map(|v| v.text()).collect::<Vec<_>>()
+            }
+            _ => Vec::new(),
+        };
+        let esc_pat = chunks
+            .iter()
+            .map(|c| c.replace('\\', "\\\\"))
+            .collect::<Vec<_>>()
+            .join("\\n");
+        if esc_pat.is_empty() {
+            let _ =
+                self.eval("nvim_echo([['E348: No string under cursor']], v:true, #{err: v:true})");
+            return "\x1b".into();
+        }
+        let search = format!("\\V{esc_pat}");
+        // `setreg('/', search)`: `write_reg_contents` keeps the offset and the direction of the last search pattern; the regex is the
+        // text as it is (rim's patterns are Rust regexes, `\V` is what Neovim stores and shows).
+        let mut s = super::search::Search::new(&format!(
+            "(?m){}",
+            self.buf
+                .opts
+                .case_pattern(&regex::escape(&chunks.join("\n")))
+        ))
+        .expect("an escaped text is a valid pattern");
+        s.pat = search.clone();
+        if let Some(old) = &self.search_pat {
+            s.offset = old.offset;
+        }
+        // `vim.v.searchforward = forward`.
+        s.back = !forward;
+        self.set_last_search(Some(s));
+        let _ = self.eval(&format!("histadd('/', '{}')", search.replace('\'', "''")));
+        self.set_vim_var_nr("searchforward", i64::from(forward));
+        let mut count = num(self, "v:count1");
+        if !forward
+            && (line > vline
+                || mode == "v" && line == vline && col > vcol
+                || mode == "V" && col != 1
+                || mode == "\x16" && col > vcol)
+        {
+            count += 1;
+        }
+        format!("\x1b{count}n")
     }
 }
 

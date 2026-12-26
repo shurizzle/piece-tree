@@ -74,7 +74,15 @@ pub(in crate::editor) fn fill_dict(mp: &MapBlock, buffer: i64, compatible: bool)
     put("script", int(i64::from(mp.noremap == Remap::Script)));
     put("expr", int(i64::from(mp.expr)));
     put("silent", int(i64::from(mp.silent)));
-    put("sid", int(i64::try_from(mp.sid).unwrap_or(0)));
+    let lua = mp.sid == crate::editor::mapping::SID_LUA;
+    put(
+        "sid",
+        int(if lua {
+            -8
+        } else {
+            i64::try_from(mp.sid).unwrap_or(0)
+        }),
+    );
     put("scriptversion", int(1));
     put("lnum", int(i64::try_from(mp.lnum).unwrap_or(0)));
     put("buffer", int(buffer));
@@ -82,7 +90,8 @@ pub(in crate::editor) fn fill_dict(mp: &MapBlock, buffer: i64, compatible: bool)
         put("buf", int(buffer));
     }
     put("nowait", int(i64::from(mp.nowait)));
-    put("replace_keycodes", int(0));
+    // `vim.keymap.set` makes an `<expr>` mapping with `replace_keycodes`; Vimscript's `:map` never does.
+    put("replace_keycodes", int(i64::from(lua && mp.expr)));
     put("mode", string(mode_chars(mp.mode)));
     put("abbr", int(i64::from(mp.abbr)));
     put("mode_bits", int(i64::from(mp.mode)));
@@ -270,7 +279,10 @@ pub(super) fn f_mapset(e: &mut Editor, a: &[Value]) -> Value {
     // Without a script or a line of its own the mapping is the one of the line that sets it.
     let (cur_sid, cur_lnum) = e.current_sctx();
     let sid = if get("sid").is_some() {
-        usize::try_from(num("sid")).unwrap_or(0)
+        match num("sid") {
+            -8 => crate::editor::mapping::SID_LUA,
+            n => usize::try_from(n).unwrap_or(0),
+        }
     } else {
         cur_sid
     };
