@@ -5126,11 +5126,12 @@ impl Editor {
             }
             // `input()` goes on below what this command line has shown (`msg_row`): the messages and the lines of its prompt before
             // the last line break stay above it.
-            // (So does a command line typed at a hit-enter prompt: `msgs.under`.)
+            // (So does a command line typed at a hit-enter or more prompt: `msgs.under`, `cmdline_row = msg_row`.)
             let cmd_rows = match (self.input_line.is_some() || self.msgs.under)
                 .then(|| self.msgs.text())
-                .filter(|t| !t.is_empty() && (self.msgs.didout || t.ends_with('\n')))
-            {
+                .filter(|t| {
+                    !t.is_empty() && (self.msgs.under || self.msgs.didout || t.ends_with('\n'))
+                }) {
                 Some(t) => {
                     let t = t.strip_suffix('\n').unwrap_or(t);
                     let mut head: Vec<Vec<Span>> = self

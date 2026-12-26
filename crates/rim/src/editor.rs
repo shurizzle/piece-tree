@@ -3340,12 +3340,7 @@ impl Editor {
             // 'incsearch' is typed there too, and the first redraw takes the messages away (`frame`).
             let line = &[':', '/', '?'][..];
             if self.mode == Mode::Normal && line.iter().any(|&c| key == KeyCode::Char(c).into()) {
-                (
-                    self.msgs.hit_enter,
-                    self.msgs.pager,
-                    self.msgs.didout,
-                    self.msgs.under,
-                ) = (false, None, true, true);
+                (self.msgs.hit_enter, self.msgs.pager, self.msgs.under) = (false, None, true);
                 self.msgs.under_seq = self.msgs.seq;
             } else {
                 self.msgs.clear();
@@ -3539,10 +3534,11 @@ impl Editor {
                         if self.msg_lines(self.msgs.text(), self.cols).len()
                             > self.buf.opts.cmdheight
                         {
-                        } else if self.msgs.scroll && self.msgs.didout {
+                        } else if self.msgs.scroll && self.msgs.new_row() {
                             let keep = self.buf.opts.msg_history;
                             self.msgs.append(messages::Level::Info, "\n", keep);
-                            (self.msgs.didout, self.msgs.open_row) = (false, true);
+                            (self.msgs.didout, self.msgs.below, self.msgs.open_row) =
+                                (false, false, true);
                         } else {
                             self.msgs.clear();
                         }
@@ -3973,7 +3969,17 @@ impl Editor {
         )
     }
 
+    /// `normal_execute`: a command (also one of `:normal`, a mapping or a macro) starts with `msg_didout = false` and `msg_col = 0`:
+    /// a message of the command does not scroll the screen up.
+    fn normal_execute_msg(&mut self) {
+        self.msgs.didout = false;
+        self.msgs.silent_col = 0;
+    }
+
     fn normal_key(&mut self, key: KeyEvent) {
+        if self.pending.is_empty() {
+            self.normal_execute_msg();
+        }
         let key = if self.win.opts.rightleft && self.key_typed && self.rl_command_position() {
             Self::rl_invert(key)
         } else {
@@ -6931,6 +6937,9 @@ impl Editor {
     }
 
     fn visual_key(&mut self, key: KeyEvent, kind: VKind) {
+        if self.pending.is_empty() {
+            self.normal_execute_msg();
+        }
         let key = if self.win.opts.rightleft && self.key_typed && self.rl_command_position() {
             Self::rl_invert(key)
         } else {

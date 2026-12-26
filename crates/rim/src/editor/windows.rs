@@ -1785,7 +1785,7 @@ impl Editor {
         self.msgs.grid = true;
         // The screen is drawn again: nothing is written on the message row (`msg_didout`).
         self.msgs.wrote = false;
-        self.msgs.didout = false;
+        (self.msgs.didout, self.msgs.below) = (false, false);
         // The screen is composed again: so is the separator row, with the 'fillchars' of now.
         self.msgs.sep = None;
         // `update_screen` with `msg_scrolled`: the rows a message scrolled up are drawn over and the command line is cleared.

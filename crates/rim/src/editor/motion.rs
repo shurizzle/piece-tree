@@ -1614,6 +1614,8 @@ impl Editor {
             }
             // (`gotocmdline` starts a message: a redirection gets its line break.)
             self.capture_msg("", false);
+            // `gotocmdline`: `msg_start`, `msg_row = cmdline_row`, below the messages of a hit-enter prompt.
+            (self.msgs.didout, self.msgs.below) = (false, self.msgs.under);
         }
         stat.then_some(buf)
     }

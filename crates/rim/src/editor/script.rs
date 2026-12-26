@@ -1387,7 +1387,7 @@ impl Editor {
                 if !text.is_empty()
                     && text.contains('\n')
                     && e.scripts.msg_silent == 0
-                    && !(e.msgs.scroll && e.msgs.didout)
+                    && !(e.msgs.scroll && e.msgs.new_row())
                     && !e.msgs.open_row
                     && e.msgs.head.is_none()
                 {
@@ -1399,14 +1399,14 @@ impl Editor {
                     e.capture_msg(&text, false);
                     if text.is_empty()
                         && e.msgs.scroll
-                        && e.msgs.didout
+                        && e.msgs.new_row()
                         && e.scripts.msg_silent == 0
                     {
                         // An empty item still starts a row of its own below what this command line showed.
                         let keep = e.buf.opts.msg_history;
                         e.msgs.append(Level::Info, "\n", keep);
                         // (Nothing is written on the new row: `msg_didout` stays off.)
-                        (e.msgs.didout, e.msgs.open_row) = (false, true);
+                        (e.msgs.didout, e.msgs.below, e.msgs.open_row) = (false, false, true);
                     } else {
                         e.show_echo(text);
                     }
@@ -1428,7 +1428,7 @@ impl Editor {
         });
         // Without an item nothing is started (`msg_start` runs for the first one): the row is only cleared
         // when this command line has shown nothing yet.
-        if atstart && !(self.msgs.scroll && self.msgs.didout) {
+        if atstart && !(self.msgs.scroll && self.msgs.new_row()) {
             self.msgs.clear();
         }
         err.map_or(Ok(()), Err)

@@ -760,8 +760,9 @@ impl Editor {
         }
         if self.scripts.depth == 1 && !self.scripts.nowait {
             self.msgs.scroll = true;
-            // (Below the messages of a hit-enter prompt the first one starts a row of its own.)
-            self.msgs.didout = self.msgs.under;
+            // `msg_start` with `msg_scroll` off: `msg_row = cmdline_row`, `msg_didout = false` (the typed line is written over); below
+            // the messages of a hit-enter prompt that row is under them.
+            (self.msgs.didout, self.msgs.below) = (false, self.msgs.under);
             // A new command line: no interruption and no prompt given up from before (a command line typed at `-- More --`
             // keeps its `lines_left` grace: `more_at` stays).
             (
@@ -1013,7 +1014,7 @@ impl Editor {
             }
             self.scripts.wait_held = false;
             self.msgs.scroll = false;
-            self.msgs.didout = false;
+            (self.msgs.didout, self.msgs.below) = (false, false);
             // Interrupted at `-- More --`: the message the command wrote is cleared (`wait_return` with `quit_more` redraws the window);
             // with `:` it stays above the command line that starts at the bottom (`skip_redraw`, `need_wait_return = false`).
             if std::mem::take(&mut self.got_int) {

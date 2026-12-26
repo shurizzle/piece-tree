@@ -896,10 +896,24 @@ impl Editor {
                     i.result = Some(Some(text));
                 }
             }
-            Mode::Command(cmd) => self.run_command(&cmd),
-            Mode::Search(typed) => self.run_search(&typed),
+            Mode::Command(cmd) => {
+                self.getcmdline_drawn();
+                self.run_command(&cmd)
+            }
+            Mode::Search(typed) => {
+                self.getcmdline_drawn();
+                self.run_search(&typed)
+            }
             Mode::Expr(src) => self.run_expr(&src),
             _ => unreachable!("line_enter outside command or search mode"),
+        }
+    }
+
+    /// `getcmdline` drew the line it read with `msg_puts` (`redrawcmd`): something is on the row (`msg_didout`), until the `msg_start`
+    /// of `do_cmdline` or of the echo of `do_search` (`gotocmdline`). A `<silent>` mapping draws nothing (`cmd_silent`).
+    fn getcmdline_drawn(&mut self) {
+        if !self.cmd_silent {
+            self.msgs.didout = true;
         }
     }
 
@@ -1073,6 +1087,10 @@ impl Editor {
                 match self.new_search(pat) {
                     Ok(s) => self.set_last_search(Some(s)),
                     Err(e) => {
+                        // (`do_search` compiles the pattern after its echo, whose `gotocmdline` turned `msg_didout` off.)
+                        if self.msgs.head.is_none() {
+                            self.msgs.didout = false;
+                        }
                         self.error(e);
                         return self.clamp_normal();
                     }

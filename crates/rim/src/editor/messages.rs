@@ -177,7 +177,8 @@ pub(super) struct Messages {
     /// The message with this `seq` came after a typed command line that scrolled the screen (`msg_scrolled`): it waits for a key.
     pub wait: Option<u64>,
     /// A command line is typed below the messages of a hit-enter prompt (`wait_return` with `:`: `cmdline_row = msg_row`,
-    /// `skip_redraw`): they stay above it, and what it writes goes below them.
+    /// `skip_redraw`): they stay above it, and what it writes goes below them. The frame draws the line below them from this, not from
+    /// `didout`, which is `msg_didout` only.
     pub under: bool,
     /// The `seq` of the message when that command line started: if it wrote none, `update_screen` takes the messages away
     /// (`msg_scrolled` is cleared, `need_wait_return` was never set).
@@ -252,9 +253,6 @@ pub(super) struct Messages {
     pub redir_col: usize,
     /// `msg_col` left by a message written under `:silent` (`redir_write` sets it to `redir_col`): the next message pads to it.
     pub silent_col: usize,
-    /// The last silent message started on a new row (`msg_start` with `msg_scroll` and `msg_didout`): a silent `msg_start` keeps
-    /// `msg_didout`, so the next one shows its newline and `msg_col` is 0 again.
-    pub silent_didout: bool,
     /// The message being captured was written under `:silent`.
     pub silent: bool,
     /// The text is a `:let` listing: under `:silent` `msg_advance` only sets `msg_col`, so the blanks that align the values are
@@ -262,6 +260,10 @@ pub(super) struct Messages {
     pub listing: bool,
     /// Something was shown since the command line started (`msg_didout`): the next message starts a new row.
     pub didout: bool,
+    /// `msg_start` put `msg_row` at `cmdline_row`, which `wait_return` left below the messages kept above a command line typed at a
+    /// hit-enter or more prompt (`under`), and nothing is written there yet (`msg_didout` off): the next message goes on that row,
+    /// below them, not over them.
+    pub below: bool,
     /// 'cmdheight' is 0 without a screen (set by `capture_msg`): `msg_start` of the first message writes its newline to the terminal,
     /// not to what `:redir` collects (`msg_use_printf()`).
     pub ch0: bool,
@@ -451,7 +453,7 @@ impl Messages {
     }
 
     pub fn show_as(&mut self, level: Level, text: String, history: Option<String>, keep: usize) {
-        if std::mem::take(&mut self.row_kept) && self.scroll && !self.didout {
+        if std::mem::take(&mut self.row_kept) && self.scroll && !self.new_row() {
             self.overwrite_row();
             // (`msg_clr_eos`: an empty message only clears that row.)
             if text.is_empty() && self.cur.is_some() {
@@ -467,9 +469,11 @@ impl Messages {
         // `msg_puts_display`.
         self.grid |= !text.is_empty();
         // (An empty `:echo` started a row and wrote nothing on it, `msg_didout` is off: the next message goes on that row.)
-        let open =
-            self.scroll && !self.didout && !text.is_empty() && std::mem::take(&mut self.open_row);
-        let joined = (self.scroll && self.didout && !text.is_empty()) || open;
+        let open = self.scroll
+            && !self.new_row()
+            && !text.is_empty()
+            && std::mem::take(&mut self.open_row);
+        let joined = (self.scroll && self.new_row() && !text.is_empty()) || open;
         // 'cmdheight' 0: `msg_start` scrolls the screen up (`msg_scroll_up`), the rows of what was typed (or a blank one) stay above.
         let key_head = std::mem::take(&mut self.key_head);
         let head = self.head.take().filter(|_| !text.is_empty());
@@ -480,6 +484,8 @@ impl Messages {
         } else {
             head
         };
+        // 'cmdheight' 0: the row `msg_didout` speaks of is the typed line itself, the head, when nothing else was shown.
+        let joined = joined && !(head.is_some() && !open && self.text().is_empty());
         let (text, new, hk) = match head {
             Some(h) => {
                 let k = h.split('\n').count();
@@ -514,7 +520,8 @@ impl Messages {
             text
         };
         let level = self.levels[0];
-        self.didout = self.scroll && (self.didout || !text.is_empty());
+        self.didout = self.scroll && (self.new_row() || !text.is_empty());
+        self.below = false;
         self.seq += 1;
         self.hint = false;
         self.deadline = None;
@@ -657,11 +664,13 @@ impl Messages {
                 pads += self.hdr_col;
                 self.redir_col = self.hdr_col;
             }
-            // `msg_start` only writes the newline: under `:silent` that also moves `msg_col` (to 0), when an error switched
-            // the messages on it is where the silent message before left it. A silent `msg_start` keeps `msg_didout`, so the
-            // next one shows its newline and `msg_col` is 0 again.
+            // `msg_start`: without `msg_scroll` `msg_col` is 0, with `msg_didout` (a silent message leaves it as it was) the
+            // newline is shown and `msg_col` is 0; otherwise only the redirection gets the newline and `msg_col` is where
+            // the silent message before left it.
             if !self.silent
-                && !self.silent_didout
+                && self.scroll
+                && !self.didout
+                && !self.ch0
                 && !after_cmdline
                 && !text.starts_with(['\n', '\r'])
             {
@@ -689,9 +698,6 @@ impl Messages {
             None => self.redir_col += text.chars().count(),
         }
         self.silent_col = if self.silent { self.redir_col } else { 0 };
-        if self.silent && !append {
-            self.silent_didout = self.scroll && self.didout;
-        }
         let added = sink[start..].to_string();
         if let Some(c) = &mut self.cap {
             c.push_str(&added);
@@ -725,14 +731,21 @@ impl Messages {
         }
     }
 
+    /// The next message starts a row of its own below what is shown: something was written on the row (`msg_didout`), or `msg_row`
+    /// is the `cmdline_row` below the kept messages (`below`).
+    pub fn new_row(&self) -> bool {
+        self.didout || self.below
+    }
+
     /// `:echon`: continues the message of this command line; the first one just shows.
     pub fn append(&mut self, level: Level, text: &str, keep: usize) {
         self.area_plain = false;
         self.nl_open = false;
         self.grid |= !text.is_empty();
-        if self.scroll && (self.didout || (self.open_row && !text.is_empty())) {
+        if self.scroll && (self.new_row() || (self.open_row && !text.is_empty())) {
             self.open_row = false;
             self.didout = true;
+            self.below = false;
             // The runs of `text` go on from where the message is.
             let before = self.text().split('\n').count() - 1;
             let col = self.text().len() - self.text().rfind('\n').map_or(0, |i| i + 1);
@@ -765,7 +778,7 @@ impl Messages {
         } else if self.cur.take().is_some() {
             self.levels.clear();
             self.marks.clear();
-            self.didout = false;
+            (self.didout, self.below) = (false, false);
         }
     }
 
@@ -794,14 +807,14 @@ impl Messages {
             None => {
                 self.levels.clear();
                 self.marks.clear();
-                self.didout = false;
+                (self.didout, self.below) = (false, false);
             }
             Some(i) => {
                 let last = text[..i].matches('\n').count() + 1;
                 self.marks.retain(|m| m.0 < last);
                 self.levels.truncate(last + 1);
                 self.cur = Some((level, text[..=i].to_string()));
-                (self.didout, self.open_row) = (false, true);
+                (self.didout, self.below, self.open_row) = (false, false, true);
             }
         }
     }
@@ -829,7 +842,7 @@ impl Messages {
         self.area_plain = false;
         self.unflushed_row = false;
         self.nl_open = false;
-        self.didout = false;
+        (self.didout, self.below) = (false, false);
         self.open_row = false;
         self.row_kept = false;
         self.cleared += 1;
@@ -1465,7 +1478,8 @@ impl Editor {
             return;
         }
         let keep = self.buf.opts.msg_history;
-        if self.msgs.scroll && self.msgs.didout || self.scripts.msg_silent != 0 || self.headless {
+        if self.msgs.scroll && self.msgs.new_row() || self.scripts.msg_silent != 0 || self.headless
+        {
             self.capture_msg(&body, false);
             if self.scripts.msg_silent == 0 {
                 self.msgs.show(Level::Info, body, keep);
@@ -1499,7 +1513,8 @@ impl Editor {
         }
         let keep = self.buf.opts.msg_history;
         let col = self.msgs.start_col.max(self.msgs.redir_col);
-        if self.msgs.scroll && self.msgs.didout || self.scripts.msg_silent != 0 || self.headless {
+        if self.msgs.scroll && self.msgs.new_row() || self.scripts.msg_silent != 0 || self.headless
+        {
             self.info_rows_at_col(rows);
             return;
         }
@@ -2162,7 +2177,6 @@ impl Editor {
                 self.got_int = true;
                 self.msgs.more_colon = true;
                 self.msgs.under = true;
-                self.msgs.didout = true;
                 self.msgs.hit_enter = false;
                 self.msgs.pager = None;
                 self.msgs.need_wait = false;
@@ -2363,7 +2377,6 @@ impl Editor {
                 self.got_int = true;
                 self.msgs.more_colon = true;
                 self.msgs.under = true;
-                self.msgs.didout = true;
                 self.msgs.hit_enter = false;
                 self.msgs.pager = None;
                 self.msgs.need_wait = false;
@@ -2702,7 +2715,7 @@ impl Editor {
                 self.msgs.seq += 1;
                 // Shown, not recorded again; each entry in its own colors. `ex_messages` writes an entry per `msg_multihl`
                 // (`msg_start` and `msg_multiline` with `got_int` checked): `q` leaves the line breaks of the rest in a redirection.
-                if self.msgs.scroll && self.msgs.didout
+                if self.msgs.scroll && self.msgs.new_row()
                     || self.scripts.msg_silent != 0
                     || self.headless
                 {

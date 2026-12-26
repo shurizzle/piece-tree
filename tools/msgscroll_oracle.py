@@ -111,6 +111,20 @@ FROZEN = [
 for f in FROZEN:
     CASES.append(["set termguicolors", "set number relativenumber cursorline", "call setline(1, ['alpha', 'beta', 'gamma'])"] + [f'"key :{c}<CR>' for c in f])
 
+# A line typed through `getcmdline` (`/`, `?`) leaves `msg_didout` on (`redrawcmd`); the echo of `do_search` clears it again
+# (`gotocmdline`: `msg_start`), so whether its error (`emsg`: `msg_scroll` on) starts a row of its own depends on what came between.
+SEARCHES = [
+    ['/zz'],
+    ['/beta'],
+    ['?zz'],
+    ['/zz', ':echo "a"'],
+    [':echo "a"', '/zz'],
+    [':echo "a\\nb"', '/zz'],
+]
+for ch in ["", "set cmdheight=0", "set cmdheight=2", "set shortmess+=S"]:
+    for t in SEARCHES:
+        CASES.append(["set termguicolors", "call setline(1, ['alpha', 'beta'])"] + ([ch] if ch else []) + [f'"key {c}<CR>' for c in t])
+
 
 def run(lines):
     actions = [("key", l[len('"key '):]) for l in lines if l.startswith('"key ')]
