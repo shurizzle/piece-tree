@@ -598,9 +598,12 @@ impl Editor {
         }
         // `did_set_verbosefile`: the file is closed and opened again; one that cannot be opened is `E484` and the option is given up.
         if named.contains(&"verbosefile") {
-            self.msgs.vfile = None;
+            self.msgs.verbose_stop();
             let name = self.buf.opts.verbosefile.clone();
+            self.msgs.vfile_set = !name.is_empty();
             if !name.is_empty() {
+                // `verbose_open`.
+                self.msgs.vfile_did_open = true;
                 match std::fs::OpenOptions::new()
                     .create(true)
                     .append(true)
@@ -618,6 +621,7 @@ impl Editor {
                         self.error(format!("E474: Invalid argument: {word}"));
                         self.buf.opts.verbosefile.clear();
                         self.global_opts.verbosefile.clear();
+                        self.msgs.vfile_set = false;
                     }
                 }
             }
@@ -1924,6 +1928,7 @@ impl Editor {
                 // `:redraw!` clears the screen, the command line with it.
                 if bang {
                     self.cmdline_left = None;
+                    self.ns_hl_fast = -1;
                 }
                 self.redraw_cmd();
                 Ok(())
@@ -4442,6 +4447,8 @@ impl Editor {
         };
         // `nvim_echo` is not `msg()`: `:filter` does not drop it.
         let filter = self.scripts.cmod_filter.take();
+        // `msg_multihl` takes an id.
+        self.msg_id_next += 1;
         self.info_whole(format!("Up {text}"));
         self.scripts.cmod_filter = filter;
     }

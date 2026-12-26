@@ -638,6 +638,15 @@ pub struct Editor {
     ext_next_ns: u32,
     /// `ns_hl_global`: the highlight namespace of `nvim_set_hl_ns()`.
     pub(super) ns_hl_global: i64,
+    /// `ns_hl_fast`: the highlight namespace of `nvim_set_hl_ns_fast()`, -1 for none; `screenclear` drops it.
+    pub(super) ns_hl_fast: i64,
+    /// `msg_id_next`: the id `msg_multihl` gives the next message (`nvim_echo()` returns it, `:messages` uses one per entry).
+    pub(super) msg_id_next: i64,
+    /// The cursor of the current window while another window of its buffer is drawn in Visual mode (`win_line` draws the area there).
+    pub(super) visual_other: Option<(usize, usize)>,
+    /// With `visual_other`: the cursor's `coladd`, whether its `w_curswant` is `MAXCOL` and whether 'virtualedit' of the current window has
+    /// `block` (`win_update` measures a Visual block for each window from them).
+    pub(super) visual_other_blk: (usize, bool, bool),
     sign_add_seq: u64,
     /// The window and buffer that are current while another window is made the current one to be drawn (`g:actual_curwin`).
     actual_cur: Option<(usize, usize)>,
@@ -1331,6 +1340,10 @@ impl Editor {
             ],
             ext_next_ns: 4,
             ns_hl_global: 0,
+            ns_hl_fast: -1,
+            msg_id_next: 1,
+            visual_other: None,
+            visual_other_blk: (0, false, false),
             sign_add_seq: 0,
             actual_cur: None,
             stc_redraw: false,
@@ -3391,7 +3404,10 @@ impl Editor {
             )
             && !self.msgs.under
         {
+            // `showmode` writes the last row only (`msg_pos_mode`): rows `command_height` cleared stay so; a command line fills them.
+            let plain = self.msgs.area_plain && matches!(self.mode, Mode::Insert | Mode::Visual(_));
             self.msgs.clear();
+            self.msgs.area_plain = plain;
         }
         // The command line typed below the messages ended: the redraw takes them away, unless it wrote something (another prompt).
         if self.msgs.under
@@ -4787,6 +4803,7 @@ impl Editor {
                 self.msgs.clear();
                 self.hl = false;
                 self.noh_done = true;
+                self.ns_hl_fast = -1;
                 self.redraw_cmd();
             }
             // `nv_suspend`: Visual mode ends first.

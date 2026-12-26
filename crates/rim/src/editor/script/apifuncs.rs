@@ -130,6 +130,210 @@ pub(in crate::editor) fn f_nvim_exec2(e: &mut Editor, a: &[Value]) -> Value {
     Value::dict(d)
 }
 
+/// `nvim_echo({chunks}, {history}, {opts})`: `parse_hl_msg`, the checks of the options, `msg_multihl`; the message-id, -1 on error.
+pub(in crate::editor) fn f_nvim_echo(e: &mut Editor, a: &[Value]) -> Value {
+    use super::autocmdapi::{get, opts};
+    use super::usercmd::api_type;
+    const F: &str = "nvim_echo";
+    let Value::List(list) = &a[0] else {
+        return api_err(e, wrong(1, F, "ArrayOf(Tuple(String, *HLGroupID))"));
+    };
+    let history = match a[1] {
+        Value::Bool(b) => b,
+        Value::Int(n) => n != 0,
+        _ => return api_err(e, wrong(2, F, "Boolean")),
+    };
+    let keys = [
+        ("data", "Dict"),
+        ("err", "Boolean"),
+        ("id", ""),
+        ("kind", "String"),
+        ("percent", "Integer"),
+        ("source", "String"),
+        ("status", "String"),
+        ("title", "String"),
+        ("verbose", "Boolean"),
+        ("_truncate", "Boolean"),
+    ];
+    let o = match opts(&a[2], &keys, F, 3, "echo_opts") {
+        Ok(o) => o,
+        Err(m) => return api_err(e, m),
+    };
+    let data = match get(&o, "data") {
+        None => None,
+        Some(Value::Dict(d)) => Some(d.borrow().len()),
+        Some(Value::List(l)) if l.borrow().is_empty() => Some(0),
+        Some(v) => {
+            let m = format!("Invalid 'data': expected Dict, got {}", api_type(v));
+            return api_err(e, m);
+        }
+    };
+    let flag = |k: &str| get(&o, k).is_some_and(|v| api_bool(k, v).unwrap_or(false));
+    let text = |k: &str| match get(&o, k) {
+        Some(Value::Str(s)) => Some(s.to_string()),
+        _ => None,
+    };
+    let (err, verbose, truncate) = (flag("err"), flag("verbose"), flag("_truncate"));
+    // `parse_hl_msg`: a group made for a chunk stays made after an error in a later chunk.
+    let mut chunks = Vec::new();
+    let mut error = None;
+    for c in list.borrow().iter() {
+        let Value::List(c) = c else {
+            let m = format!("Invalid 'chunk': expected Array, got {}", api_type(c));
+            return api_err(e, error.unwrap_or(m));
+        };
+        let c: Vec<Value> = c.borrow().iter().cloned().collect();
+        let text = match c.first() {
+            Some(Value::Str(s)) if c.len() <= 2 => s.to_string(),
+            _ => {
+                let m = "Invalid chunk: expected Array with 1 or 2 Strings".to_string();
+                return api_err(e, error.unwrap_or(m));
+            }
+        };
+        let hl = if c.len() == 2 {
+            match object_to_hl_id(e, &c[1], "text highlight") {
+                Ok(n) => usize::try_from(n).unwrap_or(0),
+                Err(m) => {
+                    error.get_or_insert(m);
+                    0
+                }
+            }
+        } else if err {
+            // `HLF_E`.
+            e.hl_groups.syn_check_group_pub("ErrorMsg").unwrap_or(0)
+        } else {
+            0
+        };
+        chunks.push((text, hl));
+    }
+    if let Some(m) = error {
+        return api_err(e, m);
+    }
+    // `verbose_enter`: with 'verbosefile' the message only goes to the file. A later error returns without
+    // `verbose_leave`, as Neovim's `goto error` does.
+    let vfile = verbose && !e.buf.opts.verbosefile.is_empty();
+    if vfile {
+        e.scripts.msg_silent += 1;
+    }
+    let kind = match text("kind") {
+        Some(k) => Some(k),
+        None if verbose => None,
+        None => Some(
+            if err {
+                "echoerr"
+            } else if history {
+                "echomsg"
+            } else {
+                "echo"
+            }
+            .to_string(),
+        ),
+    };
+    let progress = kind.as_deref() == Some("progress");
+    let (status, title, source) = (text("status"), text("title"), text("source"));
+    let percent = match get(&o, "percent") {
+        Some(Value::Int(n)) => Some(*n),
+        _ => None,
+    };
+    let nonempty = |s: &Option<String>| s.as_ref().is_some_and(|s| !s.is_empty());
+    if !progress
+        && (nonempty(&status)
+            || nonempty(&title)
+            || percent.is_some()
+            || data.is_some_and(|n| n > 0)
+            || nonempty(&source))
+    {
+        let k = kind.as_deref().unwrap_or("(null)");
+        let m = format!("Conflict: title/source/status/percent/data not allowed with kind='{k}'");
+        return api_err(e, m);
+    }
+    if progress {
+        const STATUS: [&str; 4] = ["success", "failed", "running", "cancel"];
+        match status.as_deref() {
+            Some(s) if STATUS.contains(&s) => {}
+            Some(s) => {
+                let m =
+                    format!("Invalid 'status': expected success|failed|running|cancel, got {s}");
+                return api_err(e, m);
+            }
+            None => {
+                return api_err(
+                    e,
+                    "Invalid 'status': expected success|failed|running|cancel",
+                );
+            }
+        }
+        if percent.is_some_and(|p| !(0..=100).contains(&p)) {
+            return api_err(e, "Invalid 'percent': out of range");
+        }
+        if !nonempty(&source) {
+            return api_err(e, "Required: 'opts.source'");
+        }
+        if source.as_deref() == Some("nvim") {
+            return api_err(e, "Invalid 'source': 'nvim'");
+        }
+    }
+    // Message-id may be user-defined only if String, not Integer (`msg_id_exists`).
+    let id = match get(&o, "id") {
+        Some(&Value::Int(n)) if n <= 0 || n >= e.msg_id_next => {
+            return api_err(e, format!("Invalid 'id': {n}"));
+        }
+        None | Some(Value::None) => {
+            e.msg_id_next += 1;
+            Value::Int(e.msg_id_next - 1)
+        }
+        Some(v) => v.clone(),
+    };
+    // `msg_multihl`: a progress message goes to the `Progress` event, and to the command line with 'messagesopt' `progress:c`.
+    if progress {
+        let source = source.unwrap_or_default();
+        if e.au
+            .has_event(crate::editor::script::auevents::EVENT_PROGRESS)
+        {
+            let ev = crate::editor::script::auevents::EVENT_PROGRESS;
+            e.apply_autocmds(ev, Some(&source), None, true, None);
+        }
+        if !e.progress_to_cmd() {
+            return id;
+        }
+        // `format_progress_message`: "title: percent% text".
+        let mut head = Vec::new();
+        if let Some(t) = title.filter(|t| !t.is_empty()) {
+            let group = match status.as_deref() {
+                Some("success") => "OkMsg",
+                Some("failed") => "ErrorMsg",
+                Some("running") => "MoreMsg",
+                _ => "WarningMsg",
+            };
+            head.push((t, e.hl_groups.syn_check_group_pub(group).unwrap_or(0)));
+            head.push((": ".to_string(), 0));
+        }
+        if let Some(p) = percent {
+            let hl = e.hl_groups.syn_check_group_pub("WarningMsg").unwrap_or(0);
+            head.push((format!("{p:3}% "), hl));
+        }
+        chunks.splice(0..0, head);
+    }
+    let save = (e.msgs.hit_enter, e.msgs.scrolled);
+    if err {
+        e.echo_err_multihl(chunks, history);
+    } else {
+        e.echo_multihl(chunks, history, progress);
+    }
+    // `_truncate` (as `showmode()`): no hit-enter prompt.
+    if truncate {
+        (e.msgs.hit_enter, e.msgs.scrolled) = save;
+    }
+    if vfile {
+        e.scripts.msg_silent = e.scripts.msg_silent.saturating_sub(1);
+    }
+    if verbose {
+        // `verbose_stop`: the file is closed, the next message opens it again (`verbose_open`).
+        e.msgs.verbose_stop();
+    }
+    id
+}
+
 /// `nvim_get_hl_ns({opts})`.
 pub(in crate::editor) fn f_nvim_get_hl_ns(e: &mut Editor, a: &[Value]) -> Value {
     use super::autocmdapi::{get, opts};
@@ -159,6 +363,16 @@ pub(in crate::editor) fn f_nvim_set_hl_ns(e: &mut Editor, a: &[Value]) -> Value 
     }
     e.ns_hl_global = ns;
     // `redraw_all_later`: what was worked out from the highlights is stale.
+    e.opt_tick += 1;
+    Value::Int(0)
+}
+
+/// `nvim_set_hl_ns_fast({ns_id})`: no check of the number and no redraw in Neovim; rim's cached rows are made again.
+pub(in crate::editor) fn f_nvim_set_hl_ns_fast(e: &mut Editor, a: &[Value]) -> Value {
+    let Value::Int(ns) = a[0] else {
+        return api_err(e, wrong(1, "nvim_set_hl_ns_fast", "Integer"));
+    };
+    e.ns_hl_fast = ns;
     e.opt_tick += 1;
     Value::Int(0)
 }

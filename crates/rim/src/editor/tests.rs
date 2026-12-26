@@ -18489,6 +18489,17 @@ fn colorcolumn_draws_as_neovim_does() {
     screens_as_neovim(include_str!("colcol.cases"), "RIM_COLCOL_SHOW", |_| true);
 }
 
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn hl_namespaces_draw_as_neovim_does() {
+    // `hlns.cases` (`tools/hlns_oracle.py`): highlight namespaces (`nvim_win_set_hl_ns()`, `nvim_set_hl_ns()`, `nvim_set_hl_ns_fast()`,
+    // 'winhighlight') over every element drawn, as a UI of Neovim 0.13.0 gets them. `RIM_HLNS_SHOW=<n>` prints case `n` row by row.
+    screens_as_neovim(include_str!("hlns.cases"), "RIM_HLNS_SHOW", |_| true);
+}
+
 /// The cases of a screen oracle (`tools/float_oracle.py`): each script is sourced in an editor that starts as the golden corpora do, and
 /// rows 1 to 23 are compared with those Neovim drew. `show` names the variable that prints a case, with the lines of its script `shown`
 /// keeps.
@@ -18538,6 +18549,11 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         (e.win.text_w, e.win.rows, e.screen_drawn, e.headless) = (80, 22, true, true);
         e.buf.path = None;
         e.msgs.clear();
+        // A `"tshl` case runs the Lua grammar with the query of the corpus `tshl`, as the oracle gave Neovim.
+        if script.iter().any(|l| l == "\"tshl") {
+            e.set_highlights_query("lua", include_str!("script/cases/tshl.scm"), "")
+                .expect("the query compiles");
+        }
         e.frame(80, 24);
         // The script is an RPC request: Neovim runs it as the `K_EVENT` of a Normal mode command, whose end (`normal_finish_command`)
         // makes the bound windows follow. Its frame is the toplevel one: the keys of a `feedkeys()` run in nested frames, and the

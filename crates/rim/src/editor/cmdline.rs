@@ -421,6 +421,7 @@ impl Editor {
                 let before = self.line_buf().clone();
                 // `redrawcmd` after the `=` line ends draws the line it came back to, which a redirection collects.
                 if let Some(c) = self.cmdline_type() {
+                    self.verbose_open();
                     self.msgs.capture(&format!("{c}{before}"), false);
                 }
                 // `setcmdpos()` moved the cursor before the value goes in.

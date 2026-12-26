@@ -760,3 +760,298 @@ E5555: API call: Invalid 'namespace'
 "---
 
 1 1 1
+"---
+
+abc
+abc
+
+abc
+"---
+
+x
+1
+y
+2
+z
+my.id
+w
+1
+y
+v
+4
+"---
+
+Error in {file}[2]..{file}:
+line    1:
+E5555: API call: Invalid 'id': 99
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Wrong type for argument 1 when calling nvim_echo, expecting ArrayOf(Tuple(String, *HLGroupID))
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'chunk': expected Array, got String
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid chunk: expected Array with 1 or 2 Strings
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid chunk: expected Array with 1 or 2 Strings
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid chunk: expected Array with 1 or 2 Strings
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'hl_group': 'text highlight'
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Wrong type for argument 2 when calling nvim_echo, expecting Boolean
+"---
+
+a
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid key: 'foo'
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'err': expected boolean
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'kind': expected String, got Integer
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Conflict: title/source/status/percent/data not allowed with kind='echo'
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel, got x
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+"---
+
+Error in {file}:
+line    1:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+"---
+
+a
+"---
+
+a
+b
+c
+d
+1
+b
+c
+d
+"---
+
+a
+b
+a
+b
+"---
+
+
+Error in {file}[2]..{file}:
+line    1:
+e1e2
+"---
+
+Error in {file}:
+line    1:
+x
+e3  e4
+e4
+Error in {file}:
+line    1:
+x
+e3e4
+"---
+
+Error in {file}:line    1:e5
+line    2:e6
+e6
+"---
+
+Error in {file}[5]..function F:line    1:e7
+after
+
+Error in {file}:
+line    6:
+e8
+e8
+e7
+"---
+
+P {} src
+T:   5% m1
+1
+P {} src
+m2
+2
+P {} src
+U: m3
+3
+P {} src
+V:   0% m4
+4
+Error in {file}:
+line    6:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+0
+P {} 
+T:   5% m1
+P {} 
+m2
+P {} 
+U: m3
+P {} 
+V:   0% m4
+Error in {file}:
+line    6:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+"---
+
+k1
+Error in {file}:
+line    3:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+k2
+line    6:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+sep
+k1
+Error in {file}:
+line    3:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+k2
+line    6:
+E5555: API call: Invalid 'status': expected success|failed|running|cancel
+"---
+
+l1
+l2	t^A
+
+lead
+
+
+
+end
+l1
+l2	t^A
+
+lead
+
+
+end
+"---
+
+v1
+v2
+k
+v1
+v2
+k
+"---
+
+s1
+"---
+
+t1
+t2
+t1
+t2
+"---
+
+a
+1
+
+mark line  col file/text
+ '      1    0 
+ "      1    0 
+b
+3
+Error in {file}:line    4:E283: No marks matching "x"
+c
+5
+No old files
+d
+7
+
+mark line  col file/text
+ '      1    0 
+ "      1    0 
+f
+9
+g
+11
+"---
+
+v1
+  after
+v2v3
+more
+v4
+['', 'v1', '  after', 'v2v3', 'more', 'v4']
+more
+v4
+"---
+
+w1
+  x
+['Vim(echomsg):E484: Can''t open file ', '/f']
+y
+z
+"---
+
+1 2
+3
+"---
+
+{'link': 'Lb'} {'link': 'Lb'}
+{'link': 'La'} {'link': 'La'}
+{'La': {'fg': 1}, 'Lb': {'link': 'La'}, 'Lc': {'link': 'Lb'}}
+{'La': {'fg': 1}, 'Lb': {'link': 'La'}, 'Lc': {'link': 'Lb'}}
+{'link': 'Lg'} {'link': 'Lg'}
+{'link': 'Missing'} {}
+{} {}
+"---
+
+0 -1
+1
+1
+Error in {file}[13]..{file}:
+line   11:
+E5555: API call: Wrong type for argument 1 when calling nvim_set_hl_ns_fast, expecting Integer

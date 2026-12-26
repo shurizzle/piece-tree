@@ -44,6 +44,8 @@ impl Editor {
     pub(super) fn open_cmdwin(&mut self, kind: char, typed: &str, pos: usize) {
         if self.cmdwin.is_some() {
             if self.cmdwin_in_curtab() {
+                // `nvim_echo(.., {err = true})`: an id.
+                self.msg_id_next += 1;
                 return self.error(E1292);
             }
             // Replace the cmdwin in another tab page, staying in this window.

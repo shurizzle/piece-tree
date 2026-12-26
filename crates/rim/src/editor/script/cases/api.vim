@@ -507,3 +507,189 @@ split
 let a = nvim_get_hl_ns({'winid': win_getid()})
 wincmd w
 echo a > 0 nvim_get_hl_ns({'winid': win_getid()}) > 0 a != nvim_get_hl_ns({'winid': win_getid()})
+"---
+call nvim_echo([['a', 'ErrorMsg'], ['b'], ['c', 'Title']], 1, {})
+messages
+echo execute('messages')
+"---
+echo nvim_echo([['x']], 0, {})
+echo nvim_echo([['y']], 1, {})
+echo nvim_echo([['z']], 0, {'id': 'my.id'})
+echo nvim_echo([['w']], 0, {'id': 1})
+messages
+echo nvim_echo([['v']], 0, {})
+"---
+try | call nvim_echo([['w']], 0, {'id': 99}) | catch | echo v:exception | endtry
+"---
+call nvim_echo('x', 0, {})
+"---
+call nvim_echo(['x'], 0, {})
+"---
+call nvim_echo([[]], 0, {})
+"---
+call nvim_echo([['a', 'b', 'c']], 0, {})
+"---
+call nvim_echo([[1]], 0, {})
+"---
+call nvim_echo([['a', []]], 0, {})
+"---
+call nvim_echo([['a']], [], {})
+"---
+call nvim_echo([['a']], 0, [])
+"---
+call nvim_echo([['a']], 0, {'foo': 1})
+"---
+call nvim_echo([['a']], 0, {'err': 'x'})
+"---
+call nvim_echo([['a']], 0, {'kind': 1})
+"---
+call nvim_echo([['a']], 0, {'title': 't'})
+"---
+call nvim_echo([['a']], 0, {'kind': 'progress', 'status': 'x', 'source': 's'})
+"---
+call nvim_echo([['a']], 0, {'kind': 'progress', 'percent': 101, 'source': 's'})
+"---
+call nvim_echo([['a']], 0, {'kind': 'progress'})
+"---
+call nvim_echo([['a']], 0, {'kind': 'progress', 'source': 'nvim'})
+"---
+call nvim_echo([['a']], 0, {'id': []})
+"---
+call nvim_echo([['a', 9999]], 0, {})
+call nvim_echo([['b', 0]], 1, {})
+call nvim_echo([['c', '']], 1, {})
+call nvim_echo([['d', 'NoSuchGroupX']], 1, {})
+echo hlexists('NoSuchGroupX')
+messages
+"---
+call nvim_echo([['a']], 2, {})
+call nvim_echo([['b']], 1, {'err': 0, 'verbose': 0})
+messages
+"---
+try | call nvim_echo([['e1'], ['e2', 'Title']], 1, {'err': 1}) | catch | echo v:exception | endtry
+"---
+echoerr 'x' | call nvim_echo([['e3'], ['e4', 'Title']], 1, {'err': v:true})
+echo v:errmsg
+messages
+"---
+call nvim_echo([['e5']], 0, {'err': 1})
+call nvim_echo([['e6', 'Title']], 0, {'err': 1})
+echo v:errmsg
+messages
+"---
+func F()
+  call nvim_echo([['e7']], 1, {'err': 1})
+  echo 'after'
+endfunc
+call F()
+silent! call nvim_echo([['e8']], 1, {'err': 1})
+echo v:errmsg
+messages
+"---
+autocmd Progress * echo 'P' v:event expand('<amatch>')
+echo nvim_echo([['m1']], 1, {'kind': 'progress', 'source': 'src', 'status': 'running', 'percent': 5, 'title': 'T', 'data': {'k': 1}})
+echo nvim_echo([['m2']], 1, {'kind': 'progress', 'source': 'src', 'status': 'success'})
+echo nvim_echo([['m3']], 1, {'kind': 'progress', 'source': 'src', 'status': 'failed', 'title': 'U'})
+echo nvim_echo([['m4']], 1, {'kind': 'progress', 'source': 'src', 'status': 'cancel', 'title': 'V', 'percent': 0})
+echo nvim_echo([['m5']], 1, {'kind': 'progress', 'source': 'src', 'title': 'W'})
+messages
+"---
+call nvim_echo([['k1']], 1, {})
+autocmd Progress * echo 'P'
+call nvim_echo([['m1']], 1, {'kind': 'progress', 'source': 'src', 'percent': 50})
+call nvim_echo([['k2']], 1, {})
+set messagesopt=hit-enter,history:500
+call nvim_echo([['m2']], 1, {'kind': 'progress', 'source': 'src'})
+echo 'sep'
+messages
+"---
+call nvim_echo([["l1\nl2\tt\x01"]], 1, {})
+call nvim_echo([["\nlead\n"]], 1, {})
+call nvim_echo([], 1, {})
+call nvim_echo([['']], 1, {})
+call nvim_echo([['end']], 1, {})
+messages
+"---
+set verbose=0
+call nvim_echo([['v1']], 1, {'verbose': 1})
+set verbose=1
+call nvim_echo([['v2']], 1, {'verbose': 1})
+call nvim_echo([['k']], 1, {'kind': 'mykind'})
+messages
+"---
+silent call nvim_echo([['s1']], 1, {})
+redir => g:r
+call nvim_echo([['r1'], ["r2\n"]], 0, {})
+redir END
+echo string(g:r)
+messages
+"---
+call nvim_echo([['t1']], 1, {'_truncate': 1})
+filter /zzz/ call nvim_echo([['t2']], 1, {})
+messages
+"---
+echo nvim_echo([['a']], 0, {})
+marks
+echo nvim_echo([['b']], 0, {})
+marks x
+echo nvim_echo([['c']], 0, {})
+oldfiles
+echo nvim_echo([['d']], 0, {})
+silent marks
+echo nvim_echo([['f']], 0, {})
+let m = execute('marks')
+echo nvim_echo([['g']], 0, {})
+"---
+let vf = tempname() | exe 'set verbosefile=' .. vf
+call nvim_echo([['v1']], 1, {'verbose': 1})
+echo 'after'
+call nvim_echo([['v2'], ['v3']], 0, {'verbose': 1, 'kind': 'k'})
+echomsg 'more'
+call nvim_echo([['v4']], 1, {})
+set verbosefile=
+echo readfile(vf)
+messages
+"---
+let vd = tempname() | call mkdir(vd) | exe 'set verbosefile=' .. vd .. '/f'
+call nvim_echo([['w1']], 1, {'verbose': 1})
+call delete(vd, 'rf')
+try | echomsg 'x' | catch | echo v:exception->split(vd, 1) | endtry
+echomsg 'y'
+set verbosefile=
+echo 'z'
+"---
+set winhighlight=Normal:Search
+let a = nvim_get_hl_ns({'winid': win_getid()})
+split
+let b = nvim_get_hl_ns({'winid': win_getid()})
+let c = nvim_create_namespace('')
+echo b - a c - a
+vsplit
+echo nvim_get_hl_ns({'winid': win_getid()}) - a
+"---
+let ns = nvim_create_namespace('l')
+call nvim_set_hl(ns, 'La', {'fg': 1})
+call nvim_set_hl(ns, 'Lb', {'link': 'La'})
+call nvim_set_hl(ns, 'Lc', {'link': 'Lb'})
+echo nvim_get_hl(ns, {'name': 'Lc'}) nvim_get_hl(ns, {'name': 'Lc', 'link': v:false})
+echo nvim_get_hl(ns, {'id': hlID('Lb'), 'link': v:false}) nvim_get_hl(ns, {'id': hlID('Lb')})
+echo nvim_get_hl(ns, {'link': v:false})
+echo nvim_get_hl(ns, {})
+hi link Lg Comment
+call nvim_set_hl(ns, 'Ld', {'link': 'Lg'})
+echo nvim_get_hl(ns, {'name': 'Ld', 'link': v:false}) nvim_get_hl(ns, {'name': 'Ld'})
+call nvim_set_hl(ns, 'Le', {'link': 'Missing'})
+echo nvim_get_hl(ns, {'name': 'Le'}) nvim_get_hl(ns, {'name': 'Missing'})
+echo nvim_get_hl(ns, {'name': 'Lz'}) nvim_get_hl(ns, {'name': 'Lz', 'create': v:false})
+"---
+let ns = nvim_create_namespace('f')
+call nvim_set_hl_ns_fast(ns)
+echo nvim_get_hl_ns({}) == ns nvim_get_hl_ns({'winid': win_getid()})
+call nvim_set_hl_ns(ns)
+call nvim_set_hl_ns_fast(0)
+echo nvim_get_hl_ns({}) == ns
+call nvim_set_hl_ns_fast(-1)
+echo nvim_get_hl_ns({}) == ns
+try | call nvim_set_hl_ns_fast(-2) | catch | echo v:exception | endtry
+try | call nvim_set_hl_ns_fast(9999) | catch | echo v:exception | endtry
+try | call nvim_set_hl_ns_fast('x') | catch | echo v:exception | endtry

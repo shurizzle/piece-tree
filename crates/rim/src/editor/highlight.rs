@@ -178,6 +178,8 @@ struct NsItem {
     attrs: Option<HlAttrs>,
     link: usize,
     is_default: bool,
+    /// `link_global`: the link of 'winhighlight' (`HL_GLOBAL`), whose target is looked up in namespace 0.
+    link_global: bool,
 }
 
 /// `hl_name_table` and `hl_attr_table`: the names of the `cterm=` and `gui=` values and what they mean.
@@ -535,6 +537,8 @@ pub struct Highlights {
     generation: u64,
     /// `ns_hls`: the groups `nvim_set_hl()` defined in namespaces other than 0, by namespace and group number.
     ns_hls: HashMap<(i64, usize), NsItem>,
+    /// `ns_hl_active`: the namespace the groups are drawn with now (`hl_check_ns`), 0 for none.
+    active: i64,
 }
 
 impl Default for Highlights {
@@ -565,6 +569,7 @@ impl Highlights {
             verbose_out: Vec::new(),
             generation: 0,
             ns_hls: HashMap::new(),
+            active: 0,
         };
         // The numbers Neovim has given at the start: a group with a parent comes after it.
         for name in GROUPS {
@@ -884,18 +889,14 @@ impl Highlights {
     }
 
     /// `ns_get_hl` for drawing: the groups namespace `ns` defines, by name, with what they draw in the plane of `env` and in the other; a
-    /// link is the final group of its target in namespace 0, a default definition gives way to the one `:highlight` made.
-    // shortcut: a link is followed in namespace 0 only (`syn_ns_get_final_id` looks each step up in `ns`), when a case needs it
+    /// link is followed in the namespace (`syn_ns_get_final_id`), a default definition gives way to the one `:highlight` made.
     pub(in crate::editor) fn ns_styles(&self, ns: i64, env: Env) -> Vec<(String, (Style, Style))> {
         let mut v: Vec<_> = self
             .ns_hls
             .iter()
             .filter(|((n, id), it)| *n == ns && !(it.is_default && self.groups[id - 1].set != 0))
-            .map(|(&(_, id), it)| {
-                let st = |gui: bool| match it.attrs {
-                    Some(a) => a.style(gui),
-                    None => self.style_of_id(it.link, Env { gui, ..env }),
-                };
+            .map(|(&(_, id), _)| {
+                let st = |gui: bool| self.ns_id_style(ns, id, gui);
                 (
                     self.groups[id - 1].name.clone(),
                     (st(env.gui), st(!env.gui)),
@@ -956,6 +957,7 @@ impl Highlights {
                 attrs: (link == 0).then_some(attrs),
                 link,
                 is_default,
+                link_global: attrs.rgb_ae & HL_GLOBAL != 0,
             };
             self.ns_hls.insert((ns, id), it);
             return;
@@ -1128,11 +1130,132 @@ impl Highlights {
 
     /// What group number `id` draws.
     pub fn style_of_id(&self, id: usize, env: Env) -> Style {
-        let id = self.final_id(id);
+        self.ns_id_style(-1, id, env.gui)
+    }
+
+    /// `ns_hl_active`.
+    pub(in crate::editor) fn active_ns(&self) -> i64 {
+        self.active
+    }
+
+    /// `hl_check_ns`: the namespace the groups are drawn with from now on (`ns_hl_active`).
+    pub(in crate::editor) fn set_active_ns(&mut self, ns: i64) {
+        self.active = ns;
+    }
+
+    /// `ns_get_hl` for namespace `*ns` (-1: the active one, which it becomes) and group `id`: with `link` what it links to (0 when it has
+    /// attributes of its own; namespace 0 for a link of 'winhighlight'), -1 for nothing; else whether it has attributes, and them.
+    fn ns_get_hl(
+        &self,
+        ns: &mut i64,
+        id: usize,
+        link: bool,
+        nodefault: bool,
+    ) -> (i64, Option<HlAttrs>) {
+        if *ns == 0 {
+            return (-1, None);
+        }
+        if *ns < 0 {
+            let a = self.active;
+            if a <= 0 {
+                return (-1, None);
+            }
+            *ns = a;
+        }
+        let Some(it) = self.ns_hls.get(&(*ns, id)) else {
+            return (-1, None);
+        };
+        if it.is_default && nodefault {
+            return (-1, None);
+        }
+        if !link {
+            return (if it.attrs.is_some() { 0 } else { -1 }, it.attrs);
+        }
+        if it.attrs.is_some() {
+            return (0, None);
+        }
+        if it.link_global {
+            *ns = 0;
+        }
+        (if it.link > 0 { it.link as i64 } else { -1 }, None)
+    }
+
+    /// `dp->hl_valid++` of 'winhighlight': the items of namespace `ns` are no more.
+    pub(in crate::editor) fn ns_clear(&mut self, ns: i64) {
+        self.ns_hls.retain(|&(n, _), _| n != ns);
+    }
+
+    /// `ns_hl_def(ns, from, HL_GLOBAL, to)` of `parse_winhl_opt`: group `from` links to `to` in namespace 0, or draws nothing
+    /// (`to` 0: an empty `{hl-to}`).
+    pub(in crate::editor) fn winhl_def(&mut self, ns: i64, from: usize, to: usize) {
+        let it = NsItem {
+            attrs: (to == 0).then_some(HlAttrs {
+                rgb_ae: HL_GLOBAL,
+                ..HlAttrs::INIT
+            }),
+            link: to,
+            is_default: false,
+            link_global: true,
+        };
+        self.ns_hls.insert((ns, from), it);
+    }
+
+    /// `syn_ns_get_final_id`: group `id` after its links, the namespace looked up at each of them.
+    fn syn_ns_get_final_id(&self, ns: &mut i64, mut id: usize) -> usize {
+        if id < 1 || id > self.groups.len() {
+            return 0;
+        }
+        for _ in 0..100 {
+            let g = &self.groups[id - 1];
+            let (check, _) = self.ns_get_hl(ns, id, true, g.set != 0);
+            if check == 0 {
+                return id;
+            } else if check > 0 && (check as usize) <= self.groups.len() {
+                id = check as usize;
+                continue;
+            }
+            if g.link > 0 && g.link <= self.groups.len() {
+                id = g.link;
+            } else if g.cleared && g.parent > 0 {
+                id = g.parent;
+            } else {
+                break;
+            }
+        }
+        id
+    }
+
+    /// `syn_ns_id2attr` (not optional): what group `id` draws in namespace `ns` (-1: the active one), its own or the global one.
+    fn ns_id_style(&self, mut ns: i64, id: usize, gui: bool) -> Style {
+        if ns < 0 && self.active <= 0 {
+            let id = self.final_id(id);
+            return if id == 0 {
+                Style::default()
+            } else {
+                self.groups[id - 1].style(gui)
+            };
+        }
+        let id = self.syn_ns_get_final_id(&mut ns, id);
         if id == 0 {
-            Style::default()
-        } else {
-            self.groups[id - 1].style(env.gui)
+            return Style::default();
+        }
+        let g = &self.groups[id - 1];
+        match self.ns_get_hl(&mut ns, id, false, g.set != 0) {
+            (_, Some(a)) => a.style(gui),
+            _ => g.style(gui),
+        }
+    }
+
+    /// Whether group `id` draws with an attribute of the active namespace (`ns_get_hl` found it there), not a global one.
+    pub(in crate::editor) fn ns_own_attr(&self, id: usize) -> bool {
+        let mut ns = -1;
+        if self.active <= 0 {
+            return false;
+        }
+        let id = self.syn_ns_get_final_id(&mut ns, id);
+        id > 0 && ns > 0 && {
+            let g = &self.groups[id - 1];
+            self.ns_get_hl(&mut ns, id, false, g.set != 0).1.is_some() && ns > 0
         }
     }
 
@@ -1145,7 +1268,7 @@ impl Highlights {
     /// What group `name` draws, `None` when there is no such group.
     pub fn style(&self, name: &str, env: Env) -> Option<Style> {
         let id = self.name2id(name);
-        (id > 0).then(|| self.groups[self.final_id(id) - 1].style(env.gui))
+        (id > 0).then(|| self.style_of_id(id, env))
     }
 
     /// What the cursor of a 'guicursor' mode does with group `name` (`tui_set_mode`): the `guibg` as its color, `reverse` for the terminal's

@@ -328,11 +328,17 @@ const FUNCS: &[Func] = &[
     func("nvim_get_mode", 0, 0, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_get_mode)
     }),
+    func("nvim_echo", 3, 3, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_echo)
+    }),
     func("nvim_get_hl_ns", 1, 1, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_get_hl_ns)
     }),
     func("nvim_set_hl_ns", 1, 1, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_set_hl_ns)
+    }),
+    func("nvim_set_hl_ns_fast", 1, 1, |e, a| {
+        secure(e, a, super::apifuncs::f_nvim_set_hl_ns_fast)
     }),
     func("nvim_win_set_hl_ns", 2, 2, |e, a| {
         secure(e, a, super::apifuncs::f_nvim_win_set_hl_ns)

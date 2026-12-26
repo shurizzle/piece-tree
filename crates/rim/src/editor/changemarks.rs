@@ -697,9 +697,17 @@ impl Editor {
         if rows.is_empty() {
             match arg {
                 None => self.echo_unfiltered("No marks set".into()),
-                Some(a) => return Err(format!("E283: No marks matching \"{a}\"")),
+                Some(a) => {
+                    // `util.echo_err`: `nvim_echo({{msg}}, true, {err = true})`, with its id.
+                    self.msg_id_next += 1;
+                    let hl = self.hl_groups.syn_check_group_pub("ErrorMsg").unwrap_or(0);
+                    let msg = format!("E283: No marks matching \"{a}\"");
+                    self.echo_err_multihl(vec![(msg, hl)], true);
+                    return Ok(());
+                }
             }
         } else {
+            self.msg_id_next += 1;
             self.info_rows_each_marked_after_nl(rows);
         }
         if arg.is_none() {
@@ -716,6 +724,7 @@ impl Editor {
 
     /// An `nvim_echo()` of `vim._core.marks`: no `:filter` drops it.
     fn echo_unfiltered(&mut self, text: String) {
+        self.msg_id_next += 1;
         let filter = self.scripts.cmod_filter.take();
         self.info(text);
         self.scripts.cmod_filter = filter;
@@ -769,6 +778,7 @@ impl Editor {
             ));
             rows.push(r);
         }
+        self.msg_id_next += 1;
         let filter = self.scripts.cmod_filter.take();
         self.info_rows_each_marked_after_nl(rows);
         self.scripts.cmod_filter = filter;
@@ -880,6 +890,7 @@ impl Editor {
         if items.is_empty() {
             // `nvim_echo(…, false)`: not kept in the history.
             self.scripts.cmod_browse = false;
+            self.msg_id_next += 1;
             self.capture_msg("No old files", false);
             self.show_echo("No old files".into());
             return;
@@ -921,6 +932,7 @@ impl Editor {
             return;
         }
         self.msgs.scroll = true;
+        self.msg_id_next += 1;
         self.info_rows_each_oldfiles(rows);
         self.got_int = false;
     }

@@ -45,6 +45,8 @@ pub(super) struct MsgBuf {
     pub text: String,
     /// The runs, their lines counted from the start of `text`.
     pub marks: Vec<Mark>,
+    /// Where the chunks after the first begin (`nvim_echo()` with `err`).
+    pub starts: Vec<usize>,
 }
 
 impl MsgBuf {
@@ -123,6 +125,14 @@ impl MsgBuf {
     }
 }
 
+/// A message of the history (`MessageHistoryEntry`): its level, its chunks with their group (`HlMessage`), and whether its kind is
+/// `progress` (`:messages` gives it again to the `Progress` event).
+pub(super) struct HistEntry {
+    pub level: Level,
+    pub chunks: Vec<(String, usize)>,
+    pub progress: bool,
+}
+
 /// The current message, the level of its lines, its runs, and whether something was shown in this command line.
 type Shown = (Option<(Level, String)>, Vec<Level>, Vec<Mark>, bool);
 
@@ -133,7 +143,7 @@ pub(super) struct Messages {
     pub marks: Vec<Mark>,
     /// The runs of the next message `show` gets, its lines counted from its start.
     pub pending: Vec<Mark>,
-    history: VecDeque<(Level, String, usize)>,
+    history: VecDeque<HistEntry>,
     /// The group (`:echohl`) of the next message `show_as` remembers (`msg_hist_add(.., hl_id)`).
     pub hist_hl: usize,
     /// What was shown before the first question of `:s///c` (`show_question`): each question takes the place of the one before.
@@ -242,6 +252,9 @@ pub(super) struct Messages {
     pub redir_col: usize,
     /// `msg_col` left by a message written under `:silent` (`redir_write` sets it to `redir_col`): the next message pads to it.
     pub silent_col: usize,
+    /// The last silent message started on a new row (`msg_start` with `msg_scroll` and `msg_didout`): a silent `msg_start` keeps
+    /// `msg_didout`, so the next one shows its newline and `msg_col` is 0 again.
+    pub silent_didout: bool,
     /// The message being captured was written under `:silent`.
     pub silent: bool,
     /// The text is a `:let` listing: under `:silent` `msg_advance` only sets `msg_col`, so the blanks that align the values are
@@ -264,6 +277,10 @@ pub(super) struct Messages {
     pub file_redir: Option<std::fs::File>,
     /// `'verbosefile'` (`verbose_fd`): every message goes to it too.
     pub vfile: Option<std::fs::File>,
+    /// 'verbosefile' is not empty (`*p_vfile != NUL` of `redirecting()`).
+    pub vfile_set: bool,
+    /// `verbose_did_open`: `verbose_open` tried the file since `verbose_stop`, it does not try (and give `E484`) again.
+    pub vfile_did_open: bool,
     /// `redir_reg`: the register and the queue of [`Registers::redir`](super::registers::Registers) each piece goes to.
     pub reg_redir: Option<(char, super::registers::RedirQueue)>,
     /// `capture_ga`: what `execute()` collects; only the innermost one gets the text.
@@ -415,7 +432,19 @@ impl Messages {
     /// shows it translated).
     /// `msg_hist_add` alone: an error that `nvim_echo(.., {err = true})` keeps in the history also when `:try` throws it.
     pub fn hist_add_error(&mut self, text: String, keep: usize) {
-        self.history.push_back((Level::Error, text, 0));
+        self.hist_add_multihl(
+            HistEntry {
+                level: Level::Error,
+                chunks: vec![(text, 0)],
+                progress: false,
+            },
+            keep,
+        );
+    }
+
+    /// `msg_hist_add_multihl`: `entry` at the end of the history, which keeps at most `keep` messages.
+    pub fn hist_add_multihl(&mut self, entry: HistEntry, keep: usize) {
+        self.history.push_back(entry);
         while self.history.len() > keep {
             self.history.pop_front();
         }
@@ -501,11 +530,15 @@ impl Messages {
         }
         self.scrolled |= self.hit_enter;
         if let Some(h) = history.filter(|h| !h.is_empty()) {
-            self.history
-                .push_back((own, h, std::mem::take(&mut self.hist_hl)));
-            while self.history.len() > keep {
-                self.history.pop_front();
-            }
+            let hl = std::mem::take(&mut self.hist_hl);
+            self.hist_add_multihl(
+                HistEntry {
+                    level: own,
+                    chunks: vec![(h, hl)],
+                    progress: false,
+                },
+                keep,
+            );
         }
         self.cur = Some((level, text));
     }
@@ -575,7 +608,13 @@ impl Messages {
             || self.file_redir.is_some()
             || self.reg_redir.is_some()
             || self.cap.is_some()
-            || self.vfile.is_some()
+            || self.vfile_set
+    }
+
+    /// `verbose_stop`.
+    pub(super) fn verbose_stop(&mut self) {
+        self.vfile = None;
+        self.vfile_did_open = false;
     }
 
     /// Adds a message to the capture: each starts on a new line, unless `append`.
@@ -619,8 +658,13 @@ impl Messages {
                 self.redir_col = self.hdr_col;
             }
             // `msg_start` only writes the newline: under `:silent` that also moves `msg_col` (to 0), when an error switched
-            // the messages on it is where the silent message before left it.
-            if !self.silent && !after_cmdline && !text.starts_with(['\n', '\r']) {
+            // the messages on it is where the silent message before left it. A silent `msg_start` keeps `msg_didout`, so the
+            // next one shows its newline and `msg_col` is 0 again.
+            if !self.silent
+                && !self.silent_didout
+                && !after_cmdline
+                && !text.starts_with(['\n', '\r'])
+            {
                 sink.push_str(&" ".repeat(self.silent_col));
                 self.redir_col = self.silent_col;
                 pads += self.silent_col;
@@ -645,6 +689,9 @@ impl Messages {
             None => self.redir_col += text.chars().count(),
         }
         self.silent_col = if self.silent { self.redir_col } else { 0 };
+        if self.silent && !append {
+            self.silent_didout = self.scroll && self.didout;
+        }
         let added = sink[start..].to_string();
         if let Some(c) = &mut self.cap {
             c.push_str(&added);
@@ -841,17 +888,43 @@ impl Messages {
 
     /// The history, oldest first, one message per entry: the text, the level of each line, the runs of the entries with a group of their own
     /// (`msg_hist_entry`: each in its `hl_id`).
+    #[cfg(test)]
     pub fn list(&self) -> (String, Vec<Level>, Vec<Mark>) {
+        self.list_in(0..self.history.len(), false)
+    }
+
+    /// `list` of the entries `r`, without the progress messages when `skip_progress`.
+    pub fn list_in(
+        &self,
+        r: std::ops::Range<usize>,
+        skip_progress: bool,
+    ) -> (String, Vec<Level>, Vec<Mark>) {
         let mut out = MsgBuf::default();
         let mut levels = Vec::new();
-        for (i, (level, t, hl)) in self.history.iter().enumerate() {
+        let entries = self
+            .history
+            .range(r)
+            .filter(|e| !(skip_progress && e.progress));
+        for (i, e) in entries.enumerate() {
             if i > 0 {
                 out.puts("\n");
             }
-            levels.extend(std::iter::repeat_n(*level, t.split('\n').count()));
-            out.outtrans_hl(t, true, *hl);
+            let lines: usize = e.chunks.iter().map(|c| c.0.matches('\n').count()).sum();
+            levels.extend(std::iter::repeat_n(e.level, lines + 1));
+            for (t, hl) in &e.chunks {
+                out.outtrans_hl(t, true, *hl);
+            }
         }
         (out.text, levels, out.marks)
+    }
+
+    /// The number of messages in the history and where its progress messages are.
+    pub fn history_progress(&self) -> (usize, Vec<usize>) {
+        let at = self.history.iter().enumerate();
+        (
+            self.history.len(),
+            at.filter(|(_, e)| e.progress).map(|(i, _)| i).collect(),
+        )
     }
 
     pub fn clear_history(&mut self) {
@@ -898,7 +971,28 @@ impl Editor {
         self.msgs.silent = self.scripts.msg_silent != 0;
         // (On a screen `msg_use_printf()` is false: the newline goes to the redirection too.)
         self.msgs.ch0 = self.buf.opts.cmdheight == 0 && self.headless;
+        self.verbose_open();
         self.msgs.capture(text, append);
+    }
+
+    /// `verbose_open`, as `redir_write` calls it: 'verbosefile' closed by `verbose_stop` is opened again (appending); a file that
+    /// cannot be opened is `E484`, given once (`verbose_did_open`).
+    pub(super) fn verbose_open(&mut self) {
+        if self.buf.opts.verbosefile.is_empty()
+            || self.msgs.vfile.is_some()
+            || std::mem::replace(&mut self.msgs.vfile_did_open, true)
+        {
+            return;
+        }
+        let name = self.buf.opts.verbosefile.clone();
+        match std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&name)
+        {
+            Ok(f) => self.msgs.vfile = Some(f),
+            Err(_) => self.error(format!("E484: Can't open file {name}")),
+        }
     }
 
     /// `verbose_enter`, the message, `verbose_leave`: with 'verbosefile' the message is not shown (`msg_silent`), it is in the file.
@@ -1665,6 +1759,96 @@ impl Editor {
     /// (`:echoerr` keeps newlines) when `multiline`.
     pub(super) fn error_ml(&mut self, text: impl Into<String>, multiline: bool) {
         let text = trans(&text.into(), multiline);
+        self.emsg_core(text, multiline, Vec::new(), true, None);
+    }
+
+    /// The display part of `emsg_multiline` under `is_multihl`: `msg_source` and `msg_keep` skip `msg_start`, so the `line N:` of
+    /// the header and the chunks share a row, and the source name ends its row only on a screen (`msg_putchar('\n')` is left out
+    /// while redirecting).
+    fn emsg_multihl_show(
+        &mut self,
+        text: String,
+        marks: Vec<Mark>,
+        remember: bool,
+        starts: &[usize],
+    ) {
+        let header = self.scripts.error_header();
+        let redirecting = self.msgs.redirecting();
+        let mut out = String::new();
+        let mut all: Vec<Mark> = Vec::new();
+        let mut row = 0;
+        for l in &header {
+            if l.starts_with("line ") {
+                let at = out.len() - out.rfind('\n').map_or(0, |i| i + 1);
+                all.push((row, at..at + l.len(), MsgHl::Name("LineNr")));
+                out.push_str(l);
+            } else {
+                out.push_str(l);
+                if !redirecting {
+                    out.push('\n');
+                    row += 1;
+                }
+            }
+        }
+        let shift = out.len() - out.rfind('\n').map_or(0, |i| i + 1);
+        let body = out.len();
+        out.push_str(&text);
+        all.extend(marks.into_iter().map(|(l, r, g)| {
+            if l == 0 {
+                (row, r.start + shift..r.end + shift, g)
+            } else {
+                (row + l, r, g)
+            }
+        }));
+        all.sort_by_key(|m| (m.0, m.1.start));
+        self.scripts.did_emsg = true;
+        self.scripts.emsg_count += 1;
+        self.scripts.global_error |= self.scripts.global_busy;
+        self.scripts.msg_silent = 0;
+        self.msgs.scroll = true;
+        // `redir_write` of each chunk goes to `msg_col` first. Headless, `msg_col` is the redirection column plus the screen
+        // column of the text (measured against Neovim: `msg_puts_printf` leaves its count and `msg_puts_display` adds the
+        // wrapped one), so a chunk after the first is padded.
+        let mut from = 0;
+        for &s in starts
+            .iter()
+            .map(|s| s + body)
+            .chain([out.len()])
+            .collect::<Vec<_>>()
+            .iter()
+        {
+            let piece = &out[from..s];
+            if from > 0 {
+                let line = &out[out[..from].rfind('\n').map_or(0, |i| i + 1)..from];
+                let screen = cells(line) % self.cols.max(1);
+                self.msgs.start_col = if self.headless {
+                    self.msgs.redir_col + screen
+                } else {
+                    screen
+                };
+            }
+            self.capture_msg(piece, true);
+            from = s;
+        }
+        let keep = self.buf.opts.msg_history;
+        self.msgs.pending = all;
+        let history = remember.then(|| out.clone());
+        self.msgs.show_as(Level::Error, out, history, keep);
+        self.more_pause();
+        self.flush_typeahead = true;
+    }
+
+    /// `emsg_multiline` of the translated `text` with the runs `marks` (lines counted from its start), kept in the history when
+    /// `remember`. `starts` is `msg_multihl` of `nvim_echo()` (`is_multihl`): the byte offsets where the chunks after
+    /// the first begin.
+    fn emsg_core(
+        &mut self,
+        text: String,
+        multiline: bool,
+        marks: Vec<Mark>,
+        remember: bool,
+        starts: Option<&[usize]>,
+    ) {
         // `emsg_not_now`
         if self.scripts.emsg_skip > 0 {
             return;
@@ -1699,16 +1883,28 @@ impl Editor {
         let keep = self.buf.opts.msg_history;
         // `:silent!`: the error is only written to a redirection, and does not end the line.
         if self.scripts.emsg_silent > 0 {
-            let mut lines = self.scripts.error_header_silent();
-            lines.push(text);
             // `emsg_noredir` (`execute(.., 'silent!')`): not even a redirection gets it.
             if !self.scripts.emsg_noredir {
-                self.capture_msg(&lines.join("\n"), false);
+                // Each chunk of `msg_multihl` is an `emsg_multiline` of its own: `msg_start` and the header (not remembered) again.
+                for piece in split_at(&text, starts.unwrap_or_default()) {
+                    let mut lines = self.scripts.error_header_silent();
+                    lines.push(piece.to_string());
+                    self.capture_msg(&lines.join("\n"), false);
+                }
             }
             return;
         }
+        if let Some(starts) = starts {
+            self.emsg_multihl_show(text, marks, remember, starts);
+            return;
+        }
         let mut lines = self.scripts.error_header();
-        let marks = Self::source_marks(&lines);
+        let head = lines.len();
+        let mut marks: Vec<Mark> = Self::source_marks(&lines)
+            .into_iter()
+            .chain(marks.into_iter().map(|(l, r, g)| (l + head, r, g)))
+            .collect();
+        marks.sort_by_key(|m| (m.0, m.1.start));
         lines.push(text);
         let text = lines.join("\n");
         self.scripts.did_emsg = true;
@@ -1720,7 +1916,8 @@ impl Editor {
         self.msgs.scroll = true;
         self.capture_msg(&text, false);
         self.msgs.pending = marks;
-        self.msgs.show(Level::Error, text, keep);
+        let history = remember.then(|| text.clone());
+        self.msgs.show_as(Level::Error, text, history, keep);
         self.more_pause();
         // `emsg` flushes the typeahead.
         self.flush_typeahead = true;
@@ -2370,11 +2567,133 @@ impl Editor {
         Ok(())
     }
 
+    /// 'messagesopt' `progress:c`: progress messages are shown on the command line (`PROGRESS_TARGET_CMD`).
+    pub(super) fn progress_to_cmd(&self) -> bool {
+        super::options::opt_key(&self.buf.opts.mopt, "progress") == Some(Some("c"))
+    }
+
+    /// The entries `r` of the history written by `:messages` after a `Progress` event, below what was shown.
+    fn messages_part(&mut self, r: std::ops::Range<usize>, to_cmd: bool) {
+        let (text, levels, marks) = self.msgs.list_in(r, !to_cmd);
+        if levels.is_empty() {
+            return;
+        }
+        self.capture_msg(&text, false);
+        if self.scripts.msg_silent == 0 {
+            let keep = self.buf.opts.msg_history;
+            self.msgs.pending = marks;
+            self.msgs.show_with(Level::Info, text, keep, false);
+            let at = self.msgs.levels.len().saturating_sub(levels.len());
+            self.msgs.levels.truncate(at);
+            self.msgs.levels.extend(levels);
+            self.more_pause();
+        }
+    }
+
+    /// `msg_multihl` of `nvim_echo()` (not an error): the chunks shown each in its group (`msg_multiline`), kept in the history as
+    /// one message when `history`.
+    pub(super) fn echo_multihl(
+        &mut self,
+        chunks: Vec<(String, usize)>,
+        history: bool,
+        progress: bool,
+    ) {
+        let mut m = MsgBuf::default();
+        for (t, hl) in &chunks {
+            m.outtrans_hl(t, true, *hl);
+        }
+        m.marks.retain(|r| r.2 != MsgHl::Id(0));
+        let keep = self.buf.opts.msg_history;
+        self.capture_msg(&m.text, false);
+        if self.scripts.msg_silent == 0 {
+            self.msgs.pending = m.marks;
+            self.msgs.show_with(Level::Info, m.text, keep, false);
+            self.more_pause();
+        }
+        if history && !chunks.is_empty() && self.scripts.msg_silent == 0 {
+            self.msgs.hist_add_multihl(
+                HistEntry {
+                    level: Level::Info,
+                    chunks,
+                    progress,
+                },
+                keep,
+            );
+        }
+    }
+
+    /// `msg_multihl` of `nvim_echo()` with `err`: each chunk an `emsg_multiline` (the chunks after the first add their text to
+    /// the error `:try` throws, `is_multihl > 1`), the history gets the chunks when `history`.
+    pub(super) fn echo_err_multihl(&mut self, chunks: Vec<(String, usize)>, history: bool) {
+        let err_id = self.hl_groups.syn_check_group_pub("ErrorMsg").unwrap_or(0);
+        let mut m = MsgBuf::default();
+        for (i, (t, hl)) in chunks.iter().enumerate() {
+            if i > 0 {
+                m.starts.push(m.text.len());
+            }
+            match *hl {
+                h if h == err_id => m.outtrans_hl(t, true, 0),
+                0 => m.outtrans_hl(t, true, 0),
+                h => m.outtrans_hl(t, true, h),
+            }
+        }
+        if !chunks.is_empty() {
+            let all = m.text.clone();
+            // `msg_start` of `msg_multihl`, before the chunks.
+            self.capture_msg("", false);
+            self.emsg_core(m.text, true, m.marks, false, Some(&m.starts));
+            // `set_vim_var_string(VV_ERRMSG, s)` of each chunk: the last one stays.
+            let set = matches!(self.vim_vars.borrow().get("errmsg"),
+                Some(super::script::Value::Str(s)) if **s == *all);
+            if let Some((t, _)) = chunks.last().filter(|_| set) {
+                let t = trans(t, true);
+                self.vim_vars.borrow_mut().insert(
+                    "errmsg".into(),
+                    super::script::Value::Str(t.as_str().into()),
+                );
+            }
+        }
+        if history && !chunks.is_empty() && self.scripts.msg_silent == 0 {
+            let keep = self.buf.opts.msg_history;
+            self.msgs.hist_add_multihl(
+                HistEntry {
+                    level: Level::Error,
+                    chunks,
+                    progress: false,
+                },
+                keep,
+            );
+        }
+    }
+
     /// `:messages [clear]`.
     pub(super) fn messages_cmd(&mut self, arg: &str) -> Result<(), String> {
         match arg {
             "" => {
-                let (list, levels, marks) = self.msgs.list();
+                let (n, progress) = self.msgs.history_progress();
+                // `msg_multihl` of each entry takes an id.
+                self.msg_id_next += n as i64;
+                let to_cmd = self.progress_to_cmd();
+                if !progress.is_empty()
+                    && self.au.has_event(super::script::auevents::EVENT_PROGRESS)
+                {
+                    // `do_autocmd_progress` of a progress message (no data: pattern ""), between the entries before and after it.
+                    let mut start = 0;
+                    for c in progress {
+                        self.messages_part(start..c, to_cmd);
+                        self.apply_autocmds(
+                            super::script::auevents::EVENT_PROGRESS,
+                            Some(""),
+                            None,
+                            true,
+                            None,
+                        );
+                        start = c;
+                    }
+                    self.messages_part(start..n, to_cmd);
+                    return Ok(());
+                }
+                let (list, levels, marks) = self.msgs.list_in(0..n, !to_cmd);
                 // `ex_messages` writes nothing for an empty history.
                 if list.is_empty() {
                     return Ok(());
@@ -2408,6 +2727,21 @@ impl Editor {
             _ => Err("E474: Invalid argument".into()),
         }
     }
+}
+
+/// `text` cut at the byte offsets `starts`.
+fn split_at<'a>(text: &'a str, starts: &[usize]) -> Vec<&'a str> {
+    let mut from = 0;
+    let mut out: Vec<&str> = starts
+        .iter()
+        .map(|&s| {
+            let p = &text[from..s];
+            from = s;
+            p
+        })
+        .collect();
+    out.push(&text[from..]);
+    out
 }
 
 #[cfg(test)]

@@ -2859,6 +2859,12 @@ impl Editor {
         (w.pcmark, w.prev_pcmark) = (self.win.pcmark, self.win.prev_pcmark);
         // `win_copy_options` ends with `check_signcolumn`: the new window has no width of its own yet.
         w.scwidth = super::sign::check_scl(&w.opts, 0);
+        // `win_copy_options` ends with `didset_window_options`: `parse_winhl_opt` gives the new window its own 'winhighlight' namespace.
+        let st = (w.ns_hl, w.ns_hl_winhl, w.ns_owner, w.ns_spec.clone());
+        let (spec, dead) = (w.opts.winhighlight.clone(), w.opts.winhl_dead);
+        if let Some(st) = self.parse_winhl_opt(w.id, st, spec, dead, true) {
+            (w.ns_hl, w.ns_hl_winhl, w.ns_owner, w.ns_spec) = st;
+        }
         // `copyFoldingState`.
         w.fold = self.win.fold.clone();
         (w.line, w.col, w.want_col, w.want_set, w.top, w.off) = (

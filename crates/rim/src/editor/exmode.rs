@@ -132,6 +132,7 @@ impl Editor {
             STC.replace(' ', "\\ ").replace('"', "\\\"")
         ));
         // `nvim_echo(.., true, {})`: kept in the history, `:filter` does not drop it.
+        self.msg_id_next += 1;
         let filter = self.scripts.cmod_filter.take();
         self.info_whole("Entering Ex mode.  Type \"visual\" to go to Normal mode.".into());
         self.scripts.cmod_filter = filter;
@@ -512,6 +513,7 @@ impl Editor {
 
     /// `util.echo_err`: `nvim_echo(.., true, {err = true})`.
     fn exmode_echo_err(&mut self, text: String) {
+        self.msg_id_next += 1;
         if self.scripts.trylevel > 0 {
             let keep = self.buf.opts.msg_history;
             self.capture_msg("", false);

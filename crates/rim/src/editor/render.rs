@@ -66,7 +66,14 @@ impl WinHl {
                 Style::Tag(base.0.combine(to.0), base.1.combine(to.1), tag | base_tag)
             }
             Some((_, to, _)) => Style::Dual(base.0.combine(to.0), base.1.combine(to.1)),
-            None if self.normal.is_some() => {
+            // (The Visual area and a search match over other colors name their groups through the window's namespace too.)
+            None if self.normal.is_some()
+                || (!self.map.is_empty()
+                    && matches!(
+                        st,
+                        Style::VisualOver(..) | Style::DecorVisual(..) | Style::DecorUnder(..)
+                    )) =>
+            {
                 let (a, b) = (
                     base.0.combine(super::screen::plane(st, ui, false)),
                     base.1.combine(super::screen::plane(st, alt, true)),
@@ -804,6 +811,22 @@ impl Editor {
         let Mode::Visual(VKind::Block) = self.mode else {
             return None;
         };
+        // `win_update` for another window of the buffer: `getvcols` in that window from `Visual.start` to the cursor of the current
+        // window, `toc` past the end; `$` reaches `MAXCOL`, or the end of the longest line with 'virtualedit' `block`.
+        if let Some(cur) = self.visual_other {
+            let (add, max, ve_block) = self.visual_other_blk;
+            let (fromc, toc) = self.getvcols((self.anchor, self.anchor_add), (cur, add));
+            let (top, bot) = (self.anchor.0.min(cur.0), self.anchor.0.max(cur.0));
+            let toc = match (max, ve_block) {
+                (false, _) => toc + 1,
+                (true, true) => (top..=bot)
+                    .map(|l| self.vvcol(l, usize::MAX, 0).1)
+                    .max()
+                    .unwrap_or(0),
+                (true, false) => usize::MAX,
+            };
+            return Some((top..bot + 1, fromc..toc));
+        }
         let op = self.block_oparg(super::block::BOp::Yank);
         // `$`: `get_op_vcol` has already measured the end of the longest line (with the NUL cell after it).
         let end = op.end_vcol.max(0) as usize + 1;
@@ -827,7 +850,10 @@ impl Editor {
         let Mode::Visual(kind) = self.mode else {
             return 0..0;
         };
-        let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
+        let (a, b) = sorted(
+            self.anchor,
+            self.visual_other.unwrap_or((self.win.line, self.win.col)),
+        );
         if line < a.0 || line > b.0 {
             return 0..0;
         }
@@ -1854,8 +1880,11 @@ impl Editor {
         let colcols = self.col_cols();
         // `lnum_in_visual_area`: the lines of the Visual area have no 'colorcolumn' and 'cursorcolumn' in their text.
         let visual_lines = match self.mode {
-            Mode::Visual(_) if active => {
-                let (a, b) = sorted(self.anchor, (self.win.line, self.win.col));
+            Mode::Visual(_) if active || self.visual_other.is_some() => {
+                let (a, b) = sorted(
+                    self.anchor,
+                    self.visual_other.unwrap_or((self.win.line, self.win.col)),
+                );
                 a.0..b.0 + 1
             }
             _ => 0..0,
@@ -1873,7 +1902,11 @@ impl Editor {
         let sbr_shown = self.sbr_text();
         // With 'cpoptions' `n` the rows after the first start under the number column.
         let under = |k: usize| wrap && k > 0 && ww.rest > ww.first;
-        let block = if active { self.block_cells() } else { None };
+        let block = if active || self.visual_other.is_some() {
+            self.block_cells()
+        } else {
+            None
+        };
         let hl = self.highlight();
         // Closed folds take one row for many lines: the lines shown reach `w_botline`, past `top + rows`.
         let bot = (self.win.view.botline.max(1) as usize - 1).max(self.win.top + self.win.rows);
@@ -1991,11 +2024,7 @@ impl Editor {
             .iter()
             .map(|m| {
                 let ranges = win_match_ranges(m, &text, visible.clone(), deadline);
-                (
-                    ranges,
-                    self.both_planes(|e| self.hl_groups.style_of_id(m.hlg_id, e)),
-                    m.priority > 0,
-                )
+                (ranges, self.id_style(m.hlg_id), m.priority > 0)
             })
             .collect();
         // The colors of the extmarks with a `hl_group`, by priority (a mark without an end colors nothing). `decor_redraw_col` combines
@@ -2026,7 +2055,7 @@ impl Editor {
                     (a < b).then(|| {
                         (
                             search::visible_ranges(&text, std::iter::once(a..b), visible.clone()),
-                            self.both_planes(|e| self.hl_groups.style_of_id(m.hl, e)),
+                            self.id_style(m.hl),
                             super::syntax::band_key(m.priority, 0),
                         )
                     })
@@ -2515,17 +2544,24 @@ impl Editor {
                 0
             };
             let want = self.win.rows - rows.len();
-            let sel = if active { self.selection(n) } else { 0..0 };
+            let sel = if active || self.visual_other.is_some() {
+                self.selection(n)
+            } else {
+                0..0
+            };
             // The match `:s///c` asks about is the area (`highlight_match`).
             let confirm = matches!(self.mode, Mode::Confirm);
             // (0.13, 9.2.1114: the cell of the cursor is in the area too, there is no `noinvcur`.)
             let visual = matches!(self.mode, Mode::Visual(_));
             // In 'virtualedit' the end of a charwise area on its last line can be past the end of the line (`tocol != MAXCOL`): the
             // cell of the line break is in it too.
-            let eol_ve = active
+            let eol_ve = (active || self.visual_other.is_some())
                 && matches!(self.mode, Mode::Visual(VKind::Char))
                 && self.virtual_active()
-                && n == self.anchor.0.max(self.win.line);
+                && n == self
+                    .anchor
+                    .0
+                    .max(self.visual_other.map_or(self.win.line, |v| v.0));
             let cursor_cell =
                 (active && visual && n == self.win.line).then(|| self.cursor_vcols().2);
             let matches = matches.get(n - self.win.top).map_or(&[][..], Vec::as_slice);
@@ -2626,7 +2662,8 @@ impl Editor {
             let eol_disp = visual
                 && match &cells {
                     Some(c) => {
-                        (n == self.anchor.0 || n == self.win.line)
+                        (n == self.anchor.0
+                            || n == self.visual_other.map_or(self.win.line, |v| v.0))
                             && c.start < c.end
                             && self.vcol2disp_vcol(n, c.start) == self.linetabsize_disp(n)
                     }
@@ -3083,7 +3120,7 @@ impl Editor {
                                                 .style_of_id(sg.hl & !conceal::TS_GROUP, e)
                                         })
                                     } else {
-                                        self.both_planes(|e| self.hl_groups.style_of_id(sg.hl, e))
+                                        self.id_style(sg.hl)
                                     }
                                 });
                             let (ext, syn) = if conc_prev.is_some() {
@@ -3171,7 +3208,7 @@ impl Editor {
                                                     .style_of_id(h & !conceal::TS_GROUP, e)
                                             })
                                         } else {
-                                            self.both_planes(|e| self.hl_groups.style_of_id(h, e))
+                                            self.id_style(h)
                                         }
                                     })
                             },
@@ -4347,6 +4384,8 @@ impl Editor {
         self.parse_pending = false;
         let (w, area, rects) = self.lay_out_screen(w, h);
         // `draw_tabline`: the first row of the screen.
+        // `win_check_ns_hl(NULL)`: what is not in a window is drawn with the global namespace.
+        self.win_check_ns_hl(None);
         let tabline = (self.tl_h > 0).then(|| self.tabline_spans(w));
         let single = rects.len() == 1;
         // `laststatus`: a status row per window, never, only with several windows, or always.
@@ -4409,6 +4448,20 @@ impl Editor {
             }
         };
         for (id, r) in rects {
+            self.win_check_ns_hl(Some(id));
+            // `hl_attr_active`: the builtin groups of the window's namespace.
+            let (ui, ui_alt) = if self.hl_groups.active_ns() > 0 {
+                let alt = hl::Env {
+                    gui: !env.gui,
+                    ..env
+                };
+                (
+                    hl::Ui::new(&self.hl_groups, env),
+                    hl::Ui::new(&self.hl_groups, alt),
+                )
+            } else {
+                (ui, ui_alt)
+            };
             // `win_grid_alloc`: the offset of the window's grid on the screen.
             if let Some(w) = if id == self.win.id {
                 Some(&mut self.win)
@@ -4437,8 +4490,20 @@ impl Editor {
                 let wb = (above > 0).then(|| self.winbar_spans(r.w, true));
                 (pane, want.then(|| self.status_line_spans(sw, true)), wb)
             } else {
+                // `win_line`: the Visual area is drawn in every window of the current buffer (`VIsual_active && wp->w_buffer ==
+                // curwin->w_buffer`), up to the cursor of the current window.
+                let vis = matches!(self.mode, Mode::Visual(_))
+                    .then_some(((self.win.line, self.win.col), self.buf.id));
+                let blk = (
+                    self.win.coladd,
+                    self.win.want_col == usize::MAX && !self.win.want_set,
+                    self.ve_flags() & super::options::VE_BLOCK != 0,
+                );
                 self.with_window(id, |e| {
+                    e.visual_other = vis.filter(|v| v.1 == e.buf.id).map(|v| v.0);
+                    e.visual_other_blk = blk;
                     let pane = e.window_rows(r.w, text_h, false);
+                    e.visual_other = None;
                     let wb = (above > 0).then(|| e.winbar_spans(r.w, false));
                     (pane, want.then(|| e.status_line_spans(sw, false)), wb)
                 })
@@ -4901,6 +4966,7 @@ impl Editor {
             self.cursor_cell = at;
             (cursor_rows, cursor_cols, cursor_cols_rest) = (0..0, 0..0, 0..0);
         }
+        self.win_check_ns_hl(None);
         // A message taller than 'cmdheight' (`msg_scrolled`, the condition of the hit-enter prompt below) written by a command line:
         // nothing redraws the windows until the prompt is answered, they keep the rows the last frame gave them (`frozen`).
         let cmd_mode = matches!(
@@ -4996,6 +5062,7 @@ impl Editor {
             .as_ref()
             .filter(|i| i.hl != 0 && matches!(self.mode, Mode::Command(_)))
             .map(|i| (i.prompt.len(), i.hl));
+        let mut msg_below = None;
         let (cmd_rows, cursor, bar) = if let Some((input, upto)) = input {
             // The line wraps onto the rows above the last one, which the windows give up.
             let (row, x) = wrap_cursor(&input[..upto], w);
@@ -5087,11 +5154,17 @@ impl Editor {
             // 'cmdheight' 0: no mode, ruler or pending keys, the row is the windows' until a message needs it.
             (Vec::new(), cursor, in_mode)
         } else if self.buf.opts.cmdheight > 1 {
-            (
-                self.message_rows(w, cur_status, self.buf.opts.cmdheight),
-                cursor,
-                in_mode,
-            )
+            let rows = self.message_rows(w, cur_status, self.buf.opts.cmdheight);
+            // `showmode` with nothing in the message area since `command_height` cleared it: only the last row was written
+            // (`msg_pos_mode`), `msg_clr_eos` fills from there down; the rows above keep the attr 0 of `grid_clear`.
+            if self.msgs.area_plain
+                && rows
+                    .last()
+                    .is_some_and(|r| r.iter().any(|s| !s.text.is_empty()))
+            {
+                msg_below = Some(rows.len() - 1);
+            }
+            (rows, cursor, in_mode)
         } else {
             (vec![self.message_row(w, cur_status)], cursor, in_mode)
         };
@@ -5124,12 +5197,15 @@ impl Editor {
         }
         let cmd_start = rows.len();
         // The message grid starts at the command line rows (or at the first row of what scrolled up, below the `msgsep` row).
-        let mut msg_top = if (cmd_rows.is_empty() && ch == 0)
+        let mut msg_top = if let Some(b) = msg_below {
+            cmd_start + b
+        } else if (cmd_rows.is_empty() && ch == 0)
             || (self.msgs.area_plain
                 && !matches!(
                     self.mode,
                     Mode::Command(_) | Mode::Search(_) | Mode::Expr(_)
-                )) {
+                ))
+        {
             usize::MAX
         } else {
             cmd_start
@@ -5141,7 +5217,10 @@ impl Editor {
         for (y, x, spans) in wild {
             overlay(&mut rows[y], x, spans);
         }
+        // The menu is drawn in the context of the current window.
+        self.win_check_ns_hl(Some(self.win.id));
         let compl = self.compl_pum_draw();
+        self.win_check_ns_hl(None);
         let compl = self.blend_pum(
             &rows,
             compl,
@@ -5385,6 +5464,7 @@ impl Editor {
         // `compose_line` blends a float with the grid of the windows (`default_grid`), not with the floats under it.
         let base: Vec<Vec<Span>> = rows.to_vec();
         for id in self.float_layers() {
+            self.win_check_ns_hl(Some(id));
             self.float_place(id);
             let Some(g) = self.window_by_id(id).and_then(|w| w.float) else {
                 continue;
@@ -5677,27 +5757,46 @@ impl Editor {
     /// whose `Normal` is `NormalFloat`.
     /// `parse_winhl_opt` with a window: the namespace 'winhighlight' fills is made the first time it is set and becomes the window's
     /// unless `nvim_win_set_hl_ns()` gave it one; an empty value gives the window namespace 0 back. `force` after the option is set, else
-    /// when the value changed since or the window has not had it yet (one copied from another: `win_init` then `didset_window_options`).
-    // shortcut: a copied window gets its namespace when it is first looked at, not when it is made, when a case orders namespaces by it
+    /// when the value changed since or the window has not had it yet.
     pub(super) fn win_ns_sync(&mut self, id: usize, force: bool) {
         let cur = id == self.win.id;
-        let spec = if cur {
-            self.buf.opts.winhighlight.clone()
+        let (spec, dead) = if cur {
+            (self.buf.opts.winhighlight.clone(), self.buf.opts.winhl_dead)
         } else {
             self.window_by_id(id)
-                .map(|w| w.opts.winhighlight.clone())
+                .map(|w| (w.opts.winhighlight.clone(), w.opts.winhl_dead))
                 .unwrap_or_default()
         };
-        let spec_empty = spec.is_empty();
         let Some(w) = self.window_by_id(id) else {
             return;
         };
-        let (mut ns, mut winhl) = if w.ns_owner != id {
+        let st = (w.ns_hl, w.ns_hl_winhl, w.ns_owner, w.ns_spec.clone());
+        if let Some(st) = self.parse_winhl_opt(id, st, spec, dead, force)
+            && let Some(w) = self.window_mut_any(id)
+        {
+            (w.ns_hl, w.ns_hl_winhl, w.ns_owner, w.ns_spec) = st;
+        }
+    }
+
+    /// `parse_winhl_opt` for window `id` whose namespace state is `(ns_hl, ns_hl_winhl, ns_owner, ns_spec)`: the state after it, `None`
+    /// when nothing changed.
+    pub(super) fn parse_winhl_opt(
+        &mut self,
+        id: usize,
+        (ns_hl, ns_hl_winhl, ns_owner, ns_spec): (i64, i64, usize, String),
+        spec: String,
+        dead: bool,
+        force: bool,
+    ) -> Option<(i64, i64, usize, String)> {
+        let spec_empty = spec.is_empty();
+        // A refused value spoilt the namespace (`hl_valid++` before the parse failed): its items are gone, nothing defines new ones.
+        let spec = if dead { format!("\0{spec}") } else { spec };
+        let (mut ns, mut winhl) = if ns_owner != id {
             (-1, 0)
-        } else if !force && w.ns_spec == spec {
-            return;
+        } else if !force && ns_spec == spec {
+            return None;
         } else {
-            (w.ns_hl, w.ns_hl_winhl)
+            (ns_hl, ns_hl_winhl)
         };
         if spec_empty {
             if winhl > 0 && ns == winhl {
@@ -5712,9 +5811,57 @@ impl Editor {
                 ns = winhl;
             }
         }
-        if let Some(w) = self.window_mut_any(id) {
-            (w.ns_hl, w.ns_hl_winhl, w.ns_owner, w.ns_spec) = (ns, winhl, id, spec);
+        // `parse_winhl_opt`: the namespace holds a link for each pair (`HL_GLOBAL`: its target in namespace 0).
+        if winhl > 0 {
+            self.hl_groups.ns_clear(winhl);
+            for part in spec.split(',').filter(|p| !p.is_empty() && !dead) {
+                if let Some((from, to)) = part.split_once(':')
+                    && let Ok(from) = self.hl_groups.syn_check_group_pub(from)
+                {
+                    let to = if to.is_empty() {
+                        Some(0)
+                    } else {
+                        self.hl_groups.syn_check_group_pub(to).ok()
+                    };
+                    if let Some(to) = to {
+                        self.hl_groups.winhl_def(winhl, from, to);
+                    }
+                }
+            }
         }
+        Some((ns, winhl, id, spec))
+    }
+
+    /// What group `id` draws in both color planes; a group the active namespace defines with nothing in it is still an attribute of
+    /// its own (`syn_ns_id2attr`: `ns_get_hl` gives the table entry `hl_get_syn_attr` made), not attribute 0.
+    pub(super) fn id_style(&self, id: usize) -> Style {
+        match self.both_planes(|e| self.hl_groups.style_of_id(id, e)) {
+            Style::Dual(a, b)
+                if a == hl::Style::default()
+                    && b == hl::Style::default()
+                    && self.hl_groups.ns_own_attr(id) =>
+            {
+                Style::Tag(a, b, super::screen::EXPLICIT)
+            }
+            st => st,
+        }
+    }
+
+    /// `win_check_ns_hl`: the groups are drawn with the namespace of window `id` from now on, or the global one (`None`, or a window
+    /// without its own).
+    pub(super) fn win_check_ns_hl(&mut self, id: Option<usize>) {
+        let win = id.map_or(-1, |id| {
+            self.win_ns_sync(id, false);
+            self.window_by_id(id).map_or(-1, |w| w.ns_hl)
+        });
+        // `hl_check_ns`: the namespace of `nvim_set_hl_ns_fast()` comes first, then the window's, then the global one.
+        self.hl_groups.set_active_ns(if self.ns_hl_fast > 0 {
+            self.ns_hl_fast
+        } else if win >= 0 {
+            win
+        } else {
+            self.ns_hl_global
+        });
     }
 
     pub(super) fn win_hl(&mut self, id: usize, float: bool) -> WinHl {
@@ -5728,7 +5875,13 @@ impl Editor {
         let (ns, winhl_ns) = self
             .window_by_id(id)
             .map_or((-1, 0), |w| (w.ns_hl, w.ns_hl_winhl));
-        let ns = if ns < 0 { self.ns_hl_global } else { ns };
+        let ns = if self.ns_hl_fast > 0 {
+            self.ns_hl_fast
+        } else if ns < 0 {
+            self.ns_hl_global
+        } else {
+            ns
+        };
         let spec = self
             .window_by_id(id)
             .filter(|w| !w.opts.winhl_dead && ns == winhl_ns)
@@ -5740,7 +5893,11 @@ impl Editor {
                 self.hl_groups
                     .ns_styles(ns, env)
                     .into_iter()
-                    .map(|(n, st)| (n, st, 0)),
+                    // A group of the namespace with nothing in it is still an attribute of its own (`syn_ns_get_final_id`).
+                    .map(|(n, st)| {
+                        let empty = st.0 == hl::Style::default() && st.1 == hl::Style::default();
+                        (n, st, if empty { super::screen::EXPLICIT } else { 0 })
+                    }),
             );
         }
         for part in spec.split(',').filter(|p| !p.is_empty()) {
@@ -5806,6 +5963,8 @@ impl Editor {
             )
         };
         let normal = match (float.then(|| get("NormalFloat")).flatten(), get("Normal")) {
+            // `win_bg_attr`: while `nvim_set_hl_ns_fast()` holds a namespace, the window's own `Normal` is not looked at.
+            _ if self.ns_hl_fast >= 0 => get("Normal"),
             (Some(n), _) => Some(n),
             (None, Some(n)) => Some(n),
             (None, None) if float => Some(group("NormalFloat")),
