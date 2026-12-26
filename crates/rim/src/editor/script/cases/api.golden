@@ -1052,6 +1052,13 @@ z
 0 -1
 1
 1
-Error in {file}[13]..{file}:
+Error in {file}[12]..{file}:
 line   11:
 E5555: API call: Wrong type for argument 1 when calling nvim_set_hl_ns_fast, expecting Integer
+"---
+
+{'bold': v:true, 'fg': 1, 'italic': v:true, 'cterm': {'bold': v:true, 'italic': v:true}}
+{'bold': v:true, 'underline': v:true, 'fg': 16711680, 'cterm': {'bold': v:true, 'underline': v:true}}
+{'italic': v:true, 'cterm': {'italic': v:true}}
+{'sp': 2}
+{'bold': v:true, 'cterm': {'bold': v:true}}

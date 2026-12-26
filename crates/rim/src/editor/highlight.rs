@@ -907,16 +907,20 @@ impl Highlights {
         v
     }
 
-    /// `hl_ns_get_attrs` for the `update` of `nvim_set_hl()`: what group `id` has in namespace `ns`, the final group of
-    /// its links in namespace 0; `None` when that is nothing.
-    // shortcut: a link in a namespace other than 0 is not followed, when drawing uses the namespaces
-    pub(in crate::editor) fn ns_get_attrs(&self, ns: i64, id: usize) -> Option<HlAttrs> {
-        let a = if ns == 0 {
-            self.groups[self.final_id(id) - 1].attrs()
-        } else {
-            self.ns_hls.get(&(ns, id))?.attrs?
-        };
-        (a != HlAttrs::INIT || ns != 0).then_some(a)
+    /// `hl_ns_get_attrs` (`syn_ns_id2attr`, optional) for the `update` of `nvim_set_hl()`: what group `id` has in namespace
+    /// `ns` after its links, each looked up in the namespace; `None` when that is nothing.
+    pub(in crate::editor) fn ns_get_attrs(&self, mut ns: i64, id: usize) -> Option<HlAttrs> {
+        let (id, used) = self.syn_ns_get_final_id(&mut ns, id);
+        if id == 0 {
+            return None;
+        }
+        let g = &self.groups[id - 1];
+        match self.ns_get_hl(&mut ns, id, false, g.set != 0) {
+            (_, Some(a)) => Some(a),
+            // Optional unless a namespace gave or broke a link: no global value then.
+            _ if !used && ns > 0 => None,
+            _ => Some(g.attrs()).filter(|a| *a != HlAttrs::INIT),
+        }
     }
 
     /// `name_to_ctermcolor`: the terminal color of a name, -1 for none.
@@ -1200,17 +1204,20 @@ impl Highlights {
         self.ns_hls.insert((ns, from), it);
     }
 
-    /// `syn_ns_get_final_id`: group `id` after its links, the namespace looked up at each of them.
-    fn syn_ns_get_final_id(&self, ns: &mut i64, mut id: usize) -> usize {
+    /// `syn_ns_get_final_id`: group `id` after its links, the namespace looked up at each of them, and whether a namespace
+    /// gave a link or broke one.
+    fn syn_ns_get_final_id(&self, ns: &mut i64, mut id: usize) -> (usize, bool) {
         if id < 1 || id > self.groups.len() {
-            return 0;
+            return (0, false);
         }
+        let mut used = false;
         for _ in 0..100 {
             let g = &self.groups[id - 1];
             let (check, _) = self.ns_get_hl(ns, id, true, g.set != 0);
             if check == 0 {
-                return id;
+                return (id, true);
             } else if check > 0 && (check as usize) <= self.groups.len() {
+                used = true;
                 id = check as usize;
                 continue;
             }
@@ -1222,7 +1229,7 @@ impl Highlights {
                 break;
             }
         }
-        id
+        (id, used)
     }
 
     /// `syn_ns_id2attr` (not optional): what group `id` draws in namespace `ns` (-1: the active one), its own or the global one.
@@ -1235,7 +1242,7 @@ impl Highlights {
                 self.groups[id - 1].style(gui)
             };
         }
-        let id = self.syn_ns_get_final_id(&mut ns, id);
+        let id = self.syn_ns_get_final_id(&mut ns, id).0;
         if id == 0 {
             return Style::default();
         }
@@ -1252,7 +1259,7 @@ impl Highlights {
         if self.active <= 0 {
             return false;
         }
-        let id = self.syn_ns_get_final_id(&mut ns, id);
+        let id = self.syn_ns_get_final_id(&mut ns, id).0;
         id > 0 && ns > 0 && {
             let g = &self.groups[id - 1];
             self.ns_get_hl(&mut ns, id, false, g.set != 0).1.is_some() && ns > 0

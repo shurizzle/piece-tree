@@ -693,3 +693,22 @@ echo nvim_get_hl_ns({}) == ns
 try | call nvim_set_hl_ns_fast(-2) | catch | echo v:exception | endtry
 try | call nvim_set_hl_ns_fast(9999) | catch | echo v:exception | endtry
 try | call nvim_set_hl_ns_fast('x') | catch | echo v:exception | endtry
+"---
+let ns = nvim_create_namespace('u')
+call nvim_set_hl(ns, 'Ua', {'fg': 1, 'italic': v:true})
+call nvim_set_hl(ns, 'Ub', {'link': 'Ua'})
+call nvim_set_hl(ns, 'Ub', {'bold': v:true, 'update': v:true})
+echo nvim_get_hl(ns, {'name': 'Ub'})
+hi Ug guifg=Red gui=underline
+call nvim_set_hl(ns, 'Uc', {'link': 'Ug'})
+call nvim_set_hl(ns, 'Uc', {'bold': v:true, 'update': v:true})
+echo nvim_get_hl(ns, {'name': 'Uc'})
+hi Uh guibg=Blue
+call nvim_set_hl(ns, 'Uh', {'italic': v:true, 'update': v:true})
+echo nvim_get_hl(ns, {'name': 'Uh'})
+hi link Ui Ug
+call nvim_set_hl(ns, 'Ui', {'sp': 2, 'update': v:true})
+echo nvim_get_hl(ns, {'name': 'Ui'})
+call nvim_set_hl(ns, 'Ud', {'link': 'Ue'})
+call nvim_set_hl(ns, 'Ud', {'bold': v:true, 'update': v:true})
+echo nvim_get_hl(ns, {'name': 'Ud'})
