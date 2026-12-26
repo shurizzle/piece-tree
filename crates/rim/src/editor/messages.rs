@@ -481,6 +481,10 @@ impl Messages {
         let head = if key_head && !self.scroll && head.as_deref() == Some("") {
             self.unflushed_row = true;
             None
+        } else if key_head && head.as_deref() == Some("") {
+            // `msg_start` with `msg_scroll`: `msg_row` stays at `cmdline_row` (`Rows`, below the status line), so the newline of
+            // `msg_putchar('\n')` scrolls twice in `msg_puts_display` (once for the row it starts past the screen, once for itself).
+            Some("\n".into())
         } else {
             head
         };
@@ -521,6 +525,11 @@ impl Messages {
         };
         let level = self.levels[0];
         self.didout = self.scroll && (self.new_row() || !text.is_empty());
+        // `msg_puts_display`: a line break that ends the text leaves its row empty (`msg_didout` off), the next message goes on it
+        // (with 'cmdheight' 0 `msg_start` starts a row all the same).
+        if self.didout && self.ch > 0 && text.ends_with('\n') {
+            (self.didout, self.open_row) = (false, true);
+        }
         self.below = false;
         self.seq += 1;
         self.hint = false;

@@ -5049,7 +5049,35 @@ impl Editor {
 
     fn play_macro(&mut self, r: char, n: usize) {
         let seq = self.msgs.seq;
-        let Some(keys) = self.reg(r).map(|reg| parse::text_keys(&reg.text)) else {
+        // `do_execreg` of `:`: the last command line, its control chars escaped with Ctrl+V, typed after a `:` and before an Enter,
+        // never remapped (`put_in_typebuf` with `esc` and `colon`).
+        let colon = if r == ':' {
+            let Some(line) = self.last_cmdline().map(str::to_string) else {
+                self.error("E30: No previous command line");
+                return;
+            };
+            // The line containing `@:` is not kept.
+            self.new_last_cmdline = None;
+            // In Visual mode `'<,'>` is put in front of the command line: not twice.
+            let line = match line.strip_prefix("'<,'>") {
+                Some(rest) if matches!(self.mode, Mode::Visual(_)) => rest.to_string(),
+                _ => line,
+            };
+            let mut esc = String::from(":");
+            for c in line.chars() {
+                if ('\x01'..='\x1f').contains(&c) {
+                    esc.push('\x16');
+                }
+                esc.push(c);
+            }
+            esc.push('\r');
+            Some(parse::text_keys(&esc))
+        } else {
+            None
+        };
+        let noremap = colon.is_some();
+        let Some(keys) = colon.or_else(|| self.reg(r).map(|reg| parse::text_keys(&reg.text)))
+        else {
             if self.msgs.seq == seq {
                 // `nv_at`: `do_execreg` fails: `clearopbeep`.
                 self.beep_flush();
@@ -5070,7 +5098,12 @@ impl Editor {
         'outer: for _ in 0..n {
             if self.has_maps() {
                 // The keys of the register go through the mappings, with the ones that wait after them.
+                let outer = self.input_remap;
+                if noremap {
+                    self.input_remap = mapping::Remap::None;
+                }
                 self.feed_keys(&keys, false, false);
+                self.input_remap = outer;
                 if self.macro_abort {
                     break 'outer;
                 }

@@ -43,6 +43,13 @@ CMDS = [
     'echo "a" | redraw | echo "b"',
     'echo "a\\nb" | redraw | echo "c"',
     f'echo {X90} | redraw | echo state("s")',
+    # Output that ends with a line break leaves `msg_didout` off; `do_cmdline` turns it on again from the typed line
+    # (`msg_didout_before_start`) before `wait_return`, so the prompt goes one row lower.
+    'echo "a\\n"',
+    'echo "a\\nb\\n"',
+    'echo "a\\n" | echo "b"',
+    'echon "a\\n"',
+    'echo "a" | echon "\\n"',
 ]
 # The messages of a write (`buf_write`: `msg_scroll` off with 'shortmess' `O` for `filemess`, off for the written message, back after;
 # `check_mtime`, the errors). Each case runs in an empty directory of its own (`"cwd`: the replay makes one too).
@@ -124,6 +131,27 @@ SEARCHES = [
 for ch in ["", "set cmdheight=0", "set cmdheight=2", "set shortmess+=S"]:
     for t in SEARCHES:
         CASES.append(["set termguicolors", "call setline(1, ['alpha', 'beta'])"] + ([ch] if ch else []) + [f'"key {c}<CR>' for c in t])
+# The same command lines run from a mapping: the line is never drawn (`msg_didout` off when `do_cmdline` starts), the prompt is not
+# pushed down.
+MAPPED = ['echo "a\\n"', 'echo "a\\nb"', 'echo "a" <Bar> echo ""']
+for ch in ["", "set cmdheight=0", "set cmdheight=2"]:
+    for c in MAPPED:
+        CASES.append(["set termguicolors", "call setline(1, ['alpha', 'beta'])", f"nnoremap X :{c}<CR>"] + ([ch] if ch else []) + ['"key X'])
+# The same lines run from the command-line window and by `@:`: whether the line was drawn before `do_cmdline` started.
+OTHER = [
+    ['q:', 'iecho "a\\n"<Esc>', '<CR>'],
+    ['q:', 'iecho "a\\n" <Bar> echo "b"<Esc>', '<CR>'],
+    [':echo "a\\n"<CR>', '<CR>', '@:'],
+]
+for ch in ["", "set cmdheight=0", "set cmdheight=2"]:
+    for t in OTHER:
+        CASES.append(["set termguicolors", "call setline(1, ['alpha', 'beta'])"] + ([ch] if ch else []) + [f'"key {c}' for c in t])
+# The error of a plain key (`"xp`: E353) and of the expression register (`"=`: the line typed through `getcmdline`, then its error or the
+# error of `p`), with 'cmdheight' 0 the error rows count from `cmdline_row` below the status line.
+KEYS = ['"xp', '"=1+<CR>p', '"=nosuch<CR>p']
+for ch in ["", "set cmdheight=0", "set cmdheight=2"]:
+    for c in KEYS:
+        CASES.append(["set termguicolors", "call setline(1, ['alpha', 'beta'])"] + ([ch] if ch else []) + [f'"key {c}'])
 
 
 def run(lines):

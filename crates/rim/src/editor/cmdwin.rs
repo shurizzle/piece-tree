@@ -165,6 +165,11 @@ impl Editor {
             self.key_inner(KeyCode::Escape.into());
         }
         self.cmdwin_cleanup(true);
+        // The keys are fed to the typeahead, the stuff buffer is empty: `normal_check` redraws the screen without the window before
+        // they run (a message of the command scrolls up over that screen).
+        self.validate_cursor();
+        self.update_topline();
+        let _ = self.screen_update(self.cols, self.term_rows);
         let line = line.replace('\0', "\n");
         let text_keys = super::parse::text_keys;
         let mut keys = text_keys(&kind.to_string());

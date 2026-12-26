@@ -1014,6 +1014,8 @@ impl Editor {
             }
             self.scripts.wait_held = false;
             self.msgs.scroll = false;
+            // `msg_didout |= msg_didout_before_start` before `wait_return`: the line that started the command was drawn (typed, mapped,
+            // from the command-line window, `@:`), so after a line break the prompt goes below the empty row (`nl_open` stays off).
             (self.msgs.didout, self.msgs.below) = (false, false);
             // Interrupted at `-- More --`: the message the command wrote is cleared (`wait_return` with `quit_more` redraws the window);
             // with `:` it stays above the command line that starts at the bottom (`skip_redraw`, `need_wait_return = false`).

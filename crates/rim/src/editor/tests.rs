@@ -18567,8 +18567,11 @@ fn screens_as_neovim(cases: &str, show: &str, shown: impl Fn(&str) -> bool) {
         let mut dirty = false;
         for l in &script {
             if let Some(keys) = l.strip_prefix("\"key ") {
-                // `<CR>` and `<Esc>` as `nvim_input()` reads them.
-                let keys = keys.replace("<CR>", "\n").replace("<Esc>", "\x1b");
+                // `<CR>`, `<Esc>` and `<Bar>` as `nvim_input()` reads them.
+                let keys = keys
+                    .replace("<CR>", "\n")
+                    .replace("<Esc>", "\x1b")
+                    .replace("<Bar>", "|");
                 if rows.len() == 24 {
                     // A UI is attached: a hit-enter prompt waits for its key (`wait_return`), which headless Neovim does not.
                     e.headless = false;

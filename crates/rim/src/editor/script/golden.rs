@@ -483,7 +483,9 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
     let (_alone, _shared) = if TIMED_CORPORA.contains(&name) {
         (Some(LOAD_LOCK.write()), None)
     } else {
-        (None, Some(LOAD_LOCK.read()))
+        // Recursive: a plain read waits behind the writer that waits, and the test threads of the corpora would stand idle until
+        // every editor test lets go; this way the timed corpus runs when nothing else does.
+        (None, Some(LOAD_LOCK.read_recursive()))
     };
     // A corpus whose cases do not touch the process runs on every core, each thread taking every `n`th case.
     // Only the fold corpora: the cases of the others share the environment variables, files or options of the process (`edge` sets `$VAR`).
