@@ -87,7 +87,7 @@ A column is a grapheme cluster (an extended one, `unicode-segmentation`): `e` + 
 
 ### Normal
 
-Grammar: `["x] [count] cmd [char]` or `["x] [count] op [count] (motion [char] | (i|a) object | op)`; the register may also follow the count (`3"ap`). Counts multiply (`2d3w` = `d6w`), capped at 1 000 000. A leading `0` is the motion. Esc, an unknown key or an invalid register cancels pending keys.
+Grammar: `["x] [count] cmd [char]` or `["x] [count] op [count] (motion [char] | (i|a) object | op)`; counts and registers may come in any order before the command (`2"a3x` deletes 6 chars into `a`, `2"a"b3x` into `b`: `nv_regname` keeps the count typed before `"` in `opcount`, the last register wins; `v:count` is the product as it is typed, also in Visual mode and under `:normal`). Counts multiply (`2d3w` = `d6w`, `2"a3d4w` = `"ad24w`), capped at 1 000 000. A leading `0` is the motion. Esc, an unknown key or an invalid register cancels pending keys.
 
 | Motion | Kind | Notes |
 |---|---|---|

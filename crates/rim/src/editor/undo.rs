@@ -118,6 +118,12 @@ pub(super) fn freeze_clock(t: i64) {
     TEST_NOW.with(|c| c.set(Some(t)));
 }
 
+/// Starts the clock of this thread again.
+#[cfg(test)]
+pub(super) fn thaw_clock() {
+    TEST_NOW.with(|c| c.set(None));
+}
+
 pub(super) fn now() -> i64 {
     #[cfg(test)]
     if let Some(t) = TEST_NOW.with(std::cell::Cell::get) {

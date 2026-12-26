@@ -1722,7 +1722,7 @@ none 1 n
 ['o:2/2/0'] 2 2 0 1 1 n
 "---
 
-['Q:2/2/0', 'Q:3/3/2'] 3 3 2 1 1 n
+['Q:6/6/0'] 6 6 0 1 1 n
 "---
 
 ['x:3/3/0'] 3 3 0 1 1 n
@@ -1758,3 +1758,64 @@ none 1 n
 "---
 
 ['Q:0/1/2'] 0 1 2 1 1 n
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'ghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] abcdef  2 1 6
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'ghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] abcdef  2 1 6
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'ghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']  abcdef 2 1 6
+"---
+
+['twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour   1 1 24
+"---
+
+['seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] one two three four five six   1 1 6
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'mnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] ghijkl  2 1 6
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'ijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] gh  2 1 2
+"---
+
+['nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] thirteen fourteen fifteen sixteen seventeen eighteen   1 1 6
+"---
+
+7 lines yanked into "b
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']  one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive
+abcdefghijklmnopqrstuvwxyz0123456789
+l3
+l4
+l5
+l6
+l 1 1 0
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']  one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive
+a 1 1 6
+"---
+
+['l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']  one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive
+abcdefghijklmnopqrstuvwxyz0123456789
+ 1 1 6
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']   7 1 6
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']   1 1 60
+"---
+
+['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']   1 1 24
+"---
+
+['6/6/0'] seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive one two three four five six 
+"---
+
+['24/24/0'] twentyfive  one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour 
+"---
+
+['6/6/0', '24/24/0']

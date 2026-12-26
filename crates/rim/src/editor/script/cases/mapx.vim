@@ -4856,7 +4856,7 @@ function! Log(k)
   return ''
 endfunction
 nnoremap <expr> Q Log('Q')
-execute "normal 2\"aQ\<Esc>\"a3Q"
+execute "normal 2\"a3Q"
 echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
 "---
 mapclear | mapclear!
@@ -5007,3 +5007,145 @@ endfunction
 nnoremap <expr> Q Log('Q')
 execute "normal 2x.Q"
 echo string(g:log) v:count v:count1 v:prevcount line('.') col('.') mode()
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal j2\"a3x"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal j2\"a\"a3x"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal j\"a2\"b3x"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal 2\"a3d4w"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal 2\"a3dw"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal j2\"a3x."
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal j2\"a3x2."
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal 2\"a3dw.\"b."
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal v2\"a3j\"by"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal vj2\"a\"b3y"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal Vj\"a2\"b3d"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal 2\"a3j"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal 2\"a30"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+execute "normal 2\"a3\"b4p"
+echo getline(1,'$') @a @b line('.') col('.') v:count
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+let g:log = []
+onoremap <expr> Q execute('let g:log += [v:count .. "/" .. v:count1 .. "/" .. v:prevcount]') .. 'w'
+execute "normal 2\"a3dQ"
+echo string(g:log) getline(1) @a
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+let g:log = []
+onoremap <expr> Q execute('let g:log += [v:count .. "/" .. v:count1 .. "/" .. v:prevcount]') .. 'w'
+execute "normal 2\"a\"b3d4Q"
+echo string(g:log) getline(1) @a @b
+"---
+mapclear | mapclear!
+set ts=8 sw=8 noet nohls so=0
+call setline(1, ['one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive', 'abcdefghijklmnopqrstuvwxyz0123456789', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'])
+normal gg0
+let @a = '' | let @b = ''
+let g:log = []
+nnoremap <expr> Q execute('let g:log += [v:count .. "/" .. v:count1 .. "/" .. v:prevcount]')
+execute "normal 2\"a\"b3Q\"a4Q"
+echo string(g:log)

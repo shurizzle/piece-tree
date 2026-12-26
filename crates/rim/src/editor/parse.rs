@@ -158,12 +158,7 @@ pub(super) fn valid_reg(c: char) -> bool {
 /// An operator was typed and waits for its motion (`finish_op`): `d`, `c`, `y`, `<`, `>`, `gu`, `gU`, `g~`, `zf`, after a register and counts.
 pub(super) fn op_pending(s: &str) -> bool {
     let mut it = s.chars().peekable();
-    let mut reg = None;
-    if register(&mut it, &mut reg).is_err() {
-        return false;
-    }
-    count(&mut it);
-    if reg.is_none() && register(&mut it, &mut reg).is_err() {
+    if prefix(&mut it, &mut None).is_err() {
         return false;
     }
     matches!(
@@ -177,15 +172,10 @@ pub(super) fn op_pending(s: &str) -> bool {
 pub(super) fn parse(s: &str) -> Parse {
     let mut it = s.chars().peekable();
     let mut reg = None;
-    if let Err(p) = register(&mut it, &mut reg) {
-        return p;
-    }
-    let c1 = count(&mut it);
-    if reg.is_none()
-        && let Err(p) = register(&mut it, &mut reg)
-    {
-        return p;
-    }
+    let c1 = match prefix(&mut it, &mut reg) {
+        Ok(c) => c,
+        Err(p) => return p,
+    };
     let Some(c) = it.next().map(nv_alias) else {
         return Parse::Incomplete;
     };
@@ -377,6 +367,35 @@ pub(super) fn parse(s: &str) -> Parse {
     })
 }
 
+/// `normal_cmd` before the command char: counts and `"x` in any order. A register keeps the count typed before it
+/// (`nv_regname`: `opcount`), a count after it multiplies that one (`normal_get_command_count`), the last register wins.
+pub(super) fn prefix(
+    it: &mut Peekable<Chars>,
+    reg: &mut Option<char>,
+) -> Result<Option<usize>, Parse> {
+    let mut total = None;
+    loop {
+        if let Some(n) = count(it) {
+            total = Some((total.unwrap_or(1) * n).min(MAX_COUNT));
+        } else if it.peek() == Some(&'"') {
+            register(it, reg)?;
+        } else {
+            return Ok(total);
+        }
+    }
+}
+
+/// The keys are only counts and registers, the last register complete (`2"a3`, not `2"`).
+pub(super) fn only_prefix(s: &str) -> bool {
+    let mut it = s.chars().peekable();
+    prefix(&mut it, &mut None).is_ok() && it.next().is_none()
+}
+
+/// The keys end with a `"` that waits for the name of its register.
+pub(super) fn reg_pending(s: &str) -> bool {
+    prefix(&mut s.chars().peekable(), &mut None) == Err(Parse::Incomplete)
+}
+
 fn register(it: &mut Peekable<Chars>, reg: &mut Option<char>) -> Result<(), Parse> {
     if it.peek() == Some(&'"') {
         it.next();
@@ -406,13 +425,14 @@ pub(super) fn count(it: &mut Peekable<Chars>) -> Option<usize> {
 pub(super) fn strip_counts(s: &str) -> String {
     let mut it = s.chars().peekable();
     let mut out = String::new();
-    loop {
-        if it.next_if_eq(&'"').is_some() {
-            out.push('"');
-            out.extend(it.next());
-        } else if count(&mut it).is_none() {
-            break;
-        }
+    // (Only the last register counts, as in the redo buffer of `prep_redo_cmd`.)
+    let mut reg = None;
+    if prefix(&mut it, &mut reg) == Err(Parse::Incomplete) {
+        out.push('"');
+    }
+    if let Some(r) = reg {
+        out.insert(0, r);
+        out.insert(0, '"');
     }
     let Some(c) = it.next() else { return out };
     out.push(c);
@@ -753,6 +773,32 @@ mod tests {
         assert_eq!(parse("3g-"), cmd(Some(3), None, g_key('-'), None));
         assert_eq!(parse("g+"), cmd(None, None, g_key('+'), None));
         assert_eq!(parse("dg-"), Parse::Invalid);
+        let with_reg = |r, p: Parse| match p {
+            Parse::Cmd(c) => Parse::Cmd(Cmd { reg: Some(r), ..c }),
+            p => p,
+        };
+        assert_eq!(
+            parse("2\"a3x"),
+            with_reg('a', cmd(Some(6), None, 'x', None))
+        );
+        assert_eq!(
+            parse("2\"a\"a3x"),
+            with_reg('a', cmd(Some(6), None, 'x', None))
+        );
+        assert_eq!(
+            parse("\"a2\"b3x"),
+            with_reg('b', cmd(Some(6), None, 'x', None))
+        );
+        assert_eq!(
+            parse("2\"a3d4w"),
+            with_reg('a', cmd(Some(24), Some('d'), 'w', None))
+        );
+        assert!(
+            op_pending("2\"a3d")
+                && only_prefix("2\"a3")
+                && !only_prefix("2\"")
+                && reg_pending("2\"a\"")
+        );
         assert!(!is_motion(g_key('-')) && is_motion('w') && !is_motion('x'));
         for s in [
             "", "3", "d", "d2", "g", "dg", "f", "dt", "r", "di", "z", "\"", "\"a", "gu", "gug",
@@ -832,6 +878,8 @@ mod tests {
         assert_eq!(strip_counts("3x"), "x");
         assert_eq!(strip_counts("2f3"), "f3");
         assert_eq!(strip_counts(""), "");
+        assert_eq!(strip_counts("2\"a\"b3x"), "\"bx");
+        assert_eq!(strip_counts("2\"a\""), "\"a\"");
     }
 
     #[cfg_attr(

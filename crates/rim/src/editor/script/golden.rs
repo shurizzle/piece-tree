@@ -114,8 +114,25 @@ pub(in crate::editor) static CWD_LOCK: parking_lot::RwLock<()> = parking_lot::Rw
 /// take `LOAD_LOCK` for writing, so no other corpus loads the cores while they run.
 const TIMED_CORPORA: &[&str] = &["job"];
 
-/// Every corpus takes this lock, for reading unless it is in `TIMED_CORPORA`.
+/// Every corpus takes this lock, for reading unless it is in `TIMED_CORPORA`; so does every editor a test makes (`load_share`), or
+/// the editor tests, which take no corpus lock, would load the cores while `job` runs.
 pub(in crate::editor) static LOAD_LOCK: parking_lot::RwLock<()> = parking_lot::RwLock::new(());
+
+thread_local! {
+    /// This thread runs the cases of a corpus of `TIMED_CORPORA` (`run_shard`): `run_as` holds `LOAD_LOCK` for writing, the editors
+    /// of the cases take no share.
+    static TIMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The share of `LOAD_LOCK` an editor of a test holds (recursive: a corpus that holds a share makes editors, and a writer may be
+/// waiting).
+pub(in crate::editor) fn load_share() -> Option<parking_lot::RwLockReadGuard<'static, ()>> {
+    (!TIMED.with(std::cell::Cell::get)).then(|| LOAD_LOCK.read_recursive())
+}
+
+/// The corpora whose `:ls t` sorts the buffers by the second they were last used in: Neovim recorded each case within one
+/// second, so the clock stands still during a case (a loaded machine crosses a second between `:e a` and `:e b`).
+const FROZEN_CLOCK_CORPORA: &[&str] = &["buffers4"];
 
 // `insarrow.typed`: `3iab<Down>`; `layout`: see limitations.md.
 const KNOWN: &[(&str, &[usize])] = &[
@@ -499,6 +516,8 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
 
 /// The cases `k, k + n, k + 2n, ...` of a corpus; the ones that differ from Neovim.
 fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usize) -> Vec<String> {
+    // (`run_as` holds `LOAD_LOCK` for writing for a timed corpus.)
+    TIMED.with(|t| t.set(TIMED_CORPORA.contains(&name)));
     let (scripts, outs) = load(vim, golden);
     // `RIM_GOLDEN_ONLY=N` runs the case N only (to look at one with prints).
     let only = std::env::var("RIM_GOLDEN_ONLY")
@@ -550,6 +569,10 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
         }
         if std::env::var_os("RIM_GOLDEN_TRACE").is_some() {
             eprintln!("case {i}");
+        }
+        if FROZEN_CLOCK_CORPORA.contains(&name) {
+            super::super::undo::thaw_clock();
+            super::super::undo::freeze_clock(super::super::undo::now());
         }
         // `FIXED_CASE_PATH` of `tools/vimscript_oracle.py`: the case file where the oracle put it.
         let path = if FIXED_CASE_PATH.contains(&name) {
@@ -740,6 +763,7 @@ fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usiz
     if let Some(old) = old_cwd {
         std::env::set_current_dir(old).unwrap();
     }
+    super::super::undo::thaw_clock();
     // A case may have made a directory with `mkdir()`'s protection mode, which keeps it from being read.
     fn make_removable(dir: &std::path::Path) {
         use std::os::unix::fs::PermissionsExt;

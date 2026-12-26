@@ -3369,8 +3369,12 @@ impl Editor {
             while let Some(k) = self.rest.pop_front() {
                 self.peek_key = self.rest.front().copied();
                 self.flush_typeahead = false;
+                // `normal_prepare` and `set_vcount_ca` as for keys from the typeahead (`drain`).
+                self.vcount_prepare();
+                let go = self.key(k);
+                self.vcount_after_key();
                 // `flush_buffers(FLUSH_MINIMAL)` drops the mapped part of the typeahead only: keys `feedkeys(.., 't')` typed stay.
-                if !self.key(k) || (mem::take(&mut self.flush_typeahead) && !typed) {
+                if !go || (mem::take(&mut self.flush_typeahead) && !typed) {
                     if !typed && !self.rest.is_empty() {
                         self.atom_abort();
                     }

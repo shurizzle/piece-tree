@@ -675,6 +675,9 @@ pub struct Editor {
     restart_select: u8,
     /// `normal_prepare` ran for the Normal-mode command being typed: `v:prevcount` took `v:count` and `v:count` is reset.
     pub(super) vcount_prepared: bool,
+    /// A share of `golden::LOAD_LOCK` while the editor of a test lives: a timed corpus (`job`) runs with no test loading the cores.
+    #[cfg(test)]
+    _load: Option<parking_lot::RwLockReadGuard<'static, ()>>,
     /// Normal-mode keys typed so far, re-parsed on every key.
     pending: String,
     /// The mappings of every buffer (`maphash`); the ones of a buffer are in `Buffer::maps`.
@@ -1362,6 +1365,8 @@ impl Editor {
             select: false,
             restart_select: 0,
             vcount_prepared: false,
+            #[cfg(test)]
+            _load: script::golden::load_share(),
             pending: String::new(),
             maps: Default::default(),
             abbrs: mapping::MapTable::flat(),
@@ -3589,8 +3594,7 @@ impl Editor {
         // `normal_cmd`: `finish_op` when an operator waits for this key; `nv_optrans` makes `x`, `X`, `D`, `C`, `s` and `S` an
         // operator and a motion.
         if self.mode == Mode::Normal {
-            let optrans = self.pending.chars().all(|c| c.is_ascii_digit() || c == '"')
-                && !self.pending.ends_with('"')
+            let optrans = parse::only_prefix(&self.pending)
                 && matches!(key.code, KeyCode::Char('x' | 'X' | 'D' | 'C' | 's' | 'S'))
                 && key.modifiers.is_empty();
             self.finish_op = optrans || parse::op_pending(&self.pending);
@@ -4028,7 +4032,7 @@ impl Editor {
             c
         };
         // `"=`: the expression is typed now, the command that uses its value follows.
-        if c == '=' && self.pending.ends_with('"') {
+        if c == '=' && parse::reg_pending(&self.pending) {
             return self.start_expr(cmdline::ExprFrom::Normal);
         }
         // `nv_at`: `@=` reads the expression first (`get_expr_register`).
@@ -7013,7 +7017,7 @@ impl Editor {
         } else {
             c
         };
-        if self.pending == "\"" {
+        if parse::reg_pending(&self.pending) {
             if valid_reg(c) {
                 self.pending.push(c);
             } else {
@@ -7021,13 +7025,16 @@ impl Editor {
             }
             return;
         }
-        if c == '"' && self.pending.is_empty() {
+        if c == '"' && parse::only_prefix(&self.pending) {
             return self.pending.push(c);
         }
-        // `"x` is one ASCII char after the quote.
-        let (reg, rest) = match self.pending.strip_prefix('"') {
-            Some(r) => (r.chars().next(), r[1..].to_string()),
-            None => (None, self.pending.clone()),
+        // Counts and registers in front (`2"a3`) are one count, the product, and the last register.
+        let (reg, rest) = {
+            let mut it = self.pending.chars().peekable();
+            let mut reg = None;
+            let n = parse::prefix(&mut it, &mut reg).ok().flatten();
+            let tail: String = it.collect();
+            (reg, n.map_or(String::new(), |n| n.to_string()) + &tail)
         };
         let digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
         // `zf`, `zF`, `zo`, `zO`, `zc`, `zC`, `zd`, `zD` are operators in Visual mode.
