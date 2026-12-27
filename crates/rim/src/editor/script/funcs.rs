@@ -2920,11 +2920,7 @@ fn find_some_match(e: &mut Editor, a: &[Value], kind: SomeMatch) -> Value {
         return none;
     };
     let ic = e.buf.opts.ignorecase;
-    let re = match Regex::new(&if ic {
-        format!("(?i){pat}")
-    } else {
-        pat.clone()
-    }) {
+    let re = match Regex::new(&crate::editor::search::with_case(&pat, ic)) {
         Ok(r) => r,
         Err(_) => {
             e.error(format!("E383: Invalid search string: {pat}"));
@@ -4384,7 +4380,9 @@ pub(super) fn f_execute(e: &mut Editor, a: &[Value]) -> Value {
     let save_emsg_noredir = e.scripts.emsg_noredir;
     // `msg_col` before: where the message being shown has got to. The capture moves the column of `redir_write`, which is one for
     // both, so what is shown after it pads from there back to this one.
-    let (save_col, save_silent_col) = (e.msgs.start_col.max(e.msgs.redir_col), e.msgs.silent_col);
+    // `msg_puts_display` wraps `msg_col` at the screen width: a line longer than a row leaves it on the last one.
+    let shown_col = e.msgs.redir_col % e.msgs.cols.max(1);
+    let (save_col, save_silent_col) = (e.msgs.start_col.max(shown_col), e.msgs.silent_col);
     let mut echo_output = false;
     if let Some(m) = a.get(1) {
         let Some(s) = e.str_chk(m) else { return int(0) };

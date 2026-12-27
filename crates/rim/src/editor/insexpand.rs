@@ -2458,8 +2458,12 @@ impl Editor {
                 return None;
             }
             let next = line_at(pos.0 + 1);
-            // (rim has no 'paste': the indent always goes.)
-            let t = next.trim_start_matches([' ', '\t']);
+            // The indent goes, except with 'paste'.
+            let t = if self.buf.opts.paste {
+                &next[..]
+            } else {
+                next.trim_start_matches([' ', '\t'])
+            };
             return Some((t.to_string(), false));
         }
         let line = line_at(pos.0);
@@ -3461,7 +3465,7 @@ impl Editor {
                 *m = super::script::home_replace(m);
             }
         }
-        let wic = self.buf.opts.wildignorecase;
+        let wic = super::script::expand::fic() || self.buf.opts.wildignorecase;
         if in_fuzzy_collect {
             let mut scored: Vec<(usize, i32)> = matches
                 .iter()

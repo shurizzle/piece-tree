@@ -675,11 +675,10 @@ fn submatches_opt(e: &mut Editor, v: Option<&Value>) -> Result<bool, ()> {
 /// The pattern of `matchstrlist()` and `matchbufline()` with 'ignorecase' (not 'smartcase'); None when it does not compile.
 // shortcut: a Rust regex, as for `match()`; when rim has Vim's regexp engine, use it here
 fn ic_regex(e: &Editor, pat: &str) -> Option<Regex> {
-    Regex::new(&if e.buf.opts.ignorecase {
-        format!("(?i){pat}")
-    } else {
-        pat.to_string()
-    })
+    Regex::new(&crate::editor::search::with_case(
+        pat,
+        e.buf.opts.ignorecase,
+    ))
     .ok()
 }
 

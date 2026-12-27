@@ -1644,11 +1644,7 @@ pub(super) fn concat_fnames(dir: &str, fname: &str) -> String {
 
 /// `path_fnamecmp`: the names compared as the file system does (case ignored on macOS and Windows, as 'fileignorecase').
 fn fnames_equal(a: &str, b: &str) -> bool {
-    if cfg!(any(target_os = "macos", windows)) {
-        a.to_lowercase() == b.to_lowercase()
-    } else {
-        a == b
-    }
+    super::script::expand::fname_eq(a, b)
 }
 
 /// `path_try_shorten_fname`: a full name under the current directory without it.

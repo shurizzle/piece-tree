@@ -38,13 +38,7 @@ pub(super) fn do_one_arg(s: &str) -> (String, &str) {
 
 /// `path_fnamecmp(a, b) == 0`: the same name, ignoring case where file names do ('fileignorecase').
 fn same_fname(a: &str, b: &str) -> bool {
-    if super::script::expand::FIC {
-        a.chars()
-            .flat_map(char::to_lowercase)
-            .eq(b.chars().flat_map(char::to_lowercase))
-    } else {
-        a == b
-    }
+    super::script::expand::fname_eq(a, b)
 }
 
 /// `editing_arg_idx`: the buffer is the one of the entry the window is at, or has the file of it.
@@ -378,7 +372,7 @@ impl Editor {
             };
             let Some(re) = super::bufarg::vim_regex_magic(
                 &pat,
-                cfg!(any(target_os = "macos", windows)),
+                super::script::expand::fic(),
                 self.buf.opts.magic,
             ) else {
                 break;

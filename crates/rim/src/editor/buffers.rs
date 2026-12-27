@@ -538,8 +538,7 @@ pub(super) fn forget_cwd() {
 pub(super) fn shorten_fname(p: &Path) -> String {
     let full = p.display().to_string();
     if let Some(cwd) = cwd()
-        && let Some(rest) = full
-            .strip_prefix(&cwd)
+        && let Some(rest) = super::script::expand::fname_prefix(&full, &cwd)
             .filter(|r| r.starts_with('/') && cwd != "/")
     {
         return rest.trim_start_matches('/').to_string();
@@ -547,8 +546,13 @@ pub(super) fn shorten_fname(p: &Path) -> String {
     full
 }
 
+/// `otherfile_buf` negated: the names are equal (`path_fnamecmp`, 'fileignorecase') or they name the same file.
 pub(super) fn same_file(a: &Path, b: &Path) -> bool {
-    a == b || fs::canonicalize(a).is_ok_and(|a| fs::canonicalize(b).is_ok_and(|b| a == b))
+    a == b
+        || a.to_str()
+            .zip(b.to_str())
+            .is_some_and(|(a, b)| super::script::expand::fname_eq(a, b))
+        || fs::canonicalize(a).is_ok_and(|a| fs::canonicalize(b).is_ok_and(|b| a == b))
 }
 
 impl Editor {

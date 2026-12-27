@@ -28,6 +28,7 @@ fn load(vim: &str, golden: &str) -> (Vec<String>, Vec<String>) {
 /// name of the script (`assert_fails()` and its context), which must not depend on a random directory.
 const FIXED_CASE_PATH: &[&str] = &["testing"];
 const CWD_CORPORA: &[&str] = &[
+    "moreopts",
     "float",
     "compl13",
     "compl6",

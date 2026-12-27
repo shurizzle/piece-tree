@@ -243,8 +243,8 @@ def regsub():
             out.append(case([m, f"echo substitute('abc dbe', 'b', '{rv}', 'g')",
                              f"echo substitute('\u00e9b\u00df', '.', '{rv}', 'g')",
                              f"echo fnamemodify('abc/b', ':gs?b?{rv}?')"]))
-    # A backslash before a typed CR puts the CR in the line (`do_sub`), which rim's buffer cannot hold: a CR ends a line in
-    # piece-tree's text. Only the CR that breaks the line is a case.
+    # A backslash before a typed CR puts the CR in the line (`do_sub`), where rim breaks the line by design: a CR is always a
+    # line end (docs/design/decisions.md). Only the CR that breaks the line is a case.
     for r in ['x\\ry']:
         out.append(edit([], text, [f'execute "s/b/{r}/"']))
     for k in ['!:s/b/[\\\\u&]/gc\\ryn', '!:%s/b./\\\\U&/c\\ryya', '!:s/b/x/\\r:s/c/[~]/c\\ry']:
@@ -252,9 +252,131 @@ def regsub():
     return out
 
 
+# Options of group (2) with their values and errors: (name, short, kind, values tried).
+GROUP2 = [
+    ('fileignorecase', 'fic', 'bool', []), ('cdhome', 'cdh', 'bool', []), ('paste', None, 'bool', []),
+    ('casemap', 'cmp', 'str', ['internal', 'keepascii', 'internal,keepascii', '', 'x', 'internal,internal']),
+    ('maxfuncdepth', 'mfd', 'num', ['1', '0', '-1', '1000']), ('maxcombine', 'mco', 'num', ['1', '7', '-1', '0']),
+    ('regexpengine', 're', 'num', ['0', '1', '2', '3', '-1']), ('helpheight', 'hh', 'num', ['0', '5', '-1']),
+    ('synmaxcol', 'smc', 'num', ['0', '10', '-1']),
+]
+
+
+def values():
+    """Values, errors and `&opt` of the options of group (2); 'fileignorecase' is set first (its default is the system's)."""
+    out = []
+    for name, short, kind, vals in GROUP2:
+        n = short or name
+        if kind == 'bool':
+            cmds = [f'set {name}', f'set no{name}', f'set inv{n}', f'set {n}!', f'setlocal {n}', f'let &{name} = 1',
+                    f'let &{name} = 0', f'set {name}=1']
+        else:
+            cmds = [f'set {name}={v}' for v in vals] + [f'set {n}&', f'setlocal {n}<', f'set {name}+=1' if kind == 'num'
+                                                        else f'set {name}+=keepascii', f'set no{name}']
+        for c in cmds:
+            out.append(case([
+                'set nofic', 'let g:r = []',
+                try_(c),
+                f"echo g:r execute('set {name}?') string(&{name}) string(&g:{name})",
+                'set nopaste',
+            ]))
+    out.append(case(["echo execute('set casemap? maxfuncdepth? maxcombine? regexpengine? helpheight? synmaxcol? cdhome?')",
+                     *(f"echo execute('filter /^{n}$/ set all')" for n in ('cmp', 'mfd', 'casemap', 'cdhome', 'paste'))]))
+    return out
+
+
+def paste():
+    """What 'paste' turns off and gives back (`did_set_paste`), and what it stops: mappings, abbreviations, formatting,
+    indenting, `InsertCharPre`."""
+    out = []
+    show = "echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste"
+    for pre in [[], ['set tw=20 wm=3 sts=4 ai et vsts=2 sm sta ru'], ['setlocal tw=7 sts=3', 'setglobal tw=9 noai']]:
+        out.append(case(pre + [show, 'set paste', show, 'set paste', show, 'set nopaste', show, 'echo &g:tw &g:sts']))
+        out.append(case(pre + ['new', 'setlocal tw=5 et', 'set paste', show, 'wincmd p', show, 'setlocal tw=33',
+                               'set nopaste', show, 'wincmd p', show]))
+        out.append(case(pre + ['set paste', 'new', show, 'set nopaste', show, 'enew', show]))
+        out.append(case(pre + ['set paste', 'set tw=11 ai', 'set nopaste', show, 'set paste!', show, 'set invpaste',
+                               show]))
+    out.append(case(['let &paste = 1', 'echo &tw &paste', 'let &paste = 0', 'echo &paste', 'setlocal paste',
+                     'echo &paste &l:paste', 'set nopaste']))
+    text = ['  if (x) {', 'abc']
+    for p in ['set nopaste', 'set paste']:
+        out.append(edit([p, 'inoremap ab XY', 'cnoremap ab ZW'], text,
+                        ['!Aab\\<Esc>', '!:let g:c = "ab"\\<CR>'], ['echo g:c', 'set nopaste']))
+        out.append(edit([p, 'iabbrev foo bar', 'cabbrev foo bar'], text,
+                        ['!A foo \\<Esc>', '!:let g:c = "foo "\\<CR>'], ['echo g:c', 'set nopaste']))
+        out.append(edit([p, 'set tw=12 fo=tcq'], text, ['!Gox xxxx yyyy zzzz wwww\\<Esc>'], ['set nopaste']))
+        out.append(edit([p, 'set fo+=r', 'set comments=://'], ['// abc'], ['!A\\<CR>x\\<Esc>'], ['set nopaste']))
+        out.append(edit([p, 'set cindent'], text, ['!ox;\\<CR>}\\<Esc>'], ['set nopaste']))
+        out.append(edit([p, 'set smartindent'], text, ['!o{\\<CR>x\\<Esc>'], ['set nopaste']))
+        out.append(edit([p, 'set indentexpr=8'], text, ['!ox\\<Esc>'], ['set nopaste']))
+        out.append(edit([p, 'let g:n = 0', 'autocmd InsertCharPre * let g:n += 1'], text, ['!Axyz\\<Esc>'],
+                        ['echo g:n', 'set nopaste']))
+        out.append(edit([p, 'set ai'], ['  ab', '    cd'], ['!o\\<C-X>\\<C-L>\\<C-X>\\<C-L>\\<Esc>'], ['set nopaste']))
+        out.append(edit([p, 'set cindent'], ['int f()', '{', 'x;', '}'], ['2,4>', '!3Gddp'], ['set nopaste']))
+    return out
+
+
+def maxfuncdepth():
+    out = []
+    fn = ['function! F(n)', '  return a:n <= 0 ? 0 : 1 + F(a:n - 1)', 'endfunction']
+    for v in ['3', '10', '100', '250']:
+        for d in ['2', '9', '99', '240']:
+            out.append(case(fn + [f'set mfd={v}', 'let g:r = []', try_(f'echo F({d})'), 'echo g:r']))
+    out.append(case(['set mfd=300', 'let g:r = []', 'let g:n = 0',
+                     try_('execute repeat("execute ", 220) . "let g:n = 1"'), 'echo g:r g:n']))
+    out.append(case(['set mfd=10', 'let g:r = []', 'let g:n = 0',
+                     try_('execute repeat("execute ", 150) . "let g:n = 1"'), 'echo g:r g:n']))
+    return out
+
+
+def cdhome():
+    """`:cd` without a name: home with 'cdhome', the directory shown without (`ex_pwd`)."""
+    out = []
+    for o in ['set cdh', 'set nocdh']:
+        for c in ['cd', 'lcd', 'tcd', 'chdir']:
+            out.append(case([o, 'let g:d = getcwd()', 'let g:pre = []',
+                             "autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)",
+                             f"let g:m = execute('{c}')", "echo g:m ==# \"\\n\" . g:d getcwd() ==# $HOME g:pre",
+                             'execute "cd" fnameescape(g:d)']))
+        out.append(case([o, 'let g:d = getcwd()', "let g:p = chdir('')", 'echo g:p ==# g:d getcwd() ==# $HOME',
+                         'execute "cd" fnameescape(g:d)']))
+    return out
+
+
+def casemap():
+    out = []
+    for o in ['internal,keepascii', 'internal', 'keepascii', '']:
+        out.append(case([f'set cmp={o}', "echo toupper('abcxyz') tolower('ABCXYZ') toupper('a1b') tolower('Q-r')",
+                         "echo 'abc' ==? 'ABC' 'xY' =~? 'Xy' matchstr('ABC', '\\cb')"]))
+    return out
+
+
+def fileignorecase():
+    """'fileignorecase' where Neovim reads p_fic: buffer names, autocommand patterns, `:.`, the longest common text of
+    file names, the argument list, `rename()`."""
+    out = []
+    for o in ['set fic', 'set nofic']:
+        out.append(case([o, 'edit Foo.txt', 'edit bar.txt', "echo bufnr('foo.txt') bufnr('FOO') bufnr('Bar')",
+                         'let g:r = []', try_('buffer FOO.TXT'), "echo g:r bufname()", '%bwipeout!']))
+        out.append(case([o, 'let g:n = 0', 'autocmd BufEnter *.TXT let g:n += 1', 'autocmd BufEnter A* let g:n += 10',
+                         'edit a.txt', 'edit A.TXT', 'echo g:n', "echo exists('#BufEnter#*.txt')", '%bwipeout!']))
+        out.append(case([o, "echo fnamemodify(toupper(getcwd()) . '/x', ':.') ==# 'x'",
+                         "echo fnamemodify(getcwd() . '/x', ':.')"]))
+        out.append(case([o, "call writefile([], 'Abc1')", "call writefile([], 'abd2')", "call writefile([], 'ABE3')",
+                         "call feedkeys(\":e a\\<C-L>\\<C-B>\\\"\\<CR>\", 'tx')", "echo histget(':', -1)",
+                         "call feedkeys(\":e A\\<Tab>\\<C-B>\\\"\\<CR>\", 'tx')", "echo histget(':', -1)",
+                         "echo glob('a*', 0, 1) getcompletion('a', 'file')"]))
+        out.append(case([o, 'args x.txt X.TXT y.txt', 'argdedupe', 'echo argv()', 'argdelete X.txt', 'echo argv()']))
+        out.append(case([o, "call writefile(['a'], 'Ren')", "echo rename('Ren', 'REN') rename('Ren', 'Ren')",
+                         "echo readdir('.', {n -> n =~? '^ren'})", "echo readfile('REN') readfile('Ren')"]))
+    return out
+
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
-           'magic': magic, 'regsub': regsub}
+           'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
+           'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

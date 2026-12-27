@@ -7200,6 +7200,8 @@ fn completion_sources() {
     }
     let d = dir.display();
     let mut e = ed("a");
+    // 'fileignorecase' is on by default on macOS; these cases are about 'wildignorecase'.
+    feed(&mut e, ":set nofic\n");
     let cand = |e: &Editor, l: &str| e.candidates(l).map(|c| (c.start, c.items));
     let v = |xs: &[&str]| xs.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     // Command names, and nothing where no command takes an argument.

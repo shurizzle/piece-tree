@@ -503,6 +503,8 @@ pub struct Editor {
     /// The jobs and channels (`jobstart()`...): their threads push events here (`Editor::run_jobs`).
     jobs: script::jobs::Jobs,
     buffers: Vec<Buffer>,
+    /// The statics of `did_set_paste`: 'paste' was on, and the 'showmatch', 'smarttab' and 'ruler' it saved.
+    paste_old: (bool, bool, bool, bool),
     windows: Vec<Window>,
     split: windows::Split,
     /// Last ids given to a buffer and a window.
@@ -1266,6 +1268,8 @@ impl Editor {
         graphemes::set_cell_widths(Vec::new());
         graphemes::set_uhex(false);
         graphemes::set_arshape(true);
+        script::expand::set_fic(Options::start().fileignorecase);
+        script::fuzzy::set_casemap("internal,keepascii");
         let mut e = Self {
             buf: Buffer::new(1, doc, path, Options::start())
                 .for_window(FIRST_WIN_ID)
@@ -1284,6 +1288,7 @@ impl Editor {
             timers: Default::default(),
             jobs: Default::default(),
             buffers: Vec::new(),
+            paste_old: (false, false, false, false),
             windows: Vec::new(),
             split: windows::Split::Win(FIRST_WIN_ID),
             next_buf: 1,
@@ -8530,6 +8535,7 @@ impl Editor {
             KeyCode::Char(c)
                 if !key.modifiers.contains(KeyModifiers::CONTROL)
                     && !mem::take(&mut self.char_pre_done)
+                    && !self.buf.opts.paste
                     && let Some(res) = self.do_insert_char_pre(c) =>
             {
                 self.ins_normalchar = true;

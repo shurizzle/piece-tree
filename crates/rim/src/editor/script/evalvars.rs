@@ -409,12 +409,11 @@ impl Editor {
                             );
                         }
                         // `shorten_fname` would remove the prefix even where the path has none.
-                        if p.starts_with(&dirname) {
-                            let rest = &p[dirname.len()..];
-                            if rest.starts_with('/') {
-                                let rest = rest.trim_start_matches('/').to_string();
-                                f.set(rest);
-                            }
+                        if let Some(rest) = super::expand::fname_prefix(&p, &dirname)
+                            && rest.starts_with('/')
+                        {
+                            let rest = rest.trim_start_matches('/').to_string();
+                            f.set(rest);
                         }
                     } else {
                         let short = crate::editor::short_name(

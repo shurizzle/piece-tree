@@ -40,7 +40,8 @@ pub(in crate::editor) struct AutoPat {
     /// The buffer of a `<buffer=N>` pattern, 0 for a file pattern.
     buflocal_nr: usize,
     allow_dirs: bool,
-    re: Option<Regex>,
+    /// The regex of a file pattern, matching case and ignoring it: `match_file_pat` compiles it with `rm_ic = p_fic` each time.
+    re: Option<[Regex; 2]>,
 }
 
 /// `AutoCmd`: a command of an event; `pat` is None once it is deleted (it goes at `au_cleanup`).
@@ -1054,9 +1055,12 @@ impl Editor {
                         }
                         // shortcut: a pattern the regex translation cannot take fails without the error of `vim_regcomp`, when
                         // `regexp.c` is ported.
-                        Ok((reg, dirs)) => match crate::editor::bufarg::vim_regex(&reg) {
-                            Some(re) => (dirs, Some(re)),
-                            None => return false,
+                        Ok((reg, dirs)) => match (
+                            crate::editor::bufarg::vim_regex_ic(&reg, false),
+                            crate::editor::bufarg::vim_regex_ic(&reg, true),
+                        ) {
+                            (Some(re), Some(re_ic)) => (dirs, Some([re, re_ic])),
+                            _ => return false,
                         },
                     }
                 };
@@ -2397,7 +2401,13 @@ impl Editor {
 
     /// `match_file_pat` with the names of the autocommands that run.
     fn au_matches(ap: &AutoPat, apc: &Apc) -> bool {
-        let Some(re) = &ap.re else { return false };
+        let Some(re) = ap
+            .re
+            .as_ref()
+            .map(|r| &r[usize::from(super::expand::fic())])
+        else {
+            return false;
+        };
         if ap.allow_dirs {
             re.is_match(&apc.fname) || apc.sfname.as_deref().is_some_and(|s| re.is_match(s))
         } else {
@@ -2578,6 +2588,12 @@ impl Editor {
                     && match pattern {
                         None => true,
                         Some(_) if buflocal => ap.buflocal_nr == self.buf.id,
+                        // `mb_strcmp_ic(p_fic, ...)`.
+                        Some(p) if super::expand::fic() => ap
+                            .pat
+                            .chars()
+                            .map(crate::editor::diff::utf_fold)
+                            .eq(p.chars().map(crate::editor::diff::utf_fold)),
                         Some(p) => ap.pat == p,
                     }
             })

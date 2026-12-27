@@ -6168,7 +6168,8 @@ impl Editor {
                 self.keymap_label().map(|l| format!(" ({l})"))
             };
             let lang = if matches!(self.mode, Mode::Insert) {
-                lang.unwrap_or_default()
+                let paste = if o.paste { " (paste)" } else { "" };
+                lang.unwrap_or_default() + paste
             } else {
                 String::new()
             };

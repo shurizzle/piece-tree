@@ -29,8 +29,33 @@ fn chars(s: &str) -> Vec<char> {
     out
 }
 
-/// `mb_tolower` with the default 'casemap' (`utf8proc_tolower`, the simple mapping).
+thread_local! {
+    /// `cmp_flags`: 'casemap', which `Editor::share_global` keeps here.
+    static CMP_FLAGS: std::cell::Cell<u8> = const { std::cell::Cell::new(CMP_INTERNAL | CMP_KEEPASCII) };
+}
+
+const CMP_INTERNAL: u8 = 1;
+const CMP_KEEPASCII: u8 = 2;
+
+/// `did_set_casemap`: the flags of a value of 'casemap' (already checked).
+pub(in crate::editor) fn set_casemap(value: &str) {
+    CMP_FLAGS.set(value.split(',').fold(0, |f, w| match w {
+        "internal" => f | CMP_INTERNAL,
+        "keepascii" => f | CMP_KEEPASCII,
+        _ => f,
+    }));
+}
+
+/// `mb_tolower`: with 'casemap' `keepascii` an ASCII char is mapped as in the US, without `internal` the C library maps it
+/// (`towlower`), else `utf8proc_tolower` (the simple mapping), but for ASCII, which the locale maps (`TOLOWER_LOC`).
 pub(in crate::editor) fn tolower(c: char) -> char {
+    let flags = CMP_FLAGS.get();
+    if c.is_ascii() && flags & CMP_KEEPASCII != 0 {
+        return c.to_ascii_lowercase();
+    }
+    if flags & CMP_INTERNAL == 0 || c.is_ascii() {
+        return crate::editor::collate::towlower(c);
+    }
     match c {
         // Its full mapping is `i` + U+0307, its simple one `i`.
         '\u{130}' => 'i',
@@ -38,9 +63,16 @@ pub(in crate::editor) fn tolower(c: char) -> char {
     }
 }
 
-/// `mb_toupper` with the default 'casemap' (`utf8proc_toupper`, the simple mapping). Rust's mapping is the full one:
-/// where that gives several chars, utf8proc's data has the simple one, or keeps the char.
+/// `mb_toupper` as `tolower` (`utf8proc_toupper`, `towupper`, `TOUPPER_LOC`). Rust's mapping is the full one: where that gives
+/// several chars, utf8proc's data has the simple one, or keeps the char.
 pub(in crate::editor) fn toupper(c: char) -> char {
+    let flags = CMP_FLAGS.get();
+    if c.is_ascii() && flags & CMP_KEEPASCII != 0 {
+        return c.to_ascii_uppercase();
+    }
+    if flags & CMP_INTERNAL == 0 || c.is_ascii() {
+        return crate::editor::collate::towupper(c);
+    }
     match c {
         // utf8proc maps `ß` to `ẞ`, which Unicode's simple mapping does not.
         '\u{df}' => '\u{1e9e}',

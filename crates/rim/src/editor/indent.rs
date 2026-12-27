@@ -506,9 +506,9 @@ impl Editor {
         self.get_c_indent_port(&cino)
     }
 
-    /// `cindent_on`: C indenting by `get_c_indent` or `'indentexpr'` is on.
+    /// `cindent_on`: C indenting by `get_c_indent` or `'indentexpr'` is on (never with 'paste').
     pub(super) fn cindent_on(&self) -> bool {
-        self.buf.opts.cindent || !self.buf.opts.indentexpr.is_empty()
+        !self.buf.opts.paste && (self.buf.opts.cindent || !self.buf.opts.indentexpr.is_empty())
     }
 
     /// `fixthisline`: set the indent of the cursor line to the one `get_the_indent` gives; an empty line keeps `did_ai`.

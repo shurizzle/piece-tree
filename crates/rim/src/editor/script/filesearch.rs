@@ -176,19 +176,28 @@ fn split_stopdir(buf: &str) -> (String, Option<String>) {
     }
 }
 
-/// `ff_wc_equal`: the same wildcards but for the counters after a `**`.
+/// `ff_wc_equal`: the same wildcards but for the counters after a `**`; case is ignored with 'fileignorecase'.
 fn wc_equal(a: &[u8], b: &[u8]) -> bool {
-    let (mut prev1, mut prev2) = (0u8, 0u8);
-    let mut i = 0;
-    while i < a.len() && i < b.len() {
-        if a[i] != b[i] && (prev1 != b'*' || prev2 != b'*') {
+    let fic = super::expand::fic();
+    let (a, b) = (String::from_utf8_lossy(a), String::from_utf8_lossy(b));
+    let (mut ai, mut bi) = (a.chars(), b.chars());
+    let (mut prev1, mut prev2) = ('\0', '\0');
+    loop {
+        let (c1, c2) = match (ai.next(), bi.next()) {
+            (Some(c1), Some(c2)) => (c1, c2),
+            (end1, end2) => return end1.is_none() && end2.is_none(),
+        };
+        let differ = if fic {
+            !c1.to_lowercase().eq(c2.to_lowercase())
+        } else {
+            c1 != c2
+        };
+        if differ && (prev1 != '*' || prev2 != '*') {
             return false;
         }
         prev2 = prev1;
-        prev1 = a[i];
-        i += 1;
+        prev1 = c1;
     }
-    a.len() == b.len()
 }
 
 /// `ff_check_visited`: false when the file is gone or was searched with the same wildcards, else it is added.
@@ -201,7 +210,12 @@ fn check_visited(list: &mut Visited, fname: &str, wc: &[u8]) -> bool {
         };
         FileKey::Id(m.dev(), m.ino())
     };
-    if list.iter().any(|(v, w)| *v == id && wc_equal(w, wc)) {
+    // `path_equal` of URLs: 'fileignorecase'.
+    let same = |v: &FileKey| match (v, &id) {
+        (FileKey::Url(a), FileKey::Url(b)) => super::expand::fname_eq(a, b),
+        _ => *v == id,
+    };
+    if list.iter().any(|(v, w)| same(v) && wc_equal(w, wc)) {
         return false;
     }
     list.push((id, wc.to_vec()));
@@ -218,8 +232,11 @@ fn in_stoplist(path: &str, mut len: usize, stops: &[String]) -> bool {
         return true;
     }
     stops.iter().any(|s| {
-        let s = s.as_bytes();
-        s.len() >= len && s[..len] == b[..len] && (s.len() == len || s[len] == b'/')
+        // `path_cmp(p_fic, ...)`.
+        s.len() >= len
+            && path.is_char_boundary(len)
+            && super::expand::fname_prefix(s, &path[..len])
+                .is_some_and(|r| r.is_empty() || r.starts_with('/'))
     })
 }
 
@@ -229,7 +246,7 @@ fn shorten(full: String) -> String {
     if dir == "/" {
         return full.strip_prefix('/').map_or(full.clone(), str::to_string);
     }
-    match full.strip_prefix(&dir) {
+    match super::expand::fname_prefix(&full, &dir) {
         Some(rest) if rest.starts_with('/') => rest[1..].to_string(),
         _ => full,
     }
@@ -484,7 +501,7 @@ impl Editor {
                 // A `**` goes down to the leaves.
                 if sp.wc.starts_with(b"**") {
                     for f in &files[sp.cur..] {
-                        if *f != sp.fix && is_dir(f) {
+                        if !super::expand::fname_eq(f, &sp.fix) && is_dir(f) {
                             ctx.stack.push(Dir::new(f, &sp.wc, sp.level - 1, true));
                         }
                     }
@@ -961,7 +978,7 @@ fn path_shorten_fname<'a>(full: &'a str, dir: &str) -> Option<&'a str> {
     if dir == "/" {
         return Some(&full[1.min(full.len())..]);
     }
-    full.strip_prefix(dir).and_then(|r| r.strip_prefix('/'))
+    super::expand::fname_prefix(full, dir).and_then(|r| r.strip_prefix('/'))
 }
 
 /// `is_unique`: no other name of `names` ends in `maybe` at a path separator.
@@ -970,7 +987,7 @@ fn is_unique(maybe: &str, names: &[String], i: usize) -> bool {
         j != i && other.len() >= maybe.len() && {
             let at = other.len() - maybe.len();
             other.is_char_boundary(at)
-                && &other[at..] == maybe
+                && super::expand::fname_eq(&other[at..], maybe)
                 && (at == 0 || other.as_bytes()[at - 1] == b'/')
         }
     })
@@ -1033,8 +1050,9 @@ impl Editor {
         pattern: &str,
         cdpath: bool,
     ) {
+        // `ga_remove_duplicate_strings`.
         names.sort();
-        names.dedup();
+        names.dedup_by(|b, a| super::expand::fname_eq(a, b));
         let Ok(pat) = crate::editor::bufarg::file_pat_to_reg_pat(&format!("*{pattern}")) else {
             return;
         };
@@ -1054,7 +1072,7 @@ impl Editor {
         for i in 0..names.len() {
             let path = names[i].clone();
             let dir_end = gettail_dir(&path);
-            if path.as_bytes()[..dir_end] == *curdir.as_bytes() && curdir.len() == dir_end {
+            if super::expand::fname_eq(&path[..dir_end], &curdir) {
                 in_curdir[i] = Some(path.clone());
             }
             // `get_path_cutoff`: the name after the longest entry of the path it starts with.
@@ -1132,7 +1150,7 @@ impl Editor {
         }
         if sort_again {
             names.sort();
-            names.dedup();
+            names.dedup_by(|b, a| super::expand::fname_eq(a, b));
         }
     }
 }

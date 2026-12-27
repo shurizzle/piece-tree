@@ -131,11 +131,48 @@ pub(in crate::editor) fn backslash_halve(s: &str) -> String {
     out
 }
 
-/// 'fileignorecase' (`p_fic`): on where file names ignore case (macOS, Windows).
-pub(in crate::editor) const FIC: bool = cfg!(any(target_os = "macos", windows));
+thread_local! {
+    static FIC: std::cell::Cell<bool> = const { std::cell::Cell::new(cfg!(any(target_os = "macos", windows))) };
+}
+
+/// 'fileignorecase' (`p_fic`), which `Editor::share_global` keeps here for the functions that get no options.
+pub(in crate::editor) fn fic() -> bool {
+    FIC.get()
+}
+
+pub(in crate::editor) fn set_fic(on: bool) {
+    FIC.set(on);
+}
+
+/// `path_cmp(p_fic, a, b, strlen(b)) == 0`: `a` starts with the file name `b` (`path_fold_char`); the rest of `a`.
+pub(in crate::editor) fn fname_prefix<'a>(a: &'a str, b: &str) -> Option<&'a str> {
+    if !fic() {
+        return a.strip_prefix(b);
+    }
+    let fold = crate::editor::diff::utf_fold;
+    let mut ai = a.chars();
+    for cb in b.chars() {
+        if fold(ai.next()?) != fold(cb) {
+            return None;
+        }
+    }
+    Some(ai.as_str())
+}
+
+/// `path_equal(a, b, kPathCmpLiteral)`: the same name, ignoring case with 'fileignorecase'.
+pub(in crate::editor) fn fname_eq(a: &str, b: &str) -> bool {
+    fname_prefix(a, b) == Some("")
+}
+
+/// `path_cmp(p_fic, ...)` of the end of `a` with `suf`.
+pub(in crate::editor) fn fname_suffix(a: &str, suf: &str) -> bool {
+    a.len() >= suf.len()
+        && a.is_char_boundary(a.len() - suf.len())
+        && fname_prefix(&a[a.len() - suf.len()..], suf) == Some("")
+}
 
 /// `pathcmp(p, q, -1)`: names in order, a path separator before any other char, a trailing slash ignored.
-fn pathcmp(p: &str, q: &str) -> Ordering {
+pub(in crate::editor) fn pathcmp(p: &str, q: &str) -> Ordering {
     let (pc, qc): (Vec<char>, Vec<char>) = (p.chars().collect(), q.chars().collect());
     let mut i = 0;
     let q_is_longer = loop {
@@ -144,7 +181,7 @@ fn pathcmp(p: &str, q: &str) -> Ordering {
             (None, Some(_)) => break true,
             (Some(_), None) => break false,
             (Some(&a), Some(&b))
-                if if FIC {
+                if if fic() {
                     a.to_uppercase().next() != b.to_uppercase().next()
                 } else {
                     a != b
@@ -156,7 +193,7 @@ fn pathcmp(p: &str, q: &str) -> Ordering {
                 if b == '/' {
                     return Ordering::Greater;
                 }
-                return if FIC {
+                return if fic() {
                     a.to_uppercase().next().cmp(&b.to_uppercase().next())
                 } else {
                     a.cmp(&b)
@@ -251,7 +288,7 @@ impl Editor {
         let starts_with_dot = comp.starts_with('.');
         let notwild = flags & EW_NOTWILD != 0;
         let re = match bufarg::file_pat_to_reg_pat(&comp) {
-            Ok(p) => bufarg::vim_regex_ic(&p, flags & EW_ICASE != 0 || FIC),
+            Ok(p) => bufarg::vim_regex_ic(&p, flags & EW_ICASE != 0 || fic()),
             Err(m) => {
                 // `emsg_silent` with `EW_NOTWILD`.
                 if !notwild {
@@ -636,7 +673,7 @@ impl Editor {
                 if !tail.contains('.') {
                     return true;
                 }
-            } else if fname.ends_with(suf) {
+            } else if fname_suffix(fname, suf) {
                 return true;
             }
         }

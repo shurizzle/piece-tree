@@ -293,8 +293,6 @@ pub(in crate::editor) struct State {
     pub calls: Vec<super::userfunc::FuncCall>,
     /// The line source the next `do_cmdline` reads from, when it is not the file being sourced (`get_func_line`).
     pub(in crate::editor) next_base: Option<ReaderBase>,
-    /// `'maxfuncdepth'`.
-    pub maxfuncdepth: usize,
     /// `eap->line1` and `line2` of the `:call` that runs: `a:firstline` and `a:lastline`.
     pub call_range: (usize, usize),
     /// The range of the `:call` being run, for the function it calls first.
@@ -413,7 +411,6 @@ impl State {
     pub fn new() -> Self {
         Self {
             vars: vec![super::new_vars()],
-            maxfuncdepth: 100,
             ..Self::default()
         }
     }
@@ -740,8 +737,8 @@ impl Editor {
         repeat: bool,
         verbose: bool,
     ) -> bool {
-        // An endless `:execute` or `:source` is caught here (`do_cmdline_start`: 200 levels).
-        if self.scripts.depth >= 200 {
+        // An endless `:execute` or `:source` is caught here (`do_cmdline_start`: 200 levels, more with a larger 'maxfuncdepth').
+        if self.scripts.depth >= 200 && self.scripts.depth as i64 >= self.buf.opts.maxfuncdepth {
             self.error("E169: Command too recursive");
             return true;
         }
@@ -2450,7 +2447,26 @@ impl Editor {
     /// `do_source_ext` once the lines are read: runs them with `name` on the execution stack.
     fn source_text(&mut self, name: String, cookie: SourceCookie) -> bool {
         let next = self.scripts.vars.len();
-        let id = *self.scripts.ids.entry(PathBuf::from(&name)).or_insert(next);
+        // `find_script_by_name`: `path_equal` of the names ('fileignorecase').
+        let known = self
+            .scripts
+            .ids
+            .get(std::path::Path::new(&name))
+            .copied()
+            .or_else(|| {
+                self.scripts
+                    .ids
+                    .iter()
+                    .find(|(p, _)| {
+                        p.to_str()
+                            .is_some_and(|p| super::expand::fname_eq(p, &name))
+                    })
+                    .map(|(_, &id)| id)
+            });
+        let id = match known {
+            Some(id) => id,
+            None => *self.scripts.ids.entry(PathBuf::from(&name)).or_insert(next),
+        };
         if id == next {
             self.scripts.vars.push(super::new_vars());
         }

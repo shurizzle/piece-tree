@@ -24,7 +24,7 @@ impl Editor {
     /// `may_do_si`: 'smartindent' without 'cindent' and 'indentexpr'.
     pub(super) fn may_do_si(&self) -> bool {
         let o = &self.buf.opts;
-        o.smartindent && !o.cindent && o.indentexpr.is_empty()
+        o.smartindent && !o.cindent && o.indentexpr.is_empty() && !o.paste
     }
 
     /// `get_sw_value`: 'shiftwidth', else the tab stop at column 0.

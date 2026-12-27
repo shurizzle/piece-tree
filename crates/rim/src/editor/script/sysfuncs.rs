@@ -548,21 +548,64 @@ pub(super) fn f_rename(e: &mut Editor, a: &[Value]) -> Value {
         return int(-1);
     }
     let (from, to) = (e.tv_str(&a[0]), e.tv_str(&a[1]));
-    if from == to {
-        return int(0);
+    int(vim_rename(&from, &to))
+}
+
+/// `vim_rename`: 0 when done, -1 on failure; `to` is never removed while `from` is missing.
+fn vim_rename(from: &str, to: &str) -> i64 {
+    use std::os::unix::fs::MetadataExt;
+    // The same name: nothing to do, unless only the case of the tail differs with 'fileignorecase'.
+    let mut use_tmp_file = false;
+    if super::expand::fname_eq(from, to) {
+        if super::expand::fic() && from[tail(from)..] != to[tail(to)..] {
+            use_tmp_file = true;
+        } else {
+            return 0;
+        }
     }
-    if std::fs::metadata(&from).is_err() {
-        return int(-1);
+    let Ok(from_info) = std::fs::metadata(from) else {
+        return -1;
+    };
+    // Names that differ in case on a file system that ignores it are the same file.
+    if std::fs::metadata(to).is_ok_and(|t| (t.dev(), t.ino()) == (from_info.dev(), from_info.ino()))
+    {
+        use_tmp_file = true;
     }
-    let _ = std::fs::remove_file(&to);
-    if std::fs::rename(&from, &to).is_ok() {
-        return int(0);
+    if use_tmp_file {
+        return rename_with_tmp(from, to);
     }
-    if std::fs::copy(&from, &to).is_err() {
-        return int(-1);
+    if std::fs::rename(from, to).is_ok() {
+        return 0;
     }
-    let _ = std::fs::remove_file(&from);
-    int(0)
+    // Retry after removing "to", e.g. when renaming a directory over a file.
+    if std::fs::remove_file(to).is_ok() && std::fs::rename(from, to).is_ok() {
+        return 0;
+    }
+    if std::fs::copy(from, to).is_err() {
+        return -1;
+    }
+    let _ = std::fs::remove_file(from);
+    0
+}
+
+/// `rename_with_tmp`: `from` to a free name of its directory, then to `to`.
+fn rename_with_tmp(from: &str, to: &str) -> i64 {
+    let dir = &from[..tail(from)];
+    for n in 123..99999 {
+        let tmp = format!("{dir}{n}");
+        if std::fs::symlink_metadata(&tmp).is_ok() {
+            continue;
+        }
+        if std::fs::rename(from, &tmp).is_err() {
+            return -1;
+        }
+        if std::fs::rename(&tmp, to).is_ok() {
+            return 0;
+        }
+        let _ = std::fs::rename(&tmp, from);
+        return -1;
+    }
+    -1
 }
 
 /// `path_next_component`: the byte after the first `/` from `i`, or the end.

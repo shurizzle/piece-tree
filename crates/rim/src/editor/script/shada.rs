@@ -496,10 +496,13 @@ pub(in crate::editor) fn home_replace(p: &str) -> String {
     match std::env::var("HOME") {
         Ok(h)
             if !h.is_empty()
-                && p.starts_with(&h)
-                && (p.len() == h.len() || p[h.len()..].starts_with('/')) =>
+                && crate::editor::script::expand::fname_prefix(p, &h)
+                    .is_some_and(|r| r.is_empty() || r.starts_with('/')) =>
         {
-            format!("~{}", &p[h.len()..])
+            format!(
+                "~{}",
+                crate::editor::script::expand::fname_prefix(p, &h).unwrap_or_default()
+            )
         }
         _ => p.to_string(),
     }
@@ -2942,8 +2945,10 @@ impl Editor {
                                     b.path
                                         .as_deref()
                                         .map(|p| {
-                                            super::full_name(&p.display().to_string(), false)
-                                                == fname_str
+                                            super::expand::fname_eq(
+                                                &super::full_name(&p.display().to_string(), false),
+                                                &fname_str,
+                                            )
                                         })
                                         .unwrap_or(false)
                                 })

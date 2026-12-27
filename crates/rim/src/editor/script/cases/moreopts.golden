@@ -20730,3 +20730,647 @@ aa\c/a\
 
 
 ['ax[x] dbe', 'ébß be', 'x\y b'] 1 1 1
+"---
+
+[] 
+  fileignorecase 1 1
+"---
+
+[] 
+nofileignorecase 0 0
+"---
+
+[] 
+  fileignorecase 1 1
+"---
+
+[] 
+  fileignorecase 1 1
+"---
+
+[] 
+  fileignorecase 1 1
+"---
+
+[] 
+  fileignorecase 1 1
+"---
+
+[] 
+nofileignorecase 0 0
+"---
+
+['Vim(set):E474: Invalid argument: fileignorecase=1']                                      
+nofileignorecase 0 0
+"---
+
+[] 
+  cdhome 1 1
+"---
+
+[] 
+nocdhome 0 0
+"---
+
+[] 
+nocdhome 0 0
+"---
+
+[] 
+nocdhome 0 0
+"---
+
+[] 
+  cdhome 1 1
+"---
+
+[] 
+  cdhome 1 1
+"---
+
+[] 
+nocdhome 0 0
+"---
+
+['Vim(set):E474: Invalid argument: cdhome=1']                                      
+  cdhome 1 1
+"---
+
+[] 
+  paste 1 1
+"---
+
+[] 
+nopaste 0 0
+"---
+
+[] 
+  paste 1 1
+"---
+
+[] 
+  paste 1 1
+"---
+
+[] 
+  paste 1 1
+"---
+
+[] 
+  paste 1 1
+"---
+
+[] 
+nopaste 0 0
+"---
+
+['Vim(set):E474: Invalid argument: paste=1']                                      
+nopaste 0 0
+"---
+
+[] 
+  casemap=internal 'internal' 'internal'
+"---
+
+[] 
+  casemap=keepascii 'keepascii' 'keepascii'
+"---
+
+[] 
+  casemap=internal,keepascii 'internal,keepascii' 'internal,keepascii'
+"---
+
+[] 
+  casemap= '' ''
+"---
+
+['Vim(set):E474: Invalid value ''x'', expected one of: internal, keepascii: casemap=x'] 
+  casemap=internal,keepascii 'internal,keepascii' 'internal,keepascii'
+"---
+
+[] 
+  casemap=internal,internal 'internal,internal' 'internal,internal'
+"---
+
+[] 
+  casemap=internal,keepascii 'internal,keepascii' 'internal,keepascii'
+"---
+
+[] 
+  casemap=internal,keepascii 'internal,keepascii' 'internal,keepascii'
+"---
+
+[] 
+  casemap=internal,keepascii 'internal,keepascii' 'internal,keepascii'
+"---
+
+['Vim(set):E474: Invalid argument: nocasemap']                   
+  casemap=internal,keepascii 'internal,keepascii' 'internal,keepascii'
+"---
+
+[] 
+  maxfuncdepth=1 1 1
+"---
+
+[] 
+  maxfuncdepth=0 0 0
+"---
+
+[] 
+  maxfuncdepth=-1 -1 -1
+"---
+
+[] 
+  maxfuncdepth=1000 1000 1000
+"---
+
+[] 
+  maxfuncdepth=100 100 100
+"---
+
+[] 
+  maxfuncdepth=100 100 100
+"---
+
+[] 
+  maxfuncdepth=101 101 101
+"---
+
+['Vim(set):E474: Invalid argument: nomaxfuncdepth']                                  
+  maxfuncdepth=100 100 100
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+[] 
+  maxcombine=6 6 6
+"---
+
+['Vim(set):E474: Invalid argument: nomaxcombine']                                    
+  maxcombine=6 6 6
+"---
+
+[] 
+  regexpengine=0 0 0
+"---
+
+[] 
+  regexpengine=1 1 1
+"---
+
+[] 
+  regexpengine=2 2 2
+"---
+
+['Vim(set):E474: Invalid argument: regexpengine=3']                                    
+  regexpengine=0 0 0
+"---
+
+['Vim(set):E474: Invalid argument: regexpengine=-1']                                     
+  regexpengine=0 0 0
+"---
+
+[] 
+  regexpengine=0 0 0
+"---
+
+[] 
+  regexpengine=0 0 0
+"---
+
+[] 
+  regexpengine=1 1 1
+"---
+
+['Vim(set):E474: Invalid argument: noregexpengine']                                    
+  regexpengine=0 0 0
+"---
+
+[] 
+  helpheight=0 0 0
+"---
+
+[] 
+  helpheight=5 5 5
+"---
+
+['Vim(set):E487: Argument must be positive: helpheight=-1']                                             
+  helpheight=20 20 20
+"---
+
+[] 
+  helpheight=20 20 20
+"---
+
+[] 
+  helpheight=20 20 20
+"---
+
+[] 
+  helpheight=21 21 21
+"---
+
+['Vim(set):E474: Invalid argument: nohelpheight']                                   
+  helpheight=20 20 20
+"---
+
+[] 
+  synmaxcol=0 0 0
+"---
+
+[] 
+  synmaxcol=10 10 10
+"---
+
+[] 
+  synmaxcol=-1 -1 -1
+"---
+
+[] 
+  synmaxcol=3000 3000 3000
+"---
+
+[] 
+  synmaxcol=3000 3000 3000
+"---
+
+[] 
+  synmaxcol=3001 3001 3001
+"---
+
+['Vim(set):E474: Invalid argument: nosynmaxcol']                                 
+  synmaxcol=3000 3000 3000
+"---
+
+
+  casemap=internal,keepascii
+  maxfuncdepth=100
+  maxcombine=6
+  regexpengine=0
+  helpheight=20
+  synmaxcol=3000
+  cdhome
+
+--- Options ---
+
+--- Options ---
+
+--- Options ---
+  casemap=internal,keepascii
+
+--- Options ---
+  cdhome
+
+--- Options ---
+nopaste
+"---
+
+0 0 0 1 0  0 1 1 0
+0 0 0 0 0  0 0 0 1
+0 0 0 0 0  0 0 0 1
+0 0 0 1 0  0 1 1 0
+0 0
+"---
+
+0 0 0 0 0  0 0 0 1
+0 0 0 0 0  0 0 0 1
+0 0 0 1 0  0 1 1 0
+5 0 0 1 1  0 1 1 0
+"---
+
+0 0 0 0 0  0 0 0 1
+0 0 0 1 0  0 1 1 0
+0 0 0 1 0  0 1 1 0
+"---
+
+0 0 0 1 0  0 1 1 0
+0 0 0 0 0  0 0 0 1
+0 0 0 1 0  0 1 1 0
+"---
+
+20 3 4 1 1 2 1 1 1 0
+0 0 0 0 0  0 0 0 1
+0 0 0 0 0  0 0 0 1
+20 3 4 1 1 2 1 1 1 0
+20 4
+"---
+
+0 0 0 0 0  0 0 0 1
+0 0 0 0 0  0 0 0 1
+20 3 4 1 1 2 1 1 1 0
+5 3 4 1 1 2 1 1 1 0
+"---
+
+0 0 0 0 0  0 0 0 1
+20 3 4 1 1 2 1 1 1 0
+20 3 4 1 1 2 1 1 1 0
+"---
+
+20 3 4 1 1 2 1 1 1 0
+0 0 0 0 0  0 0 0 1
+20 3 4 1 1 2 1 1 1 0
+"---
+
+7 0 3 1 0  0 1 1 0
+0 0 0 0 0  0 0 0 1
+0 0 0 0 0  0 0 0 1
+7 0 3 1 0  0 1 1 0
+9 0
+"---
+
+0 0 0 0 0  0 0 0 1
+0 0 0 0 0  0 0 0 1
+7 0 3 1 0  0 1 1 0
+5 0 0 0 1  0 1 1 0
+"---
+
+0 0 0 0 0  0 0 0 1
+9 0 0 0 0  0 1 1 0
+9 0 0 0 0  0 1 1 0
+"---
+
+7 0 3 1 0  0 1 1 0
+0 0 0 0 0  0 0 0 1
+7 0 3 1 0  0 1 1 0
+"---
+
+0 1
+0
+1 1
+"---
+
+Error in {file}:
+line    8:
+E116: Invalid arguments for function feedkeys
+['  if (x) {XY', 'abc'] 1 12 12
+line   10:
+E121: Undefined variable: g:c
+"---
+
+Error in {file}:
+line    8:
+E116: Invalid arguments for function feedkeys
+['  if (x) { bar ', 'abc'] 1 15 15
+line   10:
+E121: Undefined variable: g:c
+"---
+
+['  if (x) {', 'abc', 'x xxxx yyyy', 'zzzz wwww'] 4 9 9
+"---
+
+['// abc', '// x'] 2 4 4
+"---
+
+['  if (x) {', '	  x;', '  }', 'abc'] 3 3 3
+"---
+
+['  if (x) {', '	  {', '		  x', 'abc'] 3 5 19
+"---
+
+['  if (x) {', '	x', 'abc'] 2 2 9
+"---
+
+['  if (x) {xyz', 'abc'] 1 13 13
+3
+"---
+
+['  ab', '  ab', '  ab', '    cd'] 3 4 4
+"---
+
+3 lines >ed 1 time
+['int f()', '	{', '	}', '	x;'] 4 2 9
+"---
+
+Error in {file}:
+line    8:
+E116: Invalid arguments for function feedkeys
+['  if (x) {ab', 'abc'] 1 12 12
+line   10:
+E121: Undefined variable: g:c
+"---
+
+Error in {file}:
+line    8:
+E116: Invalid arguments for function feedkeys
+['  if (x) { foo ', 'abc'] 1 15 15
+line   10:
+E121: Undefined variable: g:c
+"---
+
+['  if (x) {', 'abc', 'x xxxx yyyy zzzz wwww'] 3 21 21
+"---
+
+['// abc', 'x'] 2 1 1
+"---
+
+['  if (x) {', 'x;', '}', 'abc'] 3 1 1
+"---
+
+['  if (x) {', '{', 'x', 'abc'] 3 1 1
+"---
+
+['  if (x) {', 'x', 'abc'] 2 1 1
+"---
+
+['  if (x) {xyz', 'abc'] 1 13 13
+0
+"---
+
+['  ab', '  ab', '    ab', '    cd'] 3 6 6
+"---
+
+3 lines >ed 1 time
+['int f()', '	{', '	}', '	x;'] 4 2 9
+"---
+
+2
+[]
+"---
+
+['Vim(return):E132: Function call depth is higher than ''maxfuncdepth''']
+"---
+
+['Vim(return):E132: Function call depth is higher than ''maxfuncdepth''']
+"---
+
+['Vim(return):E132: Function call depth is higher than ''maxfuncdepth''']
+"---
+
+2
+[]
+"---
+
+9
+[]
+"---
+
+['Vim(return):E132: Function call depth is higher than ''maxfuncdepth''']
+"---
+
+['Vim(return):E132: Function call depth is higher than ''maxfuncdepth''']
+"---
+
+2
+[]
+"---
+
+9
+[]
+"---
+
+99
+[]
+"---
+
+['Vim(return):E132: Function call depth is higher than ''maxfuncdepth''']
+"---
+
+2
+[]
+"---
+
+9
+[]
+"---
+
+99
+[]
+"---
+
+240
+[]
+"---
+
+['Vim(execute):E121: Undefined variable: execute'] 0
+"---
+
+['Vim(execute):E121: Undefined variable: execute'] 0
+"---
+
+0 1 [1]
+"---
+
+0 1 [1]
+"---
+
+0 1 [1]
+"---
+
+0 1 [1]
+"---
+
+1 1
+"---
+
+1 0 []
+"---
+
+1 0 []
+"---
+
+1 0 []
+"---
+
+1 0 []
+"---
+
+Error in {file}:
+line    3:
+E472: Command failed
+0 0
+"---
+
+ABCXYZ abcxyz A1B q-r
+1 1 B
+"---
+
+ABCXYZ abcxyz A1B q-r
+1 1 B
+"---
+
+ABCXYZ abcxyz A1B q-r
+1 1 B
+"---
+
+ABCXYZ abcxyz A1B q-r
+1 1 B
+"---
+
+1 1 2
+[] Foo.txt
+2 buffers wiped out
+"---
+
+22
+1
+"---
+
+1
+x
+"---
+
+"e Ab
+"e Abc1
+['Abc1', 'abd2', 'ABE3'] ['Abc1', 'abd2', 'ABE3']
+"---
+
+['x.txt', 'y.txt']
+['y.txt']
+"---
+
+0 0
+['REN']
+['a'] ['a']
+"---
+
+-1 -1 -1
+['Vim(buffer):E94: No matching buffer for FOO.TXT'] bar.txt
+2 buffers wiped out
+"---
+
+11
+0
+2 buffers wiped out
+"---
+
+0
+x
+"---
+
+"e abd2
+"e ABE3
+['abd2'] ['abd2']
+"---
+
+['x.txt', 'X.TXT', 'y.txt']
+Error in {file}:
+line    5:
+E480: No match: X.txt
+['x.txt', 'X.TXT', 'y.txt']
+"---
+
+0 0
+['REN']
+['a'] ['a']

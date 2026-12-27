@@ -110,6 +110,42 @@ impl Search {
     }
 }
 
+/// `\c` and `\C` anywhere in a pattern (`regcomp_start`: `RF_ICASE`, `RF_NOICASE`): the pattern without them and the case
+/// they ask for; `\c` wins over `\C`, both over 'ignorecase' and 'smartcase'.
+pub(super) fn case_flags(pat: &str) -> (std::borrow::Cow<'_, str>, Option<bool>) {
+    if !pat.contains("\\c") && !pat.contains("\\C") {
+        return (pat.into(), None);
+    }
+    let (mut out, mut flag) = (String::with_capacity(pat.len()), None);
+    let mut it = pat.chars();
+    while let Some(c) = it.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match it.next() {
+            Some('c') => flag = Some(true),
+            Some('C') => flag = flag.or(Some(false)),
+            Some(n) => {
+                out.push(c);
+                out.push(n);
+            }
+            None => out.push(c),
+        }
+    }
+    (out.into(), flag)
+}
+
+/// `pat` as a Rust regex that ignores case for `ic`, or as its `\c`/`\C` say.
+pub(super) fn with_case(pat: &str, ic: bool) -> String {
+    let (pat, flag) = case_flags(pat);
+    if flag.unwrap_or(ic) {
+        format!("(?i){pat}")
+    } else {
+        pat.into_owned()
+    }
+}
+
 /// `searchit` without 'wrapscan': the end of the text was reached without a match.
 pub(super) fn no_wrap_error(back: bool, pat: &str) -> String {
     if back {
@@ -353,6 +389,10 @@ mod tests {
         assert_eq!(Search::word("foo", true, false).pat, r"\bfoo\b");
         assert_eq!(Search::word("foo", true, true).pat, r"(?i)\bfoo\b");
         assert_eq!(Search::word("a.b", false, false).pat, r"a\.b");
+        assert_eq!(with_case(r"\cb", false), "(?i)b");
+        assert_eq!(with_case(r"b\C", true), "b");
+        assert_eq!(with_case(r"\Cb\c", false), "(?i)b");
+        assert_eq!(with_case(r"\\c\", false), r"\\c\");
     }
 
     #[cfg_attr(

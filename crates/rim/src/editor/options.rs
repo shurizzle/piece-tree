@@ -231,6 +231,23 @@ pub(super) struct Options {
     pub tagrelative: bool,
     pub tagstack: bool,
     pub showfulltag: bool,
+    /// `'fileignorecase'`, `'cdhome'`, `'casemap'`, `'maxfuncdepth'`, `'maxcombine'`, `'regexpengine'`, `'helpheight'` (global).
+    pub fileignorecase: bool,
+    pub cdhome: bool,
+    pub casemap: String,
+    pub maxfuncdepth: i64,
+    pub maxcombine: i64,
+    pub regexpengine: i64,
+    // shortcut: 'helpheight' is only checked and stored (rim has no help windows, so no `did_set_helpheight` and no height for
+    // `:help`), give it its behavior when rim has `:help`.
+    pub helpheight: i64,
+    /// `'paste'` (global); `paste_set`: it was set, `did_set_paste` runs in `Editor::share_global`.
+    pub paste: bool,
+    pub paste_set: bool,
+    /// What 'paste' saved of this buffer (`b_p_*_nopaste`; of the global values in the global options: `p_*_nopaste`).
+    pub nopaste: Nopaste,
+    /// `'synmaxcol'` (buffer): only `:syntax` reads it, which rim does not have (highlighting is tree-sitter).
+    pub synmaxcol: i64,
     /// Where `flag` puts the value of a hidden flag (`HIDDEN`), its default each time it is asked for.
     hidden_flag: bool,
     /// `'tagfunc'` (buffer): the function that finds the tags; `tfu_cb` its Funcref (`b_tfu_cb`) as `cfu_cb`.
@@ -752,6 +769,17 @@ impl Default for Options {
             tagrelative: true,
             tagstack: true,
             showfulltag: false,
+            fileignorecase: cfg!(any(target_os = "macos", windows)),
+            cdhome: !cfg!(windows),
+            casemap: "internal,keepascii".into(),
+            maxfuncdepth: 100,
+            maxcombine: 6,
+            regexpengine: 0,
+            helpheight: 20,
+            paste: false,
+            paste_set: false,
+            nopaste: Nopaste::default(),
+            synmaxcol: 3000,
             hidden_flag: false,
             tagfunc: String::new(),
             tfu_cb: OptCb::default(),
@@ -1114,6 +1142,15 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("tagrelative", Some("tr"), true),
     ("tagstack", Some("tgst"), true),
     ("showfulltag", Some("sft"), true),
+    ("fileignorecase", Some("fic"), true),
+    ("cdhome", Some("cdh"), true),
+    ("casemap", Some("cmp"), false),
+    ("maxfuncdepth", Some("mfd"), false),
+    ("maxcombine", Some("mco"), false),
+    ("regexpengine", Some("re"), false),
+    ("helpheight", Some("hh"), false),
+    ("synmaxcol", Some("smc"), false),
+    ("paste", None, true),
     ("aleph", Some("al"), false),
     ("browsedir", Some("bsdir"), false),
     ("compatible", Some("cp"), true),
@@ -1581,6 +1618,25 @@ impl Options {
             self.verbosefile.clone(),
         );
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
+        (
+            to.fileignorecase,
+            to.cdhome,
+            to.casemap,
+            to.maxfuncdepth,
+            to.maxcombine,
+        ) = (
+            self.fileignorecase,
+            self.cdhome,
+            self.casemap.clone(),
+            self.maxfuncdepth,
+            self.maxcombine,
+        );
+        (to.regexpengine, to.helpheight, to.paste, to.paste_set) = (
+            self.regexpengine,
+            self.helpheight,
+            self.paste,
+            self.paste_set,
+        );
         to.undoreload = self.undoreload;
         (to.cmdwinheight, to.previewheight) = (self.cmdwinheight, self.previewheight);
         (to.inccommand, to.redrawtime) = (self.inccommand.clone(), self.redrawtime);
@@ -1855,6 +1911,7 @@ impl Options {
             return;
         }
         self.modified_set |= name == "modified";
+        self.paste_set |= name == "paste";
         if let Some(f) = self.flag(name) {
             *f = on;
         }
@@ -2108,11 +2165,9 @@ impl Options {
     /// `pat` as the regex to search: case-insensitive under `ignorecase`, unless `smartcase` and
     /// the pattern has an uppercase letter.
     pub fn case_pattern(&self, pat: &str) -> String {
-        if self.ignorecase && !(self.smartcase && pat.chars().any(char::is_uppercase)) {
-            format!("(?i){pat}")
-        } else {
-            pat.to_string()
-        }
+        let (bare, _) = super::search::case_flags(pat);
+        let ic = self.ignorecase && !(self.smartcase && bare.chars().any(char::is_uppercase));
+        super::search::with_case(pat, ic)
     }
 
     /// How `:highlight` groups are resolved for these options.
@@ -2194,6 +2249,9 @@ impl Options {
             "tagrelative" => Some(&mut self.tagrelative),
             "tagstack" => Some(&mut self.tagstack),
             "showfulltag" => Some(&mut self.showfulltag),
+            "fileignorecase" => Some(&mut self.fileignorecase),
+            "cdhome" => Some(&mut self.cdhome),
+            "paste" => Some(&mut self.paste),
             "modifiable" => Some(&mut self.modifiable),
             "readonly" => Some(&mut self.readonly),
             "swapfile" => Some(&mut self.swapfile),
@@ -2311,6 +2369,15 @@ impl Options {
             "tagrelative" => on(self.tagrelative, name),
             "tagstack" => on(self.tagstack, name),
             "showfulltag" => on(self.showfulltag, name),
+            "fileignorecase" => on(self.fileignorecase, name),
+            "cdhome" => on(self.cdhome, name),
+            "paste" => on(self.paste, name),
+            "casemap" => format!("casemap={}", self.casemap),
+            "maxfuncdepth" => format!("maxfuncdepth={}", self.maxfuncdepth),
+            "maxcombine" => format!("maxcombine={}", self.maxcombine),
+            "regexpengine" => format!("regexpengine={}", self.regexpengine),
+            "helpheight" => format!("helpheight={}", self.helpheight),
+            "synmaxcol" => format!("synmaxcol={}", self.synmaxcol),
             "taglength" => format!("taglength={}", self.taglength),
             "tags" => format!("tags={}", self.tags),
             "tagcase" => format!("tagcase={}", self.tagcase),
@@ -2669,6 +2736,16 @@ impl Options {
             }
             "scroll" => self.scroll = value.parse().map_err(|_| invalid())?,
             "report" => self.report = value.parse().map_err(|_| invalid())?,
+            "maxfuncdepth" => self.maxfuncdepth = value.parse().map_err(|_| invalid())?,
+            "maxcombine" => self.maxcombine = value.parse().map_err(|_| invalid())?,
+            "regexpengine" => self.regexpengine = value.parse().map_err(|_| invalid())?,
+            "helpheight" => self.helpheight = value.parse().map_err(|_| invalid())?,
+            "synmaxcol" => self.synmaxcol = value.parse().map_err(|_| invalid())?,
+            // `validate_str_generic` over the schema: `internal`, `keepascii`.
+            "casemap" => {
+                self.casemap = opt_strings_flags(value, &["internal", "keepascii"], true)
+                    .map(|()| value.to_string())?
+            }
             "maxsearchcount" => self.maxsearchcount = value.parse().map_err(|_| invalid())?,
             "history" => self.history = value.parse().map_err(|_| invalid())?,
             "matchtime" => self.matchtime = value.parse().map_err(|_| invalid())?,
@@ -3441,6 +3518,10 @@ impl Options {
         let (min_h, min_w) = (self.winminheight as i64, self.winminwidth as i64);
         match name {
             "report" | "shiftwidth" | "scrolloff" | "sidescroll" if n < 0 => Err(POSITIVE),
+            "helpheight" if n < 0 => Err(POSITIVE),
+            // `MAX_MCO`: the value is fixed.
+            "maxcombine" => Ok(6),
+            "regexpengine" if !(0..=2).contains(&n) => Err("E474: Invalid argument"),
             "sidescrolloff" | "updatetime" | "updatecount" if n < 0 => Err(POSITIVE),
             "scrolloffpad" if n < 0 => Err("E474: Invalid argument"),
             "scrolljump" if n < -100 || n >= self.term_rows as i64 => Err(E_SCROLL),
@@ -3965,6 +4046,54 @@ pub(super) fn is_secure(name: &str) -> bool {
     long(name).is_some_and(|n| SECURE.contains(&n))
 }
 
+/// The values of a buffer, or the global ones, that 'paste' turns off and gives back (`b_p_*_nopaste`, `p_*_nopaste`);
+/// `vsts` is none for an empty 'varsofttabstop'.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Nopaste {
+    tw: i64,
+    wm: i64,
+    sts: i64,
+    ai: bool,
+    et: bool,
+    vsts: Option<String>,
+}
+
+impl Options {
+    /// `did_set_paste` switching on: what it turns off is saved.
+    pub(super) fn paste_save(&mut self) {
+        self.nopaste = Nopaste {
+            tw: self.textwidth,
+            wm: self.wrapmargin,
+            sts: self.softtabstop,
+            ai: self.autoindent,
+            et: self.expandtab,
+            vsts: Some(self.varsofttabstop.clone()).filter(|v| !v.is_empty()),
+        };
+    }
+
+    /// `did_set_paste` on (also when it was on): no 'textwidth', 'wrapmargin', 'softtabstop', 'autoindent', 'expandtab',
+    /// 'varsofttabstop'.
+    pub(super) fn paste_zero(&mut self) {
+        (self.textwidth, self.wrapmargin, self.softtabstop) = (0, 0, 0);
+        (self.autoindent, self.expandtab) = (false, false);
+        self.varsofttabstop.clear();
+        self.vsts_array.clear();
+    }
+
+    /// `did_set_paste` switching off: the saved values come back.
+    pub(super) fn paste_restore(&mut self) {
+        let n = self.nopaste.clone();
+        (self.textwidth, self.wrapmargin, self.softtabstop) = (n.tw, n.wm, n.sts);
+        (self.autoindent, self.expandtab) = (n.ai, n.et);
+        self.varsofttabstop.clear();
+        self.vsts_array.clear();
+        if let Some(v) = n.vsts {
+            // (`tabstop_set` of a value that was valid.)
+            let _ = self.set_value_inner("varsofttabstop", &v);
+        }
+    }
+}
+
 /// Whether an option has a value of its own in a buffer or a window (`scope` of `options.lua` has `buf` or `win`).
 fn has_local_value(name: &str) -> bool {
     matches!(
@@ -4016,6 +4145,7 @@ fn has_local_value(name: &str) -> bool {
             | "sidescrolloff"
             | "scroll"
             | "tabstop"
+            | "synmaxcol"
             | "vartabstop"
             | "modifiable"
             | "readonly"
@@ -4670,8 +4800,8 @@ pub(super) fn meta(name: &str) -> Meta {
             nodup: true,
             ..m
         },
-        "suffixes" | "wildoptions" | "jumpoptions" | "switchbuf" | "scrollopt" | "wildignore"
-        | "eventignore" | "eventignorewin" => Meta {
+        "suffixes" | "casemap" | "wildoptions" | "jumpoptions" | "switchbuf" | "scrollopt"
+        | "wildignore" | "eventignore" | "eventignorewin" => Meta {
             comma: true,
             onecomma: true,
             nodup: true,

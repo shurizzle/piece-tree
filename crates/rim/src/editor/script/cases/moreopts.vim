@@ -43257,3 +43257,1106 @@ call setline(1, ["abc dbe", "ébß be", "x\\y b"])
 normal! gg0
 silent call feedkeys(":s/b/x/\r:s/c/[~]/c\ry", 'xt')
 echo getline(1, '$') line('.') col('.') virtcol('.')
+"---
+set nofic
+let g:r = []
+try | set fileignorecase | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nofileignorecase | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set invfic | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set fic! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal fic | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &fileignorecase = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &fileignorecase = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set fileignorecase=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set fileignorecase?') string(&fileignorecase) string(&g:fileignorecase)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set cdhome | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nocdhome | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set invcdh | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set cdh! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal cdh | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &cdhome = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &cdhome = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set cdhome=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set cdhome?') string(&cdhome) string(&g:cdhome)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set paste | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nopaste | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set invpaste | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set paste! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal paste | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &paste = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &paste = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set paste=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set paste?') string(&paste) string(&g:paste)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap=internal | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap=keepascii | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap=internal,keepascii | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap= | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap=x | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap=internal,internal | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set cmp& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal cmp< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set casemap+=keepascii | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nocasemap | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set casemap?') string(&casemap) string(&g:casemap)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxfuncdepth=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxfuncdepth=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxfuncdepth=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxfuncdepth=1000 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mfd& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal mfd< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxfuncdepth+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nomaxfuncdepth | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxfuncdepth?') string(&maxfuncdepth) string(&g:maxfuncdepth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxcombine=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxcombine=7 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxcombine=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxcombine=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mco& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal mco< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxcombine+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nomaxcombine | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxcombine?') string(&maxcombine) string(&g:maxcombine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set regexpengine=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set regexpengine=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set regexpengine=2 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set regexpengine=3 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set regexpengine=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set re& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal re< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set regexpengine+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set noregexpengine | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set regexpengine?') string(&regexpengine) string(&g:regexpengine)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set helpheight=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set helpheight=5 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set helpheight=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set hh& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal hh< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set helpheight+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nohelpheight | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set helpheight?') string(&helpheight) string(&g:helpheight)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set synmaxcol=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set synmaxcol=10 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set synmaxcol=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set smc& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal smc< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set synmaxcol+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nosynmaxcol | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set synmaxcol?') string(&synmaxcol) string(&g:synmaxcol)
+set nopaste
+"---
+echo execute('set casemap? maxfuncdepth? maxcombine? regexpengine? helpheight? synmaxcol? cdhome?')
+echo execute('filter /^cmp$/ set all')
+echo execute('filter /^mfd$/ set all')
+echo execute('filter /^casemap$/ set all')
+echo execute('filter /^cdhome$/ set all')
+echo execute('filter /^paste$/ set all')
+"---
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+echo &g:tw &g:sts
+"---
+new
+setlocal tw=5 et
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+wincmd p
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+setlocal tw=33
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+wincmd p
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+set paste
+new
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+enew
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+set paste
+set tw=11 ai
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste!
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set invpaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+set tw=20 wm=3 sts=4 ai et vsts=2 sm sta ru
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+echo &g:tw &g:sts
+"---
+set tw=20 wm=3 sts=4 ai et vsts=2 sm sta ru
+new
+setlocal tw=5 et
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+wincmd p
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+setlocal tw=33
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+wincmd p
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+set tw=20 wm=3 sts=4 ai et vsts=2 sm sta ru
+set paste
+new
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+enew
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+set tw=20 wm=3 sts=4 ai et vsts=2 sm sta ru
+set paste
+set tw=11 ai
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste!
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set invpaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+setlocal tw=7 sts=3
+setglobal tw=9 noai
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+echo &g:tw &g:sts
+"---
+setlocal tw=7 sts=3
+setglobal tw=9 noai
+new
+setlocal tw=5 et
+set paste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+wincmd p
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+setlocal tw=33
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+wincmd p
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+setlocal tw=7 sts=3
+setglobal tw=9 noai
+set paste
+new
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+enew
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+setlocal tw=7 sts=3
+setglobal tw=9 noai
+set paste
+set tw=11 ai
+set nopaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set paste!
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+set invpaste
+echo &tw &wm &sts &ai &et &vsts &sm &sta &ru &paste
+"---
+let &paste = 1
+echo &tw &paste
+let &paste = 0
+echo &paste
+setlocal paste
+echo &paste &l:paste
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+inoremap ab XY
+cnoremap ab ZW
+silent call feedkeys("Aab\<Esc>", 'xt')
+silent call feedkeys(":let g:c = "ab"\<CR>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:c
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+iabbrev foo bar
+cabbrev foo bar
+silent call feedkeys("A foo \<Esc>", 'xt')
+silent call feedkeys(":let g:c = "foo "\<CR>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:c
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+set tw=12 fo=tcq
+silent call feedkeys("Gox xxxx yyyy zzzz wwww\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["// abc"])
+normal! gg0
+set nopaste
+set fo+=r
+set comments=://
+silent call feedkeys("A\<CR>x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+set cindent
+silent call feedkeys("ox;\<CR>}\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+set smartindent
+silent call feedkeys("o{\<CR>x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+set indentexpr=8
+silent call feedkeys("ox\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set nopaste
+let g:n = 0
+autocmd InsertCharPre * let g:n += 1
+silent call feedkeys("Axyz\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:n
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  ab", "    cd"])
+normal! gg0
+set nopaste
+set ai
+silent call feedkeys("o\<C-X>\<C-L>\<C-X>\<C-L>\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["int f()", "{", "x;", "}"])
+normal! gg0
+set nopaste
+set cindent
+2,4>
+silent call feedkeys("3Gddp", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+inoremap ab XY
+cnoremap ab ZW
+silent call feedkeys("Aab\<Esc>", 'xt')
+silent call feedkeys(":let g:c = "ab"\<CR>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:c
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+iabbrev foo bar
+cabbrev foo bar
+silent call feedkeys("A foo \<Esc>", 'xt')
+silent call feedkeys(":let g:c = "foo "\<CR>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:c
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+set tw=12 fo=tcq
+silent call feedkeys("Gox xxxx yyyy zzzz wwww\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["// abc"])
+normal! gg0
+set paste
+set fo+=r
+set comments=://
+silent call feedkeys("A\<CR>x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+set cindent
+silent call feedkeys("ox;\<CR>}\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+set smartindent
+silent call feedkeys("o{\<CR>x\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+set indentexpr=8
+silent call feedkeys("ox\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  if (x) {", "abc"])
+normal! gg0
+set paste
+let g:n = 0
+autocmd InsertCharPre * let g:n += 1
+silent call feedkeys("Axyz\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:n
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["  ab", "    cd"])
+normal! gg0
+set paste
+set ai
+silent call feedkeys("o\<C-X>\<C-L>\<C-X>\<C-L>\<Esc>", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+set nonu noru nosc
+call setline(1, ["int f()", "{", "x;", "}"])
+normal! gg0
+set paste
+set cindent
+2,4>
+silent call feedkeys("3Gddp", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+set nopaste
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=3
+let g:r = []
+try | echo F(2) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=3
+let g:r = []
+try | echo F(9) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=3
+let g:r = []
+try | echo F(99) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=3
+let g:r = []
+try | echo F(240) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=10
+let g:r = []
+try | echo F(2) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=10
+let g:r = []
+try | echo F(9) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=10
+let g:r = []
+try | echo F(99) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=10
+let g:r = []
+try | echo F(240) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=100
+let g:r = []
+try | echo F(2) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=100
+let g:r = []
+try | echo F(9) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=100
+let g:r = []
+try | echo F(99) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=100
+let g:r = []
+try | echo F(240) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=250
+let g:r = []
+try | echo F(2) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=250
+let g:r = []
+try | echo F(9) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=250
+let g:r = []
+try | echo F(99) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+function! F(n)
+  return a:n <= 0 ? 0 : 1 + F(a:n - 1)
+endfunction
+set mfd=250
+let g:r = []
+try | echo F(240) | catch | call add(g:r, v:exception) | endtry
+echo g:r
+"---
+set mfd=300
+let g:r = []
+let g:n = 0
+try | execute repeat("execute ", 220) . "let g:n = 1" | catch | call add(g:r, v:exception) | endtry
+echo g:r g:n
+"---
+set mfd=10
+let g:r = []
+let g:n = 0
+try | execute repeat("execute ", 150) . "let g:n = 1" | catch | call add(g:r, v:exception) | endtry
+echo g:r g:n
+"---
+set cdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('cd')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set cdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('lcd')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set cdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('tcd')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set cdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('chdir')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set cdh
+let g:d = getcwd()
+let g:p = chdir('')
+echo g:p ==# g:d getcwd() ==# $HOME
+execute "cd" fnameescape(g:d)
+"---
+set nocdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('cd')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set nocdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('lcd')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set nocdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('tcd')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set nocdh
+let g:d = getcwd()
+let g:pre = []
+autocmd DirChangedPre * call add(g:pre, v:event.directory ==# $HOME)
+let g:m = execute('chdir')
+echo g:m ==# "\n" . g:d getcwd() ==# $HOME g:pre
+execute "cd" fnameescape(g:d)
+"---
+set nocdh
+let g:d = getcwd()
+let g:p = chdir('')
+echo g:p ==# g:d getcwd() ==# $HOME
+execute "cd" fnameescape(g:d)
+"---
+set cmp=internal,keepascii
+echo toupper('abcxyz') tolower('ABCXYZ') toupper('a1b') tolower('Q-r')
+echo 'abc' ==? 'ABC' 'xY' =~? 'Xy' matchstr('ABC', '\cb')
+"---
+set cmp=internal
+echo toupper('abcxyz') tolower('ABCXYZ') toupper('a1b') tolower('Q-r')
+echo 'abc' ==? 'ABC' 'xY' =~? 'Xy' matchstr('ABC', '\cb')
+"---
+set cmp=keepascii
+echo toupper('abcxyz') tolower('ABCXYZ') toupper('a1b') tolower('Q-r')
+echo 'abc' ==? 'ABC' 'xY' =~? 'Xy' matchstr('ABC', '\cb')
+"---
+set cmp=
+echo toupper('abcxyz') tolower('ABCXYZ') toupper('a1b') tolower('Q-r')
+echo 'abc' ==? 'ABC' 'xY' =~? 'Xy' matchstr('ABC', '\cb')
+"---
+set fic
+edit Foo.txt
+edit bar.txt
+echo bufnr('foo.txt') bufnr('FOO') bufnr('Bar')
+let g:r = []
+try | buffer FOO.TXT | catch | call add(g:r, v:exception) | endtry
+echo g:r bufname()
+%bwipeout!
+"---
+set fic
+let g:n = 0
+autocmd BufEnter *.TXT let g:n += 1
+autocmd BufEnter A* let g:n += 10
+edit a.txt
+edit A.TXT
+echo g:n
+echo exists('#BufEnter#*.txt')
+%bwipeout!
+"---
+set fic
+echo fnamemodify(toupper(getcwd()) . '/x', ':.') ==# 'x'
+echo fnamemodify(getcwd() . '/x', ':.')
+"---
+set fic
+call writefile([], 'Abc1')
+call writefile([], 'abd2')
+call writefile([], 'ABE3')
+call feedkeys(":e a\<C-L>\<C-B>\"\<CR>", 'tx')
+echo histget(':', -1)
+call feedkeys(":e A\<Tab>\<C-B>\"\<CR>", 'tx')
+echo histget(':', -1)
+echo glob('a*', 0, 1) getcompletion('a', 'file')
+"---
+set fic
+args x.txt X.TXT y.txt
+argdedupe
+echo argv()
+argdelete X.txt
+echo argv()
+"---
+set fic
+call writefile(['a'], 'Ren')
+echo rename('Ren', 'REN') rename('Ren', 'Ren')
+echo readdir('.', {n -> n =~? '^ren'})
+echo readfile('REN') readfile('Ren')
+"---
+set nofic
+edit Foo.txt
+edit bar.txt
+echo bufnr('foo.txt') bufnr('FOO') bufnr('Bar')
+let g:r = []
+try | buffer FOO.TXT | catch | call add(g:r, v:exception) | endtry
+echo g:r bufname()
+%bwipeout!
+"---
+set nofic
+let g:n = 0
+autocmd BufEnter *.TXT let g:n += 1
+autocmd BufEnter A* let g:n += 10
+edit a.txt
+edit A.TXT
+echo g:n
+echo exists('#BufEnter#*.txt')
+%bwipeout!
+"---
+set nofic
+echo fnamemodify(toupper(getcwd()) . '/x', ':.') ==# 'x'
+echo fnamemodify(getcwd() . '/x', ':.')
+"---
+set nofic
+call writefile([], 'Abc1')
+call writefile([], 'abd2')
+call writefile([], 'ABE3')
+call feedkeys(":e a\<C-L>\<C-B>\"\<CR>", 'tx')
+echo histget(':', -1)
+call feedkeys(":e A\<Tab>\<C-B>\"\<CR>", 'tx')
+echo histget(':', -1)
+echo glob('a*', 0, 1) getcompletion('a', 'file')
+"---
+set nofic
+args x.txt X.TXT y.txt
+argdedupe
+echo argv()
+argdelete X.txt
+echo argv()
+"---
+set nofic
+call writefile(['a'], 'Ren')
+echo rename('Ren', 'REN') rename('Ren', 'Ren')
+echo readdir('.', {n -> n =~? '^ren'})
+echo readfile('REN') readfile('Ren')

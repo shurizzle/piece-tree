@@ -106,10 +106,11 @@ pub(in crate::editor) fn file_pat_to_reg_pat_dirs(
 /// themselves, `\<` and `\>` are Unicode word boundaries (Vim's are character classes), `[...]` is a collection (a lone `[` is itself), `^` at the start and `$` at the end anchor, any other character
 /// (also `+ ? { } ( ) |`, which are plain in Vim's magic) is literal and a backslash makes the next one literal.
 // shortcut: `\{n,m}` counts, `\%[` and the other `\` atoms of Vim are read as the literal char, `^` after `\(` or `\|` is
-// literal; a file pattern only gets them by escaping `{` and `\`; when needed, port `regexp.c`. There is no 'fileignorecase'
-// option: its default for the platform is used.
+// literal; a file pattern only gets them by escaping `{` and `\`; when needed, port `regexp.c`. Case is ignored with
+// 'fileignorecase'.
+#[cfg(test)]
 pub(in crate::editor) fn vim_regex(pat: &str) -> Option<Regex> {
-    vim_regex_ic(pat, cfg!(any(target_os = "macos", windows)))
+    vim_regex_ic(pat, super::script::expand::fic())
 }
 
 /// `vim_regex` with the case ignored or not.
@@ -363,11 +364,9 @@ impl Editor {
                 }
                 let anchored = p.strip_prefix('^').filter(|_| attempt & 1 == 0);
                 let p = anchored.unwrap_or(p);
-                let Some(re) = vim_regex_magic(
-                    p,
-                    cfg!(any(target_os = "macos", windows)),
-                    self.buf.opts.magic,
-                ) else {
+                let Some(re) =
+                    vim_regex_magic(p, super::script::expand::fic(), self.buf.opts.magic)
+                else {
                     return -1;
                 };
                 for &(id, listed) in &ids {

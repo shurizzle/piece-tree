@@ -540,6 +540,10 @@ impl Editor {
         let Some(mode) = self.map_state() else {
             return Front::Pass;
         };
+        // No mappings in Insert mode or on a command line with 'paste'.
+        if self.buf.opts.paste && mode & (INSERT | CMDLINE) != 0 {
+            return Front::Pass;
+        }
         // `at_ins_compl_key`: a key of the mode of Ctrl+X is not mapped.
         if first.ev.is_some_and(|ev| self.at_ins_compl_key(ev)) {
             return Front::Pass;
@@ -688,6 +692,10 @@ impl Editor {
                 super::insexpand::Cx::NotDefinedYet | super::insexpand::Cx::Tags
             )
         {
+            return Abbr::No;
+        }
+        // `echeck_abbr`, `ccheck_abbr`: no abbreviations with 'paste'.
+        if self.buf.opts.paste {
             return Abbr::No;
         }
         let (state, before, mincol) = match &self.mode {

@@ -54,9 +54,9 @@ pub(super) fn split_part(part: &[u8]) -> (Vec<u8>, Option<Vec<u8>>) {
 }
 
 impl Editor {
-    /// `has_format_option`.
+    /// `has_format_option`: none with 'paste'.
     pub(super) fn has_format_option(&self, c: char) -> bool {
-        self.buf.opts.formatoptions.contains(c)
+        !self.buf.opts.paste && self.buf.opts.formatoptions.contains(c)
     }
 
     /// `get_leader_len`: the length of the comment leader `line` starts with (after blanks), 0 when it is no comment.

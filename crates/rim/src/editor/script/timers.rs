@@ -142,7 +142,7 @@ impl Editor {
         let (called_before, emsg_before) = (self.scripts.called_emsg, self.scripts.emsg_count);
         if let Some(cb) = callback {
             // `callback_call`: the call is a callback for `state()` (`c`), up to 'maxfuncdepth' deep.
-            if self.scripts.callback_depth > self.scripts.maxfuncdepth {
+            if self.scripts.callback_depth as i64 > self.buf.opts.maxfuncdepth {
                 self.error("E169: Command too recursive");
             } else {
                 let saved_range = self.scripts.call_range;
@@ -474,7 +474,7 @@ mod tests {
     fn a_callback_too_deep_is_the_error_of_callback_call() {
         let mut e = ed("");
         e.scripts.callback_depth = 2;
-        e.scripts.maxfuncdepth = 1;
+        e.command("set maxfuncdepth=1");
         e.command("let g:id = timer_start(0, {-> 0})");
         assert!(e.run_scheduled());
         assert_eq!(e.msg(), "E169: Command too recursive");

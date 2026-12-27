@@ -551,10 +551,44 @@ impl Editor {
         if self.buf.opts.touched.contains(&"winhighlight") {
             self.win_ns_sync(self.win.id, true);
         }
+        if self.buf.opts.paste_set || self.global_opts.paste_set {
+            self.buf.opts.paste_set = false;
+            self.global_opts.paste_set = false;
+            self.did_set_paste();
+        }
+        // (`p_fic` and `cmp_flags` are read by functions that get no options.)
+        super::script::expand::set_fic(self.buf.opts.fileignorecase);
+        super::script::fuzzy::set_casemap(&self.buf.opts.casemap);
         self.buf.opts.copy_global(&mut self.global_opts);
         for b in &mut self.buffers {
             self.buf.opts.copy_global(&mut b.opts);
         }
+    }
+
+    /// `did_set_paste`: 'paste' on saves and turns off the options that change typed text, of every buffer and the global
+    /// values; off gives them back. Set again while on, they are turned off again.
+    fn did_set_paste(&mut self) {
+        let (old, ..) = self.paste_old;
+        let o = &mut self.buf.opts;
+        if o.paste {
+            if !old {
+                o.paste_save();
+                self.buffers.iter_mut().for_each(|b| b.opts.paste_save());
+                self.paste_old = (old, o.showmatch, o.smarttab, o.ruler);
+                self.global_opts.paste_save();
+            }
+            o.paste_zero();
+            self.buffers.iter_mut().for_each(|b| b.opts.paste_zero());
+            (o.showmatch, o.smarttab, o.ruler) = (false, false, false);
+            self.global_opts.paste_zero();
+        } else if old {
+            o.paste_restore();
+            self.buffers.iter_mut().for_each(|b| b.opts.paste_restore());
+            let (_, sm, sta, ru) = self.paste_old;
+            (o.showmatch, o.smarttab, o.ruler) = (sm, sta, ru);
+            self.global_opts.paste_restore();
+        }
+        self.paste_old.0 = self.buf.opts.paste;
     }
 
     /// Before an option is read or set: the scratch fields of `buf.opts` that stand for the document and window.
@@ -4440,14 +4474,14 @@ impl Editor {
             }
             return Ok(());
         }
-        // On Unix `:cd` without an argument goes home.
-        let target = if arg.is_empty() {
-            std::env::var("HOME").unwrap_or_default()
-        } else {
-            arg.to_string()
-        };
+        // Without an argument and 'nocdhome' only the directory is shown (`ex_pwd(NULL)`).
+        if arg.is_empty() && !self.buf.opts.cdhome {
+            let cwd = super::buffers::cwd().unwrap_or_default();
+            self.pwd_msg(cwd);
+            return Ok(());
+        }
         // A command typed shows the directory.
-        if self.do_chdir(&target, scope) && (self.key_typed || self.buf.opts.verbose >= 5) {
+        if self.do_chdir(arg, scope) && (self.key_typed || self.buf.opts.verbose >= 5) {
             let cwd = super::buffers::cwd().unwrap_or_default();
             self.pwd_msg(cwd);
         }
@@ -4556,6 +4590,9 @@ impl Editor {
                     return false;
                 }
             }
+        } else if arg.is_empty() && self.buf.opts.cdhome {
+            // 'cdhome': no name is the home directory, for `DirChangedPre` too.
+            std::env::var("HOME").unwrap_or_default()
         } else {
             arg.to_string()
         };
@@ -4563,18 +4600,11 @@ impl Editor {
         // The buffer-local directory is never cleared by `:lcd`, `:tcd` or `:cd`: it stays in effect.
         let bcd_active = scope != "buffer" && self.buf.localdir.is_some();
         // `pathcmp` of the names as they are: `:cd .` is a change for the events.
-        let differs = old != target;
+        let differs = !super::script::expand::fname_eq(&old, &target);
         if differs {
             if !bcd_active {
                 self.do_autocmd_dirchanged(&target, scope, false, true);
             }
-            // `find_directory_in_path` of an empty name (only `chdir('')` gives one) finds the home directory; `DirChangedPre` got
-            // the empty one.
-            let target = if target.is_empty() {
-                std::env::var("HOME").unwrap_or_default()
-            } else {
-                target
-            };
             // `vim_chdir`: a relative name is looked for in 'cdpath' (`find_directory_in_path` gives `E344`), then `do_chdir` fails.
             let Some(target) = super::script::filesearch::find_directory_in_path(self, &target)
             else {
@@ -4687,7 +4717,7 @@ impl Editor {
             },
         };
         // `p_acd` is always off: rim has no 'autochdir'.
-        let differs = cwd.as_deref() != Some(target.as_str());
+        let differs = !cwd.is_some_and(|c| super::script::expand::fname_eq(&c, &target));
         if differs {
             self.do_autocmd_dirchanged(&target, scope, window, true);
         }
@@ -4991,7 +5021,13 @@ impl Editor {
             self.save_other(*bang);
             return Ok(());
         }
-        let own = self.buf.path.as_ref() == Some(&path);
+        // `buf_write`: `overwriting` is `path_equal` of the names ('fileignorecase').
+        let own = self.buf.path.as_ref().is_some_and(|p| {
+            p == &path
+                || p.to_str()
+                    .zip(path.to_str())
+                    .is_some_and(|(a, b)| super::script::expand::fname_eq(a, b))
+        });
         // `do_write`: another name becomes the alternate file (`setaltfname`) before anything can fail.
         if !own && !file.is_empty() {
             self.setaltfname(&path, file);

@@ -101,15 +101,7 @@ impl Editor {
         let Some(name) = self.buffer(id).and_then(|b| b.ffname()) else {
             return;
         };
-        let fname_eq = |a: &str, b: &str| {
-            if super::script::expand::FIC {
-                a.chars()
-                    .flat_map(char::to_lowercase)
-                    .eq(b.chars().flat_map(char::to_lowercase))
-            } else {
-                a == b
-            }
-        };
+        let fname_eq = super::script::expand::fname_eq;
         let matches: Vec<char> = self
             .pending_marks
             .iter()

@@ -408,7 +408,7 @@ impl Editor {
     }
 
     fn call_job_cb(&mut self, cb: Value, args: Vec<Value>) {
-        if self.scripts.callback_depth > self.scripts.maxfuncdepth {
+        if self.scripts.callback_depth as i64 > self.buf.opts.maxfuncdepth {
             self.error("E169: Command too recursive");
             return;
         }

@@ -214,8 +214,9 @@ fn filter(
         .collect()
 }
 
-/// The longest text all `items` start with.
-fn common_prefix(items: &[String]) -> String {
+/// The longest text all `items` start with; `fold`: case is ignored ('fileignorecase' for names of files, directories,
+/// shell commands and buffers), the text is the first item's.
+fn common_prefix(items: &[String], fold: bool) -> String {
     let Some((first, rest)) = items.split_first() else {
         return String::new();
     };
@@ -225,7 +226,9 @@ fn common_prefix(items: &[String]) -> String {
             first
                 .char_indices()
                 .zip(it.chars())
-                .take_while(|&((_, a), b)| a == b)
+                .take_while(|&((_, a), b)| {
+                    a == b || (fold && a.to_lowercase().eq(b.to_lowercase()))
+                })
                 .last()
                 .map_or(0, |((i, c), _)| i + c.len_utf8()),
         );
@@ -384,8 +387,10 @@ impl Editor {
                 Some(format!("{n}{}", if e.path().is_dir() { "/" } else { "" }))
             })
             .collect();
-        names.sort();
-        let items = filter(names, prefix, self.fuzzy(), false, o.wildignorecase)
+        // `gen_expand_wildcards`: `pstrcmp` order; `EW_ICASE` or 'fileignorecase' match the name ignoring case.
+        names.sort_by(|a, b| super::script::expand::pathcmp(a, b));
+        let ic = o.wildignorecase || super::script::expand::fic();
+        let items = filter(names, prefix, self.fuzzy(), false, ic)
             .into_iter()
             .map(|n| format!("{dir}{n}"))
             .collect();
@@ -592,7 +597,7 @@ impl Editor {
         // `ExpandBufnames`: the `addstar` pattern without its `^`, a magic regexp matched anywhere in the short name or the
         // full one (`buflist_match` with 'fileignorecase' or 'wildignorecase').
         let pat = super::script::cmdexpand::addstar(token, false, true);
-        let ic = cfg!(any(target_os = "macos", windows)) || self.buf.opts.wildignorecase;
+        let ic = super::script::expand::fic() || self.buf.opts.wildignorecase;
         let Some(re) = super::bufarg::vim_regex_magic(&pat[1..], ic, true) else {
             return Cand {
                 start: word,
@@ -1059,6 +1064,8 @@ pub(super) struct Wild {
     /// The names go on the line with a backslash before what the command line takes for something else: `Some(false)` file names,
     /// `Some(true)` the arguments of a shell command; none for the other kinds.
     escape: Option<bool>,
+    /// The longest common text ignores case (`ExpandOne` with 'fileignorecase').
+    fold: bool,
     /// `EXPAND_TAGS_LISTFILES`: the kind and the file of each item, listed with it.
     pub details: Option<Vec<(String, String)>>,
 }
@@ -1086,6 +1093,12 @@ impl Editor {
         };
         let typed = line[c.start..pos].to_string();
         let escape = self.escape_of(&line[..pos]);
+        let kind = match &self.input_line {
+            Some(i) => i.complete.as_ref().map_or("", |c| c.0),
+            None => self.set_cmd_context_at(&line[..pos]).0.kind,
+        };
+        let fold =
+            super::script::expand::fic() && matches!(kind, "dir" | "file" | "shellcmd" | "buffer");
         // `ExpandEscape`: a backslash before what would end a tag name of `:tag`.
         if self.input_line.is_none() && self.set_cmd_context_at(&line[..pos]).0.kind == "tag" {
             for i in &mut c.items {
@@ -1110,6 +1123,7 @@ impl Editor {
             menu: false,
             list: false,
             escape,
+            fold,
             details,
         });
         true
@@ -1265,7 +1279,7 @@ impl Editor {
         }
         if step.longest && !fuzzy {
             let Some(w) = &self.wild else { return };
-            let common = common_prefix(&w.items);
+            let common = common_prefix(&w.items, w.fold);
             let current = w.sel.map_or(&w.word, |i| &w.items[i]);
             if common.len() > current.len() {
                 if let Some(w) = &mut self.wild {
@@ -1336,7 +1350,7 @@ impl Editor {
         if self.start_wild()
             && let Some(w) = &mut self.wild
         {
-            let common = common_prefix(&w.items);
+            let common = common_prefix(&w.items, w.fold);
             if common.len() > w.word.len() || w.items.len() == 1 {
                 w.word = if w.items.len() == 1 {
                     w.items[0].clone()
@@ -1608,11 +1622,15 @@ mod tests {
                 && !ignored("*.O", "", "a.o", false)
         );
         assert_eq!(
-            common_prefix(&["foobar".into(), "foobaz".into(), "foo".into()]),
+            common_prefix(&["foobar".into(), "foobaz".into(), "foo".into()], false),
             "foo"
         );
-        assert_eq!(common_prefix(&["héllo".into(), "hélp".into()]), "hél");
-        assert_eq!(common_prefix(&[]), "");
+        assert_eq!(
+            common_prefix(&["héllo".into(), "hélp".into()], false),
+            "hél"
+        );
+        assert_eq!(common_prefix(&[], false), "");
+        assert_eq!(common_prefix(&["Abc".into(), "aBd".into()], true), "Ab");
         let names = || ["alpha".to_string(), "beta".into(), "Alps".into()];
         assert_eq!(filter(names(), "al", false, false, false), ["alpha"]);
         assert_eq!(filter(names(), "al", false, false, true), ["alpha", "Alps"]);

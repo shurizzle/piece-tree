@@ -46,8 +46,10 @@ impl Pat {
     // shortcut: the pattern is a Rust regex, not Vim's syntax (as `match()`), until rim has a Vim regex engine
     fn new(e: &Editor, pat: &str, smartcase: bool) -> Result<Pat, String> {
         let o = &e.buf.opts;
-        let ic = o.ignorecase && !(smartcase && o.smartcase && pat.chars().any(char::is_uppercase));
-        let full = format!("(?m){}{pat}", if ic { "(?i)" } else { "" });
+        let (bare, _) = crate::editor::search::case_flags(pat);
+        let ic =
+            o.ignorecase && !(smartcase && o.smartcase && bare.chars().any(char::is_uppercase));
+        let full = format!("(?m){}", crate::editor::search::with_case(pat, ic));
         let bad = || format!("E383: Invalid search string: {pat}");
         Ok(Pat {
             re: Regex::new(&full).map_err(|_| bad())?,

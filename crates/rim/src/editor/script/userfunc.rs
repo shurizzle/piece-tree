@@ -1472,7 +1472,7 @@ impl Editor {
         lastline: usize,
         selfdict: Option<super::value::Dict>,
     ) -> Value {
-        if self.scripts.calls.len() >= self.scripts.maxfuncdepth {
+        if self.scripts.calls.len() as i64 >= self.buf.opts.maxfuncdepth {
             self.error("E132: Function call depth is higher than 'maxfuncdepth'");
             return Value::Int(-1);
         }
