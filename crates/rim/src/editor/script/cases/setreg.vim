@@ -2681,3 +2681,120 @@ echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
 call setline(1, ["one two"])
 execute "normal! @=['x', 'y']\<CR>"
 echo getline(1, "$") getpos("'[") getpos("']") getcurpos()
+"---
+call setline(1, ['a', 'b', 'c', 'd', 'e', 'f'])
+execute "normal! Ojj\<Esc>"
+normal! gg@.
+echo line('.') getline(1, '$')
+normal! gg2@.
+echo line('.')
+normal! gg@@
+echo line('.')
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+nmap Q dd
+execute "normal! OQ\<Esc>"
+normal! gg@.
+echo getline(1, '$')
+nnoremap Q <Nop>
+normal! G@.
+echo getline(1, '$')
+"---
+call setline(1, ['a', 'b'])
+let v:errmsg = ''
+normal! @.
+echo 'e1' v:errmsg
+let v:errmsg = ''
+normal! @@
+echo 'e2' v:errmsg
+let v:errmsg = ''
+normal! @=
+echo 'e3' v:errmsg getline(1, '$')
+"---
+call setline(1, ['a', 'b', 'c', 'd'])
+nmap j dd
+execute "normal! gg@=\"jj\"\<CR>"
+echo line('.') getline(1, '$')
+execute "normal! gg@=\"\\<lt>Esc>j\"\<CR>"
+echo line('.')
+"---
+call setline(1, ['x'])
+let g:n = 0
+function! Inc() abort
+  let g:n += 1
+  return 'A' . g:n . "\<Esc>"
+endfunction
+execute "normal! 3@=Inc()\<CR>"
+echo g:n getline(1)
+normal! @@
+echo g:n getline(1)
+execute "normal! @=\<CR>"
+echo g:n getline(1)
+normal! 2@@
+echo g:n getline(1)
+"---
+call setline(1, ['x'])
+let g:r = []
+execute "normal! @=\":call add(g:r, reg_executing())\\r\"\<CR>"
+execute "normal! Ojj\<Esc>"
+let @. = 'x'
+echo string(g:r) getreg('.')
+let v:errmsg = ''
+execute "normal! @=nosuch\<CR>"
+echo 'e' v:errmsg
+let v:errmsg = ''
+normal! @@
+echo 'e2' v:errmsg
+"---
+call setline(1, ['a', 'b', 'c'])
+execute "normal! A:let g:x = line('.')\r\<Esc>"
+normal! j@.
+echo g:x getline(1, '$')
+nnoremap : <Nop>
+execute "normal! j@."
+echo g:x
+"---
+call setline(1, ['abc'])
+let v:errmsg = ''
+execute "normal! @=[1, 2]\<CR>"
+echo 'e' v:errmsg getline(1)
+let v:errmsg = ''
+execute "normal! @=\"x\"\<CR>"
+echo 'x' v:errmsg getline(1)
+execute "normal! v@=\"l\"\<CR>d"
+echo 'v' v:errmsg getline(1)
+let v:errmsg = ''
+normal! @%
+echo 'p' v:errmsg getline(1)
+normal! @_
+normal! @@
+echo 'b' v:errmsg getline(1)
+"---
+call setline(1, ['abcdef', 'ghi', 'jkl', 'mno', 'pqr'])
+let @a = 'l'
+normal! v@ad
+echo getline(1) col('.') mode()
+normal! v2@ad
+echo getline(1)
+normal! v@@d
+echo getline(1)
+execute "normal! 2GV@=\"j\"\<CR>d"
+echo getline(1, '$')
+"---
+call setline(1, ['abcdef'])
+execute "normal! v\"=\"X\"\<CR>p"
+echo getline(1)
+execute "normal! lv@=\<Esc>d"
+echo getline(1) mode()
+execute "normal! 0vl\"=toupper('y')\<CR>p"
+echo getline(1)
+execute "normal! 0v@=\"\\<Esc>\"\<CR>"
+echo mode() col('.')
+"---
+call setline(1, ['one two three'])
+let @q = 'e'
+execute "normal! v@q@qy"
+echo @" mode()
+let v:errmsg = ''
+execute "normal! v@%d"
+echo v:errmsg getline(1)

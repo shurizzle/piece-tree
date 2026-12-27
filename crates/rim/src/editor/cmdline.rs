@@ -42,8 +42,8 @@ pub(super) enum ExprFrom {
         rec: Option<usize>,
         literal: bool,
     },
-    /// The register of the next Normal command (`"=`).
-    Normal,
+    /// The register of the next Normal or Visual mode command (`"=`, `@=`); the Visual mode it came from.
+    Normal(Option<super::VKind>),
 }
 
 /// Start of the word before `pos` (`Ctrl+W`): the blanks, then a run of one class.
@@ -407,7 +407,10 @@ impl Editor {
                 keys: self.insert_keys.len().saturating_sub(2),
                 rec: (!self.replaying).then(|| self.rec.len().saturating_sub(2)),
             },
-            ExprFrom::Normal => ExprFrom::Normal,
+            ExprFrom::Normal(_) => ExprFrom::Normal(match self.mode {
+                Mode::Visual(k) => Some(k),
+                _ => None,
+            }),
         });
         self.enter_line(Mode::Expr(String::new()));
     }
@@ -476,13 +479,16 @@ impl Editor {
                     self.insert(&t);
                 }
             }
-            Some(ExprFrom::Normal) => {
-                self.mode = Mode::Normal;
+            Some(ExprFrom::Normal(vis)) => {
+                self.mode = vis.map_or(Mode::Normal, Mode::Visual);
                 match result {
                     // `nv_at`: `@=` runs once the expression is there (`do_execreg`).
                     Some(_) if self.at_expr == 1 => {
                         self.at_expr = 2;
-                        self.normal_key(KeyCode::Char('=').into());
+                        match vis {
+                            Some(k) => self.visual_key(KeyCode::Char('=').into(), k),
+                            None => self.normal_key(KeyCode::Char('=').into()),
+                        }
                     }
                     Some(_) => self.pending.push('='),
                     None => {
@@ -513,7 +519,7 @@ impl Editor {
         // The expression runs back in the mode the `=` line was opened from (`State = save_State`, `may_trigger_modechanged`).
         match self.expr_from {
             Some(ExprFrom::Insert { .. }) => self.mode = Mode::Insert,
-            Some(ExprFrom::Normal) => self.mode = Mode::Normal,
+            Some(ExprFrom::Normal(vis)) => self.mode = vis.map_or(Mode::Normal, Mode::Visual),
             _ => {}
         }
         if parent.is_none() {
@@ -522,7 +528,7 @@ impl Editor {
         let insert_from = matches!(self.expr_from, Some(ExprFrom::Insert { .. }));
         // `get_expr_register`: Normal mode keeps the expression (`set_expr_line`, an empty line keeps the last one); the put
         // evaluates it (`get_spec_reg`).
-        let value = if matches!(self.expr_from, Some(ExprFrom::Normal)) {
+        let value = if matches!(self.expr_from, Some(ExprFrom::Normal(_))) {
             if !src.is_empty() {
                 self.regs.expr_line = Some(src.to_string());
             }

@@ -128,6 +128,7 @@ endfunction
 let g:j = jobstart(['/bin/sh', '-c', 'printf hi; exit 2'], {'on_stdout': 'Out', 'on_exit': 'Exit', 'stdout_buffered': 1})
 echo 'id2' g:j
 sleep 30m
+call jobwait([g:j])
 echo 'out' string(g:o)
 call Try('jobwait([' . g:j . '])')
 call Try('nvim_get_chan_info(' . g:j . ')')
@@ -290,3 +291,58 @@ endfunction
 let g:j2 = jobstart(['/bin/sh', '-c', 'sleep 0.03; exit 4'], {'on_exit': 'Exit'})
 echo 'w4' wait(-1, 'g:done') g:done
 sleep 30m
+"---
+let g:o = []
+function! Out(id, d, e) abort
+  call add(g:o, ['out', a:d, a:e])
+endfunction
+function! Err(id, d, e) abort
+  call add(g:o, ['err', a:d, a:e])
+endfunction
+function! Exit(id, c, e) abort
+  call add(g:o, ['exit', a:c, a:e])
+endfunction
+let g:j = jobstart(['/bin/sh', '-c', 'sleep 3 & echo hi; echo e >&2; exit 5'], {'on_stdout': 'Out', 'on_stderr': 'Err', 'on_exit': 'Exit'})
+echo 'wait' string(jobwait([g:j], 2000))
+echo 'o' string(g:o)
+sleep 20m
+echo 'o2' string(g:o)
+echo 'info' string(nvim_get_chan_info(g:j))
+"---
+let g:o = []
+function! Out(id, d, e) abort
+  call add(g:o, ['out', a:d, a:e])
+endfunction
+function! Exit(id, c, e) abort
+  call add(g:o, ['exit', a:c, a:e])
+endfunction
+let g:j = jobstart(['/bin/sh', '-c', 'sleep 3 & printf "a\nb"'], {'on_stdout': 'Out', 'on_stderr': 'Out', 'on_exit': 'Exit', 'stdout_buffered': 1, 'stderr_buffered': 1})
+echo 'wait' string(jobwait([g:j], 2000))
+sleep 20m
+echo 'o' string(g:o)
+let g:d = {}
+let g:k = jobstart(['/bin/sh', '-c', 'sleep 3 & printf x; printf y >&2'], {'stdout_buffered': 1, 'stderr_buffered': 1})
+echo 'wait2' string(jobwait([g:k], 2000))
+sleep 20m
+echo 'wait3' string(jobwait([g:k], 0))
+"---
+let g:o = []
+function! Out(id, d, e) abort
+  call add(g:o, ['out', a:d, a:e])
+endfunction
+function! Exit(id, c, e) abort
+  call add(g:o, ['exit', a:c, a:e])
+endfunction
+let g:j = jobstart(['/bin/sh', '-c', 'sleep 3 & printf hi'], {'pty': 1, 'on_stdout': 'Out', 'on_exit': 'Exit', 'stdout_buffered': 1})
+echo 'wait' string(jobwait([g:j], 2000))
+sleep 20m
+echo 'o' string(g:o)
+"---
+let g:o = []
+function! Exit(id, c, e) abort
+  call add(g:o, ['exit', a:c])
+endfunction
+let g:j = jobstart(['/bin/sh', '-c', 'sleep 3 & exit 1'], {'on_exit': 'Exit'})
+echo 'wait' string(jobwait([g:j], 2000))
+sleep 20m
+echo 'o' string(g:o)

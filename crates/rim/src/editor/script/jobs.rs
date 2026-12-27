@@ -9,8 +9,8 @@
 use std::collections::{HashMap, VecDeque};
 use std::fs::File;
 use std::io::{Read, Write};
-use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
-use std::process::{Child, ChildStderr, ChildStdout, Command, Stdio};
+use std::os::fd::{AsFd, OwnedFd};
+use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -29,10 +29,24 @@ use crate::editor::Editor;
 type Waker = Arc<dyn Fn() + Send + Sync>;
 
 enum Event {
-    Data { id: u64, stream: u8, bytes: Vec<u8> },
-    Eof { id: u64, stream: u8 },
-    Exit { id: u64, status: i64 },
-    Free { id: u64 },
+    Data {
+        id: u64,
+        stream: u8,
+        bytes: Vec<u8>,
+    },
+    Eof {
+        id: u64,
+        stream: u8,
+    },
+    Exit {
+        id: u64,
+        status: i64,
+    },
+    /// `proc_close_handles` was queued: the callbacks of what came before it run first.
+    Flush,
+    Free {
+        id: u64,
+    },
 }
 
 #[derive(Default)]
@@ -43,9 +57,17 @@ struct Shared {
 }
 
 fn push(shared: &Arc<Mutex<Shared>>, ev: Event) {
+    push_all(shared, vec![ev]);
+}
+
+/// Queues events at once: the editor never takes a part of them.
+fn push_all(shared: &Arc<Mutex<Shared>>, evs: Vec<Event>) {
+    if evs.is_empty() {
+        return;
+    }
     let wake = {
         let mut s = shared.lock();
-        s.events.push_back(ev);
+        s.events.extend(evs);
         s.wake.clone()
     };
     if let Some(w) = wake {
@@ -264,6 +286,11 @@ impl Editor {
                 }
                 Event::Free { id } => {
                     self.jobs.jobs.retain(|j| j.id != id);
+                }
+                Event::Flush => {
+                    for id in std::mem::take(&mut touched) {
+                        self.job_callbacks(id);
+                    }
                 }
             }
         }
@@ -613,87 +640,142 @@ fn open_pty(width: u16, height: u16) -> std::io::Result<(OwnedFd, OwnedFd, Strin
     Ok((master, slave, name.to_string_lossy().into_owned()))
 }
 
-enum JobRead {
-    Out(ChildStdout),
-    Err(ChildStderr),
-    File(File),
-}
-impl Read for JobRead {
-    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        match self {
-            JobRead::Out(f) => f.read(buf),
-            JobRead::Err(f) => f.read(buf),
-            JobRead::File(f) => f.read(buf),
-        }
-    }
-}
-impl AsFd for JobRead {
-    fn as_fd(&self) -> BorrowedFd<'_> {
-        match self {
-            JobRead::Out(f) => f.as_fd(),
-            JobRead::Err(f) => f.as_fd(),
-            JobRead::File(f) => f.as_fd(),
-        }
-    }
-}
-
 /// One reader thread for all the streams of a job, polled together in stream order (stdout, then
-/// stderr): the order of the callbacks and of the EOFs is that of the descriptors.
+/// stderr): the order of the callbacks and of the EOFs is that of the descriptors. Once `exited` is
+/// readable (the process was reaped), it does what `proc_close_handles` does: `flush_stream` reads
+/// what is left without waiting, sends the EOF a child that keeps the stream open (a grandchild) would
+/// hold back, and the streams close.
 fn spawn_readers(
     shared: Arc<Mutex<Shared>>,
     id: u64,
-    mut files: Vec<(u8, JobRead)>,
+    mut files: Vec<(u8, File)>,
+    exited: OwnedFd,
+    pty: bool,
 ) -> std::thread::JoinHandle<()> {
     std::thread::spawn(move || {
         let mut buf = [0u8; 8192];
-        while !files.is_empty() {
-            let ready: Vec<usize> = {
-                let mut fds: Vec<PollFd<'_>> = files
-                    .iter()
-                    .map(|(_, f)| PollFd::new(f, PollFlags::IN))
-                    .collect();
-                match rustix::event::poll(&mut fds, None) {
-                    Ok(_) => fds
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, p)| {
-                            p.revents().intersects(
+        // Reads the ready streams; true when a read got bytes.
+        // Reads the ready streams; true when a read got bytes. Like `uv__read`, a stream is read until it has nothing
+        // more for now (32 reads at most), so its data and the EOF behind them come in the same pass; the events of a
+        // pass go out together, the data before the EOFs (what the scheduled channel event of a libuv iteration sees).
+        let mut read_ready =
+            |files: &mut Vec<(u8, File)>, ready: Vec<usize>, flushed: &mut [usize]| -> bool {
+                let mut got = false;
+                let mut done = vec![false; files.len()];
+                let mut data = Vec::new();
+                let mut eofs = Vec::new();
+                for i in ready {
+                    let (stream, f) = &mut files[i];
+                    let s = *stream;
+                    for _ in 0..32 {
+                        match f.read(&mut buf) {
+                            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {
+                                got = true;
+                                continue;
+                            }
+                            Ok(0) | Err(_) => {
+                                done[i] = true;
+                                eofs.push(Event::Eof { id, stream: s });
+                                break;
+                            }
+                            Ok(n) => {
+                                got = true;
+                                flushed[usize::from(s)] += n;
+                                data.push(Event::Data {
+                                    id,
+                                    stream: s,
+                                    bytes: buf[..n].to_vec(),
+                                });
+                            }
+                        }
+                        let mut one = [PollFd::new(&*f, PollFlags::IN)];
+                        let more = rustix::event::poll(
+                            &mut one,
+                            Some(&rustix::event::Timespec::default()),
+                        )
+                        .is_ok_and(|_| {
+                            one[0].revents().intersects(
                                 PollFlags::IN | PollFlags::HUP | PollFlags::ERR | PollFlags::NVAL,
                             )
-                        })
-                        .map(|(i, _)| i)
-                        .collect(),
-                    Err(rustix::io::Errno::INTR) => continue,
-                    Err(_) => break,
+                        });
+                        if !more {
+                            break;
+                        }
+                    }
                 }
+                data.append(&mut eofs);
+                push_all(&shared, data);
+                for i in (0..files.len()).rev() {
+                    if done[i] {
+                        files.remove(i);
+                    }
+                }
+                got
             };
-            let mut done = vec![false; files.len()];
-            for i in ready {
-                let (stream, f) = &mut files[i];
-                let s = *stream;
-                match f.read(&mut buf) {
-                    Ok(0) => {
-                        done[i] = true;
-                        push(&shared, Event::Eof { id, stream: s });
-                    }
-                    Ok(n) => push(
-                        &shared,
-                        Event::Data {
-                            id,
-                            stream: s,
-                            bytes: buf[..n].to_vec(),
-                        },
-                    ),
-                    Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-                    Err(_) => {
-                        done[i] = true;
-                        push(&shared, Event::Eof { id, stream: s });
-                    }
-                }
+        let poll = |files: &Vec<(u8, File)>, stop: Option<&OwnedFd>, timeout| {
+            let mut fds: Vec<PollFd<'_>> = files
+                .iter()
+                .map(|(_, f)| PollFd::new(f, PollFlags::IN))
+                .collect();
+            if let Some(x) = stop {
+                fds.push(PollFd::new(x, PollFlags::IN));
             }
-            for i in (0..files.len()).rev() {
-                if done[i] {
+            rustix::event::poll(&mut fds, timeout).map(|_| {
+                fds.iter()
+                    .map(|p| {
+                        p.revents().intersects(
+                            PollFlags::IN | PollFlags::HUP | PollFlags::ERR | PollFlags::NVAL,
+                        )
+                    })
+                    .collect::<Vec<bool>>()
+            })
+        };
+        let zero = rustix::event::Timespec::default();
+        let mut flushed = [0usize; 2];
+        while !files.is_empty() {
+            let ready = match poll(&files, Some(&exited), None) {
+                Ok(r) => r,
+                Err(rustix::io::Errno::INTR) => continue,
+                Err(_) => return,
+            };
+            let stop = ready[files.len()];
+            let ready = (0..files.len()).filter(|&i| ready[i]).collect();
+            read_ready(&mut files, ready, &mut flushed);
+            if stop {
+                break;
+            }
+        }
+        flushed = [0; 2];
+        // `flush_stream`: no more than the system buffer size of the socket after the exit (`uv_recv_buffer_size`,
+        // `ARENA_BLOCK_SIZE` when it fails); a pty master has no limit.
+        let mut max = [0usize; 2];
+        for (s, f) in &files {
+            max[usize::from(*s)] = rustix::net::sockopt::socket_recv_buffer_size(f).unwrap_or(4096);
+        }
+        push(&shared, Event::Flush);
+        // `flush_stream`: stdout, then stderr, until a poll brings nothing new.
+        for s in 0..2u8 {
+            loop {
+                if !files.iter().any(|(x, _)| *x == s) {
+                    break;
+                }
+                if !pty && flushed[usize::from(s)] >= max[usize::from(s)] {
+                    break;
+                }
+                let ready = match poll(&files, None, Some(&zero)) {
+                    Ok(r) => r,
+                    Err(rustix::io::Errno::INTR) => continue,
+                    Err(_) => return,
+                };
+                let before = flushed[usize::from(s)];
+                let ready = (0..files.len()).filter(|&k| ready[k]).collect();
+                read_ready(&mut files, ready, &mut flushed);
+                if let Some(i) = files.iter().position(|(x, _)| *x == s)
+                    && flushed[usize::from(s)] == before
+                {
                     files.remove(i);
+                    push(&shared, Event::Eof { id, stream: s });
+                    break;
                 }
             }
         }
@@ -844,6 +926,8 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
     let width = if width > 0 { width as u16 } else { 80 };
     let height = if height > 0 { height as u16 } else { 24 };
 
+    // The parent's ends of the socket pairs of stdin, stdout and stderr, in that order.
+    let mut parent: Vec<OwnedFd> = Vec::new();
     let (master, slave, tty_name) = if pty {
         match open_pty(width, height) {
             Ok(x) => (Some(x.0), Some(x.1), Some(x.2)),
@@ -894,21 +978,26 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
     } else {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
-        cmd.stdin(if stdin_null {
-            Stdio::null()
-        } else {
-            Stdio::piped()
-        });
-        if out.active {
-            cmd.stdout(Stdio::piped());
-        } else {
-            cmd.stdout(Stdio::null());
-        }
-        if err.active {
-            cmd.stderr(Stdio::piped());
-        } else {
-            cmd.stderr(Stdio::null());
-        }
+        // libuv's `UV_CREATE_PIPE` is a socket pair (`uv__process_init_stdio`), not a pipe.
+        let mut pair = |want: bool| -> Stdio {
+            if !want {
+                return Stdio::null();
+            }
+            let (ours, theirs) = rustix::net::socketpair(
+                rustix::net::AddressFamily::UNIX,
+                rustix::net::SocketType::STREAM,
+                rustix::net::SocketFlags::empty(),
+                None,
+            )
+            .expect("a socket pair");
+            let _ = fcntl_setfd(&ours, FdFlags::CLOEXEC);
+            let _ = fcntl_setfd(&theirs, FdFlags::CLOEXEC);
+            parent.push(ours);
+            Stdio::from(theirs)
+        };
+        cmd.stdin(pair(!stdin_null));
+        cmd.stdout(pair(out.active));
+        cmd.stderr(pair(err.active));
     }
     let mut child: Child = match cmd.spawn() {
         Ok(c) => c,
@@ -935,7 +1024,7 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
     let shared = Arc::clone(&e.jobs.shared);
     let stdin: Writer = Arc::new(Mutex::new(None));
     let mut stdin_closed = false;
-    let mut files: Vec<(u8, JobRead)> = Vec::new();
+    let mut files: Vec<(u8, File)> = Vec::new();
     if pty {
         let m = master.as_ref().expect("the pty master");
         if !stdin_null {
@@ -945,23 +1034,26 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
             stdin_closed = true;
         }
         let r = File::from(m.as_fd().try_clone_to_owned().expect("a dup of the master"));
-        files.push((0, JobRead::File(r)));
+        files.push((0, r));
     } else {
+        let mut parent = parent.into_iter();
         if !stdin_null {
-            if let Some(w) = child.stdin.take() {
-                *stdin.lock() = Some(Box::new(w));
-            }
+            let w = File::from(parent.next().expect("the stdin pair"));
+            *stdin.lock() = Some(Box::new(w));
         } else {
             stdin_closed = true;
         }
-        if let Some(r) = child.stdout.take() {
-            files.push((0, JobRead::Out(r)));
+        if out.active {
+            files.push((0, File::from(parent.next().expect("the stdout pair"))));
         }
-        if let Some(r) = child.stderr.take() {
-            files.push((1, JobRead::Err(r)));
+        if err.active {
+            files.push((1, File::from(parent.next().expect("the stderr pair"))));
         }
     }
-    let reader = spawn_readers(Arc::clone(&shared), id, files);
+    let (exited_r, exited_w) = rustix::pipe::pipe().expect("a pipe");
+    let _ = fcntl_setfd(&exited_r, FdFlags::CLOEXEC);
+    let _ = fcntl_setfd(&exited_w, FdFlags::CLOEXEC);
+    let reader = spawn_readers(Arc::clone(&shared), id, files, exited_r, pty);
     let shared2 = Arc::clone(&e.jobs.shared);
     std::thread::spawn(move || {
         let status = match child.wait() {
@@ -974,7 +1066,9 @@ pub(super) fn f_jobstart(e: &mut Editor, a: &[Value]) -> Value {
             ),
             Err(_) => -1,
         };
-        // The exit event comes after every byte and the EOF of the streams.
+        // `on_proc_exit` -> `proc_close_handles`: the reader flushes and closes the streams, then the
+        // exit event comes (`decref` -> `proc_close_event`).
+        let _ = rustix::io::write(&exited_w, b"x");
         let _ = reader.join();
         shared2.lock().exit_status.insert(id, status);
         push(&shared2, Event::Exit { id, status });

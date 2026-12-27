@@ -4169,3 +4169,77 @@ E20: Mark not set
 "---
 
 ['ne two'] [0, 1, 1, 0] [0, 1, 1, 0] [0, 1, 1, 0, 1]
+"---
+
+3 ['jj', 'a', 'b', 'c', 'd', 'e', 'f']
+5
+3
+"---
+
+['a', 'b', 'c', 'd']
+['a', 'b', 'c', 'd']
+"---
+
+Error in {file}:
+line    3:
+E29: No inserted text yet
+e1 E29: No inserted text yet
+line    6:
+E29: No inserted text yet
+e2 E29: No inserted text yet
+e3  ['a', 'b']
+"---
+
+3 ['a', 'b', 'c', 'd']
+1
+"---
+
+3 x321
+4 x3214
+5 x32145
+7 x3214576
+"---
+
+Error in {file}:
+line    5:
+E354: Invalid register name: '.'
+[''] jj
+line    8:
+E121: Undefined variable: nosuch
+e E121: Undefined variable: nosuch
+line   11:
+E121: Undefined variable: nosuch
+e2 E121: Undefined variable: nosuch
+"---
+
+3 ['a:let g:x = line(''.'')', '', 'b', 'c']
+3
+"---
+
+e  abc
+x  bc
+v  
+Error in {file}:
+line   11:
+E354: Invalid register name: '%'
+p E354: Invalid register name: '%' 
+b E354: Invalid register name: '%' 
+"---
+
+cdef 1 n
+f
+ghi
+['ghi', 'pqr']
+"---
+
+Xbcdef
+ n
+
+n 1
+"---
+
+one two n
+Error in {file}:
+line    6:
+E354: Invalid register name: '%'
+E354: Invalid register name: '%' one two three

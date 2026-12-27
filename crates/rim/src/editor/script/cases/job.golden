@@ -147,3 +147,23 @@ Error in {file}:
 line    2:
 E745: Using a List as a Number -3
 w4 0 4
+"---
+
+wait [5]
+o [['out', ['hi', ''], 'stdout'], ['err', ['e', ''], 'stderr'], ['out', [''], 'stdout'], ['err', [''], 'stderr'], ['exit', 5, 'exit']]
+o2 [['out', ['hi', ''], 'stdout'], ['err', ['e', ''], 'stderr'], ['out', [''], 'stdout'], ['err', [''], 'stderr'], ['exit', 5, 'exit']]
+info {}
+"---
+
+wait [0]
+o [['out', ['a', 'b'], 'stdout'], ['out', [''], 'stderr'], ['exit', 0, 'exit']]
+wait2 [0]
+wait3 [-3]
+"---
+
+wait [0]
+o [['out', ['hi'], 'stdout'], ['exit', 0, 'exit']]
+"---
+
+wait [1]
+o [['exit', 1]]

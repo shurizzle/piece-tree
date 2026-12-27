@@ -4039,7 +4039,7 @@ impl Editor {
         };
         // `"=`: the expression is typed now, the command that uses its value follows.
         if c == '=' && parse::reg_pending(&self.pending) {
-            return self.start_expr(cmdline::ExprFrom::Normal);
+            return self.start_expr(cmdline::ExprFrom::Normal(None));
         }
         // `nv_at`: `@=` reads the expression first (`get_expr_register`).
         if c == '=' && mem::replace(&mut self.at_expr, 0) != 2 && {
@@ -4048,7 +4048,7 @@ impl Editor {
             matches!(parse(&p), Parse::Cmd(cmd) if cmd.key == '@' && cmd.arg == Some('='))
         } {
             self.at_expr = 1;
-            return self.start_expr(cmdline::ExprFrom::Normal);
+            return self.start_expr(cmdline::ExprFrom::Normal(None));
         }
         self.pending.push(c);
         let mut parsed = parse(&self.pending);
@@ -5047,62 +5047,97 @@ impl Editor {
         }
     }
 
+    /// `do_execreg` of `@{r}` without `:`: the keys of the register and whether they are remapped; `None` when it fails.
+    fn execreg_keys(&mut self, r: char) -> Option<(Vec<KeyEvent>, bool)> {
+        match r {
+            // The last command line, its control chars escaped with Ctrl+V, typed after a `:` and before an Enter, never remapped
+            // (`put_in_typebuf` with `esc` and `colon`).
+            ':' => {
+                let Some(line) = self.last_cmdline().map(str::to_string) else {
+                    self.error("E30: No previous command line");
+                    return None;
+                };
+                // The line containing `@:` is not kept.
+                self.new_last_cmdline = None;
+                // In Visual mode `'<,'>` is put in front of the command line: not twice.
+                let line = match line.strip_prefix("'<,'>") {
+                    Some(rest) if matches!(self.mode, Mode::Visual(_)) => rest.to_string(),
+                    _ => line,
+                };
+                let mut esc = String::from(":");
+                for c in line.chars() {
+                    if ('\x01'..='\x1f').contains(&c) {
+                        esc.push('\x16');
+                    }
+                    esc.push(c);
+                }
+                esc.push('\r');
+                Some((parse::text_keys(&esc), true))
+            }
+            // `get_expr_line`, never remapped (`put_in_typebuf` with `esc`).
+            '=' => self.reg('=').map(|reg| (parse::text_keys(&reg.text), true)),
+            // `get_last_insert_save`, remapped (`put_in_typebuf` without `esc`).
+            '.' => match self.last_insert.clone() {
+                Some(text) => Some((parse::text_keys(&text), false)),
+                None => {
+                    self.error("E29: No inserted text yet");
+                    None
+                }
+            },
+            r => self.reg(r).map(|reg| (parse::text_keys(&reg.text), false)),
+        }
+    }
+
     fn play_macro(&mut self, r: char, n: usize) {
         let seq = self.msgs.seq;
-        // `do_execreg` of `:`: the last command line, its control chars escaped with Ctrl+V, typed after a `:` and before an Enter,
-        // never remapped (`put_in_typebuf` with `esc` and `colon`).
-        let colon = if r == ':' {
-            let Some(line) = self.last_cmdline().map(str::to_string) else {
-                self.error("E30: No previous command line");
+        // `do_execreg`: `%` and `#` are not executed.
+        if matches!(r, '%' | '#') {
+            self.error(format!("E354: Invalid register name: '{r}'"));
+            return;
+        }
+        // `execreg_lastc`: what `@@` repeats, also when it fails.
+        self.last_macro = Some(r);
+        // The black hole register stuffs nothing.
+        if r == '_' {
+            return;
+        }
+        // `nv_at`: `do_execreg` once per count, each in front of the typeahead (the last one runs first); a failure flushes
+        // the ones before it (`clearopbeep`).
+        let mut runs = Vec::with_capacity(n);
+        let mut noremap = false;
+        for _ in 0..n {
+            let Some((keys, nr)) = self.execreg_keys(r) else {
+                if self.msgs.seq == seq {
+                    self.beep_flush();
+                }
                 return;
             };
-            // The line containing `@:` is not kept.
-            self.new_last_cmdline = None;
-            // In Visual mode `'<,'>` is put in front of the command line: not twice.
-            let line = match line.strip_prefix("'<,'>") {
-                Some(rest) if matches!(self.mode, Mode::Visual(_)) => rest.to_string(),
-                _ => line,
-            };
-            let mut esc = String::from(":");
-            for c in line.chars() {
-                if ('\x01'..='\x1f').contains(&c) {
-                    esc.push('\x16');
-                }
-                esc.push(c);
-            }
-            esc.push('\r');
-            Some(parse::text_keys(&esc))
-        } else {
-            None
-        };
-        let noremap = colon.is_some();
-        let Some(keys) = colon.or_else(|| self.reg(r).map(|reg| parse::text_keys(&reg.text)))
-        else {
-            if self.msgs.seq == seq {
-                // `nv_at`: `do_execreg` fails: `clearopbeep`.
-                self.beep_flush();
-            }
-            return;
-        };
+            noremap = nr;
+            runs.push(keys);
+        }
         if self.macro_depth >= MAX_MACRO_DEPTH {
             self.macro_abort = true;
             return;
         }
-        self.last_macro = Some(r);
         self.macro_depth += 1;
         // `do_execreg`: what `reg_executing()` gives until the keys of the register are used up.
-        let outer_reg = self.reg_executing.replace(r);
+        // Only a named register sets `reg_executing`.
+        let outer_reg = if matches!(r, ':' | '=' | '.') {
+            self.reg_executing
+        } else {
+            self.reg_executing.replace(r)
+        };
         let outer_rest = mem::take(&mut self.rest);
         // What waits in the typeahead comes after the keys of the register.
         let saved = self.tb_save(mapping::Remap::Yes);
-        'outer: for _ in 0..n {
+        'outer: for keys in runs.iter().rev() {
             if self.has_maps() {
                 // The keys of the register go through the mappings, with the ones that wait after them.
                 let outer = self.input_remap;
                 if noremap {
                     self.input_remap = mapping::Remap::None;
                 }
-                self.feed_keys(&keys, false, false);
+                self.feed_keys(keys, false, false);
                 self.input_remap = outer;
                 if self.macro_abort {
                     break 'outer;
@@ -7060,6 +7095,10 @@ impl Editor {
             c
         };
         if parse::reg_pending(&self.pending) {
+            // `nv_regname`: `"=` reads the expression now (`get_expr_register`), Visual mode goes on after it.
+            if c == '=' {
+                return self.start_expr(cmdline::ExprFrom::Normal(None));
+            }
             if valid_reg(c) {
                 self.pending.push(c);
             } else {
@@ -7148,6 +7187,15 @@ impl Editor {
             self.cur_reg = reg;
             self.visual_op(c, kind, n);
         } else {
+            // `nv_at`: `@=` reads the expression first (`get_expr_register`).
+            if c == '=' && mem::replace(&mut self.at_expr, 0) != 2 && {
+                let mut p = self.pending.clone();
+                p.push('=');
+                matches!(parse(&p), Parse::Cmd(cmd) if cmd.key == '@' && cmd.arg == Some('='))
+            } {
+                self.at_expr = 1;
+                return self.start_expr(cmdline::ExprFrom::Normal(None));
+            }
             self.pending.push(c);
             let parsed = parse(&self.pending);
             if parsed == Parse::Incomplete {
@@ -7162,7 +7210,18 @@ impl Editor {
                 && cmd.op.is_none()
             {
                 self.set_vcount(cmd.count);
-                if matches!(cmd.key, G_NEXT | G_PREV) {
+                if cmd.key == '@' {
+                    // `nv_at` in Visual mode: the keys of the register run with the area still selected.
+                    let n = cmd.count.unwrap_or(1);
+                    match cmd.arg {
+                        Some('@') => match self.last_macro {
+                            Some(r) => self.play_macro(r, n),
+                            None => self.error("E748: No previously used register"),
+                        },
+                        Some(r) => self.play_macro(r, n),
+                        None => {}
+                    }
+                } else if matches!(cmd.key, G_NEXT | G_PREV) {
                     self.select_match(None, cmd.key == G_NEXT, cmd.count.unwrap_or(1));
                 } else if matches!(cmd.key, G_SELECT_CHAR | G_SELECT_LINE | G_SELECT_BLOCK) {
                     // `gh`, `gH` and `g CTRL-H` in Visual mode: `v`, `V` or `CTRL-V` that goes to Select mode (`nv_visual`: `VIsual_select = cap->arg`).
