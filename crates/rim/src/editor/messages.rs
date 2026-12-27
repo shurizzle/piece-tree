@@ -1075,7 +1075,12 @@ impl Editor {
     }
 
     pub(super) fn info(&mut self, text: impl Into<String>) {
-        let text = self.msg_strtrunc(text.into());
+        let text = text.into();
+        // `msg_attr_keep`: `v:statusmsg` gets the whole message (before `msg_strtrunc`), unless `:filter` drops it.
+        if !self.message_filtered(&text) {
+            self.set_vv("statusmsg", &text);
+        }
+        let text = self.msg_strtrunc(text);
         self.info_whole(text);
     }
 

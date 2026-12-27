@@ -2418,7 +2418,7 @@ fn for_end(e: &mut Editor, arg: &str) -> End {
 
 /// `do_sub`: `/pat/rep/flags count` and what follows; with no pattern, the flags and count of the
 /// previous substitute.
-fn sub_end(long: &str, arg: &str) -> End {
+fn sub_end(long: &str, arg: &str, magic: bool) -> End {
     let b = arg.as_bytes();
     let mut p = 0;
     // `:s` takes a pattern unless the arg starts with a flag, a digit, `|` or `"`.
@@ -2438,7 +2438,7 @@ fn sub_end(long: &str, arg: &str) -> End {
             }
             p = 2;
         } else {
-            p = skip_regexp(arg, 1, delim);
+            p = skip_regexp_magic(arg, 1, delim, magic);
             if b.get(p) == Some(&delim) {
                 p += 1;
             }
@@ -2516,7 +2516,7 @@ pub(super) fn own_end(e: &mut Editor, long: &str, arg: &str) -> Option<End> {
             Err(next) => (arg.to_string(), next),
         },
         "for" => for_end(e, arg),
-        "substitute" | "&" | "&&" | "~" => sub_end(long, arg),
+        "substitute" | "&" | "&&" | "~" => sub_end(long, arg, e.buf.opts.magic),
         "sort" => sort_end(arg),
         // `ex_match`: the pattern may hold a `|`; `find_nextcmd` after it.
         "match" => {

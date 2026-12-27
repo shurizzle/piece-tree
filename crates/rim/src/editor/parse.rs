@@ -385,6 +385,16 @@ pub(super) fn prefix(
     }
 }
 
+/// `nv_tilde` with 'tildeop': a `~` after the counts and the register is the operator `g~` (`nv_operator`).
+pub(super) fn tilde_op(s: &str) -> std::borrow::Cow<'_, str> {
+    let mut it = s.chars().peekable();
+    if prefix(&mut it, &mut None).is_ok() && it.peek() == Some(&'~') {
+        let at = s.len() - it.collect::<String>().len();
+        return format!("{}g{}", &s[..at], &s[at..]).into();
+    }
+    s.into()
+}
+
 /// The keys are only counts and registers, the last register complete (`2"a3`, not `2"`).
 pub(super) fn only_prefix(s: &str) -> bool {
     let mut it = s.chars().peekable();
@@ -737,6 +747,19 @@ mod tests {
             force: None,
             opcount: None,
         })
+    }
+
+    #[cfg_attr(
+        miri,
+        ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+    )]
+    #[test]
+    fn tildeop_makes_tilde_an_operator() {
+        assert_eq!(tilde_op("~"), "g~");
+        assert_eq!(tilde_op("3\"a2~w"), "3\"a2g~w");
+        assert_eq!(tilde_op("g~"), "g~");
+        assert_eq!(tilde_op("d~"), "d~");
+        assert_eq!(tilde_op("\""), "\"");
     }
 
     #[cfg_attr(

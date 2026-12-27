@@ -231,6 +231,8 @@ pub(super) struct Options {
     pub tagrelative: bool,
     pub tagstack: bool,
     pub showfulltag: bool,
+    /// Where `flag` puts the value of a hidden flag (`HIDDEN`), its default each time it is asked for.
+    hidden_flag: bool,
     /// `'tagfunc'` (buffer): the function that finds the tags; `tfu_cb` its Funcref (`b_tfu_cb`) as `cfu_cb`.
     pub tagfunc: String,
     pub tfu_cb: OptCb,
@@ -282,6 +284,11 @@ pub(super) struct Options {
     pub indentkeys: String,
     /// `'autoindent'` (buffer): a new line starts with the indent of the line it comes from.
     pub autoindent: bool,
+    /// `'smartindent'`, `'copyindent'`, `'preserveindent'` (buffer): `do_si`, the indent of `open_line` copied from the line
+    /// above, `set_indent` keeping the existing indent.
+    pub smartindent: bool,
+    pub copyindent: bool,
+    pub preserveindent: bool,
     /// `'cindent'`, `'cinkeys'`, `'cinoptions'`, `'cinwords'`, `'cinscopedecls'` (buffer): the C indenting options.
     pub cindent: bool,
     pub cinkeys: String,
@@ -349,6 +356,12 @@ pub(super) struct Options {
     pub incsearch: bool,
     /// 'wrapscan': a search goes on at the other end of the text.
     pub wrapscan: bool,
+    /// `'gdefault'`, `'joinspaces'`, `'tildeop'`, `'shiftround'`, `'magic'` (global).
+    pub gdefault: bool,
+    pub joinspaces: bool,
+    pub tildeop: bool,
+    pub shiftround: bool,
+    pub magic: bool,
     /// Lines kept above and below the cursor when scrolling.
     pub scrolloff: usize,
     /// `'scrolloffpad'`: with 'scrolloff', the cursor can stay in the middle at the end of the file (`use_scrolloffpad`).
@@ -681,6 +694,9 @@ impl Default for Options {
             indentexpr_insecure: false,
             indentkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
             autoindent: true,
+            smartindent: false,
+            copyindent: false,
+            preserveindent: false,
             cindent: false,
             cinkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
             cinoptions: String::new(),
@@ -736,6 +752,7 @@ impl Default for Options {
             tagrelative: true,
             tagstack: true,
             showfulltag: false,
+            hidden_flag: false,
             tagfunc: String::new(),
             tfu_cb: OptCb::default(),
             complete: ".,w,b,u,t".into(),
@@ -770,6 +787,11 @@ impl Default for Options {
             hlsearch: true,
             incsearch: true,
             wrapscan: true,
+            gdefault: false,
+            joinspaces: false,
+            tildeop: false,
+            shiftround: false,
+            magic: true,
             scrolloff: 0,
             scrolloffpad: 0,
             sidescrolloff: 0,
@@ -1047,6 +1069,9 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("indentexpr", Some("inde"), false),
     ("indentkeys", Some("indk"), false),
     ("autoindent", Some("ai"), true),
+    ("smartindent", Some("si"), true),
+    ("copyindent", Some("ci"), true),
+    ("preserveindent", Some("pi"), true),
     ("cindent", Some("cin"), true),
     ("cinkeys", Some("cink"), false),
     ("cinoptions", Some("cino"), false),
@@ -1089,6 +1114,26 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("tagrelative", Some("tr"), true),
     ("tagstack", Some("tgst"), true),
     ("showfulltag", Some("sft"), true),
+    ("aleph", Some("al"), false),
+    ("browsedir", Some("bsdir"), false),
+    ("compatible", Some("cp"), true),
+    ("edcompatible", Some("ed"), true),
+    ("guioptions", Some("go"), false),
+    ("guitablabel", Some("gtl"), false),
+    ("guitabtooltip", Some("gtt"), false),
+    ("hkmap", Some("hk"), true),
+    ("hkmapp", Some("hkp"), true),
+    ("imcmdline", Some("imc"), true),
+    ("imdisable", Some("imd"), true),
+    ("insertmode", Some("im"), true),
+    ("isprint", Some("isp"), false),
+    ("mouseshape", Some("mouses"), false),
+    ("opendevice", Some("odev"), true),
+    ("pastetoggle", Some("pt"), false),
+    ("prompt", None, true),
+    ("remap", None, true),
+    ("termencoding", Some("tenc"), false),
+    ("terse", None, true),
     ("tagfunc", Some("tfu"), false),
     ("infercase", Some("inf"), true),
     ("follow", None, true),
@@ -1112,6 +1157,11 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("hlsearch", Some("hls"), true),
     ("incsearch", Some("is"), true),
     ("wrapscan", Some("ws"), true),
+    ("gdefault", Some("gd"), true),
+    ("joinspaces", Some("js"), true),
+    ("tildeop", Some("top"), true),
+    ("shiftround", Some("sr"), true),
+    ("magic", None, true),
     ("scrolloff", Some("so"), false),
     ("scrolloffpad", Some("sop"), false),
     ("sidescrolloff", Some("siso"), false),
@@ -1475,6 +1525,19 @@ impl Options {
         to.shortmess = self.shortmess.clone();
         to.cpoptions = self.cpoptions.clone();
         to.smarttab = self.smarttab;
+        (
+            to.gdefault,
+            to.joinspaces,
+            to.tildeop,
+            to.shiftround,
+            to.magic,
+        ) = (
+            self.gdefault,
+            self.joinspaces,
+            self.tildeop,
+            self.shiftround,
+            self.magic,
+        );
         to.startofline = self.startofline;
         to.hidden = self.hidden;
         (
@@ -1918,13 +1981,27 @@ impl Options {
 
     /// `shift_line`: the indent a line of `cols` cells gets from `amount` shifts to the right or left. 'shiftwidth' is the
     /// size of a shift, else 'tabstop', or the stops of 'vartabstop' when there is a list (`get_new_vts_indent`).
-    pub fn shift_indent(&self, cols: usize, right: bool, amount: usize) -> usize {
+    pub fn shift_indent(&self, cols: usize, right: bool, amount: usize, round: bool) -> usize {
         if self.shiftwidth != 0 || self.vts_array.is_empty() {
-            let sw = self.sw() * amount;
+            let sw = self.sw();
+            if round {
+                // `get_new_sw_indent`: extra spaces are removed first.
+                let (i, j) = (cols / sw, cols % sw);
+                let amount = if j != 0 && !right {
+                    amount.saturating_sub(1)
+                } else {
+                    amount
+                };
+                return if right {
+                    i + amount
+                } else {
+                    i.saturating_sub(amount)
+                } * sw;
+            }
             return if right {
-                cols + sw
+                cols + sw * amount
             } else {
-                cols.saturating_sub(sw)
+                cols.saturating_sub(sw * amount)
             };
         }
         let stops = &self.vts_array;
@@ -1951,6 +2028,16 @@ impl Options {
         stop_col -= width;
         at -= 1;
         let offset = cols - stop_col;
+        if round {
+            // `get_new_vts_indent`: a negative index sums nothing.
+            return if right {
+                sum(at + amount)
+            } else if offset == 0 {
+                sum(at.saturating_sub(amount))
+            } else {
+                sum((at + 1).saturating_sub(amount))
+            };
+        }
         if right {
             sum(at + amount) + offset
         } else if amount > at {
@@ -1977,6 +2064,45 @@ impl Options {
             let (tabs, spaces) = self.tabs_plain().fromto(0, width);
             format!("{}{}", "\t".repeat(tabs), " ".repeat(spaces))
         }
+    }
+
+    /// `set_indent` without `SIN_INSERT`: the blanks that replace the leading blanks `old` of a line for an indent of `size` cells.
+    /// With 'preserveindent' the old ones are kept as far as they fit, then a Tab (without 'expandtab') and the rest.
+    pub fn indent_from(&self, old: &str, size: usize) -> String {
+        if !self.preserveindent {
+            return self.indent(size);
+        }
+        self.copy_indent(size, old)
+    }
+
+    /// `copy_indent`: an indent of `size` cells that starts with the blanks `src` starts with, as far as they fit, then Tabs
+    /// (without 'expandtab') and spaces ('copyindent', and `set_indent` with 'preserveindent').
+    pub fn copy_indent(&self, size: usize, src: &str) -> String {
+        let tabs = self.tabs_plain();
+        let (mut out, mut todo, mut done) = (String::new(), size, 0);
+        for c in src.chars().take_while(|&c| c == ' ' || c == '\t') {
+            if todo == 0 {
+                break;
+            }
+            let pad = if c == '\t' { tabs.pad(done) } else { 1 };
+            // Stop if this tab will overshoot the target.
+            if todo < pad {
+                break;
+            }
+            todo -= pad;
+            done += pad;
+            out.push(c);
+        }
+        if !self.expandtab {
+            while todo >= tabs.pad(done) {
+                let pad = tabs.pad(done);
+                out.push('\t');
+                todo -= pad;
+                done += pad;
+            }
+        }
+        out.extend(std::iter::repeat_n(' ', todo));
+        out
     }
 
     /// `pat` as the regex to search: case-insensitive under `ignorecase`, unless `smartcase` and
@@ -2021,6 +2147,10 @@ impl Options {
     }
 
     fn flag(&mut self, name: &str) -> Option<&mut bool> {
+        if let Some(OptDef::Bool(b)) = hidden(name) {
+            self.hidden_flag = *b;
+            return Some(&mut self.hidden_flag);
+        }
         match name {
             "number" => Some(&mut self.number),
             "relativenumber" => Some(&mut self.relativenumber),
@@ -2042,6 +2172,9 @@ impl Options {
             "foldenable" => Some(&mut self.fold.enable),
             "expandtab" => Some(&mut self.expandtab),
             "autoindent" => Some(&mut self.autoindent),
+            "smartindent" => Some(&mut self.smartindent),
+            "copyindent" => Some(&mut self.copyindent),
+            "preserveindent" => Some(&mut self.preserveindent),
             "cindent" => Some(&mut self.cindent),
             "infercase" => Some(&mut self.infercase),
             "follow" => Some(&mut self.follow),
@@ -2073,6 +2206,11 @@ impl Options {
             "hlsearch" => Some(&mut self.hlsearch),
             "incsearch" => Some(&mut self.incsearch),
             "wrapscan" => Some(&mut self.wrapscan),
+            "gdefault" => Some(&mut self.gdefault),
+            "joinspaces" => Some(&mut self.joinspaces),
+            "tildeop" => Some(&mut self.tildeop),
+            "shiftround" => Some(&mut self.shiftround),
+            "magic" => Some(&mut self.magic),
             "termguicolors" => Some(&mut self.termguicolors),
             "showmode" => Some(&mut self.showmode),
             "showmatch" => Some(&mut self.showmatch),
@@ -2100,6 +2238,12 @@ impl Options {
     /// `name=value` as `:set name?` shows it (effective colors included).
     pub(super) fn show(&self, name: &str) -> String {
         let on = |b: bool, n: &str| if b { n.to_string() } else { format!("no{n}") };
+        match hidden(name) {
+            Some(OptDef::Bool(b)) => return on(*b, name),
+            Some(OptDef::Num(n)) => return format!("{name}={n}"),
+            Some(OptDef::Str(v)) => return format!("{name}={v}"),
+            _ => {}
+        }
         match name {
             "number" => on(self.number, name),
             "relativenumber" => on(self.relativenumber, name),
@@ -2204,6 +2348,11 @@ impl Options {
             "hlsearch" => on(self.hlsearch, name),
             "incsearch" => on(self.incsearch, name),
             "wrapscan" => on(self.wrapscan, name),
+            "gdefault" => on(self.gdefault, name),
+            "joinspaces" => on(self.joinspaces, name),
+            "tildeop" => on(self.tildeop, name),
+            "shiftround" => on(self.shiftround, name),
+            "magic" => on(self.magic, name),
             "termguicolors" => on(self.termguicolors, name),
             "showmode" => on(self.showmode, name),
             "showmatch" => on(self.showmatch, name),
@@ -2284,6 +2433,9 @@ impl Options {
             "indentexpr" => format!("indentexpr={}", self.indentexpr),
             "indentkeys" => format!("indentkeys={}", self.indentkeys),
             "autoindent" => on(self.autoindent, name),
+            "smartindent" => on(self.smartindent, name),
+            "copyindent" => on(self.copyindent, name),
+            "preserveindent" => on(self.preserveindent, name),
             "cindent" => on(self.cindent, name),
             "cinkeys" => format!("cinkeys={}", self.cinkeys),
             "cinoptions" => format!("cinoptions={}", self.cinoptions),
@@ -2388,6 +2540,14 @@ impl Options {
         value: &str,
     ) -> Result<(), Cow<'static, str>> {
         let invalid = || Cow::Borrowed("E474: Invalid argument");
+        // `set_option`: an immutable option takes only the value it has.
+        if hidden(name).is_some() {
+            return if self.show(name).split_once('=').map(|x| x.1) == Some(value) {
+                Ok(())
+            } else {
+                Err(E_UNSUPPORTED.into())
+            };
+        }
         match name {
             "tabstop" => self.tabstop = value.parse().map_err(|_| invalid())?,
             "vartabstop" | "varsofttabstop" => {
@@ -2767,15 +2927,17 @@ impl Options {
             "diffexpr" => self.diffexpr = value.to_string(),
             "patchexpr" => self.patchexpr = value.to_string(),
             // `did_set_diffanchors`: `parse_diffanchors(check_only)` refuses what are not addresses (they are looked for by the diff).
-            "diffanchors" => match super::diff::check_diffanchors(value, self.addr_lines) {
-                Ok(()) => self.diffanchors = value.to_string(),
-                Err(m) => {
-                    if let Some(m) = m {
-                        self.first_error.get_or_insert(m);
+            "diffanchors" => {
+                match super::diff::check_diffanchors(value, self.addr_lines, self.magic) {
+                    Ok(()) => self.diffanchors = value.to_string(),
+                    Err(m) => {
+                        if let Some(m) = m {
+                            self.first_error.get_or_insert(m);
+                        }
+                        return Err(invalid());
                     }
-                    return Err(invalid());
                 }
-            },
+            }
             "switchbuf" => {
                 self.switchbuf = opt_strings_flags(
                     value,
@@ -3475,6 +3637,21 @@ impl Options {
         }
         if is_flag {
             // `:set modified!` flips what `&modified` says, `:set invmodified` the raw flag.
+            if let Some(OptDef::Bool(b)) = hidden(name) {
+                let new = if nextchar == b'!' || prefix == Prefix::Inv {
+                    !b
+                } else {
+                    prefix != Prefix::No
+                };
+                return (
+                    argp,
+                    if new == *b {
+                        Ok(())
+                    } else {
+                        Err(E_UNSUPPORTED.into())
+                    },
+                );
+            }
             let cur = if name == "modified" && nextchar == b'!' {
                 self.dirty
             } else {
@@ -3884,6 +4061,9 @@ fn has_local_value(name: &str) -> bool {
             | "indentexpr"
             | "indentkeys"
             | "autoindent"
+            | "smartindent"
+            | "copyindent"
+            | "preserveindent"
             | "cindent"
             | "cinkeys"
             | "cinoptions"
@@ -6203,6 +6383,41 @@ pub(super) struct OptInfo {
     pub allows_duplicates: bool,
     pub ty: &'static str,
     pub default: OptDef,
+}
+
+/// `e_unsupportedoption`: an immutable option set to another value.
+pub(super) const E_UNSUPPORTED: &str = "E519: Option not supported";
+
+/// The hidden options of Neovim (`is_option_hidden`: immutable, without a variable): always at their default.
+const HIDDEN: [&str; 20] = [
+    "aleph",
+    "browsedir",
+    "compatible",
+    "edcompatible",
+    "guioptions",
+    "guitablabel",
+    "guitabtooltip",
+    "hkmap",
+    "hkmapp",
+    "imcmdline",
+    "imdisable",
+    "insertmode",
+    "isprint",
+    "mouseshape",
+    "opendevice",
+    "pastetoggle",
+    "prompt",
+    "remap",
+    "termencoding",
+    "terse",
+];
+
+/// The fixed value of a hidden option (long name), None for the others.
+pub(super) fn hidden(name: &str) -> Option<&'static OptDef> {
+    HIDDEN
+        .contains(&name)
+        .then(|| find_info(name).map(|o| &o.default))
+        .flatten()
 }
 
 /// `find_option`: the metadata of an option by its long or short name.

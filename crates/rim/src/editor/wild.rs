@@ -477,12 +477,18 @@ impl Editor {
             }
             return Cand { start, items };
         }
+        // (`is_option_hidden`: never a candidate.)
         let mut names: Vec<String> = options::NAMES
             .iter()
+            .filter(|n| options::hidden(n.0).is_none())
             .map(|n| n.0.to_string())
             .chain(["fileformat"].map(String::from))
             .collect();
-        let flags: Vec<&str> = options::NAMES.iter().filter(|n| n.2).map(|n| n.0).collect();
+        let flags: Vec<&str> = options::NAMES
+            .iter()
+            .filter(|n| n.2 && options::hidden(n.0).is_none())
+            .map(|n| n.0)
+            .collect();
         for (pre, on) in [
             ("no", token.starts_with("no")),
             ("inv", token.starts_with("inv")),
@@ -573,15 +579,38 @@ impl Editor {
             });
         }
         // A buffer with no name has nothing to match a word with.
-        let names = all
+        let all = all
             .into_iter()
-            .filter(|b| token.is_empty() || b.path_name().is_some() || b.title.is_some())
-            .map(|b| b.name())
-            .collect::<Vec<_>>();
-        Cand {
-            start: word,
-            items: filter(names, token, self.fuzzy(), true, true),
+            .filter(|b| token.is_empty() || b.path_name().is_some() || b.title.is_some());
+        if self.fuzzy() {
+            let names = all.map(|b| b.name()).collect::<Vec<_>>();
+            return Cand {
+                start: word,
+                items: filter(names, token, true, true, true),
+            };
         }
+        // `ExpandBufnames`: the `addstar` pattern without its `^`, a magic regexp matched anywhere in the short name or the
+        // full one (`buflist_match` with 'fileignorecase' or 'wildignorecase').
+        let pat = super::script::cmdexpand::addstar(token, false, true);
+        let ic = cfg!(any(target_os = "macos", windows)) || self.buf.opts.wildignorecase;
+        let Some(re) = super::bufarg::vim_regex_magic(&pat[1..], ic, true) else {
+            return Cand {
+                start: word,
+                items: Vec::new(),
+            };
+        };
+        let items = all
+            .filter(|b| {
+                let full = b
+                    .path
+                    .as_ref()
+                    .map(|p| std::path::absolute(p).unwrap_or_else(|_| p.clone()));
+                re.is_match(&b.name())
+                    || full.is_some_and(|f| re.is_match(&f.display().to_string()))
+            })
+            .map(|b| b.name())
+            .collect();
+        Cand { start: word, items }
     }
 
     /// What the word before the cursor (the end of `line`) can become, or none when no command takes anything there: the list the
@@ -964,7 +993,7 @@ impl Editor {
                 let pat = if token.starts_with('/') {
                     token.to_string()
                 } else {
-                    super::script::cmdexpand::addstar(token, false)
+                    super::script::cmdexpand::addstar(token, false, false)
                 };
                 let found = self.expand_tags(kind == "tag", &pat);
                 if kind == "tag_listfiles" {

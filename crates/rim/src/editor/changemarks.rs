@@ -1359,7 +1359,10 @@ impl Editor {
                 self.mark_adjust(sl, usize::MAX, Some(ii), 0);
             } else if ed.old_len == 0
                 && inserted.starts_with('\n')
-                && (before.slice(bs..(bs + 1).min(before.len())) == "\n" || bs == before.len())
+                && (bs == before.len()
+                    // (A char of more than one byte is no line break: `bs + 1` is no boundary then.)
+                    || (before.floor_char_boundary(bs + 1) == bs + 1
+                        && before.slice(bs..bs + 1) == "\n"))
             {
                 // `appended_lines_mark(sl, i)`: lines opened below the one the cursor is on.
                 self.mark_adjust(sl + 1, usize::MAX, Some(ii), 0);

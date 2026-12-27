@@ -27,8 +27,9 @@ fn escaped(s: &str) -> String {
 }
 
 /// `addstar` for a kind that is matched with a regexp (not files): `^` in front, `*` is `.*`, `?` is `.`, `~` is literal; a
-/// backslash goes, the char after it stays (kept for `custom` and `customlist`, where it is literal).
-pub(in crate::editor) fn addstar(pat: &str, custom: bool) -> String {
+/// backslash goes, the char after it stays (kept for `custom` and `customlist`, where it is literal); for `buffers` a `.` is
+/// literal, as in a file name.
+pub(in crate::editor) fn addstar(pat: &str, custom: bool, buffers: bool) -> String {
     let mut out = String::from("^");
     let mut it = pat.chars();
     while let Some(c) = it.next() {
@@ -41,6 +42,7 @@ pub(in crate::editor) fn addstar(pat: &str, custom: bool) -> String {
             '*' => out.push_str(".*"),
             '~' => out.push_str("\\~"),
             '?' => out.push('.'),
+            '.' if buffers => out.push_str("\\."),
             c => out.push(c),
         }
     }
@@ -221,9 +223,10 @@ impl Editor {
             let re = if pat.is_empty() {
                 None
             } else {
-                Some(crate::editor::bufarg::vim_regex_ic(
-                    &addstar(pat, false),
+                Some(crate::editor::bufarg::vim_regex_magic(
+                    &addstar(pat, false, false),
                     g.ic || self.ignorecase_pat(pat),
+                    self.buf.opts.magic,
                 )?)
             };
             g.items
@@ -298,9 +301,10 @@ impl Editor {
                 let re = if pat.is_empty() {
                     None
                 } else {
-                    Some(crate::editor::bufarg::vim_regex_ic(
-                        &addstar(pat, true),
+                    Some(crate::editor::bufarg::vim_regex_magic(
+                        &addstar(pat, true, false),
                         self.ignorecase_pat(pat),
+                        self.buf.opts.magic,
                     )?)
                 };
                 let body = s.strip_suffix('\n').unwrap_or(&s);

@@ -1260,6 +1260,13 @@ impl Editor {
         // `strncmp(cmd, full, MAX(len, min)) == 0`.
         let is = |full: &str, min: usize| name.len() >= min.max(1) && full.starts_with(name);
         let mut delim_optional = false;
+        let magic = if is("smagic", 2) {
+            true
+        } else if is("snomagic", 3) {
+            false
+        } else {
+            self.buf.opts.magic
+        };
         if is("substitute", 1) || is("smagic", 1) || is("snomagic", 3) || is("vglobal", 1) {
         } else if is("sort", 3) || is("uniq", 3) {
             if b.get(p) == Some(&b'!') {
@@ -1299,7 +1306,7 @@ impl Editor {
             p += 1;
             c
         };
-        let end = super::script::cmdline::skip_regexp(&text, p, delim);
+        let end = super::script::cmdline::skip_regexp_magic(&text, p, delim, magic);
         let use_last = end == p && b.get(end) == Some(&delim);
         if end == p && !use_last {
             return None;

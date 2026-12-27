@@ -902,11 +902,10 @@ impl Editor {
                 }
                 let raw = String::from_utf8_lossy(&sub).into_owned();
                 self.sub_raw = Some((raw.clone(), ts, add));
-                let prev = std::mem::take(&mut self.sub_prev_raw);
-                let expanded = substitute::raw_tilde(&raw, &prev);
-                self.sub_prev_raw = expanded.clone();
-                let internal = substitute::raw_to_internal(&expanded);
-                self.sub_prev = internal.clone();
+                // `regtilde(sub, p_magic, false)`: only `reg_prev_sub` changes; `old_sub` is the text read.
+                let prev = std::mem::take(&mut self.sub_prev);
+                self.sub_prev = substitute::raw_tilde(&raw, &prev, self.buf.opts.magic);
+                let internal = substitute::raw_to_internal(&raw);
                 let pat = self
                     .sub_pat
                     .as_ref()

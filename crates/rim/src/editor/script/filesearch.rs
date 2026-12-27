@@ -126,7 +126,7 @@ fn with_sep(p: &str) -> String {
 
 /// `copy_option_part`: the next part of `s` up to one of `seps` (a backslash before one takes it as is), then `s` goes past
 /// it, one comma and the blanks after it.
-pub(super) fn copy_option_part(s: &mut &str, seps: &str) -> String {
+pub(in crate::editor) fn copy_option_part(s: &mut &str, seps: &str) -> String {
     let b = s.as_bytes();
     let is_sep = |c: u8| seps.as_bytes().contains(&c);
     let (mut out, mut i) = (Vec::new(), 0);

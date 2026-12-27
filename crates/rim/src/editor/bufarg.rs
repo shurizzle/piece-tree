@@ -114,10 +114,24 @@ pub(in crate::editor) fn vim_regex(pat: &str) -> Option<Regex> {
 
 /// `vim_regex` with the case ignored or not.
 pub(in crate::editor) fn vim_regex_ic(pat: &str, ic: bool) -> Option<Regex> {
+    vim_regex_magic(pat, ic, true)
+}
+
+/// `vim_regex_ic` compiled `p_magic ? RE_MAGIC : 0`: without 'magic' `.`, `*` and `[` are themselves, `\.`, `\*`, `\[` special.
+pub(in crate::editor) fn vim_regex_magic(pat: &str, ic: bool, magic: bool) -> Option<Regex> {
     let c: Vec<char> = pat.chars().collect();
     let mut out = String::new();
     let mut i = 0;
     while i < c.len() {
+        // Without 'magic' `\.`, `\*` and `\[` are what `.`, `*` and `[` are with it, and those are themselves.
+        let swap = |k: char| matches!(k, '.' | '*' | '[');
+        if !magic && c[i] == '\\' && c.get(i + 1).copied().is_some_and(swap) {
+            i += 1;
+        } else if !magic && swap(c[i]) {
+            out.push_str(&regex::escape(&c[i].to_string()));
+            i += 1;
+            continue;
+        }
         match c[i] {
             '\\' if i + 1 < c.len() => {
                 i += 1;
@@ -349,7 +363,13 @@ impl Editor {
                 }
                 let anchored = p.strip_prefix('^').filter(|_| attempt & 1 == 0);
                 let p = anchored.unwrap_or(p);
-                let Some(re) = vim_regex(p) else { return -1 };
+                let Some(re) = vim_regex_magic(
+                    p,
+                    cfg!(any(target_os = "macos", windows)),
+                    self.buf.opts.magic,
+                ) else {
+                    return -1;
+                };
                 for &(id, listed) in &ids {
                     // `buf->b_p_bl == find_listed`.
                     if listed != find_listed
@@ -504,5 +524,15 @@ mod tests {
         assert!(m("[ab]c", "bc") && !m("[ab]c", "cc") && m("[^ab]c", "cc") && m("[]a]c", "]c"));
         // A `[` without its `]`, and `^` or `$` away from the ends, are themselves.
         assert!(m("a[b", "a[b") && m("a^b", "a^b") && m("a$b", "a$b"));
+        // Without 'magic'.
+        let n = |p: &str, s: &str| vim_regex_magic(p, false, false).unwrap().is_match(s);
+        assert!(
+            n("a.b", "a.b")
+                && !n("a.b", "axb")
+                && n("a\\.b", "axb")
+                && n("a*", "a*")
+                && n("a\\*", "x")
+        );
+        assert!(n("[ab]", "[ab]") && !n("[ab]", "a") && n("\\[ab]", "a"));
     }
 }

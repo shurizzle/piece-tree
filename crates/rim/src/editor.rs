@@ -84,6 +84,7 @@ mod sentence;
 mod session;
 mod setvalues;
 mod sign;
+mod smartindent;
 mod stl;
 mod substitute;
 mod swap;
@@ -274,16 +275,25 @@ fn sorted(a: Pos, b: Pos) -> (Pos, Pos) {
     if a <= b { (a, b) } else { (b, a) }
 }
 
-fn toggle_case(s: &str) -> String {
+/// `swapchar` of `g~`, `gU`, `gu`: one char for one char, `mb_toupper`/`mb_tolower`.
+fn swap_case(s: &str, op: char) -> String {
+    use script::fuzzy::{tolower, toupper};
     s.chars()
         .map(|c| {
-            if c.is_uppercase() {
-                c.to_lowercase().collect::<String>()
+            let (u, l) = (toupper(c), tolower(c));
+            if u != c {
+                if op == OP_LOWER { c } else { u }
+            } else if l != c && op != OP_UPPER {
+                l
             } else {
-                c.to_uppercase().collect()
+                c
             }
         })
         .collect()
+}
+
+fn toggle_case(s: &str) -> String {
+    swap_case(s, OP_TOGGLE)
 }
 
 /// `g?`: ASCII letters only, as the `ROT13` macro of Neovim.
@@ -299,8 +309,8 @@ fn rot13(s: &str) -> String {
 
 fn case_fn(op: char) -> Option<fn(&str) -> String> {
     match op {
-        OP_LOWER => Some(str::to_lowercase),
-        OP_UPPER => Some(str::to_uppercase),
+        OP_LOWER => Some(|s| swap_case(s, OP_LOWER)),
+        OP_UPPER => Some(|s| swap_case(s, OP_UPPER)),
         OP_TOGGLE => Some(toggle_case),
         OP_ROT13 => Some(rot13),
         _ => None,
@@ -411,12 +421,19 @@ pub(super) fn doc_without_final_eol(mut content: String) -> Document {
 struct Confirm {
     search: Search,
     rep: String,
+    /// 'magic' when the command ran (`REGSUB_MAGIC`).
+    magic: bool,
     all: bool,
     next: usize,
     end: usize,
     n: usize,
     lines: usize,
     last_line: Option<usize>,
+    /// `subflags.do_ask`: off once `a` answered, and then the end puts the cursor at the start of the line.
+    ask: bool,
+    /// The line of the cursor after a replacement answered `y` or `l`: `do_sub` puts the cursor at its column 0 (and one line
+    /// down for each line break of the replacement); a match asked after it moves the cursor there.
+    col0: Option<usize>,
     /// Byte range of the match being asked about, drawn like a selection.
     cur: Range<usize>,
     /// `did_save` of `do_sub`: the cursor line was saved for undo.
@@ -437,13 +454,18 @@ impl Confirm {
             hay.insert(text.len(), "\n");
         }
         // (An expression is evaluated once the answer is known: the replacement is the expression then.)
-        let (m, rep) = if self.rep.starts_with(substitute::SUB_EXPR) {
-            hay.find_from(&self.search.re, self.next)
-                .map(|m| (m, self.rep.clone()))
+        let g = hay.captures_from(&self.search.re, self.next).next()?;
+        let m = g[0].clone().expect("the whole match is always there");
+        let rep = if self.rep.starts_with(substitute::SUB_EXPR) {
+            self.rep.clone()
         } else {
-            hay.replacement_at(&self.search.re, self.next, &self.rep)
+            substitute::regsub(&self.rep, self.magic, true, |i| {
+                g.get(i).cloned().flatten().map(|r| hay.slice(r))
+            })
+        };
+        if m.start > self.end {
+            return None;
         }
-        .filter(|(m, _)| m.start <= self.end)?;
         Some((m.start..m.end.min(text.len()), rep, m.end > text.len()))
     }
 }
@@ -938,8 +960,6 @@ pub struct Editor {
     last_sub_used: bool,
     /// `old_sub.sub`, its timestamp and additional data (`SubReplacementString`).
     sub_raw: Option<(String, i64, buffers::AdditionalData)>,
-    /// `reg_prev_sub` before `raw_to_internal` (the raw expanded replacement).
-    sub_prev_raw: String,
     /// Last `:s` (pattern, replacement, flags) for `&`, `:&`, `g&`.
     last_sub: Option<substitute::LastSub>,
     /// The flags of the last `:s` (`static subflags_T`).
@@ -1086,6 +1106,8 @@ pub struct Editor {
     lit_after_arrow: Option<bool>,
     /// `old_indent`: the indent `^ Ctrl+D` took away, which the next line without indent gets (`second_line_indent`).
     old_indent: Option<usize>,
+    /// `Ins.did_si`, `Ins.can_si`, `Ins.can_si_back` ('smartindent').
+    si: smartindent::Si,
     /// `vr_lines_changed`: the lines from `Insstart` on that Virtual Replace mode saved for undo.
     vr_lines_changed: usize,
     /// `inserted_space`: a space was typed and nothing since moved the cursor or backspaced a stop (Backspace then deletes it alone).
@@ -1496,7 +1518,6 @@ impl Editor {
             sub_pat: None,
             last_sub_used: false,
             sub_raw: None,
-            sub_prev_raw: String::new(),
             last_sub: None,
             sub_flags: substitute::SubFlags::default(),
             sub_prev: String::new(),
@@ -1578,6 +1599,7 @@ impl Editor {
             vr_lines_changed: 1,
             lit_after_arrow: None,
             old_indent: None,
+            si: smartindent::Si::default(),
             inserted_space: false,
             flush_typeahead: false,
             peek_key: None,
@@ -3251,7 +3273,7 @@ impl Editor {
         let count =
             ["l", "w", "("]
                 .iter()
-                .find_map(|k| match parse(&format!("{}{k}", self.pending)) {
+                .find_map(|k| match parse(&format!("{}{k}", self.npending())) {
                     Parse::Cmd(c) => Some(c.count),
                     _ => None,
                 });
@@ -3593,7 +3615,7 @@ impl Editor {
             let optrans = parse::only_prefix(&self.pending)
                 && matches!(key.code, KeyCode::Char('x' | 'X' | 'D' | 'C' | 's' | 'S'))
                 && key.modifiers.is_empty();
-            self.finish_op = optrans || parse::op_pending(&self.pending);
+            self.finish_op = optrans || parse::op_pending(&self.npending());
             self.may_trigger_modechanged();
             // `nv_optrans` stuffs `dl`, `dh`, `d$`, `c$`, `cl` or `cc`: `nv_operator` sets `v:operator`.
             if optrans && let KeyCode::Char(c) = key.code {
@@ -3604,7 +3626,7 @@ impl Editor {
                 });
             }
         }
-        let op_before = self.mode == Mode::Normal && parse::op_pending(&self.pending);
+        let op_before = self.mode == Mode::Normal && parse::op_pending(&self.npending());
         let key = if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && self.pending.is_empty()
         {
             self.keymodel(key)
@@ -3615,8 +3637,8 @@ impl Editor {
             Mode::Normal => {
                 self.normal_key(key);
                 // `nv_operator`: the key made an operator wait for its motion.
-                if !op_before && self.mode == Mode::Normal && parse::op_pending(&self.pending) {
-                    let p = &self.pending;
+                if !op_before && self.mode == Mode::Normal && parse::op_pending(&self.npending()) {
+                    let p = self.npending();
                     if let Parse::Cmd(c) = parse(&format!("{p}_"))
                         && let Some(op) = c.op
                     {
@@ -4051,7 +4073,7 @@ impl Editor {
             return self.start_expr(cmdline::ExprFrom::Normal(None));
         }
         self.pending.push(c);
-        let mut parsed = parse(&self.pending);
+        let mut parsed = parse(&self.npending());
         // `normal_get_additional_char`: the char of `r`, `f`, `F`, `t` and `T` takes the composing chars that wait in the typeahead (the alef
         // after the lam that a keymap gave).
         while let Parse::Cmd(cmd) = &parsed
@@ -4078,7 +4100,7 @@ impl Editor {
             let next = *next;
             self.tb.pop_front();
             self.pending.push(next);
-            parsed = parse(&self.pending);
+            parsed = parse(&self.npending());
         }
         if parsed == Parse::Incomplete {
             // `nv_zet` for `zf`: the operator is checked and 'foldenable' set when it starts, not when its motion is done.
@@ -4104,7 +4126,13 @@ impl Editor {
                 self.end_command();
             }
             if !self.replaying {
-                self.rec_cmd = Some((cmd.count, strip_counts(&pending), pending.chars().count()));
+                // (The redo buffer holds the operator `g~` of a 'tildeop' `~`: `.` does it again without 'tildeop'.)
+                let redo = if self.buf.opts.tildeop && self.mode == Mode::Normal {
+                    parse::tilde_op(&pending)
+                } else {
+                    std::borrow::Cow::Borrowed(pending.as_str())
+                };
+                self.rec_cmd = Some((cmd.count, strip_counts(&redo), pending.chars().count()));
                 self.redo_vis = None;
             }
             self.cur_reg = cmd.reg;
@@ -5328,19 +5356,24 @@ impl Editor {
         // `open_line`: the indent is made again (`set_indent`) with tabs and spaces as 'expandtab' says, not copied.
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let ai = self.buf.opts.autoindent;
-        let raw = self.indent_of(self.win.line);
-        let newindent = if ai {
-            self.buf.opts.indent_width(&raw)
-        } else {
-            0
-        };
         let do_comments = self.has_format_option('o');
+        let trunc_line = below && self.auto_indent.is_some();
+        let (newindent, do_si, no_si) = self.open_line_indent(
+            self.win.line,
+            &line,
+            below,
+            do_comments,
+            None,
+            trunc_line,
+            0,
+            false,
+        );
         let cino = self.cino();
         let do_cindent = self.cindent_on()
             && self.in_cinkeys(if below { 0x101 } else { 0x102 }, b' ', true, &cino);
         let after_code =
             self.buf.opts.cindent && do_cindent && below && !self.has_format_option('/');
-        let (prefix, leader_len, _) = self.comment_prefix(
+        let (prefix, leader_len, indent_len) = self.comment_prefix(
             self.win.line,
             &line,
             line.len(),
@@ -5350,7 +5383,11 @@ impl Editor {
             false,
             after_code,
         );
+        let saved_pi = self.copyindent_pi(indent_len);
         let indent = prefix;
+        if no_si {
+            self.si.did = false;
+        }
         let lines_before = self.line_count();
         self.swap_batch += 1;
         if below {
@@ -5381,12 +5418,13 @@ impl Editor {
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
         self.insert_at(graphemes::count(&indent));
-        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader.
-        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent' or 'smartindent', whatever the indent, and with a comment leader.
+        self.auto_indent = (ai || do_si || leader_len > 0).then_some(self.win.line);
         self.can_cindent = true;
         if do_cindent {
             self.do_c_expr_indent();
         }
+        self.buf.opts.preserveindent = saved_pi;
     }
 
     /// Empties the cursor line if it only holds an unused auto indent (vim).
@@ -5867,12 +5905,8 @@ impl Editor {
         let (start_off, end_pos_off) = (range.start, self.offset_of(b));
         if let Some(f) = case_fn(op) {
             let s = f(&self.buf.doc.text().slice(range.clone()));
-            // `op_tilde`: `'[` and `']` are the start and the last char (a line: all of it); the text may be the same.
-            let end = if kind == Kind::Linewise {
-                self.last_char_off(b.0)
-            } else {
-                self.range_last_char(&range, kind, end_pos_off)
-            };
+            // `op_tilde`: `'[` and `']` are the start and the last char (a line: its last byte, below).
+            let end = self.range_last_char(&range, kind, end_pos_off);
             let changed = self.buf.doc.text().slice(range.clone()) != s;
             // `op_tilde`.
             self.u_save_lines(a.0, b.0);
@@ -5880,7 +5914,11 @@ impl Editor {
             self.edit_replace(range, &s);
             // `changed_lines` only when a char changed.
             self.buf.changedtick = tick + u64::from(changed);
-            if kind == Kind::Exclusive && b.1 == 0 && b.0 > a.0 {
+            if kind == Kind::Linewise {
+                // `op_tilde`: the end of a line is its length less one, a byte that may be inside a multibyte char.
+                let len = self.buf.doc.text().line(b.0).len();
+                self.set_op_marks_bytes((a.0, 0), (b.0, len.saturating_sub(1)));
+            } else if kind == Kind::Exclusive && b.1 == 0 && b.0 > a.0 {
                 // An exclusive end at the start of a line goes back with `dec` onto the NUL of the line before.
                 let nul = self.buf.doc.text().line(b.0 - 1).len();
                 self.set_op_marks_bytes((a.0, a_byte), (b.0 - 1, nul));
@@ -6107,6 +6145,8 @@ impl Editor {
                 self.insert_at(graphemes::count(&indent));
                 // `op_delete`: `did_ai` with 'autoindent', whatever the indent.
                 self.auto_indent = ai.then_some(a.0);
+                // `op_change`: like opening a new line, do smart indent
+                self.si.can = self.may_do_si();
                 // `op_change` of a line-wise change: `fix_indent`.
                 if self.cindent_on() {
                     self.do_c_expr_indent();
@@ -6370,10 +6410,12 @@ impl Editor {
             }
             let blanks = line.len() - line.trim_start_matches([' ', '\t']).len();
             let cols = self.buf.opts.indent_width(&line[..blanks]);
-            let indent = self
-                .buf
-                .opts
-                .indent(self.buf.opts.shift_indent(cols, right, times));
+            let indent = self.buf.opts.indent_from(
+                &line[..blanks],
+                self.buf
+                    .opts
+                    .shift_indent(cols, right, times, self.buf.opts.shiftround),
+            );
             if line[..blanks] == indent {
                 continue;
             }
@@ -6452,6 +6494,15 @@ impl Editor {
         self.join(count0 - 1, spaces);
     }
 
+    /// The pending keys as `parse` reads them: with 'tildeop' a `~` of Normal mode is an operator (`nv_tilde`).
+    pub(super) fn npending(&self) -> std::borrow::Cow<'_, str> {
+        if self.buf.opts.tildeop && self.mode == Mode::Normal {
+            parse::tilde_op(&self.pending)
+        } else {
+            std::borrow::Cow::Borrowed(&self.pending)
+        }
+    }
+
     fn join(&mut self, times: usize, spaces: bool) {
         let first = self.win.line;
         // `do_join`: `changed_lines` for the joined line and `deleted_lines_mark` for the ones gone, however many.
@@ -6462,7 +6513,12 @@ impl Editor {
         let mut joined = false;
         let mut n_joined = 0;
         let lines_before = self.line_count();
-        let mut prev_end = self.buf.doc.text().line(first).chars().last();
+        // `endcurr1` and `endcurr2`: the last two chars of the text joined so far.
+        let last2 = |t: &str| {
+            let mut it = t.chars().rev();
+            (it.next(), it.next())
+        };
+        let (mut prev_end, mut prev_end2) = last2(self.buf.doc.text().line(first).as_ref());
         self.swap_batch += 1;
         // `do_join`: the folds are updated twice, by `changed_lines` of the joined line (the lines below it still there, the folds
         // not yet moved) and by `del_lines`.
@@ -6505,33 +6561,45 @@ impl Editor {
             let blanks = next.len() - trimmed.len();
             // `do_join`: a space goes between the lines unless the next one is empty or starts with `)`, the text so far is empty, or the
             // line before it (`endcurr1`: an empty one has none) ends in a Tab or a space; 'formatoptions' `M` and `B` keep it off between
-            // multibyte chars.
+            // multibyte chars. With 'joinspaces' one more follows a `.`, `?` or `!` (before a space that ends the line too).
             let ended = self
                 .buf
                 .doc
                 .text()
                 .slice(self.buf.doc.text().line_to_offset(self.win.line)..off);
-            let mut space = spaces
+            let mut cond = spaces
                 && !trimmed.is_empty()
                 && !trimmed.starts_with(')')
                 && !ended.is_empty()
-                && !matches!(prev_end, Some('\t' | ' '));
-            if space {
+                && prev_end != Some('\t');
+            if cond {
                 let (c, e) = (
                     trimmed.chars().next().map_or(0, u32::from),
                     prev_end.map_or(0, u32::from),
                 );
-                space = (!self.has_format_option('M') || (c < 0x100 && e < 0x100))
+                cond = (!self.has_format_option('M') || (c < 0x100 && e < 0x100))
                     && (!self.has_format_option('B')
                         || (c < 0x100 && !utf_eat_space(e))
                         || (e < 0x100 && !utf_eat_space(c)));
             }
-            prev_end = trimmed.chars().last();
+            let mut n_spaces = 0;
+            if cond {
+                let mut e1 = prev_end;
+                if e1 == Some(' ') {
+                    e1 = prev_end2;
+                } else {
+                    n_spaces += 1;
+                }
+                if self.buf.opts.joinspaces && matches!(e1, Some('.' | '?' | '!')) {
+                    n_spaces += 1;
+                }
+            }
+            (prev_end, prev_end2) = last2(trimmed);
             let col = self.line_chars(self.win.line);
             // One edit: `do_join` moves the marks of the second line by where its text ends up.
             self.marks_join = true;
-            self.splice_as = Some((off, 1 + blanks, usize::from(space)));
-            self.edit_replace(off..off + 1 + blanks, if space { " " } else { "" });
+            self.splice_as = Some((off, 1 + blanks, n_spaces));
+            self.edit_replace(off..off + 1 + blanks, &" ".repeat(n_spaces));
             self.splice_as = None;
             self.marks_join = false;
             self.set_col(col);
@@ -6988,7 +7056,9 @@ impl Editor {
                 } else {
                     format!(
                         "{}{}\n",
-                        self.buf.opts.indent((w + want).saturating_sub(first)),
+                        self.buf
+                            .opts
+                            .indent_from(&l[..blanks], (w + want).saturating_sub(first)),
                         &l[blanks..]
                     )
                 }
@@ -8177,6 +8247,13 @@ impl Editor {
         {
             self.auto_indent = None;
         }
+        // `Ins.did_si`, `can_si`, `can_si_back` are for the key right after `open_line`: `insertchar`, `ins_bs`, `ins_del`,
+        // `ins_shift`, `ins_tab`, `stop_insert` take them (a key of the completion: `insert_do_complete`).
+        let si = if key.code == KeyCode::Enter || self.compl_keeps_ai(key) {
+            self.si
+        } else {
+            mem::take(&mut self.si)
+        };
         if bs_like && self.auto_indent.is_some() && self.insert_pending.is_none() {
             self.bs_ai = Some(self.win.line);
         }
@@ -8503,6 +8580,8 @@ impl Editor {
             }
             KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.ins_normalchar = true;
+                // Try to perform smart-indenting.
+                self.ins_try_si(c, si);
                 // `insertchar` takes a run of printable ASCII chars from the typeahead at once (not in Replace mode): only the first
                 // of them is a key of the Insert mode loop.
                 let printable = c.is_ascii() && !c.is_ascii_control() && c != '\x7f';
@@ -9107,35 +9186,37 @@ impl Editor {
             (self.win.col, self.win.coladd) = (c, a);
         }
         let line = self.buf.doc.text().line(self.win.line).into_owned();
-        let raw: String = graphemes::iter(&line)
-            .take(self.win.col)
-            .take_while(|g| matches!(*g, " " | "\t"))
-            .collect();
-        // `open_line` makes the indent again (`set_indent`) as 'expandtab' says, it does not copy it.
         let ai = self.buf.opts.autoindent;
-        let mut newindent = if raw.is_empty() || !ai {
-            0
-        } else {
-            self.buf.opts.indent_width(&raw)
-        };
-        // for ^^D command in insert mode: the indent it took away
-        if let Some(w) = self.old_indent.take()
-            && newindent == 0
-            && ai
-        {
-            newindent = w;
-        }
-        // `open_line`: after an auto indent nothing was typed on the line (`did_ai`), so the blanks it ends with go.
-        let trunc_line = self.auto_indent == Some(self.win.line) && self.replacing.is_none();
-        self.clear_auto_indent();
         let split = graphemes::byte_of(&line, self.win.col.min(graphemes::count(&line)));
         let saved = &line[..split];
         let do_comments = self.has_format_option('r');
+        // `open_line` makes the indent again (`set_indent`) as 'expandtab' says, it does not copy it (without 'copyindent'); the
+        // indent of ^^D in Insert mode is the second line indent.
+        let second = self.old_indent.take().unwrap_or(0);
+        let first = line[split..]
+            .trim_start_matches([' ', '\t'])
+            .bytes()
+            .next()
+            .unwrap_or(0);
+        let did_ai = self.auto_indent.is_some();
+        let (newindent, do_si, no_si) = self.open_line_indent(
+            self.win.line,
+            saved,
+            true,
+            do_comments,
+            Some(first),
+            did_ai,
+            second,
+            false,
+        );
+        // `open_line`: after an auto indent nothing was typed on the line (`did_ai`), so the blanks it ends with go.
+        let trunc_line = self.auto_indent == Some(self.win.line) && self.replacing.is_none();
+        self.clear_auto_indent();
         let cino = self.cino();
         let line_white = self.linewhite(self.win.line as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent && !self.has_format_option('/');
-        let (prefix, leader_len, _) = self.comment_prefix(
+        let (prefix, leader_len, indent_len) = self.comment_prefix(
             self.win.line,
             saved,
             split,
@@ -9145,6 +9226,7 @@ impl Editor {
             true,
             after_code,
         );
+        let saved_pi = self.copyindent_pi(indent_len);
         // Strange Vi behaviour: In Replace mode, typing a NL will not delete the character under the cursor.  Only push a NUL on the
         // replace stack, nothing to put back when the NL is deleted.  `open_line`: then the blanks it deletes after the cursor,
         // preceded by a NUL.
@@ -9198,12 +9280,16 @@ impl Editor {
         }
         // `open_line`: no `U` after adding a line.
         self.u_clearline();
-        // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader.
-        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
+        // `open_line`: `did_ai` with 'autoindent' or 'smartindent', whatever the indent, and with a comment leader.
+        self.auto_indent = (ai || do_si || leader_len > 0).then_some(self.win.line);
+        if no_si {
+            self.si.did = false;
+        }
         self.can_cindent = true;
         if do_cindent {
             self.do_c_expr_indent();
         }
+        self.buf.opts.preserveindent = saved_pi;
     }
 
     /// `stop_arrow`: the first change after an arrow key starts a new insertion at the cursor. `Insstart_orig` stays
@@ -9874,14 +9960,10 @@ impl Editor {
             });
             if let Some(raw) = &s.raw_rep {
                 self.sub_raw = Some((raw.clone(), undo::now(), Default::default()));
-                // Keep the raw previous replacement for ShaDa reads (`regtilde` over raw text).
-                let prev = std::mem::take(&mut self.sub_prev_raw);
-                let expanded = substitute::raw_tilde(raw, &prev);
-                self.sub_prev_raw = expanded;
             }
         }
         let mut flags = self.sub_flags;
-        let (rest, r_flag) = flags.parse(&s.flags);
+        let (rest, r_flag) = flags.parse(&s.flags, self.buf.opts.gdefault);
         self.sub_flags = flags;
         which_last |= r_flag;
         // A count after the flags: that many lines from the last line of the range.
@@ -9964,34 +10046,15 @@ impl Editor {
                 }
             }
         };
-        // `regtilde`: `~` is the replacement before this one (`\~` is a tilde), and this one is what `~` stands for next.
-        // (Not for an expression: `\=` is evaluated as typed, and `~` stays the replacement before.)
-        let rep: String = if rep.starts_with(substitute::SUB_EXPR) {
-            rep
-        } else {
-            // Not remembered after a preview.
-            let prev = if preview {
-                self.sub_prev.clone()
-            } else {
-                std::mem::take(&mut self.sub_prev)
-            };
-            let mut out = String::new();
-            for c in rep.chars() {
-                match c {
-                    '~' => out.push_str(&prev),
-                    '\u{E000}' => out.push('~'),
-                    c => out.push(c),
-                }
-            }
-            if !preview {
-                self.sub_prev = out.clone();
-            }
-            out
-        };
         if !preview {
+            // `old_sub` keeps the replacement as typed, before `regtilde`.
+            let typed = self
+                .last_sub
+                .as_ref()
+                .map_or_else(String::new, |l| l.rep.clone());
             self.last_sub = Some(LastSub {
                 pat: pat.clone(),
-                rep: rep.clone(),
+                rep: typed,
             });
         }
         // `sub_joining_lines`: `:s/\n//` with no flag (or `g`, `l`, `p`, `#`) joins the lines of the range and the next.
@@ -10038,6 +10101,24 @@ impl Editor {
             self.set_no_hlsearch(false);
             return false;
         }
+        // `regtilde` (after `sub_joining_lines`, which leaves `reg_prev_sub`): `~` is the replacement before this one (`\~` is a
+        // tilde), and this one is what `~` stands for next.
+        // (Not for an expression: `\=` is evaluated as typed, and `~` stays the replacement before.)
+        let rep: String = if rep.starts_with(substitute::SUB_EXPR) {
+            rep
+        } else {
+            // Not remembered after a preview.
+            let prev = if preview {
+                self.sub_prev.clone()
+            } else {
+                std::mem::take(&mut self.sub_prev)
+            };
+            let out = substitute::raw_tilde(&rep, &prev, self.buf.opts.magic);
+            if !preview {
+                self.sub_prev = out.clone();
+            }
+            out
+        };
         let s = SubRun {
             all: flags.all,
             ignore_case: flags.ic,
@@ -10077,12 +10158,15 @@ impl Editor {
             self.confirm = Some(Confirm {
                 search,
                 rep: s.rep,
+                magic: self.buf.opts.magic,
                 all: s.all,
                 next: start,
                 end,
                 n: 0,
                 lines: 0,
                 last_line: None,
+                ask: true,
+                col0: None,
                 cur: 0..0,
                 did_save: false,
                 virt,
@@ -10112,6 +10196,7 @@ impl Editor {
             self.buf.opts.cmdwinheight,
             self.win.view.botline.max(1) as usize,
         );
+        let magic = self.buf.opts.magic;
         let expr = s.rep.strip_prefix(substitute::SUB_EXPR).map(str::to_string);
         // The matches of a `\=` are kept before their expressions are evaluated: the evaluation follows the end of the preview.
         let defer = preview && expr.is_some() && second_delim && !s.count;
@@ -10292,7 +10377,9 @@ impl Editor {
         } else if preview {
             // The lines of a replacement move the lines the preview looks at.
             let rep = |g: &piece_tree::Groups| {
-                let r = hay.expand_groups(&search.re, g, &s.rep);
+                let r = substitute::regsub(&s.rep, magic, true, |i| {
+                    g.get(i).cloned().flatten().map(|r| hay.slice(r))
+                });
                 let (l, takes) = cut.pending.get();
                 cut.substituted(l, takes, memchr::memchr_iter(b'\n', r.as_bytes()).count());
                 r
@@ -10304,12 +10391,19 @@ impl Editor {
             } else {
                 self.buf.doc.plan_replace_by(&search.re, rep, start, pick)
             }
-        } else if virt {
-            self.buf
-                .doc
-                .plan_replace_eol(&search.re, &s.rep, start, pick)
         } else {
-            self.buf.doc.plan_replace(&search.re, &s.rep, start, pick)
+            let rep = |g: &piece_tree::Groups| {
+                substitute::regsub(&s.rep, magic, true, |i| {
+                    g.get(i).cloned().flatten().map(|r| hay.slice(r))
+                })
+            };
+            if virt {
+                self.buf
+                    .doc
+                    .plan_replace_eol_by(&search.re, rep, start, pick)
+            } else {
+                self.buf.doc.plan_replace_by(&search.re, rep, start, pick)
+            }
         };
         // `u_save` of the first match refuses (`E21`) and `do_sub` stops there, with no `E486`.
         if !plan.edits().is_empty() && !self.buf.opts.modifiable {
@@ -10609,6 +10703,7 @@ impl Editor {
             c.rep.replace(substitute::SUB_EXPR, "\\=")
         );
         c.cur = m;
+        c.col0 = None;
         // `prompt_for_input(p, HLF_R, ..)`: the prompt of a command line, not a message (`redir_off`): what `:redir` gets is the line
         // break of the command line it starts on.
         self.capture_msg("", false);
@@ -10631,8 +10726,14 @@ impl Editor {
         self.msgs.end_questions();
         if let Some(l) = c.last_line {
             self.set_jump();
-            self.win.line = l;
-            self.set_col(self.first_non_blank(l));
+            // `do_sub`: "when interactive leave cursor on the match", the last one asked.
+            if !c.ask {
+                self.win.line = l;
+                self.set_col(self.first_non_blank(l));
+            } else if let Some(l) = c.col0 {
+                self.win.line = l;
+                self.set_col(0);
+            }
         }
         self.clamp_normal();
         // Without a report the prompt is cleared (`msg("")`, which `:redir` gets as a line break), with 'cmdheight' above 0.
@@ -10715,7 +10816,11 @@ impl Editor {
                     c.did_save = did_save;
                 }
                 self.edit(|d| d.splice(m.clone(), &rep));
-                m.start + rep.len()
+                let at = m.start + rep.len();
+                if let Some(c) = self.confirm.as_mut() {
+                    c.col0 = Some(self.buf.doc.text().offset_to_line(at));
+                }
+                at
             };
             let c = self.confirm.as_mut().expect("session is open");
             let text = self.buf.doc.text();
@@ -10743,7 +10848,9 @@ impl Editor {
             if k == 'l' {
                 return self.confirm_finish();
             }
-            if k != 'a' {
+            if k == 'a' {
+                c.ask = false;
+            } else {
                 break;
             }
         }

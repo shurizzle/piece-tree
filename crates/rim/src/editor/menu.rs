@@ -911,7 +911,7 @@ impl Editor {
             Mode::Visual(_) => 1,
             Mode::Insert => 4,
             Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => 5,
-            _ if super::parse::op_pending(&self.pending) => 3,
+            _ if super::parse::op_pending(&self.npending()) => 3,
             Mode::Normal => 0,
             _ => return None,
         })

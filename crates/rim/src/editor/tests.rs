@@ -2473,6 +2473,10 @@ fn undo_puts_the_cursor_on_the_change() {
 fn case_operators() {
     assert_eq!(text(&run("Foo Bar", "guiw")), "foo Bar");
     assert_eq!(text(&run("Foo Bar", "gUw")), "FOO Bar");
+    // `swapchar`: one char for one char; a titlecase char has an upper case, so it counts as lower case.
+    assert_eq!(text(&run("ßﬀᾳİǅẞa", "gUU")), "ẞﬀᾼİǄẞA");
+    assert_eq!(text(&run("ßﬀᾳİǅẞa", "guu")), "ßﬀᾳiǅßa");
+    assert_eq!(text(&run("ßﬀᾳİǅẞa", "g~~")), "ẞﬀᾼiǄßA");
     assert_eq!(text(&run("Foo Bar", "gUU")), "FOO BAR");
     assert_eq!(text(&run("Foo Bar", "gUgU")), "FOO BAR");
     assert_eq!(text(&run("Foo Bar", "g~~")), "fOO bAR");
@@ -3108,11 +3112,13 @@ fn substitute_lines_and_flags() {
     assert_eq!(text(&run("Ab", ":s/a/x/i\n")), "xb");
     assert_eq!(text(&run("Ab", ":s/a/x/I\n")), "Ab");
     assert_eq!(
-        text(&run("k=v", concat!(r":s/(\w)=(\w)/$2=$1/", "\n"))),
+        text(&run("k=v", concat!(r":s/(\w)=(\w)/\2=\1/", "\n"))),
         "v=k"
     );
     assert_eq!(text(&run("a,b", concat!(r":s/,/\r/", "\n"))), "a\nb");
-    assert_eq!(text(&run("ab", concat!(r":s/b/\$1/", "\n"))), "a$1");
+    assert_eq!(text(&run("ab", concat!(r":s/b/$1&/", "\n"))), "a$1b");
+    // A line opened above a line that starts with a char of two bytes.
+    assert_eq!(text(&run("éb", concat!(r":s/^/\rX/", "\n"))), "\nXéb");
     assert_eq!(text(&run("a\nb", concat!(r":%s/\n//", "\n"))), "ab");
     assert_eq!(text(&run("ab", ":s/$/!/\n")), "ab!");
     // An empty pattern reuses the last search; `:s` sets it.
@@ -7013,6 +7019,9 @@ fn expressions_evaluate_like_vim() {
         ("len([1,2])", "2"),
         ("toupper('aé')", "AÉ"),
         ("tolower('AÉ')", "aé"),
+        // `mb_toupper`/`mb_tolower` are utf8proc's simple mappings.
+        ("toupper('ßﬀᾳİǅ')", "ẞﬀᾼİǄ"),
+        ("tolower('İẞǅ')", "ißǆ"),
         ("repeat('ab',3)", "ababab"),
         ("repeat([1],2)", "1\n1"),
         ("join([1,2,3],'-')", "1-2-3"),
@@ -7054,7 +7063,7 @@ fn expressions_evaluate_like_vim() {
         ("matchstr('foo','\\d+')", ""),
         ("substitute('foo bar','o','0','g')", "f00 bar"),
         ("substitute('foo bar','o','0','')", "f0o bar"),
-        ("substitute('a b','(\\w) (\\w)','$2 $1','')", "b a"),
+        ("substitute('a b','(\\w) (\\w)','\\2 \\1','')", "b a"),
         ("trim('  x  ')", "x"),
         ("trim('xxaxx','x')", "a"),
         ("copy([1])", "1"),

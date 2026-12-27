@@ -417,6 +417,7 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("readmsg", &[]),
     ("autoindent", &[]),
     ("scrolloffpad", &[]),
+    ("moreopts", &[]),
 ];
 
 /// Cases where Neovim has a bug that rim does not copy, on purpose (docs/reference/limitations.md, "Neovim bugs not copied"): they
@@ -4763,5 +4764,15 @@ fn addsub_cases_match_neovim() {
         "addsub",
         include_str!("cases/addsub.vim"),
         include_str!("cases/addsub.golden"),
+    );
+}
+
+#[cfg_attr(miri, ignore = "reads and writes files; safe editor logic")]
+#[test]
+fn moreopts_cases_match_neovim() {
+    run(
+        "moreopts",
+        include_str!("cases/moreopts.vim"),
+        include_str!("cases/moreopts.golden"),
     );
 }

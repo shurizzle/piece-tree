@@ -58,7 +58,7 @@ impl Editor {
     fn set_indent(&mut self, width: usize) {
         let l = self.win.line;
         let old = self.indent_of(l);
-        let new = self.buf.opts.indent(width);
+        let new = self.buf.opts.indent_from(&old, width);
         if old == new {
             return;
         }
@@ -76,19 +76,10 @@ impl Editor {
         self.win.col = graphemes::col_of(&line, cur);
     }
 
-    /// `shift_line` of `change_indent`: one 'shiftwidth' more or less, rounded to it.
+    /// `shift_line` of `change_indent`: one 'shiftwidth' (or 'vartabstop' stop) more or less, rounded to it.
     fn shift_line(&mut self, left: bool) {
         let count = self.indent_width_of(self.win.line);
-        let sw = self.buf.opts.sw_value().max(1);
-        let (mut i, j) = (count / sw, count % sw);
-        // nothing to round off
-        let amount = if j != 0 && left { 0 } else { 1 };
-        if left {
-            i = i.saturating_sub(amount);
-        } else {
-            i += amount;
-        }
-        self.set_indent(i * sw);
+        self.set_indent(self.buf.opts.shift_indent(count, !left, 1, true));
     }
 
     /// `change_indent`: the indent changes, the cursor stays on the same char (or the same cell left of the text when it was in the

@@ -226,26 +226,29 @@ impl Editor {
         // typed after goes.)
         let line = self.buf.doc.text().line(self.win.line).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
-        let raw: String = line[..at]
-            .chars()
-            .take_while(|&c| c == ' ' || c == '\t')
-            .collect();
         let ai = self.buf.opts.autoindent;
-        let newindent = if raw.is_empty() || !ai {
-            0
-        } else {
-            self.buf.opts.indent_width(&raw)
-        };
+        let do_comments = self.has_format_option('r');
+        let second = self.old_indent.take().unwrap_or(0);
+        let did_ai = self.auto_indent.is_some();
+        let (newindent, do_si, no_si) = self.open_line_indent(
+            self.win.line,
+            &line[..at],
+            true,
+            do_comments,
+            None,
+            did_ai,
+            second,
+            false,
+        );
         self.clear_auto_indent();
         let l = self.win.line;
         let line = self.buf.doc.text().line(l).into_owned();
         let at = graphemes::byte_of(&line, self.win.col);
-        let do_comments = self.has_format_option('r');
         let cino = self.cino();
         let line_white = self.linewhite(l as i64);
         let do_cindent = self.cindent_on() && self.in_cinkeys(0x101, b' ', line_white, &cino);
         let after_code = self.buf.opts.cindent && do_cindent;
-        let (prefix, leader_len, _) = self.comment_prefix(
+        let (prefix, leader_len, indent_len) = self.comment_prefix(
             l,
             &line[..at],
             at,
@@ -255,6 +258,7 @@ impl Editor {
             true,
             after_code,
         );
+        let saved_pi = self.copyindent_pi(indent_len);
         // a NL replaces the rest of the line, and starts replacing the next line, so push all of the characters left on the line onto
         // the replace stack.  Call twice because BS over NL expects it.
         self.replace_push_nul();
@@ -283,12 +287,16 @@ impl Editor {
         self.edit_replace(start..start + old_next.len(), &prefix);
         self.win.col = graphemes::count(&prefix);
         // `open_line`: `did_ai` with 'autoindent', whatever the indent, and with a comment leader; `fixthisline` sets it too.
-        self.auto_indent = (ai || leader_len > 0).then_some(self.win.line);
+        self.auto_indent = (ai || do_si || leader_len > 0).then_some(self.win.line);
+        if no_si {
+            self.si.did = false;
+        }
         if do_cindent {
             let saved = self.replacing.take();
             self.do_c_expr_indent();
             self.replacing = saved;
         }
+        self.buf.opts.preserveindent = saved_pi;
         let prefix = self.buf.doc.text().line(l + 1).into_owned();
         self.edit_replace(start..start + prefix.len(), &old_next);
         self.win.col = 0;

@@ -735,6 +735,12 @@ impl Editor {
                 op.unwrap_or('=')
             ));
         }
+        // (A hidden option takes the value as it is: the operator is not applied.)
+        let op = op.filter(|_| {
+            super::options::long(name)
+                .and_then(super::options::hidden)
+                .is_none()
+        });
         let cur = self.buf.opts.lookup(name).unwrap_or(Value::Int(0));
         match kind {
             OptKind::Flag | OptKind::Number => {
@@ -805,6 +811,13 @@ impl Editor {
                         && self.buf.opts.pvw_elsewhere
                     {
                         return Ok(Some("E590: A preview window already exists".into()));
+                    }
+                    // `set_option`: an immutable option takes only the value it has.
+                    if let Some(super::options::OptDef::Bool(b)) =
+                        super::options::long(name).and_then(super::options::hidden)
+                        && (n != 0) != *b
+                    {
+                        return Ok(Some(super::options::E_UNSUPPORTED.into()));
                     }
                     self.buf.opts.set_flag(name, n != 0);
                     self.ff_out();

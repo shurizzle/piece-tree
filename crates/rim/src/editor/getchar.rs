@@ -508,7 +508,7 @@ impl Editor {
         match &self.mode {
             // The char a command waits for is not mapped, but language mappings are used for it.
             Mode::Normal if wants_char(&self.pending) => lang_insert.then_some(LANGMAP),
-            Mode::Normal if parse::op_pending(&self.pending) => Some(OP_PENDING),
+            Mode::Normal if parse::op_pending(&self.npending()) => Some(OP_PENDING),
             Mode::Normal => Some(NORMAL),
             Mode::Visual(_) if wants_char(&self.pending) || self.pending.ends_with(['i', 'a']) => {
                 lang_insert.then_some(LANGMAP)
@@ -1093,7 +1093,7 @@ impl Editor {
                 if self.mode == Mode::Normal
                     && !self.pending.is_empty()
                     && matches!(
-                        parse::parse(&format!("{}:", self.pending)),
+                        parse::parse(&format!("{}:", self.npending())),
                         parse::Parse::Cmd(c) if c.op.is_none() && c.key == ':'
                     )
                 {
@@ -1101,7 +1101,7 @@ impl Editor {
                 }
                 // `normal_cmd` sets `finish_op` before it gets the key: `mode()` is `no` while an operator waits.
                 if self.mode == Mode::Normal {
-                    self.finish_op = parse::op_pending(&self.pending);
+                    self.finish_op = parse::op_pending(&self.npending());
                 }
                 let outer = mem::replace(&mut self.mapped_exec, true);
                 let one = self.insert_one.is_some();

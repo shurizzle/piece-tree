@@ -57,7 +57,11 @@ const MAX_DIFF_ANCHORS: usize = 20;
 /// `parse_diffanchors(check_only = true)`: whether `dia` is a list of addresses, read as `get_address` skips them (no mark is looked
 /// up, no pattern searched) in the current window: `cur` is its cursor line and the line count of its buffer. The error is the
 /// message given before the `E474` of the option, if any.
-pub(super) fn check_diffanchors(dia: &str, cur: (i64, i64)) -> Result<(), Option<String>> {
+pub(super) fn check_diffanchors(
+    dia: &str,
+    cur: (i64, i64),
+    magic: bool,
+) -> Result<(), Option<String>> {
     let b = dia.as_bytes();
     let (mut p, mut i) = (0, 0);
     while i < MAX_DIFF_ANCHORS && p < b.len() {
@@ -65,7 +69,7 @@ pub(super) fn check_diffanchors(dia: &str, cur: (i64, i64)) -> Result<(), Option
         if b[p] == b',' {
             return Err(None);
         }
-        p = skip_address(dia, p, cur)?;
+        p = skip_address(dia, p, cur, magic)?;
         if p < b.len() && b[p] != b',' {
             return Err(None);
         }
@@ -88,6 +92,7 @@ fn skip_address(
     s: &str,
     mut p: usize,
     (cursor, last): (i64, i64),
+    magic: bool,
 ) -> Result<usize, Option<String>> {
     let b = s.as_bytes();
     let white = |p: &mut usize| {
@@ -124,7 +129,7 @@ fn skip_address(
             }
             Some(&d @ (b'/' | b'?')) => {
                 p += 1;
-                p = super::script::cmdline::skip_regexp(s, p, d);
+                p = super::script::cmdline::skip_regexp_magic(s, p, d, magic);
                 if b.get(p) == Some(&d) {
                     p += 1;
                 }

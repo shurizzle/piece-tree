@@ -2,7 +2,7 @@
 //! `correct_range` (`ex_docmd.c`), for the address types rim has: lines, the "other" counts of
 //! `:resize`/`:split`/`:goto`…, and the window and buffer numbers.
 
-use super::cmdline::{skip_regexp, skipwhite};
+use super::cmdline::skipwhite;
 use crate::editor::{
     Editor,
     ex::{Addr, Base, LineRange},
@@ -206,7 +206,7 @@ impl Editor {
                     if t != AddrType::Lines {
                         return Err(addr_error(t));
                     }
-                    let end = skip_regexp(text, pos, d);
+                    let end = super::cmdline::skip_regexp_magic(text, pos, d, self.buf.opts.magic);
                     let pat = text[pos..end]
                         .replace(&format!("\\{}", d as char), &(d as char).to_string());
                     pos = if b.get(end) == Some(&d) { end + 1 } else { end };

@@ -124,6 +124,31 @@ pub(super) fn field(s: &mut &str, d: char, unescape: impl Fn(char, &mut String))
     (out, false)
 }
 
+/// `skip_regexp_ex` with 'magic' of a pattern delimited by `d` (a collection may hold it); `\d` stands for `d`, other `\x`
+/// pairs are kept. Returns the pattern and whether the delimiter was found.
+pub(super) fn pattern_field(s: &mut &str, d: char, magic: bool) -> (String, bool) {
+    if !d.is_ascii() {
+        return field(s, d, keep_escape);
+    }
+    let end = super::script::cmdline::skip_regexp_magic(s, 0, d as u8, magic);
+    let mut out = String::new();
+    let mut it = s[..end].chars();
+    while let Some(c) = it.next() {
+        if c == '\\' {
+            match it.next() {
+                Some(n) if n == d => out.push(d),
+                Some(n) => keep_escape(n, &mut out),
+                None => out.push('\\'),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    let found = end < s.len();
+    *s = if found { &s[end + 1..] } else { "" };
+    (out, found)
+}
+
 fn addr(s: &mut &str) -> Result<Option<Addr>, String> {
     let base = if let Some(rest) = s.strip_prefix('.') {
         *s = rest;
@@ -1507,7 +1532,7 @@ impl Editor {
                 return true;
             }
         };
-        if let Some(s) = substitute::parse(c.range.clone(), c.name, c.arg) {
+        if let Some(s) = substitute::parse(c.range.clone(), c.name, c.arg, self.buf.opts.magic) {
             match s {
                 Ok(s) => self.substitute(s),
                 Err(e) => self.error(e),
@@ -3520,7 +3545,7 @@ impl Editor {
                 return Err("E146: Regular expressions can't be delimited by letters".into());
             }
             s = &s[d.len_utf8()..];
-            let (pat, _) = field(&mut s, d, keep_escape);
+            let (pat, _) = pattern_field(&mut s, d, self.buf.opts.magic);
             (pat, s)
         };
         let cmd = if cmd_text.is_empty() || cmd_text.starts_with('\n') {

@@ -5043,7 +5043,7 @@ impl Editor {
             Mode::Insert => super::cursor::I,
             Mode::Visual(_) if self.sel_exclusive() => super::cursor::VE,
             Mode::Visual(_) => super::cursor::V,
-            _ if super::parse::op_pending(&self.pending) => super::cursor::O,
+            _ if super::parse::op_pending(&self.npending()) => super::cursor::O,
             _ => super::cursor::N,
         };
         let line_idx = match &self.mode {

@@ -2607,23 +2607,12 @@ fn f_shellescape(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 fn strcase_save(s: &str, upper: bool) -> String {
-    s.chars()
-        .map(|c| {
-            // One char for one char, as `mb_toupper()` does: a mapping to several is left alone.
-            let mut m: Vec<char> = if upper {
-                c.to_uppercase().collect()
-            } else {
-                c.to_lowercase().collect()
-            };
-            // Vim's own tables differ from Unicode's for two chars: `İ` is `i`, and `ß` has an upper case, `ẞ`.
-            match (c, upper) {
-                ('\u{130}', false) => 'i',
-                ('\u{df}', true) => '\u{1e9e}',
-                _ if m.len() == 1 => m.remove(0),
-                _ => c,
-            }
-        })
-        .collect()
+    let f = if upper {
+        super::fuzzy::toupper
+    } else {
+        super::fuzzy::tolower
+    };
+    s.chars().map(f).collect()
 }
 
 fn strchar_common(e: &mut Editor, v: &Value, skipcc: bool) -> Value {
@@ -4012,25 +4001,22 @@ pub(super) fn substitute_str(
         }
     };
     let t = Text::from(text);
-    if flags.contains('g') {
-        let (new, _) = t.replace_all(&re, rep);
-        // Chunks go straight into the `Rc<str>` buffer: no intermediate `String`.
-        let mut out = RcString::with_capacity(new.len());
-        for c in new.chunks() {
-            out.push_str(c);
-        }
-        out.into()
-    } else {
-        match t
-            .find_from(&re, 0)
-            .and_then(|m| t.replacement_at(&re, m.start, rep))
-        {
-            Some((m, new)) => {
-                crate::rc::format(format_args!("{}{new}{}", &text[..m.start], &text[m.end..]))
-            }
-            None => text.into(),
-        }
+    // `do_string_sub`: `vim_regsub(.., REGSUB_MAGIC)` whatever 'magic' is; no `regtilde`, no line breaks.
+    let mut out = RcString::with_capacity(text.len());
+    let mut tail = 0;
+    for g in t
+        .captures_from(&re, 0)
+        .take(if flags.contains('g') { usize::MAX } else { 1 })
+    {
+        let m = g[0].clone().expect("the whole match is always there");
+        out.push_str(&text[tail..m.start]);
+        out.push_str(&crate::editor::substitute::regsub(rep, true, false, |i| {
+            g.get(i).cloned().flatten().map(|r| text[r].into())
+        }));
+        tail = m.end;
     }
+    out.push_str(&text[tail..]);
+    out.into()
 }
 
 // ---- filter(), map(), mapnew(), foreach() ----------------------------------------------------------

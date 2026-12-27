@@ -397,26 +397,11 @@ fn atoi(s: &str) -> i64 {
     d.parse().unwrap_or(0)
 }
 
-/// `utf_tolower`, `utf_toupper`: the simple mappings (a char that maps to several keeps its case).
-fn lower(c: char) -> char {
-    let mut l = c.to_lowercase();
-    match (l.next(), l.next()) {
-        (Some(x), None) => x,
-        _ => c,
-    }
-}
-
-fn upper(c: char) -> char {
-    let mut u = c.to_uppercase();
-    match (u.next(), u.next()) {
-        (Some(x), None) => x,
-        _ => c,
-    }
-}
+use super::script::fuzzy::{tolower as lower, toupper as upper};
 
 /// `mb_islower`, `mb_isupper`.
 fn is_lower(c: char) -> bool {
-    upper(c) != c || c == '\u{df}'
+    upper(c) != c
 }
 
 fn is_upper(c: char) -> bool {
@@ -2504,9 +2489,17 @@ impl Editor {
                 let p = next.trim_start_matches([' ', '\t']);
                 let e = find_word_end(p, find_word_start(p, 0, &kw), &kw);
                 if e > 0 {
-                    // (rim has no 'joinspaces': no second space after a `.`, `?` or `!`.)
-                    if !p.starts_with(')') && !word.ends_with('\t') && !word.ends_with(' ') {
-                        word.push(' ');
+                    if !p.starts_with(')') && !word.ends_with('\t') {
+                        if !word.ends_with(' ') {
+                            word.push(' ');
+                        }
+                        // 'joinspaces': a second space after a `.`, `?` or `!`.
+                        let b = word.as_bytes();
+                        if self.buf.opts.joinspaces
+                            && matches!(b.get(b.len().wrapping_sub(2)), Some(b'.' | b'?' | b'!'))
+                        {
+                            word.push(' ');
+                        }
                     }
                     word.push_str(&p[..e]);
                     s_ipos = true;
@@ -5062,6 +5055,11 @@ impl Editor {
         if !self.ins_complete(key, true) {
             self.compl.cont_status = 0;
         }
+        // (`ins_compl_start` took `did_si` and `can_si_back`.) allow smartindenting
+        self.si = super::smartindent::Si {
+            can: self.may_do_si(),
+            ..Default::default()
+        };
     }
 
     /// What `insert_execute` does before a key of Insert mode is handled: the keys that work on the completion. True when the key

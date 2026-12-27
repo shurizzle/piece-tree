@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Writes the corpus of the options ported from Neovim 0.13.0 that `:set` did not know (`moreopts`): their values, errors,
+`&opt`, `:setlocal`, `:set all` and what they change. The argument picks a batch; none writes all of them.
+
+    python3 -I tools/moreopts_cases.py > crates/rim/src/editor/script/cases/moreopts.vim
+
+Record it with `tools/vimscript_oracle.py`.
+"""
+import sys
+
+# `is_option_hidden`: immutable, without a variable.
+HIDDEN = [
+    ('aleph', 'al', 'num', '224'), ('browsedir', 'bsdir', 'str', ''), ('compatible', 'cp', 'bool', '0'),
+    ('edcompatible', 'ed', 'bool', '0'), ('guioptions', 'go', 'str', ''), ('guitablabel', 'gtl', 'str', ''),
+    ('guitabtooltip', 'gtt', 'str', ''), ('hkmap', 'hk', 'bool', '0'), ('hkmapp', 'hkp', 'bool', '0'),
+    ('imcmdline', 'imc', 'bool', '0'), ('imdisable', 'imd', 'bool', '0'), ('insertmode', 'im', 'bool', '0'),
+    ('isprint', 'isp', 'str', '@,161-255'), ('mouseshape', 'mouses', 'str', ''), ('opendevice', 'odev', 'bool', '0'),
+    ('pastetoggle', 'pt', 'str', ''), ('prompt', None, 'bool', '1'), ('remap', None, 'bool', '1'),
+    ('termencoding', 'tenc', 'str', ''), ('terse', None, 'bool', '0'),
+]
+
+
+def case(lines):
+    return '\n'.join(lines)
+
+
+def try_(cmd):
+    return f'try | {cmd} | catch | call add(g:r, v:exception) | endtry'
+
+
+def hidden():
+    out = []
+    for name, short, kind, dflt in HIDDEN:
+        n = short or name
+        if kind == 'bool':
+            other = '0' if dflt == '1' else '1'
+            cmds = [f'set {name}', f'set no{name}', f'set inv{n}', f'set {n}!', f'set {name}&', f'setlocal {n}<',
+                    f'let &{name} = {dflt}', f'let &{name} = {other}', f'let &l:{n} = {other}', f'set {name}=1']
+        elif kind == 'num':
+            cmds = [f'set {name}={dflt}', f'set {n}=225', f'set {name}+=0', f'set {name}+=1', f'set {name}&',
+                    f'let &{name} = {dflt}', f'let &{name} = 1', f'let &{name} += 1', f'set no{name}']
+        else:
+            cmds = [f'set {name}={dflt}', f'set {n}=x', f'set {name}+=', f'set {name}+=y', f'set {name}&',
+                    f"let &{name} = '{dflt}'", f"let &{name} = 'z'", f"let &{name} .= ''", f'set no{name}']
+        for c in cmds:
+            out.append(case([
+                'let g:r = []',
+                try_(c),
+                f"echo g:r execute('set {name}?') string(&{name}) string(&g:{name})",
+            ]))
+        out.append(case([
+            f"echo string(nvim_get_option_info2('{name}', {{}}))",
+            f"echo getcompletion('{name[:-1]}', 'option')",
+            f"echo execute('filter /^{name}$/ set all')",
+            f"call feedkeys(\":set {name[:-1]}\\<C-A>\\<C-B>\\\"\\<CR>\", 'tx')",
+            "echo histget(':', -1)",
+        ]))
+    out.append(case(['set noterse nocp remap aleph=224 isp=@,161-255', "echo execute('filter /^[acipr]/ set')"]))
+    return out
+
+
+def vstr(s):
+    """A Vim string in double quotes."""
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\t', '\\t') + '"'
+
+
+def edit(opts, lines, cmds, extra=()):
+    """A buffer, options, commands (Ex lines or keys typed with `feedkeys()`), then the text and the cursor."""
+    out = ['set nonu noru nosc', f"call setline(1, [{', '.join(vstr(l) for l in lines)}])", 'normal! gg0']
+    out += [o for o in opts if o]
+    for c in cmds:
+        out.append(f"silent call feedkeys(\"{c[1:]}\", 'xt')" if c.startswith('!') else c)
+    out.append("echo getline(1, '$') line('.') col('.') virtcol('.')")
+    out += list(extra)
+    return case(out)
+
+
+def gdefault():
+    out = []
+    text = ['a a a', 'b a a', 'a']
+    subs = [['s/a/x/'], ['s/a/x/g'], ['s/a/x/gg'], ['%s/a/x/'], ['%s/a/x/g'], ['s/a/x/', '&'], ['s/a/x/g', '&&'],
+            ['s/a/x/', 'normal! j&'], ['s/a/x/g', 'normal! jg&'], ['s/a/x/', '~'], ['s/a/y/g', '2&&'], ['s/a/x/i'],
+            ['s/A/x/I'], ['s/a/x/gi'], ['%s/a/x/n', 'echo v:statusmsg'], ['%s/a/x/gn', 'echo v:statusmsg'],
+            ['s/a/x/e'], ['s/a/x/&'], ['s/a/x/g', '%s//y/&'], ['call search("a")', 's//x/'], ['s/a/\\=submatch(0) . "!"/'],
+            ['s/a/x/ 2'], ['s/a/x/g 2'], ['s/a/x/r'], ['let @/ = "b"', 's/a/x/', 's/z/y/g', '~&']]
+    for gd in ['set nogd', 'set gd', 'setglobal gd']:
+        for s in subs:
+            out.append(edit([gd], text, s, ["echo &gd &g:gd"]))
+    for c in ['set gdefault?', 'set gd!', 'set invgd', 'setlocal gd', 'let &gd = 1', 'let &l:gd = 1', 'set gd&']:
+        out.append(case(['let g:r = []', try_(c), "echo g:r execute('set gd?') &gd &g:gd"]))
+    return out
+
+
+def joinspaces():
+    out = []
+    texts = [['a.', 'b'], ['a?', 'b'], ['a!', 'b'], ['a. ', 'b'], ['a.)', 'b'], ['a', ')b'], ['a.', '  b'], ['a.', ''],
+             ['a.', ')b'], ['x.', 'y.', 'z'], ['a.\t', 'b'], ['\u65e5\u3002', 'b'], ['a.', '\u65e5'], ['a,', 'b'],
+             ['a.', '\tb'], ['', 'b'], ['a .', 'b']]
+    cmds = [['!J'], ['!3J'], ['!gJ'], ['join'], ['join!'], ['%join'], ['!VjJ'], ['!VjgJ'], ['!Ji\\<Esc>'],
+            ['!gqip'], ['!J.']]
+    for js in ['set nojs', 'set js']:
+        for cpo in ['', 'set cpo+=j']:
+            for fo in ['', 'set fo+=M', 'set fo+=B']:
+                for t in texts:
+                    for c in cmds:
+                        if (cpo or fo) and c not in (['!J'], ['%join']):
+                            continue
+                        out.append(edit([js, cpo, fo], t + ['last.', 'end'], c))
+    return out
+
+
+def tildeop():
+    out = []
+    text = ['abc Def ghi', 'XyZ w\u00e9', 'last']
+    keys = ['~', '3~', '~w', '~~', '2~~', '~$', '3~l', '~iw', '~w.', '~wj.', 'v~', 'vj~', '\\<C-V>jl~', '~j', '~~.', '2~w',
+            '~w2.', '~e', '~gg', 'j~G', 'g~w', 'g~~', 'wg~iw', '~0', '$~0', 'w~b', '~fD', 'x~w', '~\\<Esc>', '"a~w',
+            'ewdw0~w', '~wb.', '~w$.', '4~']
+    for top in ['set notop', 'set top']:
+        for k in keys:
+            out.append(edit([top], text, ['!' + k], ["echo getpos(\"'[\") getpos(\"']\") &top"]))
+    for c in ['set top', 'set tildeop!', 'set top&', 'setlocal top', 'let &top = 1']:
+        out.append(case(['let g:r = []', try_(c), "echo g:r execute('set tildeop?') &top &g:top"]))
+    return out
+
+
+def shiftround():
+    out = []
+    text = ['   a', '\t  b', '      c', 'x', '', '\t\t d']
+    cmds = [['!>>'], ['!<<'], ['!3>>'], ['!>j'], ['!Vj>'], ['!V2>'], ['!jV3<'], ['>'], ['>>'], ['<'], ['%>'], ['%<<'],
+            ['!j>>.'], ['!A\\<C-T>\\<Esc>'], ['!A\\<C-D>\\<Esc>'], ['!jA\\<C-T>\\<C-T>\\<Esc>'],
+            ['!jjA\\<C-D>\\<C-D>\\<Esc>'], ['!i\\<C-T>\\<Esc>'], ['!jjjA0\\<C-D>\\<Esc>'], ['!>ip'],
+            ['!\\<C-V>2j>'], ['!\\<C-V>2j<']]
+    for sr in ['set nosr', 'set sr']:
+        for ind in ['set sw=4', 'set sw=3', 'set sw=0 ts=4', 'set sw=4 et', 'set sw=0 vts=2,4,8', 'set sw=3 vts=4 et',
+                    'set sw=0 sts=2 vsts=3']:
+            for c in cmds:
+                out.append(edit([sr, ind], text, c))
+    return out
+
+
+def preserveindent():
+    out = []
+    text = ['\t  a', '  \t b', '    \tc', ' \t \tx', '\t\ty']
+    cmds = [['!>>'], ['!<<'], ['!3>>'], ['!5<<'], ['!jA\\<C-T>\\<Esc>'], ['!jjA\\<C-D>\\<Esc>'],
+            ['!3jI\\<C-T>\\<C-D>\\<C-D>\\<Esc>'], ['%>'], ['%<'], ['!yyj]p'], ['!yy3j[p'], ['!jyyk]P'],
+            ['setl inde=4', '!=G'], ['setl inde=indent(v:lnum)+2', '!==j=='], ['set tw=5', '!gqj'],
+            ['!jA x y z\\<CR>w\\<Esc>'], ['set ai', '!oq\\<Esc>'], ['set ai', '!jjOq\\<Esc>']]
+    for pi in ['set nopi', 'set pi', 'setl pi']:
+        for ind in ['set ts=8 sw=4', 'set ts=4 sw=2 et', 'set ts=4 sw=4 noet', 'set vts=3,5 sw=0', 'set ts=8 sw=8 sts=4']:
+            for c in cmds:
+                out.append(edit([pi, ind], text, c, ["echo &pi &l:pi"]))
+    return out
+
+
+def smartindent():
+    out = []
+    texts = [['  if (x) {', 'end'], ['  foo;', 'end'], ['  if x', 'end'], ['\tfor (;;)', 'end'], ['#define X', '  y'],
+             ['  a {', '    b', '  }'], ['  }', 'end'], ['{', '}'], ['  else', 'b'], ['    x = (1,', '2'],
+             ['  # x', '  y'], ['  /* c {', 'x'], ['  // a {', 'x'], ['  foo bar', 'end'], ['', 'z']]
+    keys = ['A\\<CR>x\\<Esc>', 'ox\\<Esc>', 'Ox\\<Esc>', 'o}\\<Esc>', 'o{\\<Esc>', 'O{\\<Esc>', 'O}\\<Esc>',
+            'o#x\\<Esc>', 'A\\<CR>}\\<Esc>', 'jO#\\<Esc>', '$i\\<CR>\\<Esc>', 'o\\<Esc>', 'ccx}\\<Esc>',
+            'cc}\\<Esc>', 'S#\\<Esc>', 'R\\<CR>x\\<Esc>', 'gR\\<CR>x\\<Esc>', 'jo }\\<Esc>']
+    opts = ['set si sw=4', 'set si sw=2 et', 'set si ai sw=4', 'set si cin sw=4', 'set si inde=0 sw=4',
+            'set si sw=0 ts=4 sr', 'set si cinw=foo,bar sw=4', 'set nosi ai sw=4', 'set si sw=4 fo+=ro']
+    for o in opts:
+        for t in texts:
+            for k in keys:
+                out.append(edit([o], t, ['!' + k]))
+    for o in ['set si sw=4 tw=8', 'set si ai sw=4 tw=8 fo+=c com=b://', 'set si ci sw=4 tw=8']:
+        for t in [['  if x {', 'e'], ['  // a {', 'e'], ['\t foo', 'e']]:
+            for k in ['A x y z w\\<Esc>', 'A ab cd ef\\<CR>}\\<Esc>', 'A\\<CR>ab cd ef gh\\<Esc>']:
+                out.append(edit([o], t, ['!' + k]))
+    for c in ['set si', 'set si!', 'setlocal si', 'setglobal si', 'set si&', 'let &si = 1', 'set ci', 'setl ci', 'set ci&']:
+        out.append(case(['let g:r = []', try_(c), "echo g:r execute('set si? ci?') &si &l:si &g:si &ci &l:ci &g:ci"]))
+    return out
+
+
+def copyindent():
+    out = []
+    texts = [['\t  a', 'b'], ['  \t b', 'x'], [' \t \tx', ''], ['        y', 'z'], ['\t\t  // c', 'w'],
+             ['  \t{', 'q']]
+    keys = ['ox\\<Esc>', 'Ox\\<Esc>', 'A\\<CR>x\\<Esc>', 'o\\<C-T>x\\<Esc>', 'o\\<C-D>x\\<Esc>',
+            'A\\<CR>\\<CR>x\\<Esc>', '$i\\<CR>\\<Esc>', 'R\\<CR>x\\<Esc>', 'gR\\<CR>x\\<Esc>',
+            'jox\\<Esc>', 'o{\\<CR>x\\<Esc>', 'A x y z w\\<Esc>', 'o  x\\<Esc>']
+    opts = ['set ai ci ts=8 sw=4', 'set ai ci ts=8 sw=4 et', 'set ai ci ts=4 sw=4 pi', 'set ai ci si sw=4',
+            'set ai noci ts=8 sw=4', 'set ci cin sw=4', 'set ai ci vts=3,5 sw=0', 'set ai ci sw=4 tw=6',
+            'set ai ci sw=4 fo+=ro', 'set ai ci et sts=2 sw=2', 'set ai ci et cin sw=4',
+            'set ai ci inde=indent(v:lnum-1)+&pi*3', 'set ai noci inde=indent(v:lnum-1)+&pi*3']
+    for o in opts:
+        for t in texts:
+            for k in keys:
+                out.append(edit([o], t, ['!' + k]))
+    return out
+
+
+def magic():
+    """'magic' where Neovim reads p_magic: the end of a pattern (`skip_regexp`), `&` and `~` of a replacement, file patterns."""
+    out = []
+    text = ['a/b ab', 'b a', 'a.b axb']
+    cmds = [['s/a/[&]/'], ['s/a/[\\&]/g'], ['s/a/x/', 's/b/[~]/'], ['s/a/x/', 's/b/[\\~]/'], ['s/a/x~/', '2s/b/~/'],
+            ['s/a\\/b/[&]/'], ['s#a/b#[&]#'], ['s/[/]/=/'], ['g/[/]/s/b/X/'], ['/a.b/s//[&]/'], ['s/a/x/', '&'],
+            ['s/a/~&/', '%&&'], ['s/b/x/', 'normal! jg&'], ['s/a/\\=submatch(0) . "~&"/'], ['2;/x/s/b/[&]/'],
+            ['s/a/[\\&]/', '2s'], ['s/b/~~/']]
+    for m in ['set magic', 'set nomagic']:
+        for c in cmds:
+            # Under 'nomagic' the pattern of this `:g` is a lone `[`: a literal in Vim, an invalid Rust regex in rim (whose
+            # patterns are Rust regexes); `s/[/]/=/` still covers where 'nomagic' ends such a pattern.
+            if m == 'set nomagic' and c == ['g/[/]/s/b/X/']:
+                continue
+            out.append(edit([m], text, c, ['echo &magic']))
+        for c in ['s/a/[&]/', 's/a/[\\&]/', 's?a?[&]?']:
+            out.append(case([m, f"echo substitute('a/b', 'a', '{c[2:-1].split(c[1])[1]}', '')",
+                             f"echo fnamemodify('a/b', ':{c}')"]))
+        out.append(case([m, 'edit a.b', 'edit axb', 'edit ab', 'let g:r = []', try_('buffer a.b'), 'echo g:r bufname()',
+                         "echo getcompletion('a.b', 'buffer') getcompletion('a*', 'buffer')", 'args a.b axb ab',
+                         'argdelete a.b', 'echo argv()', '%bwipeout!']))
+    for c in ['set magic?', 'set nomagic', 'set magic!', 'setlocal nomagic', 'let &magic = 0', 'set magic&']:
+        out.append(case(['let g:r = []', try_(c), "echo g:r execute('set magic?') &magic &g:magic", 'set magic']))
+    return out
+
+
+# Replacements of `:s` and `substitute()` (`regtilde`, `vim_regsub_both`).
+REGSUB = ['[&]', '[\\&]', '[\\0]', '[\\1]', '[\\9]', '\\u&', '\\U&x\\Ey', '\\L&', '\\l&', '\\u\\L&', '\\U\\l&z',
+          '\\L\\u&', '\\U&\\e&', '\\uxy', '\\Uxy\\lZ', '\\r', 'x\\ry', '\\n', 'x\\ty', '\\\\', '\\/', '\\b', '$1',
+          '${0}', '$$', '$&', '\\z', '\\x41', '\\u', '\\e', '\\U', '\\Uß&', '\\u\\é', '\\é', 'é\\u&', '\\Ué', '~',
+          '\\~', '[&&]', '&\\r&', '\\U\\r&', '\\u\\\\&', '\\\\&', 'a\\']
+
+
+def regsub():
+    out = []
+    text = ['abc dbe', '\u00e9b\u00df be', 'x\\y b']
+    pats = ['b', 'b.', '.', '^', '$', '[\\\\]']
+    for m in ['set magic', 'set nomagic']:
+        for r in REGSUB:
+            # rim's patterns are Rust regexes: `.` and `[` are atoms whatever 'magic' is, so 'nomagic' takes the patterns that
+            # mean the same in both.
+            for pat in pats if m == 'set magic' else ['b', '^', '$']:
+                for fl in ['', 'g']:
+                    if fl and pat in ('^', '$'):
+                        continue
+                    out.append(edit([m, 's/zz/P~Q/e'], text, [f'%s/{pat}/{r}/{fl}e'], ['echo &magic']))
+            rv = r.replace("'", "''")
+            out.append(case([m, f"echo substitute('abc dbe', 'b', '{rv}', 'g')",
+                             f"echo substitute('\u00e9b\u00df', '.', '{rv}', 'g')",
+                             f"echo fnamemodify('abc/b', ':gs?b?{rv}?')"]))
+    # A backslash before a typed CR puts the CR in the line (`do_sub`), which rim's buffer cannot hold: a CR ends a line in
+    # piece-tree's text. Only the CR that breaks the line is a case.
+    for r in ['x\\ry']:
+        out.append(edit([], text, [f'execute "s/b/{r}/"']))
+    for k in ['!:s/b/[\\\\u&]/gc\\ryn', '!:%s/b./\\\\U&/c\\ryya', '!:s/b/x/\\r:s/c/[~]/c\\ry']:
+        out.append(edit([], text, [k]))
+    return out
+
+
+BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
+           'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
+           'magic': magic, 'regsub': regsub}
+
+if __name__ == '__main__':
+    names = sys.argv[1:] or list(BATCHES)
+    print('\n"---\n'.join(c for b in names for c in BATCHES[b]()))

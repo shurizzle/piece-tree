@@ -226,7 +226,9 @@ impl Editor {
         if arg.is_empty() || arg.starts_with(|ch: char| ch.is_ascii_alphanumeric()) {
             return 0;
         }
-        let Some(Ok(sub)) = super::substitute::parse(c.range.clone(), c.name, arg) else {
+        let Some(Ok(sub)) =
+            super::substitute::parse(c.range.clone(), c.name, arg, self.buf.opts.magic)
+        else {
             return 0;
         };
         let next_win = self.next_win;

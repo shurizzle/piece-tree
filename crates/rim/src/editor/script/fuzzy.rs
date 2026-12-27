@@ -29,18 +29,34 @@ fn chars(s: &str) -> Vec<char> {
     out
 }
 
-/// `utf_tolower`, `utf_toupper`: the simple mappings (a char that maps to several keeps its case).
-fn tolower(c: char) -> char {
-    let mut l = c.to_lowercase();
-    match (l.next(), l.next()) {
-        (Some(x), None) => x,
-        _ => c,
+/// `mb_tolower` with the default 'casemap' (`utf8proc_tolower`, the simple mapping).
+pub(in crate::editor) fn tolower(c: char) -> char {
+    match c {
+        // Its full mapping is `i` + U+0307, its simple one `i`.
+        '\u{130}' => 'i',
+        _ => single(c.to_lowercase(), c),
     }
 }
 
-fn toupper(c: char) -> char {
-    let mut u = c.to_uppercase();
-    match (u.next(), u.next()) {
+/// `mb_toupper` with the default 'casemap' (`utf8proc_toupper`, the simple mapping). Rust's mapping is the full one:
+/// where that gives several chars, utf8proc's data has the simple one, or keeps the char.
+pub(in crate::editor) fn toupper(c: char) -> char {
+    match c {
+        // utf8proc maps `ß` to `ẞ`, which Unicode's simple mapping does not.
+        '\u{df}' => '\u{1e9e}',
+        // Greek with ypogegrammeni: the full mapping adds an `Ι`, the simple one is the titlecase form.
+        '\u{1f80}'..='\u{1f87}' | '\u{1f90}'..='\u{1f97}' | '\u{1fa0}'..='\u{1fa7}' => {
+            char::from_u32(c as u32 + 8).expect("a Greek letter")
+        }
+        '\u{1fb3}' => '\u{1fbc}',
+        '\u{1fc3}' => '\u{1fcc}',
+        '\u{1ff3}' => '\u{1ffc}',
+        _ => single(c.to_uppercase(), c),
+    }
+}
+
+fn single(mut m: impl Iterator<Item = char>, c: char) -> char {
+    match (m.next(), m.next()) {
         (Some(x), None) => x,
         _ => c,
     }
@@ -68,7 +84,7 @@ fn bonus(last: char, c: char, kw: &wordclass::Chartab) -> f64 {
             _ => {}
         }
         // `mb_isupper(c) && mb_islower(last)`.
-        if tolower(c) != c && (toupper(last) != last || last == '\u{df}') {
+        if tolower(c) != c && toupper(last) != last {
             return SCORE_MATCH_CAPITAL;
         }
     }

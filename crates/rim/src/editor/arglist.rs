@@ -376,9 +376,11 @@ impl Editor {
             let Ok(pat) = super::bufarg::file_pat_to_reg_pat(w) else {
                 break;
             };
-            let Some(re) =
-                super::bufarg::vim_regex_ic(&pat, cfg!(any(target_os = "macos", windows)))
-            else {
+            let Some(re) = super::bufarg::vim_regex_magic(
+                &pat,
+                cfg!(any(target_os = "macos", windows)),
+                self.buf.opts.magic,
+            ) else {
                 break;
             };
             let mut didone = false;
