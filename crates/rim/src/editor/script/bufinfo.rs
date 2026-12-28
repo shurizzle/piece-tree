@@ -165,6 +165,10 @@ impl Editor {
     /// of `width` columns; the top line when it alone is too tall is not counted, so that is the line before it.
     fn win_botline(&mut self, id: usize, height: usize, width: usize) -> usize {
         self.with_window(id, |e| {
+            // `w_botline` as the window keeps it: a height change that leaves it valid ('splitkeep') does not make it again.
+            if e.win.view.valid & crate::editor::topline::VALID_BOTLINE != 0 {
+                return (e.win.view.botline - 1).max(0) as usize;
+            }
             let (text_w, rows, view) = (e.win.text_w, e.win.rows, e.win.view.clone());
             (e.win.text_w, e.win.rows) = (width, height);
             // The rows of a closed fold are one: `comp_botline` counts them as such.

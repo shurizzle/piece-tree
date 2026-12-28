@@ -435,7 +435,7 @@ impl Editor {
     }
 
     /// Exchanges the layout of the editor with the one tab page `i` keeps.
-    fn swap_tab(&mut self, i: usize) {
+    pub(super) fn swap_tab(&mut self, i: usize) {
         use std::mem::swap;
         let t = &mut self.tabs[i];
         swap(&mut self.split, &mut t.split);
@@ -534,9 +534,15 @@ impl Editor {
         }
         // `win_enter_ext(tp->tp_curwin, WEE_CURWIN_INVALID | ...)`: no `WinLeave`, the window that was current is not the previous one.
         let cur = self.tabs[i].curwin;
+        let spk_c = self.spk_cursor();
         if cur != self.win.id {
-            self.update_topline();
+            if spk_c {
+                self.update_topline();
+            }
             self.park_and_take(cur);
+        }
+        if !spk_c {
+            self.win_enter_fix_cursor(false);
         }
         self.update_cwd(true);
         if enter_au {
@@ -575,6 +581,7 @@ impl Editor {
         let h = self.tabs[i].handle;
         let new_buf = self.win_buf(self.tabs[i].curwin);
         let old_curbuf = self.buf.id;
+        self.skip_win_fix_scroll = true;
         if self.leave_tabpage(Some(new_buf), leave_au) {
             // Autocommands may have closed the tab page: the current one comes back.
             match self.tab_by_handle(h) {
@@ -703,6 +710,7 @@ impl Editor {
             (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         // We don't want cursor- and scroll-binding in the first window.
         (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
+        self.spk_win_init_tab(&mut w);
         let id = w.id;
         let mut tp = TabPage::new(
             handle,
@@ -717,6 +725,7 @@ impl Editor {
             _ => old + 1,
         };
         self.tabs.insert(at, tp);
+        self.spk_tab_size(&mut w);
         self.windows.push(w);
         // `win_init_size`, `last_status`: the window takes the whole area.
         self.swap_tab(at);
@@ -739,6 +748,23 @@ impl Editor {
         Some((handle, id))
     }
 
+    /// `win_init` with 'splitkeep': the first window of a new tab page starts with the bottom line of the old window.
+    fn spk_win_init_tab(&self, w: &mut super::windows::Window) {
+        if !self.spk_cursor() {
+            if self.buf.opts.splitkeep.starts_with('t') {
+                w.top_sub = self.win.top_sub;
+            }
+            w.view.botline = self.win.view.botline;
+        }
+    }
+
+    /// `win_init_size` and `last_status` of a new tab page (in the list already): its window takes the whole height and the row
+    /// under the tab pages line as the ones 'splitkeep' looks from.
+    fn spk_tab_size(&self, w: &mut super::windows::Window) {
+        let tl = self.tabline_height();
+        (w.prev_height, w.prev_winrow) = (self.cur_area().h.saturating_sub(tl + 1), tl);
+    }
+
     /// The part of `win_new_tabpage` without `enter`.
     fn win_new_tabpage_noenter(&mut self, after: i64, filename: Option<&str>) -> (usize, usize) {
         let old = self.cur_tab;
@@ -756,6 +782,7 @@ impl Editor {
             (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
         // We don't want cursor- and scroll-binding in the first window.
         (w.opts.scrollbind, w.opts.cursorbind) = (false, false);
+        self.spk_win_init_tab(&mut w);
         let id = w.id;
         let mut tp = TabPage::new(
             handle,
@@ -773,6 +800,7 @@ impl Editor {
         if at <= old {
             self.cur_tab += 1;
         }
+        self.spk_tab_size(&mut w);
         self.windows.push(w);
         // `win_init_size`, `last_status`: the window takes the whole area of the new tab page.
         self.with_tab_window(at, id, |e| {

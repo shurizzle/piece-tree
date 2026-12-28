@@ -259,6 +259,7 @@ GROUP2 = [
     ('maxfuncdepth', 'mfd', 'num', ['1', '0', '-1', '1000']), ('maxcombine', 'mco', 'num', ['1', '7', '-1', '0']),
     ('regexpengine', 're', 'num', ['0', '1', '2', '3', '-1']), ('helpheight', 'hh', 'num', ['0', '5', '-1']),
     ('synmaxcol', 'smc', 'num', ['0', '10', '-1']),
+    ('splitkeep', 'spk', 'str', ['cursor', 'screen', 'topline', 'x', 'screen,topline']),
 ]
 
 
@@ -373,10 +374,63 @@ def fileignorecase():
     return out
 
 
+SPK_TEXTS = {
+    'short': 'call setline(1, map(range(1, 100), "\\"l\\" . v:val"))',
+    'wrapped': 'call setline(1, map(range(1, 100), "repeat(\\"w\\", (v:val * 37) % 170 + 1)"))',
+}
+# Every window: number, top line, bottom line, height, row; then the cursor of the current one and the first window by id.
+SPK_SHOW = ("echo map(getwininfo(), {_, w -> [w.winnr, w.topline, w.botline, w.height, w.winrow]}) "
+            "winline() line('.') line('w0') line('w$') line('.', win_getid(1)) line('w0', win_getid(1)) "
+            "line('w$', win_getid(1))")
+SPK_STEPS = [
+    ['split'], ['belowright split'], ['new', 'wincmd p'], ['vsplit', 'split'], ['split', 'resize 5'],
+    ['split', 'resize +4', 'wincmd j', 'resize 3'], ['split', 'wincmd j', 'close'], ['split', 'close'],
+    ['split', 'split', 'only'], ['split', 'wincmd j', 'quit'], ['set cmdheight=6', 'set cmdheight=1'],
+    ['split', 'set cmdheight=8', 'wincmd j', 'set cmdheight=1'], ['split', 'wincmd =', 'wincmd _'],
+    ['split', 'set laststatus=0', 'set laststatus=2'], ['set laststatus=0', 'split', 'close'],
+    ['split', '3wincmd -', '2wincmd +'], ['split', "call win_move_statusline(1, 4)", "call win_move_statusline(1, -7)"],
+    ['split', 'wincmd j', 'wincmd k', 'wincmd j'], ['split', 'tabnew', 'tabprevious'],
+    ['split', 'set noequalalways', 'split', 'wincmd j', 'close'], ['set splitbelow', 'split', 'wincmd k'],
+    ['split', 'wincmd x'], ['split', 'wincmd J', 'wincmd K'], ['split', 'set showtabline=2', 'set showtabline=1'],
+    ['split', 'wincmd j', 'execute "normal! 60G"', 'wincmd k'], ['split', 'resize 3', 'normal! j', 'wincmd j'],
+]
+SPK_STARTS = ['normal! 30Gzt', 'normal! 30Gzb', 'normal! 50Gzz', 'normal! G', 'normal! 40GztL', 'normal! 40GzbH']
+
+
+def splitkeep():
+    """'splitkeep': the windows keep their text (`screen`) or their top line (`topline`) when the layout changes
+    (`win_fix_scroll`), the cursor moves into the window when it is entered (`win_fix_cursor`), `line()` of another window."""
+    out = []
+    for spk in ['cursor', 'screen', 'topline']:
+        for text in SPK_TEXTS:
+            for start in SPK_STARTS:
+                for steps in SPK_STEPS:
+                    lines = ['set nosol', SPK_TEXTS[text], f'set splitkeep={spk}', start, 'redraw', SPK_SHOW]
+                    for st in steps:
+                        lines += [st, SPK_SHOW, 'redraw', SPK_SHOW]
+                    out.append(case(lines))
+        # 'scrolloff', the jump list of `win_fix_cursor`, Insert mode.
+        for so in ['0', '5', '999']:
+            out.append(case(['set nosol', SPK_TEXTS['short'], f'set splitkeep={spk} so={so}', 'normal! 50Gzt',
+                             'redraw', 'split', 'redraw', SPK_SHOW, 'wincmd j', SPK_SHOW, "echo getjumplist()[0][-1:]",
+                             'resize 4', 'redraw', SPK_SHOW, 'wincmd k', SPK_SHOW]))
+        out.append(case(['set nosol', SPK_TEXTS['short'], f'set splitkeep={spk}', 'normal! 50Gzt', 'redraw',
+                         "call feedkeys(\":split\\<CR>ix\\<C-O>:resize 4\\<CR>\\<Esc>\", 'tx')", SPK_SHOW]))
+        # `<Cmd>` keeps Insert mode: the text scrolls to the cursor instead (`win_fix_cursor(false)`).
+        out.append(case(['set nosol', SPK_TEXTS['short'], f'set splitkeep={spk}', 'normal! 50Gzt', 'redraw',
+                         "call feedkeys(\":split\\<CR>ix\\<Cmd>resize 4\\<CR>\\<Esc>\", 'tx')", SPK_SHOW]))
+        # Setting it syncs the previous heights (`did_set_splitkeep`).
+        out.append(case(['set nosol', SPK_TEXTS['short'], 'normal! 40Gzt', 'split', 'redraw',
+                         f'set splitkeep={spk}', 'resize 3', 'redraw', SPK_SHOW, 'set splitkeep=cursor', 'resize 9',
+                         f'set splitkeep={spk}', 'wincmd j', 'redraw', SPK_SHOW]))
+    return out
+
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
            'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
-           'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase}
+           'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase,
+           'splitkeep': splitkeep}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

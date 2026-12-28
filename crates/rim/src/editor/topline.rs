@@ -562,6 +562,10 @@ impl Editor {
 
     /// `update_topline`: moves the top line so that the cursor is in the window with `'scrolloff'` lines around it.
     pub(super) fn update_topline(&mut self) {
+        // The cursor is moved instead while 'splitkeep' keeps the text of the windows (`win_fix_scroll`).
+        if self.skip_update_topline {
+            return;
+        }
         self.sync_syntax_for_conceal();
         self.check_cursor_moved();
         // The cursor checks keep `w_valid_cursor`: the view is pending while the cursor is not in the line it was made for.

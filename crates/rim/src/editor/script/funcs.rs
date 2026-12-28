@@ -5014,7 +5014,15 @@ fn f_line(e: &mut Editor, a: &[Value]) -> Value {
     {
         return int(l as i64 + 1);
     }
-    int(var2fpos(e, &a[0], true, winid).map_or(0, |(l, _)| l as i64 + 1))
+    // With 'splitkeep' not `cursor`, or both windows in diff mode, the other window does not scroll: it keeps its top line.
+    if let Some(id) = winid
+        && (!e.spk_cursor() || e.win.opts.diff && e.window_by_id(id).is_some_and(|w| w.opts.diff))
+    {
+        e.skip_update_topline = true;
+    }
+    let r = var2fpos(e, &a[0], true, winid).map_or(0, |(l, _)| l as i64 + 1);
+    e.skip_update_topline = false;
+    int(r)
 }
 
 fn f_col(e: &mut Editor, a: &[Value]) -> Value {

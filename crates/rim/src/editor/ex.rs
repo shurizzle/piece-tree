@@ -651,6 +651,9 @@ impl Editor {
         if named.contains(&"hlsearch") {
             self.set_no_hlsearch(false);
         }
+        if named.contains(&"splitkeep") {
+            self.did_set_splitkeep();
+        }
         // `option_was_set(kOptBackground)`, and the groups get the colors of the background (`did_set_background`).
         if named.contains(&"background") {
             self.bg_was_set = true;
@@ -854,6 +857,15 @@ impl Editor {
             "foldtext",
             "foldcolumn",
             "foldclose",
+            // (`all_windows`: `changed_window_setting(curwin)` too.)
+            "ambiwidth",
+            "arabicshape",
+            "cmdheight",
+            "display",
+            "emoji",
+            "laststatus",
+            "showbreak",
+            "showtabline",
         ];
         // `did_set_option`: an option that redraws the windows or has `curswant` makes the wanted column be worked out again from the
         // cursor (not after `$`).
@@ -2795,6 +2807,7 @@ impl Editor {
             self.layout_cur = Some(self.win.id);
             self.layout_changed(&before, before_status);
             self.layout_cur = None;
+            self.win_fix_scroll(true);
         }
         // `did_set_winheight` and `did_set_winwidth`: the current window is made as big as they say, now.
         if super::options::Options::names(&args, "winheight")

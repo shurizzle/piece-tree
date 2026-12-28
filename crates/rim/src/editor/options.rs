@@ -235,6 +235,8 @@ pub(super) struct Options {
     pub fileignorecase: bool,
     pub cdhome: bool,
     pub casemap: String,
+    /// 'splitkeep': `cursor`, `screen` or `topline` (global; `win_fix_scroll` in `windows.rs`).
+    pub splitkeep: String,
     pub maxfuncdepth: i64,
     pub maxcombine: i64,
     pub regexpengine: i64,
@@ -772,6 +774,7 @@ impl Default for Options {
             fileignorecase: cfg!(any(target_os = "macos", windows)),
             cdhome: !cfg!(windows),
             casemap: "internal,keepascii".into(),
+            splitkeep: "cursor".into(),
             maxfuncdepth: 100,
             maxcombine: 6,
             regexpengine: 0,
@@ -1145,6 +1148,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("fileignorecase", Some("fic"), true),
     ("cdhome", Some("cdh"), true),
     ("casemap", Some("cmp"), false),
+    ("splitkeep", Some("spk"), false),
     ("maxfuncdepth", Some("mfd"), false),
     ("maxcombine", Some("mco"), false),
     ("regexpengine", Some("re"), false),
@@ -1618,6 +1622,7 @@ impl Options {
             self.verbosefile.clone(),
         );
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
+        to.splitkeep = self.splitkeep.clone();
         (
             to.fileignorecase,
             to.cdhome,
@@ -2373,6 +2378,7 @@ impl Options {
             "cdhome" => on(self.cdhome, name),
             "paste" => on(self.paste, name),
             "casemap" => format!("casemap={}", self.casemap),
+            "splitkeep" => format!("splitkeep={}", self.splitkeep),
             "maxfuncdepth" => format!("maxfuncdepth={}", self.maxfuncdepth),
             "maxcombine" => format!("maxcombine={}", self.maxcombine),
             "regexpengine" => format!("regexpengine={}", self.regexpengine),
@@ -3069,6 +3075,11 @@ impl Options {
                     return Err(format!("E539: Illegal character <{c}>").into());
                 }
                 self.mouse = value.to_string();
+            }
+            "splitkeep" => {
+                // `opt_spk_values`
+                opt_strings_flags(value, &["cursor", "screen", "topline"], false)?;
+                self.splitkeep = value.to_string();
             }
             "eadirection" => {
                 // `opt_ead_values`

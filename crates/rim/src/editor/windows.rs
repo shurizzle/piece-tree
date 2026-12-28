@@ -124,6 +124,13 @@ pub(super) struct Window {
     /// `w_fraction`, `w_prev_fraction_row`: where in the window the cursor is, to keep it there when the height changes.
     pub fraction: usize,
     pub prev_fraction_row: Option<isize>,
+    /// `w_prev_height`, `w_prev_winrow`: the height (status row not counted) and the row the window had when 'splitkeep' last
+    /// looked (`win_fix_scroll`).
+    pub prev_height: usize,
+    pub prev_winrow: usize,
+    /// `w_do_win_fix_cursor`: the height changed with 'splitkeep' not `cursor`; the cursor may be out of the text shown until the
+    /// window is entered (`win_fix_cursor`).
+    pub do_fix_cursor: bool,
     /// The `w_valid` flags and the values they vouch for (`w_botline`, `w_cline_row`...).
     pub(super) view: super::topline::View,
     /// `w_scbind_pos`: the top line (with filler lines) 'scrollbind' last saw, the relative offset to the other windows.
@@ -231,6 +238,9 @@ impl Window {
             wrow: 0,
             fraction: 0,
             prev_fraction_row: None,
+            prev_height: 0,
+            prev_winrow: 0,
+            do_fix_cursor: false,
             view: Default::default(),
             topfill: 0,
             scbind_pos: 1,
@@ -1846,6 +1856,20 @@ impl Editor {
     fn win_set_inner_size(&mut self, id: usize, old: (usize, usize), new: (usize, usize)) {
         let _ = id;
         let (cur, (w0, h0), (w, h)) = (self.is_curwin_during_layout(), old, new);
+        // 'splitkeep' other than `cursor`: the text stays where it is, `win_fix_scroll` works out the scroll afterwards.
+        if !self.spk_cursor() && self.win.float.is_none() {
+            if h != h0 {
+                if h > 0 && Some(self.win.wrow) != self.win.prev_fraction_row {
+                    self.set_fraction(h0);
+                }
+                // (`redraw_later` only: the bottom line stays what it was until it is worked out again.)
+                self.set_inner_size_only(w, h);
+            } else if w != w0 {
+                self.set_inner_size_only(w, h);
+                self.clear_valid_row_col();
+            }
+            return;
+        }
         if h != h0 {
             if h > 0 {
                 if cur && h0 > 0 {
@@ -1906,15 +1930,31 @@ impl Editor {
         }
         // A 'scrollbind' window that is not the current one keeps its top line (`curwin`: the window `with_window` left).
         let curwin = self.actual_cur.is_none_or(|(w, _)| w == self.win.id);
-        if (!self.win.opts.scrollbind || curwin) && (h < self.line_count() || self.win.top > 0) {
+        if h > 0
+            && (!self.win.opts.scrollbind || curwin)
+            && (h < self.line_count() || self.win.top > 0)
+        {
             let mult = FRACTION_MULT as isize;
             let (line1, h_i) = ((self.win.line + 1) as isize, h as isize);
             let mut wrow = (self.win.fraction as isize * h_i - 1) / mult;
-            let line_size0 = self.cursor_row().0 as isize;
+            // `plines_win_col`/`plines_win`: a window with no width yet (`win_new_height` of a vertical split) has one row a line.
+            let zero = w == 0;
+            let plines = |e: &Self, n: usize| {
+                if zero {
+                    usize::from(!e.decor_conceal_line(n, false))
+                } else {
+                    e.height_to(n, usize::MAX / 2)
+                }
+            };
+            let line_size0 = if zero {
+                0
+            } else {
+                self.cursor_row().0 as isize
+            };
             let mut sline = wrow - line_size0;
             if sline >= 0 {
                 // The whole cursor line is to be seen, when it can be.
-                let rows = self.height_to(self.win.line, usize::MAX / 2) as isize;
+                let rows = plines(self, self.win.line) as isize;
                 if sline > h_i - rows {
                     sline = h_i - rows;
                     wrow -= rows - line_size0;
@@ -1928,7 +1968,7 @@ impl Editor {
                 let mut line_size = line_size0;
                 while sline > 0 && lnum > 1 {
                     lnum -= 1;
-                    line_size = self.height_to(lnum as usize - 1, usize::MAX / 2) as isize;
+                    line_size = plines(self, lnum as usize - 1) as isize;
                     sline -= line_size;
                 }
                 if sline < 0 {
@@ -1950,6 +1990,182 @@ impl Editor {
             self.win.prev_fraction_row = Some(self.win.wrow);
         }
         self.clear_botline();
+    }
+
+    /// `win_enter_ext` after the window is entered: `changed_line_abv_curs` ('splitkeep' is `cursor`), or `win_fix_cursor`.
+    pub(super) fn win_enter_fix_cursor(&mut self, spk_c: bool) {
+        if spk_c {
+            use super::topline::{
+                VALID_CHEIGHT, VALID_CROW, VALID_TOPLINE, VALID_VIRTCOL, VALID_WCOL, VALID_WROW,
+            };
+            self.clear_valid(
+                VALID_WROW
+                    | VALID_WCOL
+                    | VALID_VIRTCOL
+                    | VALID_CROW
+                    | VALID_CHEIGHT
+                    | VALID_TOPLINE,
+            );
+        } else {
+            let normal = self.spk_state().0;
+            self.win_fix_cursor(normal);
+        }
+    }
+
+    /// `win_init` with 'splitkeep' not `cursor`: window `w`, split off the current one, starts with its bottom line (`topline`: its
+    /// skipped part too) and its height and row in `rects`.
+    fn spk_win_init(&self, w: &mut Window, rects: &[(usize, Rect)]) {
+        if self.spk_cursor() {
+            return;
+        }
+        if self.buf.opts.splitkeep.starts_with('t') {
+            w.top_sub = self.win.top_sub;
+        }
+        w.view.botline = self.win.view.botline;
+        if let Some(&(_, r)) = rects.iter().find(|(id, _)| *id == self.win.id) {
+            (w.prev_height, w.prev_winrow) = (r.h.saturating_sub(1), r.y);
+        }
+    }
+
+    /// 'splitkeep' is `cursor`.
+    pub(super) fn spk_cursor(&self) -> bool {
+        !matches!(
+            self.buf.opts.splitkeep.as_bytes().first(),
+            Some(b's' | b't')
+        )
+    }
+
+    /// `get_real_state() & (MODE_NORMAL | MODE_CMDLINE | MODE_TERMINAL)` and `get_real_state() & MODE_CMDLINE`.
+    fn spk_state(&self) -> (bool, bool) {
+        match &self.mode {
+            Mode::Normal => (!super::parse::op_pending(&self.npending()), false),
+            Mode::Command(_) | Mode::Search(_) | Mode::Expr(_) => (true, true),
+            _ => (false, false),
+        }
+    }
+
+    /// `win_fix_scroll`: with 'splitkeep' `screen` or `topline`, the windows whose height changed keep their text (`screen`: the
+    /// rows they had stay on the screen; `topline`: their top line), and the cursor of the current one is moved into the text when
+    /// not in Normal mode or when `resize`.
+    pub(super) fn win_fix_scroll(&mut self, resize: bool) {
+        if self.spk_cursor() {
+            return;
+        }
+        let screen = self.buf.opts.splitkeep.starts_with('s');
+        let cur = self.win.id;
+        self.skip_update_topline = true;
+        for (id, r) in self.win_rects() {
+            let (h, row, vh) = (
+                r.h.saturating_sub(1),
+                r.y,
+                r.h.saturating_sub(1 + self.above_of(id) as usize),
+            );
+            self.with_window(id, |e| {
+                if h != e.win.prev_height {
+                    // The cursor may be out of the text now, until the window is entered.
+                    e.win.do_fix_cursor = true;
+                    e.set_inner_size(r.w, vh);
+                    let botline = e.win.view.botline;
+                    if screen && row != e.win.prev_winrow && botline - 1 <= e.line_count() as isize
+                    {
+                        // The window moved: the bottom line moves by as much, so the rows stay on the screen.
+                        let diff = (row as isize - e.win.prev_winrow as isize)
+                            + (h as isize - e.win.prev_height as isize);
+                        let (line, col) = (e.win.line, e.win.col);
+                        let bot = (botline - 2).max(0) as usize;
+                        e.win.line = if diff > 0 {
+                            e.cursor_down_inner(bot, diff as usize, false)
+                        } else {
+                            e.cursor_up_inner(bot, diff.unsigned_abs(), false)
+                        };
+                        // (`plines_win_col` stops at the end of the line.)
+                        e.win.col = col.min(e.line_chars(e.win.line));
+                        e.win.fraction = FRACTION_MULT;
+                        let (w, prev) = (e.win.width, e.win.prev_height);
+                        e.scroll_to_fraction(id == cur, w, vh, prev);
+                        (e.win.line, e.win.col) = (line, col);
+                        e.clear_valid(super::topline::VALID_WCOL);
+                    } else if id == cur {
+                        e.clear_valid(super::topline::VALID_CROW);
+                    }
+                    e.clear_botline();
+                    e.validate_botline();
+                }
+                (e.win.prev_height, e.win.prev_winrow) = (h, row);
+            });
+        }
+        self.skip_update_topline = false;
+        let (normal, _) = self.spk_state();
+        if !normal {
+            self.win_fix_cursor(false);
+        } else if resize {
+            self.win_fix_cursor(true);
+        }
+    }
+
+    /// `win_fix_cursor`: with 'splitkeep', the cursor of the current window goes into the text it shows ('scrolloff' counted): in
+    /// Normal mode (`normal`) it moves, with a jump; otherwise the text scrolls to it.
+    pub(super) fn win_fix_cursor(&mut self, normal: bool) {
+        let rows = self.win.rows;
+        if !self.win.do_fix_cursor || self.line_count() < rows || self.spk_state().1 {
+            return;
+        }
+        self.win.do_fix_cursor = false;
+        let so = (rows / 2).min(self.so_value().max(0) as usize);
+        let (lnum, topline, botline) = (self.win.line, self.win.top, self.win.view.botline);
+        let top = self.cursor_down_inner(topline, so, false);
+        let bot = self.cursor_up_inner((botline - 2).max(0) as usize, so, false);
+        let nlnum = if lnum > bot && botline - self.line_count() as isize != 1 {
+            Some(bot)
+        } else if lnum < top && topline != 0 {
+            Some(if so == rows / 2 { bot } else { top })
+        } else {
+            None
+        };
+        if let Some(n) = nlnum {
+            if normal {
+                // `setmark('\'')`: the jump is in the jump list, the cursor does not scroll the text.
+                self.set_mark('\'', self.offset());
+                self.win.line = n;
+                self.clamp_normal();
+            } else {
+                self.win.fraction = if n == bot { FRACTION_MULT } else { 0 };
+                let (w, prev) = (self.win.width, self.win.prev_height);
+                self.scroll_to_fraction(true, w, rows, prev);
+                self.validate_botline();
+            }
+        }
+    }
+
+    /// `did_set_splitkeep`: the windows of all tab pages take their height and row now as the ones 'splitkeep' looks from.
+    pub(super) fn did_set_splitkeep(&mut self) {
+        for i in 0..self.tabs.len() {
+            if i != self.cur_tab {
+                self.swap_tab(i);
+            }
+            for (id, r) in self.win_rects() {
+                if let Some(w) = self.window_mut_any(id) {
+                    (w.prev_height, w.prev_winrow) = (r.h.saturating_sub(1), r.y);
+                }
+            }
+            if i != self.cur_tab {
+                self.swap_tab(i);
+            }
+        }
+    }
+
+    /// `last_status_rec`: a window at the bottom whose height changed by one (the status row came or went) takes it as the one
+    /// 'splitkeep' looks from.
+    pub(super) fn spk_last_status(&mut self) {
+        for (id, r) in self.win_rects() {
+            let h = r.h.saturating_sub(1);
+            if self.split.at_bottom(id)
+                && let Some(w) = self.window_mut_any(id)
+                && h.abs_diff(w.prev_height) == 1
+            {
+                w.prev_height = h;
+            }
+        }
     }
 
     /// `win_vert_neighbor` and `win_horz_neighbor` of window `from` for the key `c` (`h`, `j`, `k`, `l`) and a count.
@@ -2006,16 +2222,13 @@ impl Editor {
             return;
         }
         // `win_enter_ext`: the old window is scrolled before it is left ('splitkeep' is `cursor`).
-        self.update_topline();
+        let spk_c = self.spk_cursor();
+        if spk_c {
+            self.update_topline();
+        }
         self.prevwin = Some(self.win.id);
         self.park_and_take(id);
-        // `changed_line_abv_curs`: assume the cursor position needs updating.
-        use super::topline::{
-            VALID_CHEIGHT, VALID_CROW, VALID_TOPLINE, VALID_VIRTCOL, VALID_WCOL, VALID_WROW,
-        };
-        self.clear_valid(
-            VALID_WROW | VALID_WCOL | VALID_VIRTCOL | VALID_CROW | VALID_CHEIGHT | VALID_TOPLINE,
-        );
+        self.win_enter_fix_cursor(spk_c);
         self.update_cwd(true);
         // The end of `win_enter_ext`: the window gets at least 'winheight' rows and 'winwidth' columns.
         self.enforce_win_size();
@@ -2552,7 +2765,7 @@ impl Editor {
                 }
             }
         }
-        let before = self.win_rects();
+        let mut before = self.win_rects();
         let before_frames = self.frame_rects();
         let before_status = true;
         // `win_split_ins`: the cursor keeps its place in the old window, by its old height, and the new window takes that place.
@@ -2561,6 +2774,10 @@ impl Editor {
         }
         // `win_init`: the new window starts as the old one was; a window that moves gets only the fraction.
         let (wrow, frac, pfr) = (self.win.wrow, self.win.fraction, self.win.prev_fraction_row);
+        // `win_init` with 'splitkeep': the new window starts with the bottom line, the height and the row of the old one.
+        if let Some(w) = new.as_mut() {
+            self.spk_win_init(w, &before);
+        }
         match &mut new {
             Some(w) => (w.wrow, w.fraction, w.prev_fraction_row) = (wrow, frac, pfr),
             None => {
@@ -2605,8 +2822,16 @@ impl Editor {
                     new_text: new_size0,
                 },
             );
+            if row && is_new {
+                self.height_before_width(wid, &mut before);
+            }
             if needs_equal {
                 let provisional = self.win_rects();
+                // The windows get the sizes of the split (`win_new_height`, `win_new_width`) before `win_equal` changes them.
+                self.layout_cur = Some(self.win.id);
+                self.layout_changed(&before, true);
+                self.layout_cur = None;
+                before.clone_from(&provisional);
                 // `vertical ? (dir == 'v' ? 'b' : 'h') : (dir == 'h' ? 'b' : 'v')`.
                 let c = match (row, moving.map(|m| m.1)) {
                     (true, Some('v')) | (false, Some('h')) => 'b',
@@ -2627,6 +2852,7 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
+        self.win_fix_scroll(needs_equal);
         // From a float: the new window is entered from it.
         if let Some(f) = from_float
             && self.window_by_id(f).is_some()
@@ -2635,6 +2861,17 @@ impl Editor {
         }
         self.win_enter_sized(wid, is_new, row, size);
         true
+    }
+
+    /// `win_split_ins` of a vertical split: the new window gets its height (`win_new_height`) while it has no width yet, then
+    /// `layout_changed` gives it its width (`win_new_width`).
+    fn height_before_width(&mut self, id: usize, before: &mut Vec<(usize, Rect)>) {
+        let Some((_, r)) = self.win_rects().into_iter().find(|(i, _)| *i == id) else {
+            return;
+        };
+        let h = r.h.saturating_sub(1 + self.above_of(id) as usize);
+        self.with_window(id, |e| e.win_set_inner_size(id, (0, 0), (0, h)));
+        before.push((id, Rect { w: 0, ..r }));
     }
 
     /// `win_split_ins`: with a size given, 'winwidth' (vertical) or 'winheight' is that size while the new window is entered, so it
@@ -2778,6 +3015,8 @@ impl Editor {
                 });
                 (w.wrow, w.fraction, w.prev_fraction_row) =
                     (self.win.wrow, frac, self.win.prev_fraction_row);
+                let rects = self.win_rects();
+                self.spk_win_init(&mut w, &rects);
                 (w.id, Some(w))
             }
         };
@@ -2833,6 +3072,7 @@ impl Editor {
             self.layout_changed(&before, before_status);
             self.layout_cur = None;
         }
+        self.win_fix_scroll(do_equal);
         if moving.is_none() {
             self.win_enter_sized(id, true, vertical, size);
         }
@@ -2931,6 +3171,7 @@ impl Editor {
                 self.layout_cur = Some(id);
                 self.layout_changed(&now, true);
                 self.layout_cur = None;
+                self.win_fix_scroll(true);
             }
         }
         let _ = (before, before_status);
@@ -3189,6 +3430,8 @@ impl Editor {
             self.save_winopts(buf, gone, opts, (lnum, col));
             buf
         };
+        let mut equalized = false;
+        let mut before = before;
         if !self.screen_drawn {
             self.split.remove(gone, None);
             self.split.equalize();
@@ -3206,7 +3449,14 @@ impl Editor {
                 let current = layout_before.closed_parent_is_parent_of(gone, cur);
                 let _ = n;
                 let provisional = self.win_rects();
+                // `winframe_remove` gives the room to its neighbor (`frame_new_height`) before `win_equal` spreads it: curwin is
+                // still the closed window then.
+                self.layout_cur = (gone != was_cur).then_some(was_cur);
+                self.layout_changed(&before, before_status);
+                self.layout_cur = None;
+                before.clone_from(&provisional);
                 self.win_equal(cur, current, if row { 'h' } else { 'v' }, &provisional);
+                equalized = true;
             }
         }
         // `win_free`: the window gives up its argument list.
@@ -3228,8 +3478,14 @@ impl Editor {
         });
         self.layout_changed(&before, before_status);
         self.layout_cur = None;
+        // `last_status(false)`, then `win_equal` or `win_fix_scroll(false)`.
+        self.spk_last_status();
+        self.win_fix_scroll(equalized);
         // `win_enter_ext` of the window that is current now.
         if gone == was_cur {
+            if !self.spk_cursor() {
+                self.win_enter_fix_cursor(false);
+            }
             self.update_cwd(true);
             self.enforce_win_size();
         }
@@ -3401,6 +3657,9 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&rects, true);
         self.layout_cur = None;
+        if !vsep {
+            self.win_fix_scroll(true);
+        }
     }
 
     /// `win_setheight_win` and `win_setwidth_win`: window `id` gets `size` rows (`width` false, the status row not counted) or
@@ -3438,6 +3697,9 @@ impl Editor {
         self.layout_cur = Some(cur);
         self.layout_changed(&rects, before_status);
         self.layout_cur = None;
+        if !width {
+            self.win_fix_scroll(true);
+        }
     }
 
     /// The terminal got another size: `frame_new_height` and `frame_new_width` of the top frame give the windows what there is.
@@ -3475,6 +3737,9 @@ impl Editor {
             self.layout_cur = Some(self.win.id);
             self.layout_changed(&before, true);
             self.layout_cur = None;
+        }
+        if !self.skip_win_fix_scroll {
+            self.win_fix_scroll(true);
         }
     }
 
@@ -3518,6 +3783,7 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&rects, before_status);
         self.layout_cur = None;
+        self.win_fix_scroll(true);
     }
 
     /// 'laststatus' changed from `old_ls` (`did_set_laststatus`, then `last_status`): the top frame gives its last row to the global
@@ -3575,6 +3841,7 @@ impl Editor {
         self.layout_cur = Some(self.win.id);
         self.layout_changed(before, true);
         self.layout_cur = None;
+        self.spk_last_status();
     }
 
     /// The frames of the layout, changed by `f`, and put back.
@@ -3996,6 +4263,7 @@ impl Editor {
                 self.layout_cur = Some(self.win.id);
                 self.layout_changed(&before, before_status);
                 self.layout_cur = None;
+                self.win_fix_scroll(true);
                 Ok(())
             }
             's' => {

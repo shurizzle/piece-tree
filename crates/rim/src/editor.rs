@@ -1135,6 +1135,10 @@ pub struct Editor {
     opt_nowin: bool,
     /// The window that was current when a layout change is being worked out (`layout_changed`).
     layout_cur: Option<usize>,
+    /// `skip_update_topline`: `update_topline` does nothing while `win_fix_scroll` works ('splitkeep') or `line()` looks at another window.
+    skip_update_topline: bool,
+    /// `skip_win_fix_scroll`: a new size of the screen does not scroll the windows while the tab page changes.
+    skip_win_fix_scroll: bool,
     /// Where the command's last edit happened, for the change list.
     change_off: Option<usize>,
     /// Insert mode waits for the register of `Ctrl+R` (`'r'`) or the key of `Ctrl+V` (`'v'`).
@@ -1276,8 +1280,11 @@ impl Editor {
                 .first_in_window(),
             global_opts: Options::start(),
             // `win_alloc_first`: the first window is zeroed, `w_set_curswant` is false (`enter_buffer` sets it only for later buffers).
+            // The status row of the default 'laststatus' takes a row of it at startup (`last_status`, `win_new_height`): the cursor row,
+            // 0, is the one its fraction was last made for.
             win: Window {
                 want_set: false,
+                prev_fraction_row: Some(0),
                 ..Window::new(FIRST_WIN_ID, 1)
             },
             vars: script::new_vars(),
@@ -1616,6 +1623,8 @@ impl Editor {
             opt_modeline: false,
             opt_nowin: false,
             layout_cur: None,
+            skip_update_topline: false,
+            skip_win_fix_scroll: false,
             change_off: None,
             insert_pending: None,
             insert_one: None,
