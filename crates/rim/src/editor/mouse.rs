@@ -9,9 +9,6 @@ use super::script::value::Value;
 
 use super::{Editor, Mode, Pos, VKind, graphemes, windows::Rect};
 
-/// Clicks this close in time, on one cell, count as a double (triple) click.
-const MULTI_CLICK: Duration = Duration::from_millis(500);
-
 /// What a pressed button is doing while it moves.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Drag {
@@ -597,7 +594,7 @@ impl Editor {
                 }
                 let count = match self.click {
                     Some((t, cx, cy, n))
-                        if (cx, cy) == (x, y) && now.duration_since(t) < MULTI_CLICK =>
+                        if (cx, cy) == (x, y) && now.duration_since(t) < self.mousetime() =>
                     {
                         n % 4 + 1
                     }
@@ -681,9 +678,16 @@ impl Editor {
         }
     }
 
+    /// 'mousetime' (`os/input.c`: a negative value is a huge one as unsigned).
+    fn mousetime(&self) -> Duration {
+        Duration::from_nanos((self.buf.opts.mousetime as u64).wrapping_mul(1_000_000))
+    }
+
     fn click_text(&mut self, id: usize, r: Rect, x: usize, y: usize, now: Instant) {
         let count = match self.click {
-            Some((t, cx, cy, n)) if (cx, cy) == (x, y) && now.duration_since(t) < MULTI_CLICK => {
+            Some((t, cx, cy, n))
+                if (cx, cy) == (x, y) && now.duration_since(t) < self.mousetime() =>
+            {
                 n % 4 + 1
             }
             _ => 1,

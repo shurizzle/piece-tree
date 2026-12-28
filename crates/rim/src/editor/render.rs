@@ -8,8 +8,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-use unicode_width::UnicodeWidthChar;
-
 use super::{
     Editor, Mode, VKind,
     conceal::{self, ConcealRow},
@@ -4768,7 +4766,7 @@ impl Editor {
                             y,
                             vec![cell.unwrap_or(Span {
                                 style: whl.apply(Style::Split, &ui, &ui_alt),
-                                text: "│".into(),
+                                text: super::options::fcs_def('│').to_string(),
                             })],
                         );
                         // The separator is where the window's right edge is: as the rows of the window are, it is.
@@ -4855,7 +4853,7 @@ impl Editor {
                             y,
                             vec![Span {
                                 style: st,
-                                text: "│".into(),
+                                text: super::options::fcs_def('│').to_string(),
                             }],
                         );
                     }
@@ -4877,6 +4875,8 @@ impl Editor {
                     (true, _, false, false) | (_, true, false, false) => "─",
                     _ => "│",
                 };
+                let glyph =
+                    &*super::options::fcs_def(glyph.chars().next().expect("a glyph")).to_string();
                 // `draw_sep_connectors_win` of each window in turn: the last one with a corner there gives its group.
                 let st = corners
                     .iter()
@@ -6872,7 +6872,7 @@ pub(super) fn cell_width(c: char, ts: usize) -> usize {
         // U+0080-U+009F are drawn as `<80>`, a char `utf_printable` refuses as `<200b>`.
         c if c.is_control() => 4,
         c if graphemes::transchar(c).is_some() => 6,
-        c => c.width().unwrap_or(1),
+        c => graphemes::uni_cells(c),
     }
 }
 

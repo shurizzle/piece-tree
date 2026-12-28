@@ -21060,6 +21060,190 @@ nopaste 0 0
   splitkeep=cursor 'cursor' 'cursor'
 "---
 
+[] 
+  errorbells 1 1
+"---
+
+[] 
+noerrorbells 0 0
+"---
+
+[] 
+  errorbells 1 1
+"---
+
+[] 
+  errorbells 1 1
+"---
+
+[] 
+  errorbells 1 1
+"---
+
+[] 
+  errorbells 1 1
+"---
+
+[] 
+noerrorbells 0 0
+"---
+
+['Vim(set):E474: Invalid argument: errorbells=1']                                      
+noerrorbells 0 0
+"---
+
+[] 
+  mousetime=0 0 0
+"---
+
+[] 
+  mousetime=200 200 200
+"---
+
+[] 
+  mousetime=-1 -1 -1
+"---
+
+[] 
+  mousetime=500 500 500
+"---
+
+[] 
+  mousetime=500 500 500
+"---
+
+[] 
+  mousetime=501 501 501
+"---
+
+['Vim(set):E474: Invalid argument: nomousetime']                                  
+  mousetime=500 500 500
+"---
+
+[] 
+  writedelay=0 0 0
+"---
+
+[] 
+  writedelay=3 3 3
+"---
+
+['Vim(set):E487: Argument must be positive: writedelay=-5']                                              
+  writedelay=0 0 0
+"---
+
+[] 
+  writedelay=0 0 0
+"---
+
+[] 
+  writedelay=0 0 0
+"---
+
+[] 
+  writedelay=1 1 1
+"---
+
+['Vim(set):E474: Invalid argument: nowritedelay']                                    
+  writedelay=0 0 0
+"---
+
+[] 
+  maxmempattern=0 0 0
+"---
+
+[] 
+  maxmempattern=5000 5000 5000
+"---
+
+[] 
+  maxmempattern=-1 -1 -1
+"---
+
+[] 
+  maxmempattern=1000 1000 1000
+"---
+
+[] 
+  maxmempattern=1000 1000 1000
+"---
+
+[] 
+  maxmempattern=1001 1001 1001
+"---
+
+['Vim(set):E474: Invalid argument: nomaxmempattern']                                 
+  maxmempattern=1000 1000 1000
+"---
+
+[] 
+  emoji 1 1
+"---
+
+[] 
+noemoji 0 0
+"---
+
+[] 
+noemoji 0 0
+"---
+
+[] 
+noemoji 0 0
+"---
+
+[] 
+  emoji 1 1
+"---
+
+[] 
+  emoji 1 1
+"---
+
+[] 
+noemoji 0 0
+"---
+
+['Vim(set):E474: Invalid argument: emoji=1']                                      
+  emoji 1 1
+"---
+
+[] 
+  ambiwidth=single 'single' 'single'
+"---
+
+[] 
+  ambiwidth=double 'double' 'double'
+"---
+
+['Vim(set):E474: Invalid value ''x'', expected one of: single, double: ambiwidth=x'] 
+  ambiwidth=single 'single' 'single'
+"---
+
+['Vim(set):E474: Invalid value '''', expected one of: single, double: ambiwidth='] 
+  ambiwidth=single 'single' 'single'
+"---
+
+['Vim(set):E474: Invalid value ''single'', expected one of: single, double: ambiwidth=single,double']    
+  ambiwidth=single 'single' 'single'
+"---
+
+[] 
+  ambiwidth=single 'single' 'single'
+"---
+
+[] 
+  ambiwidth=single 'single' 'single'
+"---
+
+['Vim(set):E474: Invalid value ''singlekeepascii'', expected one of: single, double: ambiwidth+=keepascii']          
+  ambiwidth=single 'single' 'single'
+"---
+
+['Vim(set):E474: Invalid argument: noambiwidth']                               
+  ambiwidth=single 'single' 'single'
+"---
+
 
   casemap=internal,keepascii
   maxfuncdepth=100
@@ -29711,3 +29895,70 @@ E480: No match: X.txt
 
 [[1, 40, 42, 3, 1], [2, 40, 57, 18, 5]] 1 40 40 42 40 40 42
 [[1, 40, 48, 9, 1], [2, 40, 51, 12, 11]] 1 40 40 51 40 40 48
+"---
+
+[2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 1, 2, 1, 2] [2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 1, 2, 1, 2]
+37 73 38
+"---
+
+[2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] [2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+44 73 45
+"---
+
+[2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2] [2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2]
+33 73 34
+"---
+
+[2, 1, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2] [2, 1, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2]
+40 73 41
+"---
+
+['Vim(set):E1512: Wrong character width for field "vert": fcs=vert:│']  tab:> ,trail:-,nbsp:+ double 1
+"---
+
+['Vim(set):E835: Conflicts with value of ''fillchars'': ambw=double'] vert:│ tab:> ,trail:-,nbsp:+ single 1
+"---
+
+['Vim(set):E834: Conflicts with value of ''listchars'': ambw=double']  tab:¡¡ single 1
+"---
+
+['Vim(set):E1512: Wrong character width for field "tab": lcs=tab:¡¡']  tab:> ,trail:-,nbsp:+ double 1
+"---
+
+['Vim(set):E1512: Wrong character width for field "eob": fcs=eob:🌡']  tab:> ,trail:-,nbsp:+ single 1
+"---
+
+['Vim(set):E835: Conflicts with value of ''fillchars'': emoji'] eob:🌡 tab:> ,trail:-,nbsp:+ single 0
+"---
+
+['Vim(let):E835: Conflicts with value of ''fillchars'''] eob:🌡 tab:> ,trail:-,nbsp:+ single 0
+"---
+
+['Vim(set):E834: Conflicts with value of ''listchars'': ambw=double']  eol:… single 1
+"---
+
+['Vim(let):E834: Conflicts with value of ''listchars''']  eol:… single 1
+"---
+
+['Vim(set):E834: Conflicts with value of ''listchars'': ambw=double']  space:· single 1
+"---
+
+['Vim(set):E835: Conflicts with value of ''fillchars'': ambw=double'] fold:· tab:> ,trail:-,nbsp:+ single 1
+"---
+
+[]  tab:> ,trail:-,nbsp:+ single 1
+"---
+
+['Vim(set):E834: Conflicts with value of ''listchars'': ambw=double']  tab:> ,trail:-,nbsp:+ single 1
+"---
+
+['Vim(let):E835: Conflicts with value of ''fillchars''']  tab:> ,trail:-,nbsp:+ single 1
+"---
+
+['Vim(set):E835: Conflicts with value of ''fillchars'': ambw=double']  tab:> ,trail:-,nbsp:+ single 1
+"---
+
+['Vim(set):E834: Conflicts with value of ''listchars'': emoji', 'Vim(let):E834: Conflicts with value of ''listchars''']  tab:> ,trail:-,nbsp:+ single 0
+"---
+
+['Vim(set):E834: Conflicts with value of ''listchars'': ambw=double']  eol:· single 1

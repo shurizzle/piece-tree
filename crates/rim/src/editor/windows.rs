@@ -2720,6 +2720,15 @@ impl Editor {
         if need_status == 1 {
             self.clr_eos_for_status();
         }
+        // A vertical split gives the new window the height of the old one; a horizontal one sets both heights from their frames (before the layout of the split, as
+        // `win_split_ins` sets the heights before `win_equal`).
+        if row {
+            if let Some(&d) = self.dh.get(&self.win.id) {
+                self.dh.insert(wid, d);
+            }
+        } else {
+            self.dh.remove(&self.win.id);
+        }
         if self.screen_drawn {
             let rects = self.win_rects();
             let st = 1usize;
@@ -2840,14 +2849,6 @@ impl Editor {
                 };
                 self.win_equal(wid, true, c, &provisional);
             }
-        }
-        // A vertical split gives the new window the height of the old one; a horizontal one sets both heights from their frames.
-        if row {
-            if let Some(&d) = self.dh.get(&self.win.id) {
-                self.dh.insert(wid, d);
-            }
-        } else {
-            self.dh.remove(&self.win.id);
         }
         self.layout_cur = Some(self.win.id);
         self.layout_changed(&before, before_status);

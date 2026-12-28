@@ -1834,6 +1834,9 @@ impl Editor {
         self.scripts.emsg_count += 1;
         self.scripts.global_error |= self.scripts.global_busy;
         self.scripts.msg_silent = 0;
+        if self.buf.opts.errorbells {
+            self.vim_beep("error");
+        }
         self.msgs.scroll = true;
         // `redir_write` of each chunk goes to `msg_col` first. Headless, `msg_col` is the redirection column plus the screen
         // column of the text (measured against Neovim: `msg_puts_printf` leaves its count and `msg_puts_display` adds the
@@ -1941,6 +1944,10 @@ impl Editor {
         self.scripts.global_error |= self.scripts.global_busy;
         // An error switches the messages back on.
         self.scripts.msg_silent = 0;
+        // `beep_flush` with 'errorbells'.
+        if self.buf.opts.errorbells {
+            self.vim_beep("error");
+        }
         // `emsg_multiline`: `msg_scroll = true`, the error and what follows it do not overwrite what was shown.
         self.msgs.scroll = true;
         self.capture_msg(&text, false);

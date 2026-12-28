@@ -133,6 +133,9 @@ pub(super) struct Options {
     pub previewwindow: bool,
     /// Another window is the preview window: setting 'previewwindow' here fails (`did_set_previewwindow`). Filled by `opts_in`.
     pub pvw_elsewhere: bool,
+    /// The global 'listchars' and 'fillchars', then the local ones of the other windows of every tab page in
+    /// `FOR_ALL_TAB_WINDOWS` order, those with neither set left out (`check_chars_options`). Filled by `opts_in`.
+    pub other_chars: Vec<(String, String)>,
     /// `'rightleft'`: the window is drawn from its right edge; `'rightleftcmd'` (`search`) does that to the command line of `/` and `?`.
     pub rightleft: bool,
     pub rightleftcmd: String,
@@ -243,6 +246,17 @@ pub(super) struct Options {
     // shortcut: 'helpheight' is only checked and stored (rim has no help windows, so no `did_set_helpheight` and no height for
     // `:help`), give it its behavior when rim has `:help`.
     pub helpheight: i64,
+    /// `'errorbells'` (global): an error message beeps too (`emsg_multiline`: `beep_flush`).
+    pub errorbells: bool,
+    /// `'mousetime'` (global): the most milliseconds between the clicks of a double click.
+    pub mousetime: i64,
+    // `'writedelay'` only delays the drawing of 'redrawdebug', which rim does not have; `'maxmempattern'` limits the memory of the
+    // backtracking engine of Vim regexps, and rim's patterns are Rust regexes (no `E363`). Both are checked and kept.
+    pub writedelay: i64,
+    pub maxmempattern: i64,
+    /// `'emoji'`, `'ambiwidth'` (global): the cells of emoji and of the chars of ambiguous width (`utf_char2cells`, `graphemes.rs`).
+    pub emoji: bool,
+    pub ambiwidth: String,
     /// `'paste'` (global); `paste_set`: it was set, `did_set_paste` runs in `Editor::share_global`.
     pub paste: bool,
     pub paste_set: bool,
@@ -670,6 +684,7 @@ impl Default for Options {
             winpinned: false,
             previewwindow: false,
             pvw_elsewhere: false,
+            other_chars: Vec::new(),
             rightleft: false,
             rightleftcmd: "search".into(),
             linebreak: false,
@@ -779,6 +794,12 @@ impl Default for Options {
             maxcombine: 6,
             regexpengine: 0,
             helpheight: 20,
+            errorbells: false,
+            mousetime: 500,
+            writedelay: 0,
+            maxmempattern: 1000,
+            emoji: true,
+            ambiwidth: "single".into(),
             paste: false,
             paste_set: false,
             nopaste: Nopaste::default(),
@@ -1153,6 +1174,12 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("maxcombine", Some("mco"), false),
     ("regexpengine", Some("re"), false),
     ("helpheight", Some("hh"), false),
+    ("errorbells", Some("eb"), true),
+    ("mousetime", Some("mouset"), false),
+    ("writedelay", Some("wd"), false),
+    ("maxmempattern", Some("mmp"), false),
+    ("emoji", Some("emo"), true),
+    ("ambiwidth", Some("ambw"), false),
     ("synmaxcol", Some("smc"), false),
     ("paste", None, true),
     ("aleph", Some("al"), false),
@@ -1624,6 +1651,20 @@ impl Options {
         (to.splitbelow, to.splitright) = (self.splitbelow, self.splitright);
         to.splitkeep = self.splitkeep.clone();
         (
+            to.errorbells,
+            to.mousetime,
+            to.writedelay,
+            to.maxmempattern,
+            to.emoji,
+        ) = (
+            self.errorbells,
+            self.mousetime,
+            self.writedelay,
+            self.maxmempattern,
+            self.emoji,
+        );
+        to.ambiwidth = self.ambiwidth.clone();
+        (
             to.fileignorecase,
             to.cdhome,
             to.casemap,
@@ -1920,6 +1961,49 @@ impl Options {
         if let Some(f) = self.flag(name) {
             *f = on;
         }
+    }
+
+    /// `check_chars_options` with the widths of 'ambiwidth' `double` and 'emoji' `emoji`: `E834`/`E835` when a char of
+    /// 'listchars' or 'fillchars' would not be one cell wide: the global values, then the local ones of every window.
+    fn check_chars_with(&self, double: bool, emoji: bool) -> Result<(), Cow<'static, str>> {
+        let old = super::graphemes::set_widths(double, emoji);
+        let ok = |lcs: &str, fcs: &str| match (
+            lcs.is_empty() || parse_listchars(lcs).is_ok(),
+            fcs.is_empty() || check_fillchars(fcs).is_ok(),
+        ) {
+            (false, _) => Err("E834: Conflicts with value of 'listchars'".into()),
+            (_, false) => Err("E835: Conflicts with value of 'fillchars'".into()),
+            _ => Ok(()),
+        };
+        // The effective value is the global one where the window has no local value.
+        let pick = |eff: &'_ str, local: &str, i: usize| -> String {
+            match self.other_chars.first() {
+                Some(g) if !local.is_empty() => {
+                    if i == 0 {
+                        g.0.clone()
+                    } else {
+                        g.1.clone()
+                    }
+                }
+                _ => eff.to_string(),
+            }
+        };
+        let global = (
+            pick(&self.listchars, &self.local_listchars, 0),
+            pick(&self.fillchars, &self.local_fillchars, 1),
+        );
+        let r = ok(&global.0, &global.1).and_then(|()| {
+            std::iter::once((&self.local_listchars, &self.local_fillchars))
+                .chain(self.other_chars.iter().skip(1).map(|(l, f)| (l, f)))
+                .try_for_each(|(l, f)| ok(l, f))
+        });
+        super::graphemes::set_widths(old.0, old.1);
+        r
+    }
+
+    /// `check_chars_with` for 'emoji' set to `emoji` (`:let &emoji`).
+    pub fn check_chars_pub(&self, emoji: bool) -> Result<(), Cow<'static, str>> {
+        self.check_chars_with(self.ambiwidth == "double", emoji)
     }
 
     /// `shortmess()`: the flag `c` is in `'shortmess'`, or `a` stands for it (`SHM_ALL_ABBREVIATIONS`).
@@ -2256,6 +2340,8 @@ impl Options {
             "showfulltag" => Some(&mut self.showfulltag),
             "fileignorecase" => Some(&mut self.fileignorecase),
             "cdhome" => Some(&mut self.cdhome),
+            "errorbells" => Some(&mut self.errorbells),
+            "emoji" => Some(&mut self.emoji),
             "paste" => Some(&mut self.paste),
             "modifiable" => Some(&mut self.modifiable),
             "readonly" => Some(&mut self.readonly),
@@ -2376,6 +2462,12 @@ impl Options {
             "showfulltag" => on(self.showfulltag, name),
             "fileignorecase" => on(self.fileignorecase, name),
             "cdhome" => on(self.cdhome, name),
+            "errorbells" => on(self.errorbells, name),
+            "emoji" => on(self.emoji, name),
+            "mousetime" => format!("mousetime={}", self.mousetime),
+            "writedelay" => format!("writedelay={}", self.writedelay),
+            "maxmempattern" => format!("maxmempattern={}", self.maxmempattern),
+            "ambiwidth" => format!("ambiwidth={}", self.ambiwidth),
             "paste" => on(self.paste, name),
             "casemap" => format!("casemap={}", self.casemap),
             "splitkeep" => format!("splitkeep={}", self.splitkeep),
@@ -2746,6 +2838,15 @@ impl Options {
             "maxcombine" => self.maxcombine = value.parse().map_err(|_| invalid())?,
             "regexpengine" => self.regexpengine = value.parse().map_err(|_| invalid())?,
             "helpheight" => self.helpheight = value.parse().map_err(|_| invalid())?,
+            "mousetime" => self.mousetime = value.parse().map_err(|_| invalid())?,
+            "writedelay" => self.writedelay = value.parse().map_err(|_| invalid())?,
+            "maxmempattern" => self.maxmempattern = value.parse().map_err(|_| invalid())?,
+            // `validate_str_generic` over the enum; `did_set_ambiwidth`: `check_chars_options` with the new widths.
+            "ambiwidth" => {
+                opt_strings_flags(value, &["single", "double"], false)?;
+                self.check_chars_with(value == "double", self.emoji)?;
+                self.ambiwidth = value.to_string();
+            }
             "synmaxcol" => self.synmaxcol = value.parse().map_err(|_| invalid())?,
             // `validate_str_generic` over the schema: `internal`, `keepascii`.
             "casemap" => {
@@ -3529,7 +3630,7 @@ impl Options {
         let (min_h, min_w) = (self.winminheight as i64, self.winminwidth as i64);
         match name {
             "report" | "shiftwidth" | "scrolloff" | "sidescroll" if n < 0 => Err(POSITIVE),
-            "helpheight" if n < 0 => Err(POSITIVE),
+            "helpheight" | "writedelay" if n < 0 => Err(POSITIVE),
             // `MAX_MCO`: the value is fixed.
             "maxcombine" => Ok(6),
             "regexpengine" if !(0..=2).contains(&n) => Err("E474: Invalid argument"),
@@ -3757,6 +3858,13 @@ impl Options {
                     prefix != Prefix::No
                 },
             );
+            // `did_set_emoji`: `check_chars_options` with the new widths; the old value back on an error.
+            if name == "emoji"
+                && let Err(e) = self.check_chars_with(self.ambiwidth == "double", self.emoji)
+            {
+                self.emoji = cur;
+                return (argp, Err(e));
+            }
             // `did_set_previewwindow`: there can be only one window with 'previewwindow' set.
             if name == "previewwindow"
                 && scope != Scope::Global
@@ -6025,7 +6133,24 @@ pub fn fillchar(spec: &str, item: &str, default: char) -> char {
         }
         p = rest.strip_prefix(',').unwrap_or(rest);
     }
-    found
+    if found == default {
+        fcs_def(default)
+    } else {
+        found
+    }
+}
+
+/// `set_chars_option`: a default of 'fillchars' that is not one cell wide ('ambiwidth' `double`) gives way to its `fallback`.
+pub fn fcs_def(c: char) -> char {
+    if super::render::cell_width(c, 1) == 1 {
+        return c;
+    }
+    match c {
+        '─' | '┴' | '┬' | '·' => '-',
+        '│' | '┤' | '├' => '|',
+        '┼' => '+',
+        c => c,
+    }
 }
 
 #[cfg(test)]

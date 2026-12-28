@@ -15220,6 +15220,24 @@ fn visual_put_with_an_empty_register_deletes_and_keeps_the_deleted_text() {
     ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
 )]
 #[test]
+fn errorbells_makes_an_error_message_beep() {
+    let mut e = ed("abc\n");
+    feed(&mut e, ":set belloff=\n:nosuch\n");
+    assert_eq!(e.frame(20, 5).bell, None);
+    feed(&mut e, ":set eb\n:nosuch\n");
+    assert_eq!(e.frame(20, 5).bell, Some(false));
+    // 'belloff' `error` keeps it quiet, and so does `:silent!`.
+    feed(&mut e, ":set bo=error\n:nosuch\n");
+    assert_eq!(e.frame(20, 5).bell, None);
+    feed(&mut e, ":set bo=\n:silent! nosuch\n");
+    assert_eq!(e.frame(20, 5).bell, None);
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
 fn a_failed_command_gives_a_bell_unless_belloff_says_not() {
     let mut e = ed("abc\n");
     // 'belloff' is `all` by default.

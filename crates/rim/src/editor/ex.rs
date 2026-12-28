@@ -531,6 +531,8 @@ impl Editor {
     pub(super) fn share_global(&mut self) {
         // Every option set (`:set`, `:let &opt`, `setbufvar()`...) ends here: what was worked out from the options is stale.
         self.opt_tick += 1;
+        // `did_set_ambiwidth`, `did_set_emoji`: the cells of the chars change.
+        super::graphemes::set_widths(self.buf.opts.ambiwidth == "double", self.buf.opts.emoji);
         self.msg_geom();
         // `syn_check_group` of `parse_winhl_opt` and `parse_shape_opt`: the groups the value names exist now (`hlexists()`), a bad name
         // of 'guicursor' gives its error and the value stays. (The global copy checked the same value: its list goes.)
@@ -623,6 +625,23 @@ impl Editor {
         self.buf.opts.pvw_elsewhere = self.win_list().into_iter().any(|w| {
             w != self.win.id && self.window_by_id(w).is_some_and(|w| w.opts.previewwindow)
         });
+        // `check_chars_options`: the global 'listchars'/'fillchars' and the local ones of the other windows.
+        let others = self
+            .all_tab_windows()
+            .into_iter()
+            .filter(|&w| w != self.win.id);
+        let others = others
+            .filter_map(|w| self.window_by_id(w))
+            .filter(|w| !w.opts.listchars.is_empty() || !w.opts.fillchars.is_empty());
+        let others: Vec<_> = others
+            .map(|w| (w.opts.listchars.clone(), w.opts.fillchars.clone()))
+            .collect();
+        self.buf.opts.other_chars.clear();
+        self.buf.opts.other_chars.push((
+            self.global_opts.listchars.clone(),
+            self.global_opts.fillchars.clone(),
+        ));
+        self.buf.opts.other_chars.extend(others);
         // `min_rows_for_all_tabpages`: the windows and the command line need these rows.
         let mut min = 0;
         let _ = self.run_frames_pub(|fr, cx| min = fr.total_min_height(cx));

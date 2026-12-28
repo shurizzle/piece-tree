@@ -43750,6 +43750,282 @@ try | set nosplitkeep | catch | call add(g:r, v:exception) | endtry
 echo g:r execute('set splitkeep?') string(&splitkeep) string(&g:splitkeep)
 set nopaste
 "---
+set nofic
+let g:r = []
+try | set errorbells | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set noerrorbells | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set inveb | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set eb! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal eb | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &errorbells = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &errorbells = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set errorbells=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set errorbells?') string(&errorbells) string(&g:errorbells)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousetime=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousetime=200 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousetime=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mouset& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal mouset< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousetime+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nomousetime | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousetime?') string(&mousetime) string(&g:mousetime)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set writedelay=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set writedelay=3 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set writedelay=-5 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set wd& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal wd< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set writedelay+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nowritedelay | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set writedelay?') string(&writedelay) string(&g:writedelay)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxmempattern=0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxmempattern=5000 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxmempattern=-1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mmp& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal mmp< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set maxmempattern+=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nomaxmempattern | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set maxmempattern?') string(&maxmempattern) string(&g:maxmempattern)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set emoji | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set noemoji | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set invemo | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set emo! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal emo | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &emoji = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &emoji = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set emoji=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set emoji?') string(&emoji) string(&g:emoji)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambiwidth=single | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambiwidth=double | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambiwidth=x | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambiwidth= | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambiwidth=single,double | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambw& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal ambw< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set ambiwidth+=keepascii | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set noambiwidth | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
+set nopaste
+"---
 echo execute('set casemap? maxfuncdepth? maxcombine? regexpengine? helpheight? synmaxcol? cdhome?')
 echo execute('filter /^cmp$/ set all')
 echo execute('filter /^mfd$/ set all')
@@ -62015,3 +62291,155 @@ set splitkeep=topline
 wincmd j
 redraw
 echo map(getwininfo(), {_, w -> [w.winnr, w.topline, w.botline, w.height, w.winrow]}) winline() line('.') line('w0') line('w$') line('.', win_getid(1)) line('w0', win_getid(1)) line('w$', win_getid(1))
+"---
+set emoji ambw=single
+let g:s = ["\U1F600", "\U1F321", "\U1F170", "\u2764", "\u2764\ufe0f", "\U1F321\ufe0f", "\u00a1", "\u2502", "\U1F1EE\U1F1F9", "\u231a", "\u00e9", "\u2026", "\u00b7", "\U1F3FB", "\u03b1", "\U1F004"]
+echo map(copy(g:s), 'strwidth(v:val)') map(copy(g:s), 'strdisplaywidth(v:val)')
+call setline(1, join(g:s, "x"))
+normal! $
+echo virtcol('.') col('.') virtcol('$')
+set ambw& emoji&
+"---
+set emoji ambw=double
+let g:s = ["\U1F600", "\U1F321", "\U1F170", "\u2764", "\u2764\ufe0f", "\U1F321\ufe0f", "\u00a1", "\u2502", "\U1F1EE\U1F1F9", "\u231a", "\u00e9", "\u2026", "\u00b7", "\U1F3FB", "\u03b1", "\U1F004"]
+echo map(copy(g:s), 'strwidth(v:val)') map(copy(g:s), 'strdisplaywidth(v:val)')
+call setline(1, join(g:s, "x"))
+normal! $
+echo virtcol('.') col('.') virtcol('$')
+set ambw& emoji&
+"---
+set noemoji ambw=single
+let g:s = ["\U1F600", "\U1F321", "\U1F170", "\u2764", "\u2764\ufe0f", "\U1F321\ufe0f", "\u00a1", "\u2502", "\U1F1EE\U1F1F9", "\u231a", "\u00e9", "\u2026", "\u00b7", "\U1F3FB", "\u03b1", "\U1F004"]
+echo map(copy(g:s), 'strwidth(v:val)') map(copy(g:s), 'strdisplaywidth(v:val)')
+call setline(1, join(g:s, "x"))
+normal! $
+echo virtcol('.') col('.') virtcol('$')
+set ambw& emoji&
+"---
+set noemoji ambw=double
+let g:s = ["\U1F600", "\U1F321", "\U1F170", "\u2764", "\u2764\ufe0f", "\U1F321\ufe0f", "\u00a1", "\u2502", "\U1F1EE\U1F1F9", "\u231a", "\u00e9", "\u2026", "\u00b7", "\U1F3FB", "\u03b1", "\U1F004"]
+echo map(copy(g:s), 'strwidth(v:val)') map(copy(g:s), 'strdisplaywidth(v:val)')
+call setline(1, join(g:s, "x"))
+normal! $
+echo virtcol('.') col('.') virtcol('$')
+set ambw& emoji&
+"---
+let g:r = []
+try | execute "set ambw=double fcs=vert:\u2502" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set fcs=vert:\u2502" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set lcs=tab:\u00a1\u00a1" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+try | execute "set lcs=tab:\u00a1\u00a1" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set fcs=eob:\U1F321" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set noemoji" | catch | call add(g:r, v:exception) | endtry
+try | execute "set fcs=eob:\U1F321" | catch | call add(g:r, v:exception) | endtry
+try | execute "set emoji" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set noemoji" | catch | call add(g:r, v:exception) | endtry
+try | execute "set fcs=eob:\U1F321" | catch | call add(g:r, v:exception) | endtry
+try | execute "let &emoji = 1" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set lcs=eol:\u2026" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set lcs=eol:\u2026" | catch | call add(g:r, v:exception) | endtry
+try | execute "let &ambw = \"double\"" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set lcs=space:\u00b7" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=single" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "setlocal fcs=fold:\u00b7" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set ambw=double noemoji" | catch | call add(g:r, v:exception) | endtry
+try | execute "set emoji ambw=single" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "split" | catch | call add(g:r, v:exception) | endtry
+try | execute "setlocal lcs=eol:\u2026" | catch | call add(g:r, v:exception) | endtry
+try | execute "wincmd w" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+try | execute "only" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "split" | catch | call add(g:r, v:exception) | endtry
+try | execute "setlocal fcs=fold:\u00b7" | catch | call add(g:r, v:exception) | endtry
+try | execute "wincmd w" | catch | call add(g:r, v:exception) | endtry
+try | execute "let &ambw = \"double\"" | catch | call add(g:r, v:exception) | endtry
+try | execute "only" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "tabnew" | catch | call add(g:r, v:exception) | endtry
+try | execute "setlocal fcs=vert:\u2502" | catch | call add(g:r, v:exception) | endtry
+try | execute "tabprevious" | catch | call add(g:r, v:exception) | endtry
+try | execute "set ambw=double" | catch | call add(g:r, v:exception) | endtry
+try | execute "tabonly" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "set noemoji" | catch | call add(g:r, v:exception) | endtry
+try | execute "tabnew" | catch | call add(g:r, v:exception) | endtry
+try | execute "setlocal lcs=eol:\U1F321" | catch | call add(g:r, v:exception) | endtry
+try | execute "tabprevious" | catch | call add(g:r, v:exception) | endtry
+try | execute "set emoji" | catch | call add(g:r, v:exception) | endtry
+try | execute "let &emoji = 1" | catch | call add(g:r, v:exception) | endtry
+try | execute "tabonly" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&
+"---
+let g:r = []
+try | execute "split" | catch | call add(g:r, v:exception) | endtry
+try | execute "setlocal lcs=eol:\u2026 fcs=fold:\u00b7" | catch | call add(g:r, v:exception) | endtry
+try | execute "wincmd w" | catch | call add(g:r, v:exception) | endtry
+try | execute "set lcs=eol:\u00b7 ambw=double" | catch | call add(g:r, v:exception) | endtry
+try | execute "only" | catch | call add(g:r, v:exception) | endtry
+echo g:r &fcs &lcs &ambw &emoji
+set fcs& lcs& ambw& emoji&

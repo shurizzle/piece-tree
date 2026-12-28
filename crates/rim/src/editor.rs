@@ -96,6 +96,7 @@ mod topline;
 mod tui;
 mod undo;
 mod viewopts;
+mod widths;
 mod wild;
 mod windows;
 mod wordclass;
@@ -1272,6 +1273,7 @@ impl Editor {
         graphemes::set_cell_widths(Vec::new());
         graphemes::set_uhex(false);
         graphemes::set_arshape(true);
+        graphemes::set_widths(false, true);
         script::expand::set_fic(Options::start().fileignorecase);
         script::fuzzy::set_casemap("internal,keepascii");
         let mut e = Self {

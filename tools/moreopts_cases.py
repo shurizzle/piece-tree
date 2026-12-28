@@ -260,6 +260,9 @@ GROUP2 = [
     ('regexpengine', 're', 'num', ['0', '1', '2', '3', '-1']), ('helpheight', 'hh', 'num', ['0', '5', '-1']),
     ('synmaxcol', 'smc', 'num', ['0', '10', '-1']),
     ('splitkeep', 'spk', 'str', ['cursor', 'screen', 'topline', 'x', 'screen,topline']),
+    ('errorbells', 'eb', 'bool', None), ('mousetime', 'mouset', 'num', ['0', '200', '-1']),
+    ('writedelay', 'wd', 'num', ['0', '3', '-5']), ('maxmempattern', 'mmp', 'num', ['0', '5000', '-1']),
+    ('emoji', 'emo', 'bool', None), ('ambiwidth', 'ambw', 'str', ['single', 'double', 'x', '', 'single,double']),
 ]
 
 
@@ -426,11 +429,47 @@ def splitkeep():
     return out
 
 
+WIDTH_CHARS = [r'\U1F600', r'\U1F321', r'\U1F170', r'\u2764', r'\u2764\ufe0f', r'\U1F321\ufe0f', r'\u00a1', r'\u2502',
+               r'\U1F1EE\U1F1F9', r'\u231a', r'\u00e9', r'\u2026', r'\u00b7', r'\U1F3FB', r'\u03b1', r'\U1F004']
+# Commands run in turn after the defaults, each in `execute "..."` (a Vim string: `\u` escapes).
+WIDTH_SETS = [
+    [r'set ambw=double fcs=vert:\u2502'], [r'set fcs=vert:\u2502', 'set ambw=double'],
+    [r'set lcs=tab:\u00a1\u00a1', 'set ambw=double'], ['set ambw=double', r'set lcs=tab:\u00a1\u00a1'],
+    [r'set fcs=eob:\U1F321'], ['set noemoji', r'set fcs=eob:\U1F321', 'set emoji'],
+    ['set noemoji', r'set fcs=eob:\U1F321', 'let &emoji = 1'], [r'set lcs=eol:\u2026', 'set ambw=double'],
+    [r'set lcs=eol:\u2026', r'let &ambw = \"double\"'], [r'set lcs=space:\u00b7', 'set ambw=double', 'set ambw=single'],
+    [r'setlocal fcs=fold:\u00b7', 'set ambw=double'], ['set ambw=double noemoji', 'set emoji ambw=single'],
+    # `check_chars_options` looks at the local values of every window of every tab page.
+    ['split', r'setlocal lcs=eol:\u2026', 'wincmd w', 'set ambw=double', 'only'],
+    ['split', r'setlocal fcs=fold:\u00b7', 'wincmd w', 'let &ambw = \\"double\\"', 'only'],
+    ['tabnew', r'setlocal fcs=vert:\u2502', 'tabprevious', 'set ambw=double', 'tabonly'],
+    ['set noemoji', 'tabnew', r'setlocal lcs=eol:\U1F321', 'tabprevious', 'set emoji', 'let &emoji = 1', 'tabonly'],
+    ['split', r'setlocal lcs=eol:\u2026 fcs=fold:\u00b7', 'wincmd w', r'set lcs=eol:\u00b7 ambw=double', 'only'],
+]
+
+
+def widths():
+    """'ambiwidth' and 'emoji': the cells of chars (`utf_char2cells`, `utf_ClusterInfo`), `E834`/`E835` against 'listchars' and
+    'fillchars'."""
+    out = []
+    chars = ', '.join(f'"{c}"' for c in WIDTH_CHARS)
+    for o in ['emoji', 'noemoji']:
+        for a in ['single', 'double']:
+            out.append(case([f'set {o} ambw={a}', f'let g:s = [{chars}]',
+                             "echo map(copy(g:s), 'strwidth(v:val)') map(copy(g:s), 'strdisplaywidth(v:val)')",
+                             'call setline(1, join(g:s, "x"))', 'normal! $', "echo virtcol('.') col('.') virtcol('$')",
+                             'set ambw& emoji&']))
+    for cmds in WIDTH_SETS:
+        out.append(case(['let g:r = []', *(try_(f'execute "{c}"') for c in cmds),
+                         'echo g:r &fcs &lcs &ambw &emoji', 'set fcs& lcs& ambw& emoji&']))
+    return out
+
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
            'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
            'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase,
-           'splitkeep': splitkeep}
+           'splitkeep': splitkeep, 'widths': widths}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

@@ -424,6 +424,51 @@ pub(super) fn set_cell_widths(t: Vec<(u32, u32, u8)>) -> Vec<(u32, u32, u8)> {
     CELL_WIDTHS.replace(t)
 }
 
+thread_local! {
+    /// 'ambiwidth' `double` and 'emoji' (`p_ambw`, `p_emoji`) for `utf_char2cells`.
+    static AMBW_DOUBLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static EMOJI: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// Sets 'ambiwidth' `double` and 'emoji'; the old pair.
+pub(super) fn set_widths(double: bool, emoji: bool) -> (bool, bool) {
+    (AMBW_DOUBLE.replace(double), EMOJI.replace(emoji))
+}
+
+/// `utf_char2cells` past `cw_value` for a printable char that is not ASCII: 2 for a wide char, for one of ambiguous width
+/// with 'ambiwidth' `double`, and with 'emoji' for an emoji from U+1F000 that is not ambiguous (`prop_is_emojilike`).
+pub(super) fn uni_cells(c: char) -> usize {
+    use unicode_width::UnicodeWidthChar;
+    let ambiguous = || in_table(super::widths::AMBIGUOUS, c);
+    if in_table(super::widths::WIDE, c) || (AMBW_DOUBLE.get() && ambiguous()) {
+        return 2;
+    }
+    // A combining mark alone is 0 here (`graphemes::width` gives a cluster at least 1).
+    if c.width() == Some(0) {
+        return 0;
+    }
+    if EMOJI.get() && c >= '\u{1F000}' && !ambiguous() && emojilike(c) {
+        return 2;
+    }
+    1
+}
+
+/// `prop_is_emojilike` of utf8proc: Extended_Pictographic or a regional indicator.
+fn emojilike(c: char) -> bool {
+    in_table(super::widths::EMOJILIKE, c)
+}
+
+fn in_table(t: &[(u32, u32)], c: char) -> bool {
+    let n = c as u32;
+    let i = t.partition_point(|r| r.1 < n);
+    t.get(i).is_some_and(|r| r.0 <= n)
+}
+
+/// Whether 'emoji' is on (a VS16 after an emoji makes it wide: `utf_ClusterInfo`).
+pub(super) fn emoji_on() -> bool {
+    EMOJI.get()
+}
+
 /// The table of `setcellwidths()`.
 pub(super) fn cell_widths() -> Vec<(u32, u32, u8)> {
     CELL_WIDTHS.with_borrow(Clone::clone)
@@ -451,12 +496,20 @@ pub(super) fn width(g: &str, ts: usize) -> usize {
         (None, _) => 0,
         // A char that is shown as `^A` or `<200b>` takes that many cells; what follows it adds none.
         (Some(c), Some(_)) if transchar(c).is_some() => cell_width(c, ts),
+        // `utf_ClusterInfo`: an ASCII base is never made wide by what follows it (an emoji modifier after `x`).
+        (Some(c), Some(_)) if c.is_ascii() => 1,
         // `utf_ptr2cells`: a cluster has the cells of its first char when the table of `setcellwidths()` names it.
         (Some(c), Some(d)) => cell_override(c).unwrap_or_else(|| {
             if c == '\u{644}' && is_alef(d) && ARSHAPE.get() {
                 1
             } else {
-                g.width().clamp(1, 2)
+                // `utf_ClusterInfo`: the cells of the first char; a VS16 after an emoji makes it wide only with 'emoji'.
+                let base = super::render::cell_width(c, 1).clamp(1, 2);
+                if !emoji_on() && emojilike(c) {
+                    base
+                } else {
+                    g.width().max(base).clamp(1, 2)
+                }
             }
         }),
     }

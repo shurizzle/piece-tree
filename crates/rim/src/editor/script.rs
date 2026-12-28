@@ -812,6 +812,12 @@ impl Editor {
                     {
                         return Ok(Some("E590: A preview window already exists".into()));
                     }
+                    // `did_set_emoji`
+                    if super::options::long(name) == Some("emoji")
+                        && let Err(e) = self.buf.opts.check_chars_pub(n != 0)
+                    {
+                        return Ok(Some(e.into_owned()));
+                    }
                     // `set_option`: an immutable option takes only the value it has.
                     if let Some(super::options::OptDef::Bool(b)) =
                         super::options::long(name).and_then(super::options::hidden)

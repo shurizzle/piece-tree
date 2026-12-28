@@ -9,14 +9,7 @@ use std::sync::Once;
 
 /// Compares `a` and `b` with `strcoll`; a string with a NUL (which a C string cannot hold) compares as bytes.
 pub(super) fn strcoll(a: &str, b: &str) -> Ordering {
-    static INIT: Once = Once::new();
-    INIT.call_once(|| {
-        // SAFETY: `setlocale` is given a valid NUL-terminated string; it is called once, before any `strcoll`, and rim
-        // reads no other locale-dependent C function.
-        unsafe {
-            libc::setlocale(libc::LC_COLLATE, c"".as_ptr());
-        }
-    });
+    init_locale();
     let (Ok(x), Ok(y)) = (CString::new(a), CString::new(b)) else {
         return a.as_bytes().cmp(b.as_bytes());
     };
@@ -34,26 +27,29 @@ unsafe extern "C" {
 
 /// `towupper()` in the locale of the environment.
 pub(super) fn towupper(c: char) -> char {
-    ctype();
+    init_locale();
     // SAFETY: `towupper` takes any `wint_t` and reads only the locale, which `ctype` set before.
     char::from_u32(unsafe { towupper_c(c as u32) }).unwrap_or(c)
 }
 
 /// `towlower()` in the locale of the environment.
 pub(super) fn towlower(c: char) -> char {
-    ctype();
+    init_locale();
     // SAFETY: as `towupper`.
     char::from_u32(unsafe { towlower_c(c as u32) }).unwrap_or(c)
 }
 
-/// `setlocale(LC_CTYPE, "")` once, as `init_locale` of Neovim at startup.
-fn ctype() {
+/// `init_locale` of Neovim, once: the collation and the character classes of the environment's locale. Both at the same
+/// time: `strcoll` reads `LC_CTYPE` too (it decodes the strings by it), so setting one before the other made `:sort l`
+/// depend on whether a `towupper` had run first in the process.
+fn init_locale() {
     static INIT: Once = Once::new();
     INIT.call_once(|| {
-        // SAFETY: a valid NUL-terminated string; called once, before any `towupper`/`towlower`, and no other thread of rim
-        // reads the locale.
+        // SAFETY: valid NUL-terminated strings; called once, before any `strcoll`/`towupper`/`towlower`, which wait on
+        // the `Once`, and rim reads no other locale-dependent C function.
         unsafe {
             libc::setlocale(libc::LC_CTYPE, c"".as_ptr());
+            libc::setlocale(libc::LC_COLLATE, c"".as_ptr());
         }
     });
 }
