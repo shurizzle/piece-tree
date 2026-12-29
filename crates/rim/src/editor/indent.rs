@@ -557,16 +557,29 @@ impl Editor {
             self.scripts.sandbox += 1;
         }
         self.scripts.textlock += 1;
-        // `eval_to_number`: errors are not shown.
-        self.scripts.emsg_skip += 1;
+        // `eval_expr_option_number`: errors are not shown unless 'debug' asks for them.
+        self.scripts.emsg_off += 1;
         let indent = match self.eval0(&expr).0 {
             Ok(v) => match self.to_int(&v) {
                 Ok(n) => (n as i32) as i64,
-                Err(_) => -1,
+                Err(m) => {
+                    self.error(m);
+                    -1
+                }
             },
-            Err(_) => -1,
+            Err(m) => {
+                self.error(m);
+                -1
+            }
         };
-        self.scripts.emsg_skip -= 1;
+        self.scripts.emsg_off -= 1;
+        // A thrown error is reported here unless 'debug' has `throw` inside a `:try`.
+        if self.scripts.did_throw
+            && (!self.buf.opts.debug.contains('t') || self.scripts.trylevel == 0)
+        {
+            self.handle_did_throw();
+            self.scripts.did_throw = false;
+        }
         self.scripts.textlock -= 1;
         if insecure {
             self.scripts.sandbox -= 1;

@@ -176,8 +176,8 @@ impl Editor {
                 v.insert("foldlevel".into(), Value::Int(level));
             }
             if !self.fdt_error {
-                // `emsg_off++`: errors are not shown (and not thrown).
-                self.scripts.emsg_skip += 1;
+                // `emsg_off++`: errors are not shown (and not thrown) unless 'debug' asks for them.
+                self.scripts.emsg_off += 1;
                 text = match self.eval0(&fdt).0 {
                     Ok(Value::Str(s)) => Some(s.to_string()),
                     // A List of [text, highlight] chunks (virtual text, `parse_virt_text`): an invalid one is an error.
@@ -186,9 +186,12 @@ impl Editor {
                         String::new()
                     }),
                     Ok(v) => Some(self.tv_str(&v)),
-                    Err(_) => None,
+                    Err(m) => {
+                        self.error(m);
+                        None
+                    }
                 };
-                self.scripts.emsg_skip -= 1;
+                self.scripts.emsg_off -= 1;
                 if text.is_none() {
                     self.fdt_error = true;
                 }

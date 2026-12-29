@@ -113,11 +113,11 @@ pub(super) fn f_expandcmd(e: &mut Editor, a: &[Value]) -> Value {
     };
     let cmd = e.str_chk(&a[0]).unwrap_or_default();
     if !errmsg {
-        e.scripts.emsg_skip += 1;
+        e.scripts.emsg_off += 1;
     }
     let r = e.expand_filename(&cmd, true, false);
     if !errmsg {
-        e.scripts.emsg_skip -= 1;
+        e.scripts.emsg_off -= 1;
     }
     match r {
         Ok(s) => string(s),

@@ -749,6 +749,8 @@ impl Editor {
         }
         self.rename_buffer(arg)?;
         self.au_buf(EVENT_BUFFILEPOST, self.buf.id);
+        // `rename_buffer`: 'autochdir'.
+        self.do_autochdir();
         // `setfname`: `check_arg_idx(curwin)`.
         self.check_arg_idx();
         Ok(true)
@@ -1535,6 +1537,7 @@ impl Editor {
             }
             // `do_ecmd`: to the directory of the new current buffer after the file message.
             self.update_cwd(false);
+            self.do_autochdir();
             return Ok(());
         }
         // `readfile`: `BufReadCmd` reads the file instead.
@@ -1597,6 +1600,8 @@ impl Editor {
         ) = (endofline, !had_bytes, had_bytes);
         self.buf.undo.empty = self.buf.doc.text().is_empty() && !had_bytes;
         self.buf.save_file_ff();
+        // `do_ecmd`: 'autochdir' before the file is read.
+        self.do_autochdir();
         if denied {
             self.denied_message();
         }
@@ -1655,6 +1660,7 @@ impl Editor {
             self.enter_after_read();
             self.handle_swap_exists(Some(prev));
             self.update_cwd(false);
+            self.do_autochdir();
             return Ok(());
         }
         self.dir_message();
@@ -1662,8 +1668,9 @@ impl Editor {
         self.read_post();
         self.enter_after_read();
         self.handle_swap_exists(Some(prev));
-        // `do_ecmd`: `update_cwd(kCdCauseBuffer)` at the end.
+        // `do_ecmd`: `update_cwd(kCdCauseBuffer)` at the end, then 'autochdir'.
         self.update_cwd(false);
+        self.do_autochdir();
         Ok(())
     }
 
@@ -2132,6 +2139,8 @@ impl Editor {
             self.oldbuf_message();
         }
         self.update_cwd(false);
+        // `enter_buffer`: 'autochdir'.
+        self.do_autochdir();
         true
     }
 

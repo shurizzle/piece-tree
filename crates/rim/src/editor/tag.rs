@@ -2548,7 +2548,117 @@ impl Editor {
             buf.push(c);
         }
         self.tags.at_cursor = true;
-        self.command(&buf);
+        // `do_cmdline_cmd`: `DOCMD_VERBOSE`, an error names the whole command line.
+        self.do_cmdline(Some(buf), false, false, true);
+        if self.scripts.depth == 0 {
+            self.run_stuffed();
+        }
+        self.tags.at_cursor = false;
+    }
+
+    /// `nv_ident` for `K` (`nv_K_getcmd`): 'keywordprg' with the identifier under the cursor, or the text of the Visual area.
+    pub(super) fn nv_k_ident(&mut self, count0: usize) {
+        let visual = matches!(self.mode, Mode::Visual(_));
+        // `ptr`: the line from the start of the text (the white space check of `:help` looks past the end of the text).
+        let (ident, rest_blank) = if visual {
+            match self.get_visual_text() {
+                Some((line, s, e)) => (
+                    line[s..e].to_string(),
+                    matches!(line[s..].trim_start_matches([' ', '\t']), "" | "\n"),
+                ),
+                None => {
+                    self.beep_flush();
+                    return;
+                }
+            }
+        } else {
+            let line = self.buf.doc.text().line(self.win.line).to_string();
+            let b = self.line_byte(self.win.line, self.win.col);
+            match super::motion::find_ident_at(
+                &line,
+                b,
+                super::motion::FIND_IDENT,
+                &self.buf.opts.kw,
+            ) {
+                Some((s, e, _)) => (
+                    line[s..e].to_string(),
+                    matches!(line[s..].trim_start_matches([' ', '\t']), "" | "\n"),
+                ),
+                None => {
+                    self.error("E349: No identifier under cursor");
+                    self.beep_flush();
+                    return;
+                }
+            }
+        };
+        let kp = if self.buf.opts.local_keywordprg.is_empty() {
+            self.global_opts.keywordprg.clone()
+        } else {
+            self.buf.opts.local_keywordprg.clone()
+        };
+        let helpbang = kp == ":help!";
+        let help = helpbang || kp.is_empty() || kp == ":he" || kp == ":help";
+        if help && !helpbang && rest_blank {
+            // White space only.
+            self.error("E349: No identifier under cursor");
+            return;
+        }
+        let ex = kp.starts_with(':');
+        let mut ident = ident.as_str();
+        let mut buf = if help {
+            "help! ".to_string()
+        } else if ex {
+            // The count goes to the Ex command.
+            if count0 != 0 {
+                format!("{kp} {count0} ")
+            } else {
+                format!("{kp} ")
+            }
+        } else {
+            // An external command would take a leading "-" as an option.
+            ident = ident.trim_start_matches('-');
+            if ident.is_empty() {
+                self.error("E349: No identifier under cursor");
+                return;
+            }
+            let isman = kp == "man";
+            let isman_s = kp == "man -s";
+            // shortcut: Neovim runs the program in a `:terminal` of a new tab page (`tabnew`, `.,.+N terminal {kp} {word}`, a count that is
+            // no man section is a range); rim has no terminal, so it is `:!{kp} {word}` and such a count is dropped (`:{range}!` would
+            // filter lines), give it the terminal when rim has one.
+            let mut b = if count0 == 0 && isman_s {
+                "!man ".to_string()
+            } else {
+                format!("!{kp} ")
+            };
+            if count0 != 0 && (isman || isman_s) {
+                b.push_str(&format!("{count0} "));
+            }
+            b
+        };
+        if helpbang && !visual {
+            // `:help!` takes the WORD under the cursor itself.
+            buf = "help!".into();
+        } else if !help {
+            buf.push_str(&if ex {
+                self.fname_escape(ident)
+            } else {
+                self.shell_escape(ident, true, true)
+            });
+        } else {
+            for c in ident.chars() {
+                if "\\|\"\n*?[".contains(c) {
+                    buf.push('\\');
+                }
+                buf.push(c);
+            }
+        }
+        self.tags.at_cursor = true;
+        // `do_cmdline_cmd`: `DOCMD_VERBOSE`, an error names the whole command line.
+        self.do_cmdline(Some(buf), false, false, true);
+        if self.scripts.depth == 0 {
+            self.run_stuffed();
+        }
         self.tags.at_cursor = false;
     }
 

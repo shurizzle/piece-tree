@@ -553,6 +553,10 @@ impl Editor {
         if self.buf.opts.touched.contains(&"winhighlight") {
             self.win_ns_sync(self.win.id, true);
         }
+        // `did_set_autochdir`.
+        if self.buf.opts.touched.contains(&"autochdir") {
+            self.do_autochdir();
+        }
         if self.buf.opts.paste_set || self.global_opts.paste_set {
             self.buf.opts.paste_set = false;
             self.global_opts.paste_set = false;
@@ -4686,6 +4690,7 @@ impl Editor {
     /// `post_chdir`: the local directory of the scope is the new one, the narrower ones but the buffer's are gone; the global one is
     /// remembered while a local one is in use.
     fn post_chdir(&mut self, scope: &str, trigger_dirchanged: bool) {
+        self.acd_reason = false;
         // Only `:bcd` overwrites the buffer-local directory.
         if scope == "buffer" {
             self.buf.localdir = None;
@@ -4748,23 +4753,56 @@ impl Editor {
                 None => return,
             },
         };
-        // `p_acd` is always off: rim has no 'autochdir'.
+        // With 'autochdir' the change is not told (it is undone by `do_autochdir`).
+        let acd = self.buf.opts.autochdir;
         let differs = !cwd.is_some_and(|c| super::script::expand::fname_eq(&c, &target));
-        if differs {
+        if differs && !acd {
             self.do_autocmd_dirchanged(&target, scope, window, true);
         }
         let ok = std::env::set_current_dir(&target).is_ok();
         super::buffers::forget_cwd();
-        if ok && differs {
+        self.acd_reason = false;
+        if ok && differs && !acd {
             self.do_autocmd_dirchanged(&target, scope, window, false);
         }
         self.shorten_fnames();
     }
 
+    /// `do_autochdir`: with 'autochdir' (not while starting up) the directory of the current buffer's file becomes the current one
+    /// (`vim_chdirfile` with `kCdCauseAuto`: `DirChangedPre`/`DirChanged` of scope `window` and pattern `auto`). True when it applies.
+    pub(super) fn do_autochdir(&mut self) -> bool {
+        if !self.buf.opts.autochdir || self.acd_off || !self.scripts.started {
+            return false;
+        }
+        let Some(full) = self.buf.ffname() else {
+            return false;
+        };
+        // `path_tail_with_sep`: the directory keeps its separator only at the root.
+        let dir = match full.rfind('/') {
+            Some(0) => "/".to_string(),
+            Some(i) => full[..i].to_string(),
+            None => return false,
+        };
+        let cwd = super::buffers::cwd();
+        if !cwd.is_some_and(|c| c == dir) {
+            self.do_autocmd_dirchanged_pat(&dir, "window", "auto", false, true);
+            if std::env::set_current_dir(&dir).is_err() {
+                return false;
+            }
+            super::buffers::forget_cwd();
+            self.do_autocmd_dirchanged_pat(&dir, "window", "auto", false, false);
+        }
+        self.acd_reason = true;
+        self.shorten_fnames();
+        true
+    }
+
     /// `ex_pwd`: the directory, with 'verbose' what kind of directory it is.
     fn pwd_msg(&mut self, cwd: String) {
         if self.buf.opts.verbose > 0 {
-            let context = if self.buf.localdir.is_some() {
+            let context = if self.acd_reason {
+                "autochdir"
+            } else if self.buf.localdir.is_some() {
                 "buffer"
             } else if self.win.localdir.is_some() {
                 "window"
@@ -5050,7 +5088,9 @@ impl Editor {
                 .as_deref()
                 .map_or("", |p| super::filetype::detect_text(p, self.buf.doc.text()))
                 .into();
+            // `do_write`: 'autochdir' once the name was set (`name_was_missing`), whether the write worked or not.
             self.save_other(*bang);
+            self.do_autochdir();
             return Ok(());
         }
         // `buf_write`: `overwriting` is `path_equal` of the names ('fileignorecase').
@@ -5196,7 +5236,8 @@ impl Editor {
             }
             return Err(m);
         }
-        if !self.save_other(bang) {
+        let ok = self.save_other(bang);
+        if !ok {
             (self.buf.path, self.buf.sfname) = old;
         } else if let (Some(old_path), old_sfname) = old {
             // `do_write` of `:saveas` exchanges the names of the current and the alternate buffer: the old name is the alternate
@@ -5208,6 +5249,8 @@ impl Editor {
             self.au_buf_new(id, false);
             self.win.alt = Some(id);
         }
+        // `do_write` of `:saveas`: 'autochdir'.
+        self.do_autochdir();
         Ok(())
     }
 

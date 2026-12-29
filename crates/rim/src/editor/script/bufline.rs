@@ -66,7 +66,12 @@ impl Editor {
         // `ctx_switch`: `_ctx_did_chdir` starts again; `ctx_restore` adds the outer one back.
         let outer_did_chdir = std::mem::take(&mut self.ctx_did_chdir);
         if let Some(w) = self.win_list().into_iter().find(|&w| self.win_buf(w) == id) {
-            let entered = self.bufcwd_enter(id);
+            // 'autochdir' overrides `:bcd` (`ctx_switch_win`).
+            let entered = if self.buf.opts.autochdir {
+                None
+            } else {
+                self.bufcwd_enter(id)
+            };
             let r = self.with_window(w, f);
             // `ctx_dirs_restore` without a kept directory: the global directory comes back unless a directory was changed.
             if !self.ctx_did_chdir
@@ -91,7 +96,12 @@ impl Editor {
         self.windows.push(w);
         // `aucmd_prepbuf`: no local directory of the tab page and no global one while it runs, so entering it changes nothing.
         let saved_dirs = (self.tp_localdir.take(), self.globaldir.take());
-        let entered = self.bufcwd_enter(id);
+        // 'autochdir' overrides `:bcd` (`ctx_switch_win`).
+        let entered = if self.buf.opts.autochdir {
+            None
+        } else {
+            self.bufcwd_enter(id)
+        };
         let mut aw_localdir = false;
         let r = self.with_window(aw, |e| {
             // The place the buffer remembers for a window follows the edits as a mark does and is read back from it.

@@ -551,8 +551,12 @@ impl Editor {
         let Some(path) = b.path.as_ref().map(|p| p.display().to_string()) else {
             return String::new();
         };
-        // Don't do this for ":mkview", nor after ":lcd" (the current directory is not known then). 'autochdir' is never set.
-        if ses.session && (ses.has("curdir") || ses.has("sesdir")) && !ses.did_lcd {
+        // Don't do this for ":mkview", nor after ":lcd" (the current directory is not known then), nor with 'autochdir'.
+        if ses.session
+            && (ses.has("curdir") || ses.has("sesdir"))
+            && !self.buf.opts.autochdir
+            && !ses.did_lcd
+        {
             b.path_name().unwrap_or(path)
         } else {
             path

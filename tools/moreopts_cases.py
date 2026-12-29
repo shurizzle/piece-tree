@@ -263,6 +263,8 @@ GROUP2 = [
     ('errorbells', 'eb', 'bool', None), ('mousetime', 'mouset', 'num', ['0', '200', '-1']),
     ('writedelay', 'wd', 'num', ['0', '3', '-5']), ('maxmempattern', 'mmp', 'num', ['0', '5000', '-1']),
     ('emoji', 'emo', 'bool', None), ('ambiwidth', 'ambw', 'str', ['single', 'double', 'x', '', 'single,double']),
+    ('keywordprg', 'kp', 'str', [':Man', 'man\\ -s', '', ':help!', '$XKP']), ('lazyredraw', 'lz', 'bool', None),
+    ('mousemoveevent', 'mousemev', 'bool', None),
 ]
 
 
@@ -465,11 +467,103 @@ def widths():
     return out
 
 
+def keywordprg():
+    """`K` (`nv_ident`, `nv_K_getcmd`): an Ex command with the count and the escaped word, the errors; 'keywordprg' global-local.
+    (No `:help` cases: rim has no help; a program runs in a `:terminal` in Neovim, so only its errors are here.)"""
+    out = []
+    rec = 'command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]'
+    text = ['foo bar-baz q|x', '  a%b "c" #d', '--- ...', 'élan x', '   ']
+    keys = ['K', '3K', 'wK', '$K', 'jK', 'j$K', '2jK', '2j0K', '3jK', 'veK', 'v$K', 'VK', 'vjK', '0vK', '2j0vlK', 'j0v4lK',
+            'jfavfcK', 'j0lvK', '2jK', 'dK', '"aK']
+    for k in keys:
+        for kp in ['set kp=:KP', 'setlocal kp=:KP\\ x']:
+            out.append(edit([rec, 'let g:k = []', kp], text, [f'!{k}'],
+                            ['echo g:k v:errmsg mode()', 'set kp&', 'setlocal kp<']))
+    # Only the errors given before the program or `:help` runs (white space up to the end of the line: `*skipwhite(ptr) == NUL`): rim has neither `:terminal` nor help files.
+    for kp, k in [('set kp=echo', '2j0vlK'), ('set kp=man', '2j0vlK'), ('set kp=man\\ -s', '2j0vlK'),
+                  ('set kp=:help', '5G0vlK'), ('setlocal kp=:he', '5G0vlK'), ('set kp=', '5G0vlK')]:
+        out.append(edit(['let v:errmsg = ""', kp], text, [f'!{k}'],
+                        ['echo v:errmsg tabpagenr("$")', 'set kp&', 'setlocal kp<']))
+    # The default ':Man' is a plugin command: without plugins it is not an editor command.
+    out.append(edit(['let g:r = []'], text, [try_('normal! K')], ['echo g:r']))
+    out.append(edit(['let g:r = []', 'set kp=:NoSuch'], text, [try_('normal! 2K')], ['echo g:r', 'set kp&']))
+    out.append(case(['setlocal kp=:A', 'echo &kp &l:kp &g:kp', 'new', 'echo &kp &l:kp &g:kp', 'set kp=:B',
+                     'echo &kp &l:kp &g:kp', 'wincmd p', 'echo &kp &l:kp &g:kp', 'setlocal kp<', 'echo &kp &l:kp',
+                     'only!', 'set kp&']))
+    return out
+
+
+def autochdir():
+    """'autochdir' (`do_autochdir`): the directory of the current buffer's file, `DirChanged` with the pattern `auto`."""
+    out = []
+    pre = ["call mkdir('acd1/sub', 'p')", "call mkdir('acd2', 'p')", 'let g:base = getcwd()', 'let g:ev = []',
+           "autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])"]
+    # (No case can see the directory change: the oracle runs them while starting, when `do_autochdir` does nothing.)
+    show = "echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev"
+    post = ['set noacd', 'autocmd! DirChangedPre,DirChanged', 'execute "cd" fnameescape(g:base)', '%bwipeout!']
+    cmds = [
+        ['edit acd1/sub/a.txt', 'set acd', show],
+        ['set acd', 'edit acd1/sub/a.txt', show, 'edit ../../acd2/b.txt', show],
+        ['set acd', 'split acd1/sub/a.txt', show, 'wincmd p', show, 'wincmd p', show],
+        ['set acd', 'edit acd1/sub/a.txt', 'file ../../acd2/c.txt', show],
+        ['set acd', 'new', 'write acd2/d.txt', show, 'call delete("d.txt")'],
+        ['set acd', 'edit acd1/sub/a.txt', 'saveas ../e.txt', show, 'call delete("../e.txt")'],
+        ['set acd', 'edit acd1/sub/a.txt', 'cd ' + '..', "echo getcwd() == fnamemodify(g:base, ':h') g:ev", "echo execute('verbose pwd') =~ 'autochdir'"],
+        ['set acd', 'edit acd1/sub/a.txt', "echo execute('verbose pwd') =~ '^\\n\\[autochdir\\]'", 'set noacd', 'cd ..',
+         "echo execute('verbose pwd') =~ 'global'"],
+        ['edit acd1/sub/a.txt', 'split acd2/f.txt', 'set acd', show, "call win_execute(win_getid(2), 'let g:w = getcwd()')",
+         "echo g:w == g:base", show],
+        ['set acd', 'edit acd1/sub/a.txt', 'lcd ' + '..', show, 'new', show, 'wincmd p', show],
+        ['set acd', 'edit acd1/sub/a.txt', 'let b = bufnr()', 'enew', show, 'execute "buffer" b', show],
+        ['set acd', 'edit acd1/sub/a.txt', 'tabnew acd2/g.txt', show, 'tabprevious', show, 'tabonly'],
+    ]
+    for c in cmds:
+        out.append(case(pre + c + post))
+    return out
+
+
+def debug():
+    """'debug' (`emsg_not_now`, `emsg_multiline`, `vim_beep`): the errors `emsg_off` hides given with `msg`, thrown with `throw`,
+    `Beep!` with `beep`; the sites: 'foldtext', 'foldexpr', 'indentexpr', 'formatexpr', `expandcmd()`, `:args`."""
+    out = []
+    out.append(case(['let g:r = []', 'set debug=msg', 'echo &debug', 'set debug=msg,throw,beep', 'echo &debug',
+                     try_('set debug=bogus'), try_('set debug=msg,'), 'set debug=throw', 'set debug+=beep', 'echo &debug',
+                     'set debug-=throw', 'echo &debug', 'setlocal debug=msg', 'echo &l:debug &g:debug', 'set debug&',
+                     'echo &debug g:r']))
+    text = ['a', 'b', 'c']
+    post = ['echo v:errmsg', 'set debug&']
+    for dbg in ['', 'msg', 'throw', 'msg,throw']:
+        pre = ['let g:r = []', 'let v:errmsg = ""', f'set debug={dbg}']
+        out.append(edit(pre + ['setlocal fdm=manual fdt=NoSuch()', '1,2fold'], text,
+                        ['echo foldtextresult(1)', try_('echo foldtextresult(1)')], ['echo g:r'] + post + ['setlocal fdt& fdm&']))
+        # (On one line: rim computes the folds when 'foldmethod' is set, Neovim when they are first asked for.)
+        # (`throw`: inside a `:try` and without the command name: rim throws at the `:setlocal`, Neovim at the `:echo`.)
+        fde = 'setlocal fdm=expr fde=NoSuch() | echo foldlevel(1)'
+        out.append(edit(pre, text, [f"try | {fde} | catch | call add(g:r, matchstr(v:exception, 'E\\d.*')) | endtry"
+                                    if 'throw' in dbg else fde, try_('echo foldlevel(2)')], ['echo g:r'] + post + ['setlocal fdm& fde&']))
+        out.append(edit(pre + ['setlocal inde=NoSuch()'], text,
+                        ['normal! ==', try_('normal! j==')], ['echo g:r'] + post + ['setlocal inde&']))
+        out.append(edit(pre + ['setlocal inde=[]'], text, ['normal! ==', try_('normal! j==')],
+                        ['echo g:r'] + post + ['setlocal inde&']))
+        out.append(edit(pre + ['setlocal fex=NoSuch()'], text,
+                        ['normal! gqj', try_('normal! gqj')], ['echo g:r'] + post + ['setlocal fex&']))
+        out.append(edit(pre, text, # (`%` alone: rim drops what was expanded before the error, Neovim keeps it.)
+                        ["echo expandcmd('%')", try_("echo expandcmd('#9')")], ['echo g:r'] + post))
+        out.append(edit(pre + ['set nohidden', 'enew', 'call setline(1, "x")'], text,
+                        [try_('args nosuch1 nosuch2'), 'echo argc() bufname()'],
+                        ['echo g:r'] + post + ['set hidden&', 'argglobal', '%argdelete', 'enew!']))
+    for dbg in ['', 'beep', 'msg,beep']:
+        out.append(case(['let g:r = []', f'set debug={dbg} eb', 'messages clear', 'normal! 0h', 'call NoSuch()',
+                         'echo execute("messages")', 'set debug& eb&']))
+    return out
+
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
            'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
            'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase,
-           'splitkeep': splitkeep, 'widths': widths}
+           'splitkeep': splitkeep, 'widths': widths, 'keywordprg': keywordprg,
+           'autochdir': autochdir, 'debug': debug}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

@@ -1239,7 +1239,21 @@ impl Editor {
         if insecure {
             self.scripts.sandbox += 1;
         }
+        // `eval_expr_option_number`: `emsg_off`, errors are given only as 'debug' asks.
+        self.scripts.emsg_off += 1;
         let r = self.eval0(&fex).0;
+        // A failure is -1 (`callback_call` fails, `tv_get_number_chk` without an error flag): internal formatting follows.
+        let n = match r {
+            Ok(v) => self.to_int(&v).unwrap_or_else(|m| {
+                self.error(m);
+                -1
+            }),
+            Err(m) => {
+                self.error(m);
+                -1
+            }
+        };
+        self.scripts.emsg_off -= 1;
         if insecure {
             self.scripts.sandbox -= 1;
         }
@@ -1247,18 +1261,7 @@ impl Editor {
         self.vim_vars
             .borrow_mut()
             .insert("char".into(), Value::Str("".into()));
-        match r {
-            Ok(v) => self.to_int(&v).unwrap_or_else(|m| {
-                self.error(m);
-                0
-            }),
-            Err(m) => {
-                if !m.is_empty() {
-                    self.error(m);
-                }
-                0
-            }
-        }
+        n
     }
 
     fn op_formatexpr(&mut self, a: Pos, end_line: usize) -> bool {

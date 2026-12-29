@@ -327,6 +327,11 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
         .flatten();
     // `kCtxKeepCwd`: a `:lcd` of the command is undone for the current window (`ctx_localdirs_restore`).
     let entry_cwd = (id != e.win.id).then(crate::editor::buffers::cwd).flatten();
+    // `ctx_dirs_save`: with 'autochdir' the directory of the current buffer is the one to come back to (`cs_apply_acd`).
+    let acd = entry_cwd.is_some() && e.buf.opts.autochdir && {
+        e.do_autochdir();
+        crate::editor::buffers::cwd() == entry_cwd
+    };
     let tp = e.tab_of_win(id).unwrap_or(e.cur_tab);
     let r = e.with_tab_window(tp, id, |e| {
         // `win_execute_before`: `check_cursor(curwin)` (a 'cursorbind' window may have its cursor past the end of the line).
@@ -341,7 +346,10 @@ pub(super) fn f_win_execute(e: &mut Editor, a: &[Value]) -> Value {
     if !matches!(e.mode, crate::editor::Mode::Insert) {
         e.clamp_normal();
     }
-    if let Some(cwd) = cwd.or_else(|| entry_cwd.filter(|_| local(e, id))) {
+    // `ctx_dirs_restore`: 'autochdir' applies again, else the directory is put back.
+    if !(acd && e.do_autochdir())
+        && let Some(cwd) = cwd.or_else(|| entry_cwd.filter(|_| local(e, id)))
+    {
         let _ = std::env::set_current_dir(&cwd);
         crate::editor::buffers::forget_cwd();
     }

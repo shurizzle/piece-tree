@@ -728,9 +728,15 @@ impl Editor {
             .expr
             .trim_start_matches([' ', '\t'])
             .to_string();
-        let v = match self.eval0(&arg).0 {
-            Ok(v) => v,
-            Err(_) => return (0, None),
+        // `eval_foldexpr`: `emsg_off`, errors are given only as 'debug' asks.
+        self.scripts.emsg_off += 1;
+        let r = self.eval0(&arg).0;
+        if let Err(m) = &r {
+            self.error(m.clone());
+        }
+        self.scripts.emsg_off -= 1;
+        let Ok(v) = r else {
+            return (0, None);
         };
         match v {
             Value::Int(n) => (n, None),

@@ -939,12 +939,12 @@ impl Editor {
         // Check whether the current buffer is changed. If so, we will need to split the current window or data could be lost.
         let mut split = false;
         if !self.buf_hide() {
-            self.scripts.emsg_skip += 1;
+            self.scripts.emsg_off += 1;
             split = self.check_changed(
                 self.buf.id,
                 super::autowrite::CCGD_AW | super::autowrite::CCGD_EXCMD,
             );
-            self.scripts.emsg_skip -= 1;
+            self.scripts.emsg_off -= 1;
         }
         // Fake a ":sfirst" or ":first" command edit the first argument.
         self.do_argfile(0, bang, split, false);

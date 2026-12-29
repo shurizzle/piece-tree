@@ -1176,6 +1176,18 @@ impl Editor {
         changed_window: bool,
         pre: bool,
     ) {
+        self.do_autocmd_dirchanged_pat(dir, scope, scope, changed_window, pre);
+    }
+
+    /// `do_autocmd_dirchanged` with the pattern apart from the scope (`auto` for `kCdCauseAuto`).
+    pub(in crate::editor) fn do_autocmd_dirchanged_pat(
+        &mut self,
+        dir: &str,
+        scope: &str,
+        pattern: &str,
+        changed_window: bool,
+        pre: bool,
+    ) {
         let event = if pre {
             EVENT_DIRCHANGEDPRE
         } else {
@@ -1195,7 +1207,7 @@ impl Editor {
         ];
         self.with_v_event(items, |e| {
             let id = e.buf.id;
-            e.apply_autocmds(event, Some(scope), Some(dir), false, Some(id));
+            e.apply_autocmds(event, Some(pattern), Some(dir), false, Some(id));
         });
         self.au.dir_recursive = false;
     }

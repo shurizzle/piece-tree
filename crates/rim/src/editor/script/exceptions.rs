@@ -372,7 +372,7 @@ impl Editor {
     }
 
     /// `handle_did_throw`: an exception nothing caught is reported.
-    pub(super) fn handle_did_throw(&mut self) {
+    pub(in crate::editor) fn handle_did_throw(&mut self) {
         let Some(ex) = self.scripts.current_exception.clone() else {
             return;
         };

@@ -621,6 +621,10 @@ pub struct Editor {
     prev_dir: Option<String>,
     /// `globaldir`: the global directory while a window or the tab page has a local one (the process is in that one).
     globaldir: Option<String>,
+    /// `last_chdir_reason`: the directory was last changed by 'autochdir' (`:verbose pwd` says `[autochdir]`).
+    acd_reason: bool,
+    /// 'autochdir' is off for a while (`nvim_win_set_buf()` of another window).
+    acd_off: bool,
     /// `_ctx_did_chdir` of `context.c`: a `:cd`, `:tcd`, `:lcd`, `:bcd` or `chdir()` since the innermost switched context began.
     ctx_did_chdir: bool,
     /// `curtab->tp_localdir` and `tp_prevdir`: the directory of `:tcd` of the current tab page and the one before it (`TabPage` keeps
@@ -1353,6 +1357,8 @@ impl Editor {
             prevwin: None,
             prev_dir: None,
             globaldir: None,
+            acd_reason: false,
+            acd_off: false,
             ctx_did_chdir: false,
             tp_localdir: None,
             tp_prevdir: None,
@@ -2005,6 +2011,8 @@ impl Editor {
         self.scripts.started = true;
         // After the init file, which may set `nomodeline`.
         self.check_modelines();
+        // `main`: "'autochdir' has been postponed".
+        self.do_autochdir();
         self.vim_enter();
     }
 
@@ -4173,17 +4181,28 @@ impl Editor {
     // shortcut: only the `error` and `showmatch` beeps are given (the other `kOptBoFlag*` places of Neovim are not ported), upgrade with them
     pub(super) fn vim_beep(&mut self, val: &str) {
         self.called_vim_beep = true;
-        if self.scripts.emsg_silent != 0
-            || self.scripts.in_assert_fails
-            || self
-                .buf
-                .opts
-                .belloff
-                .split(',')
-                .any(|f| f == "all" || f == val)
-        {
+        if self.scripts.emsg_silent != 0 || self.scripts.in_assert_fails {
             return;
         }
+        if !self
+            .buf
+            .opts
+            .belloff
+            .split(',')
+            .any(|f| f == "all" || f == val)
+        {
+            self.ring_bell();
+        }
+        // 'debug' `beep`: a message, with where it comes from.
+        if self.buf.opts.debug.contains('e') {
+            self.msg_source();
+            self.next_msg_in("Beep!", "WarningMsg");
+            self.info("Beep!");
+        }
+    }
+
+    /// The bell of `vim_beep`: no more than three in half a second.
+    fn ring_bell(&mut self) {
         let now = std::time::Instant::now();
         if self
             .beeps
@@ -4917,6 +4936,8 @@ impl Editor {
                 self.nv_tag_ident('\x1d', false, count.unwrap_or(0))
             }
             '\x1d' => {}
+            // `nv_ident` for `K`: 'keywordprg'.
+            'K' => self.nv_k_ident(count.unwrap_or(0)),
             // `nv_tagpop`: `Ctrl+T` goes back in the tag stack (`NV_NCW`).
             '\x14' if !self.text_or_curbuf_locked() => {
                 self.do_tag("", tag::Dt::Pop, n as i64, false, true)
@@ -7319,11 +7340,11 @@ impl Editor {
                     };
                     self.visual_op(v, kind, 1);
                     self.may_trigger_modechanged();
-                } else if matches!(cmd.key, '\x1d' | G_TAG_SELECT | G_TAG_JUMP)
+                } else if matches!(cmd.key, '\x1d' | 'K' | G_TAG_SELECT | G_TAG_JUMP)
                     || (cmd.key == '\x17'
                         && matches!(cmd.arg, Some(']' | '\x1d' | '}' | 'g' | '\x07')))
                 {
-                    // `CTRL-]`, `g]`, `g CTRL-]` and their `CTRL-W` forms take the text of the area as the tag (`nv_ident`).
+                    // `CTRL-]`, `K`, `g]`, `g CTRL-]` and the `CTRL-W` forms take the text of the area (`nv_ident`).
                     self.normal(cmd);
                 } else if matches!(cmd.key, G_FILE | G_FILE_LNUM)
                     || (matches!(cmd.key, '[' | ']') && cmd.arg == Some('f'))

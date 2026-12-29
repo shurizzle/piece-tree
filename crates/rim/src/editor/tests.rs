@@ -2856,16 +2856,16 @@ fn set_options() {
     );
     // `:setlocal` and `:setglobal` have a title of their own and skip what has no local value (`ignorecase`); an unset local
     // value is listed when it is not the default: empty (`completeopt=`, `statusline=`), -1 (`scrolloff=-1`), `--` for a flag
-    // (`--autoread`), as in Neovim 0.13. (Neovim lists 'backupcopy', 'keywordprg', 'lispwords', 'fsync' and `undolevels=-123456`
+    // (`--autoread`), as in Neovim 0.13. (Neovim lists 'backupcopy', 'lispwords', 'fsync' and `undolevels=-123456`
     // too: rim has no such options, nor a local 'undolevels'.)
     assert_eq!(
         run("a", ":set all&\n:set ts=3 sw=5 ic\n:setlocal\n").msg(),
         "--- Local option values ---\n\
-         --autocomplete        grepprg=            scrolloff=-1        tabstop=3\n\
-         --autoread            listchars=          scrolloffpad=-1     tagcase=\n  \
-         completeopt=        makeprg=            shiftwidth=5        tags=\n  \
-         errorformat=        path=               sidescrolloff=-1\n  \
-         grepformat=         scroll=11           statusline="
+         --autocomplete        grepprg=            scroll=11           statusline=\n\
+         --autoread            keywordprg=         scrolloff=-1        tabstop=3\n  \
+         completeopt=        listchars=          scrolloffpad=-1     tagcase=\n  \
+         errorformat=        makeprg=            shiftwidth=5        tags=\n  \
+         grepformat=         path=               sidescrolloff=-1"
     );
     assert_eq!(
         run("a", ":set all&\n:set ts=3 sw=5 ic\n:setglobal\n").msg(),
@@ -16476,6 +16476,57 @@ fn recording_and_shell_commands_fire_their_autocommands() {
         ],
     );
     assert_eq!(script(&mut e, &["echo g:n"]), "1");
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn autochdir_follows_the_current_buffer_after_startup() {
+    // The golden corpora run while starting, when `do_autochdir` does nothing: what Neovim 0.13.0 gives for the same script sourced
+    // from a timer after startup.
+    let _cwd = super::script::golden::CWD_LOCK.write();
+    let old = std::env::current_dir().unwrap();
+    let dir = std::env::temp_dir().join(format!("rim-acd-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("acd1/sub")).unwrap();
+    std::fs::create_dir_all(dir.join("acd2")).unwrap();
+    std::env::set_current_dir(&dir).unwrap();
+    super::buffers::forget_cwd();
+    let mut e = ed("");
+    e.scripts.started = true;
+    let ev = "autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window, \
+              fnamemodify(get(v:event, 'directory', get(v:event, 'cwd', '')), ':t')])";
+    let mut out = Vec::new();
+    for lines in [
+        &[
+            "let g:ev = []",
+            ev,
+            "set acd",
+            "edit acd1/sub/a.txt",
+            "echo fnamemodify(getcwd(), ':t') bufname('%') g:ev",
+        ][..],
+        &["echo execute('verbose pwd') =~ '^\\n\\[autochdir\\]'"],
+        &[
+            "let g:ev = []",
+            "split ../../acd2/b.txt",
+            "echo fnamemodify(getcwd(), ':t') bufname('%') g:ev",
+        ],
+        &["wincmd p", "echo fnamemodify(getcwd(), ':t') bufname('%')"],
+        &["enew", "echo fnamemodify(getcwd(), ':t')"],
+    ] {
+        out.push(script(&mut e, lines));
+    }
+    let out = out.join("\n");
+    std::env::set_current_dir(&old).unwrap();
+    super::buffers::forget_cwd();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(
+        out,
+        "sub a.txt [['auto', 'window', v:false, 'sub'], ['auto', 'window', v:false, 'sub']]\n1\n\
+         acd2 b.txt [['auto', 'window', v:false, 'acd2'], ['auto', 'window', v:false, 'acd2']]\nsub a.txt\nsub"
+    );
 }
 
 #[cfg_attr(

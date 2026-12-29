@@ -16,7 +16,7 @@ pub enum Background {
 pub(super) struct OptCb(pub Option<super::script::Value>);
 
 /// The string options that are global-local as 'path': the buffer's own value is in a `local_*` field, empty when it has none.
-pub(super) const GLOBAL_LOCAL: [&str; 15] = [
+pub(super) const GLOBAL_LOCAL: [&str; 16] = [
     "diffanchors",
     "path",
     "completeopt",
@@ -32,6 +32,7 @@ pub(super) const GLOBAL_LOCAL: [&str; 15] = [
     "makeprg",
     "makeencoding",
     "equalprg",
+    "keywordprg",
 ];
 
 impl Options {
@@ -58,6 +59,7 @@ impl Options {
             "makeprg" => (&mut self.makeprg, &mut self.local_makeprg),
             "makeencoding" => (&mut self.makeencoding, &mut self.local_makeencoding),
             "equalprg" => (&mut self.equalprg, &mut self.local_equalprg),
+            "keywordprg" => (&mut self.keywordprg, &mut self.local_keywordprg),
             _ => return None,
         })
     }
@@ -80,6 +82,7 @@ impl Options {
             "makeprg" => &self.local_makeprg,
             "makeencoding" => &self.local_makeencoding,
             "equalprg" => &self.local_equalprg,
+            "keywordprg" => &self.local_keywordprg,
             _ => return None,
         })
     }
@@ -309,6 +312,18 @@ pub(super) struct Options {
     /// `'equalprg'` (global-local as 'path'): the external filter of `=`.
     pub equalprg: String,
     pub local_equalprg: String,
+    /// `'keywordprg'` (global-local as 'path'): what `K` runs (`nv_ident`).
+    pub keywordprg: String,
+    pub local_keywordprg: String,
+    /// `'autochdir'` (global): the directory follows the current buffer's file (`do_autochdir` in `ex.rs`).
+    pub autochdir: bool,
+    /// `'lazyredraw'` (global): no redraw while keys that were not typed are executed (`redrawing`).
+    // shortcut: kept only, rim never draws in the middle of a macro or a mapping, upgrade by drawing from `redrawing()` points
+    pub lazyredraw: bool,
+    /// `'debug'` (global): `msg`, `throw`, `beep` (`emsg_not_now`, `emsg_multiline`, `vim_beep`).
+    pub debug: String,
+    /// `'mousemoveevent'` (global): the terminal reports the pointer without a button, `<MouseMove>`.
+    pub mousemoveevent: bool,
     /// `'indentexpr'` (buffer): the expression `=` and `cindent`-less indenting use; `v:lnum` is the line.
     pub indentexpr: String,
     /// `kOptFlagInsecure` of 'indentexpr'.
@@ -724,6 +739,12 @@ impl Default for Options {
             formatprg: String::new(),
             equalprg: String::new(),
             local_equalprg: String::new(),
+            keywordprg: ":Man".into(),
+            local_keywordprg: String::new(),
+            autochdir: false,
+            lazyredraw: false,
+            debug: String::new(),
+            mousemoveevent: false,
             indentexpr: String::new(),
             indentexpr_insecure: false,
             indentkeys: "0{,0},0),0],:,0#,!^F,o,O,e".into(),
@@ -1118,6 +1139,11 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("formatexpr", Some("fex"), false),
     ("formatprg", Some("fp"), false),
     ("equalprg", Some("ep"), false),
+    ("keywordprg", Some("kp"), false),
+    ("autochdir", Some("acd"), true),
+    ("lazyredraw", Some("lz"), true),
+    ("debug", None, false),
+    ("mousemoveevent", Some("mousemev"), true),
     ("indentexpr", Some("inde"), false),
     ("indentkeys", Some("indk"), false),
     ("autoindent", Some("ai"), true),
@@ -1664,6 +1690,9 @@ impl Options {
             self.emoji,
         );
         to.ambiwidth = self.ambiwidth.clone();
+        to.debug = self.debug.clone();
+        (to.autochdir, to.lazyredraw, to.mousemoveevent) =
+            (self.autochdir, self.lazyredraw, self.mousemoveevent);
         (
             to.fileignorecase,
             to.cdhome,
@@ -2341,6 +2370,9 @@ impl Options {
             "fileignorecase" => Some(&mut self.fileignorecase),
             "cdhome" => Some(&mut self.cdhome),
             "errorbells" => Some(&mut self.errorbells),
+            "autochdir" => Some(&mut self.autochdir),
+            "lazyredraw" => Some(&mut self.lazyredraw),
+            "mousemoveevent" => Some(&mut self.mousemoveevent),
             "emoji" => Some(&mut self.emoji),
             "paste" => Some(&mut self.paste),
             "modifiable" => Some(&mut self.modifiable),
@@ -2463,6 +2495,9 @@ impl Options {
             "fileignorecase" => on(self.fileignorecase, name),
             "cdhome" => on(self.cdhome, name),
             "errorbells" => on(self.errorbells, name),
+            "autochdir" => on(self.autochdir, name),
+            "lazyredraw" => on(self.lazyredraw, name),
+            "mousemoveevent" => on(self.mousemoveevent, name),
             "emoji" => on(self.emoji, name),
             "mousetime" => format!("mousetime={}", self.mousetime),
             "writedelay" => format!("writedelay={}", self.writedelay),
@@ -2595,6 +2630,7 @@ impl Options {
             "formatexpr" => format!("formatexpr={}", self.formatexpr),
             "formatprg" => format!("formatprg={}", self.formatprg),
             "equalprg" => format!("equalprg={}", self.equalprg),
+            "keywordprg" => format!("keywordprg={}", self.keywordprg),
             "indentexpr" => format!("indentexpr={}", self.indentexpr),
             "indentkeys" => format!("indentkeys={}", self.indentkeys),
             "autoindent" => on(self.autoindent, name),
@@ -2653,6 +2689,7 @@ impl Options {
             "autocompletetimeout" => format!("autocompletetimeout={}", self.autocompletetimeout),
             "completetimeout" => format!("completetimeout={}", self.completetimeout),
             "belloff" => format!("belloff={}", self.belloff),
+            "debug" => format!("debug={}", self.debug),
             "backspace" => format!("backspace={}", self.backspace),
             "mousemodel" => format!("mousemodel={}", self.mousemodel),
             "selectmode" => format!("selectmode={}", self.selectmode),
@@ -2892,6 +2929,11 @@ impl Options {
                     self.keymodel = value.to_string();
                 }
             }
+            // `validate_str_generic` over the schema.
+            "debug" => {
+                opt_strings_flags(value, &["msg", "throw", "beep"], true)?;
+                self.debug = value.to_string();
+            }
             // `did_set_belloff`: the values of `opt_bo_values`.
             "belloff" => {
                 const VALUES: [&str; 20] = [
@@ -3027,6 +3069,7 @@ impl Options {
             "formatexpr" => self.formatexpr = value.to_string(),
             "formatprg" => self.formatprg = value.to_string(),
             "equalprg" => self.equalprg = value.to_string(),
+            "keywordprg" => self.keywordprg = value.to_string(),
             "indentexpr" => self.indentexpr = value.to_string(),
             "indentkeys" => self.indentkeys = value.to_string(),
             "cinkeys" => self.cinkeys = value.to_string(),
@@ -3918,8 +3961,15 @@ impl Options {
             .split_once('=')
             .map(|x| x.1.to_string())
             .unwrap_or_default();
-        let (new, used) = stropt_get_newval(meta(name), &old, value, op);
-        argp = p + 1 + used;
+        // An empty value given to the global 'keywordprg' is ":help" (`varp == &p_kp`: `:set` reaches the global
+        // value when the buffer has no local one).
+        let help = name == "keywordprg"
+            && (scope == Scope::Global
+                || (scope == Scope::Both && self.local_keywordprg.is_empty()))
+            && matches!(value.as_bytes().first(), None | Some(b' '));
+        let (new, used) =
+            stropt_get_newval(meta(name), &old, if help { ":help" } else { value }, op);
+        argp = p + 1 + if help { 0 } else { used };
         // `did_set_tagcase`: an empty global value goes through `opt_strings_flags`, which refuses it.
         if name == "tagcase" && new.is_empty() && scope != Scope::Local {
             return (argp, opt_strings_flags("", TAGCASE_VALUES, false));
@@ -4307,6 +4357,7 @@ fn has_local_value(name: &str) -> bool {
             | "formatexpr"
             | "formatprg"
             | "equalprg"
+            | "keywordprg"
             | "indentexpr"
             | "indentkeys"
             | "autoindent"
@@ -4879,7 +4930,7 @@ pub(super) fn meta(name: &str) -> Meta {
             nodup: true,
             ..m
         },
-        "grepprg" | "makeprg" | "makeef" | "errorfile" => Meta { expand: true, ..m },
+        "grepprg" | "makeprg" | "makeef" | "errorfile" | "keywordprg" => Meta { expand: true, ..m },
         "dictionary" | "thesaurus" => Meta {
             comma: true,
             onecomma: true,
@@ -4991,6 +5042,7 @@ pub(super) fn meta(name: &str) -> Meta {
             nodup: true,
             ..m
         },
+        "debug" => Meta { comma: true, ..m },
         "belloff" => Meta {
             comma: true,
             onecomma: true,
@@ -5410,7 +5462,7 @@ fn stropt_get_newval(m: Meta, orig: &str, value: &str, mut op: Op) -> (String, u
     let used = i;
     // `stropt_expand_envvar`: not when adding without a comma.
     if m.expand && (op == Op::None || m.comma) {
-        new = super::script::expand_env_opt(&new, false, false, false);
+        new = super::script::expand_env_opt(&new, false, false, true);
     }
     if m.comma && m.colon && op != Op::None && stropt_handle_keymatch(orig, &mut new, op) {
         // fully handled

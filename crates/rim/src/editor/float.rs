@@ -1769,6 +1769,9 @@ impl Editor {
     /// `win_set_buf`: window `wp` shows buffer `b` (`do_buffer(DOBUF_GOTO)` with the window current, no redraw).
     pub(super) fn win_set_buf(&mut self, wp: usize, b: usize) -> Result<(), String> {
         let tab = self.tab_of_win(wp).unwrap_or(self.cur_tab);
+        // `nvim_win_set_buf`: 'autochdir' is off while the buffer is set in another window.
+        let save_acd = self.acd_off;
+        self.acd_off |= wp != self.win.id;
         let (ok, m) = self.api_try(|e| {
             e.with_tab_window(tab, wp, |e| {
                 let ok = e.do_buffer_goto(
@@ -1782,6 +1785,7 @@ impl Editor {
                 ok
             })
         });
+        self.acd_off = save_acd;
         if let Some(m) = m {
             return Err(m);
         }

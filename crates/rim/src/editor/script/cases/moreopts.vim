@@ -44026,6 +44026,156 @@ try | set noambiwidth | catch | call add(g:r, v:exception) | endtry
 echo g:r execute('set ambiwidth?') string(&ambiwidth) string(&g:ambiwidth)
 set nopaste
 "---
+set nofic
+let g:r = []
+try | set keywordprg=:Man | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set keywordprg=man\ -s | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set keywordprg= | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set keywordprg=:help! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set keywordprg=$XKP | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set kp& | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal kp< | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set keywordprg+=keepascii | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nokeywordprg | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set keywordprg?') string(&keywordprg) string(&g:keywordprg)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set lazyredraw | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nolazyredraw | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set invlz | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set lz! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal lz | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &lazyredraw = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &lazyredraw = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set lazyredraw=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set lazyredraw?') string(&lazyredraw) string(&g:lazyredraw)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousemoveevent | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set nomousemoveevent | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set invmousemev | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousemev! | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | setlocal mousemev | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &mousemoveevent = 1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | let &mousemoveevent = 0 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
+set nofic
+let g:r = []
+try | set mousemoveevent=1 | catch | call add(g:r, v:exception) | endtry
+echo g:r execute('set mousemoveevent?') string(&mousemoveevent) string(&g:mousemoveevent)
+set nopaste
+"---
 echo execute('set casemap? maxfuncdepth? maxcombine? regexpengine? helpheight? synmaxcol? cdhome?')
 echo execute('filter /^cmp$/ set all')
 echo execute('filter /^mfd$/ set all')
@@ -62443,3 +62593,1266 @@ try | execute "set lcs=eol:\u00b7 ambw=double" | catch | call add(g:r, v:excepti
 try | execute "only" | catch | call add(g:r, v:exception) | endtry
 echo g:r &fcs &lcs &ambw &emoji
 set fcs& lcs& ambw& emoji&
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("3K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("3K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("wK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("wK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("$K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("$K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("j$K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("j$K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("2jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("2jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("2j0K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("2j0K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("3jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("3jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("veK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("veK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("v$K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("v$K", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("VK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("VK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("vjK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("vjK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("0vK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("0vK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("2j0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("2j0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("j0v4lK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("j0v4lK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("jfavfcK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("jfavfcK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("j0lvK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("j0lvK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("2jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("2jK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys("dK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys("dK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+set kp=:KP
+silent call feedkeys(""aK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+command! -nargs=* -count KP let g:k += [[<q-args>, <count>]]
+let g:k = []
+setlocal kp=:KP\ x
+silent call feedkeys(""aK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:k v:errmsg mode()
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let v:errmsg = ""
+set kp=echo
+silent call feedkeys("2j0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo v:errmsg tabpagenr("$")
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let v:errmsg = ""
+set kp=man
+silent call feedkeys("2j0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo v:errmsg tabpagenr("$")
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let v:errmsg = ""
+set kp=man\ -s
+silent call feedkeys("2j0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo v:errmsg tabpagenr("$")
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let v:errmsg = ""
+set kp=:help
+silent call feedkeys("5G0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo v:errmsg tabpagenr("$")
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let v:errmsg = ""
+setlocal kp=:he
+silent call feedkeys("5G0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo v:errmsg tabpagenr("$")
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let v:errmsg = ""
+set kp=
+silent call feedkeys("5G0vlK", 'xt')
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo v:errmsg tabpagenr("$")
+set kp&
+setlocal kp<
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let g:r = []
+try | normal! K | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+"---
+set nonu noru nosc
+call setline(1, ["foo bar-baz q|x", "  a%b \"c\" #d", "--- ...", "élan x", "   "])
+normal! gg0
+let g:r = []
+set kp=:NoSuch
+try | normal! 2K | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+set kp&
+"---
+setlocal kp=:A
+echo &kp &l:kp &g:kp
+new
+echo &kp &l:kp &g:kp
+set kp=:B
+echo &kp &l:kp &g:kp
+wincmd p
+echo &kp &l:kp &g:kp
+setlocal kp<
+echo &kp &l:kp
+only!
+set kp&
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+edit acd1/sub/a.txt
+set acd
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+edit ../../acd2/b.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+split acd1/sub/a.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+wincmd p
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+wincmd p
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+file ../../acd2/c.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+new
+write acd2/d.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+call delete("d.txt")
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+saveas ../e.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+call delete("../e.txt")
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+cd ..
+echo getcwd() == fnamemodify(g:base, ':h') g:ev
+echo execute('verbose pwd') =~ 'autochdir'
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+echo execute('verbose pwd') =~ '^\n\[autochdir\]'
+set noacd
+cd ..
+echo execute('verbose pwd') =~ 'global'
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+edit acd1/sub/a.txt
+split acd2/f.txt
+set acd
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+call win_execute(win_getid(2), 'let g:w = getcwd()')
+echo g:w == g:base
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+lcd ..
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+new
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+wincmd p
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+let b = bufnr()
+enew
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+execute "buffer" b
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+call mkdir('acd1/sub', 'p')
+call mkdir('acd2', 'p')
+let g:base = getcwd()
+let g:ev = []
+autocmd DirChangedPre,DirChanged * call add(g:ev, [expand('<amatch>'), v:event.scope, v:event.changed_window])
+set acd
+edit acd1/sub/a.txt
+tabnew acd2/g.txt
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+tabprevious
+echo getcwd() == g:base fnamemodify(bufname('%'), ':t') g:ev
+tabonly
+set noacd
+autocmd! DirChangedPre,DirChanged
+execute "cd" fnameescape(g:base)
+%bwipeout!
+"---
+let g:r = []
+set debug=msg
+echo &debug
+set debug=msg,throw,beep
+echo &debug
+try | set debug=bogus | catch | call add(g:r, v:exception) | endtry
+try | set debug=msg, | catch | call add(g:r, v:exception) | endtry
+set debug=throw
+set debug+=beep
+echo &debug
+set debug-=throw
+echo &debug
+setlocal debug=msg
+echo &l:debug &g:debug
+set debug&
+echo &debug g:r
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+setlocal fdm=manual fdt=NoSuch()
+1,2fold
+echo foldtextresult(1)
+try | echo foldtextresult(1) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdt& fdm&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+setlocal fdm=expr fde=NoSuch() | echo foldlevel(1)
+try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdm& fde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+setlocal inde=NoSuch()
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+setlocal inde=[]
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+setlocal fex=NoSuch()
+normal! gqj
+try | normal! gqj | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fex&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+echo expandcmd('%')
+try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=
+set nohidden
+enew
+call setline(1, "x")
+try | args nosuch1 nosuch2 | catch | call add(g:r, v:exception) | endtry
+echo argc() bufname()
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+set hidden&
+argglobal
+%argdelete
+enew!
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+setlocal fdm=manual fdt=NoSuch()
+1,2fold
+echo foldtextresult(1)
+try | echo foldtextresult(1) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdt& fdm&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+setlocal fdm=expr fde=NoSuch() | echo foldlevel(1)
+try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdm& fde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+setlocal inde=NoSuch()
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+setlocal inde=[]
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+setlocal fex=NoSuch()
+normal! gqj
+try | normal! gqj | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fex&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+echo expandcmd('%')
+try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg
+set nohidden
+enew
+call setline(1, "x")
+try | args nosuch1 nosuch2 | catch | call add(g:r, v:exception) | endtry
+echo argc() bufname()
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+set hidden&
+argglobal
+%argdelete
+enew!
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+setlocal fdm=manual fdt=NoSuch()
+1,2fold
+echo foldtextresult(1)
+try | echo foldtextresult(1) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdt& fdm&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+try | setlocal fdm=expr fde=NoSuch() | echo foldlevel(1) | catch | call add(g:r, matchstr(v:exception, 'E\d.*')) | endtry
+try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdm& fde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+setlocal inde=NoSuch()
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+setlocal inde=[]
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+setlocal fex=NoSuch()
+normal! gqj
+try | normal! gqj | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fex&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+echo expandcmd('%')
+try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=throw
+set nohidden
+enew
+call setline(1, "x")
+try | args nosuch1 nosuch2 | catch | call add(g:r, v:exception) | endtry
+echo argc() bufname()
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+set hidden&
+argglobal
+%argdelete
+enew!
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+setlocal fdm=manual fdt=NoSuch()
+1,2fold
+echo foldtextresult(1)
+try | echo foldtextresult(1) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdt& fdm&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+try | setlocal fdm=expr fde=NoSuch() | echo foldlevel(1) | catch | call add(g:r, matchstr(v:exception, 'E\d.*')) | endtry
+try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fdm& fde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+setlocal inde=NoSuch()
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+setlocal inde=[]
+normal! ==
+try | normal! j== | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal inde&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+setlocal fex=NoSuch()
+normal! gqj
+try | normal! gqj | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+setlocal fex&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+echo expandcmd('%')
+try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+let v:errmsg = ""
+set debug=msg,throw
+set nohidden
+enew
+call setline(1, "x")
+try | args nosuch1 nosuch2 | catch | call add(g:r, v:exception) | endtry
+echo argc() bufname()
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+echo v:errmsg
+set debug&
+set hidden&
+argglobal
+%argdelete
+enew!
+"---
+let g:r = []
+set debug= eb
+messages clear
+normal! 0h
+call NoSuch()
+echo execute("messages")
+set debug& eb&
+"---
+let g:r = []
+set debug=beep eb
+messages clear
+normal! 0h
+call NoSuch()
+echo execute("messages")
+set debug& eb&
+"---
+let g:r = []
+set debug=msg,beep eb
+messages clear
+normal! 0h
+call NoSuch()
+echo execute("messages")
+set debug& eb&

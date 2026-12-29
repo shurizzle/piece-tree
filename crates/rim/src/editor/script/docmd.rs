@@ -345,6 +345,8 @@ pub(in crate::editor) struct State {
     pub list_cookies: Vec<(super::value::List, std::rc::Rc<std::cell::Cell<usize>>)>,
     /// `emsg_skip`: while a command is only being walked over (to find where it ends) its errors are not given.
     pub emsg_skip: u32,
+    /// `emsg_off`: errors are not given unless 'debug' has `msg` or `throw` (`emsg_not_now`).
+    pub emsg_off: u32,
     /// `textlock`: while an `<expr>` mapping is evaluated the text and the windows may not change.
     pub textlock: u32,
     /// The matches the `\=` expressions being evaluated are for, the innermost last (`rsm`, saved by a nested `substitute()`).

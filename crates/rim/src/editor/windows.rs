@@ -2239,6 +2239,8 @@ impl Editor {
         if other {
             self.au_buf(EVENT_BUFENTER, self.buf.id);
         }
+        // The end of `win_enter_ext`: 'autochdir'.
+        self.do_autochdir();
     }
 
     /// `win_move_after(win1, curwin)`: window `win1` goes below (or right of) the current one and is entered; nothing happens when

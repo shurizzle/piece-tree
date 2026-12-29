@@ -1881,8 +1881,34 @@ impl Editor {
         remember: bool,
         starts: Option<&[usize]>,
     ) {
-        // `emsg_not_now`
-        if self.scripts.emsg_skip > 0 {
+        // `emsg_not_now`: under `emsg_off` 'debug' `msg` or `throw` gives the error all the same.
+        let (dbg_msg, dbg_throw) = (
+            self.buf.opts.debug.contains('m'),
+            self.buf.opts.debug.contains('t'),
+        );
+        let off = self.scripts.emsg_off > 0;
+        if (off && !dbg_msg && !dbg_throw) || self.scripts.emsg_skip > 0 {
+            return;
+        }
+        // `emsg_multiline`: under `emsg_off` with `msg` only, the error is shown with no side effect (no throw, `v:errmsg`,
+        // `did_emsg`, `:silent!`, bell).
+        if off && !dbg_throw {
+            self.scripts.called_emsg += 1;
+            let mut lines = self.scripts.error_header();
+            let mut marks: Vec<Mark> = Self::source_marks(&lines)
+                .into_iter()
+                .chain(marks.into_iter().map(|(l, r, g)| (l + lines.len(), r, g)))
+                .collect();
+            marks.sort_by_key(|m| (m.0, m.1.start));
+            lines.push(text);
+            let text = lines.join("\n");
+            let keep = self.buf.opts.msg_history;
+            self.msgs.scroll = true;
+            self.capture_msg(&text, false);
+            self.msgs.pending = marks;
+            let history = remember.then(|| text.clone());
+            self.msgs.show_as(Level::Error, text, history, keep);
+            self.more_pause();
             return;
         }
         // `TRY_WRAP` of an API function: the message is the error of the call.
@@ -1926,6 +1952,10 @@ impl Editor {
             }
             return;
         }
+        // `beep_flush` with 'errorbells', before `msg_source` (a 'debug' `beep` message names the place first).
+        if self.buf.opts.errorbells {
+            self.vim_beep("error");
+        }
         if let Some(starts) = starts {
             self.emsg_multihl_show(text, marks, remember, starts);
             return;
@@ -1944,10 +1974,6 @@ impl Editor {
         self.scripts.global_error |= self.scripts.global_busy;
         // An error switches the messages back on.
         self.scripts.msg_silent = 0;
-        // `beep_flush` with 'errorbells'.
-        if self.buf.opts.errorbells {
-            self.vim_beep("error");
-        }
         // `emsg_multiline`: `msg_scroll = true`, the error and what follows it do not overwrite what was shown.
         self.msgs.scroll = true;
         self.capture_msg(&text, false);
