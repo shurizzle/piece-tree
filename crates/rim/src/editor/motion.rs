@@ -1469,21 +1469,23 @@ impl Editor {
         let dirc = if forward { '/' } else { '?' };
         let cursor = (self.win.line, self.win.col);
         let echo = self.search_echo(dirc, &s);
+        let mut first_match = true;
         for i in 0..n {
-            let text = self.buf.doc.text();
-            let r = if i == 0 && edge && forward == (k > 0) {
-                if forward {
-                    text.find_from(&re, 0).map(|m| (m, false))
-                } else {
-                    search::find_backward(text, &re, text.len())
-                }
-            } else if end_fwd {
-                self.find_match_end(&re, cur)
-            } else if end_back {
-                self.find_match_end_back(&re, cur)
+            let from = if i == 0 && edge && forward == (k > 0) {
+                None
             } else {
-                self.find_match(&re, forward, cur)
+                Some(cur)
             };
+            let r = super::script::searchfuncs::search_from(
+                self,
+                &re,
+                from,
+                forward,
+                end_fwd || end_back,
+                &mut first_match,
+                None,
+            )
+            .expect("no deadline");
             let Some((m, wrapped)) = r else {
                 // (`searchit`: without 'wrapscan' the end it stopped at is the error.)
                 self.error(if self.buf.opts.wrapscan {
@@ -1493,10 +1495,6 @@ impl Editor {
                 });
                 return None;
             };
-            if wrapped && !self.buf.opts.wrapscan {
-                self.error(search::no_wrap_error(!forward, &s.pat));
-                return None;
-            }
             if wrapped {
                 any_wrapped = true;
                 // (Without `S` the count says it, a `W` before it.)
@@ -1547,7 +1545,8 @@ impl Editor {
         if self.msgs.typed_rows > 0 {
             self.msgs.typed_rows * self.cols - 1
         } else if self.msgs.scrolled {
-            ch * self.cols - 1
+            // (`msg_row` is on the first row of the last message, which the screen scrolled up with it: `(Rows - msg_row) * Columns - 1`.)
+            super::render::msg_rows(&self.msgs.last_msg, self.cols).max(1) * self.cols - 1
         } else {
             (ch - 1) * self.cols + self.sc_col() - 1
         }
@@ -1691,6 +1690,9 @@ impl Editor {
         if !self.msgs.scrolled {
             self.keep_msg = Some((self.msgs.seq, false));
         }
+        // (`give_warning`: `msg_didout = false`, the next message overwrites this one.)
+        self.msgs.didout = false;
+        self.msgs.warned = Some(self.msgs.seq);
     }
 
     /// Where the search offset `offset` puts the cursor for match `m` (`do_search` after `searchit`), and the kind of motion.
@@ -1756,83 +1758,7 @@ impl Editor {
         ((line, col), false)
     }
 
-    /// `searchit` with `SEARCH_END` forward: from the start of the line of byte `cur`, the first match whose last char is after
-    /// `cur`; else the first of the text (wrapped).
-    pub(super) fn find_match_end(
-        &self,
-        re: &piece_tree::Regex,
-        cur: usize,
-    ) -> Option<(std::ops::Range<usize>, bool)> {
-        let text = self.buf.doc.text();
-        let mut p = text.line_to_offset(self.pos_of(cur).0);
-        while let Some(m) = text.find_from(re, p) {
-            let last = if m.is_empty() {
-                m.start
-            } else {
-                text.char_to_offset(text.offset_to_char(m.end) - 1)
-            };
-            if last > cur {
-                return Some((m, false));
-            }
-            p = if m.is_empty() {
-                text.char_to_offset((text.offset_to_char(m.end) + 1).min(text.char_count()))
-            } else {
-                m.end
-            };
-            if p >= text.len() && m.is_empty() {
-                break;
-            }
-        }
-        text.find_from(re, 0).map(|m| (m, true))
-    }
-
-    /// `searchit` with `SEARCH_END` backward: the last match whose last char is before byte `cur` (an empty one at or before it); else the
-    /// last of the text (wrapped).
-    pub(super) fn find_match_end_back(
-        &self,
-        re: &piece_tree::Regex,
-        cur: usize,
-    ) -> Option<(std::ops::Range<usize>, bool)> {
-        let text = self.buf.doc.text();
-        let (mut before, mut any) = (None, None);
-        let mut p = 0;
-        while let Some(m) = text.find_from(re, p) {
-            let ok = if m.is_empty() {
-                m.start <= cur
-            } else {
-                text.char_to_offset(text.offset_to_char(m.end) - 1) < cur
-            };
-            if ok {
-                before = Some(m.clone());
-            }
-            p = if m.is_empty() {
-                text.char_to_offset((text.offset_to_char(m.end) + 1).min(text.char_count()))
-            } else {
-                m.end
-            };
-            let at_end = p >= text.len() && m.is_empty();
-            any = Some(m);
-            if at_end {
-                break;
-            }
-        }
-        before
-            .map(|m| (m, false))
-            .or_else(|| any.map(|m| (m, true)))
-    }
-
-    /// The match of `re` after byte `cur` (or the last before it), and whether it wrapped.
-    pub(super) fn find_match(
-        &self,
-        re: &piece_tree::Regex,
-        forward: bool,
-        cur: usize,
-    ) -> Option<(std::ops::Range<usize>, bool)> {
-        self.find_match_until(re, forward, cur, None)
-            .expect("no deadline")
-    }
-
-    /// [`Editor::find_match`] that gives up at `deadline` (`searchit` with `sa_tm`).
+    /// The match of `re` after byte `cur` (or the last before it), whether it wrapped; gives up at `deadline` (`searchit` with `sa_tm`).
     pub(super) fn find_match_until(
         &self,
         re: &piece_tree::Regex,
@@ -1840,32 +1766,15 @@ impl Editor {
         cur: usize,
         deadline: Option<std::time::Instant>,
     ) -> Result<Option<(std::ops::Range<usize>, bool)>, piece_tree::TimedOut> {
-        let text = self.buf.doc.text();
-        if !forward {
-            return search::find_backward_until(text, re, cur, deadline);
-        }
-        // Past the char at `cur`; on a line end that is the next line's start.
-        let (line, col) = self.pos_of(cur);
-        let mut next = if col < self.line_chars(line) {
-            self.offset_of((line, col + 1))
-        } else {
-            (cur + 1).min(text.len())
-        };
-        // `searchit`: a match on the NUL of the cursor line counts as on the char before it, where the cursor would be put; from its
-        // last char (or an empty last line) the one at the end of the line is not after the cursor (`/$` does not get stuck).
-        let end = text.line_end(line);
-        if next == end && text.find_from(re, next).is_some_and(|m| m.start == end) {
-            if end == text.len() {
-                // (The last line: nothing is after it, the search wraps.)
-                let first = deadline.map_or_else(
-                    || Ok(text.find_from(re, 0)),
-                    |d| text.find_from_until(re, 0, d),
-                )?;
-                return Ok(first.map(|m| (m, true)));
-            }
-            next = end + 1;
-        }
-        search::find_forward_until(text, re, cur, next, deadline)
+        super::script::searchfuncs::search_from(
+            self,
+            re,
+            Some(cur),
+            forward,
+            false,
+            &mut true,
+            deadline,
+        )
     }
 }
 

@@ -172,6 +172,9 @@ pub(super) struct Messages {
     /// The message with this `seq` was written under `no_wait_return` (the question of `ask_yesno` and its key): `msg_check` asks for no
     /// hit-enter prompt when it runs into the shown command.
     pub no_wait: Option<u64>,
+    /// The message with this `seq` came from `give_warning`, which turns `msg_didout` off: the next message overwrites it, also after
+    /// `:normal` (`restore_current_state` only ors in the `msg_didout` from before the keys).
+    pub warned: Option<u64>,
     /// The message with this `seq` was written again after the redraw (`keep_msg`): nothing is drawn beside it until a key comes.
     pub eos: Option<u64>,
     /// The message with this `seq` came after a typed command line that scrolled the screen (`msg_scrolled`): it waits for a key.
@@ -190,6 +193,8 @@ pub(super) struct Messages {
     pub need_wait: bool,
     /// The rows of the search line being run when it scrolled the screen (`msg_scrolled`, `msg_row` on its first row), else 0.
     pub typed_rows: usize,
+    /// The text of the last message `msg_start` began (with what `:echon` added to it): after a scroll `msg_row` is on its first row.
+    pub last_msg: String,
     /// 'cmdheight' 0: the rows the next message goes below (the line typed, or a blank row for a key), as `msg_scroll_up` left them.
     pub head: Option<String>,
     /// The message with this `seq` is a `:highlight` listing: its `xxx` is drawn with the group.
@@ -453,6 +458,7 @@ impl Messages {
     }
 
     pub fn show_as(&mut self, level: Level, text: String, history: Option<String>, keep: usize) {
+        self.last_msg.clone_from(&text);
         if std::mem::take(&mut self.row_kept) && self.scroll && !self.new_row() {
             self.overwrite_row();
             // (`msg_clr_eos`: an empty message only clears that row.)
@@ -767,6 +773,7 @@ impl Messages {
                 }
             }));
             let joined = format!("{}{text}", self.text());
+            self.last_msg.push_str(text);
             self.hit_enter = self.scrolls(&joined);
             self.scrolled |= self.hit_enter;
             self.seq += 1;
@@ -1760,8 +1767,8 @@ impl Editor {
         false
     }
 
-    /// `give_warning`: nothing under `:silent`.
-    pub(super) fn warn(&mut self, text: impl Into<String>) {
+    /// A warning (`W` highlight) written as `msg()` writes it, `msg_didout` left on (`change_warning`): nothing under `:silent`.
+    pub(super) fn warn_line(&mut self, text: impl Into<String>) {
         if self.scripts.msg_silent > 0 {
             return;
         }
@@ -1774,6 +1781,16 @@ impl Editor {
         self.msgs.show(Level::Warning, text, keep);
         self.msgs.no_wait = Some(self.msgs.seq);
         self.more_pause();
+    }
+
+    /// `give_warning`: [`Editor::warn_line`], and `msg_didout = false`: the next message overwrites this one.
+    pub(super) fn warn(&mut self, text: impl Into<String>) {
+        if self.scripts.msg_silent > 0 {
+            return;
+        }
+        self.warn_line(text);
+        self.msgs.didout = false;
+        self.msgs.warned = Some(self.msgs.seq);
     }
 
     pub(super) fn error(&mut self, text: impl Into<String>) {

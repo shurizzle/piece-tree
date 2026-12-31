@@ -81,7 +81,9 @@ struct Found {
 struct Search<'a> {
     /// The buffer text with the line break of its last line (`search::eol_hay`).
     text: &'a Text,
-    pat: &'a Pat,
+    re: &'a Regex,
+    /// The pattern again, to tell which group matched (`first_submatch`); none when no caller asks.
+    groups: Option<&'a regex::Regex>,
     /// `p_ws`.
     wrap: bool,
     /// `sa_stop_lnum`: 0 for none.
@@ -92,6 +94,10 @@ struct Search<'a> {
     from_match_end: bool,
     /// `end_pos` of the last match found: its end, or its start with `SEARCH_END`.
     end_pos: Pos,
+    /// `sa_wrapped`: the search went on at the other end of the text.
+    wrapped: bool,
+    /// The bytes of the last match found in `text`.
+    abs: (usize, usize),
 }
 
 impl Search<'_> {
@@ -124,7 +130,7 @@ impl Search<'_> {
         let start = self.text.line_to_offset(lnum - 1);
         let end = self.text.line_end(lnum - 1);
         let from = (start + col).min(end);
-        let Some(m) = self.text.find_from(&self.pat.re, from) else {
+        let Some(m) = self.text.find_from(self.re, from) else {
             return Err(None);
         };
         // A match from the next line on is not this line's; one on the line break is (`$`, `\n`).
@@ -145,7 +151,7 @@ impl Search<'_> {
     fn last_line_with_match(&self, lnum: usize) -> Option<usize> {
         // (The last line has its line break too.)
         let end = self.text.line_end(lnum - 1);
-        let m = self.text.rfind_before(&self.pat.re, end + 1)?;
+        let m = self.text.rfind_before(self.re, end + 1)?;
         Some(self.pos(m.start).0)
     }
 
@@ -157,7 +163,7 @@ impl Search<'_> {
             self.text.line_end(self.text.offset_to_line(f.abs.1)),
         );
         let hay = self.text.slice(a..b);
-        let Some(c) = self.pat.groups.captures_at(&hay, f.abs.0 - a) else {
+        let Some(c) = self.groups.and_then(|g| g.captures_at(&hay, f.abs.0 - a)) else {
             return 0;
         };
         (1..c.len()).find(|&i| c.get(i).is_some()).unwrap_or(0)
@@ -175,6 +181,18 @@ impl Search<'_> {
     /// `searchit` with a count of 1: the match after (or before) `pos`, which it moves there; the number of the first group that
     /// matched plus one, None when there is none.
     fn searchit(&mut self, pos: &mut Pos, forward: bool, options: Opts) -> Option<usize> {
+        self.searchit_first(pos, forward, options, &mut true)
+    }
+
+    /// [`Search::searchit`] for one round of the count of a single call: `first_match` is cleared once a match is found (with
+    /// `SEARCH_END` only the first round compares the end of a match).
+    fn searchit_first(
+        &mut self,
+        pos: &mut Pos,
+        forward: bool,
+        options: Opts,
+        first_match: &mut bool,
+    ) -> Option<usize> {
         let count = self.line_count();
         let start_char_len = if pos.1 == MAXCOL {
             0
@@ -207,7 +225,6 @@ impl Search<'_> {
             lnum = pos.0 as isize;
         }
         let dir: isize = if forward { 1 } else { -1 };
-        let mut first_match = true;
         for wrapped in [false, true] {
             while lnum > 0 && lnum as usize <= count {
                 let l = lnum as usize;
@@ -242,7 +259,7 @@ impl Search<'_> {
                             start_pos,
                             extra_col,
                             options,
-                            &mut first_match,
+                            first_match,
                         ) {
                             return Some(r);
                         }
@@ -280,6 +297,7 @@ impl Search<'_> {
                 break;
             }
             lnum = if forward { 1 } else { count as isize };
+            self.wrapped = true;
         }
         None
     }
@@ -444,6 +462,7 @@ impl Search<'_> {
             *pos = (l + m.start.0, m.start.1);
         }
         *first_match = false;
+        self.abs = m.abs;
         if pos.0 > count {
             pos.0 = count;
             pos.1 = self.line(count).len().saturating_sub(1);
@@ -573,13 +592,16 @@ fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) 
     let from_match_end = e.buf.opts.cpoptions.contains('c');
     let mut s = Search {
         text: &crate::editor::search::eol_hay(&text),
-        pat: &p,
+        re: &p.re,
+        groups: Some(&p.groups),
         wrap,
         stop_lnum: lnum_stop as usize,
         deadline: deadline(time_limit),
         timed_out: false,
         from_match_end,
         end_pos: (0, 0),
+        wrapped: false,
+        abs: (0, 0),
     };
     let save_cursor = e.cursor_pos();
     let mut pos = save_cursor;
@@ -779,13 +801,16 @@ fn do_searchpair(
         let pat = if inner { &p2 } else { &p3 };
         let mut s = Search {
             text: &crate::editor::search::eol_hay(&text),
-            pat,
+            re: &pat.re,
+            groups: Some(&pat.groups),
             wrap,
             stop_lnum: lnum_stop,
             deadline: dl,
             timed_out: false,
             from_match_end: false,
             end_pos: (0, 0),
+            wrapped: false,
+            abs: (0, 0),
         };
         let n = s.searchit(&mut pos, forward, options);
         let Some(n) = n.filter(|_| !(firstpos.0 != 0 && pos == firstpos)) else {
@@ -906,13 +931,16 @@ pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: b
     let wrap = e.buf.opts.wrapscan;
     let mut s = Search {
         text: &crate::editor::search::eol_hay(&text),
-        pat: &p,
+        re: &p.re,
+        groups: Some(&p.groups),
         wrap,
         stop_lnum: 0,
         deadline: None,
         timed_out: false,
         from_match_end: e.buf.opts.cpoptions.contains('c'),
         end_pos: (0, 0),
+        wrapped: false,
+        abs: (0, 0),
     };
     // `is_zero_width`: the first match of the text, from its start.
     let mut z = (0, 0);
@@ -1168,7 +1196,9 @@ impl Editor {
         maxcount: i64,
         timeout: i64,
     ) -> Option<Stat> {
-        let re = Pat::new(self, pat, true).ok()?;
+        // (`searchit` with `RE_LAST`: `search_regcomp` takes `no_smartcase` from the last pattern, `*` and `#` set it.)
+        let scs = !self.last_search.as_ref().is_some_and(|s| s.no_scs);
+        let re = Pat::new(self, pat, scs).ok()?;
         let tick = self.buf.changedtick;
         let cpo_c = self.buf.opts.cpoptions.contains('c');
         let buf = self.buf.id;
@@ -1217,13 +1247,16 @@ impl Editor {
         } else {
             let mut s = Search {
                 text: &crate::editor::search::eol_hay(&text),
-                pat: &re,
+                re: &re.re,
+                groups: Some(&re.groups),
                 wrap: false,
                 stop_lnum: 0,
                 deadline: None,
                 timed_out: false,
                 from_match_end: cpo_c,
                 end_pos: (0, 0),
+                wrapped: false,
+                abs: (0, 0),
             };
             let limit = deadline(timeout);
             let mut done_search = false;
@@ -1346,13 +1379,16 @@ fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool
     let mut options = Opts::default();
     let mut s = Search {
         text: &crate::editor::search::eol_hay(&text),
-        pat: &p,
+        re: &p.re,
+        groups: Some(&p.groups),
         wrap: false,
         stop_lnum: 0,
         deadline: None,
         timed_out: false,
         from_match_end: e.buf.opts.cpoptions.contains('c'),
         end_pos: (0, 0),
+        wrapped: false,
+        abs: (0, 0),
     };
     let mut t;
     loop {
@@ -1417,4 +1453,48 @@ fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool
         e.set_cursor_pos(old_pos);
     }
     t
+}
+
+/// `searchit` of the search commands (`do_search`: `n`, `N`, `/`, `?`, 'incsearch'): the match of `re` after (before) byte `cur` (none: from
+/// before the first line forward, past the last one backward, as `do_search` puts a char offset that leaves the text),
+/// with `SEARCH_END` for `end`, 'wrapscan' and 'cpoptions' `c`; `first_match` is kept over the rounds of a count. Whether it
+/// wrapped; `TimedOut` past `deadline` (`sa_tm`).
+pub(in crate::editor) fn search_from(
+    e: &Editor,
+    re: &Regex,
+    cur: Option<usize>,
+    forward: bool,
+    end: bool,
+    first_match: &mut bool,
+    deadline: Option<Instant>,
+) -> Result<Option<(std::ops::Range<usize>, bool)>, piece_tree::TimedOut> {
+    let text = e.buf.doc.text();
+    let hay = crate::editor::search::eol_hay(text);
+    let mut s = Search {
+        text: &hay,
+        re,
+        groups: None,
+        wrap: e.buf.opts.wrapscan,
+        stop_lnum: 0,
+        deadline,
+        timed_out: false,
+        from_match_end: e.buf.opts.cpoptions.contains('c'),
+        end_pos: (0, 0),
+        wrapped: false,
+        abs: (0, 0),
+    };
+    let mut pos = match cur {
+        Some(c) => s.pos(c),
+        None if forward => (0, MAXCOL),
+        None => (s.line_count() + 1, 0),
+    };
+    let options = Opts {
+        end,
+        ..Opts::default()
+    };
+    let found = s.searchit_first(&mut pos, forward, options, first_match);
+    if s.timed_out {
+        return Err(piece_tree::TimedOut);
+    }
+    Ok(found.map(|_| (s.abs.0..s.abs.1.min(text.len()), s.wrapped)))
 }

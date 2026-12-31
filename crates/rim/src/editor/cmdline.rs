@@ -1395,19 +1395,31 @@ impl Editor {
             // `may_do_incsearch_highlighting` searches for at most 500 ms (`sa_tm`): past it, nothing found.
             let deadline = Instant::now() + self.incsearch_limit;
             let mut cur = self.offset();
+            let mut first_match = true;
             for k in 0..self.inc_is.count.max(1) {
                 // `SEARCH_START`: from the first line of the range, a match at its start counts.
                 let r = if k == 0 && first != 0 && forward {
                     search::find_forward_until(self.buf.doc.text(), &s.re, cur, cur, Some(deadline))
-                } else if end_fwd {
-                    Ok(self.find_match_end(&s.re, cur))
                 } else {
-                    self.find_match_until(&s.re, forward, cur, Some(deadline))
+                    super::script::searchfuncs::search_from(
+                        self,
+                        &s.re,
+                        Some(cur),
+                        forward,
+                        end_fwd,
+                        &mut first_match,
+                        Some(deadline),
+                    )
                 };
                 match r {
                     // (Without 'wrapscan' a match found past the other end is none.)
                     Ok(Some((m, wrapped))) if !wrapped || self.buf.opts.wrapscan => {
-                        cur = m.start;
+                        // (`searchit` goes on from the last char of a match with `SEARCH_END`.)
+                        cur = if end_fwd && !m.is_empty() {
+                            self.buf.doc.text().floor_char_boundary(m.end - 1)
+                        } else {
+                            m.start
+                        };
                         found = Some(m);
                     }
                     _ => {

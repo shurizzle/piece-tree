@@ -3522,16 +3522,22 @@ impl Editor {
         // `msg_check` ran when the message on the row was written: once it ran into the shown command a prompt waits, whatever the keys
         // write over it (`need_wait_return`).
         self.msgs.need_wait |= !self.msgs.text().is_empty() && self.msg_runs_into();
-        let (scroll, seq) = (
+        let (scroll, seq, didout) = (
             std::mem::replace(&mut self.msgs.scroll, false),
             self.msgs.seq,
+            self.msgs.didout,
         );
         let result = self.normal_cmd_keys(r, &keys);
         // `restore_current_state`: `msg_didout |= save_msg_didout`, what the keys wrote counts for the next message (rim's `didout`
         // follows `msg_scroll`, which the keys run without; the one from before the keys stays as the keys left it, as the corpus
         // `undo2` wants).
         self.msgs.scroll = scroll;
-        self.msgs.didout |= self.msgs.seq != seq && !self.msgs.text().is_empty();
+        // (A `give_warning` last turned `msg_didout` off: only the one from before the keys is left.)
+        self.msgs.didout |= if self.msgs.warned == Some(self.msgs.seq) {
+            didout
+        } else {
+            self.msgs.seq != seq && !self.msgs.text().is_empty()
+        };
         result
     }
 

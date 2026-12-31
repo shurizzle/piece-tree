@@ -609,18 +609,19 @@ def matchkw():
     for add in ["call matchadd('Search', '\\k\\k*')", "match Search /\\k\\k*/"]:
         out.append(case(rows + [text, add, 'echo Rows()', 'setlocal isk+=-', 'echo Rows()', 'set isk& hls&']))
     # 'hlsearch', `n`, `searchcount()` compile the last pattern again with the options as they are when used (`last_pat_prog`).
-    # (`n` under `execute()`: the width of the message it echoes is not what these cases look at.)
-    out.append(case(rows + [text, "set hls | let @/ = '\\k\\k*'", 'echo Rows()', 'setlocal isk+=-', 'echo Rows()',
-                            'call cursor(3, 3)', "call execute('normal! n')", "echo line('.') col('.') searchcount()", 'set isk& hls&']))
+    # (`n` from the middle of a word: with 'cpoptions' `c` the match the cursor is in is skipped from its end.)
+    for at in ['3, 3', '1, 2', '1, 4']:
+        out.append(case(rows + [text, "set hls | let @/ = '\\k\\k*'", 'echo Rows()', 'setlocal isk+=-', 'echo Rows()',
+                                f'call cursor({at})', 'normal! n', "echo line('.') col('.') searchcount()", 'set isk& hls&']))
     text2 = "call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])"
     for pat in ['ab', 'Ab', '\\cAB']:
         out.append(case(rows + [text2, f"set hls | let @/ = '{pat}'", 'echo Rows()', 'set ic', 'echo Rows()', 'set scs',
-                                'echo Rows()', "call execute('normal! gg0nn')", "echo line('.') col('.') searchcount()", 'set noscs',
-                                "call execute('normal! gg0nn')", "echo line('.') col('.') searchcount()", 'set ic& scs& hls&']))
+                                'echo Rows()', 'normal! gg0nn', "echo line('.') col('.') searchcount()", 'set noscs',
+                                'normal! gg0nn', "echo line('.') col('.') searchcount()", 'set ic& scs& hls&']))
     for keys in ['/ab', '4|*', '4|#', '/Ab']:
         out.append(case(rows + [text2, 'set hls', f'exe "normal! gg0{keys}' + ('\\<CR>' if keys[0] == '/' else '') + '"',
-                                "echo line('.') col('.') @/", 'set ic scs', "call execute('normal! n')", "echo line('.') col('.')",
-                                'echo Rows()', 'set noscs', "call execute('normal! n')", "echo line('.') col('.')", 'echo Rows()',
+                                "echo line('.') col('.') @/", 'set ic scs', 'normal! n', "echo line('.') col('.')",
+                                'echo Rows()', 'set noscs', 'normal! n', "echo line('.') col('.')", 'echo Rows()',
                                 'set ic& scs& hls&']))
     # The window switches to a buffer with another 'iskeyword'.
     out.append(case(rows + [text, "call matchadd('M1', '\\k\\k*')", 'echo Rows()', 'enew', 'setlocal isk=@,-',
@@ -632,12 +633,64 @@ def matchkw():
     return out
 
 
+
+def cpoc():
+    """`searchit` in the line of the cursor: a match that starts before the cursor (or on it, unless `SEARCH_START`) is passed over
+    from its end with 'cpoptions' `c`, from one char after its start without; backward the last of those matches before the cursor
+    is taken. `n`, `N`, a count, `e` and `s` offsets, `/` and `?` typed, and the message of `n` in `:redir`."""
+    out = []
+    text = "call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])"
+    moves = [('aa', '1, 2', 'n'), ('aa', '1, 1', 'n'), ('aa', '1, 3', 'N'), ('aa', '1, 4', 'N'), ('aa', '1, 2', '3n'),
+             ('aa', '2, 9', '2N'), ('aa', '2, 3', 'n'), ('aa', '2, 10', 'N'), ('aa', '3, 2', 'n'), ('\\k\\k*', '1, 3', 'n'),
+             ('\\k\\k*', '1, 3', 'N'), ('a*', '1, 2', 'n'), ('a*', '1, 6', 'N'), ('ab', '1, 10', 'n'), ('ab', '1, 12', 'N'),
+             ('a\\n', '2, 10', 'n'), ('a\\na', '3, 1', 'N'), ('$', '1, 12', 'n'), ('^', '1, 1', 'N')]
+    for cpo in ['', 'set cpo-=c']:
+        for pat, at, keys in moves:
+            out.append(case([l for l in [text, cpo, f"let @/ = '{pat}'", f'call cursor({at})', f'silent! normal! {keys}',
+                             "echo line('.') col('.') v:errmsg", 'set cpo&'] if l]))
+        for at in ['1, 2', '1, 3', '2, 3', '2, 10']:
+            for keys in ['/aa/e', '?aa?e', '/aa/s+1', '?aa?s-1', '/aa/e-1', '2/aa/e', '2?aa?e', '/aa*/e', '?aa*?e']:
+                out.append(case([l for l in [text, cpo, f'call cursor({at})', f'exe "silent! normal! {keys}\\<CR>"',
+                                 "echo line('.') col('.') v:errmsg", 'set cpo&'] if l]))
+        out.append(case([l for l in [text, cpo, 'set nows', "let @/ = 'aa'", 'call cursor(3, 1)', 'silent! normal! n',
+                         "echo line('.') col('.') v:errmsg", 'call cursor(1, 2)', 'silent! normal! N', "echo line('.') col('.') v:errmsg",
+                         'set ws& cpo&'] if l]))
+    # The message `n` writes, as `:redir` gets it.
+    # (`msg_row` is on the first row of the last message: after a scroll the room is all the rows of that message.)
+    long = "echo repeat('x', 120)"
+    for pre in ['', 'redraw!', 'set shm+=S', 'set ch=2', 'set ch=2 | redraw!', 'set columns=40', 'set ls=0 | redraw!',
+                long, "echo repeat('x', 200)", f'{long} | echo "a"', f'echo "a" | {long}', f'{long} | redraw!',
+                "echo \"a\" | echon repeat('x', 120)", 'echo "a\\nb"', 'set ch=2 | echo "a" | echo "b" | echo "c"',
+                f'set ch=2 | {long}', f'set ch=2 | echo "a" | {long}', "echomsg repeat('x', 120)", 'echo "a" "b"', 'echo "a" | echo "b"']:
+        for keys in ['n', 'N', '2n']:
+            out.append(case([l for l in [text, pre, "let @/ = 'aa'", 'call cursor(1, 2)', 'redir => g:o', f'normal! {keys}', 'redir END',
+                             'echo string(g:o)', 'set shm& ch& columns& ls&'] if l]))
+    return out
+
+
+def givewarn():
+    """`give_warning` turns `msg_didout` off: the next message overwrites the warning (no scroll), also after `:normal`, whose
+    `restore_current_state` only ors in the `msg_didout` from before the keys."""
+    out = []
+    text = "call setline(1, ['aa', 'b', 'aa'])"
+    warns = ['set shm+=S | call cursor(3, 1) | exe "normal! n"', 'set shm+=S | call cursor(1, 1) | exe "normal! N"',
+             'set ro | exe "normal! ix"', 'set shm+=S | call cursor(3, 1) | exe "normal! /aa\\<CR>"', '']
+    for w in warns:
+        for after in ['echo "e"', 'echo "e" | echo "f"', "echo repeat('y', 100)", 'echomsg "m"']:
+            for pre in ['', 'echo "p"']:
+                out.append(case([l for l in [text, "let @/ = 'aa'", pre, w, after, 'set shm& ro&', 'normal! n',
+                                 "echo line('.') v:warningmsg"] if l]))
+            out.append(case([l for l in [text, "let @/ = 'aa'", f'{w} | {after}' if w else after, 'set shm& ro&', 'normal! n',
+                             "echo line('.') v:warningmsg"] if l]))
+    return out
+
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
            'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
            'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase,
            'splitkeep': splitkeep, 'widths': widths, 'keywordprg': keywordprg,
-           'autochdir': autochdir, 'debug': debug, 'matchkw': matchkw}
+           'autochdir': autochdir, 'debug': debug, 'matchkw': matchkw, 'cpoc': cpoc, 'givewarn': givewarn}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

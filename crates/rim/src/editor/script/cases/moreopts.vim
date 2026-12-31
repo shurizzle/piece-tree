@@ -65942,7 +65942,39 @@ echo Rows()
 setlocal isk+=-
 echo Rows()
 call cursor(3, 3)
-call execute('normal! n')
+normal! n
+echo line('.') col('.') searchcount()
+set isk& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+set hls | let @/ = '\k\k*'
+echo Rows()
+setlocal isk+=-
+echo Rows()
+call cursor(1, 2)
+normal! n
+echo line('.') col('.') searchcount()
+set isk& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+set hls | let @/ = '\k\k*'
+echo Rows()
+setlocal isk+=-
+echo Rows()
+call cursor(1, 4)
+normal! n
 echo line('.') col('.') searchcount()
 set isk& hls&
 "---
@@ -65959,10 +65991,10 @@ set ic
 echo Rows()
 set scs
 echo Rows()
-call execute('normal! gg0nn')
+normal! gg0nn
 echo line('.') col('.') searchcount()
 set noscs
-call execute('normal! gg0nn')
+normal! gg0nn
 echo line('.') col('.') searchcount()
 set ic& scs& hls&
 "---
@@ -65979,10 +66011,10 @@ set ic
 echo Rows()
 set scs
 echo Rows()
-call execute('normal! gg0nn')
+normal! gg0nn
 echo line('.') col('.') searchcount()
 set noscs
-call execute('normal! gg0nn')
+normal! gg0nn
 echo line('.') col('.') searchcount()
 set ic& scs& hls&
 "---
@@ -65999,10 +66031,10 @@ set ic
 echo Rows()
 set scs
 echo Rows()
-call execute('normal! gg0nn')
+normal! gg0nn
 echo line('.') col('.') searchcount()
 set noscs
-call execute('normal! gg0nn')
+normal! gg0nn
 echo line('.') col('.') searchcount()
 set ic& scs& hls&
 "---
@@ -66017,11 +66049,11 @@ set hls
 exe "normal! gg0/ab\<CR>"
 echo line('.') col('.') @/
 set ic scs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set noscs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set ic& scs& hls&
@@ -66037,11 +66069,11 @@ set hls
 exe "normal! gg04|*"
 echo line('.') col('.') @/
 set ic scs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set noscs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set ic& scs& hls&
@@ -66057,11 +66089,11 @@ set hls
 exe "normal! gg04|#"
 echo line('.') col('.') @/
 set ic scs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set noscs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set ic& scs& hls&
@@ -66077,11 +66109,11 @@ set hls
 exe "normal! gg0/Ab\<CR>"
 echo line('.') col('.') @/
 set ic scs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set noscs
-call execute('normal! n')
+normal! n
 echo line('.') col('.')
 echo Rows()
 set ic& scs& hls&
@@ -66117,3 +66149,1848 @@ wincmd l
 echo Rows()
 setlocal isk+=_
 echo Rows()
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 2)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 1)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 3)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 4)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 2)
+silent! normal! 3n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(2, 9)
+silent! normal! 2N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(2, 3)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(2, 10)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(3, 2)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = '\k\k*'
+call cursor(1, 3)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = '\k\k*'
+call cursor(1, 3)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'a*'
+call cursor(1, 2)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'a*'
+call cursor(1, 6)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'ab'
+call cursor(1, 10)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'ab'
+call cursor(1, 12)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'a\n'
+call cursor(2, 10)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'a\na'
+call cursor(3, 1)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = '$'
+call cursor(1, 12)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = '^'
+call cursor(1, 1)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 2)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(1, 3)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 3)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+call cursor(2, 10)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set nows
+let @/ = 'aa'
+call cursor(3, 1)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+call cursor(1, 2)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set ws& cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(1, 2)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(1, 1)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(1, 3)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(1, 4)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(1, 2)
+silent! normal! 3n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(2, 9)
+silent! normal! 2N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(2, 3)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(2, 10)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'aa'
+call cursor(3, 2)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = '\k\k*'
+call cursor(1, 3)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = '\k\k*'
+call cursor(1, 3)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'a*'
+call cursor(1, 2)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'a*'
+call cursor(1, 6)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'ab'
+call cursor(1, 10)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'ab'
+call cursor(1, 12)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'a\n'
+call cursor(2, 10)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = 'a\na'
+call cursor(3, 1)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = '$'
+call cursor(1, 12)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+let @/ = '^'
+call cursor(1, 1)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 2)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(1, 3)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 3)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! /aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! ?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! /aa/s+1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! ?aa?s-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! /aa/e-1\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! 2/aa/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! 2?aa?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! /aa*/e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+call cursor(2, 10)
+exe "silent! normal! ?aa*?e\<CR>"
+echo line('.') col('.') v:errmsg
+set cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set cpo-=c
+set nows
+let @/ = 'aa'
+call cursor(3, 1)
+silent! normal! n
+echo line('.') col('.') v:errmsg
+call cursor(1, 2)
+silent! normal! N
+echo line('.') col('.') v:errmsg
+set ws& cpo&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set shm+=S
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set shm+=S
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set shm+=S
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set columns=40
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set columns=40
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set columns=40
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ls=0 | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ls=0 | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ls=0 | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 200)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 200)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 200)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120) | echo "a"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120) | echo "a"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120) | echo "a"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120) | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120) | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo repeat('x', 120) | redraw!
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echon repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echon repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echon repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a\nb"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a\nb"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a\nb"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo "a" | echo "b" | echo "c"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo "a" | echo "b" | echo "c"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo "a" | echo "b" | echo "c"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo "a" | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo "a" | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+set ch=2 | echo "a" | echo repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echomsg repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echomsg repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echomsg repeat('x', 120)
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" "b"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" "b"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" "b"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echo "b"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echo "b"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! N
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aaaa aa abab', 'xaaay  aaa', 'aa'])
+echo "a" | echo "b"
+let @/ = 'aa'
+call cursor(1, 2)
+redir => g:o
+normal! 2n
+redir END
+echo string(g:o)
+set shm& ch& columns& ls&
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n" | echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n" | echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n" | echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! n"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! n" | echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N" | echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N" | echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N" | echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(1, 1) | exe "normal! N"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(1, 1) | exe "normal! N" | echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set ro | exe "normal! ix"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix" | echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set ro | exe "normal! ix"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix" | echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set ro | exe "normal! ix"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix" | echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set ro | exe "normal! ix"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set ro | exe "normal! ix" | echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>" | echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>" | echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>" | echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+set shm+=S | call cursor(3, 1) | exe "normal! /aa\<CR>" | echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "e"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "e" | echo "f"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo repeat('y', 100)
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echo "p"
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+let @/ = 'aa'
+echomsg "m"
+set shm& ro&
+normal! n
+echo line('.') v:warningmsg

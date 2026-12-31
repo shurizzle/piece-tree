@@ -3035,14 +3035,18 @@ fn regex_search() {
     assert_eq!(pos(&e), (0, 1));
     feed(&mut e, "n");
     assert_eq!(pos(&e), (0, 4));
-    // Like vim, the next match may start inside the current one.
+    // 'cpoptions' `c` (`searchit`): the match the cursor is on is passed over from its end; without `c`, from one char after its start.
     feed(&mut e, "n");
+    assert_eq!(pos(&e), (1, 1));
+    feed(&mut e, ":set cpo-=c\ngg05|n");
     assert_eq!(pos(&e), (0, 5));
+    feed(&mut e, ":set cpo&\n");
+    // (Backward the matches of the line are taken from its start, from the end of each: the last is `333`.)
     feed(&mut e, "gg0N");
     assert_eq!(
         (pos(&e), e.msg()),
         (
-            (1, 3),
+            (1, 1),
             "?\\d+                                       W [3/3]"
         )
     );

@@ -793,9 +793,10 @@ impl Editor {
                     let l = head.last_mut().expect("not empty");
                     l.push_str(&" ".repeat(10));
                     l.push_str(text);
-                    self.warn(head.join("\n"));
+                    self.warn_line(head.join("\n"));
                 }
-                None => self.warn(text),
+                // (`change_warning` writes with `msg_puts`, not `give_warning`: `msg_didout` stays on.)
+                None => self.warn_line(text),
             }
             self.buf.did_warn = true;
         }
