@@ -66,15 +66,17 @@ pub(super) fn f_histdel(e: &mut Editor, a: &[Value]) -> Value {
             let pat = e.tv_str(v);
             match t {
                 // `del_history_entry`: the case always matters.
-                Some(t) if !pat.is_empty() && e.history.has_entries(t) => match Regex::new(&pat) {
-                    Ok(re) => e
-                        .history
-                        .del_matching(t, |s| Text::from(s).find_from(&re, 0).is_some()),
-                    Err(_) => {
-                        e.error(format!("E383: Invalid search string: {pat}"));
-                        false
+                Some(t) if !pat.is_empty() && e.history.has_entries(t) => {
+                    match Regex::new(&crate::editor::search::vim_classes(&pat, false)) {
+                        Ok(re) => e
+                            .history
+                            .del_matching(t, |s| Text::from(s).find_from(&re, 0).is_some()),
+                        Err(_) => {
+                            e.error(format!("E383: Invalid search string: {pat}"));
+                            false
+                        }
                     }
-                },
+                }
                 _ => false,
             }
         }

@@ -121,11 +121,11 @@ pub(super) fn f_expandcmd(e: &mut Editor, a: &[Value]) -> Value {
     }
     match r {
         Ok(s) => string(s),
-        Err(m) => {
+        Err((m, partial)) => {
             if errmsg && !m.is_empty() {
                 e.error(m);
             }
-            string(cmd)
+            string(partial)
         }
     }
 }

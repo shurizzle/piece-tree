@@ -49,7 +49,7 @@ impl Pat {
         let (bare, _) = crate::editor::search::case_flags(pat);
         let ic =
             o.ignorecase && !(smartcase && o.smartcase && bare.chars().any(char::is_uppercase));
-        let full = format!("(?m){}", crate::editor::search::with_case(pat, ic));
+        let full = format!("(?m){}", crate::editor::search::with_case_in(pat, ic, true));
         let bad = || format!("E383: Invalid search string: {pat}");
         Ok(Pat {
             re: Regex::new(&full).map_err(|_| bad())?,

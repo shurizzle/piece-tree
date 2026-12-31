@@ -1613,20 +1613,22 @@ pub(in crate::editor) fn parse_modifiers_into<'a>(
                 .or_else(|| check(start, "keepjumps", 5).inspect(|_| mods.keepjumps = true)),
             Some(b'f') => match check(p, "filter", 4) {
                 Some(n) => match filter_pat(text, n) {
-                    Ok((q, pat, force, cut)) => match regex::Regex::new(&pat) {
-                        Ok(re) => {
-                            mods.filter_src = pat;
-                            mods.filter_force = force;
-                            mods.filter = Some((re, force));
-                            Some(q)
+                    Ok((q, pat, force, cut)) => {
+                        match regex::Regex::new(&crate::editor::search::vim_classes(&pat, false)) {
+                            Ok(re) => {
+                                mods.filter_src = pat;
+                                mods.filter_force = force;
+                                mods.filter = Some((re, force));
+                                Some(q)
+                            }
+                            Err(_) => {
+                                mods.filter_src.clone_from(&pat);
+                                mods.filter_force = force;
+                                mods.filter_err = Some(pat);
+                                return Ok(&text[pos..cut]);
+                            }
                         }
-                        Err(_) => {
-                            mods.filter_src.clone_from(&pat);
-                            mods.filter_force = force;
-                            mods.filter_err = Some(pat);
-                            return Ok(&text[pos..cut]);
-                        }
-                    },
+                    }
                     // A pattern that was read is cut off where it ends: the command is the text up to there.
                     Err(Some(cut)) => return Ok(&text[pos..cut]),
                     Err(None) => None,

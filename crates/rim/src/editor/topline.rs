@@ -580,10 +580,9 @@ impl Editor {
         if self.win.opts.diff && !empty {
             self.diff_sync();
         }
-        // (The `hasFolding` of the lines below, and of `curs_columns` after it, works out the folds `foldUpdateAll` left: `checkupdate`.)
-        if self.has_any_folding() {
-            self.fold_checkupdate();
-        }
+        // (The `hasFolding` of the lines below, and of `curs_columns` after it, works out the folds `foldUpdateAll` left: `checkupdate`,
+        // before it looks at 'foldenable'.)
+        self.fold_checkupdate();
         let (nl, h, so) = (self.nlines(), self.view_height(), self.so_value());
         let (old_top, cur) = (self.win.top as isize + 1, self.win.line as isize + 1);
         let mut check_botline = false;

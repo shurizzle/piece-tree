@@ -1731,7 +1731,7 @@ impl Editor {
                 };
                 match self.expand_filename(&xarg[pl..], argt & cmdline::NOSPC != 0, usefilter) {
                     Ok(a) => Some(format!("{}{a}", &xarg[..pl])),
-                    Err(m) => {
+                    Err((m, _)) => {
                         errormsg = Some(m);
                         break 'doend;
                     }

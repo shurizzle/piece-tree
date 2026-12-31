@@ -30423,8 +30423,8 @@ line   15:
 E600: Missing :endtry
 "---
 
-%
-#9
+a %
+a #9
 ['a', 'b', 'c'] 1 1 1
 []
 
@@ -30450,7 +30450,7 @@ E117: Unknown function: NoSuch
 "---
 
 Error in {file}:
-line    7:
+line    8:
 E117: Unknown function: NoSuch
 E117: Unknown function: NoSuch
 E117: Unknown function: NoSuch
@@ -30502,8 +30502,8 @@ line   15:
 E600: Missing :endtry
 "---
 
-%
-#9
+a %
+a #9
 ['a', 'b', 'c'] 1 1 1
 []
 
@@ -30528,10 +30528,16 @@ E117: Unknown function: NoSuch
 E117: Unknown function: NoSuch
 "---
 
+Error in {file}:
+line    8:
+E117: Unknown function: NoSuch
+E117: Unknown function: NoSuch
+E117: Unknown function: NoSuch
+0
 0
 ['a', 'b', 'c'] 1 1 1
-['E117: Unknown function: NoSuch']
-
+[]
+E117: Unknown function: NoSuch
 "---
 
 Error in {file}:
@@ -30559,8 +30565,8 @@ line    9:
 E117: Unknown function: NoSuch
 "---
 
-%
-#9
+a %
+a #9
 ['a', 'b', 'c'] 1 1 1
 []
 
@@ -30585,10 +30591,16 @@ E117: Unknown function: NoSuch
 E117: Unknown function: NoSuch
 "---
 
+Error in {file}:
+line    8:
+E117: Unknown function: NoSuch
+E117: Unknown function: NoSuch
+E117: Unknown function: NoSuch
+0
 0
 ['a', 'b', 'c'] 1 1 1
-['E117: Unknown function: NoSuch']
-
+[]
+E117: Unknown function: NoSuch
 "---
 
 Error in {file}:
@@ -30616,8 +30628,8 @@ line    9:
 E117: Unknown function: NoSuch
 "---
 
-%
-#9
+a %
+a #9
 ['a', 'b', 'c'] 1 1 1
 []
 
@@ -30630,6 +30642,282 @@ E37: No write since last change (add ! to override)
 ['x', 'b', 'c'] 1 1 1
 ['Vim(args):E37: No write since last change (add ! to override)']
 E37: No write since last change (add ! to override)
+"---
+
+[]
+1 [1, 2, 3]
+3
+['a', 'b', 'c'] 1 1 1
+"---
+
+[]
+1 [1, 2, 3]
+3
+['a', 'b', 'c'] 1 1 1
+"---
+
+[]
+1 [1, 2, 3]
+3
+['a', 'b', 'c'] 1 1 1
+"---
+
+a %
+['a', 'b', 'c'] 1 1 1
+[]
+"---
+
+a % x
+['a', 'b', 'c'] 1 1 1
+[]
+"---
+
+x #9 <cfile>
+['a', 'b', 'c'] 1 1 1
+[]
+"---
+
+['a', 'b', 'c'] 1 1 1
+['Vim(echo):E499: Empty file name for ''%'' or ''#'', only works with ":p:h"']
+"---
+
+a a #2
+['a', 'b', 'c'] 1 1 1
+[]
+"---
+
+Vim(setlocal):E117:#x09#Ab_7z#E
+q
+  0
+"---
+
+Vim(setlocal):E117:#x09#Ab_7z#E
+q
+  0
+"---
+
+Vim(setlocal):E117:#x09#Ab_7z#E#q
+  0
+"---
+
+################### ### #####	###
+é 1
+"---
+
+# # #	#
+éx 1
+"---
+
+# # #	#
+éx 1
+"---
+
+Vim(setlocal):E###: x## Ab_#z	E
+q
+9 1
+"---
+
+Vim(setlocal):E#: x# Ab_#z	E
+q
+9 1
+"---
+
+Vim(setlocal):E#: x# Ab_#z	E#q
+9 1
+"---
+
+###############117###09####7#####
+é 1
+"---
+
+#117#09#7#
+éx Ab  1
+"---
+
+#117#09#7#
+éx Ab  1
+"---
+
+###(########):####: ### #####	#
+#
+x 1
+"---
+
+#(#):#: # #	#
+#
+x 1
+"---
+
+#(#):#: # #	#
+x 1
+"---
+
+Vim#setlocal##E117##x09#Ab_7z#E#q
+é 0
+"---
+
+Vim#setlocal#E117#x09#Ab_7z#E#q
+é 0
+"---
+
+Vim#setlocal#E117#x09#Ab_7z#E#q
+é 0
+"---
+
+###(########):#117: #09 ##_7#	#
+#
+x 1
+"---
+
+#(#):#117: #09 #_7#	#
+#
+x 1
+"---
+
+#(#):#117: #09 #_7#	#
+x 1
+"---
+
+Vim#setlocal##E#####x###Ab##z#E#q
+é 1
+"---
+
+Vim#setlocal#E#x#Ab#z#E#q
+é 1
+"---
+
+Vim#setlocal#E#x#Ab#z#E#q
+é 1
+"---
+
+V##(########):E117: #09 A#_7#	E
+#
+x 1
+"---
+
+V#(#):E117: #09 A#_7#	E
+#
+x 1
+"---
+
+V#(#):E117: #09 A#_7#	E#
+x 1
+"---
+
+#im#setlocal########x####b##z###q
+é 1
+"---
+
+#im#setlocal#x#b#z#q
+é 1
+"---
+
+#im#setlocal#x#b#z#q
+é 1
+"---
+
+#im(setlocal):#117: x09 #b_7z	#
+q
+A 0
+"---
+
+#im(setlocal):#117: x09 #b_7z	#
+q
+A 0
+"---
+
+#im(setlocal):#117: x09 #b_7z	#q
+A 0
+"---
+
+V#############E#########A#####E##
+é 1
+"---
+
+V#E#A#E#
+éx  1
+"---
+
+V#E#A#E#
+éx  1
+"---
+
+Vim(s#tlo##l):####: x## ##_#z	#
+q
+A 1
+"---
+
+Vim(s#tlo#l):#: x# #_#z	#
+q
+Ab 1
+"---
+
+Vim(s#tlo#l):#: x# #_#z	#q
+Ab 1
+"---
+
+#####e###ca###E117###09#Ab#7##E##
+é 0
+"---
+
+#e#ca#E117#09#Ab#7#E#
+éx  0
+"---
+
+#e#ca#E117#09#Ab#7#E#
+éx  0
+"---
+
+Vim(setlocal):E###: x#9 Ab_#z	E
+q
+7 1
+"---
+
+Vim(setlocal):E#: x#9 Ab_#z	E
+q
+7 1
+"---
+
+Vim(setlocal):E#: x#9 Ab_#z	E#q
+7 1
+"---
+
+###############117###0#####7#####
+é 1
+"---
+
+#117#0#7#
+éx Ab 9_ 1
+"---
+
+#117#0#7#
+éx Ab 9_ 1
+"---
+
+###(########):#117: #09 ###7#	#
+#
+x 1
+"---
+
+#(#):#117: #09 #7#	#
+#
+x 1
+"---
+
+#(#):#117: #09 #7#	#
+x 1
+"---
+
+Vim#setlocal##E#####x###Ab_#z#E#q
+é 1
+"---
+
+Vim#setlocal#E#x#Ab_#z#E#q
+é 1
+"---
+
+Vim#setlocal#E#x#Ab_#z#E#q
+é 1
 "---
 
 Error in {file}:

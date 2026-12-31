@@ -136,14 +136,96 @@ pub(super) fn case_flags(pat: &str) -> (std::borrow::Cow<'_, str>, Option<bool>)
     (out.into(), flag)
 }
 
-/// `pat` as a Rust regex that ignores case for `ic`, or as its `\c`/`\C` say.
+/// `pat` as a Rust regex over a String that ignores case for `ic`, or as its `\c`/`\C` say.
 pub(super) fn with_case(pat: &str, ic: bool) -> String {
+    with_case_in(pat, ic, false)
+}
+
+/// `with_case` over the lines of a buffer (`lines`) or a String.
+pub(super) fn with_case_in(pat: &str, ic: bool, lines: bool) -> String {
     let (pat, flag) = case_flags(pat);
+    let pat = vim_classes(&pat, lines);
     if flag.unwrap_or(ic) {
         format!("(?i){pat}")
     } else {
         pat.into_owned()
     }
+}
+
+/// The character classes of Vim's patterns (`\s \d \w \a \l \u \x \o \h`, their negations in uppercase, the `\_` forms that
+/// also take a line break) as the ASCII classes `regexp.c` gives them. Over the `lines` of a buffer a negation takes no line break
+/// (in Vim a line end is no char), over a String it takes a `\n` as any other char. Inside
+/// `[...]` nothing changes. The output has no such atom left, so translating twice is harmless.
+// shortcut: `\i`, `\k`, `\f`, `\p` and their negations are left to the `regex` crate (they follow 'isident', 'iskeyword',
+// 'isfname', 'isprint'), when a pattern needs them, pass the buffer's char tables here.
+pub(super) fn vim_classes(pat: &str, lines: bool) -> std::borrow::Cow<'_, str> {
+    if !pat.contains('\\') {
+        return pat.into();
+    }
+    let (mut out, mut it) = (
+        String::with_capacity(pat.len() + 16),
+        pat.chars().peekable(),
+    );
+    let mut in_class = false;
+    while let Some(c) = it.next() {
+        if in_class {
+            out.push(c);
+            match c {
+                '\\' => out.extend(it.next()),
+                '[' if it.peek() == Some(&':') => {
+                    // `[:alpha:]`: up to its `:]`.
+                    while let Some(n) = it.next() {
+                        out.push(n);
+                        if n == ':' && it.peek() == Some(&']') {
+                            out.extend(it.next());
+                            break;
+                        }
+                    }
+                }
+                ']' => in_class = false,
+                _ => {}
+            }
+            continue;
+        }
+        if c == '[' {
+            out.push(c);
+            in_class = true;
+            // A `]` first (after `^`) is itself.
+            if it.peek() == Some(&'^') {
+                out.extend(it.next());
+            }
+            if it.peek() == Some(&']') {
+                out.extend(it.next());
+            }
+            continue;
+        }
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        let nl = it.peek() == Some(&'_');
+        let mut look = it.clone();
+        if nl {
+            look.next();
+        }
+        match look.next().and_then(super::flp::class_of) {
+            Some((set, neg)) => {
+                it = look;
+                let set = set.replace('\t', "\\t");
+                out.push_str(&match (neg, nl) {
+                    (false, false) => format!("[{set}]"),
+                    (false, true) => format!("[{set}\\n]"),
+                    (true, false) if lines => format!("[^{set}\\n]"),
+                    (true, _) => format!("[^{set}]"),
+                });
+            }
+            None => {
+                out.push(c);
+                out.extend(it.next());
+            }
+        }
+    }
+    out.into()
 }
 
 /// `searchit` without 'wrapscan': the end of the text was reached without a match.
@@ -393,6 +475,16 @@ mod tests {
         assert_eq!(with_case(r"b\C", true), "b");
         assert_eq!(with_case(r"\Cb\c", false), "(?i)b");
         assert_eq!(with_case(r"\\c\", false), r"\\c\");
+        assert_eq!(
+            with_case(r"^Vim(\a+):\d\D", false),
+            r"^Vim([A-Za-z]+):[0-9][^0-9]"
+        );
+        assert_eq!(with_case_in(r"\D", true, true), r"(?i)[^0-9\n]");
+        assert_eq!(
+            vim_classes(r"\_s\_S\s\\a[\d\a[:alpha:]\]]\x\k", true),
+            r"[ \t\n][^ \t][ \t]\\a[\d\a[:alpha:]\]][0-9A-Fa-f]\k"
+        );
+        assert_eq!(vim_classes(r"[]\a][^]\a]\", false), r"[]\a][^]\a]\");
     }
 
     #[cfg_attr(

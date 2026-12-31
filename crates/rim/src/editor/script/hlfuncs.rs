@@ -172,7 +172,7 @@ impl Editor {
         };
         // shortcut: the pattern is a Rust regex, as for `/` and `match()`; when rim has Vim's regexp engine, use it here
         let re = match pat {
-            Some(p) => match Regex::new(p) {
+            Some(p) => match Regex::new(&crate::editor::search::vim_classes(p, true)) {
                 Ok(re) => Some(Rc::new(re)),
                 Err(_) => {
                     self.error(format!("E475: Invalid argument: {p}"));

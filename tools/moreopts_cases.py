@@ -536,22 +536,33 @@ def debug():
         pre = ['let g:r = []', 'let v:errmsg = ""', f'set debug={dbg}']
         out.append(edit(pre + ['setlocal fdm=manual fdt=NoSuch()', '1,2fold'], text,
                         ['echo foldtextresult(1)', try_('echo foldtextresult(1)')], ['echo g:r'] + post + ['setlocal fdt& fdm&']))
-        # (On one line: rim computes the folds when 'foldmethod' is set, Neovim when they are first asked for.)
-        # (`throw`: inside a `:try` and without the command name: rim throws at the `:setlocal`, Neovim at the `:echo`.)
-        fde = 'setlocal fdm=expr fde=NoSuch() | echo foldlevel(1)'
-        out.append(edit(pre, text, [f"try | {fde} | catch | call add(g:r, matchstr(v:exception, 'E\\d.*')) | endtry"
-                                    if 'throw' in dbg else fde, try_('echo foldlevel(2)')], ['echo g:r'] + post + ['setlocal fdm& fde&']))
+        out.append(edit(pre + ['setlocal fdm=expr fde=NoSuch()'], text,
+                        ['echo foldlevel(1)', try_('echo foldlevel(2)')], ['echo g:r'] + post + ['setlocal fdm& fde&']))
         out.append(edit(pre + ['setlocal inde=NoSuch()'], text,
                         ['normal! ==', try_('normal! j==')], ['echo g:r'] + post + ['setlocal inde&']))
         out.append(edit(pre + ['setlocal inde=[]'], text, ['normal! ==', try_('normal! j==')],
                         ['echo g:r'] + post + ['setlocal inde&']))
         out.append(edit(pre + ['setlocal fex=NoSuch()'], text,
                         ['normal! gqj', try_('normal! gqj')], ['echo g:r'] + post + ['setlocal fex&']))
-        out.append(edit(pre, text, # (`%` alone: rim drops what was expanded before the error, Neovim keeps it.)
-                        ["echo expandcmd('%')", try_("echo expandcmd('#9')")], ['echo g:r'] + post))
+        out.append(edit(pre, text,
+                        ["echo expandcmd('<cfile> %')", try_("echo expandcmd('<cfile> #9')")], ['echo g:r'] + post))
         out.append(edit(pre + ['set nohidden', 'enew', 'call setline(1, "x")'], text,
                         [try_('args nosuch1 nosuch2'), 'echo argc() bufname()'],
                         ['echo g:r'] + post + ['set hidden&', 'argglobal', '%argdelete', 'enew!']))
+    # The folds of 'foldexpr' are worked out when first asked for (`foldUpdateAll` marks them, `checkupdate` computes them).
+    for setcmd in ['setlocal fdm=expr fde=G(v:lnum)', 'setlocal fde=G(v:lnum) fdm=expr', 'setlocal fdm=expr | setlocal fde=G(v:lnum)']:
+        out.append(edit(['let g:c = []', 'function! G(l)\n call add(g:c, a:l)\n return a:l > 1\n endfunction'], text,
+                        [setcmd, 'echo g:c', 'echo foldlevel(2) g:c', 'setlocal fdl=0', 'echo len(g:c)'],
+                        ['setlocal fdm& fde& fdl&', 'delfunction G']))
+    # `expandcmd()` returns what it expanded before an error.
+    for arg in ["'<cfile> %'", "'<cfile> % x'", "'x #9 <cfile>'", "'%:p #5', #{errmsg: v:true}", "'<cword> <cfile> #2'"]:
+        out.append(edit(['let g:r = []'], text, [try_(f'echo expandcmd({arg})')], ['echo g:r']))
+    # The character classes of patterns (Vim's, ASCII; a negated one takes no line break). (`*` only: rim's patterns are Rust
+    # regexes otherwise.)
+    for k in 'sSdDwWaAlLuUxXoOhH':
+        for pat in [f'\\{k}', f'\\{k}\\{k}*', f'\\_{k}\\_{k}*']:
+            out.append(case([f"echo substitute(\"Vim(setlocal):E117: x09 Ab_7z\\tE\\nq\", '{pat}', '#', 'g')",
+                             f"echo matchstr('éx Ab 9_7', '{pat}') 'a1' =~ '{pat}'"]))
     for dbg in ['', 'beep', 'msg,beep']:
         out.append(case(['let g:r = []', f'set debug={dbg} eb', 'messages clear', 'normal! 0h', 'call NoSuch()',
                          'echo execute("messages")', 'set debug& eb&']))

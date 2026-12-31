@@ -862,12 +862,13 @@ impl Editor {
     }
 
     /// `expand_filename`: `%`, `#`, `<cword>`... in the argument of a file name command are replaced by what they stand for.
+    /// An error comes with the argument as far as it was expanded (`*cmdlinep` of Neovim, which `expandcmd()` returns).
     pub(in crate::editor) fn expand_filename(
         &mut self,
         arg: &str,
         nospc: bool,
         usefilter: bool,
-    ) -> Result<String, String> {
+    ) -> Result<String, (String, String)> {
         use super::expand::{EW_ADDSLASH, EW_ICASE, EW_NOERROR, EW_NOTFOUND, path_has_wildcard};
         // Whether to expand wildcards is decided before `%` and `#` are replaced: a name with a wildcard in it is expanded anyway.
         let mut has_wildcards = path_has_wildcard(arg);
@@ -885,10 +886,10 @@ impl Editor {
                 continue;
             }
             match self.eval_vars(&arg, p, true) {
-                Vars::Fail(m) => return Err(m),
+                Vars::Fail(m) => return Err((m, arg)),
                 Vars::Emsg(m) => {
                     self.error(m);
-                    return Err(String::new());
+                    return Err((String::new(), arg));
                 }
                 Vars::Skip(n) => p += n,
                 Vars::Unbackslash => {
@@ -950,7 +951,7 @@ impl Editor {
             }
             match self.expand_one(&arg, flags) {
                 Some(r) => arg = r,
-                None => return Err(String::new()),
+                None => return Err((String::new(), arg)),
             }
         }
         Ok(arg)

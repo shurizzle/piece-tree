@@ -2285,7 +2285,7 @@ impl Options {
     pub fn case_pattern(&self, pat: &str) -> String {
         let (bare, _) = super::search::case_flags(pat);
         let ic = self.ignorecase && !(self.smartcase && bare.chars().any(char::is_uppercase));
-        super::search::with_case(pat, ic)
+        super::search::with_case_in(pat, ic, true)
     }
 
     /// How `:highlight` groups are resolved for these options.

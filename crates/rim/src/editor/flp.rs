@@ -36,7 +36,7 @@ fn lit(c: char) -> String {
     format!("\\x{{{:x}}}", c as u32)
 }
 
-fn class_of(c: char) -> Option<(&'static str, bool)> {
+pub(super) fn class_of(c: char) -> Option<(&'static str, bool)> {
     Some(match c {
         's' => (" \t", false),
         'S' => (" \t", true),

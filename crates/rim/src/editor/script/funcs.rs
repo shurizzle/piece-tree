@@ -2848,7 +2848,7 @@ fn f_split(e: &mut Editor, a: &[Value]) -> Value {
     if typeerr {
         return Value::list(out);
     }
-    let re = match Regex::new(&pat) {
+    let re = match Regex::new(&crate::editor::search::vim_classes(&pat, false)) {
         Ok(r) => r,
         Err(_) => {
             e.error(format!("E383: Invalid search string: {pat}"));
@@ -3940,7 +3940,7 @@ fn substitute_by(
     expr: &super::statefuncs::SubExpr<'_>,
     flags: &str,
 ) -> RcStr {
-    let re = match Regex::new(pat) {
+    let re = match Regex::new(&crate::editor::search::vim_classes(pat, false)) {
         Ok(r) => r,
         Err(_) => {
             e.error(format!("E383: Invalid search string: {pat}"));
@@ -3989,7 +3989,7 @@ pub(super) fn substitute_str(
     if let Some(src) = rep.strip_prefix("\\=") {
         return substitute_by(e, text, pat, &super::statefuncs::SubExpr::Src(src), flags);
     }
-    let re = match Regex::new(pat) {
+    let re = match Regex::new(&crate::editor::search::vim_classes(pat, false)) {
         Ok(r) => r,
         Err(_) => {
             e.error(format!("E383: Invalid search string: {pat}"));

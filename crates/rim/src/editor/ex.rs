@@ -968,7 +968,6 @@ impl Editor {
         }
         if fold_all {
             self.fold_update_all();
-            self.fold_checkupdate();
         }
         if new_level {
             self.new_fold_level();

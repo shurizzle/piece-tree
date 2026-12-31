@@ -63423,7 +63423,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=
-setlocal fdm=expr fde=NoSuch() | echo foldlevel(1)
+setlocal fdm=expr fde=NoSuch()
+echo foldlevel(1)
 try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
@@ -63482,8 +63483,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=
-echo expandcmd('%')
-try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo expandcmd('<cfile> %')
+try | echo expandcmd('<cfile> #9') | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
 echo v:errmsg
@@ -63531,7 +63532,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=msg
-setlocal fdm=expr fde=NoSuch() | echo foldlevel(1)
+setlocal fdm=expr fde=NoSuch()
+echo foldlevel(1)
 try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
@@ -63590,8 +63592,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=msg
-echo expandcmd('%')
-try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo expandcmd('<cfile> %')
+try | echo expandcmd('<cfile> #9') | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
 echo v:errmsg
@@ -63639,7 +63641,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=throw
-try | setlocal fdm=expr fde=NoSuch() | echo foldlevel(1) | catch | call add(g:r, matchstr(v:exception, 'E\d.*')) | endtry
+setlocal fdm=expr fde=NoSuch()
+echo foldlevel(1)
 try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
@@ -63698,8 +63701,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=throw
-echo expandcmd('%')
-try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo expandcmd('<cfile> %')
+try | echo expandcmd('<cfile> #9') | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
 echo v:errmsg
@@ -63747,7 +63750,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=msg,throw
-try | setlocal fdm=expr fde=NoSuch() | echo foldlevel(1) | catch | call add(g:r, matchstr(v:exception, 'E\d.*')) | endtry
+setlocal fdm=expr fde=NoSuch()
+echo foldlevel(1)
 try | echo foldlevel(2) | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
@@ -63806,8 +63810,8 @@ normal! gg0
 let g:r = []
 let v:errmsg = ""
 set debug=msg,throw
-echo expandcmd('%')
-try | echo expandcmd('#9') | catch | call add(g:r, v:exception) | endtry
+echo expandcmd('<cfile> %')
+try | echo expandcmd('<cfile> #9') | catch | call add(g:r, v:exception) | endtry
 echo getline(1, '$') line('.') col('.') virtcol('.')
 echo g:r
 echo v:errmsg
@@ -63832,6 +63836,259 @@ set hidden&
 argglobal
 %argdelete
 enew!
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:c = []
+function! G(l)
+ call add(g:c, a:l)
+ return a:l > 1
+ endfunction
+setlocal fdm=expr fde=G(v:lnum)
+echo g:c
+echo foldlevel(2) g:c
+setlocal fdl=0
+echo len(g:c)
+echo getline(1, '$') line('.') col('.') virtcol('.')
+setlocal fdm& fde& fdl&
+delfunction G
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:c = []
+function! G(l)
+ call add(g:c, a:l)
+ return a:l > 1
+ endfunction
+setlocal fde=G(v:lnum) fdm=expr
+echo g:c
+echo foldlevel(2) g:c
+setlocal fdl=0
+echo len(g:c)
+echo getline(1, '$') line('.') col('.') virtcol('.')
+setlocal fdm& fde& fdl&
+delfunction G
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:c = []
+function! G(l)
+ call add(g:c, a:l)
+ return a:l > 1
+ endfunction
+setlocal fdm=expr | setlocal fde=G(v:lnum)
+echo g:c
+echo foldlevel(2) g:c
+setlocal fdl=0
+echo len(g:c)
+echo getline(1, '$') line('.') col('.') virtcol('.')
+setlocal fdm& fde& fdl&
+delfunction G
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+try | echo expandcmd('<cfile> %') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+try | echo expandcmd('<cfile> % x') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+try | echo expandcmd('x #9 <cfile>') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+try | echo expandcmd('%:p #5', #{errmsg: v:true}) | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+"---
+set nonu noru nosc
+call setline(1, ["a", "b", "c"])
+normal! gg0
+let g:r = []
+try | echo expandcmd('<cword> <cfile> #2') | catch | call add(g:r, v:exception) | endtry
+echo getline(1, '$') line('.') col('.') virtcol('.')
+echo g:r
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\s', '#', 'g')
+echo matchstr('éx Ab 9_7', '\s') 'a1' =~ '\s'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\s\s*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\s\s*') 'a1' =~ '\s\s*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_s\_s*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_s\_s*') 'a1' =~ '\_s\_s*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\S', '#', 'g')
+echo matchstr('éx Ab 9_7', '\S') 'a1' =~ '\S'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\S\S*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\S\S*') 'a1' =~ '\S\S*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_S\_S*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_S\_S*') 'a1' =~ '\_S\_S*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\d', '#', 'g')
+echo matchstr('éx Ab 9_7', '\d') 'a1' =~ '\d'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\d\d*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\d\d*') 'a1' =~ '\d\d*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_d\_d*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_d\_d*') 'a1' =~ '\_d\_d*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\D', '#', 'g')
+echo matchstr('éx Ab 9_7', '\D') 'a1' =~ '\D'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\D\D*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\D\D*') 'a1' =~ '\D\D*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_D\_D*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_D\_D*') 'a1' =~ '\_D\_D*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\w', '#', 'g')
+echo matchstr('éx Ab 9_7', '\w') 'a1' =~ '\w'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\w\w*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\w\w*') 'a1' =~ '\w\w*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_w\_w*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_w\_w*') 'a1' =~ '\_w\_w*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\W', '#', 'g')
+echo matchstr('éx Ab 9_7', '\W') 'a1' =~ '\W'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\W\W*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\W\W*') 'a1' =~ '\W\W*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_W\_W*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_W\_W*') 'a1' =~ '\_W\_W*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\a', '#', 'g')
+echo matchstr('éx Ab 9_7', '\a') 'a1' =~ '\a'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\a\a*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\a\a*') 'a1' =~ '\a\a*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_a\_a*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_a\_a*') 'a1' =~ '\_a\_a*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\A', '#', 'g')
+echo matchstr('éx Ab 9_7', '\A') 'a1' =~ '\A'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\A\A*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\A\A*') 'a1' =~ '\A\A*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_A\_A*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_A\_A*') 'a1' =~ '\_A\_A*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\l', '#', 'g')
+echo matchstr('éx Ab 9_7', '\l') 'a1' =~ '\l'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\l\l*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\l\l*') 'a1' =~ '\l\l*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_l\_l*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_l\_l*') 'a1' =~ '\_l\_l*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\L', '#', 'g')
+echo matchstr('éx Ab 9_7', '\L') 'a1' =~ '\L'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\L\L*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\L\L*') 'a1' =~ '\L\L*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_L\_L*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_L\_L*') 'a1' =~ '\_L\_L*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\u', '#', 'g')
+echo matchstr('éx Ab 9_7', '\u') 'a1' =~ '\u'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\u\u*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\u\u*') 'a1' =~ '\u\u*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_u\_u*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_u\_u*') 'a1' =~ '\_u\_u*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\U', '#', 'g')
+echo matchstr('éx Ab 9_7', '\U') 'a1' =~ '\U'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\U\U*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\U\U*') 'a1' =~ '\U\U*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_U\_U*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_U\_U*') 'a1' =~ '\_U\_U*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\x', '#', 'g')
+echo matchstr('éx Ab 9_7', '\x') 'a1' =~ '\x'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\x\x*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\x\x*') 'a1' =~ '\x\x*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_x\_x*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_x\_x*') 'a1' =~ '\_x\_x*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\X', '#', 'g')
+echo matchstr('éx Ab 9_7', '\X') 'a1' =~ '\X'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\X\X*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\X\X*') 'a1' =~ '\X\X*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_X\_X*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_X\_X*') 'a1' =~ '\_X\_X*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\o', '#', 'g')
+echo matchstr('éx Ab 9_7', '\o') 'a1' =~ '\o'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\o\o*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\o\o*') 'a1' =~ '\o\o*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_o\_o*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_o\_o*') 'a1' =~ '\_o\_o*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\O', '#', 'g')
+echo matchstr('éx Ab 9_7', '\O') 'a1' =~ '\O'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\O\O*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\O\O*') 'a1' =~ '\O\O*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_O\_O*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_O\_O*') 'a1' =~ '\_O\_O*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\h', '#', 'g')
+echo matchstr('éx Ab 9_7', '\h') 'a1' =~ '\h'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\h\h*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\h\h*') 'a1' =~ '\h\h*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_h\_h*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_h\_h*') 'a1' =~ '\_h\_h*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\H', '#', 'g')
+echo matchstr('éx Ab 9_7', '\H') 'a1' =~ '\H'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\H\H*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\H\H*') 'a1' =~ '\H\H*'
+"---
+echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_H\_H*', '#', 'g')
+echo matchstr('éx Ab 9_7', '\_H\_H*') 'a1' =~ '\_H\_H*'
 "---
 let g:r = []
 set debug= eb
