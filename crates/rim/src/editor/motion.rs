@@ -1449,6 +1449,8 @@ impl Editor {
             self.error("E35: No previous regular expression");
             return None;
         };
+        // `searchit` with `RE_LAST`: the last pattern compiled with the options as they are now.
+        let re = s.regex(&self.buf.opts);
         self.set_no_hlsearch(false);
         // `SEARCH_END`: forward with an `e` offset, the end of a match has to be after the cursor.
         let end_fwd = forward && matches!(s.offset, search::Offset::End(_));
@@ -1471,16 +1473,16 @@ impl Editor {
             let text = self.buf.doc.text();
             let r = if i == 0 && edge && forward == (k > 0) {
                 if forward {
-                    text.find_from(&s.re, 0).map(|m| (m, false))
+                    text.find_from(&re, 0).map(|m| (m, false))
                 } else {
-                    search::find_backward(text, &s.re, text.len())
+                    search::find_backward(text, &re, text.len())
                 }
             } else if end_fwd {
-                self.find_match_end(&s.re, cur)
+                self.find_match_end(&re, cur)
             } else if end_back {
-                self.find_match_end_back(&s.re, cur)
+                self.find_match_end_back(&re, cur)
             } else {
-                self.find_match(&s.re, forward, cur)
+                self.find_match(&re, forward, cur)
             };
             let Some((m, wrapped)) = r else {
                 // (`searchit`: without 'wrapscan' the end it stopped at is the error.)

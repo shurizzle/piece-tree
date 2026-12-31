@@ -144,9 +144,10 @@ impl Editor {
             + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64);
         let add_match = |lines: &mut Vec<Vec<(Range<usize>, Run)>>,
                          m: &super::script::hlfuncs::MatchItem| {
-            for (i, ranges) in render::win_match_ranges(m, text, visible.clone(), deadline)
-                .iter()
-                .enumerate()
+            for (i, ranges) in
+                render::win_match_ranges(m, &self.buf.opts, text, visible.clone(), deadline)
+                    .iter()
+                    .enumerate()
             {
                 for r in ranges {
                     let run = (m.hlg_id == conceal_id)

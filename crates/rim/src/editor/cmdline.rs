@@ -1380,7 +1380,10 @@ impl Editor {
         // `SEARCH_END`: with an `e` offset the end of a match has to be after the cursor.
         let end_fwd = p.firstc == '/' && matches!(offset, search::Offset::End(_));
         self.inc_search = if use_last {
-            self.last_search.clone()
+            self.last_search.clone().map(|mut s| {
+                s.re = s.regex(&self.buf.opts);
+                s
+            })
         } else if pat.is_empty() {
             None
         } else {
@@ -1473,7 +1476,7 @@ impl Editor {
         let offset = search::Offset::parse(off);
         let re = if pat.is_empty() {
             let Some(s) = &self.last_search else { return };
-            s.re.clone()
+            s.regex(&self.buf.opts)
         } else {
             match self.new_search(pat) {
                 Ok(s) => s.re,

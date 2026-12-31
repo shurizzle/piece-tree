@@ -900,7 +900,7 @@ impl Editor {
                 .map(|s| s.re.clone()),
             Mode::Search(_) => None,
             _ if self.hl && self.buf.opts.hlsearch => {
-                self.last_search.as_ref().map(|s| s.re.clone())
+                self.last_search.as_ref().map(|s| s.regex(&self.buf.opts))
             }
             _ => None,
         }
@@ -2021,7 +2021,7 @@ impl Editor {
             .matches
             .iter()
             .map(|m| {
-                let ranges = win_match_ranges(m, &text, visible.clone(), deadline);
+                let ranges = win_match_ranges(m, &self.buf.opts, &text, visible.clone(), deadline);
                 (ranges, self.id_style(m.hlg_id), m.priority > 0)
             })
             .collect();
@@ -7819,36 +7819,38 @@ fn items_tab_start(s: &str, i: usize) -> Option<usize> {
 /// The cluster ranges per line of `lines` that the window match `m` (`matchadd()`, `:match`) covers.
 pub(super) fn win_match_ranges(
     m: &super::script::hlfuncs::MatchItem,
+    opts: &super::options::Options,
     text: &piece_tree::Text,
     lines: Range<usize>,
     deadline: std::time::Instant,
 ) -> Vec<Vec<Range<usize>>> {
-    match &m.re {
+    if m.pattern.is_some() {
         // (A match whose search ran past the time stops for this redraw: `shl->rm.regprog = NULL` until `init_search_hl`.)
-        Some(re) => search::visible_matches(text, re, lines, deadline).0,
-        None => {
-            let count = text.line_count();
-            let pos = m
-                .pos
-                .iter()
-                .take_while(|p| p.0 != 0)
-                .filter(|p| p.0 as usize <= count)
-                .map(|&(l, c, len)| {
-                    let (start, end) = (
-                        text.line_to_offset(l as usize - 1),
-                        text.line_end(l as usize - 1),
-                    );
-                    if c == 0 {
-                        start..end
-                    } else {
-                        (start + c as usize - 1).min(end)..(start + (c - 1 + len) as usize).min(end)
-                    }
-                });
-            let mut pos: Vec<_> = pos.filter(|r| !r.is_empty()).collect();
-            pos.sort_by_key(|r| r.start);
-            search::visible_ranges(text, pos, lines)
-        }
+        return match m.regex(opts) {
+            Some(re) => search::visible_matches(text, &re, lines, deadline).0,
+            None => vec![Vec::new(); lines.len()],
+        };
     }
+    let count = text.line_count();
+    let pos = m
+        .pos
+        .iter()
+        .take_while(|p| p.0 != 0)
+        .filter(|p| p.0 as usize <= count)
+        .map(|&(l, c, len)| {
+            let (start, end) = (
+                text.line_to_offset(l as usize - 1),
+                text.line_end(l as usize - 1),
+            );
+            if c == 0 {
+                start..end
+            } else {
+                (start + c as usize - 1).min(end)..(start + (c - 1 + len) as usize).min(end)
+            }
+        });
+    let mut pos: Vec<_> = pos.filter(|r| !r.is_empty()).collect();
+    pos.sort_by_key(|r| r.start);
+    search::visible_ranges(text, pos, lines)
 }
 
 /// What a row needs of the line to draw it with 'list': the chars of 'listchars' and where the leading and trailing blanks are.

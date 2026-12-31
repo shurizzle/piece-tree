@@ -1193,6 +1193,7 @@ impl Editor {
     /// Builds a compiled `Search` from a ShaDa search pattern entry.
     fn search_from_pat(&self, sp: &SearchPat, ts: i64, add: AdditionalData) -> Search {
         let pat = String::from_utf8_lossy(&sp.pat).into_owned();
+        let pat_src = pat.clone();
         let no_scs = !sp.smartcase;
         let opts = &self.buf.opts;
         let ic =
@@ -1222,7 +1223,10 @@ impl Editor {
             no_scs,
             timestamp: ts,
             additional: add,
+            src: None,
+            cache: None.into(),
         }
+        .with_src(super::super::search::Src::Pat(pat_src), Some(opts))
     }
 }
 

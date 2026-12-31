@@ -590,12 +590,54 @@ def debug():
     return out
 
 
+def matchkw():
+    """A window match compiles its pattern for the window's buffer at each redraw (`prepare_search_hl`, `rex.reg_buf`): `\\k`,
+    `\\i`, `\\f` follow 'iskeyword', 'isident', 'isfname' as they are when drawn, also after the window shows another buffer."""
+    rows = ["function! Rows() abort", "  redraw!", "  let seen = {}",
+            "  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}",
+            "  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|'"
+            " . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})",
+            "endfunction"]
+    text = "hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])"
+    out = []
+    for add in ["call matchadd('M1', '\\k\\k*')", "match M1 /\\k\\k*/", "call matchadd('M1', '\\i\\i*')",
+                "call matchadd('M1', '\\f\\f*')", "call matchadd('M1', '[[:keyword:]][[:keyword:]]*', 10, 7)"]:
+        for change in ['setlocal isk+=-', 'setlocal isk=a-c', 'set isi+=-,#', 'set isf-=/,.', 'set isk+=#']:
+            out.append(case(rows + [text, add, 'echo Rows()', change, 'echo Rows()', 'echo map(getmatches(), "v:val.pattern")',
+                                    'set isk& isi& isf&']))
+    # The default `Search` group.
+    for add in ["call matchadd('Search', '\\k\\k*')", "match Search /\\k\\k*/"]:
+        out.append(case(rows + [text, add, 'echo Rows()', 'setlocal isk+=-', 'echo Rows()', 'set isk& hls&']))
+    # 'hlsearch', `n`, `searchcount()` compile the last pattern again with the options as they are when used (`last_pat_prog`).
+    # (`n` under `execute()`: the width of the message it echoes is not what these cases look at.)
+    out.append(case(rows + [text, "set hls | let @/ = '\\k\\k*'", 'echo Rows()', 'setlocal isk+=-', 'echo Rows()',
+                            'call cursor(3, 3)', "call execute('normal! n')", "echo line('.') col('.') searchcount()", 'set isk& hls&']))
+    text2 = "call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])"
+    for pat in ['ab', 'Ab', '\\cAB']:
+        out.append(case(rows + [text2, f"set hls | let @/ = '{pat}'", 'echo Rows()', 'set ic', 'echo Rows()', 'set scs',
+                                'echo Rows()', "call execute('normal! gg0nn')", "echo line('.') col('.') searchcount()", 'set noscs',
+                                "call execute('normal! gg0nn')", "echo line('.') col('.') searchcount()", 'set ic& scs& hls&']))
+    for keys in ['/ab', '4|*', '4|#', '/Ab']:
+        out.append(case(rows + [text2, 'set hls', f'exe "normal! gg0{keys}' + ('\\<CR>' if keys[0] == '/' else '') + '"',
+                                "echo line('.') col('.') @/", 'set ic scs', "call execute('normal! n')", "echo line('.') col('.')",
+                                'echo Rows()', 'set noscs', "call execute('normal! n')", "echo line('.') col('.')", 'echo Rows()',
+                                'set ic& scs& hls&']))
+    # The window switches to a buffer with another 'iskeyword'.
+    out.append(case(rows + [text, "call matchadd('M1', '\\k\\k*')", 'echo Rows()', 'enew', 'setlocal isk=@,-',
+                            "call setline(1, ['ab-cd x_y', 'q-r'])", 'echo Rows()', 'buffer 1', 'echo Rows()']))
+    # A match added from another window takes the options of its own window's buffer when drawn.
+    out.append(case(rows + [text, 'vnew', 'setlocal isk=@,-', "call setline(1, ['zz'])",
+                            "call matchadd('M1', '\\k\\k*', 10, -1, {'window': win_getid(2)})", 'wincmd l',
+                            'echo Rows()', 'setlocal isk+=_', 'echo Rows()']))
+    return out
+
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
            'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
            'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase,
            'splitkeep': splitkeep, 'widths': widths, 'keywordprg': keywordprg,
-           'autochdir': autochdir, 'debug': debug}
+           'autochdir': autochdir, 'debug': debug, 'matchkw': matchkw}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

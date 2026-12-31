@@ -2289,8 +2289,14 @@ impl Options {
     /// `pat` as the regex to search: case-insensitive under `ignorecase`, unless `smartcase` and
     /// the pattern has an uppercase letter.
     pub fn case_pattern(&self, pat: &str) -> String {
+        self.case_pattern_scs(pat, true)
+    }
+
+    /// `case_pattern` with 'smartcase' only when `scs` (`no_smartcase` of `*` and `#`, `spats[].no_scs`).
+    pub fn case_pattern_scs(&self, pat: &str, scs: bool) -> String {
         let (bare, _) = super::search::case_flags(pat);
-        let ic = self.ignorecase && !(self.smartcase && bare.chars().any(char::is_uppercase));
+        let ic =
+            self.ignorecase && !(scs && self.smartcase && bare.chars().any(char::is_uppercase));
         super::search::with_case_in(pat, ic, true, self)
     }
 

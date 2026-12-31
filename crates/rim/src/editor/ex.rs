@@ -2201,7 +2201,8 @@ impl Editor {
         } else {
             pat.to_string()
         };
-        let mut s = Search::new(&format!("(?m){}", self.buf.opts.case_pattern(&pat)))?;
+        let mut s = Search::new(&format!("(?m){}", self.buf.opts.case_pattern(&pat)))?
+            .with_src(search::Src::Pat(pat.clone()), Some(&self.buf.opts));
         s.pat = pat;
         // (`save_re_pat` keeps the pattern only: the direction and the offset of the last search stay.)
         if let Some(old) = &self.last_search {

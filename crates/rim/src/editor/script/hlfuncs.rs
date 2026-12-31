@@ -106,12 +106,51 @@ pub(in crate::editor) struct MatchItem {
     pub id: i64,
     pub priority: i64,
     pub pattern: Option<String>,
-    pub re: Option<Rc<Regex>>,
+    /// The pattern compiled for the 'iskeyword', 'isident' and 'isfname' it was last drawn with.
+    pub re: std::cell::RefCell<Option<MatchRe>>,
     pub hlg_id: usize,
     /// `mit_pos_array`: (line, byte column from 1 or 0 for the whole line, length) with as many slots as the List had; a
     /// position that was skipped leaves its slot as it was (zeros, or the line when its column was negative).
     pub pos: Vec<(i64, i64, i64)>,
     pub conceal: Option<char>,
+}
+
+/// A compiled match pattern and the options its classes were taken from.
+#[derive(Clone)]
+pub(in crate::editor) struct MatchRe {
+    isk: String,
+    isi: String,
+    isf: String,
+    re: Option<Rc<Regex>>,
+}
+
+impl MatchItem {
+    /// The regex of the pattern as `prepare_search_hl` compiles it for the window's buffer (`rex.reg_buf`): `\k`, `\i`, `\f`
+    /// follow the options of the buffer at draw time; recompiled only when one of them changed. None for positions or a
+    /// pattern the options make invalid.
+    pub fn regex(&self, o: &crate::editor::options::Options) -> Option<Rc<Regex>> {
+        let pat = self.pattern.as_deref()?;
+        let mut c = self.re.borrow_mut();
+        if let Some(c) = c
+            .as_ref()
+            .filter(|c| c.isk == o.iskeyword && c.isi == o.isident && c.isf == o.isfname)
+        {
+            return c.re.clone();
+        }
+        let re = compile_match(pat, o).map(Rc::new);
+        *c = Some(MatchRe {
+            isk: o.iskeyword.clone(),
+            isi: o.isident.clone(),
+            isf: o.isfname.clone(),
+            re: re.clone(),
+        });
+        re
+    }
+}
+
+// shortcut: the pattern is a Rust regex, as for `/` and `match()`; when rim has Vim's regexp engine, use it here
+fn compile_match(pat: &str, o: &crate::editor::options::Options) -> Option<Regex> {
+    Regex::new(&crate::editor::search::vim_classes(pat, true, false, o)).ok()
 }
 
 /// `w_next_match_id` starts here: the numbers below are the user's.
@@ -170,23 +209,23 @@ impl Editor {
                 return -1;
             }
         };
-        // shortcut: the pattern is a Rust regex, as for `/` and `match()`; when rim has Vim's regexp engine, use it here
-        // `\k` reads the 'iskeyword' of the window's buffer (`rex.reg_buf` of `prepare_search_hl`).
-        // shortcut: taken when the match is added, not each time it is drawn; when rim has Vim's regexp engine
+        // Checked here for `E475`; drawing compiles it again for the buffer the window shows then (`MatchItem::regex`).
         let bopts = self
             .buffer(self.win_buf(win))
             .map_or(&self.buf.opts, |b| &b.opts);
-        let re = match pat {
-            Some(p) => match Regex::new(&crate::editor::search::vim_classes(p, true, false, bopts))
-            {
-                Ok(re) => Some(Rc::new(re)),
-                Err(_) => {
-                    self.error(format!("E475: Invalid argument: {p}"));
-                    return -1;
-                }
-            },
-            None => None,
-        };
+        let mut re = None;
+        if let Some(p) = pat {
+            let Some(r) = compile_match(p, bopts) else {
+                self.error(format!("E475: Invalid argument: {p}"));
+                return -1;
+            };
+            re = Some(MatchRe {
+                isk: bopts.iskeyword.clone(),
+                isi: bopts.isident.clone(),
+                isf: bopts.isfname.clone(),
+                re: Some(Rc::new(r)),
+            });
+        }
         let mut pos = vec![(0, 0, 0); pos_list.map_or(0, <[Value]>::len)];
         let mut i = 0;
         for (idx, item) in pos_list.unwrap_or_default().iter().enumerate() {
@@ -244,7 +283,7 @@ impl Editor {
             id,
             priority: prio,
             pattern: pat.map(str::to_string),
-            re,
+            re: re.into(),
             hlg_id,
             pos,
             conceal: conceal.and_then(|c| c.chars().next()),

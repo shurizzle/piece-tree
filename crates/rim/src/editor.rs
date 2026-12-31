@@ -9660,7 +9660,8 @@ impl Editor {
     /// A search for typed `pat`, with `ignorecase`/`smartcase` applied (`pat` is kept as typed).
     fn new_search(&self, pat: &str) -> Result<Search, String> {
         // `(?m)`: `^` and `$` are the start and the end of a line, as in vim.
-        let mut s = Search::new(&format!("(?m){}", self.buf.opts.case_pattern(pat)))?;
+        let mut s = Search::new(&format!("(?m){}", self.buf.opts.case_pattern(pat)))?
+            .with_src(search::Src::Pat(pat.into()), Some(&self.buf.opts));
         s.pat = pat.into();
         Ok(s)
     }
@@ -10121,6 +10122,7 @@ impl Editor {
             }
             if let Some(l) = self.last_search.as_mut() {
                 l.pat = pat.clone();
+                l.src = None;
             } else if let Ok(mut se) = Search::new("(?m)\\n") {
                 se.pat = pat.clone();
                 self.last_search = Some(se);
@@ -10176,8 +10178,12 @@ impl Editor {
                 return false;
             }
         };
-        // What `@/` and the next `n` show is the pattern as typed.
+        // What `@/` and the next `n` show is the pattern as typed; `n` and 'hlsearch' compile it with the options, without the flags.
         search.pat = pat.clone();
+        let search = search.with_src(
+            search::Src::Pat(pat.clone()),
+            s.ignore_case.is_none().then_some(&self.buf.opts),
+        );
         let text = self.buf.doc.text().clone();
         let (start, end) = (text.line_to_offset(first), self.line_end_offset(last));
         // The last line has a line break the text does not hold: a pattern can match it.

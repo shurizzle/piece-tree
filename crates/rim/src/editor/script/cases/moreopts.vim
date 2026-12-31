@@ -65553,3 +65553,567 @@ normal! 0h
 call NoSuch()
 echo execute("messages")
 set debug& eb&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\k\k*')
+echo Rows()
+setlocal isk+=-
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\k\k*')
+echo Rows()
+setlocal isk=a-c
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\k\k*')
+echo Rows()
+set isi+=-,#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\k\k*')
+echo Rows()
+set isf-=/,.
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\k\k*')
+echo Rows()
+set isk+=#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+match M1 /\k\k*/
+echo Rows()
+setlocal isk+=-
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+match M1 /\k\k*/
+echo Rows()
+setlocal isk=a-c
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+match M1 /\k\k*/
+echo Rows()
+set isi+=-,#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+match M1 /\k\k*/
+echo Rows()
+set isf-=/,.
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+match M1 /\k\k*/
+echo Rows()
+set isk+=#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\i\i*')
+echo Rows()
+setlocal isk+=-
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\i\i*')
+echo Rows()
+setlocal isk=a-c
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\i\i*')
+echo Rows()
+set isi+=-,#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\i\i*')
+echo Rows()
+set isf-=/,.
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\i\i*')
+echo Rows()
+set isk+=#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\f\f*')
+echo Rows()
+setlocal isk+=-
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\f\f*')
+echo Rows()
+setlocal isk=a-c
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\f\f*')
+echo Rows()
+set isi+=-,#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\f\f*')
+echo Rows()
+set isf-=/,.
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\f\f*')
+echo Rows()
+set isk+=#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '[[:keyword:]][[:keyword:]]*', 10, 7)
+echo Rows()
+setlocal isk+=-
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '[[:keyword:]][[:keyword:]]*', 10, 7)
+echo Rows()
+setlocal isk=a-c
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '[[:keyword:]][[:keyword:]]*', 10, 7)
+echo Rows()
+set isi+=-,#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '[[:keyword:]][[:keyword:]]*', 10, 7)
+echo Rows()
+set isf-=/,.
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '[[:keyword:]][[:keyword:]]*', 10, 7)
+echo Rows()
+set isk+=#
+echo Rows()
+echo map(getmatches(), "v:val.pattern")
+set isk& isi& isf&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('Search', '\k\k*')
+echo Rows()
+setlocal isk+=-
+echo Rows()
+set isk& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+match Search /\k\k*/
+echo Rows()
+setlocal isk+=-
+echo Rows()
+set isk& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+set hls | let @/ = '\k\k*'
+echo Rows()
+setlocal isk+=-
+echo Rows()
+call cursor(3, 3)
+call execute('normal! n')
+echo line('.') col('.') searchcount()
+set isk& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls | let @/ = 'ab'
+echo Rows()
+set ic
+echo Rows()
+set scs
+echo Rows()
+call execute('normal! gg0nn')
+echo line('.') col('.') searchcount()
+set noscs
+call execute('normal! gg0nn')
+echo line('.') col('.') searchcount()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls | let @/ = 'Ab'
+echo Rows()
+set ic
+echo Rows()
+set scs
+echo Rows()
+call execute('normal! gg0nn')
+echo line('.') col('.') searchcount()
+set noscs
+call execute('normal! gg0nn')
+echo line('.') col('.') searchcount()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls | let @/ = '\cAB'
+echo Rows()
+set ic
+echo Rows()
+set scs
+echo Rows()
+call execute('normal! gg0nn')
+echo line('.') col('.') searchcount()
+set noscs
+call execute('normal! gg0nn')
+echo line('.') col('.') searchcount()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls
+exe "normal! gg0/ab\<CR>"
+echo line('.') col('.') @/
+set ic scs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set noscs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls
+exe "normal! gg04|*"
+echo line('.') col('.') @/
+set ic scs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set noscs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls
+exe "normal! gg04|#"
+echo line('.') col('.') @/
+set ic scs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set noscs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+call setline(1, ['xab AB', 'Ab-cd aB', 'q ab'])
+set hls
+exe "normal! gg0/Ab\<CR>"
+echo line('.') col('.') @/
+set ic scs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set noscs
+call execute('normal! n')
+echo line('.') col('.')
+echo Rows()
+set ic& scs& hls&
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+call matchadd('M1', '\k\k*')
+echo Rows()
+enew
+setlocal isk=@,-
+call setline(1, ['ab-cd x_y', 'q-r'])
+echo Rows()
+buffer 1
+echo Rows()
+"---
+function! Rows() abort
+  redraw!
+  let seen = {}
+  let Att = {c -> has_key(seen, c) ? seen[c] : extend(seen, {c: len(seen)})[c]}
+  return map(range(1, 3), {_, r -> join(map(range(1, 16), {_, k -> screenstring(r, k)}), '') . '|' . join(map(range(1, 16), {_, k -> Att(screenattr(r, k))}), '')})
+endfunction
+hi M1 ctermfg=1 guifg=Red | call setline(1, ['ab-cd x_y', 'p/q.r e#f', '12 a-b'])
+vnew
+setlocal isk=@,-
+call setline(1, ['zz'])
+call matchadd('M1', '\k\k*', 10, -1, {'window': win_getid(2)})
+wincmd l
+echo Rows()
+setlocal isk+=_
+echo Rows()

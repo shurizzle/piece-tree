@@ -81,9 +81,76 @@ pub(super) struct Search {
     pub timestamp: i64,
     /// Additional data from a ShaDa file.
     pub additional: crate::editor::buffers::AdditionalData,
+    /// What `re` is compiled from, to compile it again for the options of a later use (`last_pat_prog`, `searchit` with
+    /// `RE_LAST`); None: `re` as it is.
+    pub src: Option<Src>,
+    /// The regex for the options it was last compiled with.
+    pub cache: std::cell::RefCell<Option<(ReKey, Rc<Regex>)>>,
+}
+
+/// The source of a search regex that follows the options.
+#[derive(Clone)]
+pub(super) enum Src {
+    /// A pattern as `Options::case_pattern` takes it.
+    Pat(String),
+    /// `*`/`#`: a Rust regex, 'ignorecase' without 'smartcase'.
+    Word(String),
+}
+
+/// The options a search regex depends on: 'iskeyword', 'isident', 'isfname', 'ignorecase', 'smartcase'.
+#[derive(Clone, PartialEq)]
+pub(super) struct ReKey(String, String, String, bool, bool);
+
+impl ReKey {
+    fn of(o: &Options) -> ReKey {
+        ReKey(
+            o.iskeyword.clone(),
+            o.isident.clone(),
+            o.isfname.clone(),
+            o.ignorecase,
+            o.smartcase,
+        )
+    }
+
+    fn is(&self, o: &Options) -> bool {
+        self.0 == o.iskeyword
+            && self.1 == o.isident
+            && self.2 == o.isfname
+            && self.3 == o.ignorecase
+            && self.4 == o.smartcase
+    }
 }
 
 impl Search {
+    /// `src` is what `re` was compiled from with the options `o` (None: with other flags, compiled again at the first use).
+    pub fn with_src(mut self, src: Src, o: Option<&Options>) -> Search {
+        self.cache = o.map(|o| (ReKey::of(o), self.re.clone())).into();
+        self.src = Some(src);
+        self
+    }
+
+    /// The regex for the buffer options `o`, as Neovim compiles the last pattern again each time it is used (`n`, 'hlsearch'):
+    /// rebuilt only when the options it depends on changed.
+    pub fn regex(&self, o: &Options) -> Rc<Regex> {
+        let Some(src) = &self.src else {
+            return self.re.clone();
+        };
+        let mut c = self.cache.borrow_mut();
+        if let Some((k, re)) = c.as_ref()
+            && k.is(o)
+        {
+            return re.clone();
+        }
+        let full = match src {
+            Src::Pat(p) => format!("(?m){}", o.case_pattern_scs(p, !self.no_scs)),
+            Src::Word(w) if o.ignorecase => format!("(?i){w}"),
+            Src::Word(w) => w.clone(),
+        };
+        let re = Regex::new(&full).map_or_else(|_| self.re.clone(), Rc::new);
+        *c = Some((ReKey::of(o), re.clone()));
+        re
+    }
+
     pub fn new(pat: &str) -> Result<Search, String> {
         Regex::new(pat)
             .map(|re| Search {
@@ -95,6 +162,8 @@ impl Search {
                 no_scs: false,
                 timestamp: 0,
                 additional: Default::default(),
+                src: None,
+                cache: None.into(),
             })
             .map_err(|e| format!("Invalid pattern: {e}"))
     }
@@ -103,12 +172,11 @@ impl Search {
     /// `ignorecase` (`smartcase` does not apply, as in vim).
     pub fn word(word: &str, whole: bool, ignore_case: bool) -> Search {
         let b = if whole { r"\b" } else { "" };
-        Search::new(&format!(
-            "{}{b}{}{b}",
-            if ignore_case { "(?i)" } else { "" },
-            regex::escape(word)
-        ))
-        .expect("an escaped word is a valid pattern")
+        let w = format!("{b}{}{b}", regex::escape(word));
+        let s = Search::new(&format!("{}{w}", if ignore_case { "(?i)" } else { "" }))
+            .expect("an escaped word is a valid pattern");
+        // (Compiled again at the first use: the key of the options is not known here.)
+        s.with_src(Src::Word(w), None)
     }
 }
 

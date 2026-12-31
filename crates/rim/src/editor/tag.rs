@@ -2437,6 +2437,8 @@ impl Editor {
                 no_scs: false,
                 timestamp: 0,
                 additional: Default::default(),
+                src: None,
+                cache: None.into(),
             };
             self.set_last_search(Some(s));
         }

@@ -1134,13 +1134,11 @@ impl Editor {
         let search = format!("\\V{esc_pat}");
         // `setreg('/', search)`: `write_reg_contents` keeps the offset and the direction of the last search pattern; the regex is the
         // text as it is (rim's patterns are Rust regexes, `\V` is what Neovim stores and shows).
-        let mut s = super::search::Search::new(&format!(
-            "(?m){}",
-            self.buf
-                .opts
-                .case_pattern(&regex::escape(&chunks.join("\n")))
-        ))
-        .expect("an escaped text is a valid pattern");
+        let lit = regex::escape(&chunks.join("\n"));
+        let mut s =
+            super::search::Search::new(&format!("(?m){}", self.buf.opts.case_pattern(&lit)))
+                .expect("an escaped text is a valid pattern")
+                .with_src(super::search::Src::Pat(lit), Some(&self.buf.opts));
         s.pat = search.clone();
         if let Some(old) = &self.search_pat {
             s.offset = old.offset;
