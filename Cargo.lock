@@ -617,6 +617,7 @@ dependencies = [
  "parking_lot",
  "piece-tree",
  "regex",
+ "regex-syntax",
  "rustix",
  "sha2",
  "signal-hook",

@@ -64090,6 +64090,1446 @@ echo matchstr('éx Ab 9_7', '\H\H*') 'a1' =~ '\H\H*'
 echo substitute("Vim(setlocal):E117: x09 Ab_7z\tE\nq", '\_H\_H*', '#', 'g')
 echo matchstr('éx Ab 9_7', '\_H\_H*') 'a1' =~ '\_H\_H*'
 "---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\i\i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\i\i*', 'cW') searchpos('\i\i*', 'W') searchpos('\i\i*', 'W')
+%s/\i\i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_i\_i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_i\_i*', 'cW') searchpos('\_i\_i*', 'W') searchpos('\_i\_i*', 'W')
+%s/\_i\_i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\I\I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\I\I*', 'cW') searchpos('\I\I*', 'W') searchpos('\I\I*', 'W')
+%s/\I\I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_I\_I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_I\_I*', 'cW') searchpos('\_I\_I*', 'W') searchpos('\_I\_I*', 'W')
+%s/\_I\_I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\k\k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\k\k*', 'cW') searchpos('\k\k*', 'W') searchpos('\k\k*', 'W')
+%s/\k\k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_k\_k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_k\_k*', 'cW') searchpos('\_k\_k*', 'W') searchpos('\_k\_k*', 'W')
+%s/\_k\_k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\K\K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\K\K*', 'cW') searchpos('\K\K*', 'W') searchpos('\K\K*', 'W')
+%s/\K\K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_K\_K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_K\_K*', 'cW') searchpos('\_K\_K*', 'W') searchpos('\_K\_K*', 'W')
+%s/\_K\_K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\f\f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\f\f*', 'cW') searchpos('\f\f*', 'W') searchpos('\f\f*', 'W')
+%s/\f\f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_f\_f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_f\_f*', 'cW') searchpos('\_f\_f*', 'W') searchpos('\_f\_f*', 'W')
+%s/\_f\_f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\F\F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\F\F*', 'cW') searchpos('\F\F*', 'W') searchpos('\F\F*', 'W')
+%s/\F\F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_F\_F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_F\_F*', 'cW') searchpos('\_F\_F*', 'W') searchpos('\_F\_F*', 'W')
+%s/\_F\_F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\p\p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\p\p*', 'cW') searchpos('\p\p*', 'W') searchpos('\p\p*', 'W')
+%s/\p\p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_p\_p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_p\_p*', 'cW') searchpos('\_p\_p*', 'W') searchpos('\_p\_p*', 'W')
+%s/\_p\_p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\P\P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\P\P*', 'cW') searchpos('\P\P*', 'W') searchpos('\P\P*', 'W')
+%s/\P\P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_P\_P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_P\_P*', 'cW') searchpos('\_P\_P*', 'W') searchpos('\_P\_P*', 'W')
+%s/\_P\_P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\i\i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\i\i*', 'cW') searchpos('\i\i*', 'W') searchpos('\i\i*', 'W')
+%s/\i\i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_i\_i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_i\_i*', 'cW') searchpos('\_i\_i*', 'W') searchpos('\_i\_i*', 'W')
+%s/\_i\_i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\I\I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\I\I*', 'cW') searchpos('\I\I*', 'W') searchpos('\I\I*', 'W')
+%s/\I\I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_I\_I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_I\_I*', 'cW') searchpos('\_I\_I*', 'W') searchpos('\_I\_I*', 'W')
+%s/\_I\_I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\k\k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\k\k*', 'cW') searchpos('\k\k*', 'W') searchpos('\k\k*', 'W')
+%s/\k\k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_k\_k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_k\_k*', 'cW') searchpos('\_k\_k*', 'W') searchpos('\_k\_k*', 'W')
+%s/\_k\_k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\K\K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\K\K*', 'cW') searchpos('\K\K*', 'W') searchpos('\K\K*', 'W')
+%s/\K\K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_K\_K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_K\_K*', 'cW') searchpos('\_K\_K*', 'W') searchpos('\_K\_K*', 'W')
+%s/\_K\_K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\f\f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\f\f*', 'cW') searchpos('\f\f*', 'W') searchpos('\f\f*', 'W')
+%s/\f\f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_f\_f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_f\_f*', 'cW') searchpos('\_f\_f*', 'W') searchpos('\_f\_f*', 'W')
+%s/\_f\_f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\F\F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\F\F*', 'cW') searchpos('\F\F*', 'W') searchpos('\F\F*', 'W')
+%s/\F\F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_F\_F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_F\_F*', 'cW') searchpos('\_F\_F*', 'W') searchpos('\_F\_F*', 'W')
+%s/\_F\_F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\p\p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\p\p*', 'cW') searchpos('\p\p*', 'W') searchpos('\p\p*', 'W')
+%s/\p\p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_p\_p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_p\_p*', 'cW') searchpos('\_p\_p*', 'W') searchpos('\_p\_p*', 'W')
+%s/\_p\_p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\P\P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\P\P*', 'cW') searchpos('\P\P*', 'W') searchpos('\P\P*', 'W')
+%s/\P\P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk=@,48-57,_,192-255,-,^a
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_P\_P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_P\_P*', 'cW') searchpos('\_P\_P*', 'W') searchpos('\_P\_P*', 'W')
+%s/\_P\_P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\i\i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\i\i*', 'cW') searchpos('\i\i*', 'W') searchpos('\i\i*', 'W')
+%s/\i\i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_i\_i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_i\_i*', 'cW') searchpos('\_i\_i*', 'W') searchpos('\_i\_i*', 'W')
+%s/\_i\_i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\I\I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\I\I*', 'cW') searchpos('\I\I*', 'W') searchpos('\I\I*', 'W')
+%s/\I\I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_I\_I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_I\_I*', 'cW') searchpos('\_I\_I*', 'W') searchpos('\_I\_I*', 'W')
+%s/\_I\_I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\k\k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\k\k*', 'cW') searchpos('\k\k*', 'W') searchpos('\k\k*', 'W')
+%s/\k\k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_k\_k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_k\_k*', 'cW') searchpos('\_k\_k*', 'W') searchpos('\_k\_k*', 'W')
+%s/\_k\_k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\K\K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\K\K*', 'cW') searchpos('\K\K*', 'W') searchpos('\K\K*', 'W')
+%s/\K\K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_K\_K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_K\_K*', 'cW') searchpos('\_K\_K*', 'W') searchpos('\_K\_K*', 'W')
+%s/\_K\_K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\f\f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\f\f*', 'cW') searchpos('\f\f*', 'W') searchpos('\f\f*', 'W')
+%s/\f\f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_f\_f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_f\_f*', 'cW') searchpos('\_f\_f*', 'W') searchpos('\_f\_f*', 'W')
+%s/\_f\_f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\F\F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\F\F*', 'cW') searchpos('\F\F*', 'W') searchpos('\F\F*', 'W')
+%s/\F\F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_F\_F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_F\_F*', 'cW') searchpos('\_F\_F*', 'W') searchpos('\_F\_F*', 'W')
+%s/\_F\_F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\p\p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\p\p*', 'cW') searchpos('\p\p*', 'W') searchpos('\p\p*', 'W')
+%s/\p\p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_p\_p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_p\_p*', 'cW') searchpos('\_p\_p*', 'W') searchpos('\_p\_p*', 'W')
+%s/\_p\_p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\P\P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\P\P*', 'cW') searchpos('\P\P*', 'W') searchpos('\P\P*', 'W')
+%s/\P\P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isf=@,48-57,/,.,^_
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_P\_P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_P\_P*', 'cW') searchpos('\_P\_P*', 'W') searchpos('\_P\_P*', 'W')
+%s/\_P\_P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\i\i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\i\i*', 'cW') searchpos('\i\i*', 'W') searchpos('\i\i*', 'W')
+%s/\i\i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_i\_i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_i\_i*', 'cW') searchpos('\_i\_i*', 'W') searchpos('\_i\_i*', 'W')
+%s/\_i\_i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\I\I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\I\I*', 'cW') searchpos('\I\I*', 'W') searchpos('\I\I*', 'W')
+%s/\I\I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_I\_I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_I\_I*', 'cW') searchpos('\_I\_I*', 'W') searchpos('\_I\_I*', 'W')
+%s/\_I\_I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\k\k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\k\k*', 'cW') searchpos('\k\k*', 'W') searchpos('\k\k*', 'W')
+%s/\k\k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_k\_k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_k\_k*', 'cW') searchpos('\_k\_k*', 'W') searchpos('\_k\_k*', 'W')
+%s/\_k\_k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\K\K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\K\K*', 'cW') searchpos('\K\K*', 'W') searchpos('\K\K*', 'W')
+%s/\K\K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_K\_K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_K\_K*', 'cW') searchpos('\_K\_K*', 'W') searchpos('\_K\_K*', 'W')
+%s/\_K\_K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\f\f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\f\f*', 'cW') searchpos('\f\f*', 'W') searchpos('\f\f*', 'W')
+%s/\f\f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_f\_f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_f\_f*', 'cW') searchpos('\_f\_f*', 'W') searchpos('\_f\_f*', 'W')
+%s/\_f\_f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\F\F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\F\F*', 'cW') searchpos('\F\F*', 'W') searchpos('\F\F*', 'W')
+%s/\F\F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_F\_F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_F\_F*', 'cW') searchpos('\_F\_F*', 'W') searchpos('\_F\_F*', 'W')
+%s/\_F\_F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\p\p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\p\p*', 'cW') searchpos('\p\p*', 'W') searchpos('\p\p*', 'W')
+%s/\p\p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_p\_p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_p\_p*', 'cW') searchpos('\_p\_p*', 'W') searchpos('\_p\_p*', 'W')
+%s/\_p\_p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\P\P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\P\P*', 'cW') searchpos('\P\P*', 'W') searchpos('\P\P*', 'W')
+%s/\P\P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set isi=@,48-57,_,-,^x
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_P\_P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_P\_P*', 'cW') searchpos('\_P\_P*', 'W') searchpos('\_P\_P*', 'W')
+%s/\_P\_P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\i\i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\i\i*', 'cW') searchpos('\i\i*', 'W') searchpos('\i\i*', 'W')
+%s/\i\i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_i\_i*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_i\_i*', 'cW') searchpos('\_i\_i*', 'W') searchpos('\_i\_i*', 'W')
+%s/\_i\_i*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\I\I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\I\I*', 'cW') searchpos('\I\I*', 'W') searchpos('\I\I*', 'W')
+%s/\I\I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_I\_I*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_I\_I*', 'cW') searchpos('\_I\_I*', 'W') searchpos('\_I\_I*', 'W')
+%s/\_I\_I*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\k\k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\k\k*', 'cW') searchpos('\k\k*', 'W') searchpos('\k\k*', 'W')
+%s/\k\k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_k\_k*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_k\_k*', 'cW') searchpos('\_k\_k*', 'W') searchpos('\_k\_k*', 'W')
+%s/\_k\_k*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\K\K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\K\K*', 'cW') searchpos('\K\K*', 'W') searchpos('\K\K*', 'W')
+%s/\K\K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_K\_K*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_K\_K*', 'cW') searchpos('\_K\_K*', 'W') searchpos('\_K\_K*', 'W')
+%s/\_K\_K*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\f\f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\f\f*', 'cW') searchpos('\f\f*', 'W') searchpos('\f\f*', 'W')
+%s/\f\f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_f\_f*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_f\_f*', 'cW') searchpos('\_f\_f*', 'W') searchpos('\_f\_f*', 'W')
+%s/\_f\_f*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\F\F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\F\F*', 'cW') searchpos('\F\F*', 'W') searchpos('\F\F*', 'W')
+%s/\F\F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_F\_F*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_F\_F*', 'cW') searchpos('\_F\_F*', 'W') searchpos('\_F\_F*', 'W')
+%s/\_F\_F*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\p\p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\p\p*', 'cW') searchpos('\p\p*', 'W') searchpos('\p\p*', 'W')
+%s/\p\p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_p\_p*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_p\_p*', 'cW') searchpos('\_p\_p*', 'W') searchpos('\_p\_p*', 'W')
+%s/\_p\_p*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\P\P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\P\P*', 'cW') searchpos('\P\P*', 'W') searchpos('\P\P*', 'W')
+%s/\P\P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+setlocal isk+=^b | set isi=a-z,233
+echo substitute("x-y_z 9a b.c/é ä€\tq\nr", '\_P\_P*', '#', 'g')
+call setline(1, ['x-y_z 9a', 'b.c/é ä€	q', '­​ā 一、'])
+call cursor(1, 1)
+echo searchpos('\_P\_P*', 'cW') searchpos('\_P\_P*', 'W') searchpos('\_P\_P*', 'W')
+%s/\_P\_P*/#/g
+echo getline(1, '$')
+set isk& isf& isi&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:alpha:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:alpha:]]', 'cW') searchpos('[[:alpha:]]', 'W') searchpos('[[:alpha:]]', 'W')
+silent! %s/[[:alpha:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:lower:]é]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:lower:]é]', 'cW') searchpos('[[:lower:]é]', 'W') searchpos('[[:lower:]é]', 'W')
+silent! %s/[[:lower:]é]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:upper:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:upper:]]', 'cW') searchpos('[[:upper:]]', 'W') searchpos('[[:upper:]]', 'W')
+silent! %s/[[:upper:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^[:space:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^[:space:]]', 'cW') searchpos('[^[:space:]]', 'W') searchpos('[^[:space:]]', 'W')
+silent! %s/[^[:space:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\d65-]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\d65-]', 'cW') searchpos('[\d65-]', 'W') searchpos('[\d65-]', 'W')
+silent! %s/[\d65-]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\x41\u00e9]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\x41\u00e9]', 'cW') searchpos('[\x41\u00e9]', 'W') searchpos('[\x41\u00e9]', 'W')
+silent! %s/[\x41\u00e9]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a-c\]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a-c\]]', 'cW') searchpos('[a-c\]]', 'W') searchpos('[a-c\]]', 'W')
+silent! %s/[a-c\]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[]x]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[]x]', 'cW') searchpos('[]x]', 'W') searchpos('[]x]', 'W')
+silent! %s/[]x]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^]x]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^]x]', 'cW') searchpos('[^]x]', 'W') searchpos('[^]x]', 'W')
+silent! %s/[^]x]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[-a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[-a]', 'cW') searchpos('[-a]', 'W') searchpos('[-a]', 'W')
+silent! %s/[-a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a-]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a-]', 'cW') searchpos('[a-]', 'W') searchpos('[a-]', 'W')
+silent! %s/[a-]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\t\e]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\t\e]', 'cW') searchpos('[\t\e]', 'W') searchpos('[\t\e]', 'W')
+silent! %s/[\t\e]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[=e=]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[=e=]]', 'cW') searchpos('[[=e=]]', 'W') searchpos('[[=e=]]', 'W')
+silent! %s/[[=e=]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[.a.]-c]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[.a.]-c]', 'cW') searchpos('[[.a.]-c]', 'W') searchpos('[[.a.]-c]', 'W')
+silent! %s/[[.a.]-c]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:keyword:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:keyword:]]', 'cW') searchpos('[[:keyword:]]', 'W') searchpos('[[:keyword:]]', 'W')
+silent! %s/[[:keyword:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:ident:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:ident:]]', 'cW') searchpos('[[:ident:]]', 'W') searchpos('[[:ident:]]', 'W')
+silent! %s/[[:ident:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:fname:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:fname:]]', 'cW') searchpos('[[:fname:]]', 'W') searchpos('[[:fname:]]', 'W')
+silent! %s/[[:fname:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:print:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:print:]]', 'cW') searchpos('[[:print:]]', 'W') searchpos('[[:print:]]', 'W')
+silent! %s/[[:print:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\n]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\n]', 'cW') searchpos('[\n]', 'W') searchpos('[\n]', 'W')
+silent! %s/[\n]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^a]', 'cW') searchpos('[^a]', 'W') searchpos('[^a]', 'W')
+silent! %s/[^a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\_[a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\_[a]', 'cW') searchpos('\_[a]', 'W') searchpos('\_[a]', 'W')
+silent! %s/\_[a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\_[^a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\_[^a]', 'cW') searchpos('\_[^a]', 'W') searchpos('\_[^a]', 'W')
+silent! %s/\_[^a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\o101]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\o101]', 'cW') searchpos('[\o101]', 'W') searchpos('[\o101]', 'W')
+silent! %s/[\o101]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:digit:][:punct:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:digit:][:punct:]]', 'cW') searchpos('[[:digit:][:punct:]]', 'W') searchpos('[[:digit:][:punct:]]', 'W')
+silent! %s/[[:digit:][:punct:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a[]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a[]', 'cW') searchpos('[a[]', 'W') searchpos('[a[]', 'W')
+silent! %s/[a[]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", 'x[y', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('x[y', 'cW') searchpos('x[y', 'W') searchpos('x[y', 'W')
+silent! %s/x[y/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\d]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\d]', 'cW') searchpos('[\d]', 'W') searchpos('[\d]', 'W')
+silent! %s/[\d]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\\x]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\\x]', 'cW') searchpos('[\\x]', 'W') searchpos('[\\x]', 'W')
+silent! %s/[\\x]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\]]', 'cW') searchpos('[\]]', 'W') searchpos('[\]]', 'W')
+silent! %s/[\]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:cntrl:][:blank:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:cntrl:][:blank:]]', 'cW') searchpos('[[:cntrl:][:blank:]]', 'W') searchpos('[[:cntrl:][:blank:]]', 'W')
+silent! %s/[[:cntrl:][:blank:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:xdigit:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:xdigit:]]', 'cW') searchpos('[[:xdigit:]]', 'W') searchpos('[[:xdigit:]]', 'W')
+silent! %s/[[:xdigit:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^\n]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^\n]', 'cW') searchpos('[^\n]', 'W') searchpos('[^\n]', 'W')
+silent! %s/[^\n]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:graph:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:graph:]]', 'cW') searchpos('[[:graph:]]', 'W') searchpos('[[:graph:]]', 'W')
+silent! %s/[[:graph:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\u0100-\u0102]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\u0100-\u0102]', 'cW') searchpos('[\u0100-\u0102]', 'W') searchpos('[\u0100-\u0102]', 'W')
+silent! %s/[\u0100-\u0102]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\u', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\u', 'cW') searchpos('\u', 'W') searchpos('\u', 'W')
+silent! %s/\u/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\l', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\l', 'cW') searchpos('\l', 'W') searchpos('\l', 'W')
+silent! %s/\l/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\U', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\U', 'cW') searchpos('\U', 'W') searchpos('\U', 'W')
+silent! %s/\U/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a-c]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a-c]', 'cW') searchpos('[a-c]', 'W') searchpos('[a-c]', 'W')
+silent! %s/[a-c]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^a-c]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^a-c]', 'cW') searchpos('[^a-c]', 'W') searchpos('[^a-c]', 'W')
+silent! %s/[^a-c]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set noic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\k', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\k', 'cW') searchpos('\k', 'W') searchpos('\k', 'W')
+silent! %s/\k/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:alpha:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:alpha:]]', 'cW') searchpos('[[:alpha:]]', 'W') searchpos('[[:alpha:]]', 'W')
+silent! %s/[[:alpha:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:lower:]é]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:lower:]é]', 'cW') searchpos('[[:lower:]é]', 'W') searchpos('[[:lower:]é]', 'W')
+silent! %s/[[:lower:]é]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:upper:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:upper:]]', 'cW') searchpos('[[:upper:]]', 'W') searchpos('[[:upper:]]', 'W')
+silent! %s/[[:upper:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^[:space:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^[:space:]]', 'cW') searchpos('[^[:space:]]', 'W') searchpos('[^[:space:]]', 'W')
+silent! %s/[^[:space:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\d65-]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\d65-]', 'cW') searchpos('[\d65-]', 'W') searchpos('[\d65-]', 'W')
+silent! %s/[\d65-]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\x41\u00e9]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\x41\u00e9]', 'cW') searchpos('[\x41\u00e9]', 'W') searchpos('[\x41\u00e9]', 'W')
+silent! %s/[\x41\u00e9]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a-c\]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a-c\]]', 'cW') searchpos('[a-c\]]', 'W') searchpos('[a-c\]]', 'W')
+silent! %s/[a-c\]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[]x]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[]x]', 'cW') searchpos('[]x]', 'W') searchpos('[]x]', 'W')
+silent! %s/[]x]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^]x]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^]x]', 'cW') searchpos('[^]x]', 'W') searchpos('[^]x]', 'W')
+silent! %s/[^]x]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[-a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[-a]', 'cW') searchpos('[-a]', 'W') searchpos('[-a]', 'W')
+silent! %s/[-a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a-]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a-]', 'cW') searchpos('[a-]', 'W') searchpos('[a-]', 'W')
+silent! %s/[a-]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\t\e]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\t\e]', 'cW') searchpos('[\t\e]', 'W') searchpos('[\t\e]', 'W')
+silent! %s/[\t\e]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[=e=]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[=e=]]', 'cW') searchpos('[[=e=]]', 'W') searchpos('[[=e=]]', 'W')
+silent! %s/[[=e=]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[.a.]-c]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[.a.]-c]', 'cW') searchpos('[[.a.]-c]', 'W') searchpos('[[.a.]-c]', 'W')
+silent! %s/[[.a.]-c]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:keyword:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:keyword:]]', 'cW') searchpos('[[:keyword:]]', 'W') searchpos('[[:keyword:]]', 'W')
+silent! %s/[[:keyword:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:ident:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:ident:]]', 'cW') searchpos('[[:ident:]]', 'W') searchpos('[[:ident:]]', 'W')
+silent! %s/[[:ident:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:fname:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:fname:]]', 'cW') searchpos('[[:fname:]]', 'W') searchpos('[[:fname:]]', 'W')
+silent! %s/[[:fname:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:print:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:print:]]', 'cW') searchpos('[[:print:]]', 'W') searchpos('[[:print:]]', 'W')
+silent! %s/[[:print:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\n]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\n]', 'cW') searchpos('[\n]', 'W') searchpos('[\n]', 'W')
+silent! %s/[\n]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^a]', 'cW') searchpos('[^a]', 'W') searchpos('[^a]', 'W')
+silent! %s/[^a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\_[a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\_[a]', 'cW') searchpos('\_[a]', 'W') searchpos('\_[a]', 'W')
+silent! %s/\_[a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\_[^a]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\_[^a]', 'cW') searchpos('\_[^a]', 'W') searchpos('\_[^a]', 'W')
+silent! %s/\_[^a]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\o101]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\o101]', 'cW') searchpos('[\o101]', 'W') searchpos('[\o101]', 'W')
+silent! %s/[\o101]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:digit:][:punct:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:digit:][:punct:]]', 'cW') searchpos('[[:digit:][:punct:]]', 'W') searchpos('[[:digit:][:punct:]]', 'W')
+silent! %s/[[:digit:][:punct:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a[]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a[]', 'cW') searchpos('[a[]', 'W') searchpos('[a[]', 'W')
+silent! %s/[a[]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", 'x[y', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('x[y', 'cW') searchpos('x[y', 'W') searchpos('x[y', 'W')
+silent! %s/x[y/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\d]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\d]', 'cW') searchpos('[\d]', 'W') searchpos('[\d]', 'W')
+silent! %s/[\d]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\\x]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\\x]', 'cW') searchpos('[\\x]', 'W') searchpos('[\\x]', 'W')
+silent! %s/[\\x]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\]]', 'cW') searchpos('[\]]', 'W') searchpos('[\]]', 'W')
+silent! %s/[\]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:cntrl:][:blank:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:cntrl:][:blank:]]', 'cW') searchpos('[[:cntrl:][:blank:]]', 'W') searchpos('[[:cntrl:][:blank:]]', 'W')
+silent! %s/[[:cntrl:][:blank:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:xdigit:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:xdigit:]]', 'cW') searchpos('[[:xdigit:]]', 'W') searchpos('[[:xdigit:]]', 'W')
+silent! %s/[[:xdigit:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^\n]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^\n]', 'cW') searchpos('[^\n]', 'W') searchpos('[^\n]', 'W')
+silent! %s/[^\n]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[[:graph:]]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[[:graph:]]', 'cW') searchpos('[[:graph:]]', 'W') searchpos('[[:graph:]]', 'W')
+silent! %s/[[:graph:]]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[\u0100-\u0102]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[\u0100-\u0102]', 'cW') searchpos('[\u0100-\u0102]', 'W') searchpos('[\u0100-\u0102]', 'W')
+silent! %s/[\u0100-\u0102]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\u', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\u', 'cW') searchpos('\u', 'W') searchpos('\u', 'W')
+silent! %s/\u/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\l', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\l', 'cW') searchpos('\l', 'W') searchpos('\l', 'W')
+silent! %s/\l/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\U', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\U', 'cW') searchpos('\U', 'W') searchpos('\U', 'W')
+silent! %s/\U/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[a-c]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[a-c]', 'cW') searchpos('[a-c]', 'W') searchpos('[a-c]', 'W')
+silent! %s/[a-c]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '[^a-c]', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('[^a-c]', 'cW') searchpos('[^a-c]', 'W') searchpos('[^a-c]', 'W')
+silent! %s/[^a-c]/#/g
+echo getline(1, '$')
+set ic&
+"---
+set ic
+echo substitute("aB-é\tÉ\n]x[\e1ā", '\k', '#', 'g')
+call setline(1, ['aB-é', 'É]x[1', 'zz'])
+call cursor(1, 1)
+echo searchpos('\k', 'cW') searchpos('\k', 'W') searchpos('\k', 'W')
+silent! %s/\k/#/g
+echo getline(1, '$')
+set ic&
+"---
 let g:r = []
 set debug= eb
 messages clear

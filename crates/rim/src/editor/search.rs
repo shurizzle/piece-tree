@@ -3,8 +3,10 @@
 use std::{ops::Range, rc::Rc, time::Instant};
 
 use piece_tree::{Regex, Text, TimedOut};
+use regex_syntax::hir::{ClassUnicode, ClassUnicodeRange};
 
 use super::graphemes;
+use super::options::Options;
 
 /// Where the cursor lands relative to a match (vim's search offset: `/pat/e+1`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -136,96 +138,513 @@ pub(super) fn case_flags(pat: &str) -> (std::borrow::Cow<'_, str>, Option<bool>)
     (out.into(), flag)
 }
 
-/// `pat` as a Rust regex over a String that ignores case for `ic`, or as its `\c`/`\C` say.
-pub(super) fn with_case(pat: &str, ic: bool) -> String {
-    with_case_in(pat, ic, false)
+/// `pat` as a Rust regex over a String that ignores case for `ic`, or as its `\c`/`\C` say; `o` gives the char tables of its
+/// classes.
+pub(super) fn with_case(pat: &str, ic: bool, o: &Options) -> String {
+    with_case_in(pat, ic, false, o)
 }
 
 /// `with_case` over the lines of a buffer (`lines`) or a String.
-pub(super) fn with_case_in(pat: &str, ic: bool, lines: bool) -> String {
+pub(super) fn with_case_in(pat: &str, ic: bool, lines: bool, o: &Options) -> String {
     let (pat, flag) = case_flags(pat);
-    let pat = vim_classes(&pat, lines);
-    if flag.unwrap_or(ic) {
+    let ic = flag.unwrap_or(ic);
+    let pat = vim_classes(&pat, lines, ic, o);
+    if ic {
         format!("(?i){pat}")
     } else {
         pat.into_owned()
     }
 }
 
-/// The character classes of Vim's patterns (`\s \d \w \a \l \u \x \o \h`, their negations in uppercase, the `\_` forms that
-/// also take a line break) as the ASCII classes `regexp.c` gives them. Over the `lines` of a buffer a negation takes no line break
-/// (in Vim a line end is no char), over a String it takes a `\n` as any other char. Inside
-/// `[...]` nothing changes. The output has no such atom left, so translating twice is harmless.
-// shortcut: `\i`, `\k`, `\f`, `\p` and their negations are left to the `regex` crate (they follow 'isident', 'iskeyword',
-// 'isfname', 'isprint'), when a pattern needs them, pass the buffer's char tables here.
-pub(super) fn vim_classes(pat: &str, lines: bool) -> std::borrow::Cow<'_, str> {
-    if !pat.contains('\\') {
+/// The character classes of Vim's patterns as `regexp.c` reads them (the NFA engine, the one Neovim picks): the atoms
+/// `\s \d \w \a \l \u \x \o \h` (ASCII), `\i \k \f \p` (the tables of 'isident', the buffer's 'iskeyword' (`rex.reg_buf`),
+/// 'isfname', `vim_isprintc`), their uppercase forms (a negation, or for the four tables the set without digits), the `\_`
+/// forms that also take a line break, and the collections `[...]` (`[:name:]`, `[=x=]`, `[.x.]`, the escapes `\e \t \r \b
+/// \n \d123 \o40 \x20 \u20AC \U...` unless 'cpoptions' has `l`, ranges, `[^...]`). Over the `lines` of a buffer a class takes
+/// no line break but with `\_` or `\n` (in Vim a line end is no char), over a String a `\n` is a char as any other. A class
+/// matches by its own case under `ic` (`check_char_class`, `ri_upper`), only the chars and ranges of a collection fold.
+pub(super) fn vim_classes<'a>(
+    pat: &'a str,
+    lines: bool,
+    ic: bool,
+    o: &Options,
+) -> std::borrow::Cow<'a, str> {
+    if !pat.contains(['\\', '[']) {
         return pat.into();
     }
-    let (mut out, mut it) = (
-        String::with_capacity(pat.len() + 16),
-        pat.chars().peekable(),
-    );
-    let mut in_class = false;
-    while let Some(c) = it.next() {
-        if in_class {
-            out.push(c);
-            match c {
-                '\\' => out.extend(it.next()),
-                '[' if it.peek() == Some(&':') => {
-                    // `[:alpha:]`: up to its `:]`.
-                    while let Some(n) = it.next() {
-                        out.push(n);
-                        if n == ':' && it.peek() == Some(&']') {
-                            out.extend(it.next());
-                            break;
-                        }
-                    }
-                }
-                ']' => in_class = false,
-                _ => {}
-            }
-            continue;
-        }
+    let cs: Vec<char> = pat.chars().collect();
+    let mut out = String::with_capacity(pat.len() + 16);
+    let mut i = 0;
+    while i < cs.len() {
+        let c = cs[i];
         if c == '[' {
-            out.push(c);
-            in_class = true;
-            // A `]` first (after `^`) is itself.
-            if it.peek() == Some(&'^') {
-                out.extend(it.next());
-            }
-            if it.peek() == Some(&']') {
-                out.extend(it.next());
+            match collection(&cs, i, false, lines, ic, o) {
+                Some((class, next)) => {
+                    out.push_str(&class);
+                    i = next;
+                }
+                // No `]`: the `[` is itself.
+                None => {
+                    out.push_str("\\[");
+                    i += 1;
+                }
             }
             continue;
         }
         if c != '\\' {
             out.push(c);
+            i += 1;
             continue;
         }
-        let nl = it.peek() == Some(&'_');
-        let mut look = it.clone();
-        if nl {
-            look.next();
+        let nl = cs.get(i + 1) == Some(&'_');
+        let at = i + 1 + usize::from(nl);
+        if nl
+            && cs.get(at) == Some(&'[')
+            && let Some((class, next)) = collection(&cs, at, true, lines, ic, o)
+        {
+            out.push_str(&class);
+            i = next;
+            continue;
         }
-        match look.next().and_then(super::flp::class_of) {
-            Some((set, neg)) => {
-                it = look;
-                let set = set.replace('\t', "\\t");
-                out.push_str(&match (neg, nl) {
-                    (false, false) => format!("[{set}]"),
-                    (false, true) => format!("[{set}\\n]"),
-                    (true, false) if lines => format!("[^{set}\\n]"),
-                    (true, _) => format!("[^{set}]"),
-                });
+        let Some(&k) = cs.get(at) else {
+            out.extend(&cs[i..]);
+            break;
+        };
+        if let Some((set, neg)) = super::flp::class_of(k) {
+            let set = set.replace('\t', "\\t");
+            let class = match (neg, nl) {
+                (false, false) => format!("[{set}]"),
+                (false, true) => format!("[{set}\\n]"),
+                (true, false) if lines => format!("[^{set}\\n]"),
+                (true, _) => format!("[^{set}]"),
+            };
+            if ic && matches!(k, 'l' | 'L' | 'u' | 'U') {
+                out.push_str(&format!("(?-i:{class})"));
+            } else {
+                out.push_str(&class);
             }
-            None => {
-                out.push(c);
-                out.extend(it.next());
-            }
+            i = at + 1;
+        } else if let Some(mut set) = table_atom(k, o) {
+            line_break(&mut set, lines, nl);
+            out.push_str(&render(&set, ic));
+            i = at + 1;
+        } else {
+            out.push(c);
+            out.push(cs[i + 1]);
+            i += 2;
         }
     }
     out.into()
+}
+
+/// A line break in `set`: over `lines` only when `nl` asks for one (`\_`, `\n`), over a String as the class has it.
+fn line_break(set: &mut ClassUnicode, lines: bool, nl: bool) {
+    let n = ClassUnicode::new([ClassUnicodeRange::new('\n', '\n')]);
+    if nl {
+        set.union(&n);
+    } else if lines {
+        set.difference(&n);
+    }
+}
+
+/// `set` in the syntax of the `regex` crate, kept to its own case under `ic` (its chars are folded already where they fold).
+fn render(set: &ClassUnicode, ic: bool) -> String {
+    use std::fmt::Write;
+    let mut s = String::from(if ic { "(?-i:[" } else { "[" });
+    if set.ranges().is_empty() {
+        s.push_str(r"^\x00-\x{10FFFF}");
+    }
+    for r in set.ranges() {
+        let _ = write!(s, r"\x{{{:X}}}", u32::from(r.start()));
+        if r.end() != r.start() {
+            let _ = write!(s, r"-\x{{{:X}}}", u32::from(r.end()));
+        }
+    }
+    s.push(']');
+    if ic {
+        s.push(')');
+    }
+    s
+}
+
+/// The chars from `a` to `b` (surrogates and what is past Unicode left out).
+fn range(a: u32, b: u32) -> ClassUnicode {
+    let lo = char::from_u32(a).or_else(|| (a <= 0xE000).then_some('\u{E000}'));
+    let hi = char::from_u32(b.min(0x10FFFF)).or(Some('\u{D7FF}'));
+    match (lo, hi) {
+        (Some(lo), Some(hi)) if lo <= hi => ClassUnicode::new([ClassUnicodeRange::new(lo, hi)]),
+        _ => ClassUnicode::empty(),
+    }
+}
+
+/// The bytes 1 to 255 that `f` takes, as chars.
+fn byte_set(f: impl Fn(u32) -> bool) -> ClassUnicode {
+    ClassUnicode::new(
+        (1u8..=255)
+            .filter(|&c| f(u32::from(c)))
+            .map(|c| ClassUnicodeRange::new(char::from(c), char::from(c))),
+    )
+}
+
+/// `vim_isIDc`: 'isident', no char above 255.
+fn ident_set(o: &Options) -> ClassUnicode {
+    let mut tab = [false; 256];
+    super::wordclass::parse_isopt(&o.isident, &mut tab);
+    byte_set(|c| tab[c as usize])
+}
+
+/// `vim_iswordc_buf`: 'iskeyword', above 255 the word class.
+fn keyword_set(o: &Options) -> ClassUnicode {
+    let mut set = byte_set(|c| o.kw.has(c));
+    set.union(&super::wordclass::KEYWORD_HIGH);
+    set
+}
+
+/// `vim_isfilec`: 'isfname', every char above 255.
+fn fname_set(o: &Options) -> ClassUnicode {
+    let tab = super::script::isfname_table(&o.isfname).unwrap_or([false; 256]);
+    let mut set = byte_set(|c| tab[c as usize]);
+    set.union(&range(0x100, 0x10FFFF));
+    set
+}
+
+/// `vim_isprintc`: the bytes with `0x60` set but DEL, above 255 `utf_printable`.
+fn print_set() -> ClassUnicode {
+    let mut set = byte_set(|c| c & 0x60 != 0 && c != 0x7f);
+    set.union(&range(0x100, 0x10FFFF));
+    for (a, b) in [
+        (0x070f, 0x070f),
+        (0x180b, 0x180e),
+        (0x200b, 0x200f),
+        (0x202a, 0x202e),
+        (0x2060, 0x206f),
+        (0xfeff, 0xfeff),
+        (0xfff9, 0xfffb),
+        (0xfffe, 0xffff),
+    ] {
+        set.difference(&range(a, b));
+    }
+    set
+}
+
+/// `\i \I \k \K \f \F \p \P` (`NFA_IDENT`...): the uppercase form leaves the digits out.
+fn table_atom(k: char, o: &Options) -> Option<ClassUnicode> {
+    let mut set = match k.to_ascii_lowercase() {
+        'i' => ident_set(o),
+        'k' => keyword_set(o),
+        'f' => fname_set(o),
+        'p' => print_set(),
+        _ => return None,
+    };
+    if k.is_ascii_uppercase() {
+        set.difference(&range(0x30, 0x39));
+    }
+    Some(set)
+}
+
+/// `mb_islower` (but `ª` and `º`, as `check_char_class`) or `mb_isupper` over every char, for the 'casemap' of now.
+fn case_set(lower: bool) -> ClassUnicode {
+    type Sets = Option<(u8, ClassUnicode, ClassUnicode)>;
+    thread_local! {
+        static SETS: std::cell::RefCell<Sets> = const { std::cell::RefCell::new(None) };
+    }
+    use super::script::fuzzy::{cmp_flags, tolower, toupper};
+    let flags = cmp_flags();
+    SETS.with(|s| {
+        let mut s = s.borrow_mut();
+        if !matches!(&*s, Some((f, _, _)) if *f == flags) {
+            let run = |f: &dyn Fn(char) -> bool| {
+                ClassUnicode::new(
+                    ('\u{1}'..=char::MAX)
+                        .filter(|&c| f(c))
+                        .map(|c| ClassUnicodeRange::new(c, c)),
+                )
+            };
+            let low = run(&|c| toupper(c) != c && c != '\u{aa}' && c != '\u{ba}');
+            let up = run(&|c| tolower(c) != c);
+            *s = Some((flags, low, up));
+        }
+        let (_, low, up) = s.as_ref().expect("just set");
+        if lower { low.clone() } else { up.clone() }
+    })
+}
+
+/// `check_char_class` of a `[:name:]`.
+fn class_set(name: &str, o: &Options) -> ClassUnicode {
+    let ascii = |f: fn(&u8) -> bool| byte_set(|c| c < 128 && f(&(c as u8)));
+    match name {
+        "alnum" => ascii(u8::is_ascii_alphanumeric),
+        "alpha" => ascii(u8::is_ascii_alphabetic),
+        "blank" => byte_set(|c| c == 0x20 || c == 9),
+        "cntrl" => ascii(u8::is_ascii_control),
+        "digit" => range(0x30, 0x39),
+        "graph" => ascii(u8::is_ascii_graphic),
+        "lower" => case_set(true),
+        "print" => print_set(),
+        "punct" => ascii(u8::is_ascii_punctuation),
+        "space" => byte_set(|c| (9..=13).contains(&c) || c == 0x20),
+        "upper" => case_set(false),
+        "xdigit" => ascii(u8::is_ascii_hexdigit),
+        "tab" => range(9, 9),
+        "return" => range(13, 13),
+        "backspace" => range(8, 8),
+        "escape" => range(27, 27),
+        "ident" => ident_set(o),
+        "keyword" => keyword_set(o),
+        _ => fname_set(o),
+    }
+}
+
+/// The names of `get_char_class`.
+const CLASS_NAMES: [&str; 19] = [
+    "alnum",
+    "alpha",
+    "backspace",
+    "blank",
+    "cntrl",
+    "digit",
+    "escape",
+    "fname",
+    "graph",
+    "ident",
+    "keyword",
+    "lower",
+    "print",
+    "punct",
+    "return",
+    "space",
+    "tab",
+    "upper",
+    "xdigit",
+];
+
+/// What a `[` in a collection starts.
+enum Item {
+    /// `[:name:]`.
+    Class(&'static str),
+    /// `[=x=]`.
+    Equi(char),
+    /// `[.x.]`.
+    Coll(char),
+}
+
+/// `get_char_class`, `get_equi_class`, `get_coll_element` at the `[` of `cs[p]`: the item and the index past it.
+fn bracket_item(cs: &[char], p: usize) -> Option<(Item, usize)> {
+    let at = |k: usize| cs.get(p + k).copied();
+    if at(1) == Some(':') && (2..5).all(|k| at(k).is_some_and(|c| c.is_ascii_lowercase())) {
+        for name in CLASS_NAMES {
+            let n = name.len();
+            if cs[p + 2..].iter().take(n).copied().eq(name.chars())
+                && at(2 + n) == Some(':')
+                && at(3 + n) == Some(']')
+            {
+                return Some((Item::Class(name), p + 4 + n));
+            }
+        }
+    }
+    match (at(1), at(2), at(3), at(4)) {
+        (Some('='), Some(c), Some('='), Some(']')) => Some((Item::Equi(c), p + 5)),
+        (Some('.'), Some(c), Some('.'), Some(']')) => Some((Item::Coll(c), p + 5)),
+        _ => None,
+    }
+}
+
+/// The chars always special after a `\` in a collection (`REGEXP_INRANGE`) and those that are unless 'cpoptions' has `l`
+/// (`REGEXP_ABBR`).
+const INRANGE: &str = "]^-n\\";
+const ABBR: &str = "nrtebdoxuU";
+
+/// Whether `cs[p]` is a `\` that a collection reads with the char after it.
+fn coll_escape(cs: &[char], p: usize, lit: bool) -> bool {
+    cs[p] == '\\'
+        && cs
+            .get(p + 1)
+            .is_some_and(|&n| INRANGE.contains(n) || (!lit && ABBR.contains(n)))
+}
+
+/// `skip_anyof` from `cs[p]`, the char after a `[`: the index of the `]` that closes the collection, None without one.
+fn skip_anyof(cs: &[char], mut p: usize, lit: bool) -> Option<usize> {
+    if cs.get(p) == Some(&'^') {
+        p += 1;
+    }
+    if matches!(cs.get(p), Some(']' | '-')) {
+        p += 1;
+    }
+    while p < cs.len() && cs[p] != ']' {
+        if cs[p] == '-' {
+            p += 1;
+            if p < cs.len() && cs[p] != ']' {
+                p += 1;
+            }
+        } else if coll_escape(cs, p, lit) {
+            p += 2;
+        } else if cs[p] == '[' {
+            p = bracket_item(cs, p).map_or(p + 1, |(_, q)| q);
+        } else {
+            p += 1;
+        }
+    }
+    (p < cs.len()).then_some(p)
+}
+
+/// `coll_get_char` at the letter of `\d123`, `\o40`, `\x20`, `\u20AC`, `\U...`: the char and the index past its digits; without
+/// digits a backslash, the letter then read as itself.
+fn coll_get_char(cs: &[char], p: usize) -> (i64, usize) {
+    let (radix, max) = match cs[p] {
+        'd' => (10, usize::MAX),
+        'o' => (8, 3),
+        'x' => (16, 2),
+        'u' => (16, 4),
+        _ => (16, 8),
+    };
+    let (mut nr, mut q) = (0i64, p + 1);
+    while q - p - 1 < max && (radix != 8 || nr < 0o40) {
+        let Some(d) = cs
+            .get(q)
+            .and_then(|c| c.is_ascii().then(|| c.to_digit(radix)).flatten())
+        else {
+            break;
+        };
+        nr = (nr * i64::from(radix) + i64::from(d)).min(i64::from(i32::MAX) + 1);
+        q += 1;
+    }
+    if q == p + 1 {
+        (i64::from(b'\\'), p)
+    } else {
+        (nr.min(i64::from(i32::MAX)), q)
+    }
+}
+
+/// A collection at the `[` of `cs[at]` as `nfa_regatom` reads it (`nl`: `\_[`): the class and the index past its `]`; None
+/// without a `]` (the `[` is then a char). A reverse range, or a number past `INT_MAX`, gives a class that does not compile
+/// (Neovim's `E944`, `E1541`).
+fn collection(
+    cs: &[char],
+    at: usize,
+    nl: bool,
+    lines: bool,
+    ic: bool,
+    o: &Options,
+) -> Option<(String, usize)> {
+    // The `\n` of a collection over a buffer is a line break, not a char (`NFA_NEWL`).
+    const NEWL: i64 = -2;
+    let lit = o.cpoptions.contains('l');
+    let endp = skip_anyof(cs, at + 1, lit)?;
+    let mut p = at + 1;
+    let negated = cs[p] == '^';
+    if negated {
+        p += 1;
+    }
+    let (mut chars, mut classes) = (ClassUnicode::empty(), ClassUnicode::empty());
+    let (mut newl, mut bad) = (nl, false);
+    let mut startc: i64 = -1;
+    if cs[p] == '-' {
+        startc = i64::from(b'-');
+        chars.union(&range(0x2d, 0x2d));
+        p += 1;
+    }
+    let mut emit_range = false;
+    while p < endp {
+        let old = startc;
+        startc = -1;
+        let mut got_coll_char = false;
+        if cs[p] == '[' {
+            match bracket_item(cs, p) {
+                Some((Item::Class(name), q)) => {
+                    classes.union(&class_set(name, o));
+                    p = q;
+                    continue;
+                }
+                Some((Item::Equi(c), q)) => {
+                    let u = u32::from(c);
+                    match super::equiclass::EQUI.iter().find(|g| g.contains(&u)) {
+                        Some(g) => g.iter().for_each(|&e| chars.union(&range(e, e))),
+                        None => chars.union(&range(u, u)),
+                    }
+                    p = q;
+                    continue;
+                }
+                // `[.a.]-x` is a range; the char after the element is skipped, as in Neovim.
+                Some((Item::Coll(c), q)) => {
+                    startc = i64::from(u32::from(c));
+                    p = q;
+                }
+                None => {}
+            }
+        }
+        if cs.get(p) == Some(&'-') && old != -1 {
+            emit_range = true;
+            startc = old;
+            p += 1;
+            continue;
+        }
+        if p < cs.len() && coll_escape(cs, p, lit) {
+            p += 1;
+            match cs[p] {
+                'n' => {
+                    startc = if !lines || emit_range || cs.get(p + 1) == Some(&'-') {
+                        10
+                    } else {
+                        NEWL
+                    }
+                }
+                'd' | 'o' | 'x' | 'u' | 'U' => {
+                    let (n, q) = coll_get_char(cs, p);
+                    bad |= n == i64::from(i32::MAX);
+                    startc = n;
+                    got_coll_char = true;
+                    p = q - 1;
+                }
+                c => {
+                    startc = i64::from(u32::from(match c {
+                        'r' => '\r',
+                        't' => '\t',
+                        'e' => '\u{1b}',
+                        'b' => '\u{8}',
+                        c => c,
+                    }))
+                }
+            }
+        }
+        if startc == -1 {
+            startc = cs.get(p).map_or(0, |&c| i64::from(u32::from(c)));
+        }
+        if emit_range {
+            let endc = startc;
+            startc = old;
+            if startc > endc {
+                bad = true;
+            } else {
+                chars.union(&range(startc.max(1) as u32, endc as u32));
+            }
+            emit_range = false;
+            startc = -1;
+        } else if startc == NEWL {
+            newl |= !negated;
+        } else if got_coll_char && startc == 0 {
+            chars.union(&range(10, 10));
+        } else {
+            chars.union(&range(startc as u32, startc as u32));
+        }
+        p += 1;
+    }
+    // A `-` last is a char.
+    if cs.get(p.wrapping_sub(1)) == Some(&'-') {
+        chars.union(&range(0x2d, 0x2d));
+    }
+    if bad {
+        return Some((r"[\x{110000}]".into(), endp + 1));
+    }
+    if ic {
+        chars.case_fold_simple();
+    }
+    chars.union(&classes);
+    if negated {
+        chars.negate();
+        chars.difference(&range(0, 0));
+    }
+    line_break(&mut chars, lines, newl);
+    Some((render(&chars, ic), endp + 1))
 }
 
 /// `searchit` without 'wrapscan': the end of the text was reached without a match.
@@ -274,6 +693,40 @@ pub(super) fn split_typed(typed: &str, delim: char) -> (&str, &str) {
     (typed, "")
 }
 
+/// `text` with the line break of its last line, which a pattern sees as the end of every line (`reg_getline` gives the last line
+/// a NUL that `\n` matches as any other line end): a match takes it, none starts past it.
+pub(super) fn eol_hay(text: &Text) -> Text {
+    let mut hay = text.clone();
+    hay.insert(text.len(), "\n");
+    hay
+}
+
+/// A match of `eol_hay(text)` in `text`: None for one past the last line, its end kept to the text.
+fn in_text(text: &Text, m: Range<usize>) -> Option<Range<usize>> {
+    (m.start <= text.len()).then(|| m.start..m.end.min(text.len()))
+}
+
+/// `re_multiline`: whether the pattern has an atom that matches a line break and sets `RF_HASNL` in the NFA engine (`\n`, `\_x`
+/// of a class char such as `\_s` or `\_.`); a collection that takes one (`[\n]`, `\_[...]`) does not.
+pub(super) fn re_multiline(pat: &str, o: &Options) -> bool {
+    let cs: Vec<char> = pat.chars().collect();
+    let lit = o.cpoptions.contains('l');
+    let mut i = 0;
+    while i < cs.len() {
+        match cs[i] {
+            '[' => i = skip_anyof(&cs, i + 1, lit).unwrap_or(i) + 1,
+            '\\' => match (cs.get(i + 1), cs.get(i + 2)) {
+                (Some('n'), _) => return true,
+                (Some('_'), Some('[')) => i = skip_anyof(&cs, i + 3, lit).unwrap_or(i + 2) + 1,
+                (Some('_'), Some(c)) if ".iIkKfFpPsSdDxXoOwWhHaAlLuU".contains(*c) => return true,
+                _ => i += 2,
+            },
+            _ => i += 1,
+        }
+    }
+    false
+}
+
 /// First match starting at or after byte `next` (just past the cursor), or the first match of
 /// the text when there is none; the flag says it wrapped (started at or before `cur`).
 pub(super) fn find_forward(
@@ -294,11 +747,14 @@ pub(super) fn find_forward_until(
     next: usize,
     deadline: Option<Instant>,
 ) -> Result<Option<(Range<usize>, bool)>, TimedOut> {
+    let hay = eol_hay(text);
     let from = |p| {
-        deadline.map_or_else(
-            || Ok(text.find_from(re, p)),
-            |d| text.find_from_until(re, p, d),
-        )
+        deadline
+            .map_or_else(
+                || Ok(hay.find_from(re, p)),
+                |d| hay.find_from_until(re, p, d),
+            )
+            .map(|m| m.and_then(|m| in_text(text, m)))
     };
     if let Some(m) = from(next)? {
         return Ok(Some((m, false)));
@@ -321,11 +777,14 @@ pub(super) fn find_backward_until(
     cur: usize,
     deadline: Option<Instant>,
 ) -> Result<Option<(Range<usize>, bool)>, TimedOut> {
+    let hay = eol_hay(text);
     let before = |p| {
-        deadline.map_or_else(
-            || Ok(text.rfind_before(re, p)),
-            |d| text.rfind_before_until(re, p, d),
-        )
+        deadline
+            .map_or_else(
+                || Ok(hay.rfind_before(re, p)),
+                |d| hay.rfind_before_until(re, p, d),
+            )
+            .map(|m| m.and_then(|m| in_text(text, m)))
     };
     if let Some(m) = before(cur)? {
         return Ok(Some((m, false)));
@@ -333,10 +792,13 @@ pub(super) fn find_backward_until(
     // Nothing before: wrap to the last match, which then starts at or after `cur`.
     let last = match before(text.len())? {
         Some(m) => m,
-        None => match deadline.map_or_else(
-            || Ok(text.find_from(re, text.len())),
-            |d| text.find_from_until(re, text.len(), d),
-        )? {
+        None => match deadline
+            .map_or_else(
+                || Ok(hay.find_from(re, text.len())),
+                |d| hay.find_from_until(re, text.len(), d),
+            )?
+            .and_then(|m| in_text(text, m))
+        {
             Some(m) => m,
             None => return Ok(None),
         },
@@ -471,20 +933,45 @@ mod tests {
         assert_eq!(Search::word("foo", true, false).pat, r"\bfoo\b");
         assert_eq!(Search::word("foo", true, true).pat, r"(?i)\bfoo\b");
         assert_eq!(Search::word("a.b", false, false).pat, r"a\.b");
-        assert_eq!(with_case(r"\cb", false), "(?i)b");
-        assert_eq!(with_case(r"b\C", true), "b");
-        assert_eq!(with_case(r"\Cb\c", false), "(?i)b");
-        assert_eq!(with_case(r"\\c\", false), r"\\c\");
+        let o = Options::default();
+        assert_eq!(with_case(r"\cb", false, &o), "(?i)b");
+        assert_eq!(with_case(r"b\C", true, &o), "b");
+        assert_eq!(with_case(r"\Cb\c", false, &o), "(?i)b");
+        assert_eq!(with_case(r"\\c\", false, &o), r"\\c\");
         assert_eq!(
-            with_case(r"^Vim(\a+):\d\D", false),
+            with_case(r"^Vim(\a+):\d\D", false, &o),
             r"^Vim([A-Za-z]+):[0-9][^0-9]"
         );
-        assert_eq!(with_case_in(r"\D", true, true), r"(?i)[^0-9\n]");
         assert_eq!(
-            vim_classes(r"\_s\_S\s\\a[\d\a[:alpha:]\]]\x\k", true),
-            r"[ \t\n][^ \t][ \t]\\a[\d\a[:alpha:]\]][0-9A-Fa-f]\k"
+            with_case_in(r"\D\u", true, true, &o),
+            r"(?i)[^0-9\n](?-i:[A-Z])"
         );
-        assert_eq!(vim_classes(r"[]\a][^]\a]\", false), r"[]\a][^]\a]\");
+        assert_eq!(
+            vim_classes(r"\_s\_S\s\\a\x", true, false, &o),
+            r"[ \t\n][^ \t][ \t]\\a[0-9A-Fa-f]"
+        );
+        // Collections: `]` first is a char, `\d` without digits is a backslash, `\x41` a char, classes keep their case.
+        assert_eq!(vim_classes(r"[]a]", false, false, &o), r"[\x{5D}\x{61}]");
+        assert_eq!(vim_classes(r"[\d]", false, false, &o), r"[\x{5C}\x{64}]");
+        assert_eq!(
+            vim_classes(r"[^\x41-]", true, false, &o),
+            r"[\x{1}-\x{9}\x{B}-\x{2C}\x{2E}-\x{40}\x{42}-\x{10FFFF}]"
+        );
+        assert_eq!(
+            vim_classes(r"\_[a[:digit:]]", true, true, &o),
+            r"(?-i:[\x{A}\x{30}-\x{39}\x{41}\x{61}])"
+        );
+        assert_eq!(
+            vim_classes(r"[[.a.]b][[=e=]", false, false, &o),
+            r"[\x{61}]\[[\x{3D}\x{65}]"
+        );
+        assert_eq!(
+            vim_classes(r"[z-a]x[", false, false, &o),
+            r"[\x{110000}]x\["
+        );
+        assert!(vim_classes(r"\I\_p", true, false, &o).len() > 10);
+        assert_eq!(vim_classes(r"\\", false, false, &o), r"\\");
+        assert_eq!(vim_classes("\\", false, false, &o), "\\");
     }
 
     #[cfg_attr(
@@ -572,9 +1059,19 @@ mod tests {
         );
         // Only an empty match at the very end: found when wrapping backward.
         assert_eq!(
-            find_backward(&t, &Regex::new("$").unwrap(), 0),
+            find_backward(&t, &Regex::new("(?m)$").unwrap(), 0),
             Some((9..9, true))
         );
+        // The line break of the last line is matched, and kept out of the text.
+        let nl = Regex::new("3\n").unwrap();
+        assert_eq!(find_forward(&t, &nl, 0, 1), Some((8..9, false)));
+        assert_eq!(find_backward(&t, &nl, 0), Some((8..9, true)));
+        assert_eq!(
+            find_forward(&t, &Regex::new("(?m)^").unwrap(), 9, 10),
+            Some((0..0, true))
+        );
+        assert!(re_multiline("a\\n\\_s", &Options::default()));
+        assert!(!re_multiline("[\\n]\\_[a]\\\\n", &Options::default()));
     }
 
     #[cfg_attr(

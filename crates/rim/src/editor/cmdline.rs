@@ -1239,7 +1239,7 @@ impl Editor {
             }
             i
         };
-        let rest = match super::script::cmdline::parse_modifiers(&text) {
+        let rest = match super::script::cmdline::parse_modifiers(&text, &self.buf.opts) {
             Ok((r, _)) => r,
             Err(_) => &text,
         };

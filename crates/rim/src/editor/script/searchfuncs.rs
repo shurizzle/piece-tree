@@ -49,7 +49,10 @@ impl Pat {
         let (bare, _) = crate::editor::search::case_flags(pat);
         let ic =
             o.ignorecase && !(smartcase && o.smartcase && bare.chars().any(char::is_uppercase));
-        let full = format!("(?m){}", crate::editor::search::with_case_in(pat, ic, true));
+        let full = format!(
+            "(?m){}",
+            crate::editor::search::with_case_in(pat, ic, true, o)
+        );
         let bad = || format!("E383: Invalid search string: {pat}");
         Ok(Pat {
             re: Regex::new(&full).map_err(|_| bad())?,
@@ -76,6 +79,7 @@ struct Found {
 
 /// The text searched and the limits of one `searchit` call (`searchit_arg_T`).
 struct Search<'a> {
+    /// The buffer text with the line break of its last line (`search::eol_hay`).
     text: &'a Text,
     pat: &'a Pat,
     /// `p_ws`.
@@ -92,7 +96,7 @@ struct Search<'a> {
 
 impl Search<'_> {
     fn line_count(&self) -> usize {
-        self.text.line_count()
+        self.text.line_count() - 1
     }
 
     /// The text of line `lnum` (1-based); empty past the last line.
@@ -125,7 +129,8 @@ impl Search<'_> {
         };
         // A match from the next line on is not this line's; one on the line break is (`$`, `\n`).
         if m.start > end {
-            return Err(Some(self.pos(m.start).0));
+            let l = self.pos(m.start).0;
+            return Err((l <= self.line_count()).then_some(l));
         }
         let (el, ec) = self.pos(m.end);
         Ok(Found {
@@ -138,16 +143,9 @@ impl Search<'_> {
 
     /// The last line at or above `lnum` (1-based) where a match starts, for a backward walk to go there at once.
     fn last_line_with_match(&self, lnum: usize) -> Option<usize> {
+        // (The last line has its line break too.)
         let end = self.text.line_end(lnum - 1);
-        let m = if end == self.text.len() {
-            // The last line: a match may start at the very end of the text (`$`).
-            self.text
-                .find_from(&self.pat.re, end)
-                .filter(|m| m.start == end)
-                .or_else(|| self.text.rfind_before(&self.pat.re, end))
-        } else {
-            self.text.rfind_before(&self.pat.re, end + 1)
-        }?;
+        let m = self.text.rfind_before(&self.pat.re, end + 1)?;
         Some(self.pos(m.start).0)
     }
 
@@ -574,7 +572,7 @@ fn search_cmn(e: &mut Editor, a: &[Value], match_pos: &mut Pos, flags: &mut Sp) 
     let text = e.buf.doc.text().clone();
     let from_match_end = e.buf.opts.cpoptions.contains('c');
     let mut s = Search {
-        text: &text,
+        text: &crate::editor::search::eol_hay(&text),
         pat: &p,
         wrap,
         stop_lnum: lnum_stop as usize,
@@ -780,7 +778,7 @@ fn do_searchpair(
     loop {
         let pat = if inner { &p2 } else { &p3 };
         let mut s = Search {
-            text: &text,
+            text: &crate::editor::search::eol_hay(&text),
             pat,
             wrap,
             stop_lnum: lnum_stop,
@@ -907,7 +905,7 @@ pub(in crate::editor) fn current_search(e: &mut Editor, count: usize, forward: b
     }
     let wrap = e.buf.opts.wrapscan;
     let mut s = Search {
-        text: &text,
+        text: &crate::editor::search::eol_hay(&text),
         pat: &p,
         wrap,
         stop_lnum: 0,
@@ -1218,7 +1216,7 @@ impl Editor {
             };
         } else {
             let mut s = Search {
-                text: &text,
+                text: &crate::editor::search::eol_hay(&text),
                 pat: &re,
                 wrap: false,
                 stop_lnum: 0,
@@ -1347,7 +1345,7 @@ fn find_decl(e: &mut Editor, name: &str, locally: bool, thisblock: bool) -> bool
     let mut found_pos: Pos = (0, 0);
     let mut options = Opts::default();
     let mut s = Search {
-        text: &text,
+        text: &crate::editor::search::eol_hay(&text),
         pat: &p,
         wrap: false,
         stop_lnum: 0,

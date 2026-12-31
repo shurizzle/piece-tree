@@ -103,7 +103,7 @@ impl Editor {
         pat: &str,
         ic: bool,
     ) -> Res<Option<std::ops::Range<usize>>> {
-        let re = Regex::new(&crate::editor::search::with_case(pat, ic))
+        let re = Regex::new(&crate::editor::search::with_case(pat, ic, &self.buf.opts))
             .map_err(|_| format!("E383: Invalid search string: {pat}"))?;
         Ok(Text::from(s).find_from(&re, 0))
     }

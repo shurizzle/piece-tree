@@ -1551,15 +1551,19 @@ pub(in crate::editor) const WSP_QUICKFIX: u8 = 128;
 
 /// `parse_command_modifiers`: what is left of `text` after the modifiers, or where the line goes on
 /// when it has no command (`Err`: a comment, an empty command, a newline).
-pub(in crate::editor) fn parse_modifiers(text: &str) -> Result<(&str, Mods), Option<&str>> {
+pub(in crate::editor) fn parse_modifiers<'a>(
+    text: &'a str,
+    o: &crate::editor::options::Options,
+) -> Result<(&'a str, Mods), Option<&'a str>> {
     let mut mods = Mods::default();
-    parse_modifiers_into(text, &mut mods).map(|r| (r, mods))
+    parse_modifiers_into(text, &mut mods, o).map(|r| (r, mods))
 }
 
 /// `parse_modifiers` that keeps the modifiers it read when no command follows them (`nvim_parse_cmd` of `:aboveleft`).
 pub(in crate::editor) fn parse_modifiers_into<'a>(
     text: &'a str,
     mods: &mut Mods,
+    o: &crate::editor::options::Options,
 ) -> Result<&'a str, Option<&'a str>> {
     let mut pos = 0;
     // `checkforcmd`: `cmd` at `at`, at least `len` chars of it, not followed by a letter.
@@ -1614,7 +1618,9 @@ pub(in crate::editor) fn parse_modifiers_into<'a>(
             Some(b'f') => match check(p, "filter", 4) {
                 Some(n) => match filter_pat(text, n) {
                     Ok((q, pat, force, cut)) => {
-                        match regex::Regex::new(&crate::editor::search::vim_classes(&pat, false)) {
+                        match regex::Regex::new(&crate::editor::search::vim_classes(
+                            &pat, false, false, o,
+                        )) {
                             Ok(re) => {
                                 mods.filter_src = pat;
                                 mods.filter_force = force;

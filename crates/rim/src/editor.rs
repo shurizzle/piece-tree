@@ -23,6 +23,7 @@ mod conceal;
 mod cursor;
 mod digraphs;
 mod drawflow;
+mod equiclass;
 mod exmode;
 mod findmatch;
 mod flp;
@@ -439,8 +440,6 @@ struct Confirm {
     cur: Range<usize>,
     /// `did_save` of `do_sub`: the cursor line was saved for undo.
     did_save: bool,
-    /// The pattern has `\n`, so it can match the line break after the last line (see `Document::plan_replace_eol`).
-    virt: bool,
 }
 
 impl Confirm {
@@ -450,10 +449,7 @@ impl Confirm {
         if self.next > text.len() {
             return None;
         }
-        let mut hay = text.clone();
-        if self.virt {
-            hay.insert(text.len(), "\n");
-        }
+        let hay = search::eol_hay(text);
         // (An expression is evaluated once the answer is known: the replacement is the expression then.)
         let g = hay.captures_from(&self.search.re, self.next).next()?;
         let m = g[0].clone().expect("the whole match is always there");
@@ -10184,12 +10180,8 @@ impl Editor {
         search.pat = pat.clone();
         let text = self.buf.doc.text().clone();
         let (start, end) = (text.line_to_offset(first), self.line_end_offset(last));
-        // The last line has a line break the text does not hold: a `\n` in the pattern can match it.
-        let virt = pat.contains("\\n");
-        let mut hay = text.clone();
-        if virt {
-            hay.insert(text.len(), "\n");
-        }
+        // The last line has a line break the text does not hold: a pattern can match it.
+        let hay = search::eol_hay(&text);
         if s.confirm && !s.count && !preview {
             self.set_sub_search(search.clone());
             self.hl = true;
@@ -10207,7 +10199,6 @@ impl Editor {
                 col0: None,
                 cur: 0..0,
                 did_save: false,
-                virt,
             });
             self.mode = Mode::Confirm;
             if !self.confirm_prompt() {
@@ -10241,11 +10232,23 @@ impl Editor {
         // A match belongs to the line it starts on; without `g` only the first per line counts.
         let mut lines: Vec<usize> = Vec::new();
         let mut reach = 0;
+        // `lastone`: once a match leaves `matchcol` at the end of its line, only a pattern `re_multiline` looks at the line break.
+        let multiline = search::re_multiline(&pat, &self.buf.opts);
+        let mut matchcol = None;
         let mut pick = |m: Range<usize>| {
             if m.start < start || m.start > end {
                 return false;
             }
             let l = text.offset_to_line(m.start);
+            if !multiline && lines.last() == Some(&l) && matchcol == Some(text.line_end(l)) {
+                return false;
+            }
+            matchcol = Some(if m.is_empty() && m.end < text.line_end(l) {
+                let ls = text.line_to_offset(l);
+                ls + graphemes::next(&text.line(l), m.end - ls)
+            } else {
+                m.end
+            });
             // A match that starts in a line an earlier match took (`do_again`) goes on the same output line.
             let new_line = lines.last() != Some(&l) && !(lines.last().is_some() && reach >= l);
             if preview && !defer && new_line && !cut.reaches(l) {
@@ -10405,13 +10408,9 @@ impl Editor {
             let mut next = kept.iter().peekable();
             let keep = |m: Range<usize>| next.next_if(|k| **k == m).is_some();
             let rep = |_: &piece_tree::Groups| reps.next().unwrap_or_default();
-            if virt {
-                self.buf
-                    .doc
-                    .plan_replace_eol_by(&search.re, rep, start, keep)
-            } else {
-                self.buf.doc.plan_replace_by(&search.re, rep, start, keep)
-            }
+            self.buf
+                .doc
+                .plan_replace_eol_by(&search.re, rep, start, keep)
         } else if preview {
             // The lines of a replacement move the lines the preview looks at.
             let rep = |g: &piece_tree::Groups| {
@@ -10422,26 +10421,18 @@ impl Editor {
                 cut.substituted(l, takes, memchr::memchr_iter(b'\n', r.as_bytes()).count());
                 r
             };
-            if virt {
-                self.buf
-                    .doc
-                    .plan_replace_eol_by(&search.re, rep, start, pick)
-            } else {
-                self.buf.doc.plan_replace_by(&search.re, rep, start, pick)
-            }
+            self.buf
+                .doc
+                .plan_replace_eol_by(&search.re, rep, start, pick)
         } else {
             let rep = |g: &piece_tree::Groups| {
                 substitute::regsub(&s.rep, magic, true, |i| {
                     g.get(i).cloned().flatten().map(|r| hay.slice(r))
                 })
             };
-            if virt {
-                self.buf
-                    .doc
-                    .plan_replace_eol_by(&search.re, rep, start, pick)
-            } else {
-                self.buf.doc.plan_replace_by(&search.re, rep, start, pick)
-            }
+            self.buf
+                .doc
+                .plan_replace_eol_by(&search.re, rep, start, pick)
         };
         // `u_save` of the first match refuses (`E21`) and `do_sub` stops there, with no `E486`.
         if !plan.edits().is_empty() && !self.buf.opts.modifiable {
@@ -10813,11 +10804,8 @@ impl Editor {
             }
             let rep = match rep.strip_prefix(substitute::SUB_EXPR).filter(|_| k != 'n') {
                 Some(src) => {
-                    let (re, virt) = (c.search.re.clone(), c.virt);
-                    let mut hay = text.clone();
-                    if virt {
-                        hay.insert(text.len(), "\n");
-                    }
+                    let re = c.search.re.clone();
+                    let hay = search::eol_hay(&text);
                     let src = src.to_string();
                     // An expression that aborts ends the command.
                     match self

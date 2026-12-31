@@ -1077,7 +1077,7 @@ impl Editor {
         let saved_tab = self.scripts.cmod_tab;
         'doend: {
             // 1. Blanks and `:`, the command modifiers.
-            let (s, mut mods) = match cmdline::parse_modifiers(cmdline) {
+            let (s, mut mods) = match cmdline::parse_modifiers(cmdline, &self.buf.opts) {
                 Ok(r) => r,
                 Err(n) => {
                     next = n.map(str::to_string);

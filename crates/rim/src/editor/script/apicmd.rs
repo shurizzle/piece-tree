@@ -145,7 +145,7 @@ impl Editor {
 
     fn parse_cmdline_inner(&mut self, line: &str) -> Result<ApiCmd, Option<String>> {
         let mut mods = Mods::default();
-        let parsed = cmdline::parse_modifiers_into(line, &mut mods);
+        let parsed = cmdline::parse_modifiers_into(line, &mut mods, &self.buf.opts);
         // `parse_command_modifiers` reads `:{N}tab` itself.
         if let Some((a, b)) = mods.tab_at {
             let cur = self.win.line as i64 + 1;

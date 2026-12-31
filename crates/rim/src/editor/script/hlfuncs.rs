@@ -171,8 +171,14 @@ impl Editor {
             }
         };
         // shortcut: the pattern is a Rust regex, as for `/` and `match()`; when rim has Vim's regexp engine, use it here
+        // `\k` reads the 'iskeyword' of the window's buffer (`rex.reg_buf` of `prepare_search_hl`).
+        // shortcut: taken when the match is added, not each time it is drawn; when rim has Vim's regexp engine
+        let bopts = self
+            .buffer(self.win_buf(win))
+            .map_or(&self.buf.opts, |b| &b.opts);
         let re = match pat {
-            Some(p) => match Regex::new(&crate::editor::search::vim_classes(p, true)) {
+            Some(p) => match Regex::new(&crate::editor::search::vim_classes(p, true, false, bopts))
+            {
                 Ok(re) => Some(Rc::new(re)),
                 Err(_) => {
                     self.error(format!("E475: Invalid argument: {p}"));
@@ -678,6 +684,7 @@ fn ic_regex(e: &Editor, pat: &str) -> Option<Regex> {
     Regex::new(&crate::editor::search::with_case(
         pat,
         e.buf.opts.ignorecase,
+        &e.buf.opts,
     ))
     .ok()
 }

@@ -563,6 +563,27 @@ def debug():
         for pat in [f'\\{k}', f'\\{k}\\{k}*', f'\\_{k}\\_{k}*']:
             out.append(case([f"echo substitute(\"Vim(setlocal):E117: x09 Ab_7z\\tE\\nq\", '{pat}', '#', 'g')",
                              f"echo matchstr('éx Ab 9_7', '{pat}') 'a1' =~ '{pat}'"]))
+    # `\\i \\k \\f \\p` follow 'isident', the buffer's 'iskeyword', 'isfname' and `vim_isprintc`, multibyte chars too.
+    text = "['x-y_z 9a', 'b.c/\u00e9 \u00e4\u20ac\tq', '\u00ad\u200b\u0101 \u4e00\u3001']"
+    for opts in ['', 'setlocal isk=@,48-57,_,192-255,-,^a', 'set isf=@,48-57,/,.,^_', 'set isi=@,48-57,_,-,^x',
+                 'setlocal isk+=^b | set isi=a-z,233']:
+        for k in 'iIkKfFpP':
+            for pat in [f'\\{k}\\{k}*', f'\\_{k}\\_{k}*']:
+                out.append(case([opts, f"echo substitute(\"x-y_z 9a b.c/\u00e9 \u00e4\u20ac\\tq\\nr\", '{pat}', '#', 'g')",
+                                 f"call setline(1, {text})", 'call cursor(1, 1)',
+                                 f"echo searchpos('{pat}', 'cW') searchpos('{pat}', 'W') searchpos('{pat}', 'W')",
+                                 f"%s/{pat}/#/g", "echo getline(1, '$')", 'set isk& isf& isi&']))
+    # Collections as `nfa_regatom` reads them.
+    colls = ['[[:alpha:]]', '[[:lower:]\u00e9]', '[[:upper:]]', '[^[:space:]]', '[\\d65-]', '[\\x41\\u00e9]', '[a-c\\]]',
+             '[]x]', '[^]x]', '[-a]', '[a-]', '[\\t\\e]', '[[=e=]]', '[[.a.]-c]', '[[:keyword:]]', '[[:ident:]]', '[[:fname:]]',
+             '[[:print:]]', '[\\n]', '[^a]', '\\_[a]', '\\_[^a]', '[\\o101]', '[[:digit:][:punct:]]', '[a[]', 'x[y', '[\\d]',
+             '[\\\\x]', '[\\]]', '[[:cntrl:][:blank:]]', '[[:xdigit:]]', '[^\\n]', '[[:graph:]]', '[\\u0100-\\u0102]']
+    for ic in ['noic', 'ic']:
+        for pat in colls + ['\\u', '\\l', '\\U', '[a-c]', '[^a-c]', '\\k']:
+            out.append(case([f'set {ic}', f"echo substitute(\"aB-\u00e9\\t\u00c9\\n]x[\\e1\u0101\", '{pat}', '#', 'g')",
+                             "call setline(1, ['aB-\u00e9', '\u00c9]x[1', 'zz'])", 'call cursor(1, 1)',
+                             f"echo searchpos('{pat}', 'cW') searchpos('{pat}', 'W') searchpos('{pat}', 'W')",
+                             f"silent! %s/{pat}/#/g", "echo getline(1, '$')", 'set ic&']))
     for dbg in ['', 'beep', 'msg,beep']:
         out.append(case(['let g:r = []', f'set debug={dbg} eb', 'messages clear', 'normal! 0h', 'call NoSuch()',
                          'echo execute("messages")', 'set debug& eb&']))

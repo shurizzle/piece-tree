@@ -67,7 +67,12 @@ pub(super) fn f_histdel(e: &mut Editor, a: &[Value]) -> Value {
             match t {
                 // `del_history_entry`: the case always matters.
                 Some(t) if !pat.is_empty() && e.history.has_entries(t) => {
-                    match Regex::new(&crate::editor::search::vim_classes(&pat, false)) {
+                    match Regex::new(&crate::editor::search::vim_classes(
+                        &pat,
+                        false,
+                        false,
+                        &e.buf.opts,
+                    )) {
                         Ok(re) => e
                             .history
                             .del_matching(t, |s| Text::from(s).find_from(&re, 0).is_some()),

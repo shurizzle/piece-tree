@@ -212,7 +212,7 @@ impl Editor {
     ) -> u8 {
         // `parse_cmdline`, errors blocked: only `:substitute` previews (`EX_PREVIEW`), once its pattern delimiter is typed
         // (`ex_substitute_preview`).
-        let rest = match super::script::cmdline::parse_modifiers(line) {
+        let rest = match super::script::cmdline::parse_modifiers(line, &self.buf.opts) {
             Ok((r, _)) => r,
             Err(_) => return 0,
         };

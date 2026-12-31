@@ -46,6 +46,11 @@ pub(in crate::editor) fn set_casemap(value: &str) {
     }));
 }
 
+/// The flags of 'casemap' (`cmp_flags`).
+pub(in crate::editor) fn cmp_flags() -> u8 {
+    CMP_FLAGS.get()
+}
+
 /// `mb_tolower`: with 'casemap' `keepascii` an ASCII char is mapped as in the US, without `internal` the C library maps it
 /// (`towlower`), else `utf8proc_tolower` (the simple mapping), but for ASCII, which the locale maps (`TOLOWER_LOC`).
 pub(in crate::editor) fn tolower(c: char) -> char {

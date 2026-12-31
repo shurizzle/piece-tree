@@ -88,6 +88,28 @@ static EMOJI: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})$").expect("valid pattern")
 });
 
+/// The chars above Latin-1 that `vim_iswordc_tab` calls keyword chars (`utf_class_tab` at least 2): all but the blank and
+/// punctuation entries of `CLASSES`, emoji excepted (they are class 3 wherever the table puts them).
+pub(super) static KEYWORD_HIGH: LazyLock<regex_syntax::hir::ClassUnicode> = LazyLock::new(|| {
+    use regex_syntax::hir::{ClassUnicode, ClassUnicodeRange, HirKind};
+    let hir = regex_syntax::Parser::new()
+        .parse(r"[\p{Extended_Pictographic}\p{Regional_Indicator}]")
+        .expect("valid class");
+    let HirKind::Class(regex_syntax::hir::Class::Unicode(emoji)) = hir.into_kind() else {
+        unreachable!("a Unicode class")
+    };
+    let mut low = ClassUnicode::new(CLASSES.iter().filter(|e| e.2 < 2).map(|&(a, b, _)| {
+        ClassUnicodeRange::new(
+            char::from_u32(a).unwrap_or('\0'),
+            char::from_u32(b).unwrap_or('\0'),
+        )
+    }));
+    low.difference(&emoji);
+    let mut all = ClassUnicode::new([ClassUnicodeRange::new('\u{100}', char::MAX)]);
+    all.difference(&low);
+    all
+});
+
 /// First char above Latin-1 that is Extended_Pictographic (U+203C); a Regional_Indicator is U+1F1E6 and up.
 const FIRST_EMOJI: u32 = 0x203c;
 

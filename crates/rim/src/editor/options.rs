@@ -175,6 +175,8 @@ pub(super) struct Options {
     pub vts_array: Vec<usize>,
     /// `'isfname'` (global): the chars a file name is made of.
     pub isfname: String,
+    /// `'isident'` (global): the chars of an identifier (`\i` of a pattern).
+    pub isident: String,
     /// `'shell'` and `'suffixes'` (global).
     pub shell: String,
     /// `'runtimepath'`: the directories `:colorscheme` looks in, before the runtime directory of rim.
@@ -758,6 +760,7 @@ impl Default for Options {
             cinwords: "if,else,while,do,for,switch".into(),
             cinscopedecls: "public,protected,private".into(),
             isfname: "@,48-57,/,.,-,_,+,,,#,$,%,~,=".into(),
+            isident: "@,48-57,_,192-255".into(),
             runtimepath: String::new(),
             verbosefile: String::new(),
             shell: std::env::var("SHELL")
@@ -1159,6 +1162,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("readonly", Some("ro"), true),
     ("bufhidden", Some("bh"), false),
     ("isfname", Some("isf"), false),
+    ("isident", Some("isi"), false),
     ("iskeyword", Some("isk"), false),
     ("shell", Some("sh"), false),
     ("runtimepath", Some("rtp"), false),
@@ -1665,12 +1669,14 @@ impl Options {
             to.shell,
             to.suffixes,
             to.isfname,
+            to.isident,
             to.runtimepath,
             to.verbosefile,
         ) = (
             self.shell.clone(),
             self.suffixes.clone(),
             self.isfname.clone(),
+            self.isident.clone(),
             self.runtimepath.clone(),
             self.verbosefile.clone(),
         );
@@ -2285,7 +2291,7 @@ impl Options {
     pub fn case_pattern(&self, pat: &str) -> String {
         let (bare, _) = super::search::case_flags(pat);
         let ic = self.ignorecase && !(self.smartcase && bare.chars().any(char::is_uppercase));
-        super::search::with_case_in(pat, ic, true)
+        super::search::with_case_in(pat, ic, true, self)
     }
 
     /// How `:highlight` groups are resolved for these options.
@@ -2616,6 +2622,7 @@ impl Options {
             "verbosefile" => format!("verbosefile={}", self.verbosefile),
             "bufhidden" => format!("bufhidden={}", self.bufhidden),
             "isfname" => format!("isfname={}", self.isfname),
+            "isident" => format!("isident={}", self.isident),
             "iskeyword" => format!("iskeyword={}", self.iskeyword),
             "suffixes" => format!("suffixes={}", self.suffixes),
             "path" => format!("path={}", self.path),
@@ -3030,6 +3037,14 @@ impl Options {
                 self.bufhidden =
                     opt_strings_flags(value, &["", "hide", "unload", "delete", "wipe"], false)
                         .map(|()| value.to_string())?
+            }
+            // `did_set_isopt`: `buf_init_chartab` refuses a bad list.
+            "isident" => {
+                let mut tab = [false; 256];
+                if !super::wordclass::parse_isopt(value, &mut tab) {
+                    return Err(invalid());
+                }
+                self.isident = value.to_string();
             }
             "isfname" => {
                 self.isfname = super::script::isfname_table(value)
@@ -4876,7 +4891,7 @@ pub(super) fn meta(name: &str) -> Meta {
             nodup: true,
             ..m
         },
-        "isfname" | "iskeyword" => Meta {
+        "isfname" | "isident" | "iskeyword" => Meta {
             comma: true,
             nodup: true,
             ..m
