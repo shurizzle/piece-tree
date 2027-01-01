@@ -406,6 +406,7 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("addsub", &[]),
     ("mousekeys", &[]),
     ("mousekeys2", &[]),
+    ("mousekeys3", &[]),
     ("textput", &[]),
     ("reindent", &[]),
     ("cindent", &[]),
@@ -4795,6 +4796,19 @@ fn mousekeys2_cases_match_neovim() {
         "mousekeys2",
         include_str!("cases/mousekeys2.vim"),
         include_str!("cases/mousekeys2.golden"),
+    );
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; compares scripts with recorded output"
+)]
+#[test]
+fn mousekeys3_cases_match_neovim() {
+    run(
+        "mousekeys3",
+        include_str!("cases/mousekeys3.vim"),
+        include_str!("cases/mousekeys3.golden"),
     );
 }
 

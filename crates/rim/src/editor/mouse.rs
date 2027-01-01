@@ -235,6 +235,16 @@ impl Editor {
         self.pending_input.pop_front()
     }
 
+    /// `input_enqueue`: keys from the terminal or `nvim_input()` set `v:useractive` to the time they came.
+    pub fn user_active(&mut self) {
+        let t = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| i64::try_from(d.as_nanos()).unwrap_or(i64::MAX));
+        self.vim_vars
+            .borrow_mut()
+            .insert("useractive".into(), Value::Int(t));
+    }
+
     /// A mouse event read as a key (`getchar()`, `input()`): its place becomes `mouse_row`/`mouse_col` and its clicks are counted
     /// (`check_multiclick`); `None` for a drag on the cell of the event before. A peek changes nothing.
     pub fn mouse_input_key(&mut self, ev: MouseEvent, peek: bool) -> Option<crate::keys::KeyEvent> {
@@ -350,6 +360,33 @@ impl Editor {
         let Some((kind, modifiers, clicks)) = mouse_kind(key) else {
             return false;
         };
+        // `normal_get_additional_char`: the char a command waits for (`f`, `r`, `m`, `'`, `q`, `@`, `z`, `CTRL-W`...) is the
+        // mouse key, which none of them takes: `clearopbeep`. An operator takes it as a motion, a count or register as a command.
+        // shortcut: the wheel keeps rim's own path here (Visual `i<ScrollWheel..>` in the `wheel` corpus needs `flush_buffers(FLUSH_MINIMAL)`
+        // of `clearopbeep`), port it with step 5.
+        if matches!(self.mode, Mode::Normal | Mode::Visual(_))
+            && !self.pending.is_empty()
+            && !kind.is_some_and(is_scroll)
+        {
+            let p = super::parse::strip_counts(&self.npending());
+            let rest = match p.strip_prefix('"') {
+                Some(r) => r.chars().skip(1).collect::<String>(),
+                None => p.clone(),
+            };
+            // shortcut: `g<Mouse>` is a plain click here, not `do_mouse` + `CTRL-]`/`CTRL-T` of `nv_g_cmd`; port with step 5.
+            if !rest.is_empty() && rest != "g" && !super::parse::op_pending(&self.npending()) {
+                self.pending.clear();
+                // `nv_gomark` (`getmark` finds no mark) and `do_execreg` (`transchar` of a `K_SPECIAL` key: its `KS_EXTRA`).
+                if rest.ends_with(['\'', '`']) {
+                    self.error("E78: Unknown mark");
+                } else if rest == "@" {
+                    self.error("E354: Invalid register name: '~@<fd>'");
+                } else {
+                    self.beep_flush();
+                }
+                return true;
+            }
+        }
         let Some((ev, got)) = self.mouse_in.take() else {
             // A key given by a command (`feedkeys()`, `:normal`, a second key of a mapping) acts at the last place (`mouse_row`,
             // `mouse_col`), which `do_mouse` leaves as it is.
@@ -1894,6 +1931,9 @@ pub(in crate::editor) fn f_nvim_input(e: &mut Editor, a: &[Value]) -> Value {
         return Value::Int(0);
     };
     let keys = keys.to_string();
+    if !keys.is_empty() {
+        e.user_active();
+    }
     e.vim_suspend_resume(false);
     let old = e.pending_input.len();
     let mut p = 0;

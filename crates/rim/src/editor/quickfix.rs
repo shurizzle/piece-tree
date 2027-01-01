@@ -3708,10 +3708,10 @@ impl Editor {
                     && !(bh.starts_with('u') || bh.starts_with('w') || bh.starts_with('d'));
                 if duplicate_name {
                     // Never keep a dummy buffer if there is another buffer with the same name.
-                    self.close_buffer_action(d, super::bufdel::BufAction::Wipe);
+                    self.wipe_dummy_buffer(d);
                 } else if !hide && !found_match {
                     // When no match was found we don't need to remember the buffer, wipe it out.
-                    self.close_buffer_action(d, super::bufdel::BufAction::Wipe);
+                    self.wipe_dummy_buffer(d);
                 } else if !hide && (first_match_buf != Some(d) || flags.contains('j')) {
                     // If there was a match and it wasn't the first one or we won't jump there: only unload the buffer.
                     self.close_buffer_action(d, super::bufdel::BufAction::Unload);
@@ -5005,9 +5005,16 @@ impl Editor {
         });
         self.au_event_restore(save_ei);
         if lines.is_none() {
-            self.close_buffer_action(id, super::bufdel::BufAction::Wipe);
+            self.wipe_dummy_buffer(id);
         }
         (id, lines)
+    }
+
+    /// `wipe_dummy_buffer`: the error, interrupt and exception state is put aside so that `aborting()` does not stop the wipe.
+    fn wipe_dummy_buffer(&mut self, id: usize) {
+        let cs = self.enter_cleanup();
+        self.close_buffer_action(id, super::bufdel::BufAction::Wipe);
+        self.leave_cleanup(cs);
     }
 
     /// `vgr_display_fname`: the name of the file `:vimgrep` searches, which the next message overwrites (`msg_col = 0`).

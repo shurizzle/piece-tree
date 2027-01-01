@@ -1838,6 +1838,9 @@ impl Editor {
                     } else {
                         self.edit_file(a, bang, false)
                     };
+                    if r.is_err() {
+                        self.exedit_close_split();
+                    }
                     self.old_window_alt(old, a);
                     r
                 } else {
@@ -1854,7 +1857,11 @@ impl Editor {
                         self.check_arg_idx();
                         Ok(())
                     } else {
-                        self.edit_file(a, bang, false)
+                        let r = self.edit_file(a, bang, false);
+                        if r.is_err() {
+                            self.exedit_close_split();
+                        }
+                        r
                     };
                     self.old_window_alt(old, a);
                     r

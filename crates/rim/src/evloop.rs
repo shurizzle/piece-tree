@@ -197,6 +197,7 @@ fn key_reader(
                             let k = *k;
                             if !peek {
                                 sh.input.pop();
+                                editor.user_active();
                             }
                             return Some(k);
                         }
@@ -397,7 +398,10 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
     // `nvim_input`, `nvim_paste`, `nvim_ui_set_focus`: the first input after the process went on gives `VimResume`.
     editor.vim_suspend_resume(false);
     match ev {
-        InEvent::Key(k) => editor.key(k),
+        InEvent::Key(k) => {
+            editor.user_active();
+            editor.key(k)
+        }
         InEvent::Mouse(m) => editor.mouse(m, Instant::now()),
         InEvent::Paste(text, phase) => {
             editor.paste_text(&text, phase);

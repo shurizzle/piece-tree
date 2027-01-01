@@ -126,6 +126,7 @@ pub(super) const VIMVARS: &[(&str, VType, u8)] = &[
     ("virtnum", VType::Num, 2),
     ("starttime", VType::Num, 2),
     ("exitreason", VType::Str, 2),
+    ("useractive", VType::Num, 2),
     ("startreason", VType::Str, 2),
 ];
 

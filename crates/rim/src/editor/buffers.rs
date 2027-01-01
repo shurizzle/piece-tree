@@ -2056,6 +2056,18 @@ impl Editor {
         Ok(())
     }
 
+    /// `do_exedit`: editing the file in a new window failed, the window is closed (unless its changed buffer cannot be hidden),
+    /// with the error, interrupt and exception state put aside.
+    pub(super) fn exedit_close_split(&mut self) {
+        let need_hide = self.buf_changed(self.buf.id) && self.buf_nwindows() <= 1;
+        if !need_hide || self.buf_hide() {
+            let cs = self.enter_cleanup();
+            let free = !need_hide && !self.buf_hide();
+            let _ = self.win_close(self.win.id, free);
+            self.leave_cleanup(cs);
+        }
+    }
+
     /// `goto_buffer`: `go` enters the buffer with the ATTENTION prompt on (`SEA_DIALOG`, unless an answer is set already), then
     /// `handle_swap_exists`; "Quit" of a split form closes the new window, nothing else.
     pub(super) fn goto_buffer(&mut self, split: bool, go: impl FnOnce(&mut Self) -> bool) {
