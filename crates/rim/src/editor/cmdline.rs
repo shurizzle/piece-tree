@@ -173,6 +173,7 @@ impl Editor {
             self.history.firstc = self.cmdline_type();
         }
         self.line_typed = false;
+        self.line_ignore_drag = true;
         self.line_id += 1;
         self.cmdline_au(EVENT_CMDLINEENTER, true);
         self.may_trigger_modechanged();
@@ -737,6 +738,78 @@ impl Editor {
         step == literal::Push::Full
     }
 
+    /// `cmd_startcol`: the cells before the text (the prompt of `input()` as `cmdindent`, the first char).
+    fn cmd_startcol(&self) -> usize {
+        match &self.input_line {
+            Some(i) => super::render::str_width(&i.prompt),
+            None => usize::from(self.cmdline_type() != Some('-')),
+        }
+    }
+
+    /// The cells of the text before byte `to` (`cmd_screencol`, a secret line shows a `*` for each char).
+    fn cmd_cells(&self, to: usize) -> usize {
+        let (Mode::Command(s) | Mode::Search(s) | Mode::Expr(s)) = &self.mode else {
+            return 0;
+        };
+        self.cmd_cells_of(s, to)
+    }
+
+    fn cmd_cells_of(&self, s: &str, to: usize) -> usize {
+        let s = &s[..to.min(s.len())];
+        if self.input_line.as_ref().is_some_and(|i| i.secret) {
+            s.chars().count()
+        } else {
+            super::render::str_width(s)
+        }
+    }
+
+    /// A mouse key on the command line (the mouse cases of `command_line_handle_key`). `key` is the button (0 left, 1 middle, 2 right;
+    /// `None` any other key: wheel, X1/X2, `<MouseMove>`, all ignored) and `press` 0 press, 1 drag, 2 release.
+    pub(super) fn cmdline_mouse(&mut self, button: Option<u8>, press: u8) {
+        match (button, press) {
+            (Some(1), 0) => {
+                // `cmdline_paste(clipboard ? '*' : 0, true, true)`: the lines go in with no line break between them (`remcr`).
+                let name = if self.clipboard_reader.is_some() {
+                    '*'
+                } else {
+                    '"'
+                };
+                if let Some(r) = self.reg(name) {
+                    let t = r.text.replace('\n', "");
+                    self.line_insert(&t);
+                }
+            }
+            (Some(0 | 2), 1 | 2) if self.line_ignore_drag => {}
+            (Some(0 | 2), _) => {
+                // `command_line_left_right_mouse`: the cursor goes to the char under `mouse_row`, `mouse_col`.
+                self.line_ignore_drag = press == 2;
+                let (x, y) = self.mouse_place();
+                let cols = self.screen.w.max(1);
+                let text = self.line_buf().clone();
+                let total = self.cmd_startcol() + self.cmd_cells(text.len());
+                let cmdline_row = self
+                    .term_rows
+                    .saturating_sub(self.buf.opts.cmdheight.max(total / cols + 1));
+                let mut spos = self.cmd_startcol();
+                let mut at = 0;
+                for g in graphemes::iter(&text) {
+                    let cells = self.cmd_cells(at + g.len()) - self.cmd_cells(at);
+                    if y <= cmdline_row + spos / cols && x < spos % cols + cells {
+                        break;
+                    }
+                    // `correct_screencol`: a double-wide char that does not fit starts the next row.
+                    if cells > 1 && spos % cols + cells > cols {
+                        spos += 1;
+                    }
+                    spos += cells;
+                    at += g.len();
+                }
+                self.line_pos = at;
+            }
+            _ => {}
+        }
+    }
+
     /// Command line (`:`) and search (`/`) input.
     pub(super) fn line_key(&mut self, key: KeyEvent) {
         let watch =
@@ -894,7 +967,13 @@ impl Editor {
             self.finish_incsearch(false);
         }
         match mem::replace(&mut self.mode, Mode::Normal) {
+            // Headless, the next message starts where the cursor was (`cursorcmd` leaves `msg_col` there).
             Mode::Command(text) if self.input_line.is_some() => {
+                if self.headless {
+                    let spos = self.cmd_startcol() + self.cmd_cells_of(&text, self.line_pos);
+                    let col = spos % self.screen.w.max(1);
+                    (self.msgs.silent_col, self.msgs.start_col) = (col, col);
+                }
                 if !self.input_line.as_ref().is_some_and(|i| i.secret) {
                     self.push_history(cmdhist::HIST_INPUT, &text);
                 }

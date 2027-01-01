@@ -131,6 +131,10 @@ n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column':
 n 7 10 [7, 10] 1 1 0 22 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1000} 0 0 0
 "---
 
+     abc
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
 n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
 "---
 
@@ -260,3 +264,7 @@ n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column':
 "---
 
 n 7 10 [7, 10] 1 1 0 11 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+     abc
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0

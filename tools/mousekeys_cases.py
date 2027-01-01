@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Writes the corpus of mouse keys given by commands (`feedkeys()`, `:normal`, the rhs of a mapping): they act at the last place
 of the mouse (`mouse_row`, `mouse_col`, set by `nvim_input_mouse()`, the top left cell of grid 0 before it), as `do_mouse` and
-`nv_mousescroll` read it. Not here yet: the middle button (rim's message of a clipboard read), Ctrl-click (0.13's
-multicursor), `X1Mouse`/`X2Mouse` and a mouse key after an operator. Each case checks the mode, the cursor, the Visual area, the windows, the scroll and `getmousepos()`.
+`nv_mousescroll` read it. Not here: Ctrl-click (0.13's multicursor). A case with the middle button and no register sets
+`g:loaded_clipboard_provider`: Neovim then has no clipboard provider, as rim without a terminal to ask (the middle button in
+Select mode puts `"+`, `"+p`, which is then the unnamed register). Each case checks the mode, the cursor, the Visual area, the windows, the scroll and `getmousepos()`.
 
     python3 -I tools/mousekeys_cases.py > crates/rim/src/editor/script/cases/mousekeys.vim
     python3 -I tools/mousekeys_cases.py input > crates/rim/src/editor/script/cases/mousekeys2.vim
     python3 -I tools/mousekeys_cases.py readers > crates/rim/src/editor/script/cases/mousekeys3.vim
+    python3 -I tools/mousekeys_cases.py modes > crates/rim/src/editor/script/cases/mousekeys4.vim
+
+`modes` is the batch of mouse keys in the command line, `input()`, `X1Mouse`/`X2Mouse`, `<MouseMove>` and 'mousemoveevent', a
+mouse key as the motion of an operator (multiple clicks included), the middle button in Normal, Visual, Insert and Replace mode
+(registers, counts, `.`) and Select mode clicks.
 
 `input` is the batch of mouse keys read as input: recorded by `q` and replayed by `@`, got by `getchar()`/`getcharstr()`
 (`v:mouse_win`, `v:mouse_winid`, `v:mouse_lnum`, `v:mouse_col`) and queued by `nvim_input()` (`input_enqueue`).
@@ -160,15 +166,105 @@ READERS = {
                  'echo winnr("$") bufname()'],
 }
 
-# shortcut: after a click inside `input()` Neovim's next `:echo` starts at the column the prompt line left (`msg_col`), rim's at 0;
-# add the case back when the message column of a command line read by `input()` is ported.
-READERS_TODO = ('input',)
 # Added after the first recording: appended so the recorded cases keep their places.
-LATE = ('backtick', 'g', 'ins_ctrlv', 'ins_ctrlk', 'ins_ctrlk2', 'ins_ctrlr', 'ins_ctrlo', 'inputlist', 'normal_map')
-READERS = {k: v for k, v in READERS.items() if k not in LATE + READERS_TODO} | {k: READERS[k] for k in LATE}
+LATE = ('backtick', 'g', 'ins_ctrlv', 'ins_ctrlk', 'ins_ctrlk2', 'ins_ctrlr', 'ins_ctrlo', 'inputlist', 'normal_map', 'input')
+READERS = {k: v for k, v in READERS.items() if k not in LATE} | {k: READERS[k] for k in LATE}
+
+CL = 'echo g:c'
+GLM = 'echo getline(1, 8)->map("strtrans(v:val)")'
+MODES = {
+    'cmd_click': [at(23, 14), fk(":let g:c = 'abcdef'\\<LeftMouse>X\\<CR>"), CL],
+    'cmd_click_end': [at(23, 70), fk(":let g:c = 'abc'\\<Left>\\<Left>\\<LeftMouse>X\\<CR>"), CL],
+    'cmd_right': [at(23, 14), fk(":let g:c = 'abcdef'\\<RightMouse>X\\<CR>"), CL],
+    'cmd_drag_alone': [at(23, 14), fk(":let g:c = 'abcdef'\\<LeftDrag>X\\<CR>"), CL],
+    'cmd_release_alone': [at(23, 14), fk(":let g:c = 'abcdef'\\<LeftRelease>X\\<CR>"), CL],
+    'cmd_drag': [at(23, 14), fk(":let g:c = 'abcdef'\\<LeftMouse>"), at(23, 16, 'drag'), fk('\\<LeftDrag>X\\<CR>'), CL],
+    'cmd_release_drag': [at(23, 14), fk(":let g:c = 'abcdef'\\<LeftMouse>\\<LeftRelease>"), at(23, 16, 'drag'),
+                         fk('\\<LeftDrag>X\\<CR>'), CL],
+    'cmd_above': [at(3, 14), fk(":let g:c = 'abcdef'\\<LeftMouse>X\\<CR>"), CL],
+    'cmd_wheel': [at(23, 14), fk(":let g:c = 'abcdef'\\<ScrollWheelUp>X\\<CR>"), CL],
+    'cmd_x1': [at(23, 14), fk(":let g:c = 'abcdef'\\<X1Mouse>\\<X2Mouse>X\\<CR>"), CL],
+    'cmd_move': [at(23, 14), fk(":let g:c = 'abcdef'\\<MouseMove>X\\<CR>"), CL],
+    'cmd_middle_drag': [at(23, 14), fk(":let g:c = 'abcdef'\\<MiddleDrag>\\<MiddleRelease>X\\<CR>"), CL],
+    'search_click': [at(23, 3), fk('/alpha\\<LeftMouse>x\\<CR>')],
+    'search_echo': [at(23, 3), fk(":echo 'abc'\\<LeftMouse>\\<CR>"), 'echon "z"'],
+    'input_secret': [at(23, 3), 'call feedkeys("abcd\\<LeftMouse>X\\<CR>")', 'let g:c = inputsecret("> ")', CL],
+    'input_wide': [at(23, 6), 'call feedkeys("\\u3042\\u3044\\u3046\\<LeftMouse>X\\<CR>")', 'let g:c = input(">")', CL],
+    'x1': [at(5, 10), fk('\\<X1Mouse>')],
+    'x2': [at(5, 10), fk('\\<X2Mouse>')],
+    'x1_drag': [at(5, 10), fk('\\<X1Mouse>'), at(8, 3, 'drag'), fk('\\<X1Drag>\\<X1Release>')],
+    'x1_jumps': ['normal! 40G', 'normal! 10G', at(5, 10), fk('\\<X1Mouse>')],
+    'x1_visual': [fk('vj'), at(8, 2), fk('\\<X2Mouse>')],
+    'x1_api': [at(5, 10, 'press', 'x1'), 'let g:c = keytrans(getcharstr())', CL],
+    'x2_api_drag': [at(5, 10, 'press', 'x2'), at(8, 3, 'drag', 'x2'), at(8, 3, 'release', 'x2'), 'let g:c = keytrans(getcharstr() .. getcharstr() .. getcharstr())', CL],
+    'x1_api_bad': [at(5, 10, 'up', 'x1')],
+    'x1_api_double': [at(5, 10, 'press', 'x1'), at(5, 10, 'release', 'x1'), at(5, 10, 'press', 'x1'), 'let g:c = keytrans(getcharstr() .. getcharstr() .. getcharstr())', CL],
+    'x1_insert': [at(5, 10), fk('i\\<X1Mouse>X\\<Esc>'), GLM],
+    'move': [at(5, 10), fk('\\<MouseMove>')],
+    'move_insert': [at(5, 10), fk('i\\<MouseMove>X\\<Esc>'), GLM],
+    'move_visual': [fk('vj'), at(8, 2), fk('\\<MouseMove>')],
+    'move_pending': [at(5, 10), fk('d\\<MouseMove>j')],
+    'move_map': ['set mousemoveevent', 'nnoremap <MouseMove> <Cmd>let g:c = "moved"<CR>', 'let g:c = ""', at(5, 10),
+                 fk('\\<MouseMove>', 'xt'), CL],
+    'op_click': [at(5, 10), fk('d\\<LeftMouse>'), GLM],
+    'op_click_down': ['normal! 2G', at(8, 3), fk('d\\<LeftMouse>'), GLM],
+    'op_yank': [at(3, 6), fk('y\\<LeftMouse>'), 'echo getreg(\'"\') getregtype(\'"\')'],
+    'op_change': ['normal! 0', at(0, 8), fk('c\\<LeftMouse>X\\<Esc>'), GLM],
+    'op_release': [at(5, 10), fk('d\\<LeftMouse>\\<LeftRelease>'), GLM],
+    'op_drag': [at(5, 10), fk('d\\<LeftMouse>'), at(7, 4, 'drag'), fk('\\<LeftDrag>\\<LeftRelease>'), GLM],
+    'op_double': [at(5, 10), fk('d\\<2-LeftMouse>'), GLM],
+    'op_right': [at(5, 10), fk('d\\<RightMouse>'), GLM],
+    'op_middle': [at(5, 10), fk('d\\<MiddleMouse>'), GLM],
+    'op_wheel': [at(5, 10), fk('d\\<ScrollWheelDown>'), GLM],
+    'op_v': [at(5, 10), fk('dv\\<LeftMouse>'), GLM],
+    'op_other_win': [at(15, 10), fk('d\\<LeftMouse>'), GLM],
+    'middle_drag': [at(5, 10), fk('\\<MiddleDrag>\\<MiddleRelease>')],
+    'middle_normal': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', at(5, 10), fk('\\<MiddleMouse>'), GLM],
+    'middle_normal_line': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ\\n"', at(5, 10), fk('\\<MiddleMouse>'), GLM],
+    'middle_normal_eol': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', at(5, 70), fk('\\<MiddleMouse>'), GLM],
+    'middle_normal_below': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ\\n"', 'normal! 60Gzb', at(22, 10), fk('\\<MiddleMouse>'), 'echo getline(58, "$")'],
+    'middle_past_bottom': ['4,$delete', 'let g:loaded_clipboard_provider = 1', 'let @" = "QQ\\n"', 'normal! gg', at(10, 3),
+                           fk('\\<MiddleMouse>'), GLM],
+    'middle_past_bottom_char': ['4,$delete', 'let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', 'normal! gg', at(10, 3),
+                                fk('\\<MiddleMouse>'), GLM],
+    'left_past_bottom': ['4,$delete', 'normal! gg', at(10, 3), fk('\\<LeftMouse>x'), GLM],
+    'middle_reg_count': ['let @a = "QQ"', at(5, 10), fk('\\"a3\\<MiddleMouse>'), GLM],
+    'middle_redo': ['let @a = "QQ"', at(5, 10), fk('\\"a\\<MiddleMouse>j.'), GLM],
+    'middle_fixindent': ['let @a = "QQ\\n"', at(5, 10), fk('\\"a\\<C-MiddleMouse>'), GLM],
+    'middle_insert': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', at(5, 10), fk('i\\<MiddleMouse>X\\<Esc>'), GLM],
+    'middle_insert_line': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ\\n"', at(5, 10), fk('i\\<MiddleMouse>X\\<Esc>'), GLM],
+    'middle_insert_redo': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', at(5, 10), fk('i\\<MiddleMouse>X\\<Esc>j.'), GLM],
+    'middle_ctrlo': ['let @a = "QQ"', at(5, 10), fk('i\\<C-O>\\"a\\<MiddleMouse>X\\<Esc>'), GLM],
+    'middle_replace': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', at(5, 10), fk('R\\<MiddleMouse>X\\<Esc>'), GLM],
+    'middle_select': ['let g:loaded_clipboard_provider = 1', 'let @" = "QQ"', 'normal! 6G4|', at(5, 10),
+                      fk('gh\\<S-Right>\\<MiddleMouse>'), GLM],
+    'select_click': ['set selectmode=mouse', at(5, 10), fk('\\<LeftMouse>'), fk('X\\<Esc>'), GLM],
+    'select_drag': ['set selectmode=mouse', at(5, 10), fk('\\<LeftMouse>'), at(5, 16, 'drag'),
+                    fk('\\<LeftDrag>\\<LeftRelease>X\\<Esc>'), GLM],
+    'select_double': ['set selectmode=mouse', at(5, 10), fk('\\<2-LeftMouse>X\\<Esc>'), GLM],
+    'select_triple': ['set selectmode=mouse', at(5, 10), fk('\\<3-LeftMouse>X\\<Esc>'), GLM],
+    'select_right': ['set selectmode=mouse', 'normal! 6G4|', at(5, 20), fk('gh\\<RightMouse>X\\<Esc>'), GLM],
+    'select_click_out': ['normal! 6G4|', at(8, 3), fk('gh\\<S-Right>\\<LeftMouse>'), GLM],
+    'select_shift': ['normal! 6G4|', at(8, 3), fk('gh\\<S-LeftMouse>')],
+    'select_x1': ['normal! 6G4|', at(8, 3), fk('gh\\<S-Right>\\<X1Mouse>X\\<Esc>'), GLM],
+    'move_event': ['set mousemoveevent', at(5, 10), fk('\\<MouseMove>')],
+    'move_event_insert': ['set mousemoveevent', at(5, 10), fk('i\\<MouseMove>X\\<Esc>'), GLM],
+    'move_event_visual': ['set mousemoveevent', fk('vj'), at(8, 2), fk('\\<MouseMove>')],
+    'move_map_insert': ['set mousemoveevent', 'inoremap <MouseMove> <Cmd>let g:c = "moved"<CR>', 'let g:c = ""', at(5, 10),
+                        fk('i\\<MouseMove>\\<Esc>', 'xt'), CL],
+    'move_getchar': ['set mousemoveevent', at(5, 10), 'call feedkeys("\\<MouseMove>")', 'let g:c = keytrans(getcharstr())', CL],
+    'middle_insert_dot': ['normal! ifoo', at(5, 10), fk('a\\<Esc>\\".\\<MiddleMouse>'), GLM],
+    'middle_visual_reg': ['let g:loaded_clipboard_provider = 1', 'let @a = "zz"', fk('v'), at(5, 10), fk('\\"a\\<MiddleMouse>'), GLM],
+    'ctrl_right': [at(5, 10), fk('\\<C-RightMouse>')],
+    'ctrl_middle': [at(5, 10), fk('\\<C-MiddleMouse>')],
+}
 
 cases = []
-if sys.argv[1:] == ['readers']:
+if sys.argv[1:] == ['modes']:
+    for setup in ('one', 'split'):
+        for name, steps in MODES.items():
+            cases.append('\n'.join(SETUPS[setup] + ['redraw'] + steps + [ECHO]))
+elif sys.argv[1:] == ['readers']:
     for setup in ('one', 'split'):
         for name, steps in READERS.items():
             cases.append('\n'.join(SETUPS[setup] + ['redraw'] + steps + [ECHO]))

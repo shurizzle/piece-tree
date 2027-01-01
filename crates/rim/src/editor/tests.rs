@@ -2603,7 +2603,12 @@ fn named_numbered_and_clipboard_registers() {
     draw(&f, &mut Shown::default(), &mut out).unwrap();
     assert!(String::from_utf8(out).unwrap().contains(&osc52("abc\n")));
     assert_eq!(e.frame(20, 2).clipboard, None);
+    // No terminal is no clipboard provider: `get_yank_register` falls back to the register last written, after its message.
+    let n = run("abc", "\"+yy\"*p");
+    assert_eq!(text(&n), "abc\nabc");
+    assert!(n.msg().starts_with("clipboard: No provider. "));
     // Reading asks the terminal; without an answer nothing is pasted (no copy of the editor's own).
+    e.set_clipboard_reader(|| None);
     feed(&mut e, "\"*p");
     assert_eq!(
         (text(&e).as_str(), e.msg()),

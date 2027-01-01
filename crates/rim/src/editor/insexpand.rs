@@ -3508,8 +3508,8 @@ impl Editor {
 
     /// `get_register_completion`: the words of the registers (`0`-`9`, `a`-`z`, `-`) that start with the text, or for "Adding" their
     /// lines.
-    // shortcut: `*` and `+` give nothing (rim reads the clipboard only with an OSC 52 query, it has no provider to ask), when rim gets a
-    // clipboard provider.
+    // shortcut: with a terminal to ask `*` and `+` give nothing (rim reads the clipboard only with an OSC 52 query, it has no provider
+    // to ask), when rim gets a clipboard provider.
     fn get_register_completion(&mut self) {
         let mut dir = self.compl.fwd;
         let adding = self.compl.cont_status & CONT_ADDING != 0;
@@ -3525,8 +3525,19 @@ impl Editor {
                     s.as_bytes().starts_with(orig.as_bytes())
                 }
         };
-        for name in ('0'..='9').chain('a'..='z').chain(['-']) {
-            let Some(reg) = self.regs.get(name).cloned() else {
+        let clip = self.clipboard_reader.is_none();
+        for name in ('0'..='9')
+            .chain('a'..='z')
+            .chain(['-'])
+            .chain(['*', '+'].into_iter().filter(|_| clip))
+        {
+            // `copy_register`: `"*`/`"+` without a provider are what `get_yank_register` falls back to, after its message.
+            let reg = if matches!(name, '*' | '+') {
+                self.reg(name)
+            } else {
+                self.regs.get(name).cloned()
+            };
+            let Some(reg) = reg else {
                 continue;
             };
             let body = if reg.kind == super::registers::RegKind::Line {

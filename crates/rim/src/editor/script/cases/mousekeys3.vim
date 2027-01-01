@@ -191,6 +191,14 @@ call feedkeys("Q", "xt")
 echo mode() line(".") col(".") getpos("v")[1:2] winnr() line("w0") winsaveview().leftcol winheight(0) winwidth(0) getmousepos() v:mouse_win v:mouse_lnum v:mouse_col
 "---
 call setline(1, map(range(1, 60), "\"line \" . v:val . \" alpha beta gamma \" . repeat(\"z\", v:val % 50)"))
+redraw
+call nvim_input_mouse('left', 'press', '', 0, 5, 10)
+call feedkeys("ab\<LeftMouse>c\<CR>")
+let g:c = input("> ")
+echo keytrans(g:c)
+echo mode() line(".") col(".") getpos("v")[1:2] winnr() line("w0") winsaveview().leftcol winheight(0) winwidth(0) getmousepos() v:mouse_win v:mouse_lnum v:mouse_col
+"---
+call setline(1, map(range(1, 60), "\"line \" . v:val . \" alpha beta gamma \" . repeat(\"z\", v:val % 50)"))
 split
 redraw
 call nvim_input_mouse('left', 'press', '', 0, 5, 10)
@@ -406,4 +414,13 @@ redraw
 nnoremap Q <Cmd>execute "normal! \<LeftMouse>"<CR>
 call nvim_input_mouse('left', 'press', '', 0, 6, 9)
 call feedkeys("Q", "xt")
+echo mode() line(".") col(".") getpos("v")[1:2] winnr() line("w0") winsaveview().leftcol winheight(0) winwidth(0) getmousepos() v:mouse_win v:mouse_lnum v:mouse_col
+"---
+call setline(1, map(range(1, 60), "\"line \" . v:val . \" alpha beta gamma \" . repeat(\"z\", v:val % 50)"))
+split
+redraw
+call nvim_input_mouse('left', 'press', '', 0, 5, 10)
+call feedkeys("ab\<LeftMouse>c\<CR>")
+let g:c = input("> ")
+echo keytrans(g:c)
 echo mode() line(".") col(".") getpos("v")[1:2] winnr() line("w0") winsaveview().leftcol winheight(0) winwidth(0) getmousepos() v:mouse_win v:mouse_lnum v:mouse_col

@@ -158,6 +158,8 @@ fn write_lines(e: &mut Editor, name: char, lines: Vec<String>, append: bool, yan
     }
     e.regs
         .str_to_reg(name, RegSource::Lines(lines), yank, append);
+    // `finish_write_reg`.
+    e.set_clipboard(Some(name));
 }
 
 /// `write_reg_contents_ex`.
@@ -201,7 +203,10 @@ fn write_str(e: &mut Editor, name: char, text: String, append: bool, yank: YType
             e.regs.expr_line = Some(t);
         }
         '_' => {}
-        c if valid_for_writing(c) => e.regs.str_to_reg(c, RegSource::Str(text), yank, append),
+        c if valid_for_writing(c) => {
+            e.regs.str_to_reg(c, RegSource::Str(text), yank, append);
+            e.set_clipboard(Some(c));
+        }
         c => e.error(format!(
             "E354: Invalid register name: '{}'",
             crate::editor::messages::trans(&c.to_string(), false)

@@ -2031,6 +2031,8 @@ impl Editor {
                     self.ns_hl_fast = -1;
                 }
                 self.redraw_cmd();
+                // `ex_redraw`: `msg_col = 0`.
+                (self.msgs.silent_col, self.msgs.start_col) = (0, 0);
                 Ok(())
             }
             // `:redrawstatus` (`ex_redrawstatus`): the status lines of the windows of the current buffer, or all with a `!`, are made again.

@@ -2798,3 +2798,60 @@ echo @" mode()
 let v:errmsg = ''
 execute "normal! v@%d"
 echo v:errmsg getline(1)
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two'])
+normal! "+yy
+echo getreg('+') getreg('*') getregtype('+') getregtype('*') @+ @*
+normal! j"+p
+echo getline(1, '$')
+"---
+let g:loaded_clipboard_provider = 1
+echo [getreg('+'), getregtype('+'), getreg('+', 1, 1)]
+normal! "+p
+echo getline(1, '$') v:errmsg
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two'])
+echo setreg('+', 'xyz')
+normal! "+p
+echo getline(1, '$')
+let v:errmsg = ''
+normal! "*p
+echo getline(1, '$') v:errmsg
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two'])
+let @+ = 'abc'
+let @+ .= 'd'
+normal! "+P
+echo getline(1, '$')
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two'])
+normal! "ayy
+normal! j"*p
+exe "normal! i\<C-R>+\<Esc>"
+echo getline(1, '$')
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two'])
+normal! "+yyj"*yy
+registers +*
+registers
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two'])
+function F()
+  normal! "+yy
+  normal! "+p
+  return getreg('+')
+endfunction
+echo F() getline(1, '$')
+"---
+let g:loaded_clipboard_provider = 1
+call setline(1, ['one', 'two three'])
+normal! j"+dw
+echo getline(1, '$') getreg('-') getreg('1')
+normal! "+P
+echo getline(1, '$')

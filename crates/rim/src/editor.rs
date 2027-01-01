@@ -1189,6 +1189,8 @@ pub struct Editor {
     /// The row of the click that answered it (`DIALOG_MOUSE_KEY` was read).
     pub dialog_click: Option<usize>,
     line_over: bool,
+    /// `ignore_drag_release` of `getcmdline`: a drag or release with no press of the line before it is dropped.
+    line_ignore_drag: bool,
     /// `prompt_id`: a new one for every command line, so `CmdlineChanged` compares a line only with itself.
     line_id: u64,
     /// The code after a `Ctrl+V`, and the first character of a `Ctrl+K` digraph, being typed.
@@ -1235,6 +1237,8 @@ pub struct Editor {
     /// Reads the system clipboard (an OSC 52 query, set by `main`); none in tests and on
     /// terminals the editor does not query.
     clipboard_reader: Option<Box<dyn FnMut() -> Option<String>>>,
+    /// `clipboard_didwarn`: the message of no clipboard provider was given once.
+    clip_didwarn: bool,
     /// Directory holding `grammars/` and `queries/` (`main`: `<config dir>/rim`), and the grammars loaded from it by name.
     runtime: Option<PathBuf>,
     /// The buffers read from standard input whose events wait for the init file (`open_rest`).
@@ -1660,6 +1664,7 @@ impl Editor {
             qf: quickfix::QfState::default(),
             dialog_click: None,
             line_over: false,
+            line_ignore_drag: true,
             line_id: 0,
             lit: None,
             dig_first: None,
@@ -1682,6 +1687,7 @@ impl Editor {
             shown: Default::default(),
             frame_seq: 0,
             clipboard_reader: None,
+            clip_didwarn: false,
             runtime: None,
             stdin_bufs: Vec::new(),
             start_tabs: None,
@@ -1936,6 +1942,14 @@ impl Editor {
         if !matches!(name, '+' | '*') {
             return self.regs.get(name).cloned();
         }
+        if self.clip_no_provider(false) {
+            // `get_yank_register` with `YREG_PASTE` when `get_clipboard` fails: the register last written, else the internal
+            // `"+`/`"*`.
+            return match self.regs.previous() {
+                Some(k) => self.regs.get_key(k).cloned(),
+                None => self.regs.get_key(name).cloned(),
+            };
+        }
         match self.clipboard_reader.as_mut().and_then(|read| read()) {
             Some(text) => {
                 let kind = if text.ends_with('\n') {
@@ -1953,6 +1967,37 @@ impl Editor {
                 None
             }
         }
+    }
+
+    /// `get_reg_contents`: register `name` as `getreg()`, `@r` and `:let @r .=` read it (`get_yank_register` with `YREG_PUT`:
+    /// `"+`/`"*` without a clipboard provider are empty).
+    fn reg_contents(&mut self, name: char) -> Option<Reg> {
+        if matches!(name, '+' | '*') && self.clip_no_provider(false) {
+            return None;
+        }
+        self.reg(name)
+    }
+
+    /// `set_clipboard`: rim sends `"+`/`"*` to the terminal at the next draw (`Registers::clipboard`); without a provider the
+    /// message of `adjust_clipboard_name`.
+    pub(super) fn set_clipboard(&mut self, name: Option<char>) {
+        if matches!(name, Some('+' | '*')) {
+            self.clip_no_provider(false);
+        }
+    }
+
+    /// `adjust_clipboard_name` of an explicit `"+`/`"*`: true when there is no clipboard provider (rim has none without a
+    /// terminal to ask, `eval_has_provider`), after its message (not an error, so that `:redir` goes on), given once inside
+    /// a nested `do_cmdline` (`batch_change_count`) or while redirecting.
+    pub(super) fn clip_no_provider(&mut self, quiet: bool) -> bool {
+        if self.clipboard_reader.is_some() {
+            return false;
+        }
+        if self.scripts.depth <= 1 && !quiet && (!self.clip_didwarn || !self.msgs.redirecting()) {
+            self.clip_didwarn = true;
+            self.info("clipboard: No provider. Try \":checkhealth\" or \":h clipboard\".");
+        }
+        true
     }
 
     /// Sources the init file at `path` (missing: nothing): a script like any `:source`d one, whose
@@ -3247,6 +3292,8 @@ impl Editor {
             if op == 'y' {
                 self.yank_post = Some((name, r, inclusive, visual));
             } else {
+                // `set_clipboard` of `op_delete`.
+                self.set_clipboard(name);
                 self.textyankpost(op, name, r, inclusive, visual);
             }
         }
@@ -3255,6 +3302,8 @@ impl Editor {
     /// The `TextYankPost` of a yank that `store_reg` kept back.
     pub(super) fn yank_post_fire(&mut self) {
         if let Some((name, r, inclusive, visual)) = self.yank_post.take() {
+            // `set_clipboard` of `op_yank`, after its message.
+            self.set_clipboard(name);
             self.textyankpost('y', name, r, inclusive, visual);
         }
     }
@@ -6936,6 +6985,7 @@ impl Editor {
         let (reg, post) = self.paste_source(after, n);
         let held = self.held_for_post(&reg);
         let cursend = self.put_cursend;
+        let linewise = reg.as_ref().is_some_and(|r| r.kind == RegKind::Line);
         let r = if name == Some('.') {
             // `do_put` of `.`: the insert is stuffed and run (`stuff_inserted`, `exec_stuffed`).
             self.put_dot_keys(if after { 'a' } else { 'i' }, n, cursend);
@@ -6946,6 +6996,10 @@ impl Editor {
         if cursend && let Some(end) = r {
             let end = end.min(self.buf.doc.text().len());
             (self.win.line, self.win.col) = self.pos_of(end);
+            // `PUT_CURSEND` of lines: the line after them, or the last line, at column 0.
+            if linewise {
+                self.win.col = 0;
+            }
             self.win.want_set = true;
         }
         self.put_marks_end(marks);
@@ -7087,11 +7141,15 @@ impl Editor {
         let (reg, post) = self.paste_source(after, n);
         let held = self.held_for_post(&reg);
         let cursend = self.put_cursend;
+        let linewise = reg.as_ref().is_some_and(|r| r.kind == RegKind::Line);
         if let Some(end) = self.paste_indented_reg(reg, n, after)
             && cursend
         {
             let end = end.min(self.buf.doc.text().len());
             (self.win.line, self.win.col) = self.pos_of(end);
+            if linewise {
+                self.win.col = 0;
+            }
             self.win.want_set = true;
         }
         self.put_marks_end(marks);

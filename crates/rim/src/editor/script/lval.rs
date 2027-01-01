@@ -1158,7 +1158,7 @@ impl Editor {
                     let reg = if r == '@' { '"' } else { r };
                     if let Some(mut text) = self.str_chk(tv) {
                         if opc == '.'
-                            && let Some(old) = self.reg(reg)
+                            && let Some(old) = self.reg_contents(reg)
                         {
                             text = old.text + &text;
                         }
@@ -1232,5 +1232,7 @@ impl Editor {
             text
         };
         self.regs.write(reg, Reg { text, kind });
+        // `finish_write_reg`.
+        self.set_clipboard(Some(reg));
     }
 }

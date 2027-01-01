@@ -1,0 +1,705 @@
+NVIM v0.13.0
+
+abXcdef
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 71, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+abXcdef
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    7:
+E121: Undefined variable: g:c
+n 2 1 [2, 1] 1 1 0 22 80 {'screencol': 17, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    7:
+E121: Undefined variable: g:c
+n 2 1 [2, 1] 1 1 0 22 80 {'screencol': 17, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+abXcdef
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E488: Trailing characters: X
+line    5:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+/alxpha                                                            
+
+Error in {file}:
+line    4:
+E486: Pattern not found: alxpha
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+abcz
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+    aXbcd
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+      あいXう
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 9 4 [9, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+v 9 3 [1, 1] 1 1 0 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+<X1Mouse>
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 1 6 11
+"---
+
+<X2Mouse><X2Drag><X2Release>
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1000} 1 9 4
+"---
+
+Error in {file}:
+line    3:
+E5555: API call: invalid button or action
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+<X1Mouse><X1Release><2-X1Mouse>
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 1 6 11
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpXha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['Xline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+v 2 1 [1, 1] 1 1 0 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+moved
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+7 fewer lines
+['line 1 alpha beta gamma z', 'e 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz', 'line 14 alpha beta gamma zzzzzzzzzzzzzz', 'line 15 alpha beta gamma zzzzzzzzzzzzzzz']
+n 2 1 [2, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+4 lines yanked
+line 1 alpha beta gamma z
+line 2 alpha beta gamma zz
+line 3 alpha beta gamma zzz
+line 4 v
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 7, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1000} 0 0 0
+"---
+
+['Xlpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 9, 'coladd': 0, 'screenrow': 1, 'column': 9, 'winrow': 1, 'line': 1, 'wincol': 9, 'winid': 1000} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 5, 'coladd': 0, 'screenrow': 8, 'column': 5, 'winrow': 8, 'line': 8, 'wincol': 5, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6  beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 8 [6, 8] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+5 fewer lines
+['a beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+15 fewer lines
+['pha beta gamma zzzzzzzzzzzzzzzz', 'line 17 alpha beta gamma zzzzzzzzzzzzzzzzz', 'line 18 alpha beta gamma zzzzzzzzzzzzzzzzzz', 'line 19 alpha beta gamma zzzzzzzzzzzzzzzzzzz', 'line 20 alpha beta gamma zzzzzzzzzzzzzzzzzzzz', 'line 21 alpha beta gamma zzzzzzzzzzzzzzzzzzzzz', 'line 22 alpha beta gamma zzzzzzzzzzzzzzzzzzzzzz', 'line 23 alpha beta gamma zzzzzzzzzzzzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 16, 'line': 16, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 13 [6, 13] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'QQ', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz']
+n 7 1 [7, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 8, 'screenrow': 6, 'column': 3, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzzQQ', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 32 [6, 32] 1 1 0 22 80 {'screencol': 71, 'coladd': 38, 'screenrow': 6, 'column': 33, 'winrow': 6, 'line': 6, 'wincol': 71, 'winid': 1000} 0 0 0
+"---
+
+['line 58 alpha beta gamma zzzzzzzz', 'line 59 alpha beta gamma zzzzzzzzz', 'line 60 alpha beta gamma zzzzzzzzzz']
+n 60 1 [60, 1] 1 39 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 23, 'column': 0, 'winrow': 23, 'line': 0, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+57 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'QQ']
+n 4 1 [4, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 1, 'screenrow': 11, 'column': 3, 'winrow': 11, 'line': 4, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+57 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'linQQe 3 alpha beta gamma zzz']
+n 3 6 [3, 6] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 11, 'column': 4, 'winrow': 11, 'line': 3, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+57 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'lin 3 alpha beta gamma zzz']
+n 3 4 [3, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 11, 'column': 4, 'winrow': 11, 'line': 3, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQQQQQha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 17 [6, 17] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQha beta gamma zzzzzz', 'line 7 alphaQQ beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 7 14 [7, 14] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['QQXline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 3 [1, 3] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['QQ', 'Xline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz']
+n 2 1 [2, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['QQXline 1 alpha beta gamma z', 'liQQXne 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 2 5 [2, 5] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQXha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 13 [6, 13] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['QQXe 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 3 [1, 3] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 6 [6, 6] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 10 [6, 10] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpX gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 17, 'coladd': 0, 'screenrow': 6, 'column': 17, 'winrow': 6, 'line': 6, 'wincol': 17, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 X beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 8 [6, 8] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'Xline 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz']
+n 6 1 [6, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 21 [6, 21] 1 1 0 22 80 {'screencol': 21, 'coladd': 0, 'screenrow': 6, 'column': 21, 'winrow': 6, 'line': 6, 'wincol': 21, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 9 4 [9, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+s 9 4 [6, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+3 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'linX 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz']
+n 6 4 [6, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['Xline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+v 2 1 [1, 1] 1 1 0 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+moved
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+<LeftMouse>
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 1 6 11
+"---
+
+Error in {file}:
+line    5:
+E353: Nothing in register .
+['fooline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alplha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 12 [6, 12] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E73: Tag stack empty
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+abXcdef
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 71, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+abXcdef
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    8:
+E121: Undefined variable: g:c
+n 2 1 [2, 1] 1 1 0 11 80 {'screencol': 17, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    8:
+E121: Undefined variable: g:c
+n 2 1 [2, 1] 1 1 0 11 80 {'screencol': 17, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+abXcdef
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E488: Trailing characters: X
+line    6:
+E121: Undefined variable: g:c
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+/alxpha                                                            
+
+Error in {file}:
+line    5:
+E486: Pattern not found: alxpha
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+abcz
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+    aXbcd
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+      あいXう
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 9 4 [9, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 10 11 [10, 11] 1 5 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 10, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+v 9 3 [1, 1] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+<X1Mouse>
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 1 6 11
+"---
+
+<X2Mouse><X2Drag><X2Release>
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1001} 1 9 4
+"---
+
+Error in {file}:
+line    4:
+E5555: API call: invalid button or action
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+<X1Mouse><X1Release><2-X1Mouse>
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 1 6 11
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpXha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['Xline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+v 2 1 [1, 1] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+moved
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+7 fewer lines
+['line 1 alpha beta gamma z', 'e 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz', 'line 14 alpha beta gamma zzzzzzzzzzzzzz', 'line 15 alpha beta gamma zzzzzzzzzzzzzzz']
+n 2 1 [2, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+4 lines yanked
+line 1 alpha beta gamma z
+line 2 alpha beta gamma zz
+line 3 alpha beta gamma zzz
+line 4 v
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 7, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+['Xlpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 9, 'coladd': 0, 'screenrow': 1, 'column': 9, 'winrow': 1, 'line': 1, 'wincol': 9, 'winid': 1001} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 5, 'coladd': 0, 'screenrow': 8, 'column': 5, 'winrow': 8, 'line': 8, 'wincol': 5, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6  beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 8 [6, 8] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+5 fewer lines
+['ha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+5 fewer lines
+['a beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz', 'line 12 alpha beta gamma zzzzzzzzzzzz', 'line 13 alpha beta gamma zzzzzzzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 4 11 [4, 11] 2 1 0 10 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 4, 'line': 4, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 13 [6, 13] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'QQ', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz']
+n 7 1 [7, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 8, 'screenrow': 6, 'column': 3, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzzQQ', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 32 [6, 32] 1 1 0 11 80 {'screencol': 71, 'coladd': 38, 'screenrow': 6, 'column': 33, 'winrow': 6, 'line': 6, 'wincol': 71, 'winid': 1001} 0 0 0
+"---
+
+['line 58 alpha beta gamma zzzzzzzz', 'line 59 alpha beta gamma zzzzzzzzz', 'line 60 alpha beta gamma zzzzzzzzzz']
+n 60 1 [60, 1] 1 50 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 23, 'column': 0, 'winrow': 11, 'line': 0, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+57 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'QQ']
+n 4 1 [4, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 1, 'screenrow': 11, 'column': 3, 'winrow': 11, 'line': 4, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+57 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'linQQe 3 alpha beta gamma zzz']
+n 3 6 [3, 6] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 11, 'column': 4, 'winrow': 11, 'line': 3, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+57 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'lin 3 alpha beta gamma zzz']
+n 3 4 [3, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 11, 'column': 4, 'winrow': 11, 'line': 3, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQQQQQha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 17 [6, 17] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQha beta gamma zzzzzz', 'line 7 alphaQQ beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 7 14 [7, 14] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['QQXline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 3 [1, 3] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['QQ', 'Xline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz']
+n 2 1 [2, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['QQXline 1 alpha beta gamma z', 'liQQXne 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 2 5 [2, 5] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpQQXha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 13 [6, 13] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['QQXe 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 3 [1, 3] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 6 [6, 6] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 10 [6, 10] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpX gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 17, 'coladd': 0, 'screenrow': 6, 'column': 17, 'winrow': 6, 'line': 6, 'wincol': 17, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 X beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 8 [6, 8] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'Xline 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz', 'line 9 alpha beta gamma zzzzzzzzz']
+n 6 1 [6, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 21 [6, 21] 1 1 0 11 80 {'screencol': 21, 'coladd': 0, 'screenrow': 6, 'column': 21, 'winrow': 6, 'line': 6, 'wincol': 21, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 9 4 [9, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+s 9 4 [6, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+3 fewer lines
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'linX 9 alpha beta gamma zzzzzzzzz', 'line 10 alpha beta gamma zzzzzzzzzz', 'line 11 alpha beta gamma zzzzzzzzzzz']
+n 6 4 [6, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 9, 'column': 4, 'winrow': 9, 'line': 9, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['Xline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+v 2 1 [1, 1] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+moved
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+<LeftMouse>
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 1 6 11
+"---
+
+Error in {file}:
+line    6:
+E353: Nothing in register .
+['fooline 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alplha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 12 [6, 12] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+Error in {file}:
+line    5:
+E73: Tag stack empty
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0

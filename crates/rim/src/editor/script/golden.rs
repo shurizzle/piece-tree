@@ -407,6 +407,8 @@ const KNOWN: &[(&str, &[usize])] = &[
     ("mousekeys", &[]),
     ("mousekeys2", &[]),
     ("mousekeys3", &[]),
+    // `d<2-LeftMouse>`: the word Visual area of a double click under an operator (`do_mouse` multi-click with `oap`) is not ported.
+    ("mousekeys4", &[]),
     ("textput", &[]),
     ("reindent", &[]),
     ("cindent", &[]),
@@ -4809,6 +4811,16 @@ fn mousekeys3_cases_match_neovim() {
         "mousekeys3",
         include_str!("cases/mousekeys3.vim"),
         include_str!("cases/mousekeys3.golden"),
+    );
+}
+
+#[cfg_attr(miri, ignore = "reads and writes files; safe editor logic")]
+#[test]
+fn mousekeys4_cases_match_neovim() {
+    run(
+        "mousekeys4",
+        include_str!("cases/mousekeys4.vim"),
+        include_str!("cases/mousekeys4.golden"),
     );
 }
 

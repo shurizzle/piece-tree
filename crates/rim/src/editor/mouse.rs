@@ -7,6 +7,7 @@ use crate::keys::{MouseButton, MouseEvent, MouseEventKind};
 
 use super::script::value::Value;
 
+use super::parse::{Parse, parse};
 use super::{Editor, Mode, Pos, VKind, graphemes, windows::Rect};
 
 /// The state of `check_multiclick` (`orig_num_clicks`, `orig_mouse_code`, `orig_mouse_row`/`_col`, `orig_mouse_time`).
@@ -33,6 +34,11 @@ pub(super) enum Drag {
     /// Moving the status row of a window (its height), or the bar to the right of it (its width).
     Height(usize),
     Width(usize),
+    /// `X1Mouse`/`X2Mouse` held down in a window: its drags and release move the cursor there (`MOUSE_FOCUS`).
+    Jump {
+        id: usize,
+        rect: Rect,
+    },
 }
 
 /// `nvim_input_mouse({button}, {action}, {modifier}, {grid}, {row}, {col})`: the pointer is at the cell now (`getmousepos()`),
@@ -70,7 +76,37 @@ pub(in crate::editor) fn f_nvim_input_mouse(e: &mut Editor, a: &[Value]) -> Valu
             _ => return err(e, "invalid modifier"),
         }
     }
-    // shortcut: the single grid only, and no x1/x2 buttons; upgrade when a UI or a script sends them.
+    // shortcut: `grid` is ignored (the screen is grid 1 and rim has no `ui-multigrid`), upgrade with a multigrid UI.
+    // `X1Mouse`, `X2Mouse` have no event kind: their key, with its clicks (`check_multiclick`), goes to the typeahead.
+    let x = match button.as_str() {
+        "x1" => Some(9),
+        "x2" => Some(12),
+        _ => None,
+    };
+    if let Some(x) = x {
+        let Some(off) = ["press", "drag", "release"]
+            .iter()
+            .position(|&a| a == action)
+        else {
+            return err(e, "invalid button or action");
+        };
+        let (Ok(c), Ok(r)) = (u16::try_from(*col), u16::try_from(*row)) else {
+            return Value::None;
+        };
+        e.mouse_cell = (usize::from(c), usize::from(r));
+        let code = crate::keys::KeyCode::Function(super::getchar::MOUSE_KEY + x + off as u8);
+        let Some(n) = e.multiclick(code, (c, r), Instant::now()) else {
+            return Value::None;
+        };
+        let code = crate::keys::KeyCode::Function(
+            super::getchar::MOUSE_KEY + x + off as u8 + 16 * (n - 1),
+        );
+        e.pending_input
+            .push_back(crate::input::InEvent::Key(crate::keys::KeyEvent::new(
+                code, mods,
+            )));
+        return Value::None;
+    }
     let kind = match (button.as_str(), action.as_str()) {
         ("left", "press") => Some(MouseEventKind::Down(MouseButton::Left)),
         ("left", "drag") => Some(MouseEventKind::Drag(MouseButton::Left)),
@@ -366,20 +402,69 @@ impl Editor {
         if self.insert_pending.is_some() && matches!(self.mode, Mode::Insert) {
             return false;
         }
+        // `getcmdline` takes the key itself, whatever 'mouse' says (a terminal reports no mouse in a mode it leaves out: `setmouse`).
+        // (The wheel over the completion menu moves its selection: `cmdline_mousescroll`, in `mouse_scroll`.)
+        let menu_wheel = kind.is_some_and(is_scroll) && self.wild.as_ref().is_some_and(|w| w.menu);
+        if self.cmdline_type().is_some() && self.line_pending.is_none() && !menu_wheel {
+            if let Some((ev, _)) = self.mouse_in.take() {
+                if !self.mouse_allows('c') {
+                    return true;
+                }
+                let (x, y) = (usize::from(ev.column), usize::from(ev.row));
+                self.mouse_cell = (x, y);
+                // A click on an item of the completion menu takes it.
+                if ev.kind == MouseEventKind::Down(MouseButton::Left)
+                    && self.wild.as_ref().is_some_and(|w| w.menu)
+                {
+                    self.mouse_menu(x, y);
+                    return true;
+                }
+            }
+            let (button, press) = match kind {
+                Some(MouseEventKind::Down(b)) => (Some(b), 0),
+                Some(MouseEventKind::Drag(b)) => (Some(b), 1),
+                Some(MouseEventKind::Up(b)) => (Some(b), 2),
+                _ => (None, 0),
+            };
+            let button = button.map(|b| match b {
+                MouseButton::Left => 0,
+                MouseButton::Middle => 1,
+                MouseButton::Right => 2,
+            });
+            self.cmdline_mouse(button, press);
+            return true;
+        }
         // `nv_g_cmd`: `g<LeftMouse>` is a click and `CTRL-]`, `g` and any other button is the button with Ctrl.
         let mut modifiers = modifiers;
         let mut ctrl_g = false;
+        let mut visual_op = None;
         if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && !self.pending.is_empty() {
             let p = super::parse::strip_counts(&self.npending());
             let rest = match p.strip_prefix('"') {
                 Some(r) => r.chars().skip(1).collect::<String>(),
                 None => p.clone(),
             };
+            if super::parse::op_pending(&self.npending()) {
+                // `do_mouse` with `oap` and a multiple click: the Visual area of the click (a word, a block, lines) is what the
+                // operator then works on (`do_pending_operator` with `VIsual_active`); a click into another window drops it.
+                if clicks > 1
+                    && modifiers.is_empty()
+                    && kind == Some(MouseEventKind::Down(MouseButton::Left))
+                {
+                    visual_op = Some((p.clone(), self.win.id));
+                    self.pending.clear();
+                } else if self.mouse_op(key, kind, clicks) {
+                    return true;
+                }
+            }
             if rest == "g" && kind.is_some_and(|k| !is_scroll(k)) {
                 self.pending.clear();
                 modifiers |= crate::keys::KeyModifiers::CONTROL;
                 ctrl_g = true;
-            } else if !rest.is_empty() && rest != "g" && !super::parse::op_pending(&self.npending())
+            } else if !self.pending.is_empty()
+                && !rest.is_empty()
+                && rest != "g"
+                && !super::parse::op_pending(&self.npending())
             {
                 // `normal_get_additional_char`: the char a command waits for (`f`, `r`, `m`, `'`, `q`, `@`, `z`, `CTRL-W`...) is the
                 // mouse key, which none of them takes: `clearopbeep`. An operator takes it as a motion, a count or register as a
@@ -396,6 +481,14 @@ impl Editor {
                 }
                 return true;
             }
+        }
+        // `X1Mouse`, `X2Mouse`: `jump_to_mouse` and nothing else (`do_mouse`).
+        if let Some(press) = x_button(key) {
+            if let Some((ev, _)) = self.mouse_in.take() {
+                self.mouse_cell = (usize::from(ev.column), usize::from(ev.row));
+            }
+            self.mouse_x(press);
+            return true;
         }
         let Some((ev, got)) = self.mouse_in.take() else {
             // A key given by a command (`feedkeys()`, `:normal`, a second key of a mapping) acts at the last place (`mouse_row`,
@@ -418,6 +511,7 @@ impl Editor {
                 self.mouse_event(ev, clicks);
             }
             self.mouse_cell = cell;
+            self.mouse_visual_op(visual_op);
             return true;
         };
         let ev = match kind {
@@ -435,6 +529,136 @@ impl Editor {
             return true;
         }
         self.mouse_event(ev, clicks);
+        self.mouse_visual_op(visual_op);
+        true
+    }
+
+    /// The operator a multiple click was the motion of, on the Visual area the click made in the window of the operator.
+    fn mouse_visual_op(&mut self, op: Option<(String, usize)>) {
+        if let Some((keys, id)) = op
+            && id == self.win.id
+            && matches!(self.mode, Mode::Visual(_))
+        {
+            for c in keys.chars() {
+                self.key_exec(super::parse::char_key(c));
+            }
+        }
+    }
+
+    /// A press of `X1Mouse` or `X2Mouse` (`press` 0) moves the cursor where the mouse is, into that window; their drags and release
+    /// (`press` 1, 2) move it in the window of the press (`MOUSE_FOCUS|MOUSE_DID_MOVE`). No Visual mode starts or ends.
+    fn mouse_x(&mut self, press: u8) {
+        if !matches!(self.mode, Mode::Normal | Mode::Visual(_) | Mode::Insert) {
+            return;
+        }
+        self.vis_void = true;
+        let (x, y) = self.mouse_place();
+        let (id, rect) = if press == 0 {
+            let Some((id, r, Part::Text)) = self.locate(x, y) else {
+                self.drag = None;
+                return;
+            };
+            if id != self.win.id {
+                self.win_enter(id);
+                self.enforce_win_size();
+            }
+            let above = self.above_of(id) as usize;
+            let rect = Rect {
+                y: r.y + above,
+                h: self.text_rows(id, r).max(1),
+                ..r
+            };
+            self.drag = Some(Drag::Jump { id, rect });
+            (id, rect)
+        } else {
+            match self.drag {
+                Some(Drag::Jump { id, rect }) if id == self.win.id => (id, rect),
+                _ => return,
+            }
+        };
+        if press == 2 {
+            self.drag = None;
+        }
+        let _ = id;
+        let cy = y.clamp(rect.y, rect.y + rect.h - 1);
+        let (line, col) = self.pos_at(x.saturating_sub(rect.x), cy - rect.y);
+        (self.win.line, self.win.col, self.win.want_set) = (line, col, true);
+        self.mouse_want(x.max(rect.x), cy);
+        if self.mode == Mode::Insert {
+            self.win.col = col.min(self.line_chars(line));
+        } else {
+            self.clamp_normal();
+        }
+    }
+
+    /// A mouse key as the motion of an operator (`d<LeftMouse>`, `do_mouse` with `oap`): a click in the window is an exclusive
+    /// charwise motion to the cell (inclusive past the end of the line: `jump_to_mouse`), the middle button is `clearopbeep`, a click
+    /// in another window drops the operator and goes on as a plain click. False for the keys that go on as they are.
+    fn mouse_op(
+        &mut self,
+        key: crate::keys::KeyEvent,
+        kind: Option<MouseEventKind>,
+        clicks: usize,
+    ) -> bool {
+        let press = match kind {
+            Some(MouseEventKind::Down(b)) => Some(b),
+            None => x_button(key).filter(|&p| p == 0).map(|_| MouseButton::Left),
+            _ => None,
+        };
+        let Some(button) = press else {
+            return false;
+        };
+        if !key.modifiers.is_empty() || clicks > 1 {
+            return false;
+        }
+        if button == MouseButton::Middle {
+            self.pending.clear();
+            self.beep_flush();
+            return true;
+        }
+        let (x, y) = self.mouse_place();
+        let Some((id, r, Part::Text)) = self.locate(x, y) else {
+            return false;
+        };
+        if id != self.win.id {
+            // `clearop`: the click goes to the other window.
+            self.pending.clear();
+            return false;
+        }
+        let Parse::Cmd(cmd) = parse(&format!("{}l", self.npending())) else {
+            return false;
+        };
+        let Some(op) = cmd.op else {
+            return false;
+        };
+        self.pending.clear();
+        let above = self.above_of(id) as usize;
+        let text_y = y as isize - (r.y + above) as isize;
+        let (line, col) = self.pos_at_row(x.saturating_sub(r.x), text_y);
+        let len = self.line_chars(line);
+        let past = col >= len;
+        let to = (line, if past { len.saturating_sub(1) } else { col });
+        let from = (self.win.line, self.win.col);
+        let kind = if past {
+            super::Kind::Inclusive
+        } else {
+            super::Kind::Exclusive
+        };
+        self.cur_reg = cmd.reg;
+        if cmd.force == Some('\x16') {
+            self.force_block(op, from, to, cmd.count.unwrap_or(1), !past, false);
+            self.end_command();
+            return true;
+        }
+        let kind = Self::forced_kind(cmd.force, kind);
+        let (from, to, kind) = if kind == super::Kind::Exclusive {
+            self.exclusive_rule(from, to, kind)
+        } else {
+            (from, to, kind)
+        };
+        let kind = self.delete_rule(op, from, to, kind);
+        self.operate_pending(op, from, to, kind);
+        self.end_command();
         true
     }
 
@@ -495,6 +719,8 @@ impl Editor {
             // Shift-click searches for the word under the pointer (`*`).
             // Ctrl-click jumps to the tag under the pointer (`Ctrl+]`), Ctrl-right-click pops the tag stack (`Ctrl+T`); with Ctrl nothing
             // else works (a drag, a release, another button).
+            // shortcut: Ctrl-click is `Ctrl+]` as before 0.13, whose `do_mouse` toggles a cursor there (`mc_toggle`); upgrade when rim
+            // has multicursor.
             MouseEventKind::Down(MouseButton::Left)
                 if mods.contains(crate::keys::KeyModifiers::CONTROL) =>
             {
@@ -657,7 +883,6 @@ impl Editor {
             return;
         }
         match self.mode {
-            Mode::Command(_) if self.mouse_allows('c') => return self.mouse_menu_or_line(x, y),
             Mode::Normal | Mode::Visual(_) | Mode::Insert => {}
             _ => return,
         }
@@ -1549,19 +1774,56 @@ impl Editor {
         }
     }
 
-    /// The middle button: the unnamed register is put before the pointer (after it past the end of the line), the cursor after the text.
+    /// The middle button (`do_mouse`): the register of the command (`*` when there is a clipboard, `eval_has_provider`, else the
+    /// unnamed one) is put before the pointer (after it past the end of the line, or past the last line for a linewise one), `count`
+    /// times, the cursor after the text; `.` repeats it as `P`/`p`. In Visual mode the area is yanked first, in Select mode the
+    /// clipboard replaces it; in Insert mode the register is put at the cursor (`CTRL-R CTRL-O`), in Replace mode a charwise one is
+    /// typed over the text (`insert_reg`).
     fn mouse_middle(&mut self, x: usize, y: usize) {
-        if !self.mouse_allows(if matches!(self.mode, Mode::Visual(_)) {
-            'v'
-        } else {
-            'n'
-        }) {
+        let flag = match self.mode {
+            Mode::Visual(_) => 'v',
+            Mode::Insert => 'i',
+            _ => 'n',
+        };
+        if !self.mouse_allows(flag) {
             return;
         }
-        // In Visual mode the area is yanked, and the click goes on in Normal mode (`stuffcharReadbuff('y')`, then the click again).
-        if matches!(self.mode, Mode::Visual(_)) {
-            self.key_exec(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char('y')));
+        let (reg, count) = match parse(&format!("{}l", self.npending())) {
+            Parse::Cmd(c) => (c.reg, c.count.unwrap_or(1)),
+            _ => (None, 1),
+        };
+        self.pending.clear();
+        let run = |ed: &mut Self, keys: &[char]| {
+            for &c in keys {
+                ed.key_exec(super::parse::char_key(c));
+            }
+        };
+        let clip = self.clipboard_reader.is_some().then_some('*');
+        if self.mode == Mode::Insert {
+            let r = clip.unwrap_or('"');
+            let charwise = self.reg(r).is_none_or(|g| g.kind != super::RegKind::Line);
+            let how = if self.replacing.is_some() && charwise {
+                '\x12'
+            } else {
+                '\x0f'
+            };
+            return run(self, &['\x12', how, r]);
         }
+        // In Visual mode the area is yanked, and the click goes on in Normal mode (`stuffcharReadbuff('y')`, then the click again);
+        // in Select mode the clipboard replaces the area (`CTRL-G`, `"+p`).
+        let reg = if matches!(self.mode, Mode::Visual(_)) {
+            if self.select {
+                return run(self, &['\x07', '"', '+', 'p']);
+            }
+            if let Some(r) = reg {
+                run(self, &['"', r]);
+            }
+            run(self, &['y']);
+            (None, 1)
+        } else {
+            (reg, count)
+        };
+        let (reg, count) = reg;
         if self.mode != Mode::Normal || !self.mouse_allows('n') {
             return;
         }
@@ -1570,15 +1832,53 @@ impl Editor {
         };
         let len = self.line_chars(line);
         let past_eol = col >= len && len > 0;
+        let past_bottom = self.mouse_past_bottom(x, y, line);
         (self.win.line, self.win.col, self.win.want_set) =
             (line, col.min(len.saturating_sub(1)), true);
         self.mouse_want(x, y);
-        // The middle button puts the selection register (`*`), which the clipboard holds.
-        self.cur_reg = Some('*');
-        self.put_cursend = true;
-        self.paste(past_eol, 1);
-        self.cur_reg = None;
-        self.put_cursend = false;
+        let reg = reg.or(clip);
+        let linewise = self
+            .reg(match reg {
+                Some('.' | '%' | '#' | ':' | '/') => '0',
+                r => r.unwrap_or('"'),
+            })
+            .is_some_and(|g| g.kind == super::RegKind::Line);
+        let after = if linewise { past_bottom } else { past_eol };
+        // `get_yank_register` of a register that is no yank register (`.`, `%`, `:`...): register 0, whose emptiness is reported
+        // with the name given.
+        let special = reg.filter(|c| matches!(c, '.' | '%' | '#' | ':' | '/'));
+        if let Some(c) = special
+            && self.reg('0').is_none_or(|g| g.text.is_empty())
+        {
+            self.error(format!("E353: Nothing in register {c}"));
+        } else {
+            self.cur_reg = if special.is_some() { Some('0') } else { reg };
+            self.put_cursend = true;
+            self.paste(after, count);
+            self.cur_reg = None;
+            self.put_cursend = false;
+            self.clamp_normal();
+        }
+        // `prep_redo`: `.` is `"{reg}{count}P` (or `p`).
+        let mut tail: Vec<crate::keys::KeyEvent> = Vec::new();
+        if let Some(r) = reg {
+            tail.extend(['"', r].map(super::parse::char_key));
+        }
+        tail.push(super::parse::char_key(if after { 'p' } else { 'P' }));
+        self.last_change = Some(super::LastChange {
+            vis: None,
+            count: Some(count),
+            cmd: String::new(),
+            tail,
+        });
+    }
+
+    /// `mouse_past_bottom` of `jump_to_mouse`: the cell is below the last line of the buffer in the window.
+    fn mouse_past_bottom(&self, x: usize, y: usize, line: usize) -> bool {
+        line + 1 == self.line_count()
+            && y > 0
+            && self.mouse_text_pos(0, y) == self.mouse_text_pos(0, y - 1)
+            && self.mouse_text_pos(x, y).is_some()
     }
 
     /// Shift-click: the word under the pointer is searched for (`*`, `#`).
@@ -1887,8 +2187,8 @@ impl Editor {
         self.wheel_key(n + if fast { 4 } else { 0 });
     }
 
-    /// A click in command-line mode: on a menu item it completes with it, in the line it puts the cursor there.
-    fn mouse_menu_or_line(&mut self, x: usize, y: usize) {
+    /// A click on an item of the completion menu of the command line completes with it.
+    fn mouse_menu(&mut self, x: usize, y: usize) {
         if self.wild.as_ref().is_some_and(|w| w.menu)
             && let Some(&(_, _, _, idx)) = self
                 .menu_hit
@@ -1900,22 +2200,6 @@ impl Editor {
             }
             self.wild_apply();
             self.wild = None;
-            return;
-        }
-        // The cursor goes where it was clicked, in the line (its first row when it wraps).
-        if y >= self.screen.h {
-            self.wild = None;
-            let line = self.line_buf().clone();
-            let (mut at, mut cell) = (0, 1);
-            for g in graphemes::iter(&line) {
-                let w = graphemes::width(g, 1);
-                if cell + w > x {
-                    break;
-                }
-                cell += w;
-                at += g.len();
-            }
-            self.line_pos = at;
         }
     }
 }
@@ -2089,6 +2373,15 @@ fn mouse_key(ev: MouseEvent, clicks: u8) -> crate::keys::KeyEvent {
         KeyCode::Function(MOUSE_KEY + n),
         ev.modifiers & (M::SHIFT | M::CONTROL | M::ALT | M::META),
     )
+}
+
+/// `X1Mouse`, `X2Mouse` and their drags and releases: 0 for a press, 1 a drag, 2 a release.
+fn x_button(key: crate::keys::KeyEvent) -> Option<u8> {
+    let crate::keys::KeyCode::Function(n) = key.code else {
+        return None;
+    };
+    let n = n.checked_sub(super::getchar::MOUSE_KEY)?;
+    (n < 64 && (9..15).contains(&(n % 16))).then(|| (n % 16 - 9) % 3)
 }
 
 /// The event kind, modifiers and clicks of a mouse key; `None` for a kind with no event (`X1Mouse`...).

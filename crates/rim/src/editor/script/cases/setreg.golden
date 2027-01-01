@@ -4243,3 +4243,44 @@ Error in {file}:
 line    6:
 E354: Invalid register name: '%'
 E354: Invalid register name: '%' one two three
+"---
+
+  V V  
+['one', 'two', 'one']
+"---
+
+['', '', []]
+Error in {file}:
+line    3:
+E353: Nothing in register +
+[''] E353: Nothing in register +
+"---
+
+0
+['oxyzne', 'two']
+Error in {file}:
+line    7:
+E353: Nothing in register *
+['oxyzne', 'two'] E353: Nothing in register *
+"---
+
+['done', 'two']
+"---
+
+['one', 'two', 'one', 'one']
+"---
+
+Type Name Content
+  l  "*   two^J
+  l  "+   one^J
+Type Name Content
+  l  ""   two^J
+  l  "*   two^J
+  l  "+   one^J
+"---
+
+ ['one', 'one', 'two']
+"---
+
+['one', 'three']  
+['one', 'two three']

@@ -685,7 +685,7 @@ impl Editor {
                             }
                             _ => name
                                 .map(|c| if c == '@' { '"' } else { c })
-                                .and_then(|c| self.reg(c))
+                                .and_then(|c| self.reg_contents(c))
                                 .map_or_else(String::new, |r| r.text),
                         }
                         .into(),

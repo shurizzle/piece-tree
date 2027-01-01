@@ -6337,7 +6337,7 @@ pub(super) fn f_getreg(e: &mut Editor, a: &[Value]) -> Value {
             (t, false) => Value::Str(t.unwrap_or_default().into()),
         };
     }
-    let reg = e.reg(regname);
+    let reg = e.reg_contents(regname);
     if return_list {
         let Some(r) = reg else {
             return Value::list(Vec::new());

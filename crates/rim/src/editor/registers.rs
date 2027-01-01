@@ -75,10 +75,8 @@ pub(super) type Lines = (Vec<String>, RegKind);
 pub(super) type RedirQueue = std::rc::Rc<std::cell::RefCell<Vec<(char, String)>>>;
 
 fn key(name: char) -> char {
-    match name {
-        '*' => '+',
-        c => c.to_ascii_lowercase(),
-    }
+    // `"*` and `"+` are two registers (`STAR_REGISTER`, `PLUS_REGISTER`) as Neovim keeps them without a clipboard provider.
+    name.to_ascii_lowercase()
 }
 
 impl Registers {
