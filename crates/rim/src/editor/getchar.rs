@@ -105,7 +105,10 @@ pub(super) fn mkey_char(k: MKey) -> Option<char> {
         };
     }
     let i = CODES.binary_search(&k.code).ok()?;
-    char::from_u32(SPECIAL_BASE + u32::try_from(i).ok()? * 16 + mods4(k.mods))
+    // The clicks of a mouse key (`MOD_MASK_2CLICK`...) go above the four modifiers.
+    char::from_u32(
+        SPECIAL_BASE + u32::try_from(i).ok()? * 64 + mods4(k.mods) + (k.mods >> 5 & 3) * 16,
+    )
 }
 
 /// The chars `parse.rs` has had for keys from the start: the cursor keys of a register, the wheel, `Ctrl+Home` and `Ctrl+End`.
@@ -128,11 +131,11 @@ pub(super) fn char_mkey(c: char) -> Option<MKey> {
             mods: unmods4(n / 256),
         });
     }
-    if (SPECIAL_BASE..SPECIAL_BASE + 16 * CODES.len() as u32).contains(&u) {
+    if (SPECIAL_BASE..SPECIAL_BASE + 64 * CODES.len() as u32).contains(&u) {
         let n = u - SPECIAL_BASE;
         return Some(MKey {
-            code: *CODES.get(usize::try_from(n / 16).ok()?)?,
-            mods: unmods4(n % 16),
+            code: *CODES.get(usize::try_from(n / 64).ok()?)?,
+            mods: unmods4(n % 16) | (n % 64 / 16) << 5,
         });
     }
     None
@@ -142,10 +145,17 @@ pub(super) fn char_mkey(c: char) -> Option<MKey> {
 /// there are some.
 pub(super) fn key_bytes(k: MKey) -> Vec<u8> {
     let mut v = Vec::new();
-    let m = [(SHIFT, 0x02u8), (CTRL, 0x04), (ALT, 0x08), (0x80, 0x80)]
-        .iter()
-        .filter(|(b, _)| k.mods & b != 0)
-        .fold(0, |a, (_, x)| a | x);
+    let m = [
+        (SHIFT, 0x02u8),
+        (CTRL, 0x04),
+        (ALT, 0x08),
+        (0x20, 0x20),
+        (0x40, 0x40),
+        (0x80, 0x80),
+    ]
+    .iter()
+    .filter(|(b, _)| k.mods & b != 0)
+    .fold(0, |a, (_, x)| a | x);
     if m != 0 {
         v.extend([0x80, 0xfc, m]);
     }

@@ -2961,8 +2961,8 @@ impl Editor {
         }
     }
 
-    /// The wheel key number `n` (`parse::WHEEL_KEY`) typed in Normal, Visual or Insert mode: the mouse is where Neovim starts with it
-    /// (row 0, column 0), so the window at the top left scrolls.
+    /// The wheel key number `n` (`parse::WHEEL_KEY`) in Normal, Visual or Insert mode: the window at the last place of the mouse
+    /// scrolls (`nv_mousescroll`, `ins_mousescroll`: `mouse_find_win_inner`; none there, nothing does).
     pub(super) fn wheel_key(&mut self, n: u8) {
         use crate::keys::MouseEventKind as K;
         if !matches!(
@@ -2972,7 +2972,8 @@ impl Editor {
             return;
         }
         let kind = [K::ScrollUp, K::ScrollDown, K::ScrollLeft, K::ScrollRight][usize::from(n % 4)];
-        let Some(&id) = self.window_ids().first() else {
+        let (x, y) = self.mouse_place();
+        let Some((id, _, _)) = self.locate(x, y) else {
             return;
         };
         // `insert_check`: before a key Insert mode flags the column wanted for a new update and, with no repeat pending, takes it.

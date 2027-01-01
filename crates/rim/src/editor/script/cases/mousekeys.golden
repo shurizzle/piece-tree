@@ -1,0 +1,485 @@
+NVIM v0.13.0
+
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 8 4 [8, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 8, 'column': 4, 'winrow': 8, 'line': 8, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 4, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 5 9 [5, 9] 1 1 0 22 80 {'screencol': 9, 'coladd': 0, 'screenrow': 5, 'column': 9, 'winrow': 5, 'line': 5, 'wincol': 9, 'winid': 1000} 0 0 0
+"---
+
+v 10 13 [3, 5] 1 1 0 22 80 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 13, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1000} 0 0 0
+"---
+
+v 7 2 [3, 5] 1 1 0 22 80 {'screencol': 2, 'coladd': 0, 'screenrow': 7, 'column': 2, 'winrow': 7, 'line': 7, 'wincol': 2, 'winid': 1000} 0 0 0
+"---
+
+n 4 7 [4, 7] 1 1 0 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 7, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1000} 0 0 0
+"---
+
+v 4 17 [4, 14] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+V 4 15 [4, 15] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+^V 4 15 [4, 15] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+v 9 10 [3, 3] 1 1 0 22 80 {'screencol': 10, 'coladd': 0, 'screenrow': 9, 'column': 10, 'winrow': 9, 'line': 9, 'wincol': 10, 'winid': 1000} 0 0 0
+"---
+
+v 6 8 [1, 1] 1 1 0 22 80 {'screencol': 8, 'coladd': 0, 'screenrow': 6, 'column': 8, 'winrow': 6, 'line': 6, 'wincol': 8, 'winid': 1000} 0 0 0
+"---
+
+/\<beta\>                                                          
+
+/\<beta\>                                                    [6/60]
+n 6 14 [6, 14] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 5, 'column': 15, 'winrow': 5, 'line': 5, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+?\<beta\>                                                          
+
+?\<beta\>                                                    [9/60]
+n 9 14 [9, 14] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 10, 'column': 15, 'winrow': 10, 'line': 10, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 16, 'line': 19, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 30 1 [30, 1] 1 27 0 22 80 {'screencol': 2, 'coladd': 0, 'screenrow': 2, 'column': 2, 'winrow': 2, 'line': 28, 'wincol': 2, 'winid': 1000} 0 0 0
+"---
+
+n 1 7 [1, 7] 1 1 6 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 10, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 21 1 [21, 1] 1 21 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 4, 'winrow': 4, 'line': 24, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 7 1 [7, 1] 1 7 0 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 15, 'column': 3, 'winrow': 15, 'line': 21, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6X alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 7 [6, 7] 1 1 0 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 7, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1000} 0 0 0
+"---
+
+n 4 26 [4, 26] 1 4 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column': 1, 'winrow': 3, 'line': 6, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 9 3 [9, 3] 1 1 0 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+n 7 10 [7, 10] 1 1 0 22 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1000} 0 0 0
+"---
+
+n 11 1 [11, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 11, 'column': 1, 'winrow': 11, 'line': 11, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 22 80 {'screencol': 21, 'coladd': 0, 'screenrow': 14, 'column': 21, 'winrow': 14, 'line': 17, 'wincol': 21, 'winid': 1000} 0 0 0
+"---
+
+v 6 6 [2, 2] 1 1 0 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 6, 'column': 6, 'winrow': 6, 'line': 6, 'wincol': 6, 'winid': 1000} 0 0 0
+"---
+
+v 8 6 [12, 6] 1 1 0 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 8, 'column': 6, 'winrow': 8, 'line': 8, 'wincol': 6, 'winid': 1000} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 5 5 [5, 5] 1 1 0 22 80 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 5, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1000} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 8 4 [8, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 8, 'column': 4, 'winrow': 8, 'line': 8, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 4, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 5 9 [5, 9] 1 1 0 11 80 {'screencol': 9, 'coladd': 0, 'screenrow': 5, 'column': 9, 'winrow': 5, 'line': 5, 'wincol': 9, 'winid': 1001} 0 0 0
+"---
+
+v 10 13 [3, 5] 1 1 0 11 80 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 13, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1001} 0 0 0
+"---
+
+v 7 2 [3, 5] 1 1 0 11 80 {'screencol': 2, 'coladd': 0, 'screenrow': 7, 'column': 2, 'winrow': 7, 'line': 7, 'wincol': 2, 'winid': 1001} 0 0 0
+"---
+
+n 4 7 [4, 7] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 7, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+v 4 17 [4, 14] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+V 4 15 [4, 15] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+^V 4 15 [4, 15] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+v 9 10 [3, 3] 1 1 0 11 80 {'screencol': 10, 'coladd': 0, 'screenrow': 9, 'column': 10, 'winrow': 9, 'line': 9, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+v 6 8 [1, 1] 1 1 0 11 80 {'screencol': 8, 'coladd': 0, 'screenrow': 6, 'column': 8, 'winrow': 6, 'line': 6, 'wincol': 8, 'winid': 1001} 0 0 0
+"---
+
+/\<beta\>                                                          
+
+/\<beta\>                                                    [6/60]
+n 6 14 [6, 14] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 5, 'column': 15, 'winrow': 5, 'line': 5, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+?\<beta\>                                                          
+
+?\<beta\>                                                    [9/60]
+n 9 14 [9, 14] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 10, 'column': 15, 'winrow': 10, 'line': 10, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 4, 'line': 7, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 30 1 [30, 1] 1 27 0 11 80 {'screencol': 2, 'coladd': 0, 'screenrow': 2, 'column': 2, 'winrow': 2, 'line': 28, 'wincol': 2, 'winid': 1001} 0 0 0
+"---
+
+n 1 7 [1, 7] 1 1 6 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 10, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 10 1 [10, 1] 1 10 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 4, 'winrow': 4, 'line': 13, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 15, 'column': 3, 'winrow': 3, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6X alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 7 [6, 7] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 7, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+n 4 26 [4, 26] 1 4 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column': 1, 'winrow': 3, 'line': 6, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 9 3 [9, 3] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+n 7 10 [7, 10] 1 1 0 11 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+n 11 1 [11, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 11, 'column': 1, 'winrow': 11, 'line': 11, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 21, 'coladd': 0, 'screenrow': 14, 'column': 21, 'winrow': 2, 'line': 5, 'wincol': 21, 'winid': 1000} 0 0 0
+"---
+
+v 6 6 [2, 2] 1 1 0 11 80 {'screencol': 6, 'coladd': 0, 'screenrow': 6, 'column': 6, 'winrow': 6, 'line': 6, 'wincol': 6, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 7 80 {'screencol': 6, 'coladd': 0, 'screenrow': 8, 'column': 0, 'winrow': 8, 'line': 0, 'wincol': 6, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 5 5 [5, 5] 1 1 0 11 80 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 5, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1001} 0 0 0
+"---
+
+n 6 11 [6, 11] 1 1 0 22 40 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 8 4 [8, 4] 1 1 0 22 40 {'screencol': 4, 'coladd': 0, 'screenrow': 8, 'column': 4, 'winrow': 8, 'line': 8, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 40 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 22 40 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 4, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 5 9 [5, 9] 1 1 0 22 40 {'screencol': 9, 'coladd': 0, 'screenrow': 5, 'column': 9, 'winrow': 5, 'line': 5, 'wincol': 9, 'winid': 1001} 0 0 0
+"---
+
+v 10 13 [3, 5] 1 1 0 22 40 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 13, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1001} 0 0 0
+"---
+
+v 7 2 [3, 5] 1 1 0 22 40 {'screencol': 2, 'coladd': 0, 'screenrow': 7, 'column': 2, 'winrow': 7, 'line': 7, 'wincol': 2, 'winid': 1001} 0 0 0
+"---
+
+n 4 7 [4, 7] 1 1 0 22 40 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 7, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+v 4 17 [4, 14] 1 1 0 22 40 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+V 4 15 [4, 15] 1 1 0 22 40 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+^V 4 15 [4, 15] 1 1 0 22 40 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+v 9 10 [3, 3] 1 1 0 22 40 {'screencol': 10, 'coladd': 0, 'screenrow': 9, 'column': 10, 'winrow': 9, 'line': 9, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+v 6 8 [1, 1] 1 1 0 22 40 {'screencol': 8, 'coladd': 0, 'screenrow': 6, 'column': 8, 'winrow': 6, 'line': 6, 'wincol': 8, 'winid': 1001} 0 0 0
+"---
+
+/\<beta\>                                                          
+
+/\<beta\>                                                    [6/60]
+n 6 14 [6, 14] 1 1 0 22 40 {'screencol': 15, 'coladd': 0, 'screenrow': 5, 'column': 15, 'winrow': 5, 'line': 5, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+?\<beta\>                                                          
+
+?\<beta\>                                                    [9/60]
+n 9 14 [9, 14] 1 1 0 22 40 {'screencol': 15, 'coladd': 0, 'screenrow': 10, 'column': 15, 'winrow': 10, 'line': 10, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 22 40 {'screencol': 11, 'coladd': 8, 'screenrow': 16, 'column': 43, 'winrow': 16, 'line': 17, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 30 1 [30, 1] 1 27 0 22 40 {'screencol': 2, 'coladd': 0, 'screenrow': 2, 'column': 42, 'winrow': 2, 'line': 27, 'wincol': 2, 'winid': 1001} 0 0 0
+"---
+
+n 1 7 [1, 7] 1 1 6 22 40 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 10, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 18 1 [18, 1] 1 18 0 22 40 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 44, 'winrow': 4, 'line': 19, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 7 1 [7, 1] 1 7 0 22 40 {'screencol': 3, 'coladd': 0, 'screenrow': 15, 'column': 43, 'winrow': 15, 'line': 18, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6X alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 7 [6, 7] 1 1 0 22 40 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 7, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+n 4 26 [4, 26] 1 4 0 22 40 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column': 1, 'winrow': 3, 'line': 6, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 9 3 [9, 3] 1 1 0 22 40 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+n 7 10 [7, 10] 1 1 0 22 40 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+n 11 1 [11, 1] 1 1 0 22 40 {'screencol': 1, 'coladd': 0, 'screenrow': 11, 'column': 1, 'winrow': 11, 'line': 11, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 4 1 [4, 1] 1 4 0 22 40 {'screencol': 21, 'coladd': 19, 'screenrow': 14, 'column': 42, 'winrow': 14, 'line': 16, 'wincol': 21, 'winid': 1001} 0 0 0
+"---
+
+v 6 6 [2, 2] 1 1 0 22 40 {'screencol': 6, 'coladd': 0, 'screenrow': 6, 'column': 6, 'winrow': 6, 'line': 6, 'wincol': 6, 'winid': 1001} 0 0 0
+"---
+
+v 8 6 [12, 6] 1 1 0 22 40 {'screencol': 6, 'coladd': 0, 'screenrow': 8, 'column': 6, 'winrow': 8, 'line': 8, 'wincol': 6, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 22 40 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 5 5 [5, 5] 1 1 0 22 40 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 5, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1001} 0 0 0
+"---
+
+n 6 30 [6, 30] 1 1 20 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 31, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 8 24 [8, 24] 1 1 20 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 8, 'column': 24, 'winrow': 8, 'line': 8, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 1 21 [1, 21] 1 1 20 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 21, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 4 21 [4, 21] 1 4 20 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 21, 'winrow': 1, 'line': 4, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 5 29 [5, 29] 1 1 20 22 80 {'screencol': 9, 'coladd': 0, 'screenrow': 5, 'column': 29, 'winrow': 5, 'line': 5, 'wincol': 9, 'winid': 1000} 0 0 0
+"---
+
+v 10 33 [3, 25] 1 1 20 22 80 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 33, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1000} 0 0 0
+"---
+
+v 7 22 [3, 25] 1 1 20 22 80 {'screencol': 2, 'coladd': 0, 'screenrow': 7, 'column': 22, 'winrow': 7, 'line': 7, 'wincol': 2, 'winid': 1000} 0 0 0
+"---
+
+n 4 27 [4, 27] 1 1 20 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 27, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1000} 0 0 0
+"---
+
+v 4 28 [4, 25] 1 1 20 22 80 {'screencol': 15, 'coladd': 6, 'screenrow': 4, 'column': 29, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+V 4 28 [4, 28] 1 1 20 22 80 {'screencol': 15, 'coladd': 6, 'screenrow': 4, 'column': 29, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+^V 4 28 [4, 28] 1 1 20 22 80 {'screencol': 15, 'coladd': 6, 'screenrow': 4, 'column': 29, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+v 9 30 [3, 23] 1 1 20 22 80 {'screencol': 10, 'coladd': 0, 'screenrow': 9, 'column': 30, 'winrow': 9, 'line': 9, 'wincol': 10, 'winid': 1000} 0 0 0
+"---
+
+v 6 28 [1, 21] 1 1 20 22 80 {'screencol': 8, 'coladd': 0, 'screenrow': 6, 'column': 28, 'winrow': 6, 'line': 6, 'wincol': 8, 'winid': 1000} 0 0 0
+"---
+
+/\<zzzzz\>                                                         
+
+/\<zzzzz\>                                                    [2/2]
+n 55 26 [55, 26] 1 39 20 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 5, 'column': 35, 'winrow': 5, 'line': 43, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+?\<zzzzzzzzzz\>                                                    
+
+?\<zzzzzzzzzz\>                                             W [2/2]
+n 60 26 [60, 26] 1 39 20 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 10, 'column': 35, 'winrow': 10, 'line': 48, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+n 4 21 [4, 21] 1 4 20 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 31, 'winrow': 16, 'line': 19, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 30 21 [30, 21] 1 27 20 22 80 {'screencol': 2, 'coladd': 0, 'screenrow': 2, 'column': 22, 'winrow': 2, 'line': 28, 'wincol': 2, 'winid': 1000} 0 0 0
+"---
+
+n 22 27 [22, 27] 1 1 26 22 80 {'screencol': 4, 'coladd': 1, 'screenrow': 4, 'column': 29, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 21 21 [21, 21] 1 21 20 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 24, 'winrow': 4, 'line': 24, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+n 7 21 [7, 21] 1 7 20 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 15, 'column': 23, 'winrow': 15, 'line': 21, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6 alpha beta gamma zzXzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 27 [6, 27] 1 1 20 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 27, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1000} 0 0 0
+"---
+
+n 4 26 [4, 26] 1 4 20 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column': 21, 'winrow': 3, 'line': 6, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 9 23 [9, 23] 1 1 20 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 23, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+n 7 30 [7, 30] 1 1 20 22 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 30, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1000} 0 0 0
+"---
+
+n 11 21 [11, 21] 1 1 20 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 11, 'column': 21, 'winrow': 11, 'line': 11, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+n 4 21 [4, 21] 1 4 20 22 80 {'screencol': 21, 'coladd': 0, 'screenrow': 14, 'column': 41, 'winrow': 14, 'line': 17, 'wincol': 21, 'winid': 1000} 0 0 0
+"---
+
+v 6 26 [2, 22] 1 1 20 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 6, 'column': 26, 'winrow': 6, 'line': 6, 'wincol': 6, 'winid': 1000} 0 0 0
+"---
+
+v 8 26 [12, 26] 1 1 20 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 8, 'column': 26, 'winrow': 8, 'line': 8, 'wincol': 6, 'winid': 1000} 0 0 0
+"---
+
+n 1 21 [1, 21] 1 1 20 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 5 25 [5, 25] 1 1 20 22 80 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 25, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1000} 0 0 0
+"---
+
+n 6 7 [6, 7] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 7, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+n 8 1 [8, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 8, 'column': 1, 'winrow': 8, 'line': 8, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 2 1 0 10 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 4, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 5 5 [5, 5] 1 1 0 11 80 {'screencol': 9, 'coladd': 0, 'screenrow': 5, 'column': 5, 'winrow': 5, 'line': 5, 'wincol': 9, 'winid': 1001} 0 0 0
+"---
+
+v 10 9 [3, 1] 1 1 0 11 80 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 9, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1001} 0 0 0
+"---
+
+v 7 1 [3, 1] 1 1 0 11 80 {'screencol': 2, 'coladd': 0, 'screenrow': 7, 'column': 1, 'winrow': 7, 'line': 7, 'wincol': 2, 'winid': 1001} 0 0 0
+"---
+
+n 4 3 [4, 3] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 4, 'column': 3, 'winrow': 4, 'line': 4, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+v 4 12 [4, 8] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 11, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+V 4 11 [4, 11] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 11, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+^V 4 11 [4, 11] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 11, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+v 9 6 [3, 1] 1 1 0 11 80 {'screencol': 10, 'coladd': 0, 'screenrow': 9, 'column': 6, 'winrow': 9, 'line': 9, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+v 1 4 [1, 1] 2 1 0 10 80 {'screencol': 8, 'coladd': 0, 'screenrow': 6, 'column': 4, 'winrow': 6, 'line': 6, 'wincol': 8, 'winid': 1001} 0 0 0
+"---
+
+/\<alpha\>                                                         
+
+/\<alpha\>                                                   [6/60]
+n 6 8 [6, 8] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 5, 'column': 11, 'winrow': 5, 'line': 5, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+?\<alpha\>                                                         
+
+?\<alpha\>                                                   [9/60]
+n 9 8 [9, 8] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 10, 'column': 11, 'winrow': 10, 'line': 10, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+n 4 1 [4, 1] 2 4 0 10 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 7, 'winrow': 4, 'line': 7, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+n 30 1 [30, 1] 2 30 0 10 80 {'screencol': 2, 'coladd': 0, 'screenrow': 2, 'column': 1, 'winrow': 2, 'line': 2, 'wincol': 2, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 2 1 0 10 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 1, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 2 1 0 10 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 1, 'winrow': 4, 'line': 13, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+n 7 1 [7, 1] 2 7 0 10 80 {'screencol': 3, 'coladd': 0, 'screenrow': 15, 'column': 1, 'winrow': 3, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'liXne 6 alpha beta gamma zzzzzz', 'line 7 alpha beta gamma zzzzzzz', 'line 8 alpha beta gamma zzzzzzzz']
+n 6 3 [6, 3] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 3, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+n 1 26 [1, 26] 2 1 0 10 80 {'screencol': 1, 'coladd': 0, 'screenrow': 3, 'column': 1, 'winrow': 3, 'line': 6, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 9 1 [9, 1] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 1, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+n 7 6 [7, 6] 1 1 0 11 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 6, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+n 11 1 [11, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 11, 'column': 1, 'winrow': 11, 'line': 11, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+n 4 1 [4, 1] 2 4 0 10 80 {'screencol': 21, 'coladd': 0, 'screenrow': 14, 'column': 17, 'winrow': 2, 'line': 5, 'wincol': 21, 'winid': 1000} 0 0 0
+"---
+
+v 6 2 [2, 1] 1 1 0 11 80 {'screencol': 6, 'coladd': 0, 'screenrow': 6, 'column': 2, 'winrow': 6, 'line': 6, 'wincol': 6, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 2 1 0 14 80 {'screencol': 6, 'coladd': 0, 'screenrow': 8, 'column': 0, 'winrow': 8, 'line': 0, 'wincol': 6, 'winid': 1001} 0 0 0
+"---
+
+n 1 1 [1, 1] 2 1 0 10 80 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 0 0 0
+"---
+
+n 5 1 [5, 1] 1 1 0 11 80 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 1, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1001} 0 0 0

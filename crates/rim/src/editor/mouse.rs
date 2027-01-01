@@ -286,9 +286,27 @@ impl Editor {
             return false;
         };
         let Some((ev, got)) = self.mouse_in.take() else {
-            // shortcut: a mouse key given by a command (`feedkeys()`, `:normal`, a second key of a mapping) does nothing but the wheel,
-            // upgrade with the last place kept (`mouse_row`/`mouse_col`)
-            return !kind.is_some_and(is_scroll);
+            // A key given by a command (`feedkeys()`, `:normal`, a second key of a mapping) acts at the last place (`mouse_row`,
+            // `mouse_col`), which `do_mouse` leaves as it is.
+            let Some(kind) = kind else {
+                return true;
+            };
+            // The wheel is `nv_mousescroll` of `key_exec` (`wheel_key`).
+            if is_scroll(kind) {
+                return false;
+            }
+            let (cell, (x, y)) = (self.mouse_cell, self.mouse_place());
+            let ev = MouseEvent {
+                kind,
+                modifiers,
+                column: x as u16,
+                row: y as u16,
+            };
+            if !(self.popup.is_some() && self.popup_mouse(ev)) {
+                self.mouse_event(ev, clicks);
+            }
+            self.mouse_cell = cell;
+            return true;
         };
         let ev = match kind {
             _ if got == key => ev,
@@ -1094,20 +1112,27 @@ impl Editor {
         )
     }
 
+    /// `mouse_col`, `mouse_row` as `mouse_find_win` takes them: before any mouse event the top left cell of grid 0, which is
+    /// `msg_grid.handle` until it gets one: `mouse_find_grid_win` adds `msg_grid_pos` (Rows - 'cmdheight') to the row, which lands
+    /// on the command line.
+    pub(super) fn mouse_place(&self) -> (usize, usize) {
+        if self.mouse_cell.0 != usize::MAX {
+            self.mouse_cell
+        } else if self.msgs.grid {
+            (0, 0)
+        } else {
+            (0, self.term_rows.saturating_sub(self.buf.opts.cmdheight))
+        }
+    }
+
     /// `getmousepos()`: where the pointer was at the last mouse event (none yet: the top left cell), the window there and the text
     /// position under it (`mouse_find_win_inner`, `mouse_comp_pos`, `vcol2col`).
     pub(super) fn getmousepos(&mut self) -> [(&'static str, i64); 8] {
-        let (x, y, at) = if self.mouse_cell.0 == usize::MAX {
-            // `mouse_grid` 0 is `msg_grid.handle` until it gets one: `mouse_find_grid_win` adds `msg_grid_pos` (Rows - 'cmdheight') to
-            // the row, which lands on the command line.
-            let at = if self.msgs.grid {
-                0
-            } else {
-                self.term_rows.saturating_sub(self.buf.opts.cmdheight)
-            };
-            (0, 0, at)
+        let (x, at) = self.mouse_place();
+        let y = if self.mouse_cell.0 == usize::MAX {
+            0
         } else {
-            (self.mouse_cell.0, self.mouse_cell.1, self.mouse_cell.1)
+            at
         };
         let (mut winid, mut winrow, mut wincol, mut line, mut column, mut coladd) =
             (0, 0, 0, 0, 0, 0);
@@ -1456,6 +1481,16 @@ impl Editor {
         {
             return;
         }
+        // `jump_to_mouse` first goes to the window under the pointer (leaving Visual mode).
+        if let Some((id, _, Part::Text)) = self.locate(x, y)
+            && id != self.win.id
+        {
+            if matches!(self.mode, Mode::Visual(_)) {
+                self.mode = Mode::Normal;
+            }
+            self.win_enter(id);
+            self.enforce_win_size();
+        }
         let Some((line, col)) = self.mouse_text_pos(x, y) else {
             return;
         };
@@ -1716,10 +1751,17 @@ impl Editor {
         if !self.mouse_allows(flag) {
             return;
         }
-        let Some((id, _, _)) = self.locate(x, y) else {
-            return;
-        };
-        self.wheel_at(id, kind, fast);
+        // The place is `mouse_cell` now (`mouse_event`).
+        let n = [
+            MouseEventKind::ScrollUp,
+            MouseEventKind::ScrollDown,
+            MouseEventKind::ScrollLeft,
+            MouseEventKind::ScrollRight,
+        ]
+        .iter()
+        .position(|&k| k == kind)
+        .unwrap_or(0) as u8;
+        self.wheel_key(n + if fast { 4 } else { 0 });
     }
 
     /// A click in command-line mode: on a menu item it completes with it, in the line it puts the cursor there.
