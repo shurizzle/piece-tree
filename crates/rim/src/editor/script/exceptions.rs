@@ -11,16 +11,24 @@ use super::{
     cstack::{
         CSF_ACTIVE, CSF_CAUGHT, CSF_FINALLY, CSF_FOR, CSF_SILENT, CSF_THROWN, CSF_TRUE, CSF_TRY,
         CSF_WHILE, CSL_HAD_FINA, CSTACK_LEN, CSTP_BREAK, CSTP_CONTINUE, CSTP_ERROR, CSTP_FINISH,
-        CSTP_NONE, CSTP_RETURN, CSTP_THROW, Cstack, rewind_conditionals,
+        CSTP_INTERRUPT, CSTP_NONE, CSTP_RETURN, CSTP_THROW, Cstack, rewind_conditionals,
     },
 };
 use crate::editor::Editor;
+
+/// The error, interrupt and exception state `enter_cleanup` put aside (`cleanup_T`).
+pub(in crate::editor) struct Cleanup {
+    pending: u8,
+    exception: Option<ExRef>,
+}
 
 /// What was thrown (`except_type_T`): a `:throw`, or an error.
 #[derive(Clone, Copy, PartialEq)]
 pub(in crate::editor) enum ExKind {
     User,
     Error,
+    /// `ET_INTERRUPT`: `Vim:Interrupt`, a `got_int` under a try conditional (`do_intthrow`).
+    Interrupt,
 }
 
 /// An error message kept to be thrown (`msglist_T`).
@@ -91,9 +99,111 @@ impl Editor {
         }
     }
 
-    /// `aborting`: an error under `abort`, or an exception that was not caught yet.
+    /// `aborting`: an error under `abort`, an interrupt, or an exception that was not caught yet.
     pub(in crate::editor) fn aborting(&self) -> bool {
-        (self.scripts.did_emsg && self.scripts.force_abort) || self.scripts.did_throw
+        (self.scripts.did_emsg && self.scripts.force_abort)
+            || self.got_int
+            || self.scripts.did_throw
+    }
+
+    /// `enter_cleanup`: puts aside the error, interrupt and exception state so that `aborting()` is false while a buffer or
+    /// window is closed; `leave_cleanup` gives it back.
+    pub(in crate::editor) fn enter_cleanup(&mut self) -> Cleanup {
+        let s = &mut self.scripts;
+        if !(s.did_emsg || self.got_int || s.did_throw || s.need_rethrow) {
+            return Cleanup {
+                pending: CSTP_NONE,
+                exception: None,
+            };
+        }
+        let pending = (if s.did_emsg { CSTP_ERROR } else { 0 })
+            | (if self.got_int { CSTP_INTERRUPT } else { 0 })
+            | (if s.did_throw || s.need_rethrow {
+                CSTP_THROW
+            } else {
+                0
+            });
+        let exception = if s.did_throw || s.need_rethrow {
+            s.current_exception.take()
+        } else {
+            if s.did_emsg {
+                s.force_abort |= s.cause_abort;
+                s.cause_abort = false;
+            }
+            None
+        };
+        (s.did_emsg, s.did_throw, s.need_rethrow) = (false, false, false);
+        self.got_int = false;
+        // (`report_make_pending` is given the local `CSTP_NONE` in Neovim: it reports nothing.)
+        Cleanup { pending, exception }
+    }
+
+    /// `leave_cleanup`: the state `enter_cleanup` put aside comes back, unless an aborting error, an interrupt or an uncaught
+    /// exception came in between, which discards it.
+    pub(in crate::editor) fn leave_cleanup(&mut self, cs: Cleanup) {
+        let pending = cs.pending;
+        if pending == CSTP_NONE {
+            return;
+        }
+        if self.aborting() || self.scripts.need_rethrow {
+            if pending & CSTP_THROW != 0 {
+                if let Some(ex) = &cs.exception {
+                    self.discard_exception(ex, false);
+                }
+            } else {
+                self.report_pending(2, pending, None);
+            }
+            if self.scripts.msg_list.is_some() {
+                self.scripts.msg_list = Some(Vec::new());
+            }
+            return;
+        }
+        if pending & CSTP_THROW != 0 {
+            self.scripts.current_exception = cs.exception;
+        } else if pending & CSTP_ERROR != 0 {
+            self.scripts.cause_abort = self.scripts.force_abort;
+            self.scripts.force_abort = false;
+        }
+        if pending & CSTP_ERROR != 0 {
+            self.scripts.did_emsg = true;
+        }
+        if pending & CSTP_INTERRUPT != 0 {
+            self.got_int = true;
+        }
+        if pending & CSTP_THROW != 0 {
+            self.scripts.need_rethrow = true;
+        }
+        let value = (pending & CSTP_THROW != 0)
+            .then(|| {
+                self.scripts
+                    .current_exception
+                    .as_ref()
+                    .map(|e| e.borrow().value.to_string())
+            })
+            .flatten();
+        self.report_pending(1, pending, value.as_deref());
+    }
+
+    /// `do_intthrow`: an interrupt under a try conditional, or while an exception is thrown, becomes the exception `Vim:Interrupt`
+    /// (it replaces a user or error exception). True when it was thrown.
+    pub(super) fn do_intthrow(&mut self, cs: &mut Cstack) -> bool {
+        if !self.got_int || (self.scripts.trylevel == 0 && !self.scripts.did_throw) {
+            return false;
+        }
+        if self.scripts.did_throw {
+            if self
+                .scripts
+                .current_exception
+                .as_ref()
+                .is_some_and(|e| e.borrow().kind == ExKind::Interrupt)
+            {
+                return false;
+            }
+            self.discard_current_exception();
+        }
+        self.throw_exception(None, Vec::new(), None);
+        self.do_throw(cs);
+        true
     }
 
     /// `cause_errthrow`: keeps the message to be thrown as an exception when one is wanted. True when `emsg` must
@@ -124,6 +234,15 @@ impl Editor {
         self.scripts.cause_abort = true;
         // An exception that is being thrown is discarded: it must not be caught after an error in a conditional.
         if self.scripts.did_throw {
+            // The interrupt would be converted again and discard the error exception thrown here.
+            if self
+                .scripts
+                .current_exception
+                .as_ref()
+                .is_some_and(|e| e.borrow().kind == ExKind::Interrupt)
+            {
+                self.got_int = false;
+            }
             self.discard_current_exception();
         }
         let sfile = self.estack_sfile();
@@ -178,7 +297,8 @@ impl Editor {
         }
     }
 
-    /// `throw_exception`. False when it cannot be thrown (a user exception with the prefix `Vim`).
+    /// `throw_exception`: a user exception, an error one (its messages) or, with neither, the interrupt. False when it cannot be
+    /// thrown (a user exception with the prefix `Vim`).
     fn throw_exception(
         &mut self,
         user: Option<String>,
@@ -197,6 +317,7 @@ impl Editor {
                 }
                 (v, ExKind::User)
             }
+            None if messages.is_empty() => ("Vim:Interrupt".into(), ExKind::Interrupt),
             None => {
                 let mesg = messages[0]
                     .throw_msg
@@ -256,6 +377,9 @@ impl Editor {
                 format!("{cmd} {what}")
             }
             p if p & CSTP_THROW != 0 => format!("Exception {what}: {}", value.unwrap_or("")),
+            p if p & CSTP_ERROR != 0 && p & CSTP_INTERRUPT != 0 => {
+                format!("Error and interrupt {what}")
+            }
             p if p & CSTP_ERROR != 0 => format!("Error {what}"),
             _ => format!("Interrupt {what}"),
         };
@@ -403,6 +527,7 @@ impl Editor {
         }
         match kind {
             ExKind::User => self.error(format!("E605: Exception not caught: {value}")),
+            ExKind::Interrupt => {}
             ExKind::Error => {
                 for m in messages {
                     self.error_ml(m.msg, m.multiline);
@@ -458,6 +583,7 @@ impl Editor {
         cs.flags[top] = CSF_TRY;
         cs.pending[top] = CSTP_NONE;
         let skip = self.scripts.did_emsg
+            || self.got_int
             || self.scripts.did_throw
             || (cs.idx > 0 && cs.flags[top - 1] & CSF_ACTIVE == 0);
         if !skip {
@@ -568,6 +694,7 @@ impl Editor {
                 // This catch clause is active; the exception goes on the caught stack.
                 cs.flags[idx] |= CSF_ACTIVE | CSF_CAUGHT;
                 self.scripts.did_emsg = false;
+                self.got_int = false;
                 self.scripts.did_throw = false;
                 if let Some(ex) = cs.exception[idx].clone() {
                     self.catch_exception(&ex);
@@ -616,7 +743,11 @@ impl Editor {
             self.cleanup_conditionals(cs, CSF_TRY, false);
             // `did_emsg` and `did_throw` become pending: they overrule a pending `:continue`, `:break`, `:return`
             // or `:finish`. The `:endtry` restores them.
-            if pending == CSTP_ERROR || self.scripts.did_emsg || self.scripts.did_throw {
+            if pending == CSTP_ERROR
+                || self.scripts.did_emsg
+                || self.got_int
+                || self.scripts.did_throw
+            {
                 if cs.pending[top] == CSTP_RETURN {
                     let value = cs.rettv[top].as_ref().map(Value::echo);
                     self.report_pending(2, CSTP_RETURN, value.as_deref());
@@ -627,6 +758,9 @@ impl Editor {
                 }
                 if self.scripts.did_emsg {
                     pending |= CSTP_ERROR;
+                }
+                if self.got_int {
+                    pending |= CSTP_INTERRUPT;
                 }
                 cs.pending[top] = pending;
             }
@@ -652,6 +786,7 @@ impl Editor {
         // Nothing after an error or throw in the try block, catch clause or finally clause, or when the try never got
         // active.
         let mut skip = self.scripts.did_emsg
+            || self.got_int
             || self.scripts.did_throw
             || cs.flags[cs.idx as usize] & CSF_TRUE == 0;
         let mut errmsg = None;
@@ -724,6 +859,9 @@ impl Editor {
                 _ => {
                     if pending & CSTP_ERROR != 0 {
                         self.scripts.did_emsg = true;
+                    }
+                    if pending & CSTP_INTERRUPT != 0 {
+                        self.got_int = true;
                     }
                     if pending & CSTP_THROW != 0 {
                         rethrow = true;

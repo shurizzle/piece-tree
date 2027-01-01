@@ -66,11 +66,24 @@ fn key_value(e: &mut Editor, ev: crate::keys::KeyEvent, as_string: bool) -> Valu
     }
 }
 
+/// The loop of `getchar_common`: `<MouseMove>` is read and dropped; then the `v:mouse_` variables are set.
+fn get_key(e: &mut Editor, wait: Option<Duration>, peek: bool) -> Option<crate::keys::KeyEvent> {
+    let ev = loop {
+        match e.get_key(wait, peek) {
+            Some(ev) if !peek && crate::editor::mouse::is_mouse_move(ev) => {}
+            ev => break ev,
+        }
+    };
+    // A peek gives the first byte, no key.
+    e.set_mouse_vars(ev.filter(|_| !peek));
+    ev
+}
+
 pub(super) fn f_getchar(e: &mut Editor, a: &[Value]) -> Value {
     let Some((wait, peek)) = wait_of(e, a, true) else {
         return int(0);
     };
-    match e.get_key(wait, peek) {
+    match get_key(e, wait, peek) {
         // `getchar(1)` is what `vpeekc()` finds: the first byte of the key, 128 (`K_SPECIAL`) for a key that is no char.
         Some(ev) if peek => {
             let k = mkey_of(ev);
@@ -90,7 +103,7 @@ pub(super) fn f_getcharstr(e: &mut Editor, a: &[Value]) -> Value {
     let Some((wait, peek)) = wait_of(e, a, false) else {
         return string("");
     };
-    match e.get_key(wait, peek) {
+    match get_key(e, wait, peek) {
         Some(ev) => key_value(e, ev, true),
         None => string(""),
     }

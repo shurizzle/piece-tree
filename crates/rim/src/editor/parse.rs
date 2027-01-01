@@ -716,7 +716,8 @@ pub(super) fn macro_text(keys: Vec<KeyEvent>) -> String {
             }
             _ => {}
         }
-        out.extend(key_char(k));
+        // A mouse key has no char of its own here: the one of its `K_SPECIAL` form.
+        out.extend(key_char(k).or_else(|| super::getchar::mkey_char(super::getchar::mkey_of(k))));
     }
     out
 }

@@ -223,6 +223,10 @@ pub(super) fn mkey_of(ev: KeyEvent) -> MKey {
     };
     match ev.code {
         KeyCode::Char(c) if m.contains(KeyModifiers::CONTROL) => match parse::normal_char(ev) {
+            // `extract_modifiers` keeps the Shift of `<C-S-a>`, `merge_modifiers` only takes the Ctrl into the char.
+            Some(n) if c.is_ascii_alphabetic() && m.contains(KeyModifiers::SHIFT) => {
+                plain(n as i32, mods | SHIFT)
+            }
             Some(n) => plain(n as i32, mods),
             None => {
                 mods |= CTRL;
@@ -1417,6 +1421,27 @@ impl Editor {
         // Inside `:normal` the keys that are out end the command: whatever is asked, a key is `<Esc>` (`vgetorpeek` with `ex_normal_busy`).
         if self.exec_normal > 0 {
             return Some(KeyEvent::from(KeyCode::Escape));
+        }
+        // The input buffer: what `nvim_input()` and `nvim_input_mouse()` queued, read as typed.
+        while let Some(ev) = self.pending_input.front() {
+            let ev = match *ev {
+                crate::input::InEvent::Key(k) => Some(Ok(k)),
+                crate::input::InEvent::Mouse(m) => Some(Err(m)),
+                _ => None,
+            };
+            if !peek || ev.is_none() {
+                self.pending_input.pop_front();
+            }
+            self.got_typed = true;
+            match ev {
+                Some(Ok(k)) => return Some(k),
+                Some(Err(m)) => {
+                    if let Some(k) = self.mouse_input_key(m, peek) {
+                        return Some(k);
+                    }
+                }
+                None => {}
+            }
         }
         let mut read = self.key_reader.take()?;
         let ev = read(self, wait, peek);

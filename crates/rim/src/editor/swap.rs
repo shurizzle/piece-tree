@@ -791,6 +791,7 @@ impl Editor {
     pub(in crate::editor) fn handle_swap_exists(&mut self, old: Option<usize>) {
         match self.swap_state.exists_action {
             SEA_QUIT => {
+                let cs = self.enter_cleanup();
                 // don't want it again
                 self.swap_state.exists_action = SEA_NONE;
                 let cur = self.buf.id;
@@ -807,11 +808,14 @@ impl Editor {
                 self.switch_buffer_as(target, true, Some(super::bufdel::BufAction::Unload));
                 self.unload_if_unused(cur, true);
                 self.enter_events();
+                self.leave_cleanup(cs);
             }
             SEA_RECOVER => {
+                let cs = self.enter_cleanup();
                 self.msgs.scroll = true;
                 self.swap_recover(false);
                 self.check_modelines();
+                self.leave_cleanup(cs);
             }
             _ => {}
         }

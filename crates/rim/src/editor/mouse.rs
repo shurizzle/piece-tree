@@ -101,12 +101,13 @@ pub(in crate::editor) fn f_nvim_input_mouse(e: &mut Editor, a: &[Value]) -> Valu
     );
     e.mouse_cell = (x, y);
     if x != usize::MAX && y != usize::MAX {
-        e.pending_mouse.push(MouseEvent {
-            kind,
-            column: x as u16,
-            row: y as u16,
-            modifiers: mods,
-        });
+        e.pending_input
+            .push_back(crate::input::InEvent::Mouse(MouseEvent {
+                kind,
+                column: x as u16,
+                row: y as u16,
+                modifiers: mods,
+            }));
     }
     Value::None
 }
@@ -229,9 +230,64 @@ impl Editor {
     }
 
     /// A mouse event; `now` is when it came (for double clicks).
-    /// The mouse events `nvim_input_mouse()` queued: the next time the editor reads input.
-    pub fn take_pending_mouse(&mut self) -> Vec<MouseEvent> {
-        std::mem::take(&mut self.pending_mouse)
+    /// The keys of `nvim_input()` and the events of `nvim_input_mouse()` nothing has read: the next time the editor reads input.
+    pub fn pop_pending_input(&mut self) -> Option<crate::input::InEvent> {
+        self.pending_input.pop_front()
+    }
+
+    /// A mouse event read as a key (`getchar()`, `input()`): its place becomes `mouse_row`/`mouse_col` and its clicks are counted
+    /// (`check_multiclick`); `None` for a drag on the cell of the event before. A peek changes nothing.
+    pub fn mouse_input_key(&mut self, ev: MouseEvent, peek: bool) -> Option<crate::keys::KeyEvent> {
+        if peek {
+            return Some(mouse_key(ev, 1));
+        }
+        let clicks = self.check_multiclick(ev, Instant::now())?;
+        self.mouse_cell = (usize::from(ev.column), usize::from(ev.row));
+        Some(mouse_key(ev, clicks))
+    }
+
+    /// `getchar_common`: `v:mouse_win`, `v:mouse_winid`, `v:mouse_lnum` and `v:mouse_col` are 0, or for a mouse key the window at
+    /// the last place of the mouse, the line and the virtual column there (`mouse_find_win_inner`, `mouse_comp_pos`).
+    pub(super) fn set_mouse_vars(&mut self, key: Option<crate::keys::KeyEvent>) {
+        let mut vars = (0, 0, 0, 0);
+        if key.is_some_and(is_mouse_key)
+            && let Some((id, row, col)) = self.mouse_find_win_inner()
+        {
+            let (lnum, vcol) = self.with_window(id, |e| {
+                let row = row.max(0) as usize;
+                (e.pos_at(col, row).0, e.mouse_vcol_rel(col, row))
+            });
+            let nr = self
+                .win_list()
+                .iter()
+                .position(|&w| w == id)
+                .map_or(0, |n| n + 1);
+            vars = (nr as i64, id as i64, lnum as i64 + 1, vcol as i64 + 1);
+        }
+        self.set_vim_var_nr("mouse_win", vars.0);
+        self.set_vim_var_nr("mouse_winid", vars.1);
+        self.set_vim_var_nr("mouse_lnum", vars.2);
+        self.set_vim_var_nr("mouse_col", vars.3);
+    }
+
+    /// `mouse_find_win_inner` at the last place of the mouse: the window, the row relative to its text and the column relative to
+    /// its left edge. Below the windows (the command line) it is the window at the bottom of that column: the frames give the
+    /// rows left to their last child.
+    fn mouse_find_win_inner(&self) -> Option<(usize, isize, usize)> {
+        let (x, y) = self.mouse_place();
+        if let Some((id, _, row, col)) = self.float_at(x, y) {
+            return Some((id, row, col.max(0) as usize));
+        }
+        let (id, r) = match self.locate(x, y) {
+            Some((id, r, _)) => (id, r),
+            None => self
+                .win_rects()
+                .into_iter()
+                .filter(|(_, r)| (r.x..=r.x + r.w).contains(&x) && y >= r.y + r.h)
+                .max_by_key(|(_, r)| r.y)?,
+        };
+        let row = y as isize - (r.y + self.above_of(id).max(0) as usize) as isize;
+        Some((id, row, x.saturating_sub(r.x)))
     }
 
     /// As in Neovim the event is a key that goes through the typeahead and the mappings; the place stays with the editor
@@ -251,14 +307,27 @@ impl Editor {
         if is_scroll(ev.kind) {
             return Some(1);
         }
-        let code = mouse_key(ev, 1).code;
-        let cell = (ev.column, ev.row);
+        self.multiclick(mouse_key(ev, 1).code, (ev.column, ev.row), now)
+    }
+
+    /// `check_multiclick` of the code of a one-click mouse key that is no wheel key (X1 and X2 included).
+    fn multiclick(
+        &mut self,
+        code: crate::keys::KeyCode,
+        cell: (u16, u16),
+        now: Instant,
+    ) -> Option<u8> {
+        let i = match code {
+            crate::keys::KeyCode::Function(n) => (n - super::getchar::MOUSE_KEY) % 16,
+            _ => return Some(1),
+        };
+        let (click, drag) = (i < 15 && i % 3 == 0, i < 15 && i % 3 == 1);
         let mousetime = self.mousetime();
         let c = &mut self.click;
         let no_move = c.cell == cell;
-        match ev.kind {
-            MouseEventKind::Drag(_) if no_move => return None,
-            MouseEventKind::Down(_) => {
+        match () {
+            () if drag && no_move => return None,
+            () if click => {
                 let within = c.time.is_some_and(|t| now.duration_since(t) < mousetime);
                 c.clicks = if c.code == Some(code) && no_move && within && c.clicks != 4 {
                     c.clicks + 1
@@ -272,11 +341,7 @@ impl Editor {
             _ => {}
         }
         c.cell = cell;
-        Some(if ev.kind == MouseEventKind::Moved {
-            1
-        } else {
-            c.clicks.max(1)
-        })
+        Some(if i == 15 { 1 } else { c.clicks.max(1) })
     }
 
     /// A mouse key that reached a command: the event it came from, or, when a mapping gave another mouse key, one of that key at
@@ -1814,6 +1879,107 @@ fn is_scroll(k: MouseEventKind) -> bool {
             | MouseEventKind::ScrollLeft
             | MouseEventKind::ScrollRight
     )
+}
+
+/// `nvim_input()` (`input_enqueue`): the keys go to the input buffer, read after the typeahead. An invalid `<...>` is skipped, an
+/// incomplete one stops the parse; a mouse key may be followed by `<col,row>` (its place, clamped to the screen); its clicks are
+/// counted (`handle_mouse_event`). A `Ctrl-C` drops what is queued up to it and interrupts (`process_ctrl_c`). Returns the bytes
+/// taken.
+pub(in crate::editor) fn f_nvim_input(e: &mut Editor, a: &[Value]) -> Value {
+    use super::mapping::MKey;
+    let Value::Str(keys) = &a[0] else {
+        e.error(
+            "E5555: API call: Wrong type for argument 1 when calling nvim_input, expecting String",
+        );
+        return Value::Int(0);
+    };
+    let keys = keys.to_string();
+    e.vim_suspend_resume(false);
+    let old = e.pending_input.len();
+    let mut p = 0;
+    while p < keys.len() {
+        let rest = &keys[p..];
+        if let Ok(Some((code, mut mods, len))) = super::script::parse_key_name(rest, false) {
+            p += len;
+            let Some(mut key) = super::getchar::event_of(MKey { code, mods }) else {
+                continue;
+            };
+            if let Some((kind, ..)) = mouse_kind(key) {
+                // `<col,row>`: the place of the mouse.
+                let t = &keys[p..];
+                if let Some(end) = t.strip_prefix('<').and_then(|t| t.find('>'))
+                    && let Some((c, r)) = t[1..=end].split_once(',')
+                    && let (Ok(c), Ok(r)) =
+                        (c.trim_start().parse::<i64>(), r.trim_start().parse::<i64>())
+                {
+                    if c >= 0 && r >= 0 {
+                        let c = (c as usize).min(e.screen.w.saturating_sub(1));
+                        let r = (r as usize).min(e.term_rows.saturating_sub(1));
+                        e.mouse_cell = (c, r);
+                    }
+                    p += end + 2;
+                }
+                if !matches!(
+                    kind,
+                    Some(
+                        MouseEventKind::ScrollUp
+                            | MouseEventKind::ScrollDown
+                            | MouseEventKind::ScrollLeft
+                            | MouseEventKind::ScrollRight
+                    )
+                ) {
+                    let (x, y) = e.mouse_place();
+                    let one = super::getchar::event_of(MKey {
+                        code,
+                        mods: mods & !0x60,
+                    })
+                    .map_or(key.code, |k| k.code);
+                    let Some(n) = e.multiclick(one, (x as u16, y as u16), Instant::now()) else {
+                        continue;
+                    };
+                    mods |= u32::from(n - 1) << 5;
+                    key = super::getchar::event_of(MKey { code, mods }).unwrap_or(key);
+                }
+            }
+            e.pending_input.push_back(crate::input::InEvent::Key(key));
+            continue;
+        }
+        if rest.starts_with('<') {
+            // Invalid: skipped up to the `>`; incomplete: not taken.
+            match rest.find('>') {
+                Some(i) => p += i + 1,
+                None => break,
+            }
+            continue;
+        }
+        let c = rest.chars().next().expect("not at the end");
+        e.pending_input
+            .push_back(crate::input::InEvent::Key(super::parse::char_key(c)));
+        p += c.len_utf8();
+    }
+    // `process_ctrl_c`: the last Ctrl-C among the new keys.
+    let is_ctrl_c = |k: &crate::input::InEvent| {
+        matches!(k, crate::input::InEvent::Key(k) if matches!(k.code, crate::keys::KeyCode::Char('c' | 'C'))
+            && k.modifiers == crate::keys::KeyModifiers::CONTROL)
+    };
+    if let Some(i) = (old..e.pending_input.len())
+        .rev()
+        .find(|&i| is_ctrl_c(&e.pending_input[i]))
+    {
+        e.pending_input.drain(..=i);
+        e.got_int = true;
+    }
+    Value::Int(p as i64)
+}
+
+/// `is_mouse_key`: a button, drag, release, move or wheel key.
+pub(super) fn is_mouse_key(key: crate::keys::KeyEvent) -> bool {
+    mouse_kind(key).is_some()
+}
+
+/// `K_MOUSEMOVE`.
+pub(super) fn is_mouse_move(key: crate::keys::KeyEvent) -> bool {
+    matches!(mouse_kind(key), Some((Some(MouseEventKind::Moved), ..)))
 }
 
 /// The key of a mouse event (`<LeftMouse>`, `<S-ScrollWheelUp>`, `<MouseMove>`...): a wheel key of `parse.rs` or a `MOUSE_KEY` one.

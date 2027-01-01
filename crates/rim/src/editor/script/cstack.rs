@@ -26,6 +26,7 @@ pub(super) const CSF_SILENT: u32 = 0x4000;
 // `cs_pending`: what a finally clause has pending
 pub(super) const CSTP_NONE: u8 = 0;
 pub(super) const CSTP_ERROR: u8 = 1;
+pub(super) const CSTP_INTERRUPT: u8 = 2;
 pub(super) const CSTP_THROW: u8 = 4;
 pub(super) const CSTP_BREAK: u8 = 8;
 pub(super) const CSTP_CONTINUE: u8 = 16;
@@ -137,7 +138,7 @@ impl Editor {
             if cs.flags[i] & CSF_TRY != 0 {
                 // Anything pending in a finally clause goes; a `:continue`, `:break`, `:return` or `:finish` before it
                 // only after an error.
-                if self.scripts.did_emsg || cs.flags[i] & CSF_FINALLY != 0 {
+                if self.scripts.did_emsg || self.got_int || cs.flags[i] & CSF_FINALLY != 0 {
                     match cs.pending[i] {
                         CSTP_NONE => {}
                         CSTP_CONTINUE | CSTP_BREAK | CSTP_FINISH => {
@@ -235,7 +236,7 @@ impl Editor {
         cs.idx += 1;
         let top = cs.top();
         cs.flags[top] = 0;
-        let skip = cs.check_skip(self.scripts.did_emsg || self.scripts.did_throw);
+        let skip = cs.check_skip(self.scripts.did_emsg || self.got_int || self.scripts.did_throw);
         let (result, error) = self.eval_to_bool(arg, skip);
         if !skip && !error {
             if result {
@@ -254,7 +255,8 @@ impl Editor {
         is_elseif: bool,
         arg: &str,
     ) -> Res<()> {
-        let mut skip = cs.check_skip(self.scripts.did_emsg || self.scripts.did_throw);
+        let mut skip =
+            cs.check_skip(self.scripts.did_emsg || self.got_int || self.scripts.did_throw);
         let mut errmsg = None;
         if cs.idx < 0 || cs.flags[cs.top()] & (CSF_WHILE | CSF_FOR | CSF_TRY) != 0 {
             if !is_elseif {
@@ -424,7 +426,7 @@ impl Editor {
         }
         let top = cs.top();
         cs.flags[top] = if is_for { CSF_FOR } else { CSF_WHILE };
-        let skip = cs.check_skip(self.scripts.did_emsg || self.scripts.did_throw);
+        let skip = cs.check_skip(self.scripts.did_emsg || self.got_int || self.scripts.did_throw);
         let (result, error);
         if !is_for {
             (result, error) = self.eval_to_bool(arg, skip);

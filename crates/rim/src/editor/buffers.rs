@@ -1953,9 +1953,11 @@ impl Editor {
                     break;
                 }
                 if self.swap_state.exists_action == super::swap::SEA_QUIT {
+                    let cs = self.enter_cleanup();
                     let _ = self.win_close(self.win.id, true);
                     open_wins -= 1;
                     self.swap_state.exists_action = super::swap::SEA_NONE;
+                    self.leave_cleanup(cs);
                 } else {
                     self.handle_swap_exists(Some(prev));
                 }
@@ -2063,9 +2065,11 @@ impl Editor {
         }
         go(self);
         if self.swap_state.exists_action == super::swap::SEA_QUIT && split {
+            let cs = self.enter_cleanup();
             // Quitting means closing the split window, nothing else.
             let _ = self.win_close(self.win.id, true);
             self.swap_state.exists_action = save_sea;
+            self.leave_cleanup(cs);
         } else {
             self.handle_swap_exists(Some(old));
         }

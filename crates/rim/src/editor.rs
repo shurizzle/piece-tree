@@ -1214,8 +1214,9 @@ pub struct Editor {
     /// The cell of the last mouse event and of the one before it.
     mouse_cell: (usize, usize),
     mouse_prev: (usize, usize),
-    /// `nvim_input_mouse()`: events queued for the next time the editor reads input.
-    pending_mouse: Vec<crate::keys::MouseEvent>,
+    /// `nvim_input()` keys and `nvim_input_mouse()` events: the input buffer of `os/input.c`, read after the typeahead (`getchar()`)
+    /// or by the loop the next time it reads input.
+    pending_input: std::collections::VecDeque<crate::input::InEvent>,
     /// The terminal event of the mouse key going through the typeahead, and that key: the place of `mouse_row`/`mouse_col`,
     /// taken by the command the key reaches.
     mouse_in: Option<(crate::keys::MouseEvent, crate::keys::KeyEvent)>,
@@ -1673,7 +1674,7 @@ impl Editor {
             mouse_orig: (0, 0),
             mouse_cell: (usize::MAX, usize::MAX),
             mouse_prev: (usize::MAX, usize::MAX),
-            pending_mouse: Vec::new(),
+            pending_input: std::collections::VecDeque::new(),
             mouse_in: None,
             mouse_on_status: false,
             menu_hit: Vec::new(),
@@ -3324,6 +3325,16 @@ impl Editor {
     }
 
     fn key_exec(&mut self, key: KeyEvent) -> bool {
+        // `gotchars`: a typed mouse key is recorded like any other (the rest are in `key_inner`).
+        if self.recording.is_some()
+            && !self.swallow_key
+            && self.macro_depth == 0
+            && !self.replaying
+            && !self.mapped_exec
+            && mouse::is_mouse_key(key)
+        {
+            self.macro_keys.push(key);
+        }
         // `nv_mouse`, `ins_mouse`...: a mouse key that reached a command acts where its event was.
         if self.mouse_key_exec(key) {
             return true;
@@ -3552,8 +3563,10 @@ impl Editor {
         // and it does not end the recording.
         if let Some(r) = self.recording.filter(|_| !self.swallow_key) {
             // `q` ends the recording wherever it comes from (a `:normal`, a macro, a mapping: `nv_record` is a command); what is recorded is what was typed.
+            // (`nv_record` is a command of Visual mode too: `checkclearop` only wants no operator.)
             if !self.replaying
-                && self.mode == Mode::Normal
+                && (self.mode == Mode::Normal
+                    || matches!(self.mode, Mode::Visual(_)) && !self.select)
                 && self.pending.is_empty()
                 && key == KeyCode::Char('q').into()
             {

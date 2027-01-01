@@ -877,6 +877,7 @@ impl Editor {
                     cstack.lflags &= !(CSL_HAD_CONT | CSL_HAD_ENDLOOP);
                     let top = usize::try_from(cstack.idx).ok();
                     if !self.scripts.did_emsg
+                        && !self.got_int
                         && !self.scripts.did_throw
                         && let Some(t) = top
                         && cstack.flags[t] & (CSF_WHILE | CSF_FOR) != 0
@@ -918,23 +919,34 @@ impl Editor {
                 };
                 self.report_pending(
                     0,
-                    cstack.pending[top] & (super::cstack::CSTP_ERROR | super::cstack::CSTP_THROW),
+                    cstack.pending[top]
+                        & (super::cstack::CSTP_ERROR
+                            | super::cstack::CSTP_INTERRUPT
+                            | super::cstack::CSTP_THROW),
                     value.as_deref(),
                 );
                 self.scripts.did_emsg = false;
+                self.got_int = false;
                 self.scripts.did_throw = false;
                 cstack.flags[top] |= CSF_ACTIVE | CSF_FINALLY;
             }
             // The global `trylevel` for the recursive calls from the commands of this loop.
             self.scripts.trylevel = initial_trylevel + cstack.trylevel;
             // The outermost try is left: the way that is not aborting is back.
-            if self.scripts.trylevel == 0 && !self.scripts.did_emsg && !self.scripts.did_throw {
+            if self.scripts.trylevel == 0
+                && !self.scripts.did_emsg
+                && !self.got_int
+                && !self.scripts.did_throw
+            {
                 self.scripts.force_abort = false;
             }
+            // An interrupt becomes an exception where one can be caught.
+            self.do_intthrow(&mut cstack);
             // `DOCMD_REPEAT`: a sourced file goes on until its lines are all read.
             if self.scripts.quitting
-                || self.got_int
-                || ((self.scripts.did_emsg && self.scripts.force_abort) || self.scripts.did_throw)
+                || (self.got_int
+                    || (self.scripts.did_emsg && self.scripts.force_abort)
+                    || self.scripts.did_throw)
                     && cstack.trylevel == 0
                 || !(next_cmdline.is_some() || cstack.idx >= 0 || repeat)
             {
@@ -947,6 +959,7 @@ impl Editor {
             if !self.scripts.quitting
                 && (self.base_is_source(top) || self.func_call_of().is_some())
                 && !self.input_finished()
+                && !self.got_int
                 && !self.scripts.did_throw
                 && !self.aborting()
             {
@@ -985,7 +998,7 @@ impl Editor {
             // An exception that came out of the outermost try is reported and the commands stop.
             if self.scripts.did_throw {
                 self.handle_did_throw();
-            } else if self.scripts.did_emsg && self.scripts.force_abort {
+            } else if self.got_int || (self.scripts.did_emsg && self.scripts.force_abort) {
                 self.scripts.suppress_errthrow = true;
             }
         }
@@ -1153,6 +1166,7 @@ impl Editor {
                 did_esilent = 1;
             }
             let skip = self.scripts.did_emsg
+                || self.got_int
                 || self.scripts.did_throw
                 || (cstack.idx >= 0 && cstack.flags[cstack.idx as usize] & CSF_ACTIVE == 0);
             // 2. The command (to know what the range counts), then the range.

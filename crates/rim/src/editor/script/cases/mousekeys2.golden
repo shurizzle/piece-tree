@@ -1,0 +1,458 @@
+NVIM v0.13.0
+
+
+<LeftMouse> <80><fd>, a v
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+
+  a v
+n 6 11 [6, 11] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+
+<2-LeftMouse> <80><fc> <80><fd>, a v
+v 4 17 [4, 14] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 0 0 0
+"---
+
+
+<ScrollWheelDown><S-ScrollWheelUp> <80><fd>L<80><fc>^B<80><fd>K a v
+n 22 1 [22, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 16, 'line': 16, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+
+<LeftMouse><LeftDrag><LeftRelease> <80><fd>,<80><fd>-<80><fd>. a v
+v 10 13 [3, 5] 1 1 0 22 80 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 13, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1000} 0 0 0
+"---
+
+
+i<LeftMouse>X<Esc> i<80><fd>,X^[ a v
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6X alpha beta gamma zzzzzz']
+n 6 7 [6, 7] 1 1 0 22 80 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 7, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1000} 0 0 0
+"---
+
+
+<LeftMouse> <80><fd>, a v
+n 10 4 [10, 4] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 10, 'column': 4, 'winrow': 10, 'line': 10, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+
+n 4 1 [4, 1] 1 4 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 16, 'line': 19, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+
+Q Q a v
+n 7 10 [7, 10] 1 1 0 22 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1000} 0 0 0
+"---
+
+<LeftMouse> <80><fd>,  v
+n 9 3 [9, 3] 1 1 0 22 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1000} 0 0 0
+"---
+
+<LeftMouse> 0 1 1000 6 11
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 1 6 11
+"---
+
+<LeftMouse> 0 1 1000 6 11
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 1 6 11
+"---
+
+<RightMouse> 0 1 1000 10 4
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 10, 'column': 4, 'winrow': 10, 'line': 10, 'wincol': 4, 'winid': 1000} 1 10 4
+"---
+
+128 0
+<LeftMouse> 0 1 1000 10 4
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 10, 'column': 4, 'winrow': 10, 'line': 10, 'wincol': 4, 'winid': 1000} 1 10 4
+"---
+
+<2-LeftMouse> 32 1 1000 4 15
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1000} 1 4 15
+"---
+
+<C-S-LeftMouse> 6 1 1000 5 8
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 8, 'coladd': 0, 'screenrow': 5, 'column': 8, 'winrow': 5, 'line': 5, 'wincol': 8, 'winid': 1000} 1 5 8
+"---
+
+<ScrollWheelUp> 0 1 1000 13 21
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 21, 'coladd': 0, 'screenrow': 13, 'column': 21, 'winrow': 13, 'line': 13, 'wincol': 21, 'winid': 1000} 1 13 21
+"---
+
+<LeftMouse> 0 1 1000 1 1
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 1 1 1
+"---
+
+<LeftRelease> 0 1 1000 3 71
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 71, 'coladd': 43, 'screenrow': 3, 'column': 28, 'winrow': 3, 'line': 3, 'wincol': 71, 'winid': 1000} 1 3 71
+"---
+
+<LeftMouse> 0 1 1000 12 6
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 12, 'column': 6, 'winrow': 12, 'line': 12, 'wincol': 6, 'winid': 1000} 1 12 6
+"---
+
+<LeftMouse> 0 1 1000 24 6
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 1 24 6
+"---
+
+Error in {file}:
+line    6:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 5, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1000} 0 0 0
+"---
+
+Error in {file}:
+line    7:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+<LeftMouse> 0 1 1000 7 9
+Error in {file}:
+line    7:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 9, 'coladd': 0, 'screenrow': 7, 'column': 9, 'winrow': 7, 'line': 7, 'wincol': 9, 'winid': 1000} 0 0 0
+"---
+
+<LeftRelease> 0 1 1000 7 9
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 9, 'coladd': 0, 'screenrow': 7, 'column': 9, 'winrow': 7, 'line': 7, 'wincol': 9, 'winid': 1000} 1 7 9
+"---
+
+<ScrollWheelDown> 0 1 1000 7 9
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 9, 'coladd': 0, 'screenrow': 7, 'column': 9, 'winrow': 7, 'line': 7, 'wincol': 9, 'winid': 1000} 1 7 9
+"---
+
+8
+Error in {file}:
+line    5:
+E1174: String required for argument 1
+ 0 0 0 0 0
+line    7:
+E1174: String required for argument 1
+ 0 0 0 0 0
+<Left> 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+11
+<LeftMouse> 0 1 1000 1 1
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 1 1 1
+"---
+
+17
+{'screencol': 13, 'coladd': 0, 'screenrow': 5, 'column': 13, 'winrow': 5, 'line': 5, 'wincol': 13, 'winid': 1000}
+<LeftMouse> 0 1 1000 5 13
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 13, 'coladd': 0, 'screenrow': 5, 'column': 13, 'winrow': 5, 'line': 5, 'wincol': 13, 'winid': 1000} 1 5 13
+"---
+
+21
+{'screencol': 80, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0}
+<RightMouse> 0 1 1000 24 80
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 80, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 1 24 80
+"---
+
+48
+<LeftMouse> 0 1 1000 4 4
+<2-LeftMouse> 32 1 1000 4 4
+<3-LeftMouse> 64 1 1000 4 4
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 4, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1000} 1 4 4
+"---
+
+32
+<LeftMouse> 0 1 1000 4 4
+Error in {file}:
+line    7:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 4, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1000} 0 0 0
+"---
+
+10
+Error in {file}:
+line    5:
+E1174: String required for argument 1
+ 0 0 0 0 0
+line    7:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+1
+Error in {file}:
+line    5:
+E1174: String required for argument 1
+ 0 0 0 0 0
+0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+16
+Error in {file}:
+line    5:
+E1174: String required for argument 1
+ 0 0 0 0 0
+<M-a> 8 0 0 0 0
+<S-F3> 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+Error in {file}:
+line    3:
+E5555: API call: Wrong type for argument 1 when calling nvim_input, expecting String
+0
+0
+line    5:
+E5555: API call: Wrong type for argument 1 when calling nvim_input, expecting String
+0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+Vim:Interrupt
+120
+Error in {file}:
+line   11:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+Vim:Interrupt
+120
+<C-S-C> 2 0 0 0 0
+Error in {file}:
+line   12:
+E1174: String required for argument 1
+ 2 0 0 0 0
+n 1 1 [1, 1] 1 1 0 22 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1000} 0 0 0
+"---
+
+
+<LeftMouse> <80><fd>, a v
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+
+  a v
+n 6 11 [6, 11] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+
+<2-LeftMouse> <80><fc> <80><fd>, a v
+v 4 17 [4, 14] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 0 0 0
+"---
+
+
+<ScrollWheelDown><S-ScrollWheelUp> <80><fd>L<80><fc>^B<80><fd>K a v
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 4, 'line': 4, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+
+<LeftMouse><LeftDrag><LeftRelease> <80><fd>,<80><fd>-<80><fd>. a v
+v 10 13 [3, 5] 1 1 0 11 80 {'screencol': 13, 'coladd': 0, 'screenrow': 10, 'column': 13, 'winrow': 10, 'line': 10, 'wincol': 13, 'winid': 1001} 0 0 0
+"---
+
+
+i<LeftMouse>X<Esc> i<80><fd>,X^[ a v
+['line 1 alpha beta gamma z', 'line 2 alpha beta gamma zz', 'line 3 alpha beta gamma zzz', 'line 4 alpha beta gamma zzzz', 'line 5 alpha beta gamma zzzzz', 'line 6X alpha beta gamma zzzzzz']
+n 6 7 [6, 7] 1 1 0 11 80 {'screencol': 7, 'coladd': 0, 'screenrow': 6, 'column': 7, 'winrow': 6, 'line': 6, 'wincol': 7, 'winid': 1001} 0 0 0
+"---
+
+
+<LeftMouse> <80><fd>, a v
+n 10 4 [10, 4] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 10, 'column': 4, 'winrow': 10, 'line': 10, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 16, 'column': 11, 'winrow': 4, 'line': 10, 'wincol': 11, 'winid': 1000} 0 0 0
+"---
+
+
+Q Q a v
+n 7 10 [7, 10] 1 1 0 11 80 {'screencol': 10, 'coladd': 0, 'screenrow': 7, 'column': 10, 'winrow': 7, 'line': 7, 'wincol': 10, 'winid': 1001} 0 0 0
+"---
+
+<LeftMouse> <80><fd>,  v
+n 9 3 [9, 3] 1 1 0 11 80 {'screencol': 3, 'coladd': 0, 'screenrow': 9, 'column': 3, 'winrow': 9, 'line': 9, 'wincol': 3, 'winid': 1001} 0 0 0
+"---
+
+<LeftMouse> 0 1 1001 6 11
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 1 6 11
+"---
+
+<LeftMouse> 0 1 1001 6 11
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 1 6 11
+"---
+
+<RightMouse> 0 1 1001 10 4
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 10, 'column': 4, 'winrow': 10, 'line': 10, 'wincol': 4, 'winid': 1001} 1 10 4
+"---
+
+128 0
+<LeftMouse> 0 1 1001 10 4
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 10, 'column': 4, 'winrow': 10, 'line': 10, 'wincol': 4, 'winid': 1001} 1 10 4
+"---
+
+<2-LeftMouse> 32 1 1001 4 15
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 15, 'coladd': 0, 'screenrow': 4, 'column': 15, 'winrow': 4, 'line': 4, 'wincol': 15, 'winid': 1001} 1 4 15
+"---
+
+<C-S-LeftMouse> 6 1 1001 5 8
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 8, 'coladd': 0, 'screenrow': 5, 'column': 8, 'winrow': 5, 'line': 5, 'wincol': 8, 'winid': 1001} 1 5 8
+"---
+
+<ScrollWheelUp> 0 2 1000 1 21
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 21, 'coladd': 0, 'screenrow': 13, 'column': 21, 'winrow': 1, 'line': 1, 'wincol': 21, 'winid': 1000} 2 1 21
+"---
+
+<LeftMouse> 0 1 1001 1 1
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 1 1 1
+"---
+
+<LeftRelease> 0 1 1001 3 71
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 71, 'coladd': 43, 'screenrow': 3, 'column': 28, 'winrow': 3, 'line': 3, 'wincol': 71, 'winid': 1001} 1 3 71
+"---
+
+<LeftMouse> 0 1 1001 12 6
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 6, 'coladd': 0, 'screenrow': 12, 'column': 0, 'winrow': 12, 'line': 0, 'wincol': 6, 'winid': 1001} 1 12 6
+"---
+
+<LeftMouse> 0 2 1000 12 6
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 6, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 2 12 6
+"---
+
+Error in {file}:
+line    7:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 5, 'coladd': 0, 'screenrow': 5, 'column': 5, 'winrow': 5, 'line': 5, 'wincol': 5, 'winid': 1001} 0 0 0
+"---
+
+Error in {file}:
+line    8:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 11, 'coladd': 0, 'screenrow': 6, 'column': 11, 'winrow': 6, 'line': 6, 'wincol': 11, 'winid': 1001} 0 0 0
+"---
+
+<LeftMouse> 0 1 1001 7 9
+Error in {file}:
+line    8:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 9, 'coladd': 0, 'screenrow': 7, 'column': 9, 'winrow': 7, 'line': 7, 'wincol': 9, 'winid': 1001} 0 0 0
+"---
+
+<LeftRelease> 0 1 1001 7 9
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 9, 'coladd': 0, 'screenrow': 7, 'column': 9, 'winrow': 7, 'line': 7, 'wincol': 9, 'winid': 1001} 1 7 9
+"---
+
+<ScrollWheelDown> 0 1 1001 7 9
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 9, 'coladd': 0, 'screenrow': 7, 'column': 9, 'winrow': 7, 'line': 7, 'wincol': 9, 'winid': 1001} 1 7 9
+"---
+
+8
+Error in {file}:
+line    6:
+E1174: String required for argument 1
+ 0 0 0 0 0
+line    8:
+E1174: String required for argument 1
+ 0 0 0 0 0
+<Left> 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+11
+<LeftMouse> 0 1 1001 1 1
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 1 1 1
+"---
+
+17
+{'screencol': 13, 'coladd': 0, 'screenrow': 5, 'column': 13, 'winrow': 5, 'line': 5, 'wincol': 13, 'winid': 1001}
+<LeftMouse> 0 1 1001 5 13
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 13, 'coladd': 0, 'screenrow': 5, 'column': 13, 'winrow': 5, 'line': 5, 'wincol': 13, 'winid': 1001} 1 5 13
+"---
+
+21
+{'screencol': 80, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0}
+<RightMouse> 0 2 1000 12 80
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 80, 'coladd': 0, 'screenrow': 24, 'column': 0, 'winrow': 0, 'line': 0, 'wincol': 0, 'winid': 0} 2 12 80
+"---
+
+48
+<LeftMouse> 0 1 1001 4 4
+<2-LeftMouse> 32 1 1001 4 4
+<3-LeftMouse> 64 1 1001 4 4
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 4, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1001} 1 4 4
+"---
+
+32
+<LeftMouse> 0 1 1001 4 4
+Error in {file}:
+line    8:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 4, 'coladd': 0, 'screenrow': 4, 'column': 4, 'winrow': 4, 'line': 4, 'wincol': 4, 'winid': 1001} 0 0 0
+"---
+
+10
+Error in {file}:
+line    6:
+E1174: String required for argument 1
+ 0 0 0 0 0
+line    8:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+1
+Error in {file}:
+line    6:
+E1174: String required for argument 1
+ 0 0 0 0 0
+0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+16
+Error in {file}:
+line    6:
+E1174: String required for argument 1
+ 0 0 0 0 0
+<M-a> 8 0 0 0 0
+<S-F3> 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+Error in {file}:
+line    4:
+E5555: API call: Wrong type for argument 1 when calling nvim_input, expecting String
+0
+0
+line    6:
+E5555: API call: Wrong type for argument 1 when calling nvim_input, expecting String
+0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+Vim:Interrupt
+120
+Error in {file}:
+line   12:
+E1174: String required for argument 1
+ 0 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0
+"---
+
+Vim:Interrupt
+120
+<C-S-C> 2 0 0 0 0
+Error in {file}:
+line   13:
+E1174: String required for argument 1
+ 2 0 0 0 0
+n 1 1 [1, 1] 1 1 0 11 80 {'screencol': 1, 'coladd': 0, 'screenrow': 1, 'column': 1, 'winrow': 1, 'line': 1, 'wincol': 1, 'winid': 1001} 0 0 0

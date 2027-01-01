@@ -191,7 +191,7 @@ fn key_reader(
             loop {
                 {
                     let mut sh = shared.borrow_mut();
-                    // What is parsed: the first key (the mouse and paste events of a wait for a key are dropped).
+                    // What is parsed: the first key or mouse key (the paste and focus events of a wait for a key are dropped).
                     while let Some(ev) = sh.input.peek() {
                         if let InEvent::Key(k) = ev {
                             let k = *k;
@@ -214,6 +214,16 @@ fn key_reader(
                                 crate::keys::KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY)
                                     .into(),
                             );
+                        }
+                        // A mouse event is a key (`getchar()` gets `<LeftMouse>` and sets `v:mouse_win`...).
+                        if let InEvent::Mouse(m) = *ev {
+                            if !peek {
+                                sh.input.pop();
+                            }
+                            if let Some(k) = editor.mouse_input_key(m, peek) {
+                                return Some(k);
+                            }
+                            continue;
                         }
                         sh.input.pop();
                     }
@@ -524,7 +534,10 @@ pub fn run(
                 continue;
             }
         }
-        let event = shared.borrow_mut().input.pop();
+        // The keys of `nvim_input()` and the events of `nvim_input_mouse()` were queued before what the terminal sends now.
+        let event = editor
+            .pop_pending_input()
+            .or_else(|| shared.borrow_mut().input.pop());
         if let Some(ev) = event {
             idle = false;
             last_key = Instant::now();
@@ -541,13 +554,6 @@ pub fn run(
             if !go {
                 editor.getout();
                 return Ok(editor.exit_status());
-            }
-            // Mouse events `nvim_input_mouse()` queued while the input was handled.
-            for m in editor.take_pending_mouse() {
-                if !editor.mouse(m, Instant::now()) {
-                    editor.getout();
-                    return Ok(editor.exit_status());
-                }
             }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {
                 editor.vim_suspend_resume(true);
