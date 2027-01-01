@@ -9,6 +9,15 @@ use super::script::value::Value;
 
 use super::{Editor, Mode, Pos, VKind, graphemes, windows::Rect};
 
+/// The state of `check_multiclick` (`orig_num_clicks`, `orig_mouse_code`, `orig_mouse_row`/`_col`, `orig_mouse_time`).
+#[derive(Default)]
+pub(super) struct MultiClick {
+    clicks: u8,
+    code: Option<crate::keys::KeyCode>,
+    cell: (u16, u16),
+    time: Option<Instant>,
+}
+
 /// What a pressed button is doing while it moves.
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Drag {
@@ -225,17 +234,82 @@ impl Editor {
         std::mem::take(&mut self.pending_mouse)
     }
 
-    pub fn mouse(&mut self, ev: MouseEvent, now: Instant) {
-        // An open pop-up menu takes the event (a right button press closes it and goes on to open it again).
-        if self.popup.is_some() && self.popup_mouse(ev) {
-            return self.tb_run_pushed();
-        }
-        self.mouse_event(ev, now);
-        // What a menu item put in the typeahead runs now that the command is done.
-        self.tb_run_pushed();
+    /// As in Neovim the event is a key that goes through the typeahead and the mappings; the place stays with the editor
+    /// (`mouse_row`, `mouse_col`) for the command the key reaches (`mouse_key_exec`). False when it asks to quit.
+    pub fn mouse(&mut self, ev: MouseEvent, now: Instant) -> bool {
+        let Some(clicks) = self.check_multiclick(ev, now) else {
+            return true;
+        };
+        let key = mouse_key(ev, clicks);
+        self.mouse_in = Some((ev, key));
+        self.key(key)
     }
 
-    fn mouse_event(&mut self, ev: MouseEvent, now: Instant) {
+    /// `check_multiclick` of `os/input.c`: the clicks of the key (1 to 4; a press of the same key on the same cell within
+    /// 'mousetime' counts one more, drags and releases keep the count). `None` drops a drag on the cell of the event before.
+    fn check_multiclick(&mut self, ev: MouseEvent, now: Instant) -> Option<u8> {
+        if is_scroll(ev.kind) {
+            return Some(1);
+        }
+        let code = mouse_key(ev, 1).code;
+        let cell = (ev.column, ev.row);
+        let mousetime = self.mousetime();
+        let c = &mut self.click;
+        let no_move = c.cell == cell;
+        match ev.kind {
+            MouseEventKind::Drag(_) if no_move => return None,
+            MouseEventKind::Down(_) => {
+                let within = c.time.is_some_and(|t| now.duration_since(t) < mousetime);
+                c.clicks = if c.code == Some(code) && no_move && within && c.clicks != 4 {
+                    c.clicks + 1
+                } else {
+                    1
+                };
+                (c.code, c.time) = (Some(code), Some(now));
+            }
+            // The pointer moved: the next press starts a new count.
+            _ if !no_move => c.code = Some(code),
+            _ => {}
+        }
+        c.cell = cell;
+        Some(if ev.kind == MouseEventKind::Moved {
+            1
+        } else {
+            c.clicks.max(1)
+        })
+    }
+
+    /// A mouse key that reached a command: the event it came from, or, when a mapping gave another mouse key, one of that key at
+    /// the place of the event. False when the key is no mouse key (or a wheel key given with no event: `wheel_key`).
+    pub(super) fn mouse_key_exec(&mut self, key: crate::keys::KeyEvent) -> bool {
+        let Some((kind, modifiers, clicks)) = mouse_kind(key) else {
+            return false;
+        };
+        let Some((ev, got)) = self.mouse_in.take() else {
+            // shortcut: a mouse key given by a command (`feedkeys()`, `:normal`, a second key of a mapping) does nothing but the wheel,
+            // upgrade with the last place kept (`mouse_row`/`mouse_col`)
+            return !kind.is_some_and(is_scroll);
+        };
+        let ev = match kind {
+            _ if got == key => ev,
+            Some(kind) => MouseEvent {
+                kind,
+                modifiers,
+                ..ev
+            },
+            // `X1Mouse`... do nothing.
+            None => return true,
+        };
+        // An open pop-up menu takes the event (a right button press closes it and goes on to open it again).
+        if self.popup.is_some() && self.popup_mouse(ev) {
+            return true;
+        }
+        self.mouse_event(ev, clicks);
+        true
+    }
+
+    /// `clicks`: the count the key carries (`MOD_MASK_2CLICK`...).
+    fn mouse_event(&mut self, ev: MouseEvent, clicks: usize) {
         // `kKeyMouse`: a Visual session the mouse touched cannot be replayed by `.`.
         self.vis_void = true;
         if self.msgs.hint {
@@ -244,7 +318,7 @@ impl Editor {
         let (x, y) = (usize::from(ev.column), usize::from(ev.row));
         // `jump_to_mouse` ignores an event at the cell of the one before (`prev_row`, `prev_col`).
         (self.mouse_prev, self.mouse_cell) = (self.mouse_cell, (x, y));
-        if self.tabline_mouse(ev, x, y, now) {
+        if self.tabline_mouse(ev, x, y, clicks) {
             return;
         }
         let mods = ev.modifiers;
@@ -254,12 +328,39 @@ impl Editor {
         );
         // With a pop-up 'mousemodel' a Shift or Alt left button is the right one (`do_mouse`): it extends the area.
         let popup = self.buf.opts.mousemodel != "extend";
+        // `do_mouse`: with a modifier, drags, releases, multiple clicks and the middle button are ignored, but for the extend
+        // buttons (Shift or Alt left with a pop-up model, Alt right with `extend`).
+        {
+            use crate::keys::KeyModifiers as M;
+            let left = matches!(
+                ev.kind,
+                MouseEventKind::Down(MouseButton::Left)
+                    | MouseEventKind::Drag(MouseButton::Left)
+                    | MouseEventKind::Up(MouseButton::Left)
+            );
+            let right = matches!(
+                ev.kind,
+                MouseEventKind::Down(MouseButton::Right)
+                    | MouseEventKind::Drag(MouseButton::Right)
+                    | MouseEventKind::Up(MouseButton::Right)
+            );
+            if mods.intersects(M::SHIFT | M::CONTROL | M::ALT | M::META)
+                && !is_scroll(ev.kind)
+                && (!matches!(ev.kind, MouseEventKind::Down(_))
+                    || clicks > 1
+                    || ev.kind == MouseEventKind::Down(MouseButton::Middle))
+                && !((shift || alt) && popup && left)
+                && !(alt && !popup && right)
+            {
+                return;
+            }
+        }
         match ev.kind {
             MouseEventKind::Down(MouseButton::Left) if popup && (shift || alt) => {
-                self.mouse_extend(x, y, true, alt)
+                self.mouse_extend(x, y, true, alt, clicks)
             }
             MouseEventKind::Drag(MouseButton::Left) if popup && (shift || alt) => {
-                self.mouse_extend(x, y, false, alt)
+                self.mouse_extend(x, y, false, alt, clicks)
             }
             // Shift-click searches for the word under the pointer (`*`).
             // Ctrl-click jumps to the tag under the pointer (`Ctrl+]`), Ctrl-right-click pops the tag stack (`Ctrl+T`); with Ctrl nothing
@@ -284,11 +385,15 @@ impl Editor {
                 ) => {}
             MouseEventKind::Down(MouseButton::Left) if shift => self.mouse_star(x, y, '*'),
             MouseEventKind::Down(MouseButton::Right) if shift => self.mouse_star(x, y, '#'),
-            MouseEventKind::Down(MouseButton::Left) => self.mouse_down(x, y, now),
+            MouseEventKind::Down(MouseButton::Left) => self.mouse_down(x, y, clicks),
             MouseEventKind::Drag(MouseButton::Left) => self.mouse_drag(x, y),
             MouseEventKind::Up(MouseButton::Left) => self.drag = None,
-            MouseEventKind::Down(MouseButton::Right) => self.mouse_right(x, y, true, alt, mods),
-            MouseEventKind::Drag(MouseButton::Right) => self.mouse_right(x, y, false, alt, mods),
+            MouseEventKind::Down(MouseButton::Right) => {
+                self.mouse_right(x, y, true, alt, mods, clicks)
+            }
+            MouseEventKind::Drag(MouseButton::Right) => {
+                self.mouse_right(x, y, false, alt, mods, clicks)
+            }
             MouseEventKind::Down(MouseButton::Middle) => self.mouse_middle(x, y),
             MouseEventKind::ScrollUp
             | MouseEventKind::ScrollDown
@@ -413,7 +518,7 @@ impl Editor {
         None
     }
 
-    fn mouse_down(&mut self, x: usize, y: usize, now: Instant) {
+    fn mouse_down(&mut self, x: usize, y: usize, clicks: usize) {
         // A message waiting for a key (hit-enter, the pager): a click answers it.
         if self.msgs.hit_enter {
             if self.mouse_allows('r') {
@@ -435,7 +540,7 @@ impl Editor {
             return;
         }
         match self.locate(x, y) {
-            Some((id, r, Part::Text)) => self.click_text(id, r, x, y, now),
+            Some((id, r, Part::Text)) => self.click_text(id, r, x, y, clicks),
             Some((id, r, Part::Winbar)) => {
                 let at = x.checked_sub(r.x);
                 let def = if id == self.win.id {
@@ -566,7 +671,7 @@ impl Editor {
     /// The part of `do_mouse` for the tab pages line: a click on a label goes to its tab page (a double click opens a new one there),
     /// the middle button or the `X` closes one, a `%@func@` region runs its function, a drag that started on the line moves the current
     /// tab page. True when the event is taken (or dropped as `do_mouse` drops it).
-    fn tabline_mouse(&mut self, ev: MouseEvent, x: usize, y: usize, now: Instant) -> bool {
+    fn tabline_mouse(&mut self, ev: MouseEvent, x: usize, y: usize, count: usize) -> bool {
         use crate::keys::KeyModifiers as M;
         let mods = ev.modifiers;
         let any_mod = mods.intersects(M::SHIFT | M::CONTROL | M::ALT | M::META);
@@ -592,15 +697,6 @@ impl Editor {
                 if mods.contains(M::CONTROL) && b != MouseButton::Left {
                     return false;
                 }
-                let count = match self.click {
-                    Some((t, cx, cy, n))
-                        if (cx, cy) == (x, y) && now.duration_since(t) < self.mousetime() =>
-                    {
-                        n % 4 + 1
-                    }
-                    _ => 1,
-                };
-                self.click = Some((now, x, y, count));
                 let popup = self.buf.opts.mousemodel != "extend";
                 if any_mod
                     && (count > 1 || b == MouseButton::Middle)
@@ -683,16 +779,7 @@ impl Editor {
         Duration::from_nanos((self.buf.opts.mousetime as u64).wrapping_mul(1_000_000))
     }
 
-    fn click_text(&mut self, id: usize, r: Rect, x: usize, y: usize, now: Instant) {
-        let count = match self.click {
-            Some((t, cx, cy, n))
-                if (cx, cy) == (x, y) && now.duration_since(t) < self.mousetime() =>
-            {
-                n % 4 + 1
-            }
-            _ => 1,
-        };
-        self.click = Some((now, x, y, count));
+    fn click_text(&mut self, id: usize, r: Rect, x: usize, y: usize, count: usize) {
         if matches!(self.mode, Mode::Visual(_)) {
             self.mode = Mode::Normal;
         }
@@ -754,7 +841,7 @@ impl Editor {
         }
         let pos = (self.win.line, self.win.col);
         if count > 1 && self.mode != Mode::Insert {
-            self.multi_click(count);
+            self.multi_click(count, false);
         }
         let trect = Rect {
             y: r.y + above,
@@ -780,6 +867,7 @@ impl Editor {
         click: bool,
         alt: bool,
         mods: crate::keys::KeyModifiers,
+        clicks: usize,
     ) {
         // `get_fpos_of_mouse` gives `IN_STATUS_LINE` on the status line of a float: no pop-up menu, and the pointer is taken
         // relative to the current window by the keep-focus branch of `jump_to_mouse`.
@@ -787,7 +875,7 @@ impl Editor {
             return self.mouse_right_float_status(x, y, click, alt);
         }
         if self.buf.opts.mousemodel == "extend" {
-            return self.mouse_extend(x, y, click, alt);
+            return self.mouse_extend(x, y, click, alt, clicks);
         }
         match self.locate(x, y) {
             Some((_, _, Part::Text)) if click => self.do_popup(x, y),
@@ -1222,7 +1310,7 @@ impl Editor {
 
     /// Extending the Visual area to the pointer (`do_mouse` with the right button, `jump_to_mouse` with `MOUSE_MAY_VIS`): Visual mode
     /// starts at the old cursor; a click in an area changes the closest side (or the closest corner of a block).
-    fn mouse_extend(&mut self, x: usize, y: usize, click: bool, alt: bool) {
+    fn mouse_extend(&mut self, x: usize, y: usize, click: bool, alt: bool, clicks: usize) {
         let insert = matches!(self.mode, Mode::Insert);
         let flag = if insert {
             'i'
@@ -1317,6 +1405,10 @@ impl Editor {
         }
         if let Some((start, end)) = area {
             self.adjust_visual_after_jump(start, end, rx, ry, alt);
+        }
+        // `do_mouse`: the extend button with a count goes on to the multiple click branch (Visual mode by word, line, block).
+        if click && clicks > 1 && self.mode != Mode::Insert && can_visual {
+            self.multi_click(clicks, alt);
         }
     }
 
@@ -1467,13 +1559,15 @@ impl Editor {
     }
 
     /// A double, triple or quadruple click: Visual mode by word (or by the match of a bracket), by line, by block (`do_mouse`).
-    fn multi_click(&mut self, count: usize) {
+    fn multi_click(&mut self, count: usize, alt: bool) {
         if !matches!(self.mode, Mode::Visual(_)) {
             self.set_anchor((self.win.line, self.win.col));
             self.select = self.mouse_select();
         }
         self.mouse_orig = self.anchor;
         self.mode = Mode::Visual(match count {
+            // (A double click with Alt is blockwise.)
+            2 if alt => VKind::Block,
             2 => VKind::Char,
             3 => VKind::Line,
             _ => VKind::Block,
@@ -1487,7 +1581,7 @@ impl Editor {
             // (`vim_iswordc`: a word char of 'iskeyword'.)
             let wordc = end.1 < self.line_chars(end.0)
                 && super::wordclass::iswordc(self.char_at(end), &self.buf.opts.kw);
-            let found = if !wordc && cursor == self.anchor {
+            let found = if !alt && !wordc && cursor == self.anchor {
                 self.findmatch_cursor()
             } else {
                 None
@@ -1668,4 +1762,90 @@ pub(super) enum Part {
     Winbar,
     Status,
     Bar,
+}
+
+fn is_scroll(k: MouseEventKind) -> bool {
+    matches!(
+        k,
+        MouseEventKind::ScrollUp
+            | MouseEventKind::ScrollDown
+            | MouseEventKind::ScrollLeft
+            | MouseEventKind::ScrollRight
+    )
+}
+
+/// The key of a mouse event (`<LeftMouse>`, `<S-ScrollWheelUp>`, `<MouseMove>`...): a wheel key of `parse.rs` or a `MOUSE_KEY` one.
+fn mouse_key(ev: MouseEvent, clicks: u8) -> crate::keys::KeyEvent {
+    use super::getchar::MOUSE_KEY;
+    use crate::keys::{KeyCode, KeyEvent, KeyModifiers as M};
+    let wheel = |d: u8| {
+        let m = if ev.modifiers.contains(M::SHIFT) {
+            1
+        } else if ev.modifiers.contains(M::CONTROL) {
+            2
+        } else {
+            0
+        };
+        KeyEvent::new(
+            KeyCode::Function(super::parse::WHEEL_KEY + 4 * m + d),
+            ev.modifiers & M::ALT,
+        )
+    };
+    let button = |b: MouseButton| match b {
+        MouseButton::Left => 0,
+        MouseButton::Middle => 3,
+        MouseButton::Right => 6,
+    };
+    let n = match ev.kind {
+        MouseEventKind::ScrollUp => return wheel(0),
+        MouseEventKind::ScrollDown => return wheel(1),
+        MouseEventKind::ScrollLeft => return wheel(2),
+        MouseEventKind::ScrollRight => return wheel(3),
+        MouseEventKind::Down(b) => button(b),
+        MouseEventKind::Drag(b) => button(b) + 1,
+        MouseEventKind::Up(b) => button(b) + 2,
+        MouseEventKind::Moved => 15,
+    } + 16 * (clicks - 1);
+    KeyEvent::new(
+        KeyCode::Function(MOUSE_KEY + n),
+        ev.modifiers & (M::SHIFT | M::CONTROL | M::ALT | M::META),
+    )
+}
+
+/// The event kind, modifiers and clicks of a mouse key; `None` for a kind with no event (`X1Mouse`...).
+fn mouse_kind(
+    key: crate::keys::KeyEvent,
+) -> Option<(Option<MouseEventKind>, crate::keys::KeyModifiers, usize)> {
+    use super::getchar::MOUSE_KEY;
+    use super::parse::WHEEL_KEY;
+    use crate::keys::{KeyCode, KeyModifiers as M};
+    let KeyCode::Function(n) = key.code else {
+        return None;
+    };
+    if (WHEEL_KEY..WHEEL_KEY + 12).contains(&n) {
+        let i = n - WHEEL_KEY;
+        let kind = [
+            MouseEventKind::ScrollUp,
+            MouseEventKind::ScrollDown,
+            MouseEventKind::ScrollLeft,
+            MouseEventKind::ScrollRight,
+        ][usize::from(i % 4)];
+        let mods = [M::NONE, M::SHIFT, M::CONTROL][usize::from(i / 4)];
+        return Some((Some(kind), key.modifiers | mods, 1));
+    }
+    if !(MOUSE_KEY..MOUSE_KEY + 64).contains(&n) {
+        return None;
+    }
+    let b = [MouseButton::Left, MouseButton::Middle, MouseButton::Right];
+    let i = usize::from((n - MOUSE_KEY) % 16);
+    let kind = match i {
+        15 => Some(MouseEventKind::Moved),
+        0..=8 => Some([
+            MouseEventKind::Down,
+            MouseEventKind::Drag,
+            MouseEventKind::Up,
+        ][i % 3](b[i / 3])),
+        _ => None,
+    };
+    Some((kind, key.modifiers, usize::from((n - MOUSE_KEY) / 16) + 1))
 }

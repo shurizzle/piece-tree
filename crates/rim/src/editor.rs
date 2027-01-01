@@ -1204,9 +1204,11 @@ pub struct Editor {
     shown: screen::Shown,
     /// The number of the last frame laid out (`Frame::seq`).
     frame_seq: u64,
-    /// What the pressed mouse button is doing, and the last click (when, where, how many in a row).
+    /// What the pressed mouse button is doing.
     drag: Option<mouse::Drag>,
-    click: Option<(std::time::Instant, usize, usize, usize)>,
+    /// `check_multiclick` (`os/input.c`): the clicks in a row, the key of the last press (or of a drag or release that moved), the
+    /// cell of the last event and the time of the last press.
+    click: mouse::MultiClick,
     /// `orig_cursor` of `do_mouse`: where the area of a multiple click started.
     mouse_orig: (usize, usize),
     /// The cell of the last mouse event and of the one before it.
@@ -1214,6 +1216,9 @@ pub struct Editor {
     mouse_prev: (usize, usize),
     /// `nvim_input_mouse()`: events queued for the next time the editor reads input.
     pending_mouse: Vec<crate::keys::MouseEvent>,
+    /// The terminal event of the mouse key going through the typeahead, and that key: the place of `mouse_row`/`mouse_col`,
+    /// taken by the command the key reaches.
+    mouse_in: Option<(crate::keys::MouseEvent, crate::keys::KeyEvent)>,
     /// A press of the extend button (Alt or Shift left) was on a status line: its drags move the status line, not the cursor (`status_line_offset`).
     mouse_on_status: bool,
     /// The cells of the completion menu on screen: row, first and last column, candidate.
@@ -1664,11 +1669,12 @@ impl Editor {
             expr_from: None,
             clock: 0,
             drag: None,
-            click: None,
+            click: mouse::MultiClick::default(),
             mouse_orig: (0, 0),
             mouse_cell: (usize::MAX, usize::MAX),
             mouse_prev: (usize::MAX, usize::MAX),
             pending_mouse: Vec::new(),
+            mouse_in: None,
             mouse_on_status: false,
             menu_hit: Vec::new(),
             screen_drawn: false,
@@ -3318,6 +3324,10 @@ impl Editor {
     }
 
     fn key_exec(&mut self, key: KeyEvent) -> bool {
+        // `nv_mouse`, `ins_mouse`...: a mouse key that reached a command acts where its event was.
+        if self.mouse_key_exec(key) {
+            return true;
+        }
         self.atom_frame(|e| e.key_exec_frame(key))
     }
 
@@ -6783,16 +6793,17 @@ impl Editor {
         self.run_keys(&stuffed);
     }
 
-    /// `TextPutPost` at the end of `do_put` (`reg` re-read: `TextPutPre` may have changed it).
-    fn put_post(&mut self, name: Option<char>, after: bool, visual: bool, expr: Option<Reg>) {
-        // `=` keeps the value `get_spec_reg` gave (`insert_string`): no second evaluation.
-        let reg = if name == Some('=') {
-            expr
-        } else {
-            self.reg(name.unwrap_or('"'))
-        };
+    /// `TextPutPost` at the end of `do_put`, over the register `do_put` read (after `TextPutPre`): a clipboard register is
+    /// not fetched again.
+    fn put_post(&mut self, name: Option<char>, after: bool, visual: bool, reg: Option<Reg>) {
         let c = Self::put_contents(name, reg.as_ref());
         self.textput(true, name, c, after, visual);
+    }
+
+    /// The register `do_put` holds until `TextPutPost`, copied only when there is one.
+    fn held_for_post(&self, reg: &Option<Reg>) -> Option<Reg> {
+        reg.clone()
+            .filter(|_| self.au.has_event(script::auevents::EVENT_TEXTPUTPOST))
     }
 
     /// The register of the command (`"` by default) for a paste; reports an empty one. The second value says whether `do_put`
@@ -6820,12 +6831,17 @@ impl Editor {
             self.put_dot_events(after, n, false);
             return (self.reg(name), false);
         }
+        // `get_spec_reg` with `errmsg`: a special register without a value returns before the events. Any other is read for
+        // `TextPutPre` only when there is one (`get_yank_register` twice: a clipboard register is fetched twice).
+        let special = matches!(name, '%' | '#' | ':' | '/' | '=');
         let reg = match &expr {
             Some(r) => r.clone(),
-            None => self.reg(name),
+            None if special || self.au.has_event(script::auevents::EVENT_TEXTPUTPRE) => {
+                self.reg(name)
+            }
+            None => None,
         };
-        // `get_spec_reg` with `errmsg`: a special register without a value returns before the events.
-        let post = reg.is_some() || !matches!(name, '%' | '#' | ':' | '/' | '=');
+        let post = reg.is_some() || !special;
         if post {
             let c = Self::put_contents(raw, reg.as_ref());
             self.textput(false, raw, c, after, false);
@@ -6898,7 +6914,7 @@ impl Editor {
         let name = self.cur_reg;
         let marks = self.put_marks_start();
         let (reg, post) = self.paste_source(after, n);
-        let expr = reg.clone().filter(|_| name == Some('='));
+        let held = self.held_for_post(&reg);
         let cursend = self.put_cursend;
         let r = if name == Some('.') {
             // `do_put` of `.`: the insert is stuffed and run (`stuff_inserted`, `exec_stuffed`).
@@ -6914,7 +6930,7 @@ impl Editor {
         }
         self.put_marks_end(marks);
         if post {
-            self.put_post(name, after, false, expr);
+            self.put_post(name, after, false, held);
         }
         self.auto_format(false, true);
         r
@@ -7049,7 +7065,7 @@ impl Editor {
         let name = self.cur_reg;
         let marks = self.put_marks_start();
         let (reg, post) = self.paste_source(after, n);
-        let expr = reg.clone().filter(|_| name == Some('='));
+        let held = self.held_for_post(&reg);
         let cursend = self.put_cursend;
         if let Some(end) = self.paste_indented_reg(reg, n, after)
             && cursend
@@ -7060,7 +7076,7 @@ impl Editor {
         }
         self.put_marks_end(marks);
         if post {
-            self.put_post(name, after, false, expr);
+            self.put_post(name, after, false, held);
         }
         self.auto_format(false, true);
     }
@@ -7872,9 +7888,15 @@ impl Editor {
             return;
         }
         // The delete may overwrite the register that is to be put: it is copied first.
-        let mut saved = self.reg(name.unwrap_or('"'));
-        // `nv_put`: only these are copied before the delete; `do_put` reads the others itself (after `TextPutPre`).
+        // `nv_put`: only these are copied before the delete; `do_put` reads the others itself (after `TextPutPre`). A clipboard
+        // register is fetched by `do_put` alone: once, twice with `TextPutPre`.
         let copied = matches!(name, None | Some('"' | '0'..='9' | '-'));
+        let clip = matches!(name, Some('+' | '*'));
+        let mut saved = if clip {
+            None
+        } else {
+            self.reg(name.unwrap_or('"'))
+        };
         let save_fen = self.win.opts.fold.enable;
         // Folding is off while the text is deleted: deleting a fold marker may put the cursor in a fold.
         self.win.opts.fold.enable = false;
@@ -7962,6 +7984,9 @@ impl Editor {
                 false
             }
             _ => {
+                if clip && self.au.has_event(script::auevents::EVENT_TEXTPUTPRE) {
+                    saved = self.reg(name.unwrap_or('"'));
+                }
                 let c = Self::put_contents(name, saved.as_ref());
                 self.textput(false, name, c, forward, true);
                 if !copied {

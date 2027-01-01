@@ -388,10 +388,7 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
     editor.vim_suspend_resume(false);
     match ev {
         InEvent::Key(k) => editor.key(k),
-        InEvent::Mouse(m) => {
-            editor.mouse(m, Instant::now());
-            true
-        }
+        InEvent::Mouse(m) => editor.mouse(m, Instant::now()),
         InEvent::Paste(text, phase) => {
             editor.paste_text(&text, phase);
             true
@@ -547,7 +544,10 @@ pub fn run(
             }
             // Mouse events `nvim_input_mouse()` queued while the input was handled.
             for m in editor.take_pending_mouse() {
-                editor.mouse(m, Instant::now());
+                if !editor.mouse(m, Instant::now()) {
+                    editor.getout();
+                    return Ok(editor.exit_status());
+                }
             }
             if let Some(HostRequest::Suspend) = editor.take_host_request() {
                 editor.vim_suspend_resume(true);

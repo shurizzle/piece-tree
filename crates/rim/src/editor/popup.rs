@@ -75,8 +75,8 @@ impl Popup {
 impl Editor {
     /// Whether the terminal has to tell where the pointer is without a button pressed: 'mousemoveevent', or an open menu that follows
     /// it (`pum_show_popupmenu` pretends 'mousemoveevent' is set while it is open).
-    // shortcut: mouse events go to `Editor::mouse`, not through typeahead, so `<MouseMove>` (and `<LeftMouse>`...) cannot be mapped,
-    // upgrade by routing them as keys through `getchar`
+    // shortcut: `<MouseMove>` goes through the mappings but no mode acts on it ('mousemoveevent' only asks for the moves), upgrade
+    // with the `<MouseMove>` of `nv_mouse`/`ins_mouse` and the menus
     pub fn mouse_motion_wanted(&self) -> bool {
         self.popup.is_some() || self.buf.opts.mousemoveevent
     }

@@ -36,6 +36,27 @@ const PSEUDO_F: [(u8, i32); 4] = [
     (233, K_COMMAND),
 ];
 
+/// The mouse keys of `mouse_key` travel as `F` keys too: `MOUSE_KEY + 16 * (clicks - 1) + ` the place of the name here.
+pub(super) const MOUSE_KEY: u8 = 160;
+pub(super) const MOUSE_NAMES: [&str; 16] = [
+    "LeftMouse",
+    "LeftDrag",
+    "LeftRelease",
+    "MiddleMouse",
+    "MiddleDrag",
+    "MiddleRelease",
+    "RightMouse",
+    "RightDrag",
+    "RightRelease",
+    "X1Mouse",
+    "X1Drag",
+    "X1Release",
+    "X2Mouse",
+    "X2Drag",
+    "X2Release",
+    "MouseMove",
+];
+
 /// Whether a key is one of those.
 pub(super) fn is_pseudo(ev: KeyEvent) -> bool {
     matches!(ev.code, KeyCode::Function(230..=233))
@@ -229,6 +250,11 @@ pub(super) fn mkey_of(ev: KeyEvent) -> MKey {
             let code = simplify_key(key_number(name).unwrap_or(0), &mut mods);
             plain(code, mods)
         }
+        KeyCode::Function(n) if (MOUSE_KEY..MOUSE_KEY + 64).contains(&n) => {
+            let i = usize::from(n - MOUSE_KEY);
+            // The clicks are the modifiers `MOD_MASK_2CLICK`... (`<2-LeftMouse>`).
+            special(MOUSE_NAMES[i % 16], mods | (i as u32 / 16) << 5)
+        }
         KeyCode::Function(n) if PSEUDO_F.iter().any(|&(f, _)| f == n) => plain(
             PSEUDO_F
                 .iter()
@@ -282,6 +308,13 @@ pub(super) fn event_of(k: MKey) -> Option<KeyEvent> {
         .iter()
         .filter(|(m, _)| mods & m != 0)
         .fold(alt, |a, (_, m)| a | *m);
+    if let Some(i) = MOUSE_NAMES.iter().position(|&x| x == name) {
+        let clicks = (mods >> 5 & 3) as u8;
+        return Some(KeyEvent::new(
+            KeyCode::Function(MOUSE_KEY + 16 * clicks + i as u8),
+            shift_ctrl,
+        ));
+    }
     if let Some(dir) = name.strip_prefix("ScrollWheel") {
         let d = ["Up", "Down", "Left", "Right"]
             .iter()
@@ -1080,6 +1113,10 @@ impl Editor {
         let ev =
             t.ev.filter(|_| !matches!(t.key.code, K_PLUG | K_SNR | K_IGNORE | K_COMMAND));
         let Some(ev) = ev else {
+            // `pum_show_popupmenu` gets the keys with `vgetc()` and ignores a `K_COMMAND` or `K_LUA`: the keys of the command go to the menu.
+            if self.popup.is_some() && matches!(t.key.code, K_COMMAND | super::mapping::K_LUA) {
+                return !self.quit;
+            }
             // The callback of a mapping made by Lua, native in rim.
             if t.key.code == super::mapping::K_LUA {
                 self.exmode_lua();

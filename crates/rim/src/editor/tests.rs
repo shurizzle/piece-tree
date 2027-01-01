@@ -2609,7 +2609,8 @@ fn named_numbered_and_clipboard_registers() {
         (text(&e).as_str(), e.msg()),
         (
             "abc",
-            "Clipboard read failed: the terminal did not answer OSC 52"
+            // One fetch, then `do_put`'s own error, as after a provider's `emsg`.
+            "Clipboard read failed: the terminal did not answer OSC 52\nE353: Nothing in register *"
         )
     );
     e.set_clipboard_reader(|| Some("x\ny".into()));
@@ -2626,6 +2627,26 @@ fn named_numbered_and_clipboard_registers() {
     e.set_clipboard_reader(|| Some("dd".into()));
     feed(&mut e, "gg@+");
     assert_eq!(text(&e), "\nax\nybc");
+    // `do_put` fetches the clipboard once (`get_yank_register`), twice when there is a `TextPutPre`; `TextPutPost` and a
+    // Visual put (`nv_put` copies only the unnamed, numbered and small delete registers) add none.
+    let reads = std::rc::Rc::new(std::cell::Cell::new(0));
+    let r = reads.clone();
+    let mut e = run("a", "");
+    e.set_clipboard_reader(move || {
+        r.set(r.get() + 1);
+        Some("x".into())
+    });
+    let count = |e: &mut Editor, keys: &str| {
+        reads.set(0);
+        feed(e, keys);
+        reads.get()
+    };
+    assert_eq!(count(&mut e, ":au TextPutPost * let g:n = 1\r\"+p"), 1);
+    assert_eq!(count(&mut e, "v\"+p"), 1);
+    assert_eq!(count(&mut e, ":put +\r"), 1);
+    assert_eq!(count(&mut e, ":au TextPutPre * let g:n = 1\r\"+p"), 2);
+    assert_eq!(count(&mut e, "v\"*p"), 2);
+    assert_eq!(count(&mut e, ":put *\r"), 2);
 }
 
 #[cfg_attr(
@@ -15328,6 +15349,21 @@ fn showcmd_shows_the_size_of_the_visual_area() {
 )]
 #[test]
 fn clicks_and_drags_select_as_neovim_does() {
+    replay_mouse_cases(include_str!("mouse.cases"));
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic or tree-sitter (C code Miri cannot run); the unsafe of rim is reached by the reader_* tests of syntax/tests.rs"
+)]
+#[test]
+fn mouse_mappings_do_what_neovim_does() {
+    // `mousemap.cases` (`tools/mouse_oracle.py ... map`): mapped mouse keys, click counts and 'mousetime'; the mappings log into `@/`.
+    replay_mouse_cases(include_str!("mousemap.cases"));
+}
+
+/// Replays cases of `tools/mouse_oracle.py`: events 200 ms apart as the oracle sends them, `w:N` waits N ms more.
+fn replay_mouse_cases(cases: &str) {
     use crate::keys::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
     use std::time::{Duration, Instant};
     // `mouse.cases`: what Neovim 0.13.0 has in a pty (`mode()`, `getpos('v')`, `getpos('.')`, the lines, `@/`) after the events, for each
@@ -15341,7 +15377,7 @@ fn clicks_and_drags_select_as_neovim_does() {
         "",
     ];
     let (mut bad, mut n) = (Vec::new(), 0);
-    for line in include_str!("mouse.cases").lines() {
+    for line in cases.lines() {
         let f: Vec<&str> = line.split('\t').collect();
         let mut e = ed(&text.join("\n"));
         // (The clipboard provider of the oracle holds nothing until something is copied.)
@@ -15360,8 +15396,13 @@ fn clicks_and_drags_select_as_neovim_does() {
             ),
         );
         e.frame(80, 24);
-        let base = Instant::now();
-        for (i, ev) in f[2].split(',').enumerate() {
+        let mut now = Instant::now();
+        for ev in f[2].split(',') {
+            if let Some(ms) = ev.strip_prefix("w:") {
+                now += Duration::from_millis(ms.parse().expect("a wait"));
+                continue;
+            }
+            now += Duration::from_millis(200);
             if let Some(keys) = ev.strip_prefix("k:") {
                 feed(&mut e, &keys.replace('\r', "\n"));
                 e.frame(80, 24);
@@ -15378,6 +15419,8 @@ fn clicks_and_drags_select_as_neovim_does() {
                 _ => MouseButton::Left,
             };
             let kind = match &head[..1] {
+                "p" if &head[1..] == "w" => MouseEventKind::ScrollDown,
+                "p" if &head[1..] == "u" => MouseEventKind::ScrollUp,
                 "p" => MouseEventKind::Down(button),
                 "d" => MouseEventKind::Drag(button),
                 "n" => MouseEventKind::Moved,
@@ -15400,7 +15443,7 @@ fn clicks_and_drags_select_as_neovim_does() {
                     row: p[0] as u16,
                     modifiers,
                 },
-                base + Duration::from_millis(10 * i as u64),
+                now,
             );
             e.frame(80, 24);
         }

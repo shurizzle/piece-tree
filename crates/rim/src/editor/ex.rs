@@ -3307,8 +3307,11 @@ impl Editor {
                 self.reg('=')
             }
             _ => {
-                let c = Self::put_contents(ea.reg, self.reg(name).as_ref());
-                self.textput(false, ea.reg, c, after, false);
+                // `get_yank_register` once more for `TextPutPre` only when there is one (a clipboard register is a fetch).
+                if self.au.has_event(super::script::auevents::EVENT_TEXTPUTPRE) {
+                    let c = Self::put_contents(ea.reg, self.reg(name).as_ref());
+                    self.textput(false, ea.reg, c, after, false);
+                }
                 self.reg(name)
             }
         };
