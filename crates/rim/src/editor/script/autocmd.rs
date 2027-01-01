@@ -68,6 +68,15 @@ struct AutoCmd {
 pub(in crate::editor) enum NativeAu {
     CmdwinWinClosed,
     CmdwinBufWinLeave,
+    /// The `TermResponse` handler of `detect_background` (`_core/defaults.lua`, over `vim.tty.request`): `sync` at startup.
+    TtyBackground {
+        sync: bool,
+    },
+    /// The `TermResponse` handlers of `detect_termguicolors`: the XTGETTCAP answer (`vim.tty.query`) and the DECRQSS one after an SGR.
+    TtyTgcQuery,
+    TtyTgcSgr,
+    /// The `VimEnter` handler of `setoption` that sets 'termguicolors' once Neovim has started.
+    TtySetTgc,
 }
 
 impl AutoCmd {
@@ -78,6 +87,13 @@ impl AutoCmd {
             // reference counts every function Lua made before) and `nvim_get_autocmds()` gives no `callback`, port if rim ever counts them.
             (_, Some(NativeAu::CmdwinWinClosed)) => "<Lua 197: vim/_core/cmdwin:119>".into(),
             (_, Some(NativeAu::CmdwinBufWinLeave)) => "<Lua 198: vim/_core/cmdwin:138>".into(),
+            // The number `nvim --clean` 0.13 in a terminal gives it.
+            (_, Some(NativeAu::TtyBackground { .. })) => "<Lua 79: vim/tty:37>".into(),
+            (_, Some(NativeAu::TtyTgcQuery)) => "<Lua 83: vim/tty:37>".into(),
+            (_, Some(NativeAu::TtyTgcSgr)) => "<Lua 86: vim/tty:37>".into(),
+            // shortcut: the number is a guess (no listing can see this handler in a terminal before `VimEnter` runs it), measure it if a
+            // test ever lists it.
+            (_, Some(NativeAu::TtySetTgc)) => "<Lua 82: vim/_core/defaults:832>".into(),
             (Some(f), None) => format!("<vim function: {f}>"),
             (None, None) => self.cmd.clone(),
         }
@@ -1129,6 +1145,25 @@ impl Editor {
             // The script context of a Lua callback is Lua, not the script that opened the window.
             (ac.native, ac.sid, ac.lnum) = (Some(native), 0, 0);
         }
+    }
+
+    /// `nvim_create_autocmd(event, {group = group, nested = true, callback = ...})` of a Lua callback of the runtime that rim runs
+    /// natively, for every file (`*`).
+    pub(in crate::editor) fn autocmd_register_native_group(
+        &mut self,
+        event: usize,
+        group: i32,
+        once: bool,
+        native: NativeAu,
+    ) -> i64 {
+        let id = self.au.next_autocmd_id;
+        self.au.next_autocmd_id += 1;
+        if self.autocmd_register_id(id, event, "*", group, once, true, None, "", None)
+            && let Some(ac) = self.au.events[event].last_mut()
+        {
+            (ac.native, ac.sid, ac.lnum) = (Some(native), 0, 0);
+        }
+        id
     }
 
     /// `get_v_event` + `restore_v_event` around `run`: `v:event` (the same Dictionary) holds `items`, read-only, while it runs,
@@ -2517,6 +2552,13 @@ impl Editor {
                 w.is_some_and(|w| self.cmdwin_win_closed(w))
             }
             NativeAu::CmdwinBufWinLeave => self.cmdwin_buf_win_leave(),
+            NativeAu::TtyBackground { sync } => self.tty_background_au(sync),
+            NativeAu::TtyTgcQuery => self.tty_tgc_query_au(),
+            NativeAu::TtyTgcSgr => self.tty_tgc_sgr_au(),
+            NativeAu::TtySetTgc => {
+                self.tty_setoption_tgc();
+                false
+            }
         });
         if once
             || (delete

@@ -19,7 +19,8 @@ use std::{
     time::Duration,
 };
 
-use editor::{Background, Editor};
+use editor::Editor;
+use input::{Reply, TuiEvent};
 
 // The editor allocates on every key (frame layout, and the tree path when a version is kept):
 // mimalloc makes each key 6-16% faster end to end on Linux/glibc (W8d) and edits 20-29% on macOS (D18).
@@ -160,6 +161,10 @@ fn run() -> io::Result<u8> {
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    // `set_init_2`: over a slow connection the terminal is not asked for its colors.
+    if env::var_os("NVIM_NOTTYFAST").is_some() {
+        editor.set_nottyfast();
+    }
     if let Some(n) = tab_count {
         editor.set_start_tabs(n);
     }
@@ -189,13 +194,22 @@ fn run() -> io::Result<u8> {
     // The keys typed before the loop reads the tty: the queries keep them for it.
     let mut typed = Vec::new();
     // Before the alternate screen, in raw mode while it is asked (the answer has no line end).
-    if let Some(Background::Light) = probe_background(&mut typed) {
-        editor.set_background(Background::Light);
-    }
-    // A terminal that says it has RGB colors gets 'termguicolors' on, before the init file (which can turn it off).
-    let rgb = |v: &str| v.contains("truecolor") || v.contains("24bit") || v.contains("-direct");
-    if env::var("COLORTERM").is_ok_and(|v| rgb(&v)) || env::var("TERM").is_ok_and(|v| rgb(&v)) {
-        editor.set_termguicolors(true);
+    // The terminal as the TUI sees it (`ui.rgb` is its `term_has_truecolor`).
+    let caps = editor::Caps::load(&editor::TermEnv::from_process());
+    // `_core/defaults.lua` with a terminal: the background, then 'termguicolors' (set at `VimEnter`, unless the init file set it).
+    if rustix::termios::isatty(io::stdout()) {
+        if editor.ttyfast() {
+            probe_background(&mut editor, &mut typed);
+        }
+        let colorterm = env::var("COLORTERM").ok();
+        let mut queries = editor.detect_termguicolors(caps.rgb, colorterm.as_deref());
+        // The SGR of the query sets a background color; Neovim's TUI has cleared its screen before, rim's clears it after: the
+        // terminal answers the DECRQSS first, then goes back to its colors.
+        if !queries.is_empty() {
+            queries.extend_from_slice(b"\x1b[0m");
+        }
+        let mut out = io::stdout();
+        let _ = out.write_all(&queries).and_then(|()| out.flush());
     }
     // After the background, so `set bg=` wins; before the other files, which copy the options.
     if let Some(dir) = env::var_os("XDG_CONFIG_HOME")
@@ -241,8 +255,7 @@ fn run() -> io::Result<u8> {
     if editor.quitting() {
         return Ok(editor.exit_status());
     }
-    let caps = editor::Caps::load(&editor::TermEnv::from_process());
-    let guard = TerminalGuard::enter(&caps)?;
+    let guard = TerminalGuard::enter(&caps, nsterm())?;
     editor.set_terminal(caps);
     // `do_autocmd_uienter_all`, after `VimEnter`.
     editor.ui_enter(true);
@@ -308,29 +321,70 @@ fn read_clipboard(typed: &mut Vec<u8>) -> Option<String> {
     let _restore = Restore(mouse);
     // The thread that reads the tty does not take the answer.
     let _hold = evloop::hold();
+    let mut text = None;
     query_terminal(
         b"\x1b]52;c;?\x07",
         CLIPBOARD_WAIT,
-        editor::parse_osc52_reply,
+        |r| match editor::parse_osc52_reply(r) {
+            Some(t) => {
+                text = Some(t);
+                (false, true)
+            }
+            None => (true, false),
+        },
         typed,
-    )
+    );
+    text
 }
+
+/// `nsterm` of `terminfo_start`: Terminal.app, which does not take `DECRQM`.
+fn nsterm() -> bool {
+    env::var("TERM_PROGRAM").is_ok_and(|p| p.contains("Apple_Terminal"))
+        || env::var("TERM").is_ok_and(|t| {
+            t.strip_prefix("nsterm")
+                .is_some_and(|r| r.is_empty() || r.starts_with('-'))
+        })
+}
+
+/// `tui_query_bg_color`: the background color of the terminal, and a status report after it (the answers are `TermResponse`s).
+pub fn query_bg_color() {
+    let mut out = io::stdout();
+    let _ = out
+        .write_all(b"\x1b]11;?\x07\x1b[5n")
+        .and_then(|()| out.flush());
+}
+
+/// The terminal sends theme updates (mode 2031, turned on when it said it has them): they are turned off when it is given back.
+pub static THEME_UPDATES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What the terminal can do that its terminfo entry does not say: left and right margins (`DECSLRM`, mode 69) and synchronized output
 /// (mode 2026), asked with `DECRQM` followed by a device attributes request, which every terminal answers, so that no answer to the
 /// first means no (as Neovim's `terminfo_start`, which does not ask Terminal.app). `RIM_MARGINS=0|1` decides the margins instead.
 fn probe_modes(typed: &mut Vec<u8>) -> (bool, bool) {
-    let asked = if env::var("TERM_PROGRAM").as_deref() == Ok("Apple_Terminal") {
-        None
-    } else {
+    // `tui_handle_term_mode`: set, reset and permanently set are yes; not recognized and permanently reset are no.
+    let mut modes = (false, false);
+    if !nsterm() {
         query_terminal(
             b"\x1b[?69$p\x1b[?2026$p\x1b[c",
             MODES_WAIT,
-            editor::parse_mode_reply,
+            |r| match input::reply_event(r) {
+                Reply::Tui(TuiEvent::Mode(69, state)) => {
+                    modes.0 = matches!(state, 1..=3);
+                    (false, false)
+                }
+                Reply::Tui(TuiEvent::Mode(2026, state)) => {
+                    modes.1 = matches!(state, 1..=3);
+                    (false, false)
+                }
+                // The device attributes, which every terminal answers, end it; they are a `TermResponse` too.
+                Reply::Term(t) if t.starts_with("\x1b[?") && t.ends_with('c') => (true, true),
+                Reply::Drop => (true, true),
+                _ => (true, false),
+            },
             typed,
-        )
-    };
-    let (margins, sync) = asked.unwrap_or((false, false));
+        );
+    }
+    let (margins, sync) = modes;
     match env::var("RIM_MARGINS").as_deref() {
         Ok("0") => (false, sync),
         Ok("1") => (true, sync),
@@ -338,48 +392,97 @@ fn probe_modes(typed: &mut Vec<u8>) -> (bool, bool) {
     }
 }
 
-/// The 'background' the color of the terminal gives (`detect_background` of Neovim, at startup: `OSC 11` and a status report, whose
-/// answer ends the wait).
-// shortcut: an answer after `BG_WAIT` or after the status report is dropped, and no `E1568` tells that the terminal did not answer;
-// upgrade with `TermResponse` and the persistent handler of `detect_background`.
-fn probe_background(typed: &mut Vec<u8>) -> Option<Background> {
-    let _raw = term::RawMode::enter().ok()?;
+/// `detect_background(true, ..)` of Neovim's `_core/defaults.lua` at startup, with a terminal: the persistent `TermResponse` handler
+/// that sets 'background' from the color of the terminal, then `OSC 11` and a status report, whose answer ends the wait of `BG_WAIT`
+/// (the answers all go to `TermResponse`, as `vim.wait` runs the events). No answer to the status report is `E1568`, unless `NVIM_TEST`
+/// is set.
+fn probe_background(editor: &mut Editor, typed: &mut Vec<u8>) {
+    let Ok(_raw) = term::RawMode::enter() else {
+        return;
+    };
+    editor.detect_background(true);
     query_terminal(
         b"\x1b]11;?\x07\x1b[5n",
         BG_WAIT,
-        editor::parse_bg_reply,
+        |r| match input::reply_event(r) {
+            Reply::Term(t) => {
+                editor.term_response(&t);
+                (false, editor.dsr_answered())
+            }
+            _ => (true, false),
+        },
         typed,
-    )?
+    );
+    if !editor.dsr_answered() && env::var_os("NVIM_TEST").is_none() {
+        editor.warn_no_dsr();
+    }
 }
 
-/// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `parse` has an answer to what has
-/// come so far; None when it has none in `wait`. The bytes that are not replies are keys typed meanwhile (`input::split_replies`): they
-/// go to `typed`, in order.
-fn query_terminal<T>(
+/// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `on_reply` says it is done, or `wait`
+/// is over (false then). Each reply of the terminal goes to `on_reply`, which says whether it is not its own (forward: it goes to `typed`
+/// as it came, for the loop) and whether it was the last one awaited; the keys typed meanwhile go to `typed`, in order with them.
+fn query_terminal(
     request: &[u8],
     wait: Duration,
-    parse: impl Fn(&[u8]) -> Option<T>,
+    mut on_reply: impl FnMut(&[u8]) -> (bool, bool),
     typed: &mut Vec<u8>,
-) -> Option<T> {
+) -> bool {
     let mut pending = Vec::new();
-    let answer = read_replies(request, wait, parse, typed, &mut pending);
+    let done = read_replies(request, wait, &mut on_reply, typed, &mut pending);
     // The start of a sequence that did not become a reply is typed too.
     typed.append(&mut pending);
-    answer
+    done
 }
 
-fn read_replies<T>(
+/// Takes the replies out of `pending` (`query_terminal`): what is left in it is the start of one that is not whole; all of it goes to
+/// `typed` once the last reply awaited came.
+fn take_replies(
+    pending: &mut Vec<u8>,
+    on_reply: &mut impl FnMut(&[u8]) -> (bool, bool),
+    typed: &mut Vec<u8>,
+) -> bool {
+    let (mut used, mut done) = (0, false);
+    for piece in input::pieces(pending) {
+        match piece {
+            input::Piece::Keys(k) => {
+                typed.extend_from_slice(k);
+                used += k.len();
+            }
+            input::Piece::Reply(r) => {
+                let (forward, last) = on_reply(r);
+                if forward {
+                    typed.extend_from_slice(r);
+                }
+                used += r.len();
+                if last {
+                    done = true;
+                    break;
+                }
+            }
+            input::Piece::Partial(_) => {}
+        }
+    }
+    if done {
+        typed.extend_from_slice(&pending[used..]);
+        used = pending.len();
+    }
+    pending.drain(..used);
+    done
+}
+
+fn read_replies(
     request: &[u8],
     wait: Duration,
-    parse: impl Fn(&[u8]) -> Option<T>,
+    on_reply: &mut impl FnMut(&[u8]) -> (bool, bool),
     typed: &mut Vec<u8>,
     pending: &mut Vec<u8>,
-) -> Option<T> {
+) -> bool {
     use rustix::event::{PollFd, PollFlags, Timespec, poll};
     use std::os::fd::AsFd;
     let mut out = io::stdout();
-    out.write_all(request).ok()?;
-    out.flush().ok()?;
+    if out.write_all(request).and_then(|()| out.flush()).is_err() {
+        return false;
+    }
     // Standard input is the text itself after `rim -`: the terminal answers on the tty then.
     // `poll` does not work on a tty opened by name on macOS (it reports it ready at once), so
     // that one is read without blocking and retried until the deadline.
@@ -387,43 +490,52 @@ fn read_replies<T>(
     let tty = if rustix::termios::isatty(&stdin) {
         None
     } else {
-        Some(std::fs::File::open("/dev/tty").ok()?)
+        match std::fs::File::open("/dev/tty") {
+            Ok(t) => Some(t),
+            Err(_) => return false,
+        }
     };
-    if let Some(t) = &tty {
-        rustix::io::ioctl_fionbio(t, true).ok()?;
+    if let Some(t) = &tty
+        && rustix::io::ioctl_fionbio(t, true).is_err()
+    {
+        return false;
     }
     let fd = tty.as_ref().map_or_else(|| stdin.as_fd(), |t| t.as_fd());
     let deadline = Instant::now() + wait;
-    let mut reply = Vec::new();
     let mut buf = [0; 4096];
     loop {
-        let left = deadline.checked_duration_since(Instant::now())?;
+        let Some(left) = deadline.checked_duration_since(Instant::now()) else {
+            return false;
+        };
         let n = if tty.is_some() {
             match rustix::io::read(fd, &mut buf) {
                 Err(rustix::io::Errno::AGAIN) => {
                     std::thread::sleep(CLIPBOARD_TICK.min(left));
                     continue;
                 }
-                n => n.ok()?,
+                Ok(n) => n,
+                Err(_) => return false,
             }
         } else {
             let timeout = Timespec {
                 tv_sec: left.as_secs() as _,
                 tv_nsec: left.subsec_nanos().into(),
             };
-            if poll(&mut [PollFd::new(&fd, PollFlags::IN)], Some(&timeout)).ok()? == 0 {
-                return None;
+            match poll(&mut [PollFd::new(&fd, PollFlags::IN)], Some(&timeout)) {
+                Ok(0) | Err(_) => return false,
+                Ok(_) => {}
             }
-            rustix::io::read(fd, &mut buf).ok()?
+            match rustix::io::read(fd, &mut buf) {
+                Ok(n) => n,
+                Err(_) => return false,
+            }
         };
         if n == 0 {
-            return None;
+            return false;
         }
         pending.extend_from_slice(&buf[..n]);
-        let held = input::split_replies(pending, &mut reply, typed);
-        pending.drain(..pending.len() - held);
-        if let Some(answer) = parse(&reply) {
-            return Some(answer);
+        if take_replies(pending, on_reply, typed) {
+            return true;
         }
     }
 }
@@ -454,9 +566,15 @@ struct TerminalGuard {
 }
 
 impl TerminalGuard {
-    fn enter(caps: &editor::Caps) -> io::Result<Self> {
+    fn enter(caps: &editor::Caps, nsterm: bool) -> io::Result<Self> {
         let raw = term::RawMode::enter()?;
-        let (enter, leave) = caps.enter_leave();
+        let (mut enter, leave) = caps.enter_leave();
+        // `terminfo_start`: whether the terminal has theme updates (mode 2031; Terminal.app takes no `DECRQM`), and its background
+        // color, asked again at each start and resume (a theme change while stopped sent nothing).
+        if !nsterm {
+            enter.extend_from_slice(b"\x1b[?2031$p");
+        }
+        enter.extend_from_slice(b"\x1b]11;?\x07\x1b[5n");
         let guard = Self {
             enter: enter.clone(),
             leave,
@@ -473,6 +591,10 @@ impl TerminalGuard {
 impl TerminalGuard {
     /// `terminfo_stop`: the way out, with the color of the cursor given back if it was changed.
     fn give_back(&self, out: &mut impl Write) -> io::Result<()> {
+        // `terminfo_disable`: the theme updates first, so that none comes after.
+        if THEME_UPDATES.swap(false, std::sync::atomic::Ordering::Relaxed) {
+            out.write_all(b"\x1b[?2031l")?;
+        }
         out.write_all(&self.leave)?;
         if editor::CURSOR_COLORED.swap(false, std::sync::atomic::Ordering::Relaxed) {
             out.write_all(&self.reset_color)?;
@@ -511,6 +633,39 @@ impl Drop for TerminalGuard {
 
 #[cfg(test)]
 mod cli_tests {
+    #[cfg_attr(miri, ignore = "safe logic")]
+    #[test]
+    fn a_query_takes_its_own_replies_and_gives_the_rest_back() {
+        let mut seen = Vec::new();
+        let mut on_reply = |r: &[u8]| {
+            seen.push(r.to_vec());
+            match r {
+                b"\x1b[?69;2$y" => (false, false),
+                b"\x1b[0n" => (false, true),
+                _ => (true, false),
+            }
+        };
+        let (mut pending, mut typed) = (
+            b"a\x1b[?69;2$yb\x1b]11;rgb:0/0/0\x07c\x1b]11".to_vec(),
+            Vec::new(),
+        );
+        assert!(!super::take_replies(
+            &mut pending,
+            &mut on_reply,
+            &mut typed
+        ));
+        // Keys and the replies it does not take go on in order; the start of a reply waits.
+        assert_eq!(typed, b"ab\x1b]11;rgb:0/0/0\x07c");
+        assert_eq!(pending, b"\x1b]11");
+        pending.extend_from_slice(b";?\x07d\x1b[0ne\x1b[?1$y");
+        typed.clear();
+        assert!(super::take_replies(&mut pending, &mut on_reply, &mut typed));
+        // After the last reply awaited, all of it is typed as it came.
+        assert_eq!(typed, b"\x1b]11;?\x07de\x1b[?1$y");
+        assert!(pending.is_empty());
+        assert_eq!(seen.len(), 4);
+    }
+
     #[test]
     fn dash_p_takes_an_optional_number() {
         assert_eq!(super::parse_dash_p("-p"), Some(0));

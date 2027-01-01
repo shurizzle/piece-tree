@@ -94,12 +94,17 @@ impl Timers {
 impl Editor {
     /// Time left before the next timer (`timer_wait`); the loop waits no longer than this.
     pub fn timer_wait(&self) -> Option<Duration> {
-        self.timers.wait()
+        // The timeouts of the terminal queries are libuv timers too (`vim.tty.request`).
+        match (self.timers.wait(), self.tty_deadline()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        }
     }
 
     /// The timer callbacks due now, in the order of the event queue they were put in (by deadline, then by id). True when
     /// some callback ran (the screen is drawn again).
     pub fn run_timers(&mut self) -> bool {
+        let timeouts = self.tty_timeouts();
         let now = self.timers.now();
         let mut due: Vec<(Instant, i64)> = self
             .timers
@@ -109,7 +114,7 @@ impl Editor {
             .filter_map(|t| t.due.filter(|&d| d <= now).map(|d| (d, t.id)))
             .collect();
         if due.is_empty() {
-            return false;
+            return timeouts;
         }
         due.sort_unstable();
         let mut ran = false;

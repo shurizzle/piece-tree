@@ -802,7 +802,8 @@ fn option_info_dict(e: &Editor, o: &crate::editor::options::OptInfo, flags: u8) 
         matches!(o.name, "grepprg" | "grepformat") && crate::editor::options::grep_set_by_lua();
     let last = |local: bool| {
         let c = e.opt_last_set.get(&(o.name.to_string(), local));
-        c.map(|&(s, l)| (int(s), int(l)))
+        // A script id is signed: `SID_LUA` is -8.
+        c.map(|&(s, l)| (s as i64, int(l)))
             .or_else(|| lua.then_some((-8, 0)))
     };
     let (global, local) = (last(false), last(true));

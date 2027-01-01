@@ -83,8 +83,8 @@ A write is synchronous, as in Neovim: `BufWritePost` comes after the file is wri
 - Events of what rim does not have never fire: `Term*` but `TermResponse`, `Chan*`, `TextChangedT` (no
   terminal, no jobs), `SpellFileMissing`, `SwapExists` (no swap
   file), `DiffUpdated`, `SessionLoad*`, `Progress`
-  (no `nvim_echo()`), `CmdAtom` (`input_cmdatom.c`, not ported), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` neither: the answers to the start-up
-  queries come before the init file. `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,
+  (no `nvim_echo()`), `CmdAtom` (`input_cmdatom.c`, not ported), `Lsp*`, `DiagnosticChanged`, `PackChanged*` (Lua runtime). `TermResponse` fires for each reply of the terminal
+  (`v:termresponse` set first, forced as `do_termresponse_autocmd`; see rim.md for the replies). `Filter*` fire only with 'shelltemp', off by default (rim has none), and `GUIEnter`,
   `GUIFailed`, `EncodingChanged`, `FileEncoding`, `RemoteReply` never fire in Neovim either.
 - `v:char` of a Backspace or Delete that ends the command line is U+0095 (Neovim gives the lone byte 0x95: rim's strings are UTF-8);
   the text of `rim -` is read before the init file, so `StdinReadPre` sees it (`shortcut:` in `cmdline.rs`, `buffers.rs`).

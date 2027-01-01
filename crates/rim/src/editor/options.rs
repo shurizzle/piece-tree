@@ -322,6 +322,8 @@ pub(super) struct Options {
     /// `'lazyredraw'` (global): no redraw while keys that were not typed are executed (`redrawing`).
     // shortcut: kept only, rim never draws in the middle of a macro or a mapping, upgrade by drawing from `redrawing()` points
     pub lazyredraw: bool,
+    /// `'ttyfast'` (global): the terminal is asked for its colors at startup (`_core/defaults.lua`; off with `NVIM_NOTTYFAST`).
+    pub ttyfast: bool,
     /// `'debug'` (global): `msg`, `throw`, `beep` (`emsg_not_now`, `emsg_multiline`, `vim_beep`).
     pub debug: String,
     /// `'mousemoveevent'` (global): the terminal reports the pointer without a button, `<MouseMove>`.
@@ -745,6 +747,7 @@ impl Default for Options {
             local_keywordprg: String::new(),
             autochdir: false,
             lazyredraw: false,
+            ttyfast: true,
             debug: String::new(),
             mousemoveevent: false,
             indentexpr: String::new(),
@@ -1145,6 +1148,7 @@ pub(super) const NAMES: &[(&str, Option<&str>, bool)] = &[
     ("keywordprg", Some("kp"), false),
     ("autochdir", Some("acd"), true),
     ("lazyredraw", Some("lz"), true),
+    ("ttyfast", Some("tf"), true),
     ("debug", None, false),
     ("mousemoveevent", Some("mousemev"), true),
     ("indentexpr", Some("inde"), false),
@@ -1697,8 +1701,12 @@ impl Options {
         );
         to.ambiwidth = self.ambiwidth.clone();
         to.debug = self.debug.clone();
-        (to.autochdir, to.lazyredraw, to.mousemoveevent) =
-            (self.autochdir, self.lazyredraw, self.mousemoveevent);
+        (to.autochdir, to.lazyredraw, to.mousemoveevent, to.ttyfast) = (
+            self.autochdir,
+            self.lazyredraw,
+            self.mousemoveevent,
+            self.ttyfast,
+        );
         (
             to.fileignorecase,
             to.cdhome,
@@ -2384,6 +2392,7 @@ impl Options {
             "errorbells" => Some(&mut self.errorbells),
             "autochdir" => Some(&mut self.autochdir),
             "lazyredraw" => Some(&mut self.lazyredraw),
+            "ttyfast" => Some(&mut self.ttyfast),
             "mousemoveevent" => Some(&mut self.mousemoveevent),
             "emoji" => Some(&mut self.emoji),
             "paste" => Some(&mut self.paste),
@@ -2509,6 +2518,7 @@ impl Options {
             "errorbells" => on(self.errorbells, name),
             "autochdir" => on(self.autochdir, name),
             "lazyredraw" => on(self.lazyredraw, name),
+            "ttyfast" => on(self.ttyfast, name),
             "mousemoveevent" => on(self.mousemoveevent, name),
             "emoji" => on(self.emoji, name),
             "mousetime" => format!("mousetime={}", self.mousetime),

@@ -94,6 +94,7 @@ mod tabpage;
 mod tag;
 mod timestamp;
 mod topline;
+mod ttydetect;
 mod tui;
 mod undo;
 mod viewopts;
@@ -128,7 +129,6 @@ use parse::{
 pub use paste::PasteHold;
 pub use registers::parse_osc52_reply;
 use registers::{Reg, RegKind, Registers};
-pub use screen::{parse_bg_reply, parse_mode_reply};
 use search::Search;
 pub use tui::{
     CURSOR_COLORED,
@@ -640,6 +640,8 @@ pub struct Editor {
     /// `autocmd_no_enter`, `autocmd_no_leave`: `WinEnter`/`BufEnter` and `WinLeave`/`BufLeave` do not happen.
     au_no_enter: u32,
     au_no_leave: u32,
+    /// What the detection of the terminal's colors keeps (`ttydetect.rs`).
+    tty: ttydetect::TtyDetect,
     /// The window a float's split puts in the layout, and the float (`Editor::split_from_float`).
     split_new: Option<(windows::Window, usize)>,
     /// The layout and screen size the floats were last placed for (`Editor::floats_check_anchored`).
@@ -1376,6 +1378,7 @@ impl Editor {
             api_try: None,
             au_no_enter: 0,
             au_no_leave: 0,
+            tty: Default::default(),
             split_new: None,
             float_layout: None,
             bs_ai: None,
@@ -2069,12 +2072,6 @@ impl Editor {
         self.runtime = Some(dir);
     }
 
-    /// 'termguicolors' for a terminal that has RGB colors (Neovim turns it on by itself); `:set` still wins.
-    pub fn set_termguicolors(&mut self, on: bool) {
-        self.buf.opts.termguicolors = on;
-        self.global_opts.termguicolors = on;
-    }
-
     /// The main process: ShaDa files are read for the buffers opened after startup.
     pub fn enable_shada(&mut self) {
         self.shada_auto = true;
@@ -2088,6 +2085,20 @@ impl Editor {
         self.opt_last_set
             .insert(("shadafile".into(), false), (0, 0));
         self.opt_last_set.insert(("shadafile".into(), true), (0, 0));
+    }
+
+    /// `NVIM_NOTTYFAST` at startup (`set_init_2`): 'nottyfast', `was_set` with script id 0; the terminal is not asked for its colors.
+    pub fn set_nottyfast(&mut self) {
+        self.buf.opts.ttyfast = false;
+        self.global_opts.ttyfast = false;
+        for local in [false, true] {
+            self.opt_last_set.insert(("ttyfast".into(), local), (0, 0));
+        }
+    }
+
+    /// `'ttyfast'`.
+    pub fn ttyfast(&self) -> bool {
+        self.global_opts.ttyfast
     }
 
     /// Tells the next `render` that input is waiting, so it does not parse the syntax tree: the parse is the cost of an edit in a big
@@ -2146,7 +2157,7 @@ impl Editor {
         self.input_waiting || !self.tb.is_empty()
     }
 
-    pub fn set_background(&mut self, bg: Background) {
+    pub(super) fn set_background(&mut self, bg: Background) {
         self.buf.opts.background = bg;
         self.global_opts.background = bg;
         self.did_set_background();

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks `rim`'s terminal side in a real pty (what the unit tests cannot reach): mouse reporting
 on at start, `:set mouse=` turning it off and on, its suspension while the clipboard is read, a
-clipboard answer with mouse reports before it, `:!cmd`, `Ctrl-Z` (stop, continue, set up again) and the reset at exit.
+clipboard answer with mouse reports before it, `:!cmd`, `Ctrl-Z` (stop, continue, set up again), the reset at exit, and
+'background' from the terminal's color (answers at startup and later, theme updates of mode 2031, `E1568`, `NVIM_NOTTYFAST`).
 
     cargo build -p rim && python3 -I tools/pty_check.py target/debug/rim [file]
 """
@@ -216,5 +217,104 @@ def suspend_check():
 
 
 suspend_check()
+
+
+def background_check():
+    """'background' from the terminal's color (`detect_background`): the answers at startup and later, the theme updates of mode
+    2031, a value the user set, `E1568` when the status report is not answered, `NVIM_NOTTYFAST`."""
+
+    def spawn(env):
+        p, f = pty.fork()
+        if p == 0:
+            os.environ["XDG_CONFIG_HOME"] = "/nonexistent"
+            os.environ["HOME"] = home
+            os.environ.pop("NVIM_TEST", None)
+            os.environ.update(env)
+            os.execv(exe, [exe])
+        fcntl.ioctl(f, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
+        return p, f
+
+    class Term:
+        """A terminal that answers what rim asks: `color` for `OSC 11`, the status report if `dsr`, mode 2031 off."""
+
+        def __init__(self, fd, color, dsr):
+            self.fd, self.color, self.dsr, self.out = fd, color, dsr, b""
+
+        def pump(self, t):
+            got, end = b"", time.time() + t
+            while time.time() < end:
+                if select.select([self.fd], [], [], 0.05)[0]:
+                    try:
+                        data = os.read(self.fd, 65536)
+                    except OSError:
+                        break
+                    got += data
+                    # Each query in the order it came, answered as a terminal does.
+                    for m in re.finditer(rb"\x1b\]11;\?\x07|\x1b\[5n|\x1b\[\?2031\$p|\x1b\[c", data):
+                        q = m.group()
+                        if q.startswith(b"\x1b]11"):
+                            os.write(self.fd, b"\x1b]11;" + self.color + b"\x07")
+                        elif q == b"\x1b[5n" and self.dsr:
+                            os.write(self.fd, b"\x1b[0n")
+                        elif q.endswith(b"$p"):
+                            os.write(self.fd, b"\x1b[?2031;2$y")
+                        elif q == b"\x1b[c":
+                            os.write(self.fd, b"\x1b[?62;4c")
+            self.out += got
+            return got
+
+        def ask(self, expr):
+            # The message row is cleared first: the screen update writes only the cells that changed.
+            os.write(self.fd, b":echo ''\r")
+            self.pump(0.3)
+            os.write(self.fd, b":echo 'Q=' .. " + expr + b"\r")
+            got = self.pump(0.6)
+            m = re.search(rb"Q=(\w+)", got)
+            return m.group(1) if m else None
+
+    p, f = spawn({})
+    t = Term(f, b"rgb:ffff/ffff/ffff", True)
+    t.pump(2.0)
+    check("a light terminal gives 'background' light at startup", t.ask(b"&bg") == b"light")
+    check("and rim turns the theme updates on", b"\x1b[?2031h" in t.out)
+    check("and gives no E1568", b"E1568" not in t.out)
+    # The last one is the device attributes of the modes query, which Neovim forwards too.
+    check("the replies are TermResponse", t.ask(b"(v:termresponse == \"\\e[?62;4c\")") == b"1")
+    t.color = b"rgb:0/0/0"
+    os.write(f, b"\x1b[?997;1n\x1b[?997;1n")
+    t.pump(0.5)
+    check("a theme update asks again and the new color counts", t.ask(b"&bg") == b"dark")
+    check("one query for the notifications that come together", t.out.count(b"\x1b]11;?\x07") == 3)
+    os.write(f, b":set bg=light\r")
+    t.pump(0.3)
+    t.color = b"rgb:0/0/0"
+    os.write(f, b"\x1b[?997;1n")
+    t.pump(0.5)
+    check("a value the user set stays", t.ask(b"&bg") == b"light")
+    os.write(f, b":qa!\r")
+    t.pump(0.5)
+    check("the theme updates are turned off at exit", b"\x1b[?2031l" in t.out)
+    os.waitpid(p, 0)
+
+    p, f = spawn({})
+    t = Term(f, b"rgb:ffff/ffff/ffff", False)
+    t.pump(2.0)
+    check("no answer to the status report gives E1568", b"E1568: Terminal did not respond to DSR request" in t.out)
+    os.write(f, b"\r:qa!\r")
+    t.pump(0.5)
+    os.waitpid(p, 0)
+
+    p, f = spawn({"NVIM_NOTTYFAST": "1"})
+    t = Term(f, b"rgb:ffff/ffff/ffff", False)
+    t.pump(2.0)
+    start = t.out.split(b"\x1b[?1049h")[0]
+    check("NVIM_NOTTYFAST asks nothing at startup", b"\x1b]11;?" not in start and b"E1568" not in t.out)
+    check("and 'ttyfast' is off", t.ask(b"&ttyfast") == b"0")
+    os.write(f, b":qa!\r")
+    t.pump(0.5)
+    os.waitpid(p, 0)
+
+
+background_check()
 shutil.rmtree(home, ignore_errors=True)
 sys.exit(1 if failures else 0)

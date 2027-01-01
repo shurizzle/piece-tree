@@ -1412,9 +1412,9 @@ impl Editor {
             && !self.bg_was_set
         {
             self.set_background(if dark {
-                crate::Background::Dark
+                crate::editor::Background::Dark
             } else {
-                crate::Background::Light
+                crate::editor::Background::Light
             });
         }
         let shown = shown?;
@@ -1543,20 +1543,20 @@ impl Editor {
 
     /// `did_set_background`: the colors of the other background; a color scheme that put 'background' back is given up.
     pub(super) fn did_set_background(&mut self) {
-        let light = self.buf.opts.background == crate::Background::Light;
+        let light = self.buf.opts.background == crate::editor::Background::Light;
         if self.hl_groups.is_light() == light {
             return;
         }
         self.hl_groups.set_light(light);
         self.init_highlight(false, false);
-        let now = self.buf.opts.background == crate::Background::Light;
+        let now = self.buf.opts.background == crate::editor::Background::Light;
         if now != light && self.colors_name().is_some() {
             // The color scheme set 'background' back: not what was asked. It goes, and the colors are set again.
             self.do_unlet("g:colors_name", true);
             let bg = if light {
-                crate::Background::Light
+                crate::editor::Background::Light
             } else {
-                crate::Background::Dark
+                crate::editor::Background::Dark
             };
             self.buf.opts.background = bg;
             self.global_opts.background = bg;

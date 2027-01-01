@@ -6,7 +6,7 @@
 
 use std::cell::RefCell;
 use std::fs::OpenOptions;
-use std::io::{self, BufWriter, Read, Stdout};
+use std::io::{self, BufWriter, Read, Stdout, Write};
 use std::mem;
 use std::os::fd::{AsFd, OwnedFd};
 use std::os::unix::net::UnixStream;
@@ -19,7 +19,7 @@ use calloop::generic::Generic;
 use calloop::{EventLoop, Interest, LoopHandle, Mode, PostAction, channel};
 
 use crate::editor::{Editor, HostRequest, KeyReader, PasteHold, Sleeper};
-use crate::input::{InEvent, Input};
+use crate::input::{InEvent, Input, TuiEvent};
 use crate::{IDLE, MAX_DEFER, MAX_SKIP, set_motion, set_mouse, tty};
 
 /// What the callbacks of the loop fill and the loop (and `getchar()`) reads: the editor is not in it, so a key can be waited for while the
@@ -37,12 +37,47 @@ struct Shared {
     resized: bool,
     quit: bool,
     err: Option<io::Error>,
+    /// For the timer of the background query.
+    handle: LoopHandle<'static, Shared>,
+    /// `bg_query_timer` runs: the theme changed, the background is asked for 100 ms later.
+    theme_pending: bool,
 }
+
+/// `bg_query_timer`: how long after a theme update the background is asked for, so that the notifications of one change make one query.
+const THEME_WAIT: Duration = Duration::from_millis(100);
 
 impl Shared {
     fn feed(&mut self, bytes: &[u8]) {
         self.input.feed(bytes, Instant::now);
         self.fed = true;
+        while let Some(ev) = self.input.pop_tui() {
+            match ev {
+                // `tui_handle_term_mode`: a terminal that has the theme updates (mode 2031) and has them off gets them on.
+                TuiEvent::Mode(2031, 2) => {
+                    let mut out = io::stdout();
+                    if out
+                        .write_all(b"\x1b[?2031h")
+                        .and_then(|()| out.flush())
+                        .is_ok()
+                    {
+                        crate::THEME_UPDATES.store(true, Ordering::Relaxed);
+                    }
+                }
+                TuiEvent::Mode(..) => {}
+                // `handle_unknown_csi`: one query for the notifications that come together.
+                TuiEvent::Theme if !self.theme_pending => {
+                    self.theme_pending = true;
+                    let timer = calloop::timer::Timer::from_duration(THEME_WAIT);
+                    let _ = self.handle.insert_source(timer, |_, _, st: &mut Shared| {
+                        st.theme_pending = false;
+                        st.woke = true;
+                        crate::query_bg_color();
+                        calloop::timer::TimeoutAction::Drop
+                    });
+                }
+                TuiEvent::Theme => {}
+            }
+        }
     }
 
     /// The time left before a sequence that waits is given up, `wait` being how long it may.
@@ -189,6 +224,10 @@ fn key_reader(
             let end = wait.map(|w| Instant::now() + w);
             let mut drawn = false;
             loop {
+                // The replies of the terminal are handled while a key is waited for (events of the loop).
+                if run_responses(&shared, editor) {
+                    drawn = false;
+                }
                 {
                     let mut sh = shared.borrow_mut();
                     // What is parsed: the first key or mouse key (the paste and focus events of a wait for a key are dropped).
@@ -291,7 +330,7 @@ fn sleeper(el: Loop, shared: Rc<RefCell<Shared>>, out: Rc<RefCell<BufWriter<Stdo
                     return;
                 }
             }
-            if editor.run_scheduled() {
+            if editor.run_scheduled() | run_responses(&shared, editor) {
                 draw = true;
             }
             if mem::take(&mut draw)
@@ -332,7 +371,8 @@ fn poller(el: Loop, shared: Rc<RefCell<Shared>>) -> crate::editor::Poller {
         if sh.esc_left(editor.keycode_wait()) == Some(Duration::ZERO) {
             sh.input.flush();
         }
-        let ev = sh.input.peek().map(|ev| {
+        // A reply of the terminal is no input: it waits for the loop.
+        let ev = sh.input.peek_input().map(|ev| {
             if let InEvent::Key(k) = ev {
                 Some(*k)
             } else {
@@ -340,7 +380,7 @@ fn poller(el: Loop, shared: Rc<RefCell<Shared>>) -> crate::editor::Poller {
             }
         });
         if take && ev.is_some() {
-            sh.input.pop();
+            sh.input.pop_input();
         }
         ev
     })
@@ -360,6 +400,12 @@ fn waiter(
             return false;
         }
         loop {
+            if run_responses(&shared, editor)
+                && let Err(e) = editor.render(&mut *out.borrow_mut())
+            {
+                shared.borrow_mut().err = Some(e);
+                return false;
+            }
             {
                 let sh = shared.borrow();
                 if sh.input.has_events() {
@@ -393,6 +439,15 @@ fn waiter(
     })
 }
 
+/// `Editor::term_response` for each reply of the terminal that waits; true when there was one.
+fn run_responses(shared: &RefCell<Shared>, editor: &mut Editor) -> bool {
+    let taken = shared.borrow_mut().input.take_responses();
+    for r in &taken {
+        editor.term_response(r);
+    }
+    !taken.is_empty()
+}
+
 /// Gives an event to the editor; false when it asks to quit.
 fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
     // `nvim_input`, `nvim_paste`, `nvim_ui_set_focus`: the first input after the process went on gives `VimResume`.
@@ -409,6 +464,11 @@ fn handle_event(editor: &mut Editor, ev: InEvent) -> bool {
         }
         InEvent::Focus(gained) => {
             editor.focus(gained);
+            true
+        }
+        // Not input (the main loop takes it before).
+        InEvent::TermResponse(resp) => {
+            editor.term_response(&resp);
             true
         }
     }
@@ -454,6 +514,8 @@ pub fn run(
         resized: true,
         quit: false,
         err: None,
+        handle: handle.clone(),
+        theme_pending: false,
     }));
     // The keys typed before the loop, in the middle of the terminal's replies at start.
     if !typed.is_empty() {
@@ -557,6 +619,11 @@ pub fn run(
         let event = editor
             .pop_pending_input()
             .or_else(|| shared.borrow_mut().input.pop());
+        // `nvim_ui_term_event`: an event of the loop, not input (no `VimResume`, no user activity, `CursorHold` still waits).
+        if let Some(InEvent::TermResponse(resp)) = &event {
+            editor.term_response(resp);
+            continue;
+        }
         if let Some(ev) = event {
             idle = false;
             last_key = Instant::now();

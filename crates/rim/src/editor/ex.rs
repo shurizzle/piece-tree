@@ -2466,14 +2466,22 @@ impl Editor {
             if let Some(&(sid, lnum)) = found
                 && sid != 0
             {
-                let file = names
-                    .get(&sid)
-                    .cloned()
-                    .unwrap_or_else(|| format!("anonymous :source (script id {sid})"));
+                let lua = sid == super::mapping::SID_LUA;
+                let file = if lua {
+                    "Lua".into()
+                } else {
+                    names
+                        .get(&sid)
+                        .cloned()
+                        .unwrap_or_else(|| format!("anonymous :source (script id {sid})"))
+                };
+                // `last_set_msg`: Lua with no line says how to learn more (`script_is_lua`).
                 out.push(format!(
                     "\tLast set from {file}{}",
                     if lnum > 0 {
                         format!(" line {lnum}")
+                    } else if lua {
+                        " (run Nvim with -V1 for more details)".into()
                     } else {
                         String::new()
                     }

@@ -19,6 +19,7 @@ mod setreg;
 pub(in crate::editor) mod statefuncs;
 mod strfuncs;
 pub(in crate::editor) mod sysfuncs;
+pub(in crate::editor) use apifuncs::f_nvim_echo;
 pub(in crate::editor) use miscfuncs::format_swap;
 pub(in crate::editor) mod jobs;
 mod shada;

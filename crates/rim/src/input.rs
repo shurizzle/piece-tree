@@ -22,6 +22,38 @@ pub enum InEvent {
     Paste(String, i8),
     /// The terminal window got (true) or lost the focus (`?1004h`).
     Focus(bool),
+    /// A reply of the terminal that the editor gets (`nvim_ui_term_event("termresponse", ..)`): an OSC, DCS or APC string with its
+    /// introducer, a status report (`CSI n`), the device attributes (`CSI ? c`) or the Kitty cursors (`CSI > SP q`).
+    TermResponse(String),
+}
+
+/// A reply of the terminal that the TUI itself handles (`tui_handle_term_mode`, the theme update of `handle_unknown_csi`).
+#[derive(Debug, PartialEq)]
+pub enum TuiEvent {
+    /// A mode report (`DECRPM`, `CSI ? mode ; state $ y`): the mode and its state.
+    Mode(u16, u8),
+    /// A theme update notification (`CSI ? 997 ; n n`): the background color is asked again, 100 ms later.
+    Theme,
+}
+
+/// What the reply a terminal sent is for.
+#[derive(Debug, PartialEq)]
+pub enum Reply {
+    Term(String),
+    Tui(TuiEvent),
+    /// One Neovim reads and drops (the device attributes with no parameter).
+    Drop,
+}
+
+/// A piece of what the tty gave (`pieces`).
+#[derive(Debug, PartialEq)]
+pub enum Piece<'a> {
+    /// Bytes for the key parser.
+    Keys(&'a [u8]),
+    /// A whole reply.
+    Reply(&'a [u8]),
+    /// The end of the bytes, which may become a reply when more come.
+    Partial(&'a [u8]),
 }
 
 /// The parser, and what it has made that nobody has taken yet.
@@ -29,6 +61,8 @@ pub enum InEvent {
 pub struct Input {
     parser: termina::Parser,
     out: VecDeque<InEvent>,
+    /// The replies the TUI handles (`TuiEvent`), for the loop.
+    tui: VecDeque<TuiEvent>,
     /// When the last bytes that may be the start of a sequence came (an `ESC` was in them); `flush` clears it.
     since: Option<Instant>,
     /// The phase of the paste in progress (`input->paste`): 0 none, 1 no piece sent yet, 2 some sent.
@@ -55,30 +89,80 @@ fn find_marker(data: &[u8], marker: &[u8]) -> Option<(usize, bool)> {
         .map(|n| (data.len() - n, false))
 }
 
-/// Splits what the tty gave while an answer of the terminal was awaited (`main::query_terminal`) into the replies and the keys typed
-/// meanwhile, which are kept in order for the editor, as Neovim's input parser takes both from one stream (`tui/input.c`: a mode report,
-/// the device attributes, a status report and an OSC string are handled, never keys). The replies are `CSI ? … $ y`, `CSI ? … c`,
-/// `CSI … n` and any `ESC ]` string up to BEL or ST. Returns how many bytes at the end may still become one: they wait for more.
-pub fn split_replies(data: &[u8], replies: &mut Vec<u8>, keys: &mut Vec<u8>) -> usize {
+/// Cuts what the tty gave into keys and the replies of the terminal, in order, as Neovim's input parser takes both from one stream
+/// (`tui/input.c`, `termkey/driver-csi.c`). The replies are the OSC, DCS and APC strings (`ESC ]`, `ESC P`, `ESC _` up to BEL, the
+/// byte 0x9c or `ESC \`), the mode reports (`CSI [?] mode ; state $ y`), the device attributes (`CSI ? … c`), the status reports
+/// (`CSI … n` of one parameter, or two with 997 first) and the Kitty cursors (`CSI > … SP q`). The last piece may be `Partial`.
+pub fn pieces(data: &[u8]) -> impl Iterator<Item = Piece<'_>> {
     let mut i = 0;
-    while let Some(p) = memchr::memchr(0x1b, &data[i..]) {
-        keys.extend_from_slice(&data[i..i + p]);
-        i += p;
-        let seq = &data[i..];
-        match reply_len(seq) {
-            Some(Some(n)) => {
-                replies.extend_from_slice(&seq[..n]);
-                i += n;
-            }
-            Some(None) => return seq.len(),
-            None => {
-                keys.push(0x1b);
-                i += 1;
+    std::iter::from_fn(move || {
+        if i == data.len() {
+            return None;
+        }
+        let mut at = i;
+        while let Some(p) = memchr::memchr(0x1b, &data[at..]) {
+            let start = at + p;
+            match reply_len(&data[start..]) {
+                Some(Some(n)) if start == i => {
+                    i += n;
+                    return Some(Piece::Reply(&data[start..start + n]));
+                }
+                Some(None) if start == i => {
+                    i = data.len();
+                    return Some(Piece::Partial(&data[start..]));
+                }
+                Some(_) => {
+                    let keys = &data[i..start];
+                    i = start;
+                    return Some(Piece::Keys(keys));
+                }
+                None => at = start + 1,
             }
         }
+        let keys = &data[i..];
+        i = data.len();
+        Some(Piece::Keys(keys))
+    })
+}
+
+/// The parameters of a CSI sequence as `parse_csi` of termkey reads them (`seq` starts after `ESC [` and ends at the final byte): the
+/// initial byte (`<` to `?`) or 0, the numbers (-1 for an empty one; the digits before a `:`), the intermediate byte or 0.
+fn parse_csi(seq: &[u8]) -> (u8, Vec<i32>, u8) {
+    let (mut p, end) = (0, seq.len() - 1);
+    let mut initial = 0;
+    if (b'<'..=b'?').contains(&seq[0]) {
+        initial = seq[0];
+        p = 1;
     }
-    keys.extend_from_slice(&data[i..]);
-    0
+    let (mut params, mut inter) = (Vec::new(), 0);
+    // `termkey_interpret_csi_param`: the number of the digits up to a `:`.
+    let num = |s: &[u8]| -> i32 {
+        s.iter()
+            .take_while(|b| b.is_ascii_digit())
+            .fold(0i32, |n, b| {
+                n.wrapping_mul(10).wrapping_add(i32::from(b - b'0'))
+            })
+    };
+    let mut start = None;
+    while p < end {
+        let c = seq[p];
+        if (b'0'..b';').contains(&c) {
+            start.get_or_insert(p);
+        } else if c == b';' {
+            params.push(start.take().map_or(-1, |s| num(&seq[s..p])));
+            if params.len() >= 16 {
+                break;
+            }
+        } else if (0x20..=0x2f).contains(&c) {
+            inter = c;
+            break;
+        }
+        p += 1;
+    }
+    if let Some(s) = start {
+        params.push(num(&seq[s..p]));
+    }
+    (initial, params, inter)
 }
 
 /// The length of the reply `seq` starts with (it starts with `ESC`): None when it is none, `Some(None)` when it may be one that is not
@@ -87,40 +171,68 @@ fn reply_len(seq: &[u8]) -> Option<Option<usize>> {
     match seq.get(1) {
         None => Some(None),
         Some(b'[') => {
-            let params = seq[2..]
-                .iter()
-                .take_while(|b| (0x30..=0x3f).contains(*b))
-                .count();
-            let inter = seq[2 + params..]
-                .iter()
-                .take_while(|b| (0x20..=0x2f).contains(*b))
-                .count();
-            let at = 2 + params + inter;
-            let Some(&fin) = seq.get(at) else {
+            let Some(len) = seq[2..].iter().position(|b| (0x40..0x80).contains(b)) else {
                 return Some(None);
             };
-            let (params, inter) = (&seq[2..2 + params], &seq[2 + params..at]);
-            let reply = match fin {
-                b'y' => params.starts_with(b"?") && inter == b"$",
-                b'c' => params.starts_with(b"?") && inter.is_empty(),
-                b'n' => !params.starts_with(b"?") && inter.is_empty(),
+            let csi = &seq[2..2 + len + 1];
+            let (initial, params, inter) = parse_csi(csi);
+            let reply = match csi[len] {
+                b'y' => inter == b'$' && matches!(initial, 0 | b'?') && params.len() >= 2,
+                b'c' => initial == b'?',
+                b'n' => params.len() == 1 || (params.len() == 2 && params[0] == 997),
+                b'q' => initial == b'>' && inter == b' ',
                 _ => false,
             };
-            reply.then_some(Some(at + 1))
+            reply.then_some(Some(2 + len + 1))
         }
-        Some(b']') => {
-            let body = &seq[2..];
-            match body.iter().position(|&b| b == 0x07 || b == 0x1b) {
-                Some(e) if body[e] == 0x07 => Some(Some(2 + e + 1)),
-                Some(e) => match body.get(e + 1) {
-                    Some(b'\\') => Some(Some(2 + e + 2)),
-                    Some(_) => None,
-                    None => Some(None),
-                },
-                None => Some(None),
+        Some(b']' | b'P' | b'_') => {
+            // `peekkey_ctrlstring`: BEL, ST or `ESC \` ends the string; an `ESC` before another byte does not.
+            let mut at = 2;
+            loop {
+                let Some(p) = memchr::memchr3(0x07, 0x9c, 0x1b, &seq[at..]) else {
+                    return Some(None);
+                };
+                let p = at + p;
+                let p = match seq[p] {
+                    0x1b => match seq.get(p + 1) {
+                        Some(b'\\') => p + 1,
+                        Some(_) => {
+                            at = p + 1;
+                            continue;
+                        }
+                        None => return Some(None),
+                    },
+                    _ => p,
+                };
+                return Some(Some(p + 1));
             }
         }
         Some(_) => None,
+    }
+}
+
+/// What a reply (a `Piece::Reply`) is for: `handle_term_response`, `handle_primary_device_attr`, `handle_modereport` and
+/// `handle_unknown_csi` of `tui/input.c`.
+pub fn reply_event(raw: &[u8]) -> Reply {
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    if raw[1] != b'[' {
+        // The string without its terminator (`termkey_interpret_string` copies it with `strncpy`: a NUL ends it), the introducer put
+        // back.
+        let end = raw.len() - if raw.ends_with(b"\x1b\\") { 2 } else { 1 };
+        let body = &raw[2..end];
+        let body = &body[..memchr::memchr(0, body).unwrap_or(body.len())];
+        return Reply::Term(text(&[&raw[..2], body].concat()));
+    }
+    let csi = &raw[2..];
+    let (_, params, _) = parse_csi(csi);
+    let list = |p: &[i32]| p.iter().map(i32::to_string).collect::<Vec<_>>().join(";");
+    match csi[csi.len() - 1] {
+        b'y' => Reply::Tui(TuiEvent::Mode(params[0] as u16, params[1] as u8)),
+        b'c' if params.is_empty() => Reply::Drop,
+        b'c' => Reply::Term(format!("\x1b[?{}c", list(&params))),
+        b'n' if params.len() == 1 => Reply::Term(format!("\x1b[{}n", params[0])),
+        b'n' => Reply::Tui(TuiEvent::Theme),
+        _ => Reply::Term(format!("\x1b[>{} q", list(&params))),
     }
 }
 
@@ -155,7 +267,7 @@ impl Input {
             let (at, whole) = find_marker(rest, marker).unwrap_or((rest.len(), false));
             let (before, after) = rest.split_at(at);
             if self.paste == 0 {
-                self.parser.parse(before, true);
+                self.keys_and_replies(before, !whole);
             } else {
                 self.enqueue(before);
             }
@@ -180,6 +292,26 @@ impl Input {
             self.send(false);
         }
         self.drain();
+    }
+
+    /// The keys of `data` go to the parser, its replies become events in their place. A reply that is not whole at the end waits for the
+    /// next read (`hold`), or is keys: the start of a paste cut it.
+    fn keys_and_replies(&mut self, data: &[u8], hold: bool) {
+        for piece in pieces(data) {
+            match piece {
+                Piece::Keys(k) => self.parser.parse(k, true),
+                Piece::Reply(r) => {
+                    self.drain();
+                    match reply_event(r) {
+                        Reply::Term(s) => self.out.push_back(InEvent::TermResponse(s)),
+                        Reply::Tui(ev) => self.tui.push_back(ev),
+                        Reply::Drop => {}
+                    }
+                }
+                Piece::Partial(t) if hold => self.held.extend_from_slice(t),
+                Piece::Partial(t) => self.parser.parse(t, true),
+            }
+        }
     }
 
     /// Gives up the sequence that waits (`'ttimeoutlen'` is over): a lone `ESC` is the key `Esc`.
@@ -261,6 +393,40 @@ impl Input {
         at.and_then(|i| self.out.remove(i)).is_some()
     }
 
+    /// The replies the TUI handles, in order.
+    pub fn pop_tui(&mut self) -> Option<TuiEvent> {
+        self.tui.pop_front()
+    }
+
+    /// Takes the replies of the terminal out of what waits, in order; every other event stays.
+    pub fn take_responses(&mut self) -> Vec<String> {
+        let mut taken = Vec::new();
+        self.out.retain_mut(|ev| match ev {
+            InEvent::TermResponse(s) => {
+                taken.push(mem::take(s));
+                false
+            }
+            _ => true,
+        });
+        taken
+    }
+
+    /// The first event that is input (not a reply of the terminal).
+    pub fn peek_input(&self) -> Option<&InEvent> {
+        self.out
+            .iter()
+            .find(|ev| !matches!(ev, InEvent::TermResponse(_)))
+    }
+
+    /// Takes the event `peek_input` gives.
+    pub fn pop_input(&mut self) -> Option<InEvent> {
+        let at = self
+            .out
+            .iter()
+            .position(|ev| !matches!(ev, InEvent::TermResponse(_)))?;
+        self.out.remove(at)
+    }
+
     pub fn peek(&self) -> Option<&InEvent> {
         self.out.front()
     }
@@ -284,7 +450,7 @@ impl Input {
                 }
                 termina::Event::FocusIn => Some(InEvent::Focus(true)),
                 termina::Event::FocusOut => Some(InEvent::Focus(false)),
-                // The replies of the terminal that the editor asks for are read by `main::query_terminal`, not here.
+                // The replies of the terminal are cut out before the parser (`pieces`).
                 _ => None,
             };
             self.out.extend(ev);
@@ -349,11 +515,17 @@ mod tests {
     #[test]
     fn replies_are_taken_out_of_the_keys_typed_meanwhile() {
         let split = |data: &[u8]| {
-            let (mut r, mut k) = (Vec::new(), Vec::new());
-            let held = split_replies(data, &mut r, &mut k);
+            let (mut r, mut k, mut held) = (Vec::new(), Vec::new(), 0);
+            for p in pieces(data) {
+                match p {
+                    Piece::Keys(b) => k.extend_from_slice(b),
+                    Piece::Reply(b) => r.extend_from_slice(b),
+                    Piece::Partial(b) => held = b.len(),
+                }
+            }
             (r, k, held)
         };
-        // Keys before, between and after the replies, an arrow key and a lone `ESC` among them.
+        // Keys before, between and after the replies, an arrow key and `Alt` among them.
         assert_eq!(
             split(b"ix\x1b[?69;2$yy\x1b]11;rgb:0/0/0\x07\x1b[A\x1b]11;?\x1b\\\x1b[?62;4c\x1b[0nz\x1bj"),
             (
@@ -362,13 +534,17 @@ mod tests {
                 0
             )
         );
-        // What may still become a reply waits.
+        // What may still become a reply waits: an `ESC` before another byte does not end a string.
         for tail in [
             &b"\x1b"[..],
             b"\x1b[",
             b"\x1b[?69;2$",
+            b"\x1b[\x01",
             b"\x1b]11;rgb:0",
             b"\x1b]11;x\x1b",
+            b"\x1b]x\x1bj",
+            b"\x1bP1+r",
+            b"\x1b_G",
         ] {
             let data = [&b"ab"[..], tail].concat();
             assert_eq!(
@@ -377,19 +553,101 @@ mod tests {
                 "{tail:?}"
             );
         }
-        // Sequences that are keys: a CSI that no reply ends like, or with other intermediates or no `?`, an OSC broken by `ESC`, `Alt`.
+        // Replies of every kind, whatever their prefix, terminator or intermediates.
+        for reply in [
+            &b"\x1b[?1$c"[..],
+            b"\x1b[?c",
+            b"\x1b[?5n",
+            b"\x1b[0n",
+            b"\x1b[?997;1n",
+            b"\x1b[2031;2$y",
+            b"\x1b[>1;2 q",
+            b"\x1bP1+r5463\x1b\\",
+            b"\x1b_Gi=1;OK\x9c",
+            b"\x1b]11;a\x1bb\x07",
+        ] {
+            assert_eq!(split(reply), (reply.to_vec(), vec![], 0), "{reply:?}");
+        }
+        // Sequences that are keys: a CSI that no reply ends like, or with too few parameters, `Alt`.
         for keys in [
             &b"\x1b[1;5C"[..],
-            b"\x1b[?1$c",
             b"\x1b[1$y",
             b"\x1b[62c",
-            b"\x1b[?5n",
-            b"\x1b[\x01",
-            b"\x1b]x\x1bj",
+            b"\x1b[1;2n",
+            b"\x1b[n",
+            b"\x1b[1 q",
             b"\x1bOP",
         ] {
             assert_eq!(split(keys), (vec![], keys.to_vec(), 0), "{keys:?}");
         }
+    }
+
+    #[cfg_attr(miri, ignore = "safe logic")]
+    #[test]
+    fn replies_are_the_events_of_neovims_tui() {
+        let t = |s: &str| Reply::Term(s.into());
+        for (raw, want) in [
+            (&b"\x1b]11;rgb:0/0/0\x07"[..], t("\x1b]11;rgb:0/0/0")),
+            (b"\x1b]11;rgb:0/0/0\x1b\\", t("\x1b]11;rgb:0/0/0")),
+            (b"\x1b]11;a\x00b\x9c", t("\x1b]11;a")),
+            (b"\x1bP1+r5463\x1b\\", t("\x1bP1+r5463")),
+            (b"\x1b_Gi=1;OK\x07", t("\x1b_Gi=1;OK")),
+            (b"\x1b[?62;;4c", t("\x1b[?62;-1;4c")),
+            (b"\x1b[?1:2$c", t("\x1b[?1c")),
+            (b"\x1b[?c", Reply::Drop),
+            (b"\x1b[?5n", t("\x1b[5n")),
+            (b"\x1b[0n", t("\x1b[0n")),
+            (b"\x1b[>1;;2 q", t("\x1b[>1;-1;2 q")),
+            (b"\x1b[?997;2n", Reply::Tui(TuiEvent::Theme)),
+            (b"\x1b[997;1n", Reply::Tui(TuiEvent::Theme)),
+            (b"\x1b[?2031;2$y", Reply::Tui(TuiEvent::Mode(2031, 2))),
+            (b"\x1b[2026;1;9$y", Reply::Tui(TuiEvent::Mode(2026, 1))),
+            (b"\x1b[?;300$y", Reply::Tui(TuiEvent::Mode(0xffff, 44))),
+        ] {
+            assert_eq!(reply_event(raw), want, "{raw:?}");
+        }
+    }
+
+    #[cfg_attr(miri, ignore = "safe logic")]
+    #[test]
+    fn replies_come_in_order_with_the_keys() {
+        let mut i = Input::default();
+        let t = Instant::now();
+        i.feed(b"a\x1b]11;rgb:f/f/f", || t);
+        assert_eq!(i.pop(), Some(k(KeyCode::Char('a'), NONE)));
+        assert_eq!(i.pop(), None);
+        i.feed(b"\x07b\x1b[?2031;2$y\x1b[?997;1nc\x1b[0n", || t);
+        assert_eq!(i.peek_input(), Some(&k(KeyCode::Char('b'), NONE)));
+        assert_eq!(
+            std::iter::from_fn(|| i.pop()).collect::<Vec<_>>(),
+            [
+                InEvent::TermResponse("\x1b]11;rgb:f/f/f".into()),
+                k(KeyCode::Char('b'), NONE),
+                k(KeyCode::Char('c'), NONE),
+                InEvent::TermResponse("\x1b[0n".into()),
+            ]
+        );
+        assert_eq!(
+            std::iter::from_fn(|| i.pop_tui()).collect::<Vec<_>>(),
+            [TuiEvent::Mode(2031, 2), TuiEvent::Theme]
+        );
+        // Input is taken past the replies, and the replies alone after.
+        i.feed(b"\x1b[5n\x1b[6nd\x1b[7n", || t);
+        assert_eq!(i.pop_input(), Some(k(KeyCode::Char('d'), NONE)));
+        assert_eq!(i.peek_input(), None);
+        assert_eq!(i.pop_input(), None);
+        assert_eq!(i.take_responses(), ["\x1b[5n", "\x1b[6n", "\x1b[7n"]);
+        assert_eq!(i.pop(), None);
+        // A string that does not end is keys once `'ttimeoutlen'` passes; a reply in a paste is text.
+        i.feed(b"\x1b_x", || t);
+        i.flush();
+        assert_eq!(i.pop(), Some(k(KeyCode::Char('_'), KeyModifiers::ALT)));
+        assert_eq!(i.pop(), Some(k(KeyCode::Char('x'), NONE)));
+        i.feed(b"\x1b]11;?\x1b[200~\x1b[0n\x1b[201~", || t);
+        assert_eq!(
+            std::iter::from_fn(|| i.pop()).last(),
+            Some(InEvent::Paste("\x1b[0n".into(), -1))
+        );
     }
 
     #[cfg_attr(miri, ignore = "safe logic")]
