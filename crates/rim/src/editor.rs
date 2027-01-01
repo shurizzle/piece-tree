@@ -3336,8 +3336,13 @@ impl Editor {
             self.macro_keys.push(key);
         }
         // `nv_mouse`, `ins_mouse`...: a mouse key that reached a command acts where its event was.
+        let one = self.insert_one.is_some();
         if self.mouse_key_exec(key) {
-            return true;
+            // A mouse key may be the command of `CTRL-O` (`nv_mouse` with `restart_edit`).
+            if one {
+                self.insert_one_done();
+            }
+            return !self.quit;
         }
         self.atom_frame(|e| e.key_exec_frame(key))
     }
@@ -3436,7 +3441,9 @@ impl Editor {
             self.msgs.sc_over = Some(self.msgs.seq);
         }
         // `nv_mousescroll`: a wheel key is a command of its own.
-        if let KeyCode::Function(n @ parse::WHEEL_KEY..=251) = key.code {
+        if let KeyCode::Function(n @ parse::WHEEL_KEY..=251) = key.code
+            && !(self.insert_pending.is_some() && matches!(self.mode, Mode::Insert))
+        {
             // A command waiting for its argument (`i`, `z`, `"`) takes the key as it: nothing it knows, so it fails.
             if self.pending.chars().any(|c| !c.is_ascii_digit()) {
                 self.pending.clear();
@@ -9048,15 +9055,6 @@ impl Editor {
                 (self.dig_first, self.insert_pending) = (Some(c), Some('K'));
                 return;
             }
-            // `ins_digraph`: a special key (or one with a modifier) is inserted as its name (`insert_special`).
-            ('k', code)
-                if !matches!(code, KeyCode::Char(_)) && {
-                    let m = getchar::mkey_of(key);
-                    m.code < 0 || m.mods != 0
-                } =>
-            {
-                getchar::mkey_of(key).display(false, false)
-            }
             ('K', KeyCode::Char(c)) if !ctrl => match self.dig_first.take() {
                 Some(a) => digraphs::typed(&self.user_digraphs, a, c).to_string(),
                 None => return,
@@ -9064,6 +9062,24 @@ impl Editor {
             ('v', KeyCode::Tab) => "\t".into(),
             ('v', KeyCode::Escape) => "\x1b".into(),
             ('v', KeyCode::Enter) => "\n".into(),
+            // `ins_ctrl_v` and `ins_digraph` (`get_digraph` returns a special second key too): a special key (or one with a
+            // modifier) is inserted as its name (`insert_special`).
+            ('k' | 'K' | 'v', code)
+                if !matches!(code, KeyCode::Char(_)) && {
+                    let m = getchar::mkey_of(key);
+                    m.code < 0 || m.mods != 0
+                } =>
+            {
+                self.dig_first = None;
+                getchar::mkey_of(key).display(false, false)
+            }
+            // `ins_reg`: no valid register name.
+            ('r', _) => {
+                self.vim_beep("register");
+                self.auto_format(false, true);
+                self.inserted_space = false;
+                return;
+            }
             _ => return,
         };
         // `ins_ctrl_v` after a cursor key: the `Ctrl+V` went into the redo buffer before `stop_arrow` reset it, `.` has the char alone.

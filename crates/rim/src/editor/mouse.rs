@@ -362,19 +362,28 @@ impl Editor {
         };
         // `normal_get_additional_char`: the char a command waits for (`f`, `r`, `m`, `'`, `q`, `@`, `z`, `CTRL-W`...) is the
         // mouse key, which none of them takes: `clearopbeep`. An operator takes it as a motion, a count or register as a command.
-        // shortcut: the wheel keeps rim's own path here (Visual `i<ScrollWheel..>` in the `wheel` corpus needs `flush_buffers(FLUSH_MINIMAL)`
-        // of `clearopbeep`), port it with step 5.
-        if matches!(self.mode, Mode::Normal | Mode::Visual(_))
-            && !self.pending.is_empty()
-            && !kind.is_some_and(is_scroll)
-        {
+        // `ins_ctrl_v`, `ins_digraph`, `ins_reg`: the key Insert mode waits for is the mouse key (`insert_pending_key`).
+        if self.insert_pending.is_some() && matches!(self.mode, Mode::Insert) {
+            return false;
+        }
+        // `nv_g_cmd`: `g<LeftMouse>` is a click and `CTRL-]`, `g` and any other button is the button with Ctrl.
+        let mut modifiers = modifiers;
+        let mut ctrl_g = false;
+        if matches!(self.mode, Mode::Normal | Mode::Visual(_)) && !self.pending.is_empty() {
             let p = super::parse::strip_counts(&self.npending());
             let rest = match p.strip_prefix('"') {
                 Some(r) => r.chars().skip(1).collect::<String>(),
                 None => p.clone(),
             };
-            // shortcut: `g<Mouse>` is a plain click here, not `do_mouse` + `CTRL-]`/`CTRL-T` of `nv_g_cmd`; port with step 5.
-            if !rest.is_empty() && rest != "g" && !super::parse::op_pending(&self.npending()) {
+            if rest == "g" && kind.is_some_and(|k| !is_scroll(k)) {
+                self.pending.clear();
+                modifiers |= crate::keys::KeyModifiers::CONTROL;
+                ctrl_g = true;
+            } else if !rest.is_empty() && rest != "g" && !super::parse::op_pending(&self.npending())
+            {
+                // `normal_get_additional_char`: the char a command waits for (`f`, `r`, `m`, `'`, `q`, `@`, `z`, `CTRL-W`...) is the
+                // mouse key, which none of them takes: `clearopbeep`. An operator takes it as a motion, a count or register as a
+                // command.
                 self.pending.clear();
                 // `nv_gomark` (`getmark` finds no mark) and `do_execreg` (`transchar` of a `K_SPECIAL` key: its `KS_EXTRA`).
                 if rest.ends_with(['\'', '`']) {
@@ -382,6 +391,7 @@ impl Editor {
                 } else if rest == "@" {
                     self.error("E354: Invalid register name: '~@<fd>'");
                 } else {
+                    self.win.want_set |= kind.is_some_and(is_scroll);
                     self.beep_flush();
                 }
                 return true;
@@ -411,7 +421,7 @@ impl Editor {
             return true;
         };
         let ev = match kind {
-            _ if got == key => ev,
+            _ if got == key && !ctrl_g => ev,
             Some(kind) => MouseEvent {
                 kind,
                 modifiers,
@@ -1583,6 +1593,29 @@ impl Editor {
         {
             return;
         }
+        let insert = self.mode == Mode::Insert;
+        // `do_mouse`: Ctrl-right-click pops the tag stack before the pointer moves anything.
+        if key != '\x14' {
+            if !self.mouse_star_move(x, y, insert) {
+                return;
+            }
+            // Ctrl-click in a quickfix window jumps to the error under the pointer.
+            if key == '\x1d' && self.buf.opts.bt_quickfix() {
+                return self.qf_mouse_jump();
+            }
+        }
+        // In Insert mode the command is one `Ctrl+O` away (`stuffcharReadbuff(Ctrl_O)`).
+        if insert {
+            self.key_exec(crate::keys::KeyEvent::new(
+                crate::keys::KeyCode::Char('o'),
+                crate::keys::KeyModifiers::CONTROL,
+            ));
+        }
+        self.key_exec(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char(key)));
+    }
+
+    /// `jump_to_mouse` of a Shift- or Ctrl-click: the window and the cell under the pointer; false off the text.
+    fn mouse_star_move(&mut self, x: usize, y: usize, insert: bool) -> bool {
         // `jump_to_mouse` first goes to the window under the pointer (leaving Visual mode).
         if let Some((id, _, Part::Text)) = self.locate(x, y)
             && id != self.win.id
@@ -1594,10 +1627,9 @@ impl Editor {
             self.enforce_win_size();
         }
         let Some((line, col)) = self.mouse_text_pos(x, y) else {
-            return;
+            return false;
         };
         let len = self.line_chars(line);
-        let insert = self.mode == Mode::Insert;
         (self.win.line, self.win.col, self.win.want_set) = (
             line,
             col.min(if self.visual_past() || insert {
@@ -1608,18 +1640,7 @@ impl Editor {
             true,
         );
         self.mouse_want(x, y);
-        // Ctrl-click in a quickfix window jumps to the error under the pointer.
-        if key == '\x1d' && self.buf.opts.bt_quickfix() {
-            return self.qf_mouse_jump();
-        }
-        // In Insert mode the command is one `Ctrl+O` away (`stuffcharReadbuff(Ctrl_O)`).
-        if insert {
-            self.key_exec(crate::keys::KeyEvent::new(
-                crate::keys::KeyCode::Char('o'),
-                crate::keys::KeyModifiers::CONTROL,
-            ));
-        }
-        self.key_exec(crate::keys::KeyEvent::from(crate::keys::KeyCode::Char(key)));
+        true
     }
 
     /// `do_mouse`: `do_cmdline_cmd(".cc")` in a quickfix window, `.ll` in a location list window.
@@ -2013,6 +2034,16 @@ pub(in crate::editor) fn f_nvim_input(e: &mut Editor, a: &[Value]) -> Value {
 }
 
 /// `is_mouse_key`: a button, drag, release, move or wheel key.
+/// The screen row of a left button press that `key` is (`K_LEFTMOUSE` of `getcmdline` for a number prompt: `mouse_row`).
+impl Editor {
+    pub(super) fn left_click_row(&self, key: crate::keys::KeyEvent) -> Option<usize> {
+        match mouse_kind(key)? {
+            (Some(MouseEventKind::Down(MouseButton::Left)), _, _) => Some(self.mouse_place().1),
+            _ => None,
+        }
+    }
+}
+
 pub(super) fn is_mouse_key(key: crate::keys::KeyEvent) -> bool {
     mouse_kind(key).is_some()
 }

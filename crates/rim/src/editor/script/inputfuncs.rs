@@ -518,10 +518,15 @@ fn inputlist(e: &mut Editor, a: &[Value]) -> Value {
         e.msgs.replace_text(format!("{base}{shown}"));
     };
     loop {
-        let Some(ev) = dialog_key(e) else {
+        let Some(mut ev) = dialog_key(e) else {
             return int(0);
         };
         use crate::keys::{KeyCode, KeyModifiers};
+        // A `<LeftMouse>` key (typed, or given by a command at the last place of the mouse) is a click too.
+        if let Some(row) = e.left_click_row(ev) {
+            e.dialog_click = Some(row);
+            ev = KeyCode::Function(crate::editor::DIALOG_MOUSE_KEY).into();
+        }
         let ctrl = ev.modifiers.contains(KeyModifiers::CONTROL);
         match ev.code {
             KeyCode::Char(c @ '0'..='9') if !ctrl => {

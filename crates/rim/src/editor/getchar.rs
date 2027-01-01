@@ -1144,8 +1144,11 @@ impl Editor {
                     if n.key.code == 13 {
                         break;
                     }
-                    if let Some(c) = char::from_u32(n.key.code as u32).filter(|_| n.key.code >= 0) {
-                        text.push(c);
+                    // `getcmdkeycmd`: a special key stays in the text as its `K_SPECIAL` bytes (the char a string has for it).
+                    if n.key.code == K_SNR {
+                        text.push_str("<SNR>");
+                    } else {
+                        text.push_str(&super::script::mapfuncs::raw_text(&[n.key]));
                     }
                 }
                 // `nv_colon`: after a count or a register `<Cmd>` is the command, which takes them (it uses neither).

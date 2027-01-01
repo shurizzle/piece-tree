@@ -160,11 +160,12 @@ READERS = {
                  'echo winnr("$") bufname()'],
 }
 
-# shortcut: rim does not match Neovim on these yet (`g<RightMouse>` is `nv_g_cmd`'s `CTRL-T`; Insert `CTRL-V`/`CTRL-K` insert the
-# key name, `CTRL-R` beeps; a wheel key as the char of `` ` `` is `E78`; `CTRL-O` click; the click inside `input()`/`inputlist()`; `\\<LeftMouse>` in a `<Cmd>` rhs), add them
-# back to the batch when step 5 ports them.
-READERS_TODO = ('backtick', 'g', 'ins_ctrlv', 'ins_ctrlk', 'ins_ctrlk2', 'ins_ctrlr', 'ins_ctrlo', 'input', 'inputlist', 'normal_map')
-READERS = {k: v for k, v in READERS.items() if k not in READERS_TODO}
+# shortcut: after a click inside `input()` Neovim's next `:echo` starts at the column the prompt line left (`msg_col`), rim's at 0;
+# add the case back when the message column of a command line read by `input()` is ported.
+READERS_TODO = ('input',)
+# Added after the first recording: appended so the recorded cases keep their places.
+LATE = ('backtick', 'g', 'ins_ctrlv', 'ins_ctrlk', 'ins_ctrlk2', 'ins_ctrlr', 'ins_ctrlo', 'inputlist', 'normal_map')
+READERS = {k: v for k, v in READERS.items() if k not in LATE + READERS_TODO} | {k: READERS[k] for k in LATE}
 
 cases = []
 if sys.argv[1:] == ['readers']:
