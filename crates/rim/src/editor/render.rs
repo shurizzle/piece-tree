@@ -1997,8 +1997,9 @@ impl Editor {
         // Per window match: the ranges of each visible line, its style, drawn over the search.
         type WinMatch = (Vec<Vec<Range<usize>>>, Style, bool);
         // (`init_search_hl`: each match of the window has `'redrawtime'` from the start of its redraw.)
-        let deadline = std::time::Instant::now()
-            + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64);
+        let deadline = super::undo::limit_after(std::time::Duration::from_millis(
+            self.buf.opts.redrawtime as u64,
+        ));
         // `Search` and `CurSearch` in the plane shown and in the other, for the Visual area over a line attribute.
         let searches = {
             let (env, alt) = (
@@ -4369,10 +4370,10 @@ impl Editor {
         // `ins_redraw`: `pum_check_clear`.
         self.pum_check_clear();
         // `start_search_hl`: 'hlsearch' has `'redrawtime'` for all the windows of this redraw.
-        self.hl_deadline.set(
-            std::time::Instant::now()
-                + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64),
-        );
+        self.hl_deadline
+            .set(super::undo::limit_after(std::time::Duration::from_millis(
+                self.buf.opts.redrawtime as u64,
+            )));
         self.settled_shape = Some(self.window_shape(w, h));
         // `win_update` clears `b_mod_set`; `insert_check` left the top line it saw before this redraw.
         self.ins_view.mod_set = false;

@@ -140,8 +140,9 @@ impl Editor {
         };
         let first = visible.start;
         // (`init_search_hl`: the matches of the window have `'redrawtime'` from here.)
-        let deadline = std::time::Instant::now()
-            + std::time::Duration::from_millis(self.buf.opts.redrawtime as u64);
+        let deadline = super::undo::limit_after(std::time::Duration::from_millis(
+            self.buf.opts.redrawtime as u64,
+        ));
         let add_match = |lines: &mut Vec<Vec<(Range<usize>, Run)>>,
                          m: &super::script::hlfuncs::MatchItem| {
             for (i, ranges) in

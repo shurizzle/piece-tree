@@ -757,7 +757,11 @@ impl Messages {
         self.area_plain = false;
         self.nl_open = false;
         self.grid |= !text.is_empty();
-        if self.scroll && (self.new_row() || (self.open_row && !text.is_empty())) {
+        // (A redraw took the message away and `:normal` gave `msg_didout` back: nothing to continue, `echon` writes from column 0.)
+        if self.scroll
+            && self.cur.is_some()
+            && (self.new_row() || (self.open_row && !text.is_empty()))
+        {
             self.open_row = false;
             self.didout = true;
             self.below = false;

@@ -674,7 +674,7 @@ def givewarn():
     out = []
     text = "call setline(1, ['aa', 'b', 'aa'])"
     warns = ['set shm+=S | call cursor(3, 1) | exe "normal! n"', 'set shm+=S | call cursor(1, 1) | exe "normal! N"',
-             'set ro | exe "normal! ix"', 'set shm+=S | call cursor(3, 1) | exe "normal! /aa\\<CR>"', '']
+             'set nomod ro | exe "normal! ix"', 'set shm+=S | call cursor(3, 1) | exe "normal! /aa\\<CR>"', '']
     for w in warns:
         for after in ['echo "e"', 'echo "e" | echo "f"', "echo repeat('y', 100)", 'echomsg "m"']:
             for pre in ['', 'echo "p"']:
@@ -685,12 +685,28 @@ def givewarn():
     return out
 
 
+
+def normaldidout():
+    """`restore_current_state` after the keys of `:normal`: `msg_didout |= save_msg_didout`, what was on the row before the keys
+    counts for the next message whatever the keys did (a message, a warning, a redraw, nothing)."""
+    out = []
+    text = "call setline(1, ['aa', 'b', 'aa'])"
+    keys = ['set nomod ro | exe "normal! ix"', 'set mod ro | exe "normal! ix"', "exe \"normal! :echo 'k'\\<CR>\"",
+            "exe \"normal! :echon 'k'\\<CR>\"", 'normal! 0', 'exe "normal! \\<C-L>"', 'exe "normal! :redraw\\<CR>"',
+            'exe "normal! :\\<Esc>"']
+    for pre in ['', 'echo "p"', 'echon "p"', 'echo ""']:
+        for k in keys:
+            for after in ['echo "e"', 'echon "e"', 'echomsg "m"', 'echo "e" | echo "f"']:
+                out.append(case([l for l in [text, pre, k, after, 'set ro&', "echo v:warningmsg"] if l]))
+    return out
+
 BATCHES = {'hidden': hidden, 'gdefault': gdefault, 'joinspaces': joinspaces, 'tildeop': tildeop, 'shiftround': shiftround,
            'preserveindent': preserveindent, 'smartindent': smartindent, 'copyindent': copyindent,
            'magic': magic, 'regsub': regsub, 'values': values, 'paste': paste,
            'maxfuncdepth': maxfuncdepth, 'cdhome': cdhome, 'casemap': casemap, 'fileignorecase': fileignorecase,
            'splitkeep': splitkeep, 'widths': widths, 'keywordprg': keywordprg,
-           'autochdir': autochdir, 'debug': debug, 'matchkw': matchkw, 'cpoc': cpoc, 'givewarn': givewarn}
+           'autochdir': autochdir, 'debug': debug, 'matchkw': matchkw, 'cpoc': cpoc, 'givewarn': givewarn,
+           'normaldidout': normaldidout}
 
 if __name__ == '__main__':
     names = sys.argv[1:] or list(BATCHES)

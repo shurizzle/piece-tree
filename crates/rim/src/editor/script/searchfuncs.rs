@@ -551,7 +551,7 @@ fn get_search_arg(
 
 /// `profile_setlimit`: a deadline `ms` milliseconds away, none for 0 and below.
 fn deadline(ms: i64) -> Option<Instant> {
-    (ms > 0).then(|| Instant::now() + Duration::from_millis(ms as u64))
+    (ms > 0).then(|| crate::editor::undo::limit_after(Duration::from_millis(ms as u64)))
 }
 
 /// `search_cmn`: the line of the match (or the number of the group with `p`), 0 when there is none; `match_pos` gets the line and

@@ -118,6 +118,28 @@ pub(super) fn freeze_clock(t: i64) {
     TEST_NOW.with(|c| c.set(Some(t)));
 }
 
+#[cfg(test)]
+thread_local! {
+    /// A test that compares with recorded output turned the wall-clock limits off (`no_limits`).
+    static NO_LIMITS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Turns off (`true`) the wall-clock limits of this thread (the test): `'redrawtime'`, the timeouts of a search, a parse budget. A
+/// machine under load could otherwise hit one where Neovim did not when the case was recorded.
+#[cfg(test)]
+pub(super) fn no_limits(on: bool) {
+    NO_LIMITS.with(|c| c.set(on));
+}
+
+/// `profile_setlimit`: the instant a wall-clock limit of `d` from now ends (a year away when a test turned the limits off).
+pub(super) fn limit_after(d: std::time::Duration) -> std::time::Instant {
+    #[cfg(test)]
+    if NO_LIMITS.with(std::cell::Cell::get) {
+        return std::time::Instant::now() + std::time::Duration::from_secs(365 * 86400);
+    }
+    std::time::Instant::now() + d
+}
+
 /// Starts the clock of this thread again.
 #[cfg(test)]
 pub(super) fn thaw_clock() {
@@ -798,6 +820,8 @@ impl Editor {
                 // (`change_warning` writes with `msg_puts`, not `give_warning`: `msg_didout` stays on.)
                 None => self.warn_line(text),
             }
+            // `change_warning`: `v:warningmsg` is the warning alone (not the `msg_source` lines), also under `:silent`.
+            self.set_vv("warningmsg", text);
             self.buf.did_warn = true;
         }
         // `uh_cursor = atom_origin_pos(buf)`: the cursor before the action, else where the change is made; in the autocommand window

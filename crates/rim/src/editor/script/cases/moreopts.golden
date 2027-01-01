@@ -33039,30 +33039,10 @@ m
 1 /aa                                                         W [1/2]
 "---
 
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
 e
-/aa                                                                
-
-/aa                                                           [1/2]
-1 /aa                                                           [1/2]
-"---
-
-p
-e
-/aa                                                                           
-
-/aa                                                                      [1/2]
-1 /aa                                                                      [1/2]
-"---
-
-e
-/aa                                                                
-
-/aa                                                           [1/2]
-1 /aa                                                           [1/2]
-"---
-
-e
-f
 /aa                                                                           
 
 /aa                                                                      [1/2]
@@ -33070,6 +33050,29 @@ f
 "---
 
 p
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
+e
+/aa                                                                           
+
+/aa                                                                      [1/2]
+1 /aa                                                                      [1/2]
+"---
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+/aa                                                                           
+
+/aa                                                                      [1/2]
+1 /aa                                                                      [1/2]
+"---
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
 e
 f
 /aa                                                                           
@@ -33078,6 +33081,10 @@ f
 1 /aa                                                                      [1/2]
 "---
 
+p
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
 e
 f
 /aa                                                                           
@@ -33086,6 +33093,20 @@ f
 1 /aa                                                                      [1/2]
 "---
 
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+f
+/aa                                                                           
+
+/aa                                                                      [1/2]
+1 /aa                                                                      [1/2]
+"---
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 /aa                                                                                                                                                           
 
@@ -33094,6 +33115,9 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 "---
 
 p
+
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 /aa                                                                                                                                                           
 
@@ -33101,6 +33125,9 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 1 /aa                                                                                                                                                      [1/2]
 "---
 
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 /aa                                                                                                                                                           
 
@@ -33108,14 +33135,9 @@ yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 1 /aa                                                                                                                                                      [1/2]
 "---
 
-m
-/aa                                                                
 
-/aa                                                           [1/2]
-1 /aa                                                           [1/2]
-"---
-
-p
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
 m
 /aa                                                                           
 
@@ -33123,11 +33145,25 @@ m
 1 /aa                                                                      [1/2]
 "---
 
-m
-/aa                                                                
+p
 
-/aa                                                           [1/2]
-1 /aa                                                           [1/2]
+Error in {file}:
+line    4:          W10: Warning: Changing a readonly file
+m
+/aa                                                                           
+
+/aa                                                                      [1/2]
+1 /aa                                                                      [1/2]
+"---
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+m
+/aa                                                                           
+
+/aa                                                                      [1/2]
+1 /aa                                                                      [1/2]
 "---
 
 /aa 
@@ -33346,3 +33382,642 @@ m
 
 /aa                                                           [2/2]
 3 /aa                                                           [2/2]
+"---
+
+
+Error in {file}:
+line    2:          W10: Warning: Changing a readonly file
+e
+W10: Warning: Changing a readonly file
+"---
+
+
+Error in {file}:
+line    2:          W10: Warning: Changing a readonly filee
+W10: Warning: Changing a readonly file
+"---
+
+
+Error in {file}:
+line    2:          W10: Warning: Changing a readonly file
+m
+W10: Warning: Changing a readonly file
+"---
+
+
+Error in {file}:
+line    2:          W10: Warning: Changing a readonly file
+e
+f
+W10: Warning: Changing a readonly file
+"---
+
+e
+
+"---
+e
+
+"---
+
+m
+
+"---
+
+e
+f
+
+"---
+
+k
+e
+
+"---
+
+ke
+
+"---
+
+k
+m
+
+"---
+
+k
+e
+f
+
+"---
+          k
+e
+
+"---
+          ke
+
+"---
+          k
+m
+
+"---
+          k
+e
+f
+
+"---
+
+e
+
+"---
+e
+
+"---
+
+m
+
+"---
+
+e
+f
+
+"---
+
+e
+
+"---
+e
+
+"---
+
+m
+
+"---
+
+e
+f
+
+"---
+
+e
+
+"---
+e
+
+"---
+
+m
+
+"---
+
+e
+f
+
+"---
+
+e
+
+"---
+ e
+
+"---
+
+m
+
+"---
+
+e
+f
+
+"---
+
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+W10: Warning: Changing a readonly file
+"---
+
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly filee
+W10: Warning: Changing a readonly file
+"---
+
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+m
+W10: Warning: Changing a readonly file
+"---
+
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+f
+W10: Warning: Changing a readonly file
+"---
+
+p
+e
+
+"---
+
+pe
+
+"---
+
+p
+m
+
+"---
+
+p
+e
+f
+
+"---
+
+p
+k
+e
+
+"---
+
+p
+ke
+
+"---
+
+p
+k
+m
+
+"---
+
+p
+k
+e
+f
+
+"---
+
+p         k
+e
+
+"---
+
+p         ke
+
+"---
+
+p         k
+m
+
+"---
+
+p         k
+e
+f
+
+"---
+
+p
+e
+
+"---
+
+pe
+
+"---
+
+p
+m
+
+"---
+
+p
+e
+f
+
+"---
+
+p
+e
+
+"---
+
+pe
+
+"---
+
+p
+m
+
+"---
+
+p
+e
+f
+
+"---
+
+p
+e
+
+"---
+
+pe
+
+"---
+
+p
+m
+
+"---
+
+p
+e
+f
+
+"---
+
+p
+e
+
+"---
+
+pe
+
+"---
+
+p
+m
+
+"---
+
+p
+e
+f
+
+"---
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+W10: Warning: Changing a readonly file
+"---
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly filee
+W10: Warning: Changing a readonly file
+"---
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+m
+W10: Warning: Changing a readonly file
+"---
+p
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+f
+W10: Warning: Changing a readonly file
+"---
+p
+e
+
+"---
+pe
+
+"---
+p
+m
+
+"---
+p
+e
+f
+
+"---
+p
+k
+e
+
+"---
+p
+ke
+
+"---
+p
+k
+m
+
+"---
+p
+k
+e
+f
+
+"---
+p         k
+e
+
+"---
+p         ke
+
+"---
+p         k
+m
+
+"---
+p         k
+e
+f
+
+"---
+p
+e
+
+"---
+pe
+
+"---
+p
+m
+
+"---
+p
+e
+f
+
+"---
+p
+e
+
+"---
+pe
+
+"---
+p
+m
+
+"---
+p
+e
+f
+
+"---
+p
+e
+
+"---
+pe
+
+"---
+p
+m
+
+"---
+p
+e
+f
+
+"---
+p
+e
+
+"---
+pe
+
+"---
+p
+m
+
+"---
+p
+e
+f
+
+"---
+
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+W10: Warning: Changing a readonly file
+"---
+
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly filee
+W10: Warning: Changing a readonly file
+"---
+
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+m
+W10: Warning: Changing a readonly file
+"---
+
+
+
+Error in {file}:
+line    3:          W10: Warning: Changing a readonly file
+e
+f
+W10: Warning: Changing a readonly file
+"---
+
+
+e
+
+"---
+
+e
+
+"---
+
+
+m
+
+"---
+
+
+e
+f
+
+"---
+
+
+k
+e
+
+"---
+
+
+ke
+
+"---
+
+
+k
+m
+
+"---
+
+
+k
+e
+f
+
+"---
+
+          k
+e
+
+"---
+
+          ke
+
+"---
+
+          k
+m
+
+"---
+
+          k
+e
+f
+
+"---
+
+
+e
+
+"---
+
+e
+
+"---
+
+
+m
+
+"---
+
+
+e
+f
+
+"---
+
+
+e
+
+"---
+
+e
+
+"---
+
+
+m
+
+"---
+
+
+e
+f
+
+"---
+
+
+e
+
+"---
+
+e
+
+"---
+
+
+m
+
+"---
+
+
+e
+f
+
+"---
+
+
+e
+
+"---
+
+ e
+
+"---
+
+
+m
+
+"---
+
+
+e
+f

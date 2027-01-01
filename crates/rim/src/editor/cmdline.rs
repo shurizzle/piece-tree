@@ -1,6 +1,6 @@
 //! The command line (`:`, `/`, `?`): editing at a cursor, history, completion, `Ctrl+R`.
 
-use std::{mem, time::Instant};
+use std::mem;
 
 use crate::keys::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -1393,7 +1393,7 @@ impl Editor {
         let mut found = None;
         if let Some(s) = self.inc_search.clone() {
             // `may_do_incsearch_highlighting` searches for at most 500 ms (`sa_tm`): past it, nothing found.
-            let deadline = Instant::now() + self.incsearch_limit;
+            let deadline = super::undo::limit_after(self.incsearch_limit);
             let mut cur = self.offset();
             let mut first_match = true;
             for k in 0..self.inc_is.count.max(1) {
@@ -1500,7 +1500,7 @@ impl Editor {
             match_end,
             ..
         } = self.inc_is.clone();
-        let deadline = Instant::now() + self.incsearch_limit;
+        let deadline = super::undo::limit_after(self.incsearch_limit);
         let mut found = None;
         for k in 0..self.inc_is.count.max(1) {
             let r = match (k, next, match_end, &found) {

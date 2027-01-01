@@ -3528,16 +3528,13 @@ impl Editor {
             self.msgs.didout,
         );
         let result = self.normal_cmd_keys(r, &keys);
-        // `restore_current_state`: `msg_didout |= save_msg_didout`, what the keys wrote counts for the next message (rim's `didout`
-        // follows `msg_scroll`, which the keys run without; the one from before the keys stays as the keys left it, as the corpus
-        // `undo2` wants).
+        // `restore_current_state`: `msg_didout |= save_msg_didout`. rim's `didout` follows `msg_scroll`, which the keys run without:
+        // the `msg_didout` the keys left is a message they wrote last, unless a `give_warning` turned it off.
         self.msgs.scroll = scroll;
-        // (A `give_warning` last turned `msg_didout` off: only the one from before the keys is left.)
-        self.msgs.didout |= if self.msgs.warned == Some(self.msgs.seq) {
-            didout
-        } else {
-            self.msgs.seq != seq && !self.msgs.text().is_empty()
-        };
+        self.msgs.didout |= didout
+            || (self.msgs.warned != Some(self.msgs.seq)
+                && self.msgs.seq != seq
+                && !self.msgs.text().is_empty());
         result
     }
 

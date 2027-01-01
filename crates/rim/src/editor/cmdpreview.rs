@@ -242,14 +242,16 @@ impl Editor {
         };
         split &= pbuf.is_some();
         let old_cursor = self.win.line + 1;
-        let started = Instant::now();
+        let limit = super::undo::limit_after(std::time::Duration::from_millis(
+            self.buf.opts.redrawtime as u64,
+        ));
         let mut pv = PreviewLines::default();
         let shown = self.do_sub(sub, Some(&mut pv));
         // The search the command sets is not highlighted (`p_hls = false`).
         self.hl = false;
         let mut kind = 0;
         // `do_sub`: too slow, 'inccommand' is emptied (`profile_passed_limit`).
-        if started.elapsed().as_millis() > self.buf.opts.redrawtime as u128 {
+        if Instant::now() > limit {
             if !frame {
                 self.buf.opts.inccommand.clear();
                 self.share_global();

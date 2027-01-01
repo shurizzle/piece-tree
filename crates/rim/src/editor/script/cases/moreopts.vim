@@ -67717,7 +67717,7 @@ echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echo "e"
 set shm& ro&
 normal! n
@@ -67726,7 +67726,7 @@ echo line('.') v:warningmsg
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
 echo "p"
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echo "e"
 set shm& ro&
 normal! n
@@ -67734,14 +67734,14 @@ echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix" | echo "e"
+set nomod ro | exe "normal! ix" | echo "e"
 set shm& ro&
 normal! n
 echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echo "e" | echo "f"
 set shm& ro&
 normal! n
@@ -67750,7 +67750,7 @@ echo line('.') v:warningmsg
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
 echo "p"
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echo "e" | echo "f"
 set shm& ro&
 normal! n
@@ -67758,14 +67758,14 @@ echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix" | echo "e" | echo "f"
+set nomod ro | exe "normal! ix" | echo "e" | echo "f"
 set shm& ro&
 normal! n
 echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echo repeat('y', 100)
 set shm& ro&
 normal! n
@@ -67774,7 +67774,7 @@ echo line('.') v:warningmsg
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
 echo "p"
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echo repeat('y', 100)
 set shm& ro&
 normal! n
@@ -67782,14 +67782,14 @@ echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix" | echo repeat('y', 100)
+set nomod ro | exe "normal! ix" | echo repeat('y', 100)
 set shm& ro&
 normal! n
 echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echomsg "m"
 set shm& ro&
 normal! n
@@ -67798,7 +67798,7 @@ echo line('.') v:warningmsg
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
 echo "p"
-set ro | exe "normal! ix"
+set nomod ro | exe "normal! ix"
 echomsg "m"
 set shm& ro&
 normal! n
@@ -67806,7 +67806,7 @@ echo line('.') v:warningmsg
 "---
 call setline(1, ['aa', 'b', 'aa'])
 let @/ = 'aa'
-set ro | exe "normal! ix" | echomsg "m"
+set nomod ro | exe "normal! ix" | echomsg "m"
 set shm& ro&
 normal! n
 echo line('.') v:warningmsg
@@ -67994,3 +67994,867 @@ echomsg "m"
 set shm& ro&
 normal! n
 echo line('.') v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set nomod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set nomod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set nomod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set nomod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set mod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set mod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set mod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+set mod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echo 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echo 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echo 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echo 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echon 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echon 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echon 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :echon 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+normal! 0
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+normal! 0
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+normal! 0
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+normal! 0
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! \<C-L>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! \<C-L>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! \<C-L>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! \<C-L>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :redraw\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :redraw\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :redraw\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :redraw\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :\<Esc>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :\<Esc>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :\<Esc>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+exe "normal! :\<Esc>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set nomod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set nomod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set nomod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set nomod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set mod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set mod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set mod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+set mod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echo 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echo 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echo 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echo 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echon 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echon 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echon 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :echon 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+normal! 0
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+normal! 0
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+normal! 0
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+normal! 0
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! \<C-L>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! \<C-L>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! \<C-L>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! \<C-L>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :redraw\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :redraw\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :redraw\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :redraw\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :\<Esc>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :\<Esc>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :\<Esc>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo "p"
+exe "normal! :\<Esc>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set nomod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set nomod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set nomod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set nomod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set mod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set mod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set mod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+set mod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echo 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echo 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echo 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echo 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echon 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echon 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echon 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :echon 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+normal! 0
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+normal! 0
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+normal! 0
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+normal! 0
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! \<C-L>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! \<C-L>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! \<C-L>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! \<C-L>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :redraw\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :redraw\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :redraw\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :redraw\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :\<Esc>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :\<Esc>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :\<Esc>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echon "p"
+exe "normal! :\<Esc>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set nomod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set nomod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set nomod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set nomod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set mod ro | exe "normal! ix"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set mod ro | exe "normal! ix"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set mod ro | exe "normal! ix"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+set mod ro | exe "normal! ix"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echo 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echo 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echo 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echo 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echon 'k'\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echon 'k'\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echon 'k'\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :echon 'k'\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+normal! 0
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+normal! 0
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+normal! 0
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+normal! 0
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! \<C-L>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! \<C-L>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! \<C-L>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! \<C-L>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :redraw\<CR>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :redraw\<CR>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :redraw\<CR>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :redraw\<CR>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :\<Esc>"
+echo "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :\<Esc>"
+echon "e"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :\<Esc>"
+echomsg "m"
+set ro&
+echo v:warningmsg
+"---
+call setline(1, ['aa', 'b', 'aa'])
+echo ""
+exe "normal! :\<Esc>"
+echo "e" | echo "f"
+set ro&
+echo v:warningmsg

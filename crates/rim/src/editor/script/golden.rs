@@ -522,6 +522,8 @@ fn run_as(name: &str, vim: &str, golden: &str, typed: bool) {
 fn run_shard(name: &str, vim: &str, golden: &str, typed: bool, k: usize, n: usize) -> Vec<String> {
     // (`run_as` holds `LOAD_LOCK` for writing for a timed corpus.)
     TIMED.with(|t| t.set(TIMED_CORPORA.contains(&name)));
+    // Neovim met no wall-clock limit when it recorded the corpus: a loaded machine must not meet one either.
+    super::super::undo::no_limits(true);
     let (scripts, outs) = load(vim, golden);
     // `RIM_GOLDEN_ONLY=N` runs the case N only (to look at one with prints).
     let only = std::env::var("RIM_GOLDEN_ONLY")

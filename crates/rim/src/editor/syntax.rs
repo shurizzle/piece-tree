@@ -414,7 +414,7 @@ impl Syntax {
                     &mut self.parser,
                     text,
                     self.tree.as_ref(),
-                    Instant::now() + b,
+                    super::undo::limit_after(b),
                 );
                 if halted {
                     self.halted = true;
