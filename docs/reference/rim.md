@@ -4,7 +4,7 @@ Minimal vim-like terminal editor in `crates/rim/`. Purpose: exercise the library
 
 | File | Holds |
 |---|---|
-| `src/main.rs` | CLI, theme detection, init file, OSC 52 clipboard query, `TerminalGuard`, event loop |
+| `src/main.rs` | CLI, background query (`OSC 11`), init file, OSC 52 clipboard query, startup keys kept through the queries, `TerminalGuard`, event loop |
 | `src/editor.rs` | `Editor` state, mode handlers, edits and undo groups, operators, paste, Visual and block ops, `:s`, save/reload; range readers over `Text` that copy nothing: `newlines_in` (line breaks in a byte range, two `offset_to_line` lookups) and `lines_between` (lines `a..=b` with their numbers from `Text::lines_in`, taken from a clone of the text by the loops that edit those lines, `:sort`, `:retab`, `>`/`<` and the Visual block operators); the tree-sitter `TextProvider` of `editor/syntax/query.rs` reads a node through `Text::chunks_in` |
 | `src/editor/buffers.rs` | `Buffer` (document and its loaded/saved versions, `ML_EMPTY`, optional file, marks, options), `:e file` (reads the file again when the buffer holds it, `E79` for an unknown `~user`), `:enew`, `:b` and the other buffer commands (`do_buffer_goto`), `:ls`, `'hidden'`/`'bufhidden'` (`buf_hide`, `unload_if_unused`, `Buffer::unload`/`load`), `Ctrl+^`, `read_doc`/`doc_without_final_eol` (the last line break is not a line), background `:w` (`Saving`) |
 | `src/editor/cmdline.rs` | the `:`/`/`/`?` line: cursor editing, history, completion, `Ctrl+R`/`Ctrl+V`, running a command or a search |
@@ -64,7 +64,8 @@ rim [-d] [-e | -E] [-i shada] [-p[N]] [--] [file | -]...
 - A control char is drawn as `^A` (two cells), DEL as `^?`, U+0080-U+009F as `<80>` and the chars Neovim does not print (U+200B...) as `<200b>`; a Tab on the command line is `^I`.
 - Non-UTF-8 file → empty 'readonly' buffer with `[Permission Denied]` when entered (Neovim reads it as bytes). A directory is an empty buffer. A file named after the first one on the command line is read when it is entered, not at the start.
 - The line ending is detected per file; `:set ff=unix|dos|mac` changes it.
-- At startup the terminal background is queried (`terminal-colorsaurus`, before raw mode); a light one selects the light highlight defaults (`background=light`). Errors or no answer → dark.
+- At startup the terminal background is queried as Neovim's `detect_background` does (`OSC 11 ; ?` and a status report `CSI 5 n`, in raw mode, waiting at most 100 ms for the status answer); a light color (`parseosc11`, luminance 0.5 or more) selects the light highlight defaults (`background=light`). No answer → dark; an answer after the wait is dropped and `E1568` is not given (docs/reference/limitations.md).
+- Keys typed while rim starts are kept: the startup queries (background, then the modes of `probe_modes`) and the OSC 52 clipboard read take the terminal's replies out of what the tty gives (`input::split_replies`: `CSI ? … $ y`, `CSI ? … c`, `CSI … n`, `OSC … BEL/ST`) and hand every other byte to the event loop, in order, before what it reads itself.
 - Then the init file `$XDG_CONFIG_HOME/rim/init.vim` (or `~/.config/rim/init.vim`) is sourced, if it exists: a Vimscript file, so any command, `|`, `if`/`while`/`for`, `\` continuation lines and `"` comments work (see [vimscript.md](vimscript.md)). Errors are reported on the message line as in Neovim (`Error in {file}:` `line    2:` `E492: Not an editor command: map x y`); what follows an error in a block is skipped, the other lines run. Files after the first copy the options.
 
 ## Modes

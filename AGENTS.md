@@ -26,7 +26,7 @@ cargo run -p rim -- [file | -]...
 cargo build --release -p rim --no-default-features --features lang-rust,lang-markdown   # only those built-in grammars (tests need the default features)
 python3 -I tools/pty_check.py target/debug/rim      # terminal side in a real pty: mouse reporting, clipboard read, `:!`, Ctrl-Z stop and continue
 python3 -I tools/feel_check.py target/release/rim [other/rim | nvim="nvim --clean -n"]   # latency of a flood of keys, scrolls, a search, a paste, `:%s` with resizes: this build against another or against Neovim; `ONLY=long` the cases of long lines with `wrap`, `LONG=0` leaves them out
-python3 -I tools/input_check.py target/debug/rim    # input in a real pty: lone ESC, Alt, paste, resize, `rim -`, mapping timeout; also with RIM_INPUT_THREAD=1
+python3 -I tools/input_check.py target/debug/rim    # input in a real pty: keys typed before rim is ready, lone ESC, Alt, paste, resize, `rim -`, mapping timeout; also with RIM_INPUT_THREAD=1
 python3 -I tools/digraphs.py <neovim>/src/nvim/digraph.c > crates/rim/src/editor/digraphs/table.rs   # regenerate the digraph table
 python3 -I tools/equiclass.py <neovim>/src/nvim/regexp.c > crates/rim/src/editor/equiclass.rs   # regenerate the equivalence classes `[[=x=]]` of a pattern collection (`nfa_emit_equi_class`)
 python3 -I tools/widths.py <neovim> > crates/rim/src/editor/widths.rs   # regenerate the cell widths of `utf_char2cells` (wide, ambiguous, emoji-like) from the utf8proc Neovim builds with (`<neovim>/.deps/build/src/utf8proc`, needs `cc`)

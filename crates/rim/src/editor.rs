@@ -128,7 +128,7 @@ use parse::{
 pub use paste::PasteHold;
 pub use registers::parse_osc52_reply;
 use registers::{Reg, RegKind, Registers};
-pub use screen::parse_mode_reply;
+pub use screen::{parse_bg_reply, parse_mode_reply};
 use search::Search;
 pub use tui::{
     CURSOR_COLORED,

@@ -55,6 +55,75 @@ fn find_marker(data: &[u8], marker: &[u8]) -> Option<(usize, bool)> {
         .map(|n| (data.len() - n, false))
 }
 
+/// Splits what the tty gave while an answer of the terminal was awaited (`main::query_terminal`) into the replies and the keys typed
+/// meanwhile, which are kept in order for the editor, as Neovim's input parser takes both from one stream (`tui/input.c`: a mode report,
+/// the device attributes, a status report and an OSC string are handled, never keys). The replies are `CSI ? … $ y`, `CSI ? … c`,
+/// `CSI … n` and any `ESC ]` string up to BEL or ST. Returns how many bytes at the end may still become one: they wait for more.
+pub fn split_replies(data: &[u8], replies: &mut Vec<u8>, keys: &mut Vec<u8>) -> usize {
+    let mut i = 0;
+    while let Some(p) = memchr::memchr(0x1b, &data[i..]) {
+        keys.extend_from_slice(&data[i..i + p]);
+        i += p;
+        let seq = &data[i..];
+        match reply_len(seq) {
+            Some(Some(n)) => {
+                replies.extend_from_slice(&seq[..n]);
+                i += n;
+            }
+            Some(None) => return seq.len(),
+            None => {
+                keys.push(0x1b);
+                i += 1;
+            }
+        }
+    }
+    keys.extend_from_slice(&data[i..]);
+    0
+}
+
+/// The length of the reply `seq` starts with (it starts with `ESC`): None when it is none, `Some(None)` when it may be one that is not
+/// whole yet.
+fn reply_len(seq: &[u8]) -> Option<Option<usize>> {
+    match seq.get(1) {
+        None => Some(None),
+        Some(b'[') => {
+            let params = seq[2..]
+                .iter()
+                .take_while(|b| (0x30..=0x3f).contains(*b))
+                .count();
+            let inter = seq[2 + params..]
+                .iter()
+                .take_while(|b| (0x20..=0x2f).contains(*b))
+                .count();
+            let at = 2 + params + inter;
+            let Some(&fin) = seq.get(at) else {
+                return Some(None);
+            };
+            let (params, inter) = (&seq[2..2 + params], &seq[2 + params..at]);
+            let reply = match fin {
+                b'y' => params.starts_with(b"?") && inter == b"$",
+                b'c' => params.starts_with(b"?") && inter.is_empty(),
+                b'n' => !params.starts_with(b"?") && inter.is_empty(),
+                _ => false,
+            };
+            reply.then_some(Some(at + 1))
+        }
+        Some(b']') => {
+            let body = &seq[2..];
+            match body.iter().position(|&b| b == 0x07 || b == 0x1b) {
+                Some(e) if body[e] == 0x07 => Some(Some(2 + e + 1)),
+                Some(e) => match body.get(e + 1) {
+                    Some(b'\\') => Some(Some(2 + e + 2)),
+                    Some(_) => None,
+                    None => Some(None),
+                },
+                None => Some(None),
+            }
+        }
+        Some(_) => None,
+    }
+}
+
 impl Input {
     /// Parses what one read returned. The parser always waits for more: only `flush` gives up a sequence.
     pub fn feed(&mut self, bytes: &[u8], now: impl FnOnce() -> Instant) {
@@ -273,6 +342,53 @@ mod tests {
             (b"\x1b[97;5u", k(KeyCode::Char('a'), c)),
         ] {
             assert_eq!(events(&[bytes], false), [want], "{bytes:?}");
+        }
+    }
+
+    #[cfg_attr(miri, ignore = "safe logic")]
+    #[test]
+    fn replies_are_taken_out_of_the_keys_typed_meanwhile() {
+        let split = |data: &[u8]| {
+            let (mut r, mut k) = (Vec::new(), Vec::new());
+            let held = split_replies(data, &mut r, &mut k);
+            (r, k, held)
+        };
+        // Keys before, between and after the replies, an arrow key and a lone `ESC` among them.
+        assert_eq!(
+            split(b"ix\x1b[?69;2$yy\x1b]11;rgb:0/0/0\x07\x1b[A\x1b]11;?\x1b\\\x1b[?62;4c\x1b[0nz\x1bj"),
+            (
+                b"\x1b[?69;2$y\x1b]11;rgb:0/0/0\x07\x1b]11;?\x1b\\\x1b[?62;4c\x1b[0n".to_vec(),
+                b"ixy\x1b[Az\x1bj".to_vec(),
+                0
+            )
+        );
+        // What may still become a reply waits.
+        for tail in [
+            &b"\x1b"[..],
+            b"\x1b[",
+            b"\x1b[?69;2$",
+            b"\x1b]11;rgb:0",
+            b"\x1b]11;x\x1b",
+        ] {
+            let data = [&b"ab"[..], tail].concat();
+            assert_eq!(
+                split(&data),
+                (vec![], b"ab".to_vec(), tail.len()),
+                "{tail:?}"
+            );
+        }
+        // Sequences that are keys: a CSI that no reply ends like, or with other intermediates or no `?`, an OSC broken by `ESC`, `Alt`.
+        for keys in [
+            &b"\x1b[1;5C"[..],
+            b"\x1b[?1$c",
+            b"\x1b[1$y",
+            b"\x1b[62c",
+            b"\x1b[?5n",
+            b"\x1b[\x01",
+            b"\x1b]x\x1bj",
+            b"\x1bOP",
+        ] {
+            assert_eq!(split(keys), (vec![], keys.to_vec(), 0), "{keys:?}");
         }
     }
 

@@ -13046,6 +13046,43 @@ fn draw_scrolls_one_window_alone() {
     ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
 )]
 #[test]
+fn bg_reply_is_read_once_the_status_answers() {
+    use crate::editor::Background::{Dark, Light};
+    let reply = crate::editor::parse_bg_reply;
+    assert_eq!(
+        reply(b"\x1b]11;rgb:ffff/ffff/ffff\x07\x1b[0n"),
+        Some(Some(Light))
+    );
+    assert_eq!(
+        reply(b"\x1b]11;rgb:1c1c/1c1c/1c1c\x1b\\\x1b[0n"),
+        Some(Some(Dark))
+    );
+    // One to four digits a component, and an alpha that counts for nothing.
+    assert_eq!(reply(b"\x1b]11;rgba:f/e/d/0\x07\x1b[0n"), Some(Some(Light)));
+    assert_eq!(reply(b"\x1b]11;rgb:7f/7f/7f\x07\x1b[0n"), Some(Some(Dark)));
+    assert_eq!(reply(b"\x1b]11;rgb:80/80/80\x07\x1b[0n"), Some(Some(Light)));
+    // What `parseosc11` does not take.
+    for bad in [
+        &b"\x1b]11;rgb:fffff/0/0\x07\x1b[0n"[..],
+        b"\x1b]11;rgb:f/f\x07\x1b[0n",
+        b"\x1b]11;rgba:f/f/f\x07\x1b[0n",
+        b"\x1b]11;rgb:g/0/0\x07\x1b[0n",
+        b"\x1b]11;rgb://0\x07\x1b[0n",
+        b"\x1b]11;#ffffff\x07\x1b[0n",
+        b"\x1b[0n",
+    ] {
+        assert_eq!(reply(bad), Some(None), "{bad:?}");
+    }
+    // The status is not in yet.
+    assert_eq!(reply(b"\x1b]11;rgb:ffff/ffff/ffff\x07"), None);
+    assert_eq!(reply(b""), None);
+}
+
+#[cfg_attr(
+    miri,
+    ignore = "safe editor logic; the unsafe of rim is reached by the reader_*, rc and env tests"
+)]
+#[test]
 fn mode_reply_is_read_once_the_attributes_answer() {
     let reply = crate::editor::parse_mode_reply;
     assert_eq!(

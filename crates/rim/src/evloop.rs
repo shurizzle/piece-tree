@@ -420,6 +420,7 @@ pub fn run(
     out: BufWriter<Stdout>,
     mut mouse_on: bool,
     suspend: &dyn Fn() -> io::Result<()>,
+    typed: &[u8],
 ) -> io::Result<u8> {
     let mut motion_on = false;
     let el: Loop = Rc::new(RefCell::new(
@@ -454,6 +455,20 @@ pub fn run(
         quit: false,
         err: None,
     }));
+    // The keys typed before the loop, in the middle of the terminal's replies at start.
+    if !typed.is_empty() {
+        shared.borrow_mut().feed(typed);
+    }
+    // Keys typed while the clipboard answer is read are taken as if the loop had read them.
+    let clip_shared = Rc::clone(&shared);
+    editor.set_clipboard_reader(move || {
+        let mut typed = Vec::new();
+        let text = crate::read_clipboard(&mut typed);
+        if !typed.is_empty() {
+            clip_shared.borrow_mut().feed(&typed);
+        }
+        text
+    });
     let out = Rc::new(RefCell::new(out));
     editor.set_key_reader(key_reader(
         Rc::clone(&el),

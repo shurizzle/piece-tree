@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks how `rim` reads the terminal, in a real pty: a lone `ESC` and `'ttimeoutlen'`, `ESC` + key as `Alt`, a bracketed paste split
+"""Checks how `rim` reads the terminal, in a real pty: keys typed before it is ready, a lone `ESC` and `'ttimeoutlen'`, `ESC` + key as `Alt`, a bracketed paste split
 over reads, a resize with no key, `rim -` (the text on stdin, the keys on the tty), and the timeout of a mapping that is only started.
 Run it twice, to try both ways the loop has of reading the tty: the descriptor (the default) and the thread (`RIM_INPUT_THREAD=1`).
 
@@ -25,7 +25,7 @@ failures = []
 class Rim:
     """`rim` on a pty; `cmd` is run by `sh` when given (`rim -` needs a pipe)."""
 
-    def __init__(self, args=(), shell=None):
+    def __init__(self, args=(), shell=None, early=b""):
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             os.environ["XDG_CONFIG_HOME"] = "/nonexistent"
@@ -36,11 +36,16 @@ class Rim:
             os.execv(exe, [exe, *args])
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
         self.seen = b""
-        # rim asks the terminal for its colors first and waits for an answer that never comes here.
-        for _ in range(8):
-            self.pump(0.4)
-            if b"\x1b[?1002h" in self.seen:
-                break
+        # Keys typed before rim is ready: it must keep them (Neovim does).
+        if early:
+            self.send(early)
+        # rim asks the terminal for its colors and modes and waits for answers that never come here; the first run of a fresh build on
+        # macOS takes seconds before it writes anything, so the wait is long, and a start that never comes fails every check at once.
+        end = time.time() + 60
+        while b"\x1b[?1002h" not in self.seen:
+            if time.time() > end:
+                sys.exit(f"rim did not start in 60 s (no mouse reporting written): {self.seen[-300:]!r}")
+            self.pump(0.1)
 
     def pump(self, t):
         out, end = b"", time.time() + t
@@ -83,6 +88,12 @@ def check(name, ok):
     if not ok:
         failures.append(name)
 
+
+# Keys typed right after the start, before rim reads the tty and while it waits for the answers to its queries, are all kept, in order.
+r = Rim(early=b"ixy\x1b")
+r.pump(0.3)
+check("keys typed before rim is ready are kept", [r.ask("getline(1)"), r.ask("mode()")] == ["xy", "n"])
+r.quit()
 
 # A lone ESC is the key `Esc` once 'ttimeoutlen' (50 ms) has passed, and not before the next key arrives.
 r = Rim()

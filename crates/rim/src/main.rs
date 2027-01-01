@@ -20,7 +20,6 @@ use std::{
 };
 
 use editor::{Background, Editor};
-use terminal_colorsaurus::{QueryOptions, ThemeMode};
 
 // The editor allocates on every key (frame layout, and the tree path when a version is kept):
 // mimalloc makes each key 6-16% faster end to end on Linux/glibc (W8d) and edits 20-29% on macOS (D18).
@@ -34,6 +33,8 @@ const IDLE: Duration = Duration::from_secs(1);
 
 /// How long `"+p` waits for the terminal's answer to the OSC 52 clipboard query.
 const CLIPBOARD_WAIT: Duration = Duration::from_millis(500);
+/// How long the terminal has to answer the query for its background at start (`vim.wait(100, ..)` of `detect_background`).
+const BG_WAIT: Duration = Duration::from_millis(100);
 /// How long the terminal has to answer the queries for its modes at start.
 const MODES_WAIT: Duration = Duration::from_millis(300);
 /// Pause between reads of the tty while the clipboard answer is awaited (`rim -`).
@@ -185,8 +186,10 @@ fn run() -> io::Result<u8> {
     if let Ok((w, h)) = term::size() {
         editor.set_size(w.into(), h.into());
     }
-    // Asked before raw mode and the alternate screen: the query drives the terminal itself.
-    if let Ok(ThemeMode::Light) = terminal_colorsaurus::theme_mode(QueryOptions::default()) {
+    // The keys typed before the loop reads the tty: the queries keep them for it.
+    let mut typed = Vec::new();
+    // Before the alternate screen, in raw mode while it is asked (the answer has no line end).
+    if let Some(Background::Light) = probe_background(&mut typed) {
         editor.set_background(Background::Light);
     }
     // A terminal that says it has RGB colors gets 'termguicolors' on, before the init file (which can turn it off).
@@ -238,18 +241,17 @@ fn run() -> io::Result<u8> {
     if editor.quitting() {
         return Ok(editor.exit_status());
     }
-    editor.set_clipboard_reader(read_clipboard);
     let caps = editor::Caps::load(&editor::TermEnv::from_process());
     let guard = TerminalGuard::enter(&caps)?;
     editor.set_terminal(caps);
     // `do_autocmd_uienter_all`, after `VimEnter`.
     editor.ui_enter(true);
-    let (margins, sync) = probe_modes();
+    let (margins, sync) = probe_modes(&mut typed);
     editor.set_terminal_modes(margins, sync);
     let out = BufWriter::new(io::stdout());
     let mut mouse_on = false;
     set_mouse(&mut mouse_on, editor.mouse_enabled())?;
-    evloop::run(editor, out, mouse_on, &|| guard.suspend())
+    evloop::run(editor, out, mouse_on, &|| guard.suspend(), &typed)
 }
 
 /// Mouse reporting by button events with SGR coordinates, as `tui_mouse_on` and `tui_mouse_off` of Neovim set them.
@@ -295,9 +297,9 @@ fn set_motion(on: &mut bool, want: bool, mouse: bool) -> io::Result<()> {
 
 /// Asks the terminal for the clipboard (OSC 52 query) and reads its answer from stdin. It runs
 /// while a key is handled, when the loop is not reading, so the reply does not reach the key
-/// parser; keys typed meanwhile are dropped. None without an answer in `CLIPBOARD_WAIT` (a
+/// parser; keys typed meanwhile go to `typed`. None without an answer in `CLIPBOARD_WAIT` (a
 /// terminal without OSC 52 reads, or with them disabled).
-fn read_clipboard() -> Option<String> {
+fn read_clipboard(typed: &mut Vec<u8>) -> Option<String> {
     // Mouse reports arriving meanwhile would end up in the reply and be lost.
     let mouse = MOUSE_ON.load(std::sync::atomic::Ordering::Relaxed);
     if mouse {
@@ -310,13 +312,14 @@ fn read_clipboard() -> Option<String> {
         b"\x1b]52;c;?\x07",
         CLIPBOARD_WAIT,
         editor::parse_osc52_reply,
+        typed,
     )
 }
 
 /// What the terminal can do that its terminfo entry does not say: left and right margins (`DECSLRM`, mode 69) and synchronized output
 /// (mode 2026), asked with `DECRQM` followed by a device attributes request, which every terminal answers, so that no answer to the
 /// first means no (as Neovim's `terminfo_start`, which does not ask Terminal.app). `RIM_MARGINS=0|1` decides the margins instead.
-fn probe_modes() -> (bool, bool) {
+fn probe_modes(typed: &mut Vec<u8>) -> (bool, bool) {
     let asked = if env::var("TERM_PROGRAM").as_deref() == Ok("Apple_Terminal") {
         None
     } else {
@@ -324,6 +327,7 @@ fn probe_modes() -> (bool, bool) {
             b"\x1b[?69$p\x1b[?2026$p\x1b[c",
             MODES_WAIT,
             editor::parse_mode_reply,
+            typed,
         )
     };
     let (margins, sync) = asked.unwrap_or((false, false));
@@ -334,12 +338,42 @@ fn probe_modes() -> (bool, bool) {
     }
 }
 
+/// The 'background' the color of the terminal gives (`detect_background` of Neovim, at startup: `OSC 11` and a status report, whose
+/// answer ends the wait).
+// shortcut: an answer after `BG_WAIT` or after the status report is dropped, and no `E1568` tells that the terminal did not answer;
+// upgrade with `TermResponse` and the persistent handler of `detect_background`.
+fn probe_background(typed: &mut Vec<u8>) -> Option<Background> {
+    let _raw = term::RawMode::enter().ok()?;
+    query_terminal(
+        b"\x1b]11;?\x07\x1b[5n",
+        BG_WAIT,
+        editor::parse_bg_reply,
+        typed,
+    )?
+}
+
 /// Writes `request` to the terminal and reads from stdin (or the tty when stdin is not one) until `parse` has an answer to what has
-/// come so far; None when it has none in `wait`.
+/// come so far; None when it has none in `wait`. The bytes that are not replies are keys typed meanwhile (`input::split_replies`): they
+/// go to `typed`, in order.
 fn query_terminal<T>(
     request: &[u8],
     wait: Duration,
     parse: impl Fn(&[u8]) -> Option<T>,
+    typed: &mut Vec<u8>,
+) -> Option<T> {
+    let mut pending = Vec::new();
+    let answer = read_replies(request, wait, parse, typed, &mut pending);
+    // The start of a sequence that did not become a reply is typed too.
+    typed.append(&mut pending);
+    answer
+}
+
+fn read_replies<T>(
+    request: &[u8],
+    wait: Duration,
+    parse: impl Fn(&[u8]) -> Option<T>,
+    typed: &mut Vec<u8>,
+    pending: &mut Vec<u8>,
 ) -> Option<T> {
     use rustix::event::{PollFd, PollFlags, Timespec, poll};
     use std::os::fd::AsFd;
@@ -385,7 +419,9 @@ fn query_terminal<T>(
         if n == 0 {
             return None;
         }
-        reply.extend_from_slice(&buf[..n]);
+        pending.extend_from_slice(&buf[..n]);
+        let held = input::split_replies(pending, &mut reply, typed);
+        pending.drain(..pending.len() - held);
         if let Some(answer) = parse(&reply) {
             return Some(answer);
         }

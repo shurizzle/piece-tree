@@ -504,6 +504,44 @@ pub fn parse_mode_reply(reply: &[u8]) -> Option<(bool, bool)> {
     None
 }
 
+/// What the terminal answered to `OSC 11 ; ? BEL` followed by `CSI 5 n` (`detect_background` of Neovim's `_core/defaults.lua`), once the
+/// answer to the last is in (`CSI 0 n`): the 'background' its color gives (`parseosc11`: `rgb:` or `rgba:` with 1 to 4 hex digits a
+/// component, the luminance of `0.299 r + 0.587 g + 0.114 b` under 0.5 is dark), None inside when it did not say or said it otherwise.
+pub fn parse_bg_reply(reply: &[u8]) -> Option<Option<super::Background>> {
+    memchr::memmem::find(reply, b"\x1b[0n")?;
+    let bg = || {
+        let start = memchr::memmem::find(reply, b"\x1b]11;")? + 5;
+        let end = start
+            + reply[start..]
+                .iter()
+                .position(|&b| b == 0x07 || b == 0x1b)?;
+        let body = std::str::from_utf8(&reply[start..end]).ok()?;
+        let comps: Vec<&str> = match body.strip_prefix("rgb:") {
+            Some(c) => c.split('/').collect(),
+            None => body.strip_prefix("rgba:")?.split('/').collect(),
+        };
+        let want = if body.starts_with("rgb:") { 3 } else { 4 };
+        let mut v = [0.0; 4];
+        if comps.len() != want {
+            return None;
+        }
+        for (i, c) in comps.iter().enumerate() {
+            if c.is_empty() || c.len() > 4 || !c.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return None;
+            }
+            v[i] = f64::from(u32::from_str_radix(c, 16).ok()?)
+                / f64::from((1u32 << (4 * c.len())) - 1);
+        }
+        let luminance = 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
+        Some(if luminance < 0.5 {
+            super::Background::Dark
+        } else {
+            super::Background::Light
+        })
+    };
+    Some(bg())
+}
+
 /// The runs of cells of `n` that differ from `s`, in order: each is `(start, end)`, equal cells between two changed ones that are less than
 /// `GAP` apart are in the run, and a wide char is whole. `f` returns whether to stop (the rest of the row is blank and cleared).
 /// The columns of `skip` (in order) are not compared: `fill` copied those cells from `s`, so they are the same.
