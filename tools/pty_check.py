@@ -19,6 +19,15 @@ import tempfile
 import termios
 import time
 
+def answer_dsr(fd, tail, data):
+    """Answers each status report request `CSI 5n` in `data` with `CSI 0n` as a terminal does (`tail`: the last bytes read before, a
+    request may come in two reads); returns the tail for the next read."""
+    buf = tail + data
+    for _ in range(buf.count(b"\x1b[5n")):
+        os.write(fd, b"\x1b[0n")
+    return buf[-3:]
+
+
 exe = sys.argv[1]
 # A short name: the status row (a window always has one, as in Neovim) shows `Ln N, Col N` after it, in 60 columns.
 path = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkstemp(dir="/tmp")[1]
@@ -37,18 +46,21 @@ if pid == 0:
     os.execv(exe, [exe, path])
 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
 seen = b""
+dsr_tail = b""
 
 
 def pump(t):
     """Reads what rim writes for `t` seconds; returns it."""
-    global seen
+    global seen, dsr_tail
     out, end = b"", time.time() + t
     while time.time() < end:
         if select.select([fd], [], [], 0.05)[0]:
             try:
-                out += os.read(fd, 65536)
+                data = os.read(fd, 65536)
             except OSError:
                 break
+            dsr_tail = answer_dsr(fd, dsr_tail, data)
+            out += data
     seen += out
     return out
 
@@ -67,7 +79,7 @@ def check(name, ok):
 
 
 on, off = b"\x1b[?1002h", b"\x1b[?1002l"
-# rim asks the terminal for its colors first and waits for an answer that never comes here.
+# rim asks the terminal for its colors first: no color comes here, the status report answered (`answer_dsr`) ends the wait.
 start = b""
 for _ in range(8):
     start += pump(0.5)
@@ -176,14 +188,19 @@ def suspend_check():
         os._exit(0)
     fcntl.ioctl(fd2, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
 
+    tail2 = b""
+
     def pump2(t):
+        nonlocal tail2
         out, end = b"", time.time() + t
         while time.time() < end:
             if select.select([fd2], [], [], 0.05)[0]:
                 try:
-                    out += os.read(fd2, 65536)
+                    data = os.read(fd2, 65536)
                 except OSError:
                     break
+                tail2 = answer_dsr(fd2, tail2, data)
+                out += data
         return out
 
     got = b""

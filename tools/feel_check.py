@@ -31,6 +31,15 @@ import tempfile
 import termios
 import time
 
+
+def answer_dsr(fd, tail, data):
+    """Answers each status report request `CSI 5n` in `data` with `CSI 0n` as a terminal does (`tail`: the last bytes read before, a
+    request may come in two reads); returns the tail for the next read."""
+    buf = tail + data
+    for _ in range(buf.count(b"\x1b[5n")):
+        os.write(fd, b"\x1b[0n")
+    return buf[-3:]
+
 RUNS = int(os.environ.get("RUNS", "5"))
 LINES = 200_000
 
@@ -65,16 +74,21 @@ class Rim:
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
         # Never block on a write: rim may be blocked on writing its frames, and then nobody reads them.
         os.set_blocking(self.fd, False)
-        self.buf = b""
-        # The first frame: rim has asked the terminal for its colors and waits a while for an answer that never comes here.
+        self.buf, self.dsr_tail = b"", b""
+        # The first frame: rim has asked the terminal for its colors; no color comes here, the status report answered (`answer_dsr`) ends the wait.
         self.wait(rb"1,1\s", 20)
+
+    def read(self):
+        data = os.read(self.fd, 1 << 20)
+        self.dsr_tail = answer_dsr(self.fd, self.dsr_tail, data)
+        self.buf += data
 
     def pump(self, t):
         end = time.time() + t
         while time.time() < end:
             if select.select([self.fd], [], [], 0.002)[0]:
                 try:
-                    self.buf += os.read(self.fd, 1 << 20)
+                    self.read()
                 except BlockingIOError:
                     pass
                 except OSError:
@@ -87,7 +101,7 @@ class Rim:
         while time.time() - start < limit:
             if select.select([self.fd], [], [], 0.002)[0]:
                 try:
-                    self.buf += os.read(self.fd, 1 << 20)
+                    self.read()
                 except BlockingIOError:
                     pass
                 except OSError:
@@ -105,7 +119,7 @@ class Rim:
             r, w, _ = select.select([self.fd], [self.fd], [], 0.5)
             if r:
                 try:
-                    self.buf += os.read(self.fd, 1 << 20)
+                    self.read()
                 except BlockingIOError:
                     pass
                 except OSError:

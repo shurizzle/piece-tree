@@ -13724,3 +13724,35 @@ try | echo 'getpos("''''")' string(getpos("''")) | catch | echo 'getpos("''''")'
 try | echo '[line(''.''), col(''.'')]' string([line('.'), col('.')]) | catch | echo '[line(''.''), col(''.'')]' v:exception | endtry
 try | echo 'searchdecl(''x'', 1)' string(searchdecl('x', 1)) | catch | echo 'searchdecl(''x'', 1)' v:exception | endtry
 try | echo 'getpos("''''")' string(getpos("''")) | catch | echo 'getpos("''''")' v:exception | endtry
+"---
+call setline(1, ["a\<Esc>b", "c\tde", "f\x08g", "%d65 A"])
+for p in ['\e', 'b\e', '\t', '\r', '\b', '[\e]', '\e*', 'a\eb']
+  try | echo p string(searchpos(p, 'w')) | catch | echo p v:exception | endtry
+endfor
+"---
+for p in ['\e', '\t', '\r', '\b', '\n', 'x\e*y']
+  try | echo p string(matchstrpos("x\<Esc>y\tzw\x08v\nu", p)) | catch | echo p v:exception | endtry
+endfor
+echo substitute(substitute("a\<Esc>b\x08c", '\e', '-', 'g'), '\b', '+', 'g')
+echo "q\<Esc>" =~ 'q\e$'
+"---
+call setline(1, ["ABC %d65", "x€y", "tab\there", " *"])
+for p in ['\%d65', '\%d66*', '\%x43', '\%u20AC', '\%U000020AC', '\%o101', '\%o40\*', '\%d9', '\%x2a', '\%x4', '\%o1010', '\%d', '\%x', '\%u', '\%o8', '\%U', '\%d99999999999', '\%Uffffffff']
+  try | echo p string(searchpos(p, 'w')) | catch | echo p v:exception | endtry
+endfor
+"---
+for p in ['\%d65', '\%x41*', '\%u20ac', '\%d0', '\%o0', '\%d', '\%x4g']
+  try | echo p string(matchstrpos("zAA€\nq", p)) | catch | echo p v:exception | endtry
+endfor
+"---
+call setline(1, ["a\nb", "c"])
+for p in ['\%d0', '\%x00', '[\d0]', 'a\%d0b']
+  try | echo p string(searchpos(p, 'w')) | catch | echo p v:exception | endtry
+endfor
+"---
+call setline(1, ["x\<Esc>y", "a\tb"])
+%s/\e/E/
+%s/\t/T/
+echo getline(1, '$')
+try | s/\%dq// | catch | echo v:exception | endtry
+try | exe "normal! /\\%x\<CR>" | catch | echo v:exception | endtry

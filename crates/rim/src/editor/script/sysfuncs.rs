@@ -77,7 +77,7 @@ pub(super) fn f_histdel(e: &mut Editor, a: &[Value]) -> Value {
                             .history
                             .del_matching(t, |s| Text::from(s).find_from(&re, 0).is_some()),
                         Err(_) => {
-                            e.error(format!("E383: Invalid search string: {pat}"));
+                            e.error(crate::editor::search::bad_pattern(&pat, &e.buf.opts));
                             false
                         }
                     }

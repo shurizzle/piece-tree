@@ -1172,7 +1172,12 @@ impl Editor {
                 match self.new_search(pat) {
                     Ok(s) => self.set_last_search(Some(s)),
                     Err(e) => {
-                        // (`do_search` compiles the pattern after its echo, whose `gotocmdline` turned `msg_didout` off.)
+                        // `do_search` compiles the pattern after its echo, whose `gotocmdline` turned `msg_didout` off.
+                        if let Ok(mut echo) = search::Search::new("") {
+                            echo.pat = pat.into();
+                            echo.offset = offset.unwrap_or_default();
+                            self.search_echo(if back { '?' } else { '/' }, &echo);
+                        }
                         if self.msgs.head.is_none() {
                             self.msgs.didout = false;
                         }

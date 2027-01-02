@@ -165,7 +165,13 @@ impl Search {
                 src: None,
                 cache: None.into(),
             })
-            .map_err(|e| format!("Invalid pattern: {e}"))
+            .map_err(|e| {
+                if e678(pat) {
+                    E678.to_string()
+                } else {
+                    format!("Invalid pattern: {e}")
+                }
+            })
     }
 
     /// `*`/`#`: `word` as a whole word when it is an identifier (`whole`, Neovim's `\<`/`\>`), else as it is; ignoring case with
@@ -296,6 +302,35 @@ pub(super) fn vim_classes<'a>(
             line_break(&mut set, lines, nl);
             out.push_str(&render(&set, ic));
             i = at + 1;
+        } else if !nl && let Some(ch) = abbr_char(k) {
+            // `backslash_trans` of `peekchr` (REGEXP_ABBR): the Rust `\e` does not exist and its `\b` is a word boundary.
+            out.push_str(&format!(r"\x{{{:X}}}", u32::from(ch)));
+            i = at + 1;
+        } else if !nl
+            && k == '%'
+            && let Some(&kind) = cs.get(at + 1)
+            && matches!(kind, 'd' | 'o' | 'x' | 'u' | 'U')
+        {
+            // `\%d123`, `\%o40`, `\%x2a`, `\%u20AC`, `\%U...` (`nfa_regatom`): a NUL is the char the text stores for it. No
+            // digit, or a number past `INT_MAX`, is `E678`: a pattern that does not compile.
+            match percent_char(&cs, at + 1) {
+                Some((nr, next)) => {
+                    // (rim keeps a NUL of a line as a NUL, Neovim as the NL a String has.)
+                    let nr = if nr == 0 && !lines { 10 } else { nr };
+                    match char::from_u32(nr) {
+                        Some(ch) => out.push_str(&format!(r"\x{{{:X}}}", u32::from(ch))),
+                        // (Surrogates and what is past Unicode are no char of the text: nothing matches.)
+                        None => out.push_str(r"[^\x00-\x{10FFFF}]"),
+                    }
+                    i = next;
+                }
+                None => {
+                    out.push_str(r"\%");
+                    out.push(kind);
+                    out.push('(');
+                    i = at + 2;
+                }
+            }
         } else {
             out.push(c);
             out.push(cs[i + 1]);
@@ -303,6 +338,71 @@ pub(super) fn vim_classes<'a>(
         }
     }
     out.into()
+}
+
+/// `backslash_trans` of the REGEXP_ABBR letters that are no atom outside a collection (`\n`, `\d`, `\o`, `\x`, `\u`, `\U`
+/// are): `\r`, `\t`, `\e`, `\b`.
+fn abbr_char(k: char) -> Option<char> {
+    match k {
+        'r' => Some('\r'),
+        't' => Some('\t'),
+        'e' => Some('\u{1b}'),
+        'b' => Some('\u{8}'),
+        _ => None,
+    }
+}
+
+/// `getdecchrs`, `getoctchrs`, `gethexchrs` at the letter of `\%d`, `\%o`, `\%x`, `\%u`, `\%U`: the number and the index
+/// past its digits; None without a digit or past `INT_MAX`.
+fn percent_char(cs: &[char], p: usize) -> Option<(u32, usize)> {
+    let (radix, max) = match cs[p] {
+        'd' => (10, usize::MAX),
+        'o' => (8, 3),
+        'x' => (16, 2),
+        'u' => (16, 4),
+        _ => (16, 8),
+    };
+    let (mut nr, mut q) = (0i64, p + 1);
+    while q - p - 1 < max && (radix != 8 || nr < 0o40) {
+        let Some(d) = cs
+            .get(q)
+            .and_then(|c| c.is_ascii().then(|| c.to_digit(radix)).flatten())
+        else {
+            break;
+        };
+        nr = (nr * i64::from(radix) + i64::from(d)).min(i64::from(i32::MAX) + 1);
+        q += 1;
+    }
+    (q > p + 1 && nr <= i64::from(i32::MAX)).then_some((nr as u32, q))
+}
+
+const E678: &str = "E678: Invalid character after \\%[dxouU]";
+
+/// Whether the translation `rx` of `vim_classes` holds the `\%d(` it writes for a `\%[dxouU]` without a number: nothing
+/// else leaves an unescaped `\%` and a letter of them before a `(`.
+fn e678(rx: &str) -> bool {
+    let b = rx.as_bytes();
+    let mut i = 0;
+    while i + 3 < b.len() {
+        if b[i] == b'\\' {
+            if b[i + 1] == b'%' && b"doxuU".contains(&b[i + 2]) && b[i + 3] == b'(' {
+                return true;
+            }
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    false
+}
+
+/// The error of a pattern that does not compile: `E678` of a `\%[dxouU]` without a number (`nfa_regatom`), else `E383`.
+pub(crate) fn bad_pattern(pat: &str, o: &Options) -> String {
+    if e678(&vim_classes(pat, false, false, o)) {
+        E678.to_string()
+    } else {
+        format!("E383: Invalid search string: {pat}")
+    }
 }
 
 /// A line break in `set`: over `lines` only when `nl` asks for one (`\_`, `\n`), over a String as the class has it.
@@ -690,7 +790,8 @@ fn collection(
         } else if startc == NEWL {
             newl |= !negated;
         } else if got_coll_char && startc == 0 {
-            chars.union(&range(10, 10));
+            let nul = if lines { 0 } else { 10 };
+            chars.union(&range(nul, nul));
         } else {
             chars.union(&range(startc as u32, startc as u32));
         }
@@ -1039,6 +1140,24 @@ mod tests {
         );
         assert!(vim_classes(r"\I\_p", true, false, &o).len() > 10);
         assert_eq!(vim_classes(r"\\", false, false, &o), r"\\");
+        assert_eq!(
+            vim_classes(r"\e\t\r\b", false, false, &o),
+            r"\x{1B}\x{9}\x{D}\x{8}"
+        );
+        assert_eq!(
+            vim_classes(r"\%d65\%x4g\%o101", false, false, &o),
+            r"\x{41}\x{4}g\x{41}"
+        );
+        assert_eq!(vim_classes(r"\%d0", true, false, &o), r"\x{0}");
+        assert_eq!(vim_classes(r"\%d0", false, false, &o), r"\x{A}");
+        assert_eq!(
+            vim_classes(r"\%UFFFFFFF", false, false, &o),
+            r"[^\x00-\x{10FFFF}]"
+        );
+        assert!(e678(&vim_classes(r"a\%dz", false, false, &o)));
+        assert!(!e678(&vim_classes(r"\\%d(", false, false, &o)));
+        assert!(bad_pattern(r"\%u", &o).starts_with("E678"));
+        assert!(bad_pattern(r"(", &o).starts_with("E383"));
         assert_eq!(vim_classes("\\", false, false, &o), "\\");
     }
 

@@ -2859,7 +2859,7 @@ fn f_split(e: &mut Editor, a: &[Value]) -> Value {
     )) {
         Ok(r) => r,
         Err(_) => {
-            e.error(format!("E383: Invalid search string: {pat}"));
+            e.error(crate::editor::search::bad_pattern(&pat, &e.buf.opts));
             return Value::list(out);
         }
     };
@@ -2931,7 +2931,7 @@ fn find_some_match(e: &mut Editor, a: &[Value], kind: SomeMatch) -> Value {
     let re = match Regex::new(&crate::editor::search::with_case(&pat, ic, &e.buf.opts)) {
         Ok(r) => r,
         Err(_) => {
-            e.error(format!("E383: Invalid search string: {pat}"));
+            e.error(crate::editor::search::bad_pattern(&pat, &e.buf.opts));
             return none;
         }
     };
@@ -3955,7 +3955,7 @@ fn substitute_by(
     )) {
         Ok(r) => r,
         Err(_) => {
-            e.error(format!("E383: Invalid search string: {pat}"));
+            e.error(crate::editor::search::bad_pattern(pat, &e.buf.opts));
             return RcStr::default();
         }
     };
@@ -4008,7 +4008,7 @@ pub(super) fn substitute_str(
     )) {
         Ok(r) => r,
         Err(_) => {
-            e.error(format!("E383: Invalid search string: {pat}"));
+            e.error(crate::editor::search::bad_pattern(pat, &e.buf.opts));
             return RcStr::default();
         }
     };

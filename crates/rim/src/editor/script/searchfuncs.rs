@@ -53,7 +53,7 @@ impl Pat {
             "(?m){}",
             crate::editor::search::with_case_in(pat, ic, true, o)
         );
-        let bad = || format!("E383: Invalid search string: {pat}");
+        let bad = || crate::editor::search::bad_pattern(pat, o);
         Ok(Pat {
             re: Regex::new(&full).map_err(|_| bad())?,
             groups: regex::Regex::new(&full).map_err(|_| bad())?,
@@ -778,7 +778,7 @@ fn do_searchpair(
     let compile = |e: &mut Editor, p: &str| match Pat::new(e, p, true) {
         Ok(p) => Some(p),
         Err(_) => {
-            e.error(format!("E383: Invalid search string: {p}"));
+            e.error(crate::editor::search::bad_pattern(p, &e.buf.opts));
             None
         }
     };
@@ -1155,7 +1155,7 @@ pub(super) fn f_searchcount(e: &mut Editor, a: &[Value]) -> Value {
         },
     };
     let Some(st) = e.update_search_stat(0, pos, pos, &pat, recompute, maxcount, timeout) else {
-        e.error(format!("E383: Invalid search string: {pat}"));
+        e.error(crate::editor::search::bad_pattern(&pat, &e.buf.opts));
         return Value::dict(out);
     };
     let mut out = out;

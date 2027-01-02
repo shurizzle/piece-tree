@@ -1555,7 +1555,7 @@ impl Editor {
     /// `do_search` with `SEARCH_ECHO`: before searching, the direction, the pattern and the offset are written (`msgbuf`, padded with
     /// blanks to where the count goes, cut in the middle when longer than the room). The padded text when the count follows (no `S` in
     /// 'shortmess').
-    fn search_echo(&mut self, dirc: char, s: &search::Search) -> Option<String> {
+    pub(super) fn search_echo(&mut self, dirc: char, s: &search::Search) -> Option<String> {
         let stat = !self.buf.opts.shortmess('S');
         // (`messaging()`: nothing with 'cmdheight' 0.)
         if self.scripts.msg_silent > 0 || (self.cmd_silent && !stat) || self.buf.opts.cmdheight == 0

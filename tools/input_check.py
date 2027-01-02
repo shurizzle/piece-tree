@@ -17,6 +17,15 @@ import tempfile
 import termios
 import time
 
+
+def answer_dsr(fd, tail, data):
+    """Answers each status report request `CSI 5n` in `data` with `CSI 0n` as a terminal does (`tail`: the last bytes read before, a
+    request may come in two reads); returns the tail for the next read."""
+    buf = tail + data
+    for _ in range(buf.count(b"\x1b[5n")):
+        os.write(fd, b"\x1b[0n")
+    return buf[-3:]
+
 exe = sys.argv[1]
 home = tempfile.mkdtemp(dir="/tmp")
 failures = []
@@ -36,10 +45,11 @@ class Rim:
             os.execv(exe, [exe, *args])
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
         self.seen = b""
+        self.dsr_tail = b""
         # Keys typed before rim is ready: it must keep them (Neovim does).
         if early:
             self.send(early)
-        # rim asks the terminal for its colors and modes and waits for answers that never come here; the first run of a fresh build on
+        # rim asks the terminal for its colors and modes: none come here, the status report answered (`answer_dsr`) ends the wait; the first run of a fresh build on
         # macOS takes seconds before it writes anything, so the wait is long, and a start that never comes fails every check at once.
         end = time.time() + 60
         while b"\x1b[?1002h" not in self.seen:
@@ -52,9 +62,11 @@ class Rim:
         while time.time() < end:
             if select.select([self.fd], [], [], 0.05)[0]:
                 try:
-                    out += os.read(self.fd, 65536)
+                    data = os.read(self.fd, 65536)
                 except OSError:
                     break
+                self.dsr_tail = answer_dsr(self.fd, self.dsr_tail, data)
+                out += data
         self.seen += out
         return out
 
