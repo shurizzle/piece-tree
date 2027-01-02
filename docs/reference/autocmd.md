@@ -12,8 +12,14 @@
   `E219`, `E220`, `E680`, `E983`, `E1155`...). Patterns are file patterns (`file_pat_to_reg_pat`), `<buffer>`, `<buffer=N>` and
   `<buffer=abuf>` are buffer-local; a pattern without `/` matches the tail of the name.
 - `:augroup {name}`, `:augroup END`, `:augroup! {name}` (`W19`, `E367`, `E936`). Neovim's own groups (`nvim.popupmenu`, `nvim.terminal`,
-  `nvim.cmdwin`, `nvim.swapfile`, `nvim.tty`, `nvim.tty.attach`: Neovim without a terminal makes both) exist, without their
-  autocommands. `nvim_del_augroup_by_id()` of an id with no group gives `E367: No such group id: N`.
+  `nvim.cmdwin`, `nvim.swapfile`, `nvim.tty`, then `nvim.tty.attach` without a terminal at startup, or with one `nvim.tty.background`
+  (with 'ttyfast') and `nvim.progress`) exist, without their autocommands, but for the native ones of the terminal
+  (`editor/ttydetect.rs`): the `TermResponse` handlers of the background and 'termguicolors', the `VimEnter` one that sets
+  'termguicolors', and the `Progress` handler `Display native progress bars`, which writes OSC 9;4 to the terminal (`ESC ]9;4;1;N ESC \`
+  for `running` with a percent, `ESC ]9;4;3 ESC \` without, `ESC ]9;4;0;0 ESC \` else; `nvim_ui_send()`: bytes taken by the next frame).
+  They list as `<Lua N: vim/tty:37>`, `<Lua N: vim/_core/defaults:832>`, `<Lua N: vim/_core/defaults:1108>` with the `N` of
+  `nvim --clean` 0.13 in a terminal, counted as its startup makes Lua functions (`TtyDetect::lua_fn`; the multicursor query of
+  `vim._core.mcursor` is counted, not sent). The `-c` commands run before `VimEnter` (`exe_commands`). `nvim_del_augroup_by_id()` of an id with no group gives `E367: No such group id: N`.
 - `:doautocmd [<nomodeline>] [group] {event} [fname]` and `:doautoall` (every loaded buffer). `:noautocmd {cmd}` runs the command with
   every event off (`au_event_disable`). `'eventignore'` and `'eventignorewin'` (`E474` for a name that is not an event) are honoured.
 - `exists('#Event')`, `exists('#Group#Event#pat')`, `exists('##Event')` (`au_exists`, `autocmd_supported`).

@@ -2055,16 +2055,28 @@ impl Editor {
         !quit
     }
 
+    /// `finish_start_commands`, then `enter` (the tests that run no `-c` command).
+    #[cfg(test)]
     pub fn finish_start(&mut self) {
+        self.finish_start_commands();
+        self.enter();
+    }
+
+    /// `main`: 'autochdir' postponed, then `VimEnter`, after the `-c` commands (`exe_commands`).
+    pub fn enter(&mut self) {
+        // `main`: "'autochdir' has been postponed".
+        self.do_autochdir();
+        self.vim_enter();
+    }
+
+    /// What `main` does before the `-c` commands.
+    pub fn finish_start_commands(&mut self) {
         // `main()`: `setpcmark()` after the first buffer is entered, so the jump list starts with the first position and `Ctrl+O`
         // after a move that is no jump goes back there.
         self.set_jump();
         self.scripts.started = true;
         // After the init file, which may set `nomodeline`.
         self.check_modelines();
-        // `main`: "'autochdir' has been postponed".
-        self.do_autochdir();
-        self.vim_enter();
     }
 
     /// Where grammars and queries live; none without it (the text stays plain).

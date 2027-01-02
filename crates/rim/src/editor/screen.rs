@@ -595,6 +595,7 @@ pub(super) fn draw(f: &Frame, shown: &mut Shown, out: &mut impl Write) -> io::Re
     if let Some(text) = &f.clipboard {
         shown.tui.raw(osc52(text).as_bytes());
     }
+    shown.tui.raw(&f.ui_send);
     // What scrolled, as the windows say: the terminal moves it instead of the rows being written again (`tui_grid_scroll`).
     let (mut ok, mut full) = (
         vec![known; h],

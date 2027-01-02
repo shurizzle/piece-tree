@@ -23,6 +23,25 @@ pub(super) struct TtyDetect {
     tgc_found: Vec<&'static str>,
     /// When the autocommands of `vim.tty.request` are deleted (its `timeout`), and their ids.
     deadlines: Vec<(Instant, i64)>,
+    /// `status` and `percent` of the `ev.data` of the `Progress` event being fired (None: no data, or no such key).
+    progress: (Option<String>, Option<i64>),
+    /// The bytes `nvim_ui_send()` has for the terminal, written with the next frame.
+    pub(super) ui_send: Vec<u8>,
+    /// The Lua functions the terminal part of `_core/defaults.lua` made so far, past `LUA_REF_BASE`.
+    lua_ref: u32,
+}
+
+/// The last Lua function reference `nvim --clean` 0.13 has made when `_core/defaults.lua` comes to the terminal (`<Lua N: ..>`).
+const LUA_REF_BASE: u32 = 78;
+
+impl TtyDetect {
+    /// The reference of the handler a step of the detection makes, the `at`-th function of the `made` ones it makes (as measured with
+    /// `nvim --clean` 0.13 in a terminal: the references count up while none is freed).
+    fn lua_fn(&mut self, at: u32, made: u32) -> u32 {
+        let n = LUA_REF_BASE + self.lua_ref + at;
+        self.lua_ref += made;
+        n
+    }
 }
 
 /// The capabilities `detect_termguicolors` asks for.
@@ -127,12 +146,60 @@ impl Editor {
             self.au.del_for_event_and_group(event, group);
         }
         self.tty.did_dsr = false;
+        let lua = self.tty.lua_fn(1, 3);
         self.autocmd_register_native_group(
             EVENT_TERMRESPONSE,
             group,
             false,
-            NativeAu::TtyBackground { sync },
+            NativeAu::TtyBackground { sync, lua },
         );
+    }
+
+    /// With a terminal at startup (`_core/defaults.lua`): the augroup `nvim.tty.attach` of the `UIEnter` path is not made (`if not tty`;
+    /// `Autocmds::new` makes it last, as a headless Neovim has it).
+    pub fn tty_startup(&mut self) {
+        self.au.augroup_drop_last("nvim.tty.attach");
+    }
+
+    /// `nvim_on('Progress', nvim_create_augroup('nvim.progress'), ..)` of `_core/defaults.lua` with a terminal at startup, after the
+    /// detection of the background and of 'termguicolors': the handler that shows progress bars in the terminal (OSC 9;4).
+    pub fn tty_progress(&mut self) {
+        // shortcut: `require('vim._core.mcursor').detect(tty)` (the Kitty multicursor protocol) is not ported, only the three Lua
+        // functions its `vim.tty.request` makes are counted; port it with multicursor.
+        self.tty.lua_fn(0, 3);
+        let group = self.au.augroup_add("nvim.progress");
+        let lua = self.tty.lua_fn(1, 1);
+        self.autocmd_register_native_desc(
+            super::script::auevents::EVENT_PROGRESS,
+            group,
+            Some("Display native progress bars"),
+            NativeAu::TtyProgress(lua),
+        );
+    }
+
+    /// `do_autocmd_progress`: the `Progress` event for `pat` (the `source`), with the `status` and `percent` of its data.
+    pub(super) fn progress_event(&mut self, pat: &str, status: Option<&str>, percent: Option<i64>) {
+        let before = std::mem::replace(&mut self.tty.progress, (status.map(String::from), percent));
+        self.apply_autocmds(
+            super::script::auevents::EVENT_PROGRESS,
+            Some(pat),
+            None,
+            true,
+            None,
+        );
+        self.tty.progress = before;
+    }
+
+    /// The `Progress` handler of `nvim.progress`: `nvim_ui_send` of the OSC 9;4 of the status.
+    pub(super) fn tty_progress_au(&mut self) -> bool {
+        let seq = match &self.tty.progress {
+            (Some(s), Some(p)) if s == "running" => format!("\x1b]9;4;1;{p}\x1b\\"),
+            // "Indeterminate" progress (unknown percent).
+            (Some(s), None) if s == "running" => "\x1b]9;4;3\x1b\\".to_string(),
+            _ => "\x1b]9;4;0;0\x1b\\".to_string(),
+        };
+        self.tty.ui_send.extend_from_slice(seq.as_bytes());
+        false
     }
 
     /// `detect_termguicolors(ui)`: 'termguicolors' on when the terminal has RGB colors (`rgb`: `term_has_truecolor`) or `$COLORTERM`
@@ -150,13 +217,14 @@ impl Editor {
         let mut out = Vec::new();
         self.tty.tgc_pending = TGC_CAPS.to_vec();
         self.tty.tgc_found.clear();
+        let (query, sgr) = (self.tty.lua_fn(2, 0), self.tty.lua_fn(5, 6));
         for (native, payload) in [
             (
-                NativeAu::TtyTgcQuery,
+                NativeAu::TtyTgcQuery(query),
                 &b"\x1bP+q5463;524742;73657472676266;73657472676262\x1b\\"[..],
             ),
             (
-                NativeAu::TtyTgcSgr,
+                NativeAu::TtyTgcSgr(sgr),
                 b"\x1b[0m\x1b[48;2;1;2;3m\x1bP$qm\x1b\\",
             ),
         ] {
@@ -193,11 +261,12 @@ impl Editor {
             }
         } else {
             let group = self.au.augroup_add("nvim.tty");
+            let lua = self.tty.lua_fn(1, 1);
             self.autocmd_register_native_group(
                 super::script::auevents::EVENT_VIMENTER,
                 group,
                 true,
-                NativeAu::TtySetTgc,
+                NativeAu::TtySetTgc(lua),
             );
         }
     }

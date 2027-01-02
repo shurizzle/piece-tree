@@ -161,6 +161,11 @@ fn run() -> io::Result<u8> {
     let mut args = files.into_iter();
     let mut stdin = || io::read_to_string(io::stdin());
     let mut editor = Editor::start(&mut args, &mut stdin)?;
+    // `_core/defaults.lua` runs before the arguments: with a terminal it makes no `nvim.tty.attach`.
+    let stdout_tty = rustix::termios::isatty(io::stdout());
+    if stdout_tty {
+        editor.tty_startup();
+    }
     // `set_init_2`: over a slow connection the terminal is not asked for its colors.
     if env::var_os("NVIM_NOTTYFAST").is_some() {
         editor.set_nottyfast();
@@ -197,7 +202,7 @@ fn run() -> io::Result<u8> {
     // The terminal as the TUI sees it (`ui.rgb` is its `term_has_truecolor`).
     let caps = editor::Caps::load(&editor::TermEnv::from_process());
     // `_core/defaults.lua` with a terminal: the background, then 'termguicolors' (set at `VimEnter`, unless the init file set it).
-    if rustix::termios::isatty(io::stdout()) {
+    if stdout_tty {
         if editor.ttyfast() {
             probe_background(&mut editor, &mut typed);
         }
@@ -210,6 +215,7 @@ fn run() -> io::Result<u8> {
         }
         let mut out = io::stdout();
         let _ = out.write_all(&queries).and_then(|()| out.flush());
+        editor.tty_progress();
     }
     // After the background, so `set bg=` wins; before the other files, which copy the options.
     if let Some(dir) = env::var_os("XDG_CONFIG_HOME")
@@ -244,9 +250,13 @@ fn run() -> io::Result<u8> {
     if exmode {
         editor.exmode_start_cursor();
     }
-    editor.finish_start();
+    editor.finish_start_commands();
+    // `exe_commands` before `VimEnter`.
     for c in &commands {
         editor.run_cmdline(c);
+    }
+    if !editor.quitting() {
+        editor.enter();
     }
     // Interactive Ex mode (`-e`/`-E`): the `[Ex mode]` window before the main loop.
     if exmode && !editor.quitting() {

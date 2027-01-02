@@ -517,6 +517,8 @@ pub struct Frame {
     pub ui_alt: hl::Ui,
     /// Text to copy to the system clipboard (OSC 52).
     pub clipboard: Option<String>,
+    /// Bytes for the terminal itself (`nvim_ui_send()`).
+    pub ui_send: Vec<u8>,
     /// Columns of the screen.
     pub width: usize,
     /// Where each window's text rows are, for the scrolls `draw` asks the terminal for.
@@ -4299,6 +4301,7 @@ impl Editor {
             && self.popup.is_none()
             && self.bell.is_none()
             && self.regs.clipboard.is_none()
+            && self.tty.ui_send.is_empty()
             && self.host_request.is_none()
             && !self.showing_match
             && self.msgs.pager.is_none()
@@ -5441,6 +5444,7 @@ impl Editor {
             ui,
             ui_alt,
             clipboard: self.regs.clipboard.take(),
+            ui_send: std::mem::take(&mut self.tty.ui_send),
             width: w,
             panes,
         }

@@ -290,8 +290,7 @@ pub(in crate::editor) fn f_nvim_echo(e: &mut Editor, a: &[Value]) -> Value {
         if e.au
             .has_event(crate::editor::script::auevents::EVENT_PROGRESS)
         {
-            let ev = crate::editor::script::auevents::EVENT_PROGRESS;
-            e.apply_autocmds(ev, Some(&source), None, true, None);
+            e.progress_event(&source, status.as_deref(), percent);
         }
         if !e.progress_to_cmd() {
             return id;

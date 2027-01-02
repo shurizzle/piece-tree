@@ -1822,14 +1822,14 @@ impl Editor {
             }
         }
         if self.au.has_event(auevents::EVENT_PROGRESS) {
-            self.apply_autocmds(auevents::EVENT_PROGRESS, Some("nvim"), None, true, None);
+            self.progress_event("nvim", Some("running"), None);
         }
     }
 
     /// `msg_progress(NULL, "nvim.completion", "success", ...)`: the `Progress` event, then an empty message (`msg_start`).
     fn compl_progress_end(&mut self) {
         if self.au.has_event(auevents::EVENT_PROGRESS) {
-            self.apply_autocmds(auevents::EVENT_PROGRESS, Some("nvim"), None, true, None);
+            self.progress_event("nvim", Some("success"), None);
         }
         self.capture_msg("", false);
     }

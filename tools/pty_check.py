@@ -240,14 +240,14 @@ def background_check():
     """'background' from the terminal's color (`detect_background`): the answers at startup and later, the theme updates of mode
     2031, a value the user set, `E1568` when the status report is not answered, `NVIM_NOTTYFAST`."""
 
-    def spawn(env):
+    def spawn(env, args=()):
         p, f = pty.fork()
         if p == 0:
             os.environ["XDG_CONFIG_HOME"] = "/nonexistent"
             os.environ["HOME"] = home
             os.environ.pop("NVIM_TEST", None)
             os.environ.update(env)
-            os.execv(exe, [exe])
+            os.execv(exe, [exe, *args])
         fcntl.ioctl(f, termios.TIOCSWINSZ, struct.pack("HHHH", 20, 60, 0, 0))
         return p, f
 
@@ -318,6 +318,43 @@ def background_check():
     t.pump(2.0)
     check("no answer to the status report gives E1568", b"E1568: Terminal did not respond to DSR request" in t.out)
     os.write(f, b"\r:qa!\r")
+    t.pump(0.5)
+    os.waitpid(p, 0)
+
+    # The groups and handlers `_core/defaults.lua` makes with a terminal, named as `nvim --clean` 0.13 names them there.
+    vimenter = "let g:v = execute('au VimEnter')"
+    p, f = spawn({"COLORTERM": "truecolor"}, ["-c", vimenter])
+    t = Term(f, b"rgb:ffff/ffff/ffff", True)
+    t.pump(2.0)
+    check("a terminal gives no nvim.tty.attach", t.ask(b"exists('#nvim.tty.attach')") == b"0")
+    check("and nvim.progress after nvim.tty.background",
+          t.ask(b"(execute('augroup') =~ 'nvim.tty  nvim.tty.background  nvim.progress')") == b"1")
+    check("the VimEnter handler of 'termguicolors' is Lua 82",
+          t.ask(b"(g:v =~ 'nvim.tty  VimEnter\\n    \\*         <Lua 82: vim/_core/defaults:832>')") == b"1")
+    check("the background handler is Lua 79", t.ask(b"(execute('au TermResponse') =~ '<Lua 79: vim/tty:37>')") == b"1")
+    check("the Progress handler is Lua 86",
+          t.ask(b"(execute('au Progress') =~ '<Lua 86: vim/_core/defaults:1108> \\[Display native progress bars\\]')") == b"1")
+    check("nvim_get_autocmds() gives its description",
+          t.ask(b"(nvim_get_autocmds({'group': 'nvim.progress'})[0].desc == 'Display native progress bars')") == b"1")
+    echo = b":call nvim_echo([['x']], 0, {'kind': 'progress', 'source': 's', 'status': '%s'%s})\r"
+    for status, percent, seq in [
+        (b"running", b", 'percent': 40", b"\x1b]9;4;1;40\x1b\\"),
+        (b"running", b"", b"\x1b]9;4;3\x1b\\"),
+        (b"success", b", 'percent': 100", b"\x1b]9;4;0;0\x1b\\"),
+    ]:
+        os.write(f, echo % (status, percent))
+        check(f"a {status.decode()} progress message writes {seq!r}", seq in t.pump(0.5))
+    os.write(f, b":qa!\r")
+    t.pump(0.5)
+    os.waitpid(p, 0)
+
+    p, f = spawn({"COLORTERM": "truecolor", "NVIM_NOTTYFAST": "1"}, ["-c", vimenter])
+    t = Term(f, b"rgb:ffff/ffff/ffff", True)
+    t.pump(2.0)
+    # The first answer after a start without 'ttyfast' can come late.
+    check("NVIM_NOTTYFAST counts no background handler",
+          t.ask(b"((g:v =~ '<Lua 79: vim/_core/defaults:832>') + (execute('au Progress') =~ '<Lua 83: '))") == b"2")
+    os.write(f, b":qa!\r")
     t.pump(0.5)
     os.waitpid(p, 0)
 

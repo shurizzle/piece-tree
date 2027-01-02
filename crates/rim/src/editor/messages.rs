@@ -2762,13 +2762,7 @@ impl Editor {
                     let mut start = 0;
                     for c in progress {
                         self.messages_part(start..c, to_cmd);
-                        self.apply_autocmds(
-                            super::script::auevents::EVENT_PROGRESS,
-                            Some(""),
-                            None,
-                            true,
-                            None,
-                        );
+                        self.progress_event("", None, None);
                         start = c;
                     }
                     self.messages_part(start..n, to_cmd);

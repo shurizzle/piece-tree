@@ -30,6 +30,7 @@ const DEFAULT_GROUPS: [&str; 6] = [
     "nvim.cmdwin",
     "nvim.swapfile",
     "nvim.tty",
+    // Only without a terminal at startup: `Editor::tty_startup` drops it.
     "nvim.tty.attach",
 ];
 
@@ -71,29 +72,42 @@ pub(in crate::editor) enum NativeAu {
     /// The `TermResponse` handler of `detect_background` (`_core/defaults.lua`, over `vim.tty.request`): `sync` at startup.
     TtyBackground {
         sync: bool,
+        lua: u32,
     },
     /// The `TermResponse` handlers of `detect_termguicolors`: the XTGETTCAP answer (`vim.tty.query`) and the DECRQSS one after an SGR.
-    TtyTgcQuery,
-    TtyTgcSgr,
+    TtyTgcQuery(u32),
+    TtyTgcSgr(u32),
     /// The `VimEnter` handler of `setoption` that sets 'termguicolors' once Neovim has started.
-    TtySetTgc,
+    TtySetTgc(u32),
+    /// The `Progress` handler of `nvim.progress` that writes OSC 9;4 progress bars to the terminal.
+    TtyProgress(u32),
 }
 
 impl AutoCmd {
     /// `aucmd_handler_to_string`: the command, or `callback_to_string` of the function.
     fn handler_str(&self) -> String {
         match (&self.callback, self.native) {
-            // shortcut: `N` of `<Lua N: ...>` is the number `nvim --clean` 0.13 gives the first command-line window (a Lua function
-            // reference counts every function Lua made before) and `nvim_get_autocmds()` gives no `callback`, port if rim ever counts them.
+            // shortcut: `N` of `<Lua N: ...>` is the number `nvim --clean --headless` 0.13 gives the first command-line window (a Lua
+            // function reference counts every function Lua made before and reuses the freed ones: in a terminal it depends on which
+            // queries were answered and when) and `nvim_get_autocmds()` gives no `callback` (Neovim: `function('<lambda>N')`), port if
+            // rim ever counts them.
             (_, Some(NativeAu::CmdwinWinClosed)) => "<Lua 197: vim/_core/cmdwin:119>".into(),
             (_, Some(NativeAu::CmdwinBufWinLeave)) => "<Lua 198: vim/_core/cmdwin:138>".into(),
-            // The number `nvim --clean` 0.13 in a terminal gives it.
-            (_, Some(NativeAu::TtyBackground { .. })) => "<Lua 79: vim/tty:37>".into(),
-            (_, Some(NativeAu::TtyTgcQuery)) => "<Lua 83: vim/tty:37>".into(),
-            (_, Some(NativeAu::TtyTgcSgr)) => "<Lua 86: vim/tty:37>".into(),
-            // shortcut: the number is a guess (no listing can see this handler in a terminal before `VimEnter` runs it), measure it if a
-            // test ever lists it.
-            (_, Some(NativeAu::TtySetTgc)) => "<Lua 82: vim/_core/defaults:832>".into(),
+            // The number `nvim --clean` 0.13 in a terminal gives it: `TtyDetect::lua_ref` counts the functions the startup detection makes.
+            (
+                _,
+                Some(
+                    NativeAu::TtyBackground { lua, .. }
+                    | NativeAu::TtyTgcQuery(lua)
+                    | NativeAu::TtyTgcSgr(lua),
+                ),
+            ) => {
+                format!("<Lua {lua}: vim/tty:37>")
+            }
+            (_, Some(NativeAu::TtySetTgc(lua))) => format!("<Lua {lua}: vim/_core/defaults:832>"),
+            (_, Some(NativeAu::TtyProgress(lua))) => {
+                format!("<Lua {lua}: vim/_core/defaults:1108>")
+            }
             (Some(f), None) => format!("<vim function: {f}>"),
             (None, None) => self.cmd.clone(),
         }
@@ -427,6 +441,19 @@ impl Autocmds {
         self.groups.push((name.to_string(), id));
         self.names.insert(id, name.to_string());
         id
+    }
+
+    /// Undoes the `augroup_add` of `name` when it is the last group made and nothing refers to it yet.
+    pub(in crate::editor) fn augroup_drop_last(&mut self, name: &str) {
+        if let Some((n, id)) = self.groups.last()
+            && n == name
+            && *id == self.next_id - 1
+        {
+            let id = *id;
+            self.groups.pop();
+            self.names.remove(&id);
+            self.next_id -= 1;
+        }
     }
 
     /// `expand_get_augroup_name`: the names of the groups by number, `END` last.
@@ -1159,6 +1186,24 @@ impl Editor {
         let id = self.au.next_autocmd_id;
         self.au.next_autocmd_id += 1;
         if self.autocmd_register_id(id, event, "*", group, once, true, None, "", None)
+            && let Some(ac) = self.au.events[event].last_mut()
+        {
+            (ac.native, ac.sid, ac.lnum) = (Some(native), 0, 0);
+        }
+        id
+    }
+
+    /// `nvim_create_autocmd()` of a Lua callback for `*` in `group`, not nested, with a description.
+    pub(in crate::editor) fn autocmd_register_native_desc(
+        &mut self,
+        event: usize,
+        group: i32,
+        desc: Option<&str>,
+        native: NativeAu,
+    ) -> i64 {
+        let id = self.au.next_autocmd_id;
+        self.au.next_autocmd_id += 1;
+        if self.autocmd_register_id(id, event, "*", group, false, false, desc, "", None)
             && let Some(ac) = self.au.events[event].last_mut()
         {
             (ac.native, ac.sid, ac.lnum) = (Some(native), 0, 0);
@@ -2552,13 +2597,14 @@ impl Editor {
                 w.is_some_and(|w| self.cmdwin_win_closed(w))
             }
             NativeAu::CmdwinBufWinLeave => self.cmdwin_buf_win_leave(),
-            NativeAu::TtyBackground { sync } => self.tty_background_au(sync),
-            NativeAu::TtyTgcQuery => self.tty_tgc_query_au(),
-            NativeAu::TtyTgcSgr => self.tty_tgc_sgr_au(),
-            NativeAu::TtySetTgc => {
+            NativeAu::TtyBackground { sync, .. } => self.tty_background_au(sync),
+            NativeAu::TtyTgcQuery(_) => self.tty_tgc_query_au(),
+            NativeAu::TtyTgcSgr(_) => self.tty_tgc_sgr_au(),
+            NativeAu::TtySetTgc(_) => {
                 self.tty_setoption_tgc();
                 false
             }
+            NativeAu::TtyProgress(_) => self.tty_progress_au(),
         });
         if once
             || (delete
